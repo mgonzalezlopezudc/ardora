@@ -25,6 +25,58 @@ FAULTS = [
      'recordScalar("unsupportedBandReports", unsupportedBandReports * 10);', RETUNE, "Expected one unsupported-band report"),
 ]
 
+# Keep the original five checks inexpensive. The extended campaign also
+# exercises the boundary, recovery and multi-ship fixtures in both builds.
+AIS_MAC = "linklayer/ais/AisMac.cc"
+SENSE = "protocol/ais/M13716AisClassBCsThreshold"
+LOCAL = "protocol/ais/M13716AisLocalReservations"
+FLEET = "protocol/ais/AisFleetContention"
+OBSERVE = "observe(message, channel, timing->getStartTime());"
+OBSERVATION_GATEWAY = "applications/maritime/MarineObservationGateway.cc"
+QUEUE = "module/MarineGatewayQueue_1"
+DTN_GATEWAY = "applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc"
+RECOVERY = "protocol/maritime/MarineDtnGateway"
+EXTENDED_FAULTS = [
+    ("optical-extinction", "physicallayer/wireless/optical/OpticalPathLoss.cc",
+     "std::exp(-extinctionCoefficient * distance)", "std::exp(-extinctionCoefficient)",
+     "unit/OpticalPathLoss_1", "std::abs(actual - expected) <= std::abs(expected) * 1e-8"),
+    ("ack-expiry", "linklayer/vdes/ter/VdeTerShortAccess.cc", "simTime() > pending.request.expiry",
+     "simTime() >= pending.request.expiry", "protocol/vdes/M20922VdeTerShortAckWindow",
+     "Incorrect short-data outcome or completion time at ACK deadline"),
+    ("power-equality", AIS_MAC, "measured > threshold", "measured >= threshold",
+     SENSE, "busy[0] == int(blocked)"),
+    ("noise-expiry", AIS_MAC, "samples.front().end <= now - SimTime(60)",
+     "samples.front().end < now - SimTime(60)", SENSE, "busy[0] == int(blocked)"),
+    ("sense-start", AIS_MAC, "atSlot(pendingSlot) + SimTime(833, SIMTIME_US);",
+     "atSlot(pendingSlot) + SimTime(833, SIMTIME_US) + SimTime::fromRaw(1);", SENSE, "busy[0] == int(blocked)"),
+    # Only ship 0 hears the eighth reservation in the selective visibility run.
+    ("shared-reservation", AIS_MAC, OBSERVE, OBSERVE + """
+        if (message->getMmsi() == 250000008 && getParentModule()->getIndex() == 0) {
+            auto sibling = getParentModule()->getParentModule()->getSubmodule("ship", 1);
+            check_and_cast<AisMac *>(sibling->getSubmodule("mac"))->observe(message, channel, timing->getStartTime());
+        }""", LOCAL, "choice->priorities == expected"),
+    ("ignored-reservation", AIS_MAC, OBSERVE, "if (message->getMmsi() != 250000008) " + OBSERVE,
+     LOCAL, "choice->priorities == expected"),
+    ("missing-rejection", AIS_MAC, "emit(frameRejectedSignal, intval_t(0));",
+     'if (!getParentModule()->isName("shore")) emit(frameRejectedSignal, intval_t(0));',
+     FLEET, "errors == expectedErrors && rejected == lost"),
+    ("missing-delivery", "applications/ais/AisReporting.cc", "emit(reportReceivedSignal, packet);",
+     'if (!getParentModule()->isName("shore") || packet->peekAtFront<AisMessage>()->getMmsi() == 244001001) '
+     'emit(reportReceivedSignal, packet);', FLEET, "received == expected"),
+    ("queue-arrival", OBSERVATION_GATEWAY, "now - creationTime >= maxRecordAge",
+     "now - creationTime + SimTime::fromRaw(1) >= maxRecordAge", QUEUE, 'totals["ingress"] == 5'),
+    ("queue-service", OBSERVATION_GATEWAY, "*it->deadline <= simTime()",
+     "*it->deadline <= simTime() + SimTime(1, SIMTIME_NS)", QUEUE, "queueExpiries.empty()"),
+    ("bundle-lifetime", DTN_GATEWAY, "request->setLifetimeMs(lifetimeMs);",
+     "request->setLifetimeMs(lastRequestId > 1 ? 3499 : lifetimeMs);", RECOVERY, "bundle.primary.lifetimeMs =="),
+    ("missing-refusal", DTN_GATEWAY, "dtnRejected++;\n        emitBearerCompletion",
+     "dtnRejected++;\n        if (result.getOutcome() != BUNDLE_FULL) emitBearerCompletion", RECOVERY, "pending.empty()"),
+    ("concurrent-admission", DTN_GATEWAY, "if (dtnPending || record.data->getChunkLength()",
+     "if (record.data->getChunkLength()", RECOVERY, "event.bearer =="),
+    ("bundle-payload", DTN_GATEWAY, "request->setAdu(i, bytes[i]);",
+     "request->setAdu(i, bytes[i] ^ (i + 1 == bytes.size() && lastRequestId > 1));", RECOVERY, "it != generated.end()"),
+]
+
 
 def run(root, mode, fixture, log, diagnostic=None):
     path = ROOT / "tests" / (fixture + ".test")
@@ -47,6 +99,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["debug", "release"], required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--extended", action="store_true",
+                        help="also check optical gain, deadlines, AIS visibility, fleet reception and gateway recovery")
     args = parser.parse_args()
     if os.environ.get("ARDORA_ROOT") != str(ROOT):
         parser.error("Source this checkout's setenv first")
@@ -79,10 +133,11 @@ def main():
                 subprocess.run(["make", "-C", tree / "src", "-j4", f"MODE={mode}"],
                                check=True, stdout=stream, stderr=subprocess.STDOUT)
 
+        faults = FAULTS + EXTENDED_FAULTS if args.extended else FAULTS
         build("control")
-        for fixture in dict.fromkeys(row[4] for row in FAULTS):
+        for fixture in dict.fromkeys(row[4] for row in faults):
             run(tree, mode, fixture, output / f"{Path(fixture).name}.log")
-        for name, file, before, after, fixture, diagnostic in FAULTS:
+        for name, file, before, after, fixture, diagnostic in faults:
             source = tree / "src/ardora" / file
             original = source.read_text()
             if original.count(before) != 1:

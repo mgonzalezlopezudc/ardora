@@ -127,6 +127,20 @@ be extrapolated to arbitrary implementation errors. The two missing-frame
 experiments above alter the inputs to the fixtures and are separate from
 the five implementation changes.
 
+### Extended mutation campaign
+
+With `--extended`, the [mutation runner](../../tests/maritime/mutations.py)
+repeats those five changes and adds fifteen more. The following sections
+describe six timing and power changes, four DTN recovery changes and
+four AIS reservation and reception changes. The remaining change removes
+distance from the optical extinction term. The optical fixture rejects
+the resulting gain even though geometric spreading is unchanged.
+
+All eleven unchanged fixtures passed in each build. Each of the twenty
+individual changes then failed with the expected diagnostic in both
+debug and release. The diagnostic was absent from the corresponding
+control log in every case.
+
 ## Timing and power boundaries
 
 The gateway and VDE socket handle a deadline tie differently. The

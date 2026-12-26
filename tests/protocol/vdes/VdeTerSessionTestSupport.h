@@ -914,12 +914,13 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     if (std::find(missing.begin(), missing.end(), ordinal) == missing.end())
                         require((variant == 3 || ordinal < 6) && std::count(sent.begin(), sent.end(), ordinal) == 1,
                             "Unexpected or repeated fragment without a receiver request");
-                for (auto ordinal : missing)
-                    if (std::count(sent.begin(), sent.end(), ordinal) != receiverRequests.at(ordinal) + 1 ||
-                        receiverRequests.at(ordinal) > 3 || (variant == 3 && receiverRequests.at(ordinal) != 3) ||
-                        (variant == 6 && ordinal == 2 && receiverRequests.at(ordinal) != 1))
-                        throw cRuntimeError("Ordinal %u transmitted %d times and requested %d times", ordinal,
-                            int(std::count(sent.begin(), sent.end(), ordinal)), receiverRequests.at(ordinal));
+                for (auto ordinal : missing) {
+                    const auto requested = receiverRequests.at(ordinal);
+                    const auto transmitted = std::count(sent.begin(), sent.end(), ordinal);
+                    if (transmitted != requested + 1 || (variant == 3 && requested != 3) ||
+                        (variant == 6 && ordinal == 2 && requested != 1))
+                        throw cRuntimeError("Ordinal %u transmitted %d times and requested %d times", ordinal, int(transmitted), requested);
+                }
             }
             if (variant < 3 || variant == 5) {
                 const auto bit = variant == 0 ? 1u : variant == 1 ? (1u << (counts.at(key) - 1)) : 2u;

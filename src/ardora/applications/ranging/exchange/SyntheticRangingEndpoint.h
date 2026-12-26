@@ -20,8 +20,8 @@ class Packet;
 /**
  * @ingroup maritime_underwater
  *
- * Uses simulated round-trip timing between static endpoints to supply range observations to the
- * estimator.
+ * Supplies round-trip range observations to the estimator. Moving platforms can use
+ * midpoint timestamps to account for motion during an exchange.
  */
 class INET_API SyntheticRangingEndpoint : public ApplicationBase, public cListener
 {

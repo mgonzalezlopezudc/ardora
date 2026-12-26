@@ -5,7 +5,7 @@ reception and delivery, with and without the status time flag. Case 22
 compares timed reception reports for every fragment against literal CBOR/CRC vectors.
 
 %file: observer.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include <set>
 
 #include "ardora/applications/dtn/BundleEncoding.h"

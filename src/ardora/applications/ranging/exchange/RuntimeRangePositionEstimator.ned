@@ -4,7 +4,8 @@ package ardora.applications.ranging.exchange;
 
 import inet.common.SimpleModule;
 
-// Static laboratory position from range measurements in one configured frame.
+// Estimates a static 3D position by default. For moving platforms, enable
+// motionCompensation to align ranges taken at different times.
 simple RuntimeRangePositionEstimator extends SimpleModule
 {
     parameters:

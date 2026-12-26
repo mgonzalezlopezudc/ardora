@@ -2,7 +2,7 @@
 Check duplicate and conflict dispositions over two native TCPCL sessions.
 
 %file: PreviousNodePeer.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"

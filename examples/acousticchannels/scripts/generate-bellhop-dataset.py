@@ -264,20 +264,21 @@ def generate(request_path, output, solver):
             entries.append(dict(file=staged.name, license="LGPL-3.0-or-later", txId=job["txId"],
                                 rxId=job["rxId"], timeS=job["time_s"], frequencyHz=job["frequency_Hz"],
                                 sourceDepthIndex=0, receiverDepthIndex=0, receiverRangeIndex=0))
-        mapping = dict(producerRevision=PRODUCER_REVISION, profile=PROFILE, inputs=entries,
-                       dataset=dict(datasetId=request["datasetId"], frameId=request["frameId"],
-                                    surfaceZ=float(request["surfaceZ_m"]),
-                                    endpoints=[dict(id=e["id"], positionM=[float(v) for v in e["position_m"]])
-                                               for e in request["endpoints"] if "position_m" in e],
-                                    positionToleranceM=float(request.get("positionTolerance_m", 0.001)),
-                                    validTimeS=request["validTime_s"], simulationTimeScaleExponent=-9,
-                                    frequencyRangeHz=[9440, 13600], referenceFrequencyHz=11520,
-                                    maxDelayS=request["maxDelay_s"]))
-        mapping_path = staging / "mapping.json"
-        mapping_bytes = (json.dumps(mapping, sort_keys=True, indent=2) + "\n").encode("utf-8")
-        if size(root) + len(mapping_bytes) > limits["maxOutputBytes"]:
-            raise DatasetError("mapping exceeds the output budget")
-        mapping_path.write_bytes(mapping_bytes)
+        if "_tracks" not in request:
+            mapping = dict(producerRevision=PRODUCER_REVISION, profile=PROFILE, inputs=entries,
+                           dataset=dict(datasetId=request["datasetId"], frameId=request["frameId"],
+                                        surfaceZ=float(request["surfaceZ_m"]),
+                                        endpoints=[dict(id=e["id"], positionM=[float(v) for v in e["position_m"]])
+                                                   for e in request["endpoints"]],
+                                        positionToleranceM=float(request.get("positionTolerance_m", 0.001)),
+                                        validTimeS=request["validTime_s"], simulationTimeScaleExponent=-9,
+                                        frequencyRangeHz=[9440, 13600], referenceFrequencyHz=11520,
+                                        maxDelayS=request["maxDelay_s"]))
+            mapping_path = staging / "mapping.json"
+            mapping_bytes = (json.dumps(mapping, sort_keys=True, indent=2) + "\n").encode("utf-8")
+            if size(root) + len(mapping_bytes) > limits["maxOutputBytes"]:
+                raise DatasetError("mapping exceeds the output budget")
+            mapping_path.write_bytes(mapping_bytes)
         # Reserve conservatively for converter copies, CSV, manifests and the
         # extended provenance before any of those files are created.
         input_bytes = sum((staging / entry["file"]).stat().st_size for entry in entries)

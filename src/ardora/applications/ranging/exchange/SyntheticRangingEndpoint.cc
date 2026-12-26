@@ -546,8 +546,8 @@ void SyntheticRangingEndpoint::receivePacket(Packet *packet)
             cancelEvent(deadlineTimer);
             pending = requestEnded = false;
             calibrationSecond = true;
-            if (!sequential || interAnchorInterval > SimTime::getMaxTime() - simTime())
-                throw cRuntimeError("Clock calibration requires sequential acquisition");
+            if (interAnchorInterval > SimTime::getMaxTime() - simTime())
+                throw cRuntimeError("Clock calibration interAnchorInterval exceeds remaining simulation time");
             scheduleAt(simTime() + interAnchorInterval, acquisitionTimer);
             return;
         }

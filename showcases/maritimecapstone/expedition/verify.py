@@ -29,17 +29,33 @@ def verify(output):
             raise ValueError(f"{case} lost {len(missing)} source records before shore")
         print(case, len(sent), peak, len(received.intersection(sent)),
               max(values[w] for w in received.intersection(sent)))
-    for case, expected in (("TerrestrialCoverage", [35]), ("TerrestrialBursts", [35, 37, 39, 49, 51, 53, 63])):
+    # VdeServiceResult values from VdeServiceRequest.msg, in request order.
+    success, interrupted, no_allocation = 0, 4, 9
+    cases = {
+        "TerrestrialCoverage": ([35], [interrupted]),
+        "TerrestrialBursts": ([35, 37, 39, 49, 51, 53, 63], [success, success, interrupted] + [no_allocation] * 4),
+    }
+    for case, (times, results) in cases.items():
         log = (paths[case] / "simulation.log").read_text()
-        times = re.findall(r"^\[([\d.]+)\|VdesCoastalShowcase\.ship\[0\]\.terApp\] Submitted VDE request", log, re.M)
+        sender = r"VdesCoastalShowcase\.ship\[0\]\.terApp\] "
+        sent = re.findall(r"^\[([\d.]+)\|" + sender + r"Submitted VDE request (\d+) ", log, re.M)
+        done = re.findall(r"^\[([\d.]+)\|" + sender + r"VDE request (\d+) completed with result (\d+)$", log, re.M)
+        if [(int(i), float(t)) for t, i in sent] != list(enumerate(times, 1)):
+            raise ValueError(f"{case} unexpected submissions {sent}")
+        if sorted((int(i), int(result)) for _, i, result in done) != list(enumerate(results, 1)):
+            raise ValueError(f"{case} unexpected completions {done}")
+        for timestamp, request, result in done:
+            time = float(timestamp)
+            if not times[int(request) - 1] <= time <= 190 or (int(result) == interrupted and time != 60):
+                raise ValueError(f"{case} request {request} completed at unexpected time {time}")
         scalars = next(paths[case].glob("*.sca")).read_text()
-        counts = dict(re.findall(r"scalar \S+\.ship\[0\]\.terApp requests(\w+) (\d+)", scalars))
-        if list(map(float, times)) != expected or int(counts["Submitted"]) != len(expected):
-            raise ValueError((case, times, counts))
-        if not 0 <= int(counts["Succeeded"]) <= int(counts["Completed"]) <= len(expected):
-            raise ValueError(counts)
-        if case == "TerrestrialBursts" and (counts["Completed"], counts["Succeeded"]) != ("6", "2"):
-            raise ValueError(f"Unexpected burst results {counts}")
+        for field in (f"attr configname {case}", "attr runnumber 0", "attr seedset 1", "config sim-time-limit 190s"):
+            if field not in scalars.splitlines():
+                raise ValueError(f"{case} expected {field}")
+        counts = dict(re.findall(r"scalar \S+\.ship\[0\]\.terApp requests(\w+) (\d+)$", scalars, re.M))
+        if (int(counts["Submitted"]), int(counts["Completed"]), int(counts["Succeeded"])) != (
+                len(times), len(results), results.count(success)):
+            raise ValueError(f"{case} unexpected request counters {counts}")
         print(case, counts)
 
 

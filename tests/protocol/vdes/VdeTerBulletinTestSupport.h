@@ -374,18 +374,18 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                     return burst.node == node && burst.packet == packet && burst.start < SimTime(4);
                 });
             };
-            const auto asmBurst = std::find_if(bursts.begin(), bursts.end(), [](const Burst& burst) {
-                return burst.node == "ship" && burst.packet == "ASM broadcast";
-            });
             // The ship must first listen in slot 12. In the last run its own
             // AIS transmission takes slot 20, leaving slot 25 for queued ASM.
+            const bool asmInSlot = std::any_of(bursts.begin(), bursts.end(), [&](const Burst& burst) {
+                return burst.node == "ship" && burst.packet == "ASM broadcast" && burst.start == relative.atSlot(variant == 2 ? 25 : 20);
+            });
             if (variant == 2 && std::none_of(bursts.begin(), bursts.end(), [&](const Burst& burst) {
                     return burst.node == "ship" && burst.packet == "AIS VHF burst" && burst.start == relative.atSlot(20);
                 }))
                 throw cRuntimeError("Missing local AIS competitor in slot 20");
             if (count("shore", "VDE-TER bulletin") != (variant == 1 ? 3 : 4) ||
                 count("shore", "AIS VHF burst") != (variant == 1) || count("ship", "ASM broadcast") != 1 ||
-                asmBurst == bursts.end() || asmBurst->start != relative.atSlot(variant == 2 ? 25 : 20))
+                !asmInSlot)
                 throw cRuntimeError("Equipment RF did not respect the bulletin and AIS intervals");
         }
         if (scenario == "authentication") {

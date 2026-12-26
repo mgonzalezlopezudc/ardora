@@ -5,7 +5,7 @@ Repeat with the receiving ship's data radios exchanged in the submodule vector.
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
 
-%global:
+%module: BroadcastLayout
 class BroadcastLayout : public cModule
 {
     void initialize() override
@@ -26,10 +26,7 @@ class BroadcastLayout : public cModule
 
 Define_Module(BroadcastLayout);
 
-%activity:
-EV << "VDE-TER autonomous fixture compiled\n";
-
-%file: layout.ned
+%file: test.ned
 network BroadcastLayout extends VdeTerAutonomousFixture
 {
     parameters:

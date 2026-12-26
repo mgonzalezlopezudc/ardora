@@ -50,7 +50,7 @@ std::pair<double, bool> AcousticPerTable::lookup(double linearSnir) const
         return {points.back().second, true};
     auto upper = std::lower_bound(points.begin(), points.end(), db,
         [](const auto& point, double value) { return point.first < value; });
-    if (upper == points.begin() || upper->first == db)
+    if (upper->first == db)
         return {upper->second, false};
     auto lower = upper - 1;
     double fraction = (db - lower->first) / (upper->first - lower->first);

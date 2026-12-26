@@ -8,7 +8,7 @@ Cases 17–24 isolate the block reporting flag, local reporting switch and CRC c
 Cases 12–16 vary private-extension processing flags and CRC with otherwise identical report-requesting subjects.
 
 %file: HopLimitProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"

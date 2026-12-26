@@ -425,11 +425,8 @@ void VdeSatMac::receivePacket(Packet *packet)
 
 void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const VdeSatOpportunity& opportunity, int64_t slot)
 {
-    const auto relative = slot - opportunity.first;
-    if (relative % slotsPerFragment != 0 || relative / slotsPerFragment >= VdeSatBulletin::FRAGMENTS)
-        return;
-    const auto index = relative / slotsPerFragment;
-    if (message->getMessageType() != index + 1)
+    const auto index = (slot - opportunity.first) / slotsPerFragment;
+    if (index >= VdeSatBulletin::FRAGMENTS || message->getMessageType() != index + 1)
         return;
     if (index == 0)
         partial = PartialBoard{opportunity.first, 0, {}};

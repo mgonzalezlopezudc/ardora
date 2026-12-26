@@ -126,14 +126,26 @@ bool VdeSatSlotMap::fits(int64_t first, int slots, VdeSatSlotFunction function) 
     return opportunity.function == function && slots > 0 && first + slots <= opportunity.first + opportunity.length;
 }
 
-std::optional<VdeSatOpportunity> VdeSatSlotMap::inSubframe(VdeSatSlotFunction function, int64_t subframe) const
+std::optional<VdeSatOpportunity> VdeSatSlotMap::findInSubframe(VdeSatSlotFunction function, int64_t subframe,
+    std::optional<int> logicalChannel) const
 {
     const auto offset = (subframe % subframes + subframes) % subframes;
     const auto minute = (subframe - offset) / subframes;
     for (const auto& candidate : opportunities)
-        if (candidate.function == function && candidate.subframe == offset)
+        if (candidate.function == function && candidate.subframe == offset &&
+            (!logicalChannel || candidate.logicalChannel == *logicalChannel))
             return at(minute * slotsPerMinute + candidate.first);
     return std::nullopt;
+}
+
+std::optional<VdeSatOpportunity> VdeSatSlotMap::inSubframe(VdeSatSlotFunction function, int64_t subframe) const
+{
+    return findInSubframe(function, subframe, std::nullopt);
+}
+
+std::optional<VdeSatOpportunity> VdeSatSlotMap::dataChannel(int64_t subframe, int logicalChannel) const
+{
+    return findInSubframe(Function::DC, subframe, logicalChannel);
 }
 
 std::vector<int64_t> VdeSatSlotMap::racStarts(int64_t first, int intervals) const
@@ -160,16 +172,6 @@ std::vector<int64_t> VdeSatSlotMap::racStarts(int64_t first, int intervals) cons
         block = next(Function::RAC, limit);
     }
     return starts;
-}
-
-std::optional<VdeSatOpportunity> VdeSatSlotMap::dataChannel(int64_t subframe, int logicalChannel) const
-{
-    const auto offset = (subframe % subframes + subframes) % subframes;
-    const auto minute = (subframe - offset) / subframes;
-    for (const auto& candidate : opportunities)
-        if (candidate.function == Function::DC && candidate.subframe == offset && candidate.logicalChannel == logicalChannel)
-            return at(minute * slotsPerMinute + candidate.first);
-    return std::nullopt;
 }
 
 } // namespace inet::vdes::sat

@@ -10,7 +10,7 @@ Cases 15 and 18 hold both fragments until a contact opens at 500 ms. Only the
 longer contact fits the second paced submission before both fragments expire.
 
 %file: TrafficParedProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"

@@ -5,7 +5,7 @@ Isolate the first receive path and repeat with exchanged receiver indices.
 %includes:
 #include "EquipmentTestSupport.h"
 
-%global:
+%module: AsmReceiverLayout
 class AsmReceiverLayout : public cModule
 {
     void initialize() override
@@ -24,10 +24,7 @@ class AsmReceiverLayout : public cModule
 
 Define_Module(AsmReceiverLayout);
 
-%activity:
-EV << "Equipment probe compiled\n";
-
-%file: layout.ned
+%file: test.ned
 network AsmReceiverLayout extends VdesEquipmentFixture
 {
     parameters:

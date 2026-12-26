@@ -2,9 +2,9 @@
 
 package ardora.physicallayer.wireless.acoustictone;
 
-// Observes a dedicated contention band and returns a binary result for each tone round.
-// The data radio can mask measurements during local transmission. Connect the result to
-// the tone access MAC.
+// Reports a busy round when it detects a tone. Otherwise, a missed sample makes
+// the round incomplete and a fully observed round is quiet. With pilot bins
+// enabled, the MAC also receives the number of distinct remote pilots detected.
 //
 simple AcousticToneObserver
 {

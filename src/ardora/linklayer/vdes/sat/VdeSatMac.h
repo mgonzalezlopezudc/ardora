@@ -201,6 +201,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     int64_t firstSlotAtOrAfter(simtime_t time) const;
     std::optional<VdeSatOpportunity> nextAsc(int64_t first) const;
     simtime_t deadline(VdeSatSlotFunction function, int64_t subframe) const;
+    static size_t fragmentCount(size_t segmentBytes, uint8_t linkId);
     void submitSegment(const ter::VdeServiceRequest& message, int socket);
     void interruptData(bool notify, int socket = -1);
     void queueUplinkRequest();

@@ -372,8 +372,8 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         if (scenario == "geographic") {
             ASM_CHECK(otherBursts.size() == 1 && acknowledgments.empty());
             ASM_CHECK(outcomes.size() == 1 && outcomes.front().second == ASM_SUCCESS);
-            // Station 1 lies on an edge. Station 2 is on the interior
-            // side, while station 3 is physically reachable but outside.
+            // All stations are in radio range. Station 3 reports a boundary position
+            // in variant 2. Otherwise its position is outside the area or unavailable.
             const int lastReceiver = variant == 2 ? 3 : 2;
             if (variant != 2)
                 ASM_CHECK(endpoints[3].deliveries.empty());

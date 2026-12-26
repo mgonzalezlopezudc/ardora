@@ -322,12 +322,8 @@ void AsmMac::handleRequest(AsmServiceRequest *message)
     frame->setSourceId(sourceId);
     frame->setSessionId(nextSessionId++ % 64);
     frame->setChunkLength(b(AsmMessageSerializer::HEADER_BITS + overhead + size * 8));
-    if (type == 2) {
-        frame->setApplicationId(message->getApplicationId());
-        frame->setPayloadBitsArraySize(size * 8);
-        for (size_t i = 0; i < size * 8; i++)
-            frame->setPayloadBits(i, message->getApplicationData(i / 8) & (0x80 >> (i % 8)));
-    }
+    if (type == 2)
+        setApplicationData(*frame, *message);
     else {
         // M.2092-2 Table 26 carries the AIS payload without the AIS PHY framing.
         auto inner = makeShared<ais::AisBinaryBroadcast>();
@@ -813,6 +809,8 @@ void AsmMac::startInterval(const Submission& request, int64_t first, int channel
 
 void AsmMac::replenish(int64_t first)
 {
+    if (candidates.size() + declined >= MIN_CANDIDATES)
+        return;
     std::array<std::vector<int64_t>, 6> tiers;
     for (auto slot = first; slot < selectionEnd; slot++)
         if (!candidates.count(slot))
@@ -905,8 +903,7 @@ void AsmMac::handleAccessTimer()
         ageSlots(attemptChannel, slot);
         if (getCandidateTier(attemptChannel, slot, attemptSpan) == 0) {
             candidates.erase(slot);
-            if (candidates.size() + declined < MIN_CANDIDATES)
-                replenish(slot + 1);
+            replenish(slot + 1);
         }
         else if (!hasAllowance(attemptChannel, slot, attemptSpan,
                 (request->type == 3 || request->type == 4) && request->exchange && request->exchange->retries > 0))
@@ -915,8 +912,7 @@ void AsmMac::handleAccessTimer()
             if (transmit(request, attemptChannel, slot))
                 return;
             candidates.erase(slot);
-            if (candidates.size() + declined < MIN_CANDIDATES)
-                replenish(slot + 1);
+            replenish(slot + 1);
         }
         else {
             // M.2092-2 Fig. 17. The denominator still includes the declined candidate.

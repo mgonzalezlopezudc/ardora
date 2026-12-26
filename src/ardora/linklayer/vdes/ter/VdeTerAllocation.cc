@@ -162,8 +162,8 @@ void VdeTerMac::processResourceReply(int64_t slot)
         it->next = slot + 1;
         const auto peer = it->vessel;
         int lane = 0;
-        const auto existing = std::find_if(assignments.begin(), assignments.end(), [&](const VdeTerAssignment& available) {
-            return available.vessel == peer && !available.downlink && available.expiry > frame;
+        const auto existing = std::find_if(assignments.begin(), assignments.end(), [peer](const VdeTerAssignment& available) {
+            return available.vessel == peer && !available.downlink;
         });
         const auto first = existing == assignments.end() ? firstAllocationLane : existing->tdmaChannel;
         const auto last = existing == assignments.end() ? uplinkLanes : existing->tdmaChannel;

@@ -218,6 +218,17 @@ class INET_API AsmMac : public OperationalBase, public cListener
     void start();
     void stop(bool notify);
     void handleRequest(AsmServiceRequest *request);
+
+    template<typename Message>
+    static void setApplicationData(Message& frame, const AsmServiceRequest& request)
+    {
+        const auto bits = request.getApplicationDataArraySize() * 8;
+        frame.setApplicationId(request.getApplicationId());
+        frame.setPayloadBitsArraySize(bits);
+        for (size_t i = 0; i < bits; i++)
+            frame.setPayloadBits(i, request.getApplicationData(i / 8) & (0x80 >> (i % 8)));
+    }
+
     bool prepareMitdma(Submission& submission, const AsmServiceRequest& request) const;
     bool prepareDelivery(Submission& submission, const AsmServiceRequest& request);
     void receiveFrame(Packet *packet);

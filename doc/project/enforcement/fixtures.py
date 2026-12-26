@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 
+from models import LITERALS
+
 ROOT = Path(__file__).resolve().parents[3]
 INVENTORY = ROOT / "doc/project/audit/fixtures.csv"
 
@@ -31,6 +33,36 @@ def classify(source):
     return assertions, throws, "+".join(checks) or "exit"
 
 
+# Match C++ sections only. Descriptions and expected output can quote failing checks.
+CPP_SECTION = re.compile(
+    r"^%(?:(?:activity|global|module|includes):[^\n]*|file:[^\n]*\.(?:cc|cpp|h|hpp)[ \t]*)\n"
+    r"(?P<body>.*?)(?=^%[\w-]+:|\Z)", re.M | re.S)
+CHECK = re.compile(r"\b(ASSERT2?|(?:AIS|ASM|JANUS|PROTOCOL)_CHECK)\s*\(([^;]*)\)\s*;")
+
+
+def check_fixture(path, source):
+    for section in CPP_SECTION.finditer(source):
+        first_line = source.count("\n", 0, section.start("body")) + 1
+        check_assertions(path, section["body"], first_line)
+
+
+def check_assertions(path, source, first_line=1):
+    # Digit separators in decimal integers are not character quotes.
+    code = re.sub(r"(?<=\d)'(?=\d)", "_", source)
+    code = LITERALS.sub(lambda match: " " * len(match[0]), code)
+    for match in CHECK.finditer(code):
+        macro, expression = match.groups()
+        condition = expression.rsplit(",", 1)[0] if macro == "ASSERT2" else expression
+        if re.fullmatch(r"[\s(]*(?:true|1)[\s)]*", condition):
+            problem = "unconditional success"
+        elif macro.startswith("ASSERT") and re.search(r"\+\+|--", expression):
+            problem = "move the increment or decrement outside ASSERT"
+        else:
+            continue
+        line = source.count("\n", 0, match.start()) + first_line
+        raise ValueError(f"{path}:{line}: {problem}")
+
+
 def inventory(root):
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
@@ -40,7 +72,12 @@ def inventory(root):
         if not files:
             raise ValueError(f"No {category} fixtures")
         for path in files:
-            writer.writerow([path.relative_to(root).as_posix(), *classify(path.read_text())])
+            source = path.read_text()
+            check_fixture(path.relative_to(root), source)
+            writer.writerow([path.relative_to(root).as_posix(), *classify(source)])
+    for path in (root / "tests").rglob("*"):
+        if path.suffix in {".h", ".cc"} and not any(part.startswith(".") for part in path.relative_to(root).parts):
+            check_assertions(path.relative_to(root), path.read_text())
     return stream.getvalue()
 
 

@@ -6,6 +6,7 @@
 #include <deque>
 #include <map>
 #include <sstream>
+#include <utility>
 
 #include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 #include "ardora/applications/ranging/exchange/FusedPositionEstimate.h"
@@ -35,6 +36,28 @@ struct FusionState {
 };
 
 double square(double value) { return value * value; }
+
+std::pair<Vector, double> projectMeasurement(const Matrix& covariance, const Vector& jacobian, double variance)
+{
+    Vector cross{};
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j)
+            cross[i] += covariance[i][j] * jacobian[j];
+        variance += jacobian[i] * cross[i];
+    }
+    return {cross, variance};
+}
+
+Matrix transformCovariance(const Matrix& covariance, const Matrix& transform)
+{
+    Matrix result{};
+    for (int i = 0; i < 7; ++i)
+        for (int j = 0; j < 7; ++j)
+            for (int k = 0; k < 7; ++k)
+                for (int l = 0; l < 7; ++l)
+                    result[i][j] += transform[i][k] * covariance[k][l] * transform[j][l];
+    return result;
+}
 
 double positive(cModule *module, const char *name, bool allowZero = false)
 {
@@ -177,13 +200,7 @@ class UnderwaterPositionFusion : public ApplicationBase, public cListener
             double reduction = 0;
             if (distance > 1e-9) {
                 Vector h{relative.x / distance, relative.y / distance, relative.z / distance, 0, 0, 0, estimateRangeBias ? 1.0 : 0.0};
-                Vector cross{};
-                double variance = square(rangeNoise);
-                for (int i = 0; i < 7; ++i) {
-                    for (int j = 0; j < 7; ++j)
-                        cross[i] += state.covariance[i][j] * h[j];
-                    variance += h[i] * cross[i];
-                }
+                const auto [cross, variance] = projectMeasurement(state.covariance, h, square(rangeNoise));
                 // The scalar range update reduces the position covariance
                 // trace by the squared position part of P*H' divided by S.
                 if (variance > 0)
@@ -207,12 +224,7 @@ class UnderwaterPositionFusion : public ApplicationBase, public cListener
                 transition[i][i + 3] = -dt;
             }
         }
-        Matrix covariance{};
-        for (int i = 0; i < 7; ++i)
-            for (int j = 0; j < 7; ++j)
-                for (int k = 0; k < 7; ++k)
-                    for (int l = 0; l < 7; ++l)
-                        covariance[i][j] += transition[i][k] * state.covariance[k][l] * transition[j][l];
+        auto covariance = transformCovariance(state.covariance, transition);
         for (int i = 0; i < 3; ++i) {
             covariance[i][i] += useMotion ? square(velocityNoise * dt) : square(unmodeledMotion) * dt;
             if (useMotion)
@@ -225,13 +237,7 @@ class UnderwaterPositionFusion : public ApplicationBase, public cListener
 
     // Scalar measurement update, using the Joseph form to preserve covariance symmetry and positivity.
     bool update(FusionState& state, const Vector& jacobian, double residual, double variance, double& nis) const {
-        Vector gain{};
-        double innovationVariance = variance;
-        for (int i = 0; i < 7; ++i) {
-            for (int j = 0; j < 7; ++j)
-                gain[i] += state.covariance[i][j] * jacobian[j];
-            innovationVariance += jacobian[i] * gain[i];
-        }
+        auto [gain, innovationVariance] = projectMeasurement(state.covariance, jacobian, variance);
         nis = square(residual) / innovationVariance;
         if (!std::isfinite(nis) || (gate > 0 && nis > gate))
             return false;
@@ -242,14 +248,10 @@ class UnderwaterPositionFusion : public ApplicationBase, public cListener
             for (int j = 0; j < 7; ++j)
                 correction[i][j] = (i == j ? 1 : 0) - gain[i] * jacobian[j];
         }
-        Matrix covariance{};
+        auto covariance = transformCovariance(state.covariance, correction);
         for (int i = 0; i < 7; ++i)
-            for (int j = 0; j < 7; ++j) {
-                for (int k = 0; k < 7; ++k)
-                    for (int l = 0; l < 7; ++l)
-                        covariance[i][j] += correction[i][k] * state.covariance[k][l] * correction[j][l];
+            for (int j = 0; j < 7; ++j)
                 covariance[i][j] += variance * gain[i] * gain[j];
-            }
         state.covariance = covariance;
         return true;
     }

@@ -136,13 +136,24 @@ simtime_t VdeTerMac::sessionResponseEnd(int64_t frame, int lane) const
     return clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame, lane, 14) + 1) + arrivalMargin;
 }
 
+bool VdeTerMac::canUseSessionGrant(const VdeTerAssignment& grant) const
+{
+    if (usesAutonomousAccess())
+        return grant.autonomous;
+    const auto board = getSelectedBoard();
+    return !grant.autonomous && board && (grant.downlink || board->value.mobileTransmit) &&
+        std::get<0>(board->identity) == grant.controller;
+}
+
+simtime_t VdeTerMac::renewalDeadline(const VdeTerAssignment& grant, int64_t frame) const
+{
+    return grant.downlink ? historyDeadline(clock, frame, arrivalMargin) : sessionResponseEnd(frame, grant.tdmaChannel);
+}
+
 simtime_t VdeTerMac::transmitSessionWake(const VdeTerTransmitSession& session) const
 {
     auto wake = session.expiry == SIMTIME_ZERO ? SimTime::getMaxTime() : session.expiry;
-    const auto board = getSelectedBoard();
-    if (session.grant.autonomous != usesAutonomousAccess() || (!session.grant.autonomous &&
-        (board == nullptr || (!session.grant.downlink && !board->value.mobileTransmit) ||
-            std::get<0>(board->identity) != session.grant.controller)))
+    if (!canUseSessionGrant(session.grant))
         return simTime();
     const auto activation = session.grant.activation;
     const auto lane = session.grant.tdmaChannel;
@@ -151,8 +162,7 @@ simtime_t VdeTerMac::transmitSessionWake(const VdeTerTransmitSession& session) c
     if (session.missedSince)
         wake = std::min(wake, historyDeadline(clock, *session.missedSince, arrivalMargin));
     if (session.missingRenewal)
-        wake = std::min(wake, session.grant.downlink ? historyDeadline(clock, *session.missingRenewal, arrivalMargin) :
-            sessionResponseEnd(*session.missingRenewal, lane));
+        wake = std::min(wake, renewalDeadline(session.grant, *session.missingRenewal));
     for (const auto& entry : session.frames) {
         const auto& row = entry.second;
         if (row.next < row.positions.size())
@@ -175,15 +185,11 @@ void VdeTerMac::stepTransmitSession(VdeTerTransmitSession& session)
         finishTransmitSession(session.peer(), VDE_EXPIRED, true);
         return;
     }
-    const auto board = getSelectedBoard();
-    if (session.grant.autonomous != usesAutonomousAccess() || (!session.grant.autonomous &&
-        (board == nullptr || (!session.grant.downlink && !board->value.mobileTransmit) ||
-            std::get<0>(board->identity) != session.grant.controller))) {
+    if (!canUseSessionGrant(session.grant)) {
         finishTransmitSession(session.peer(), VDE_NO_ACCESS, true);
         return;
     }
-    if ((session.missingRenewal && (session.grant.downlink ? historyDeadline(clock, *session.missingRenewal, arrivalMargin) :
-        sessionResponseEnd(*session.missingRenewal, lane)) <= now) ||
+    if ((session.missingRenewal && renewalDeadline(session.grant, *session.missingRenewal) <= now) ||
         (session.missedSince && historyDeadline(clock, *session.missedSince, arrivalMargin) <= now)) {
         finishTransmitSession(session.peer(), VDE_NO_ACK, true);
         return;
@@ -275,7 +281,7 @@ void VdeTerMac::processSessionResponse(const VdeTerAcknowledgment *ack, const Vd
     const auto adaptation = validAck ? ack->getAdaptation() : 0;
     const auto recommended = !adaptiveMode || adaptation == 0 || adaptation == 3 ? linkId : adaptation == 1 ? 19 : 17;
     const auto changesMode = recommended != linkId;
-    const auto legalMode = !changesMode || (validAck && historyClear && canChangeLinkId(session));
+    const auto legalMode = !changesMode || (historyClear && canChangeLinkId(session));
     const auto acceptsRenewal = !grant.downlink && renewal != nullptr && renewal->getSourceId() == grant.controller &&
         renewal->getDestinationId() == stationId && renewal->getTransmitChannel() == grant.transmitChannel &&
         renewal->getReceiveChannel() == grant.receiveChannel && renewal->getLinkId() == recommended &&

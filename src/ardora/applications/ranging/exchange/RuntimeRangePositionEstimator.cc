@@ -219,9 +219,10 @@ void RuntimeRangePositionEstimator::reevaluate()
             result.newest = sample.timestamp;
             refDrPos = sample.drPosition;
         }
-        usable.emplace_back(anchors.at(id), sample.range);
         if (motionCompensation)
             mobileUsable.push_back({anchors.at(id), sample.range, sample.drPosition});
+        else
+            usable.emplace_back(anchors.at(id), sample.range);
     }
     const auto fit = motionCompensation ?
         solveMobileRanges(mobileUsable, refDrPos, maxResidual) : solveRanges(usable, maxResidual);

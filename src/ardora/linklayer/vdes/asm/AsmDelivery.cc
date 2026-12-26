@@ -17,17 +17,6 @@ constexpr int individualReplySeconds = 15;
 constexpr int individualAckSeconds = 16;
 constexpr int repeatLifetimeSeconds = 1200;
 
-template<typename Message>
-void setApplicationData(Message& frame, const AsmServiceRequest& request, int headerBits)
-{
-    const auto bits = request.getApplicationDataArraySize() * 8;
-    frame.setApplicationId(request.getApplicationId());
-    frame.setPayloadBitsArraySize(bits);
-    frame.setChunkLength(b(headerBits + identifierBits + bits));
-    for (size_t i = 0; i < bits; i++)
-        frame.setPayloadBits(i, request.getApplicationData(i / 8) & (0x80 >> (i % 8)));
-}
-
 bool contains(const AsmGeographicArea& area, const ais::AisStationMotion& position)
 {
     constexpr int units = 1000;
@@ -61,7 +50,8 @@ bool AsmMac::prepareDelivery(Submission& submission, const AsmServiceRequest& re
         auto frame = makeShared<AsmIndividualMessage>();
         frame->setSourceId(sourceId);
         frame->setDestinationId(submission.destination);
-        setApplicationData(*frame, request, AsmDeliveryMessageSerializer::INDIVIDUAL_HEADER_BITS);
+        frame->setChunkLength(b(AsmDeliveryMessageSerializer::INDIVIDUAL_HEADER_BITS + bits));
+        setApplicationData(*frame, request);
         submission.individual = frame;
     }
     else {
@@ -69,7 +59,8 @@ bool AsmMac::prepareDelivery(Submission& submission, const AsmServiceRequest& re
         frame->setSourceId(sourceId);
         frame->setSessionId(nextSessionId++ % 64);
         frame->setArea(request.getGeographicArea());
-        setApplicationData(*frame, request, AsmDeliveryMessageSerializer::GEOGRAPHIC_HEADER_BITS);
+        frame->setChunkLength(b(AsmDeliveryMessageSerializer::GEOGRAPHIC_HEADER_BITS + bits));
+        setApplicationData(*frame, request);
         submission.frame = encodeAsmDeliveryFrame(linkId, frame);
     }
     return true;

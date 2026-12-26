@@ -6,7 +6,7 @@ with and without an unassigned processing flag.
 Cases 27–48 isolate malformed blocks and compare independent positive controls.
 
 %file: BundleFormatProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"

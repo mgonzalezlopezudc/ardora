@@ -4,7 +4,8 @@ package ardora.linklayer.acousticfama;
 
 import inet.linklayer.common.WirelessInterface;
 
-// Unicast research interface. Configure static address resolution.
+// Configure static address resolution for unicast. Set mac.allowBroadcast
+// to enable one-hop broadcast DATA in addition to the default unicast service.
 module AcousticFamaInterface extends WirelessInterface
 {
     parameters:

@@ -98,6 +98,7 @@ class BellhopGenerationIntegration(testgeneratebellhopinputs.BellhopFixture):
         solver = os.environ["INET_BELLHOP_EXECUTABLE"]
         fixed = self.root / "fixed"
         generator.generate(self.request, fixed, solver)
+        self.assertTrue((fixed / "staging/mapping.json").exists())
         result = ChannelDataset(fixed / "playback")
         self.assertEqual(len(result.links), 2)
         self.assertEqual(len(list((fixed / "jobs").glob("*/link.arr"))), 6)
@@ -127,6 +128,7 @@ class BellhopGenerationIntegration(testgeneratebellhopinputs.BellhopFixture):
         self.prepare()
         moving = self.root / "moving"
         generator.generate(self.request, moving, solver)
+        self.assertFalse((moving / "staging/mapping.json").exists())
         result = MobileChannelDataset(moving / "playback")
         self.assertEqual(len(result.links), 2)
         self.assertEqual(len(result.links["a", "b"]), 5)

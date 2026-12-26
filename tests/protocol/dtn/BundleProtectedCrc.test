@@ -9,7 +9,7 @@ Pair a CRC-32C primary with a CRC-16 payload and mismatch the canonical
 array length and checksum type in two additional negative controls.
 
 %file: ProtectedCrcProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "BundleDeliveryProbe.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"

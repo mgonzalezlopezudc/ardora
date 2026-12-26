@@ -126,13 +126,13 @@ void UnderwaterForwarder::initialize(int stage)
     ApplicationBase::initialize(stage);
     if (stage == INITSTAGE_TRANSPORT_LAYER && useLiveDepth) {
         auto adapter = getModuleByPath(par("depthAdapterModule").stringValue());
-        if (!adapter || adapter == this || getContainingNode(adapter) != getContainingNode(this))
+        if (adapter == this || getContainingNode(adapter) != getContainingNode(this))
             throw cRuntimeError("Live DBR depth requires a same-node adapter");
         depthAdapterId = adapter->getId();
     }
     if (stage == INITSTAGE_TRANSPORT_LAYER && useLivePosition) {
         auto adapter = getModuleByPath(par("positionAdapterModule").stringValue());
-        if (!adapter || adapter == this || getContainingNode(adapter) != getContainingNode(this))
+        if (adapter == this || getContainingNode(adapter) != getContainingNode(this))
             throw cRuntimeError("Live VBF position requires a same-node adapter");
         positionAdapterId = adapter->getId();
     }

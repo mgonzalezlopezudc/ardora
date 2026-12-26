@@ -126,7 +126,7 @@ void AcousticFamaMac::configureNetworkInterface()
     networkInterface->setInterfaceToken(address.formInterfaceIdentifier());
     networkInterface->setMtu(mtu);
     // INET uses this flag to apply IPv4 next-hop address resolution.
-    // The MAC still refuses broadcast frames and needs an out-of-band resolver.
+    // Use static address resolution. Broadcast DATA requires allowBroadcast.
     networkInterface->setBroadcast(true);
     networkInterface->setMulticast(false);
 }

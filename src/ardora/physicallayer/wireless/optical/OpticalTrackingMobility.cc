@@ -70,7 +70,7 @@ class OpticalTrackingMobility : public MobilityBase
             auto rotation = Quaternion::rotationFromTo(axis, desired);
             double angle = 2 * std::atan2(rotation.getV().length(), rotation.getS());
             double step = std::min(angle, radiansPerSecond * interval.dbl());
-            if (step > 0 && angle > 0) {
+            if (step > 0) {
                 // Construct the exact bounded rotation. The general slerp helper
                 // approximates small rotations with linear interpolation.
                 lastOrientation = Quaternion(rotation.getV() / rotation.getV().length(), step) * lastOrientation;

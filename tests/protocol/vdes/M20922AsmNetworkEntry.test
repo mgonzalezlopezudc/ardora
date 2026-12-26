@@ -9,10 +9,7 @@ on each channel in every slot of the first minute.
 %includes:
 #include "AsmAccessTestSupport.h"
 
-%activity:
-EV << "ASM access fixture compiled\n";
-
-%global:
+%module: StartupSweepProbe
 using namespace inet;
 using namespace inet::vdes;
 using namespace inet::vdes::asm_;
@@ -69,7 +66,7 @@ class StartupSweepProbe : public cSimpleModule
 };
 Define_Module(StartupSweepProbe);
 
-%file: startup.ned
+%file: test.ned
 import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;

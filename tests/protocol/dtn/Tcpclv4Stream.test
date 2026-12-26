@@ -3,7 +3,7 @@ Exercise fixed TCPCLv4 contact, session, segmented transfer, acknowledgment
 and termination vectors over native INET TCP in both socket read modes.
 
 %file: endpoint.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include <algorithm>
 #include <stdexcept>
 

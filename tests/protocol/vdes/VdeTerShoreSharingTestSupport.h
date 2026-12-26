@@ -179,9 +179,8 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                 scheduleAt(SimTime(108), action);
                 break;
             case 6:
-                // At 52° latitude the two service boundaries are about
-                // 229 m either side of the origin. Both ships are 180 m
-                // from the centre, still inside both service areas.
+                // Both ships remain in the overlap through 83 s. They leave x = 0
+                // at 80 s and reach x = ±180 m, short of the ±229 m boundaries.
                 expectShore(0, 244000001);
                 expectShore(1, 244000002);
                 if (simTime() < SimTime(83)) {

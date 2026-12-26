@@ -2,6 +2,7 @@
 Compare an independently packed 117-byte simplex bulletin and reject unsupported maps.
 
 %includes:
+#include "../TestBytes.h"
 #include "ardora/linklayer/vdes/ter/VdeTerBulletin.h"
 
 %global:
@@ -10,9 +11,7 @@ using namespace inet::vdes::ter;
 
 %activity:
 const std::string hex = "0000000b00030f0100504504870c208208200320640660e80160e80160e80160e80160e8010002a30f43805281e691ab";
-std::vector<uint8_t> expected;
-for (size_t i = 0; i < hex.size(); i += 2)
-    expected.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+auto expected = fromHex(hex);
 expected.resize(117, 0);
 expected.back() = 0x7d;
 

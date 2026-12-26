@@ -54,6 +54,8 @@ check-standards: check-project
 	python3 doc/project/enforcement/check_standards.py
 
 check-project:
+	# Catch shadowed tests, always-true tuple assertions and self-comparisons.
+	uv run --with ruff==0.14.10 ruff check --isolated --select F811,F631,PLR0124 tests examples showcases doc/project
 	uv run --with 'markdown-it-py>=3,<5' python doc/project/enforcement/check_project.py
 	uv run --with 'markdown-it-py>=3,<5' python -m unittest discover -s doc/project/enforcement
 	python3 doc/project/enforcement/fixtures.py

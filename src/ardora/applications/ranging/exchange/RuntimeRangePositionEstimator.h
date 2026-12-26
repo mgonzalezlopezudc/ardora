@@ -19,8 +19,9 @@ namespace inet {
 /**
  * @ingroup maritime_underwater
  *
- * Estimates a static 3D position from anchor ranges in one frame. Check the result status before
- * using the position because samples can expire and the geometry can be rank deficient.
+ * Estimates a 3D position from anchor ranges in one frame. The default assumes a static
+ * platform. Motion compensation uses dead reckoning between observations. Check the result
+ * status before using the position because samples can expire and the geometry can be rank deficient.
  */
 class INET_API RuntimeRangePositionEstimator : public ApplicationBase
 {

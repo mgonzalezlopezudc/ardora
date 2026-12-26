@@ -1102,7 +1102,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
                 ((propulsionPower > power::W(0) || hotelPower > power::W(0)) && !energySource) ||
                 (missionWaypoint.has_value() != missionReturnWaypoint.has_value()) ||
                 (missionWaypoint && (!storage || (energyAware && (!surveyedApproach || !surveyedBerth)))) ||
-                (adaptiveCharging && (!missionWaypoint || !energyAware || !storage ||
+                (adaptiveCharging && (!missionWaypoint || !energyAware ||
                     chargingPower.get() <= hotelPower.get() + radioPowerBudget)))
                 throw cRuntimeError("Invalid docking charge or lease configuration");
             consumedPower = hotelPower;

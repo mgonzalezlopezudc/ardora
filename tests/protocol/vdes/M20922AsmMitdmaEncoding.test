@@ -2,23 +2,16 @@
 Compare independent Table 20 and Table 27 vectors with differential MITDMA reservations.
 
 %includes:
+#include "../TestBytes.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 
 %global:
 using namespace inet;
 using namespace inet::vdes::asm_;
 
-static std::vector<uint8_t> octets(const std::string& hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-    return bytes;
-}
-
 %activity:
 // At 100, starts 130, 180 and 254 have increments 30, 50 and 74.
-const auto first = octets("01108891a2b3c01845ab960000000000000000000000000000000000000000000000000000000000501eccb4acffec502e");
+const auto first = fromHex("01108891a2b3c01845ab960000000000000000000000000000000000000000000000000000000000501eccb4acffec502e");
 const Packet entry("Independent MITDMA entry", makeShared<BytesChunk>(first));
 const auto decoded = decodeAsmMitdmaFrame(entry);
 if (!decoded || decoded->getBlockCounter() != 5 || decoded->getBlockId() != 0 || decoded->getApplicationBitsArraySize() != 24 ||
@@ -28,9 +21,9 @@ if (!decoded || decoded->getBlockCounter() != 5 || decoded->getBlockId() != 0 ||
     throw cRuntimeError("Incorrect MITDMA fields or encoding for Link ID 1");
 
 // At 130, starts 180, 254 and 280 move into the three fields.
-auto continued = octets("07108891a2b3c00857");
+auto continued = fromHex("07108891a2b3c00857");
 continued.resize(124, 0);
-const auto tail = octets("4132d2b1a4ae50bdd4");
+const auto tail = fromHex("4132d2b1a4ae50bdd4");
 continued.insert(continued.end(), tail.begin(), tail.end());
 const Packet next("Independent MITDMA continuation", makeShared<BytesChunk>(continued));
 const auto second = decodeAsmMitdmaFrame(next);

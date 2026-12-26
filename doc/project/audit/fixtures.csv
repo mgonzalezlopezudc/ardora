@@ -88,7 +88,7 @@ tests/module/ImportedAcousticMobile_1.test,0,29,exception+diagnostic+stdout
 tests/module/ImportedAcousticOverlap_1.test,0,8,exception+stdout
 tests/module/ImportedAcousticPer_1.test,0,8,exception+file+stdout
 tests/module/ImportedAcousticSpectrum_1.test,0,4,exception+diagnostic+stdout
-tests/module/ImportedGeneratedAcoustic_1.test,0,1,exception+stdout
+tests/module/ImportedGeneratedAcoustic_1.test,0,5,exception+stdout
 tests/module/JanusAcousticNoiseObservation_1.test,0,9,exception+stdout
 tests/module/JanusMacDestruction_1.test,0,5,exception+diagnostic+stdout
 tests/module/JanusNodeInvalidApplication_1.test,0,0,diagnostic+stdout
@@ -96,7 +96,7 @@ tests/module/JanusNode_1.test,0,6,exception+stdout
 tests/module/LossyTwoRayInterference_1.test,0,0,stdout
 tests/module/MarineDtnObservationSink_1.test,0,12,exception+file+stdout
 tests/module/MarineGatewayConfigurationInvalid_1.test,0,0,diagnostic+stdout
-tests/module/MarineGatewayQueueSelection_1.test,0,1,exception+stdout
+tests/module/MarineGatewayQueueSelection_1.test,0,14,exception+stdout
 tests/module/MarineGatewayQueue_1.test,0,39,exception+stdout
 tests/module/MarineObservationBatchAdmission_1.test,0,3,exception+file
 tests/module/MarineObservationBatchWait_1.test,0,0,diagnostic
@@ -134,8 +134,8 @@ tests/module/VdesRadioNodes_1.test,0,3,exception+stdout
 tests/protocol/acoustic/AcousticAloha.test,0,41,exception+stdout
 tests/protocol/acoustic/AcousticCsma.test,0,39,exception+diagnostic+stdout
 tests/protocol/acoustic/AcousticModemTiming.test,0,6,exception+stdout
-tests/protocol/acoustic/AcousticSlottedAccess.test,0,1,exception+stdout
-tests/protocol/acoustic/AcousticTdma.test,0,1,exception+stdout
+tests/protocol/acoustic/AcousticSlottedAccess.test,0,42,exception+stdout
+tests/protocol/acoustic/AcousticTdma.test,0,26,exception+stdout
 tests/protocol/acoustic/TLohi.test,0,7,exception+stdout
 tests/protocol/acoustic/TLohiPilotContenderCount.test,0,4,exception+stdout
 tests/protocol/acousticfama/SlottedFama.test,0,34,exception+stdout

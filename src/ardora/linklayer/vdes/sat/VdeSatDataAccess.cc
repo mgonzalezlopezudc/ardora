@@ -74,8 +74,7 @@ void VdeSatMac::submitSegment(const VdeServiceRequest& message, int socket)
         session.request = std::move(request);
         session.retries = getAccessSettings().getFragmentRetries();
         session.downlinkMode = preferSharedDownlink && sharedFluxAllowed && mapForBand(true) ? 28 : downlinkMode;
-        const auto capacity = physicallayer::getVdesPhyMode(session.downlinkMode).informationBytes - 19;
-        session.fragments.resize((session.request->segment.size() + capacity - 1) / capacity);
+        session.fragments.resize(fragmentCount(session.request->segment.size(), session.downlinkMode));
         auto& current = dataSessions.emplace(session.key, std::move(session)).first->second;
         const auto next = nextAsc(firstSlotAtOrAfter(simTime() + downlinkLead()));
         if (!next)
@@ -225,8 +224,7 @@ bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
             if (!session.rows.empty() || session.fragments.front().firstTransmission)
                 continue;
             session.downlinkMode = downlinkMode;
-            const auto capacity = physicallayer::getVdesPhyMode(downlinkMode).informationBytes - 19;
-            session.fragments.resize((session.request->segment.size() + capacity - 1) / capacity);
+            session.fragments.resize(fragmentCount(session.request->segment.size(), downlinkMode));
             return queueAllocation(session, subframe);
         }
         auto grant = makeShared<VdeSatAllocation>();
@@ -406,8 +404,7 @@ bool VdeSatMac::handleDataControl(const Ptr<const VdeSatMessage>& message, const
                 if (!downlink) {
                     session.request = std::move(pendingUplink->request);
                     pendingUplink.reset();
-                    const auto capacity = physicallayer::getVdesPhyMode(mode).informationBytes - 19;
-                    session.fragments.resize((session.request->segment.size() + capacity - 1) / capacity);
+                    session.fragments.resize(fragmentCount(session.request->segment.size(), mode));
                 }
                 current = dataSessions.emplace(key, std::move(session)).first;
             }

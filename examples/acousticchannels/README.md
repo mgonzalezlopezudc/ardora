@@ -95,6 +95,11 @@ playback copies and provenance. The v2 request pins trajectory contents by
 SHA-256. Changes in position between snapshots use hold-last replay, and the
 generator validates geometry at snapshot times.
 
+Only fixed jobs need `staging/mapping.json` for the offline converter.
+Moving jobs use the tracks in `inputs/` and the staged arrivals directly.
+The archived moving fixture retains an older mapping for reproducibility.
+It omits moving endpoints, so use its `playback` directory for replay.
+
 ## Convert BELLHOP arrivals offline
 
 The converter accepts the qualified lossless 2D ASCII point-source

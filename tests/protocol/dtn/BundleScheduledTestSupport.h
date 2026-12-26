@@ -5,7 +5,7 @@
 #ifndef __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 #define __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/dtn/BundleUdpCla.h"

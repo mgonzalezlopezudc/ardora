@@ -10,7 +10,7 @@ Cases 25–29 repeat after successful delivery with one or two entries,
 8 or 10 bytes and a second ADU before or after the first expires.
 
 %file: probe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"

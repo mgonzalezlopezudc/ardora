@@ -178,10 +178,19 @@ xychart-beta
 *Figure 2. Samples are equally spaced on this categorical axis. The trace
 has irregular time intervals. The last sample ties the initial minimum.*
 
-In the release burst run, requests 1 and 2 succeeded, 3 was interrupted,
-4–6 received no allocation and 7 was outstanding at 190 s. The single
-request control sends a larger payload. These are scheduling checks and
-cannot isolate the effect of traffic rate on delivery.
+In release run 0 with seed 1, all seven requests completed before the
+190 s cutoff. Requests 1 and 2 succeeded. The bulletin expired at 60 s,
+interrupting request 3. Requests 4–7 exhausted their retries without an
+allocation. The single-request control sends a larger payload and was
+interrupted at 60 s. These scheduling checks cannot isolate the effect of
+traffic rate on delivery.
+
+To check the last completion, look for ship 0's Message 90 transmissions
+at 154.8, 161.28, 170.08 and 179.04 s. After the third retry, the sender
+waits until the end of the transmission slot and 235 response slots, plus
+two 1 ms arrival margins. The deadline is
+`179.04 + 236 × 60 / 2250 + 0.002 = 185.335333… s`. Request 7 therefore
+counts as a completion and a failed transfer.
 
 ## Reproduce the checks
 

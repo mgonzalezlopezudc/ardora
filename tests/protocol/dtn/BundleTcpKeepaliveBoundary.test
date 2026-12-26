@@ -4,7 +4,7 @@ negotiated receive deadline. Delay a real peer's KEEPALIVE at the CLA socket
 boundary. A preceding data ACK resets the outgoing one-second timer.
 
 %file: KeepaliveProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "BundleDeliveryProbe.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"

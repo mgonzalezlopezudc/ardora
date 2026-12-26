@@ -13,7 +13,7 @@ bool AsmMitdmaMessageSerializer::isValidState(const AsmMitdmaMessage& message)
     const auto count = message.getBlockCounter();
     const auto block = message.getBlockId();
     const auto addressed = message.getMessageId() == 3;
-    if (count > MAX_BLOCKS || block >= MAX_BLOCKS || block + count > MAX_BLOCKS)
+    if (block >= MAX_BLOCKS || block + count > MAX_BLOCKS)
         return false;
     if (count == 0) {
         const auto& high = message.getReservations(0);

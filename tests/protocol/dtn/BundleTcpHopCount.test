@@ -5,7 +5,7 @@ checks the incremented bundle bytes before the native destination delivers.
 Two Age controls delay the outgoing contact until after relay admission.
 
 %file: HopCountWirePeer.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"

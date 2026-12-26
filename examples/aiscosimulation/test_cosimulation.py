@@ -653,6 +653,8 @@ raise SystemExit(peer.main())
         radius_m = radius_n * (1 - e2) / factor
         measured = (radius_n * math.cos(latitude) * math.radians(delivery.longitude / 600000 + 8.39),
                     -radius_m * math.radians(delivery.latitude / 600000 - 43.36))
-        self.assertLessEqual(math.dist(measured, predicted), 0.3)
-        self.assertGreater(math.dist(predicted, continued), 0.6)
-        self.assertGreater(math.dist(predicted, (state.x, state.y)), 0.6)
+        # A report just after the turn can distinguish tracks even when their tolerance circles overlap.
+        tolerance_m = 0.3
+        self.assertLessEqual(math.dist(measured, predicted), tolerance_m)
+        self.assertGreater(math.dist(measured, continued), tolerance_m)
+        self.assertGreater(math.dist(measured, (state.x, state.y)), tolerance_m)

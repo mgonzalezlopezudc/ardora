@@ -253,7 +253,7 @@ Define_Module(SecondBundleConsumer);
 } // namespace BundleTcpSession
 
 %file: FragmentReplayPeer.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include <set>
 #include <map>
 

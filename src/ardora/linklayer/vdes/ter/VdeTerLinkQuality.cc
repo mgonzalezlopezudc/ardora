@@ -11,7 +11,7 @@ namespace inet::vdes::ter {
 
 void VdeTerLinkQuality::add(double meanSnir, uint8_t linkId)
 {
-    if (!(meanSnir > 0) || std::isnan(meanSnir))
+    if (!(meanSnir > 0))
         return;
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
     const auto symbolSinr = 10 * std::log10(meanSnir * mode.bandwidth.get() / mode.symbolRate);

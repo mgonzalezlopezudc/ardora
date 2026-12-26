@@ -6,7 +6,8 @@ package ardora.applications.ranging.exchange;
 
 import inet.common.SimpleModule;
 
-// Static laboratory two-way timing with directly connected whole-frame radios.
+// Measures two-way travel time with directly connected whole-frame radios.
+// The default observation time is the end of the request transmission.
 simple SyntheticRangingEndpoint extends SimpleModule
 {
     parameters:
@@ -39,7 +40,7 @@ simple SyntheticRangingEndpoint extends SimpleModule
         double anchorScoreMaxAge @unit(s) = default(0.75s); // Maximum age of position covariance feedback.
         double anchorRevisitInterval @unit(s) = default(12s); // Prioritize an eligible anchor that has not been attempted for this interval.
         double anchorFailureBackoff @unit(s) = default(anchorSelectionModule != "" ? 5s : 0s); // Defer an anchor after a transmitted request expires; zero disables deferral.
-        bool timestampAtMidpoint = default(false); // Stamp valid range observations at the request-end/reply-start midpoint for moving platforms.
+        bool timestampAtMidpoint = default(false); // For moving platforms, stamp valid ranges halfway between request transmission start and reply reception start.
         string estimatorModule = default(""); // optional same-node estimator
         @class(SyntheticRangingEndpoint);
         @lifecycleSupport;

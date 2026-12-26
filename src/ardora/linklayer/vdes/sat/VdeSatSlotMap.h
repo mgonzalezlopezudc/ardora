@@ -62,6 +62,9 @@ class INET_API VdeSatSlotMap
     std::vector<VdeSatOpportunity> opportunities;
     int subframes = 0;
 
+    std::optional<VdeSatOpportunity> findInSubframe(VdeSatSlotFunction function, int64_t subframe,
+        std::optional<int> logicalChannel) const;
+
   public:
     /**
      * Build a one-minute schedule including guard slots. Return no value if the layout cannot

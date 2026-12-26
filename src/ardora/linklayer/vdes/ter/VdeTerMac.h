@@ -294,6 +294,8 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     bool prepareDataFrame(VdeTerTransmitSession& session, int64_t frame);
     void sendDataPosition(VdeTerTransmitSession& session, VdeTerTransmitSession::Frame& frame);
     simtime_t sessionResponseEnd(int64_t frame, int lane) const;
+    bool canUseSessionGrant(const VdeTerAssignment& grant) const;
+    simtime_t renewalDeadline(const VdeTerAssignment& grant, int64_t frame) const;
     simtime_t transmitSessionWake(const VdeTerTransmitSession& session) const;
     void stepTransmitSession(VdeTerTransmitSession& session);
     void processSessionResponse(const VdeTerAcknowledgment *ack, const VdeTerResourceAllocation *renewal,

@@ -16,7 +16,7 @@ position controls whether the fifth or fourth tier is needed.
 #include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
 #include "ardora/linklayer/vdes/ter/VdeTerMac.h"
 
-%global:
+%module: MixedTraffic
 using namespace inet;
 using namespace inet::vdes;
 using namespace inet::vdes::ter;
@@ -144,10 +144,7 @@ class MixedTraffic : public cSimpleModule, public cListener
 };
 Define_Module(MixedTraffic);
 
-%activity:
-EV << "ASM access fixture compiled\n";
-
-%file: layout.ned
+%file: test.ned
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.vdes.VdesVessel;
 import ardora.physicallayer.wireless.vdes.VdesRadio;

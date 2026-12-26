@@ -212,7 +212,7 @@ class INET_API UnderwaterForwarder : public ApplicationBase, public UdpSocket::I
     void updateLivePosition(const std::array<int64_t, 3>& positionMm, simtime_t exclusiveExpiry);
     /** Invalidate the current 3D position estimate and discard pending forwards that relied on it. */
     void withdrawLivePosition();
-    ~UnderwaterForwarder() override { if (timer != nullptr) cancelAndDelete(timer); }
+    ~UnderwaterForwarder() override { cancelAndDelete(timer); }
 };
 
 } // namespace inet

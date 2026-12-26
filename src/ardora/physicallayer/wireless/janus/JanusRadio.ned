@@ -4,7 +4,7 @@ package ardora.physicallayer.wireless.janus;
 
 import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
 
-// Abstract radio for the original JANUS band and an unextended baseline packet.
+// Models baseline packets, wake tones and encoded cargo in the original JANUS band.
 module JanusRadio extends Radio
 {
     parameters:

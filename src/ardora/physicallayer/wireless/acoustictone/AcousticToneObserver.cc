@@ -20,7 +20,7 @@ namespace inet::physicallayer {
 /**
  * @ingroup maritime_acoustic
  *
- * Observes the dedicated tone band to supply a binary contention result to the access policy.
+ * Reports busy, quiet or incomplete rounds and counts distinct remote pilots when enabled.
  */
 class AcousticToneObserver : public cSimpleModule
 {

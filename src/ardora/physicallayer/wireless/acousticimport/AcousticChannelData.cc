@@ -122,8 +122,10 @@ int64_t decimalTicks(const std::string& value, int scaleExponent)
 
 simtime_t timeValue(const std::string& value, int datasetExponent)
 {
-    decimalTicks(value, datasetExponent);
-    return SimTime::fromRaw(decimalTicks(value, SimTime::getScaleExp()));
+    const int simulationExponent = SimTime::getScaleExp();
+    if (datasetExponent != simulationExponent)
+        decimalTicks(value, datasetExponent);
+    return SimTime::fromRaw(decimalTicks(value, simulationExponent));
 }
 
 double decimalNumber(const std::string& value)

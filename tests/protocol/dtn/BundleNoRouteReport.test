@@ -2,7 +2,7 @@
 Check static UDP no-known-route deletion and its status reports.
 
 %file: NoRouteProbe.cc
-#include "BundleTestBytes.h"
+#include "../TestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"

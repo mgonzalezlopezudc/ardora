@@ -30,7 +30,7 @@ const ITransmission *AcousticPerTransmitter::createTransmission(const IRadio *ra
     auto payloadLength = packet->getDataLength() - header->getChunkLength();
     if (payloadLength != b(par("payloadLength")))
         throw cRuntimeError("Packet length does not match the configured acoustic PER profile");
-    auto request = const_cast<Packet *>(packet)->findTag<SignalBitrateReq>();
+    auto request = packet->findTag<SignalBitrateReq>();
     auto effectiveBitrate = request ? request->getDataBitrate() : bitrate;
     if (!(effectiveBitrate > bps(0)) || effectiveBitrate != bps(par("profileBitrate")))
         throw cRuntimeError("Packet bitrate does not match the configured acoustic PER profile");

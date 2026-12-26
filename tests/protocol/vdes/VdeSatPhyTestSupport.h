@@ -40,8 +40,7 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
     using BoardId = std::pair<int, int>; // Satellite ID and bulletin version
     std::vector<BoardId> decodedBoards;
     std::map<BoardId, simtime_t> arrivalEnds;
-    std::vector<std::pair<simtime_t, double>> uplinks;
-    std::vector<std::pair<simtime_t, double>> downlinks;
+    std::vector<double> uplinkPowers;
 
     static void require(bool test, const char *description)
     {
@@ -234,7 +233,8 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             require(std::abs(position.x - (6978137. - 610000. * 2 / 6)) < 1e-8 &&
                 std::abs(position.y - 2600000. * 2 / 6) < 1e-8, "Prescribed ECEF samples were not interpolated");
         }
-        (uplink ? uplinks : downlinks).emplace_back(delay, power);
+        if (uplink)
+            uplinkPowers.push_back(power);
     }
 
     virtual void finish() override
@@ -242,7 +242,7 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
         if (scenario == "timing")
             require(decodedUplink == 1 && decodedDownlink == 1, "Sat PHY timing exchange did not decode at both ends");
         else if (scenario == "propagation")
-            require(decodedUplink == 1 && uplinks.size() == 1 && uplinks.front().second > 0, "A clear propagation path did not decode");
+            require(decodedUplink == 1 && uplinkPowers.size() == 1 && uplinkPowers.front() > 0, "A clear propagation path did not decode");
         else if (scenario == "interference") {
             const BoardId first{7, 0x123}, other{8, 0x123}, clear{7, 0x124};
             require(arrivalEnds.size() == 3 && arrivalEnds.at(other) - arrivalEnds.at(first) == interferenceOffset() &&
@@ -258,12 +258,12 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             require(decodedBoards == expected, "Wrong satellite ID or bulletin version decoded during interference or recovery");
         }
         else if (variant == 2)
-            require(uplinks.size() == 2 && uplinks.front().second > 0 && uplinks.back().second == 0 && decodedUplink == 1,
+            require(uplinkPowers.size() == 2 && uplinkPowers.front() > 0 && uplinkPowers.back() == 0 && decodedUplink == 1,
                 "Visibility did not change across the prescribed trajectory");
         else if (variant == 0)
-            require(uplinks.size() == 1 && uplinks.front().second > 0 && decodedUplink == 1, "The inclusive 3000 km range did not decode");
+            require(uplinkPowers.size() == 1 && uplinkPowers.front() > 0 && decodedUplink == 1, "The inclusive 3000 km range did not decode");
         else
-            require(uplinks.size() == 1 && uplinks.front().second == 0 && decodedUplink == 0,
+            require(uplinkPowers.size() == 1 && uplinkPowers.front() == 0 && decodedUplink == 0,
                 "An out-of-range or blocked satellite path retained received power");
         EV << "VDE-SAT PHY observations passed\n";
     }

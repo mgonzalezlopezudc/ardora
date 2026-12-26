@@ -2,6 +2,7 @@
 Compare ASM Message 2 with an independent MSB-first block, including integrity, nonzero padding and receive error rejection.
 
 %includes:
+#include "../TestBytes.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/printer/PacketPrinter.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
@@ -10,18 +11,10 @@ Compare ASM Message 2 with an independent MSB-first block, including integrity, 
 using namespace inet;
 using namespace inet::vdes::asm_;
 
-static std::vector<uint8_t> octets(const std::string& hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-    return bytes;
-}
-
 %activity:
 // Table 28 header plus a 16-bit identifier, five payload bits and 275 zero padding bits.
 // The CRC oracle divides the entire padded bit string in GF(2), independently of the INET CRC helper.
-const auto valid = octets("01228891a2b3c01545aba8000000000000000000000000000000000000000000000000000000000000000000008dd3596d");
+const auto valid = fromHex("01228891a2b3c01545aba8000000000000000000000000000000000000000000000000000000000000000000008dd3596d");
 Packet packet("Independent ASM frame", makeShared<BytesChunk>(valid));
 auto message = decodeAsmFrame(packet);
 if (!message || message->getSourceId() != 0x12345678 || message->getRepeatIndicator() != 1 ||
@@ -50,7 +43,7 @@ expectRejection("Short block", bytes);
 bytes = valid;
 bytes.front() = 99;
 expectRejection("Wrong Link ID", bytes);
-bytes = octets("01228891a2b3c01545abac00000000000000000000000000000000000000000000000000000000000000000000e4c27694");
+bytes = fromHex("01228891a2b3c01545abac00000000000000000000000000000000000000000000000000000000000000000000e4c27694");
 expectRejection("Nonzero padding with a correct CRC", bytes);
 packet.setBitError(true);
 if (decodeAsmFrame(packet))
@@ -71,10 +64,10 @@ const ModeVector modes[] = {
     {7, 132, 928, "1000000000cbf34975"},
 };
 for (const auto& mode : modes) {
-    auto expected = octets("00108891a2b3c01045ab");
+    auto expected = fromHex("00108891a2b3c01045ab");
     expected[0] = mode.linkId;
     expected.resize(1 + mode.informationBytes - 9, 0);
-    const auto tail = octets(mode.suffix);
+    const auto tail = fromHex(mode.suffix);
     expected.insert(expected.end(), tail.begin(), tail.end());
     const Packet multiSlot("Independent multi-slot ASM frame", makeShared<BytesChunk>(expected));
     const auto decoded = decodeAsmMitdmaFrame(multiSlot);
@@ -154,12 +147,12 @@ const auto checkAck = [](const std::vector<uint8_t>& bytes, unsigned mask) {
         encodeAsmDeliveryFrame(5, ack)->getBytes() != bytes)
         throw cRuntimeError("Wrong ASM acknowledgment for expected mask 0x%04x", mask);
 };
-checkAck(octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c"), 0);
-checkAck(octets("0551c03ade68a9d6f3458a0028c800000000000000000000000000000000000000bc027f46"), 0x4005);
+checkAck(fromHex("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c"), 0);
+checkAck(fromHex("0551c03ade68a9d6f3458a0028c800000000000000000000000000000000000000bc027f46"), 0x4005);
 // Table 31. One missing block at a time distinguishes reversed mask
 // indexing even if a multi-bit test vector happens to be symmetric.
 for (unsigned bit = 0; bit < 15; ++bit) {
-    auto wire = octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
+    auto wire = fromHex("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
     const unsigned mask = 1u << bit;
     wire[10] |= mask >> 13;
     wire[11] |= (mask >> 5) & 255;
@@ -168,7 +161,7 @@ for (unsigned bit = 0; bit < 15; ++bit) {
     checkAck(wire, mask);
 }
 // All 15 losses still leave the unused mask bit clear.
-auto allMissing = octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
+auto allMissing = fromHex("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
 allMissing[10] |= 3;
 allMissing[11] = 0xff;
 allMissing[12] = 0xf8;

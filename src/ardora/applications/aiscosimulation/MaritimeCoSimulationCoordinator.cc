@@ -83,12 +83,17 @@ MaritimeCoSimulationCoordinator::~MaritimeCoSimulationCoordinator()
         ::close(socketFd);
 }
 
-int64_t MaritimeCoSimulationCoordinator::deadline() const
+static int64_t monotonicNanoseconds()
 {
     timespec now;
     if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
         throw cRuntimeError("Cannot read monotonic clock");
-    int64_t current = int64_t(now.tv_sec) * 1000000000 + now.tv_nsec;
+    return int64_t(now.tv_sec) * 1000000000 + now.tv_nsec;
+}
+
+int64_t MaritimeCoSimulationCoordinator::deadline() const
+{
+    const int64_t current = monotonicNanoseconds();
     if (timeout > (std::numeric_limits<int64_t>::max() - current) / 1e9)
         throw cRuntimeError("Deadline exceeds monotonic clock range");
     return current + int64_t(timeout * 1e9);
@@ -97,19 +102,14 @@ int64_t MaritimeCoSimulationCoordinator::deadline() const
 static void awaitSocket(int fd, short events, int64_t end)
 {
     for (;;) {
-        timespec now;
-        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
-            throw cRuntimeError("Cannot read monotonic clock");
-        int64_t remaining = end - int64_t(now.tv_sec) * 1000000000 - now.tv_nsec;
+        const int64_t remaining = end - monotonicNanoseconds();
         if (remaining <= 0)
             throw cRuntimeError("Maritime controller deadline exceeded");
         int wait = int(std::min<int64_t>((remaining - 1) / 1000000 + 1, INT_MAX));
         pollfd descriptor = {fd, events, 0};
         int result = poll(&descriptor, 1, wait);
         if (result > 0) {
-            if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
-                throw cRuntimeError("Cannot read monotonic clock");
-            if (end - int64_t(now.tv_sec) * 1000000000 - now.tv_nsec <= 0)
+            if (monotonicNanoseconds() >= end)
                 throw cRuntimeError("Maritime controller deadline exceeded");
             if (descriptor.revents & events)
                 return;

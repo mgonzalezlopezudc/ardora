@@ -3,6 +3,7 @@ Exercise static TDMA through the real acoustic IPv4/UDP stack. Check assigned
 slots, physically delayed overlap, local RX interruption and MAC oversize drop.
 
 %file: observer.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/Simsignals_m.h"
@@ -12,8 +13,6 @@ slots, physically delayed overlap, local RX interruption and MAC oversize drop.
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/queueing/contract/IPacketQueue.h"
-
-#define REQUIRE(expression) do { if (!(expression)) throw cRuntimeError("REQUIRE failed at line %d: %s", __LINE__, #expression); } while (false)
 
 using namespace inet;
 using namespace inet::physicallayer;
@@ -69,16 +68,16 @@ class TdmaObserver : public cSimpleModule, public cListener
     {
         if (signal == transmissionStartedSignal) {
             auto tx = check_and_cast<const ITransmission *>(value);
-            REQUIRE(tx->getStartTime() == simTime());
-            REQUIRE(tx->getDuration() == SimTime(996, SIMTIME_MS));
-            REQUIRE(tx->getPacket()->getDataLength() == B(112));
+            PROTOCOL_CHECK(tx->getStartTime() == simTime());
+            PROTOCOL_CHECK(tx->getDuration() == SimTime(996, SIMTIME_MS));
+            PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(112));
             (source == firstRadio ? firstTx : secondTx).push_back(simTime());
         }
         else if (signal == IRadioMedium::signalArrivalStartedSignal) {
             auto reception = check_and_cast<const IReception *>(value);
             auto endRadio = endSink->getParentModule()->getSubmodule("wlan", 0)->getSubmodule("radio");
             if (reception->getReceiverRadio() == check_and_cast<IRadio *>(endRadio)) {
-                REQUIRE(reception->getStartTime() == simTime());
+                PROTOCOL_CHECK(reception->getStartTime() == simTime());
                 endArrivals.emplace_back(reception->getStartTime(), reception->getEndTime());
             }
         }
@@ -89,11 +88,11 @@ class TdmaObserver : public cSimpleModule, public cListener
         }
         else if (signal == packetReceivedSignal) {
             auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
-            REQUIRE(bytes.size() == 49);
-            REQUIRE(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 49);
-            REQUIRE(bytes[4] == 0 && bytes[5] == 0 && bytes[6] == 0 && bytes[7] == 0);
+            PROTOCOL_CHECK(bytes.size() == 49);
+            PROTOCOL_CHECK(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 49);
+            PROTOCOL_CHECK(bytes[4] == 0 && bytes[5] == 0 && bytes[6] == 0 && bytes[7] == 0);
             for (size_t i = 8; i < bytes.size(); i++)
-                REQUIRE(bytes[i] == 63);
+                PROTOCOL_CHECK(bytes[i] == 63);
             (source == secondSink ? secondDelivery : endDelivery).push_back(simTime());
         }
         else if (signal == packetDroppedSignal) {
@@ -101,7 +100,7 @@ class TdmaObserver : public cSimpleModule, public cListener
             if (reason == INCORRECTLY_RECEIVED)
                 incorrect.push_back(simTime());
             else if (reason == PACKET_TOO_BIG) {
-                REQUIRE(check_and_cast<Packet *>(value)->getDataLength() == B(78));
+                PROTOCOL_CHECK(check_and_cast<Packet *>(value)->getDataLength() == B(78));
                 oversized.push_back(simTime());
             }
         }
@@ -111,38 +110,38 @@ class TdmaObserver : public cSimpleModule, public cListener
     virtual void finish() override
     {
         if (scenario == 0 || scenario == 1 || scenario == 5) {
-            REQUIRE(firstTx == std::vector<simtime_t>({SimTime(2), SimTime(6)}));
-            REQUIRE(secondTx == std::vector<simtime_t>({SimTime(4)}));
-            REQUIRE(endArrivals == (std::vector<std::pair<simtime_t, simtime_t>>{
+            PROTOCOL_CHECK(firstTx == std::vector<simtime_t>({SimTime(2), SimTime(6)}));
+            PROTOCOL_CHECK(secondTx == std::vector<simtime_t>({SimTime(4)}));
+            PROTOCOL_CHECK(endArrivals == (std::vector<std::pair<simtime_t, simtime_t>>{
                     {SimTime(2100, SIMTIME_MS), SimTime(3096, SIMTIME_MS)},
                     {SimTime(4100, SIMTIME_MS), SimTime(5096, SIMTIME_MS)},
                     {SimTime(6100, SIMTIME_MS), SimTime(7096, SIMTIME_MS)}}));
-            REQUIRE(endDelivery == std::vector<simtime_t>({SimTime(3096, SIMTIME_MS), SimTime(5096, SIMTIME_MS), SimTime(7096, SIMTIME_MS)}));
-            REQUIRE(incorrect.empty());
+            PROTOCOL_CHECK(endDelivery == std::vector<simtime_t>({SimTime(3096, SIMTIME_MS), SimTime(5096, SIMTIME_MS), SimTime(7096, SIMTIME_MS)}));
+            PROTOCOL_CHECK(incorrect.empty());
             if (scenario == 5)
-                REQUIRE(oversized == std::vector<simtime_t>({SimTime(2996, SIMTIME_MS)}));
+                PROTOCOL_CHECK(oversized == std::vector<simtime_t>({SimTime(2996, SIMTIME_MS)}));
             else
-                REQUIRE(oversized.empty());
+                PROTOCOL_CHECK(oversized.empty());
         }
         else {
-            REQUIRE(firstTx == std::vector<simtime_t>({SimTime(2)}));
+            PROTOCOL_CHECK(firstTx == std::vector<simtime_t>({SimTime(2)}));
             if (scenario == 2) {
-                REQUIRE(secondTx == std::vector<simtime_t>({SimTime(4)}));
-                REQUIRE(endArrivals == (std::vector<std::pair<simtime_t, simtime_t>>{
+                PROTOCOL_CHECK(secondTx == std::vector<simtime_t>({SimTime(4)}));
+                PROTOCOL_CHECK(endArrivals == (std::vector<std::pair<simtime_t, simtime_t>>{
                         {SimTime(3600, SIMTIME_MS), SimTime(4596, SIMTIME_MS)},
                         {SimTime(4100, SIMTIME_MS), SimTime(5096, SIMTIME_MS)}}));
-                REQUIRE(std::find(incorrect.begin(), incorrect.end(), SimTime(4596, SIMTIME_MS)) != incorrect.end());
-                REQUIRE(endDelivery.empty());
+                PROTOCOL_CHECK(std::find(incorrect.begin(), incorrect.end(), SimTime(4596, SIMTIME_MS)) != incorrect.end());
+                PROTOCOL_CHECK(endDelivery.empty());
             }
             else {
-                REQUIRE(secondRx == std::vector<simtime_t>({SimTime(3700, SIMTIME_MS)}));
+                PROTOCOL_CHECK(secondRx == std::vector<simtime_t>({SimTime(3700, SIMTIME_MS)}));
                 if (scenario == 3) {
-                    REQUIRE(secondTx == std::vector<simtime_t>({SimTime(4)}));
-                    REQUIRE(secondDelivery.empty());
+                    PROTOCOL_CHECK(secondTx == std::vector<simtime_t>({SimTime(4)}));
+                    PROTOCOL_CHECK(secondDelivery.empty());
                 }
                 else {
-                    REQUIRE(secondTx.empty());
-                    REQUIRE(secondDelivery == std::vector<simtime_t>({SimTime(4696, SIMTIME_MS)}));
+                    PROTOCOL_CHECK(secondTx.empty());
+                    PROTOCOL_CHECK(secondDelivery == std::vector<simtime_t>({SimTime(4696, SIMTIME_MS)}));
                 }
             }
         }

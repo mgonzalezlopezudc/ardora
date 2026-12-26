@@ -210,7 +210,7 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
             const int delta = scenario == 5 ? -1 : scenario == 6 ? 1 : scenario >= 14 ? 10000000 : 0;
             PROTOCOL_CHECK(packet->getDataLength() == B(192));
             const auto firstSlot = scenario == 19 ? departures.at(4).start : SimTime(startSlot(scenario));
-            PROTOCOL_CHECK(simTime() == firstSlot + SimTime(3) + SimTime(scenario == 19 ? 10000000 : delta, SIMTIME_NS));
+            PROTOCOL_CHECK(simTime() == firstSlot + SimTime(3) + SimTime(delta, SIMTIME_NS));
             deliveries++;
         }
     }

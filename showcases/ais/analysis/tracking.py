@@ -46,13 +46,11 @@ def _age_intervals(observations, start, end):
 
 def age_integral(observations, start, end):
     """Return doubled age integral and defined duration in integer tick units."""
-    intervals = list(_age_intervals(observations, start, end))
-    return (sum(2 * age * duration + duration**2 for age, duration in intervals),
-            sum(duration for _, duration in intervals))
+    integral_twice, defined, _, _, _ = _age_totals([observations], start, end, None)
+    return integral_twice, defined
 
 
-def aggregate_age_metrics(observations_by_pair, start, end, threshold=None):
-    """Reduce age over eligible pair-time, counting undefined time as non-fresh."""
+def _age_totals(observations_by_pair, start, end, threshold):
     if end <= start or (threshold is not None and threshold < 0):
         raise ValueError('age window must be positive and threshold nonnegative')
     integral_twice = defined = possible = fresh = 0
@@ -65,6 +63,12 @@ def aggregate_age_metrics(observations_by_pair, start, end, threshold=None):
             peak = age + duration if peak is None else max(peak, age + duration)
             if threshold is not None:
                 fresh += max(0, min(duration, threshold - age))
+    return integral_twice, defined, possible, peak, fresh
+
+
+def aggregate_age_metrics(observations_by_pair, start, end, threshold=None):
+    """Reduce age over eligible pair-time, counting undefined time as non-fresh."""
+    integral_twice, defined, possible, peak, fresh = _age_totals(observations_by_pair, start, end, threshold)
     return AgeMetrics(Fraction(integral_twice, 2 * defined) if defined else None,
                       Fraction(defined, possible) if possible else None,
                       peak,

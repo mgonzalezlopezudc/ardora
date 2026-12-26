@@ -2,6 +2,7 @@
 Exercise ideal-clock slotted ALOHA through real UDP, IPv4 and acoustic radios.
 
 %file: observer.cc
+#include "../ProtocolCheck.h"
 #include "inet/applications/udpapp/UdpBasicApp.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -12,8 +13,6 @@ Exercise ideal-clock slotted ALOHA through real UDP, IPv4 and acoustic radios.
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/generic/GenericRadio.h"
 #include "inet/queueing/contract/IPacketQueue.h"
-
-#define REQUIRE(expression) do { if (!(expression)) throw cRuntimeError("REQUIRE failed at line %d: %s", __LINE__, #expression); } while (false)
 
 using namespace inet;
 using namespace inet::physicallayer;
@@ -104,9 +103,9 @@ class SlottedObserver : public cSimpleModule, public cListener
     {
         if (signal == transmissionStartedSignal) {
             auto tx = check_and_cast<const ITransmission *>(value);
-            REQUIRE(tx->getStartTime() == simTime());
-            REQUIRE(tx->getDuration() == SimTime(732, SIMTIME_MS));
-            REQUIRE(tx->getPacket()->getDataLength() == B(79));
+            PROTOCOL_CHECK(tx->getStartTime() == simTime());
+            PROTOCOL_CHECK(tx->getDuration() == SimTime(732, SIMTIME_MS));
+            PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(79));
             if (source == sourceRadio && std::string(tx->getPacket()->getName()) == "externally started transmission")
                 externalStarts.push_back(simTime());
             else if (source == sourceRadio) {
@@ -115,7 +114,7 @@ class SlottedObserver : public cSimpleModule, public cListener
                     boundaryOrder.push_back("tx");
             }
             else {
-                REQUIRE(source == peerRadio);
+                PROTOCOL_CHECK(source == peerRadio);
                 peerStarts.push_back(simTime());
             }
         }
@@ -125,11 +124,11 @@ class SlottedObserver : public cSimpleModule, public cListener
             sourceRxStarts.push_back(simTime());
         else if (signal == packetReceivedSignal) {
             auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
-            REQUIRE(bytes.size() == 16);
-            REQUIRE(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 16);
-            REQUIRE(bytes[4] == 0 && bytes[5] == 0 && bytes[6] == 0 && bytes[7] == 0);
+            PROTOCOL_CHECK(bytes.size() == 16);
+            PROTOCOL_CHECK(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 16);
+            PROTOCOL_CHECK(bytes[4] == 0 && bytes[5] == 0 && bytes[6] == 0 && bytes[7] == 0);
             for (size_t i = 8; i < bytes.size(); i++)
-                REQUIRE(bytes[i] == 63);
+                PROTOCOL_CHECK(bytes[i] == 63);
             (source == sinkApp ? sinkDelivered : sourceDelivered).push_back(simTime());
         }
         else if (signal == packetPushStartedSignal && simTime() == SimTime(2))
@@ -141,62 +140,62 @@ class SlottedObserver : public cSimpleModule, public cListener
     virtual void finish() override
     {
         auto rngDraws = mac->getRNG(0)->getNumbersDrawn();
-        REQUIRE(!mac->isAccessScheduled());
+        PROTOCOL_CHECK(!mac->isAccessScheduled());
         if (scenario == 0 || scenario == 4 || scenario == 5) {
-            REQUIRE(starts == std::vector<simtime_t>({SimTime(2), SimTime(4)}));
-            REQUIRE(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS), SimTime(4832, SIMTIME_MS)}));
-            REQUIRE(mac->getLastSlot() == 1);
+            PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(2), SimTime(4)}));
+            PROTOCOL_CHECK(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS), SimTime(4832, SIMTIME_MS)}));
+            PROTOCOL_CHECK(mac->getLastSlot() == 1);
             if (scenario == 4)
-                REQUIRE(boundaryOrder == std::vector<std::string>({"push", "tx"}));
+                PROTOCOL_CHECK(boundaryOrder == std::vector<std::string>({"push", "tx"}));
             if (scenario == 5)
-                REQUIRE(boundaryOrder == std::vector<std::string>({"tx", "push"}));
+                PROTOCOL_CHECK(boundaryOrder == std::vector<std::string>({"tx", "push"}));
         }
         else if (scenario == 1) {
-            REQUIRE(starts.empty() && sinkDelivered.empty());
-            REQUIRE(macPulls == std::vector<simtime_t>({SimTime(1)}));
-            REQUIRE(check_and_cast<queueing::IPacketQueue *>(queue)->getNumPackets() == 1);
-            REQUIRE(mac->hasPending() && mac->getLastSlot() == -1);
+            PROTOCOL_CHECK(starts.empty() && sinkDelivered.empty());
+            PROTOCOL_CHECK(macPulls == std::vector<simtime_t>({SimTime(1)}));
+            PROTOCOL_CHECK(check_and_cast<queueing::IPacketQueue *>(queue)->getNumPackets() == 1);
+            PROTOCOL_CHECK(mac->hasPending() && mac->getLastSlot() == -1);
         }
         else if (scenario == 2) {
-            REQUIRE(starts == std::vector<simtime_t>({SimTime(2)}));
-            REQUIRE(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS)}));
-            REQUIRE(boundaryOrder == std::vector<std::string>({"push", "tx"}));
+            PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(2)}));
+            PROTOCOL_CHECK(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS)}));
+            PROTOCOL_CHECK(boundaryOrder == std::vector<std::string>({"push", "tx"}));
         }
         else if (scenario == 3) {
-            REQUIRE(starts == std::vector<simtime_t>({SimTime(8)}));
-            REQUIRE(mac->getLastSlot() == 3 && rngDraws == 4);
-            REQUIRE(sinkDelivered == std::vector<simtime_t>({SimTime(8832, SIMTIME_MS)}));
+            PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(8)}));
+            PROTOCOL_CHECK(mac->getLastSlot() == 3 && rngDraws == 4);
+            PROTOCOL_CHECK(sinkDelivered == std::vector<simtime_t>({SimTime(8832, SIMTIME_MS)}));
         }
         else if (scenario == 6 || scenario == 7) {
-            REQUIRE(starts == std::vector<simtime_t>({SimTime(2), SimTime(2732, SIMTIME_MS)}));
-            REQUIRE(ends == std::vector<simtime_t>({SimTime(2732, SIMTIME_MS), SimTime(3464, SIMTIME_MS)}));
-            REQUIRE(macPulls == std::vector<simtime_t>({SimTime(1), SimTime(2732, SIMTIME_MS)}));
-            REQUIRE(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS), SimTime(3564, SIMTIME_MS)}));
+            PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(2), SimTime(2732, SIMTIME_MS)}));
+            PROTOCOL_CHECK(ends == std::vector<simtime_t>({SimTime(2732, SIMTIME_MS), SimTime(3464, SIMTIME_MS)}));
+            PROTOCOL_CHECK(macPulls == std::vector<simtime_t>({SimTime(1), SimTime(2732, SIMTIME_MS)}));
+            PROTOCOL_CHECK(sinkDelivered == std::vector<simtime_t>({SimTime(2832, SIMTIME_MS), SimTime(3564, SIMTIME_MS)}));
         }
         else if (scenario == 8 || scenario == 9) {
-            REQUIRE(peerStarts == std::vector<simtime_t>({SimTime(1600, SIMTIME_MS)}));
-            REQUIRE(sourceRxStarts == std::vector<simtime_t>({SimTime(1700, SIMTIME_MS)}));
+            PROTOCOL_CHECK(peerStarts == std::vector<simtime_t>({SimTime(1600, SIMTIME_MS)}));
+            PROTOCOL_CHECK(sourceRxStarts == std::vector<simtime_t>({SimTime(1700, SIMTIME_MS)}));
             if (scenario == 8) {
-                REQUIRE(starts == std::vector<simtime_t>({SimTime(2)}));
-                REQUIRE(sourceDelivered.empty());
+                PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(2)}));
+                PROTOCOL_CHECK(sourceDelivered.empty());
             }
             else {
-                REQUIRE(starts.empty());
-                REQUIRE(sourceDelivered == std::vector<simtime_t>({SimTime(2432, SIMTIME_MS)}));
-                REQUIRE(mac->hasPending());
+                PROTOCOL_CHECK(starts.empty());
+                PROTOCOL_CHECK(sourceDelivered == std::vector<simtime_t>({SimTime(2432, SIMTIME_MS)}));
+                PROTOCOL_CHECK(mac->hasPending());
             }
         }
         else {
-            REQUIRE(externalStarts == std::vector<simtime_t>({SimTime(1800, SIMTIME_MS)}));
-            REQUIRE(starts == std::vector<simtime_t>({SimTime(4)}));
-            REQUIRE(sinkDelivered == std::vector<simtime_t>({SimTime(4832, SIMTIME_MS)}));
-            REQUIRE(mac->getLastSlot() == 1 && rngDraws == 1);
+            PROTOCOL_CHECK(externalStarts == std::vector<simtime_t>({SimTime(1800, SIMTIME_MS)}));
+            PROTOCOL_CHECK(starts == std::vector<simtime_t>({SimTime(4)}));
+            PROTOCOL_CHECK(sinkDelivered == std::vector<simtime_t>({SimTime(4832, SIMTIME_MS)}));
+            PROTOCOL_CHECK(mac->getLastSlot() == 1 && rngDraws == 1);
         }
         if (scenario != 3 && scenario != 10)
-            REQUIRE(rngDraws == 0);
+            PROTOCOL_CHECK(rngDraws == 0);
         if (scenario != 1 && scenario != 9) {
-            REQUIRE(!mac->hasPending());
-            REQUIRE(check_and_cast<queueing::IPacketQueue *>(queue)->getNumPackets() == 0);
+            PROTOCOL_CHECK(!mac->hasPending());
+            PROTOCOL_CHECK(check_and_cast<queueing::IPacketQueue *>(queue)->getNumPackets() == 0);
         }
         EV << "Slotted acoustic scenario " << scenario << " verified\n";
     }

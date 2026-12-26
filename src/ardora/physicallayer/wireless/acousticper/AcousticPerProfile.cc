@@ -31,7 +31,7 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
     }
     auto required = [&values](const char *key) -> const std::string& {
         auto it = values.find(key);
-        if (it == values.end() || it->second.empty())
+        if (it == values.end())
             throw cRuntimeError("Missing acoustic PER metadata '%s'", key);
         return it->second;
     };
@@ -77,7 +77,8 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
         if (headerDuration == SIMTIME_ZERO && dataDuration == SIMTIME_ZERO)
             throw cRuntimeError("Simulation time resolution cannot represent the acoustic PER frame");
     }
-    for (const char *key : {"modulation", "encoding", "channel", "window", "sensitivityConvention", "provenance", "license", "toolVersion", "seed", "trials", "uncertainty"})
+    // Report missing fields before malformed seed or trial counts.
+    for (const char *key : {"modulation", "encoding", "sensitivityConvention", "provenance", "license", "toolVersion", "seed", "trials", "uncertainty"})
         required(key);
     auto unsignedInteger = [&required](const char *key, bool positive) {
         const auto& text = required(key);

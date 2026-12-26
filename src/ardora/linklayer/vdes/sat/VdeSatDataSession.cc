@@ -24,6 +24,11 @@ constexpr int historyPositions = 200;
 constexpr int fragmentHeaderBytes = 15;
 constexpr int blockCrcBytes = 4;
 
+int fragmentCapacity(const physicallayer::VdesPhyMode& mode)
+{
+    return mode.informationBytes - fragmentHeaderBytes - blockCrcBytes;
+}
+
 bool allConfirmed(const VdeSatDataSession& session)
 {
     return std::all_of(session.fragments.begin(), session.fragments.end(), [](const auto& fragment) { return fragment.confirmed; });
@@ -35,6 +40,12 @@ bool fragmentDeadlinePassed(const VdeSatDataSession::Fragment& fragment, int64_t
 }
 
 } // namespace
+
+size_t VdeSatMac::fragmentCount(size_t segmentBytes, uint8_t linkId)
+{
+    const auto capacity = fragmentCapacity(physicallayer::getVdesPhyMode(linkId));
+    return (segmentBytes + capacity - 1) / capacity;
+}
 
 void VdeSatMac::finishData(VdeSatDataSession& session, VdeServiceResult result)
 {
@@ -296,7 +307,7 @@ void VdeSatMac::transmitDataPosition(VdeSatDataSession& session, VdeSatDataSessi
         const auto index = std::distance(session.fragments.begin(), fragment);
         const auto last = session.fragments.size() - 1;
         const auto& request = *session.request;
-        const auto capacity = mode.informationBytes - fragmentHeaderBytes - blockCrcBytes;
+        const auto capacity = fragmentCapacity(mode);
         const auto offset = static_cast<size_t>(index) * capacity;
         const auto bytes = std::min(static_cast<size_t>(capacity), request.segment.size() - offset);
         auto value = makeShared<VdeSatFragment>();
@@ -378,7 +389,7 @@ void VdeSatMac::receiveFragment(VdeSatDataSession& session, VdeSatDataSession::R
         (last && !session.receivedFragments.empty() && session.receivedFragments.rbegin()->first > *last))
         return;
     const auto& mode = physicallayer::getVdesPhyMode(row.mode);
-    const auto capacity = mode.informationBytes - fragmentHeaderBytes - blockCrcBytes;
+    const auto capacity = fragmentCapacity(mode);
     const auto size = fragment.getPayloadArraySize();
     const auto unsignedLimit = VdeTerUnsignedSegment::HEADER_BYTES + VdeTerUnsignedSegment::MAX_PAYLOAD_BYTES;
     const auto segmentLimit = session.downlink() ? unsignedLimit :
@@ -450,8 +461,7 @@ void VdeSatMac::queueUplinkAck(VdeSatDataSession& session, int64_t subframe)
     for (size_t i = 0; i < mask.size(); i++)
         ack->setLoss(i, mask[i]);
     if (!session.delivered && session.missedAcks < std::max(1u, session.retries)) {
-        const auto capacity = physicallayer::getVdesPhyMode(row.mode).informationBytes - fragmentHeaderBytes - blockCrcBytes;
-        const auto estimate = (session.estimatedBytes + capacity - 1) / capacity;
+        const auto estimate = fragmentCount(session.estimatedBytes, row.mode);
         auto missing = estimate > session.receivedFragments.size() ? estimate - session.receivedFragments.size() : 1;
         for (int count = 0; count < 255; count++) {
             const auto frame = subframe + 1 + count;

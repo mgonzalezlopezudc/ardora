@@ -1,6 +1,8 @@
 """Check the compiler archives selected for upload and manual pruning."""
+import os
 from pathlib import Path
 import runpy
+import subprocess
 import tempfile
 import unittest
 
@@ -11,6 +13,17 @@ snapshot_group = runpy.run_path(str(SCRIPTS / "ci-prune-probes"))["snapshot_grou
 
 
 class CompilerCacheTest(unittest.TestCase):
+    def test_worktree_paths_expand_in_each_build_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            probe = Path(directory).resolve()
+            result = subprocess.run(
+                [SCRIPTS / "with-worktree-cache", "make", "-s", "-C", probe, "-f", "-"],
+                env=dict(os.environ, CFLAGS_EXTRA="-DEXTRA", CCACHE_BASEDIR="/other"),
+                input="all:\n\t@echo '$(CCACHE_BASEDIR)'\n\t@echo '$(CFLAGS_EXTRA)'\n",
+                capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout.splitlines(),
+                             [str(SCRIPTS.parent), f"-DEXTRA -fdebug-prefix-map={probe}=."])
+
     def test_accumulated_changes_and_warm_replay(self):
         with tempfile.TemporaryDirectory() as directory:
             store = Path(directory)

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Opt in per command. Leave ordinary builds and the user's ccache config alone.
+set -eu
+if (( !$# )); then
+    echo "Usage: _scripts/with-worktree-cache COMMAND [ARG ...]" >&2
+    exit 2
+fi
+# Make absolute probe include paths under this checkout relative. Keep paths to
+# the shared OMNeT++ and INET installations outside the checkout unchanged.
+CCACHE_BASEDIR=$(cd "$(dirname "$0")/.." && pwd -P)
+export CCACHE_BASEDIR
+# Let each generated Makefile expand its own compilation directory, including
+# private probe directories. No need to disable ccache's directory checks.
+export CFLAGS_EXTRA="${CFLAGS_EXTRA:+$CFLAGS_EXTRA }"'-fdebug-prefix-map=$(CURDIR)=.'
+exec "$@"

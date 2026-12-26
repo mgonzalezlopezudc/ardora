@@ -46,6 +46,32 @@ tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --reuse-launcher --
 * `--durations` records worker elapsed seconds and exit status in a new JSON lines file. Use `--longest-first trial.jsonl` to schedule previously slow successes first. Only the current command selects fixtures and repetitions.
 * Replace `--durations` with `--profile` for generation, probe build, startup and simulation loop times with Bash 5. The wrapper adds overhead. A missing finish marker can be intentional in an error test. Batch generation precedes worker timing, so omit `--batch-generate` to measure individual extraction.
 
+## Reuse compiled objects across local worktrees
+
+When two checkouts use the same ccache-enabled compiler and shared framework
+installations, run these commands from **each** ARDORA root, starting with
+the checkout that populates the cache.
+
+```bash
+source ./setenv
+_scripts/with-worktree-cache make -j4 MODE=release
+MODE=release _scripts/with-worktree-cache tests/run-test tests/unit/VdesSlotClock_1.test
+```
+
+By default, debug information can tie an object to its build directory,
+even in release mode. Probe builds also pass an absolute ARDORA include
+path. The wrapper sets `CCACHE_BASEDIR` to this checkout and appends a
+debug path mapping to `CFLAGS_EXTRA` for one command. Each generated
+Makefile maps its compilation directory to `.`. A debugger may need the
+checkout's `src` directory on its source path. Use ordinary builds when
+you need absolute debug paths. Switching between the two changes compiler
+flags and can trigger a rebuild.
+
+The first compilation still costs time. Cache hits reuse objects while
+each checkout links its own libraries and runs its own simulations. Use
+`CCACHE_STATSLOG` with a separate log per command and inspect it with
+`ccache --show-log-stats` to distinguish hits from recompilation.
+
 ## Interpret the workflow summary
 
 The **performance** artifact retains the current measurements and up to twelve previous distinct main commits. Focused and complete runs have separate histories. A dash means no comparable sample. Compare script medians only for matching environments and input hashes. Different output for the same benchmark inputs fails the report. Timing changes alone are advisory.

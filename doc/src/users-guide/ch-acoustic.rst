@@ -518,6 +518,22 @@ also waits 1.5 s before publishing the next sample. The buoy sees
 the same number of bytes, but keeps its previous reading for
 1.5 s longer. The trace preserves the original measurement time.
 
+What happens when the buoy misses the subscription itself?
+In ``Blackout``, both attempts to reach the sensor fail. With no
+subscriber on record, the sensor sends nothing when the link clears.
+In ``Reconnect``, the buoy asks again at 8 s. It receives 14 °C at
+8.473 s. The measurement is already 3.473 s old. Setting
+``maxSampleAge`` to 2 s in ``FreshOnly`` rejects it and leaves the
+subscription open for the 13 °C update at 9.240 s.
+
+Compare ``Reconnect`` with ``PacedReconnect`` in
+``integrations/miot/experiments.ini``. Look at the times when the buoy
+starts a request and when it sends a packet. At MIoT's default probe
+rate, the new request waits until 26 s to leave the buoy. By then the
+sensor can only report the last sample. The faster probe rate in
+``Reconnect`` is a scenario choice. Both resubscription and age
+filtering are off by default.
+
 Optical links in ARDORA
 -----------------------
 

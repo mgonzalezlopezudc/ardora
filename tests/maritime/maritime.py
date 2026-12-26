@@ -105,6 +105,7 @@ class Results:
                     else:
                         self.data[key] = row[field("value")]
         require(len(runs) == 1 and self.data, f"{path} requires exactly one nonempty run")
+        self.run_id = runs.pop()
         for name, value in (("configname", config), ("runnumber", "0"), ("seedset", str(seed))):
             require(self.attrs.get(name) == value, f"{path} expected {name}={value}")
 

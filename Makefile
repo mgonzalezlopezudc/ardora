@@ -58,6 +58,7 @@ check-showcases:
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/underwaterranging
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/vdes/constellation -p test_network_study.py
 	$(SHOWCASE_PYTHON) -m unittest discover -s tests/maritime -p test_benchmark_scripts.py
+	$(SHOWCASE_PYTHON) -m unittest discover -s tests/maritime -p test_ais_cadence.py
 
 benchmark-scripts:
 	$(SHOWCASE_PYTHON) tests/maritime/benchmark_scripts.py $(if $(OUTPUT),--output "$(OUTPUT)") $(if $(BASELINE),--baseline "$(BASELINE)")

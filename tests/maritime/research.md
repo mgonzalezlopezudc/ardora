@@ -117,6 +117,10 @@ python3 tests/maritime/research.py collection-controls "$previous_run/collection
 
 Use the collection results from the `extensions` suite. A constant 2 m/s trajectory with an immediate reversal at the destination predicts every recorded horizontal position from time alone. The code checks the full path, including the return to depot. Across 108 west and 147 east vehicle samples, maximum errors were 7.1 × 10⁻¹⁵ m and 5.0 × 10⁻¹⁴ m. The 3 W drive load over respective 10 and 14 s round trips predicts 30 and 42 J. Subtracting the RadioOnly and NoCharge battery levels reproduced these amounts within 6 µJ. Comparing Cooperative with NoCharge reproduced replenished energy within 2 µJ. This check is independent of the mission planner and deliberately tied to the original fixed geometry and constant-load fixture.
 
+### AIS reception intervals in field data
+
+The [shore reception study](ais-cadence.md) compares a day of AIS observations near Piraeus with nine single-ship simulations. Use it to see why matching the median reporting interval can still leave long gaps in shore updates unexplained. The field replay requires a separate download. The screening and timing tests run offline with `make check-showcases`.
+
 ### Matched external simulator comparison
 
 The sensitivity JSON contains the workload descriptor, effective recorded PHY settings with units, and one row per factor combination. An independent simulator can produce the same schema with its simulator identity, implementation provenance and outcomes. Preserve the full workload description, including the topology, protocol profile, packet offers, physical parameters, units and seed. Report the integer number received and the mean delay in seconds, or null when no packet arrived.

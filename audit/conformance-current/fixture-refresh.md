@@ -214,6 +214,15 @@ the shore MAC's rejection signal failed the collision count in the first
 the shore reporting signal failed the frame comparison in the same run.
 The single-ship control passed with each change.
 
+## Reception intervals at shore
+
+The [field comparison](../../tests/maritime/ais-cadence.md) uses a separate
+receiver archive from Piraeus. The median intervals matched the isolated
+ship at 10, 6 and 2 seconds. The median ship's share of gaps longer than
+1.5 times the nominal interval ranged from 24% to 35% across speed bands.
+The archive records decoded messages only, so the missed transmission
+counts in the fleet probe cannot be checked against it.
+
 ## Local verification
 
 ### Full replay after the fleet and gateway changes

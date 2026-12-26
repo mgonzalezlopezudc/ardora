@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "inet/applications/udpapp/UdpBasicApp.h"
+#include "ardora/applications/underwatercooperation/CooperativeFleet.h"
 #include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "ardora/applications/underwatercooperation/CooperativeWireCodec.h"
 #include "inet/common/ModuleAccess.h"
@@ -149,13 +150,7 @@ class CooperativeTaskApp : public CooperativePeerApp
 
     virtual void handleStartOperation(LifecycleOperation *operation) override
     {
-        auto now = simTime();
-        auto next = epoch;
-        if (now > epoch) {
-            auto elapsed = (now - epoch).raw();
-            auto slots = elapsed / period.raw() + (elapsed % period.raw() != 0);
-            next = epoch + period * slots;
-        }
+        auto next = nextFleetRound(epoch, period, simTime());
         startTime = computeClockTimeFromSimTime(next);
         UdpBasicApp::handleStartOperation(operation);
     }
@@ -893,6 +888,17 @@ class CooperativeDockApp : public DockingPeerApp
     virtual void receiveDockMessage(const DockMessage& message) override
     {
         updateQueue();
+        const auto findPending = [&]() {
+            return std::find_if(pending.begin(), pending.end(), [&](const PendingRequest& entry) {
+                return entry.message.source == message.source && entry.message.token == message.token &&
+                       entry.message.deadline == message.deadline;
+            });
+        };
+        const auto acknowledgeTerminal = [&]() {
+            terminalReplies.insert_or_assign(message.source, message);
+            sendDockMessage(message.type == RELEASE ? RELEASE_ACK : CANCEL_ACK, message.token, message.deadline,
+                            Coord::ZERO, Coord::ZERO, message.source);
+        };
         if (reliableDocking && (message.type == RELEASE || message.type == CANCEL)) {
             auto previous = terminalReplies.find(message.source);
             if (previous != terminalReplies.end() && previous->second.type == message.type &&
@@ -908,10 +914,7 @@ class CooperativeDockApp : public DockingPeerApp
                 sendDockMessage(GRANT, active->token, active->deadline, berth, berth + approachOffset, active->source);
                 return;
             }
-            auto samePending = std::find_if(pending.begin(), pending.end(), [&](const PendingRequest& entry) {
-                return entry.message.source == message.source && entry.message.token == message.token &&
-                       entry.message.deadline == message.deadline;
-            });
+            auto samePending = findPending();
             if (reliableDocking && samePending != pending.end()) {
                 sendDockMessage(QUEUED, message.token, message.deadline, Coord::ZERO, Coord::ZERO, message.source);
                 return;
@@ -953,27 +956,19 @@ class CooperativeDockApp : public DockingPeerApp
             }
             else if ((state == OCCUPIED && message.type == RELEASE) ||
                      (state == RESERVED && message.type == CANCEL)) {
-                if (reliableDocking) {
-                    terminalReplies.insert_or_assign(message.source, message);
-                    sendDockMessage(message.type == RELEASE ? RELEASE_ACK : CANCEL_ACK, message.token, message.deadline,
-                                    Coord::ZERO, Coord::ZERO, message.source);
-                }
+                if (reliableDocking)
+                    acknowledgeTerminal();
                 cancelEvent(leaseTimer);
                 leaseExpired();
             }
         }
         else if (message.type == CANCEL) {
-            auto waiting = std::find_if(pending.begin(), pending.end(), [&](const PendingRequest& entry) {
-                return entry.message.source == message.source && entry.message.token == message.token &&
-                    entry.message.deadline == message.deadline;
-            });
+            auto waiting = findPending();
             if (waiting != pending.end()) {
                 pending.erase(waiting);
                 emit(queueSignal, static_cast<intval_t>(pending.size()));
-                if (reliableDocking) {
-                    terminalReplies.insert_or_assign(message.source, message);
-                    sendDockMessage(CANCEL_ACK, message.token, message.deadline, Coord::ZERO, Coord::ZERO, message.source);
-                }
+                if (reliableDocking)
+                    acknowledgeTerminal();
                 scheduleGrant();
             }
             else if (reliableDocking && message.deadline - message.token <= maxLease &&
@@ -982,8 +977,7 @@ class CooperativeDockApp : public DockingPeerApp
                 auto last = lastTokens.find(message.source);
                 if (last == lastTokens.end() || message.token > last->second) {
                     lastTokens.insert_or_assign(message.source, message.token);
-                    terminalReplies.insert_or_assign(message.source, message);
-                    sendDockMessage(CANCEL_ACK, message.token, message.deadline, Coord::ZERO, Coord::ZERO, message.source);
+                    acknowledgeTerminal();
                 }
             }
         }
@@ -1169,16 +1163,11 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
         sendReliable(REQUEST, token, deadline);
     }
 
-    double travelEnergy(double distance) const
-    {
-        return distance / mobility->getMaxSpeed() * (propulsionPower.get() + hotelPower.get() + radioPowerBudget);
-    }
-
     double twoLegEnergy(double firstDistance, double secondDistance) const
     {
         if (adaptiveCharging)
             return (travelDuration(firstDistance) + travelDuration(secondDistance)).dbl() * plannedTravelPower();
-        return travelEnergy(firstDistance + secondDistance);
+        return (firstDistance + secondDistance) / mobility->getMaxSpeed() * plannedTravelPower();
     }
 
     bool canAfford(double available, double required, double buffer) const
@@ -1207,7 +1196,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
     {
         auto current = mobility->getCurrentPosition();
         double required = twoLegEnergy(current.distance(*missionWaypoint), missionWaypoint->distance(*missionReturnWaypoint)) + energyReserve;
-        double available = storage->getResidualEnergyCapacity().get();
+        double available = fleetResidualEnergy(storage);
         if (isDown())
             return;
         emit(requiredSignal, required);
@@ -1232,7 +1221,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
                 requestDock();
         }
         else if (state == REQUESTED && missionWaypoint && energyAware) {
-            auto available = storage->getResidualEnergyCapacity().get();
+            auto available = fleetResidualEnergy(storage);
             if (!isDown() && state == REQUESTED && !canAfford(available, dockApproachEnergy(*surveyedApproach, *surveyedBerth), energyReserve))
                 cancelDockForEnergy();
         }
@@ -1308,7 +1297,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
         auto missionDuration = clearanceDuration() + travelDuration(clearance.distance(*missionWaypoint)) +
             travelDuration(missionWaypoint->distance(*missionReturnWaypoint));
         double target = missionDuration.dbl() * plannedTravelPower() + energyReserve + chargingEnergyMargin;
-        double available = storage->getResidualEnergyCapacity().get();
+        double available = fleetResidualEnergy(storage);
         if (operationalState != OPERATING || state != AWAITING_CONFIRMATION)
             return SIMTIME_ZERO;
         double capacity = storage->getNominalEnergyCapacity().get();
@@ -1333,7 +1322,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
         if (operationalState != OPERATING || (state != CHARGING && state != AWAITING_CONFIRMATION))
             return;
         if (adaptiveCharging) {
-            auto available = storage->getResidualEnergyCapacity().get();
+            auto available = fleetResidualEnergy(storage);
             if (operationalState != OPERATING || (state != CHARGING && state != AWAITING_CONFIRMATION))
                 return;
             if (available <= clearanceDuration().dbl() * plannedTravelPower()) {
@@ -1369,7 +1358,7 @@ class CooperativeDockingVehicleApp : public DockingPeerApp, public power::IEpEne
             if (reliableDocking)
                 sendDockMessage(GRANT_ACK, token, deadline);
             if (missionWaypoint && energyAware) {
-                auto available = storage->getResidualEnergyCapacity().get();
+                auto available = fleetResidualEnergy(storage);
                 if (isDown() || state != REQUESTED)
                     return;
                 if (!canAfford(available, dockApproachEnergy(approach, berth), energyReserve)) {

@@ -80,8 +80,7 @@ module TutorialDtnBuoy extends StandardHost
         terMac.appOut --> app[0].vdeSocketIn;
 }
 
-// Coastal shore host hosting a BPv7 BundleProtocolAgent, UDP convergence
-// layer, and MarineDtnObservationSink alongside an ordinary UDP sink.
+// Shore station with a BPv7 agent, UDP convergence layer and observation sink.
 module TutorialDtnShore extends StandardHost
 {
     submodules:

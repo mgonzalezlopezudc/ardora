@@ -68,9 +68,12 @@ class ResearchTracksTest(unittest.TestCase):
     def test_research_rejects_bad_window_and_bounds(self):
         rows = ("001234500,2026-01-01T12:00:00Z,0,0\n"
                 "001234500,2026-01-01T12:00:20Z,0,0\n")
-        result = self.run_case(rows, ("--bounds", "10", "0", "-10", "1"))
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse((Path(self.directory.name) / "out").exists())
+        for args, reason in [(("--bounds", "10", "0", "-10", "1"), "invalid WGS84 bounds"),
+                             (("--to", "2026-01-01T12:00:02Z"), "invalid research window")]:
+            result = self.run_case(rows, args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(reason, result.stderr)
+            self.assertFalse((Path(self.directory.name) / "out").exists())
 
     def test_bracketing_and_digests(self):
         with tempfile.TemporaryDirectory() as directory:

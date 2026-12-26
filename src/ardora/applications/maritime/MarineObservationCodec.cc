@@ -75,4 +75,14 @@ Ptr<const MarineObservationHeader> MarineObservationCodec::readHeader(const Pack
     }
 }
 
+Ptr<const BytesChunk> MarineObservationCodec::readBytes(const Packet& packet)
+{
+    try {
+        return packet.peekDataAsBytes();
+    }
+    catch (const cRuntimeError&) {
+        return nullptr;
+    }
+}
+
 } // namespace inet

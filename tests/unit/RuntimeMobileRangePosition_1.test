@@ -46,12 +46,12 @@ for (size_t i = 0; i < 4; ++i) {
     staticObs.emplace_back(anchors[i], r);
 }
 
-// Uncompensated static solve fails with a large residual or position error > 1 m.
+// Ignoring motion makes these four ranges inconsistent at the 0.1 m threshold.
 const auto uncomp = Estimator::solveRanges(staticObs, 0.1);
 const auto truthAt3 = posAt(3.0);
-if (uncomp.status == Estimator::Status::VALID &&
-    (!uncomp.position || !std::isfinite(dist(*uncomp.position, truthAt3)) || !(dist(*uncomp.position, truthAt3) > 1.0)))
-    throw cRuntimeError("Uncompensated solution did not demonstrate finite position error above 1 m");
+if (uncomp.status != Estimator::Status::RESIDUAL_EXCEEDED || !uncomp.residual ||
+    !(std::abs(*uncomp.residual - 0.7656276) < 1e-6))
+    throw cRuntimeError("Expected an uncompensated RMS residual of 0.765628 m");
 
 // Motion-compensated solve recovers exact 3D position at t = 3 s within 1e-9 m.
 const std::array<double, 3> reference = {truthAt3[0] + 4, truthAt3[1] - 3, truthAt3[2] + 2};

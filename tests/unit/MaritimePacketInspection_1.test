@@ -5,13 +5,9 @@ Check registered FAMA and satellite VDE packet inspection, including corrupt fra
 #include "inet/common/packet/dissector/PacketDissector.h"
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 #include "inet/common/packet/printer/ProtocolPrinterRegistry.h"
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
 #include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
-#endif
-#ifdef INET_WITH_VDES
 #include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
 #include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
-#endif
 
 %activity:
 using namespace inet;
@@ -26,7 +22,6 @@ auto inspect = [](Packet& packet, const Protocol *protocol, bool correct) {
     return pdu;
 };
 
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
 const auto famaPrinter = ProtocolPrinterRegistry::getInstance().getProtocolPrinter(&acousticFamaProtocol);
 for (int version : {1, 2}) {
     auto header = makeShared<AcousticFamaHeader>();
@@ -67,9 +62,7 @@ for (int version : {1, 2}) {
     raw.popAtBack(B(1));
     inspect(raw, &acousticFamaProtocol, false);
 }
-#endif
 
-#ifdef INET_WITH_VDES
 using namespace inet::vdes::sat;
 auto uplink = makeShared<VdeSatShortUplink>();
 uplink->setSourceId(100);
@@ -92,10 +85,10 @@ for (bool tagged : {false, true}) {
 block.getTagForUpdate<physicallayer::VdesModeReq>()->setLinkId(32);
 inspect(block, &vdeSatProtocol, false);
 auto bytes = block.peekDataAsBytes()->getBytes();
+auto invalid = makeShared<BytesChunk>(bytes);
 bytes.back() ^= 1;
 Packet damaged("bad SAT CRC", makeShared<BytesChunk>(bytes));
 inspect(damaged, &vdeSatProtocol, false);
-auto invalid = makeShared<BytesChunk>(bytes);
 invalid->markIncorrect();
 Packet marked("incorrect SAT chunk", invalid);
 inspect(marked, &vdeSatProtocol, false);
@@ -106,7 +99,6 @@ Packet indication("SAT local delivery", delivery);
 const auto delivered = inspect(indication, &vdeSatProtocol, true);
 if (delivered->getChunks().front() != delivery)
     throw cRuntimeError("Local SAT delivery was reinterpreted as a radio block");
-#endif
 EV << "Maritime packet inspection complete\n";
 
 %contains: stdout

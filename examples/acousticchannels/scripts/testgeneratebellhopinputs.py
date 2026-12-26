@@ -10,7 +10,7 @@ from bellhopgeneration import prepare, write_inputs
 from validate_channel_dataset import DatasetError
 
 
-class BellhopInputTest(unittest.TestCase):
+class BellhopFixture(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -33,6 +33,8 @@ class BellhopInputTest(unittest.TestCase):
         self.request.write_text(json.dumps(self.data), encoding="utf-8")
         return prepare(self.request)
 
+
+class BellhopInputTest(BellhopFixture):
     def test_order_and_environment(self):
         _, _, _, jobs = self.prepare()
         self.assertEqual(len(jobs), 6)
@@ -88,11 +90,12 @@ class BellhopInputTest(unittest.TestCase):
             self.prepare()
 
     def test_duplicate_members_and_excess_bytes(self):
-        self.request.write_text('{"schemaVersion": 1, "schemaVersion": 1}', encoding="utf-8")
-        with self.assertRaises(DatasetError):
+        valid = json.dumps(self.data)
+        self.request.write_text('{"schemaVersion": 1,' + valid[1:], encoding="utf-8")
+        with self.assertRaisesRegex(DatasetError, "duplicate JSON member: schemaVersion"):
             prepare(self.request)
-        self.request.write_bytes(b" " * (1024 * 1024 + 1))
-        with self.assertRaises(DatasetError):
+        self.request.write_bytes(valid.encode().ljust(1024 * 1024 + 1))
+        with self.assertRaisesRegex(DatasetError, "request exceeds 1 MiB"):
             prepare(self.request)
 
 

@@ -74,6 +74,8 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
         bitrate = number("bitrateBps");
         headerDuration = SimTime((frameBits - payloadBits) / bitrate);
         dataDuration = SimTime(payloadBits / bitrate);
+        if (headerDuration == SIMTIME_ZERO && dataDuration == SIMTIME_ZERO)
+            throw cRuntimeError("Simulation time resolution cannot represent the acoustic PER frame");
     }
     for (const char *key : {"modulation", "encoding", "channel", "window", "sensitivityConvention", "provenance", "license", "toolVersion", "seed", "trials", "uncertainty"})
         required(key);

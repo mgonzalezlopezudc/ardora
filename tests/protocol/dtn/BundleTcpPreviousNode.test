@@ -2,6 +2,7 @@
 Check duplicate and conflict dispositions over two native TCPCL sessions.
 
 %file: PreviousNodePeer.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
@@ -14,14 +15,6 @@ using namespace inet;
 using namespace inet::dtn;
 
 namespace BundleTcpPreviousNode {
-
-static std::vector<uint8_t> fromHex(std::string_view hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 static std::vector<uint8_t> makeBundle(bool first, bool changedPayload)
 {
@@ -89,7 +82,8 @@ class PreviousNodePeer : public cSimpleModule, public TcpSocket::ICallback
         const std::unique_ptr<Packet> owned(packet);
         if (urgent)
             throw cRuntimeError("Unexpected urgent TCPCL data");
-        const auto& bytes = packet->peekDataAsBytes()->getBytes();
+        const auto data = packet->peekDataAsBytes();
+        const auto& bytes = data->getBytes();
         unread.insert(unread.end(), bytes.begin(), bytes.end());
         while (!unread.empty()) {
             const auto length = phase == 0 ? framer.contactLength(unread) : framer.messageLength(unread);

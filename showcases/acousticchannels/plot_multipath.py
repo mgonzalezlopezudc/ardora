@@ -14,7 +14,7 @@ def plot(root):
     reference = results["EchoDirect"]["receiver", "minSnir:vector"][0][1]
     fig, (left, right) = plt.subplots(2, 1, figsize=(9, 5), layout="constrained", sharex=True)
     colors = ["#20677d", "#55a590", "#e4a344"]
-    for i, ((delay, fraction), color, label) in enumerate(zip(paths, colors, ["Direct", "Surface", "Bottom"])):
+    for i, ((delay, fraction), color) in enumerate(zip(paths, colors)):
         left.barh(i, DURATION / 1e6, left=delay / 1e6, height=0.56, color=color)
         left.text(delay / 1e6 + 10, i, f"{fraction:.2f} × direct power", va="center", color="white" if i == 0 else "#163341")
     left.set(yticks=[0, 1, 2], yticklabels=["Direct", "Surface", "Bottom"], ylim=(2.6, -0.6))

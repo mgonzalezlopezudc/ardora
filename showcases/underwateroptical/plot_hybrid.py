@@ -27,8 +27,7 @@ def plot(root):
         values = results[name]
         right.plot([1, 4, 7], values, marker="o" if pos else "s", label=label, color=color, lw=2,
                    markersize=6 if pos else 10)
-    right.text(4, 190, "177.62 ms", ha="center", color="#98341e")
-    right.text(4, 14, "1.77 ms", ha="center", color="#007a75")
+        right.text(4, values[1] + 12, f"{values[1]:.2f} ms", ha="center", color=color)
     right.set(xlabel="Probe departure (s)", ylabel="Elapsed time (ms)", xticks=[1, 4, 7], ylim=(-6, 212))
     right.legend(frameon=False, loc="upper right", fontsize=9)
     for ax in (left, right):

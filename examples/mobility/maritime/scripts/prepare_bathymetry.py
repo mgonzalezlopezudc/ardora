@@ -173,6 +173,8 @@ class BathymetryGrid:
             with csv_path.open("w", newline="", encoding="utf-8") as output:
                 writer = csv.writer(output, lineterminator="\n")
                 for row in self.cells:
+                    if any(kind == "wet" and str(depth) == self.nodata for kind, depth in row):
+                        raise ValueError("normalized water depth collides with nodata marker")
                     writer.writerow([depth if kind == "wet" else self.nodata if kind == "nodata" else "land"
                                      for kind, depth in row])
             publish_files({output_directory / "manifest.json": manifest_path,
@@ -189,7 +191,7 @@ def main(argv=None):
     try:
         grid = BathymetryGrid.load(args.manifest, args.depth_csv, args.frame_id)
         grid.write(args.output_dir)
-    except (OSError, ValueError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         parser.exit(2, f"prepare_bathymetry: {error}\n")
 
 

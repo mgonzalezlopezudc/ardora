@@ -210,5 +210,5 @@ cmdenv-stop-batch-on-error = false
 Linked runtime ranging verified
 %contains: stdout
 Run statistics: total 11, successful 7, errors 4
-%contains: stderr
-association
+%contains-regex: stderr
+(?s)(?:.*?Invalid (?:synthetic ranging estimator|runtime ranging producer) association){4}

@@ -31,7 +31,7 @@ network AcousticAccessComparison
         @figure[pathA](type=line; points=130,290,310,96; lineColor=#2856a1; lineStyle=dashed; lineWidth=1.5; zIndex=-2);
         @figure[pathB](type=line; points=490,290,310,96; lineColor=#2856a1; lineStyle=dashed; lineWidth=1.5; zIndex=-2);
         @figure[peerPath](type=line; points=155,295,465,295; lineColor=#0e455f; lineStyle=dotted; lineWidth=1.5; zIndex=-2);
-        @figure[peerLabel](type=text; pos=310,302; anchor=n; text="300 m peer separation (200 ms)"; color=#0e455f; zIndex=-1);
+        @figure[peerLabel](type=text; pos=310,302; anchor=n; text="Acoustic link between peers"; color=#0e455f; zIndex=-1);
         *.mobility.updateDisplayString = false;
     submodules:
         configurator: Ipv4NetworkConfigurator {

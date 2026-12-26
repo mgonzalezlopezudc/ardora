@@ -1,11 +1,8 @@
 %description:
 Verify disjoint allocations, same-shore predecessor selection rejection of the former shore’s MAC override and both directions across a live overlap.
 
-%includes:
+%file: test.cc
 #include "VdeTerShoreSharingTestSupport.h"
-
-%activity:
-EV << "Terrestrial shore sharing fixture compiled\n";
 
 %inifile: omnetpp.ini
 

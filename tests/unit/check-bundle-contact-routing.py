@@ -33,8 +33,11 @@ def check():
     fixture = Path(__file__).parent / "data" / "bundle-contact-routing.csv"
     with fixture.open(newline="", encoding="utf-8") as source:
         rows = list(csv.DictReader(source))
-    for row in rows:
-        candidates = list(paths("a", int(row["now_s"]), int(row["expiry_s"]), {"a"}))
+    cases = [(int(row["now_s"]), int(row["expiry_s"])) for row in rows]
+    if sorted(cases) != [(0, 5), (0, 9), (5, 9), (9, 12)]:
+        raise AssertionError(f"Unexpected contact-routing cases: {cases}")
+    for row, (now, expiry) in zip(rows, cases):
+        candidates = list(paths("a", now, expiry, {"a"}))
         actual = min(candidates, key=lambda route: route[-1]) if candidates else None
         expected = None if row["contact"] == "-" else (
             row["contact"], int(row["start_s"]), int(row["finish_s"]), int(row["arrival_s"])

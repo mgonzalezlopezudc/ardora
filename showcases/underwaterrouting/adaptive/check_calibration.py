@@ -14,6 +14,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--mode", choices=("release", "debug"), default="release")
     args = parser.parse_args()
+    args.directory = args.directory.resolve()
     args.directory.mkdir(parents=True, exist_ok=False)
     cases = [("ClockCalibrationControl", 0, None), ("ClockCalibrated", 2, 1.0),
              ("ClockDriftControl", 0, None), ("ClockDriftCalibrated", 2, 1.01),

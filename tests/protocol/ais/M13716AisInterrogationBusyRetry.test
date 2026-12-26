@@ -1,5 +1,6 @@
 %description:
-A Class B CS station interrogated for Message 18 encounters ten busy candidate periods.
+A Class B CS station encounters ten busy candidates for Message 18 or
+twenty for the two parts of Message 24 in each blocked access interval.
 When energy clears after the first 30 s, the station responds during its single retry.
 If energy persists through the retry, there is no further response.
 
@@ -8,8 +9,7 @@ If energy persists through the retry, there is no further response.
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
@@ -74,11 +74,7 @@ class Observer : public inet::aistest::ObservationProbe
     {
         AIS_CHECK(message == pulse);
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(frequency()));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
+        aistest::setFrameTags(packet, Hz(frequency()), W(0.0001));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
         const auto next = aisBitTime(++slot * AIS_BITS_PER_SLOT);
         if (next < poll + SimTime(par("persistent").boolValue() ? 60 : 30))
@@ -131,7 +127,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import inet.mobility.static.StationaryMobility;
 
 simple Observer
 {
@@ -140,17 +135,6 @@ simple Observer
         int requestedId;
         int frequency;
 }
-module EnergyEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
-}
-
 network AisTestNet
 {
     submodules:
@@ -161,7 +145,7 @@ network AisTestNet
         radioMedium: AisRadioMedium;
         shore: AisShoreStation { mmsi = 1234500; }
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
-        emitter: EnergyEmitter;
+        emitter: AisTestEmitter;
         observer: Observer;
 }
 

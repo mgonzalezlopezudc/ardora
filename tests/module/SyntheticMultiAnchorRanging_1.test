@@ -32,6 +32,7 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
     int scenario = 0;
     int requests = 0;
     int observations = 0;
+    bool staleReceived = false;
     cMessage *injectionTimer = nullptr;
     simsignal_t observationSignal;
   protected:
@@ -39,6 +40,8 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
         scenario = getParentModule()->par("scenario");
         sendDelayed(new cMessage("external trigger"), SimTime(150, SIMTIME_MS), "requestOut");
         getParentModule()->getSubmodule("firstRadio")->subscribe(transmissionStartedSignal, this);
+        if (scenario == 0)
+            getParentModule()->getSubmodule("firstRadio")->subscribe(packetSentToUpperSignal, this);
         observationSignal = registerSignal("observationGroup");
         getParentModule()->getSubmodule("requester")->subscribe(observationSignal, this);
         injectionTimer = new cMessage("inject stale reply");
@@ -67,6 +70,18 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Acquisition advanced incorrectly after deadline");
             ++requests;
         }
+        else if (signal == packetSentToUpperSignal) {
+            if (simTime() != SimTime(2092, SIMTIME_MS))
+                return;
+            // While waiting for responder 4, sequence 3, observe the old
+            // responder 3, sequence 2 pair on the requester radio output.
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            if (staleReceived || packet->hasBitError() || bytes.size() != 22 || bytes[1] != 2 ||
+                bytes[3] != 1 || bytes[5] != 3 || bytes[13] != 2)
+                throw cRuntimeError("Expected a single stale reply at the requester radio");
+            staleReceived = true;
+        }
         else if (signal == observationSignal) {
             auto group = check_and_cast<const SyntheticRangeObservationGroup *>(value);
             const auto& item = group->getObservations().at(0);
@@ -79,7 +94,10 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
                     throw cRuntimeError("Unexpected timeout observation");
             }
             else if (observations == 3) {
-                if (item.valid || item.referenceId != "c" || group->getObservationTime() != SimTime(1736, SIMTIME_MS) || simTime() != SimTime(2164, SIMTIME_MS))
+                if (!staleReceived)
+                    throw cRuntimeError("Requester radio did not deliver the stale reply before timeout");
+                if (item.valid || item.referenceId != "c" || group->getObservationTime() != SimTime(1736, SIMTIME_MS) ||
+                    simTime() != SimTime(2164, SIMTIME_MS))
                     throw cRuntimeError("Stale reply changed the pending exchange");
             }
             else
@@ -203,5 +221,5 @@ scalar MultiAnchorFixture.requester acquisitionFailures 2
 scalar MultiAnchorFixture.requester acquisitionFailures 1
 %contains: results/case-8.sca
 scalar MultiAnchorFixture.requester acquisitionFailures 1
-%contains: stderr
-Invalid synthetic ranging
+%contains-regex: stderr
+(?s)(?:.*?Invalid synthetic ranging anchor record){3}.*?Invalid synthetic ranging acquisition mode.*?Synthetic ranging acquisition round exceeds simulation range

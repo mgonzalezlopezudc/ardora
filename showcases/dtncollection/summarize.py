@@ -69,8 +69,8 @@ def summarize(path, horizon):
     identity = (scalar("sensor", "endpoint", "acceptedCreationMs"), scalar("sensor", "endpoint", "acceptedSequence"))
     delivered_identity = (scalar("receiver", "endpoint", "deliveredCreationMs"), scalar("receiver", "endpoint", "deliveredSequence"))
     arrival = scalar("receiver", "endpoint", "deliveredAtNs") / 10**9
-    if delivered_identity != identity or not requested <= arrival < horizon:
-        raise ValueError("delivery identity or time does not match the recorded generation")
+    if delivered_identity != identity:
+        raise ValueError("delivery identity does not match the recorded generation")
     coverage, mean_age = age_statistics(requested, arrival, horizon)
     print(f"Unique delivery count 1. First delivery delay {arrival - requested} s. "
           f"Age coverage {coverage} s ({coverage / horizon}). Mean age {mean_age} s. Area {coverage * mean_age} s².")

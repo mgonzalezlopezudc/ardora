@@ -1,11 +1,8 @@
 %description:
 Inject own AIS RF after a RAC request in every potential candidate slot, then remove the interference for a recovery control.
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

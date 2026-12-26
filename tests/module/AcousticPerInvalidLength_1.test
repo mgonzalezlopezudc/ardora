@@ -1,34 +1,6 @@
 %description:
 Reject a locally generated packet whose size is not in the acoustic PER profile.
 
-%file: profile.txt
-schema=acoustic-per-v1
-profileId=synthetic-a
-conditioning=conditional-on-attempt
-snirUnits=dB
-statistic=mean
-centerFrequencyHz=11520
-bandwidthHz=4160
-bitrateBps=400
-payloadBits=40
-frameBits=136
-modulation=synthetic
-encoding=synthetic
-channel=stationary-awgn
-window=whole
-sensitivityConvention=synthetic-equivalent-power
-provenance=synthetic-fixture
-license=fixture
-toolVersion=fixture
-seed=42
-trials=1
-uncertainty=not-calibrated
-
-%file: per.csv
-snir_db,per
--100,0.5
-100,0.5
-
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.acousticper.AcousticPerMedium;
@@ -59,8 +31,8 @@ sim-time-limit = 2s
 *.source.profileId = "synthetic-a"
 *.source.payloadLength = 40b
 *.source.profileBitrate = 400bps
-*.source.metadataFile = "profile.txt"
-*.source.tableFile = "per.csv"
+*.source.metadataFile = "../../data/acoustic-per/profile.txt"
+*.source.tableFile = "../../data/acoustic-per/half.csv"
 *.source.transmitter.bitrate = 400bps
 *.source.transmitter.analogModel.power = 1uW
 *.source.transmitter.analogModel.centerFrequency = 11520Hz

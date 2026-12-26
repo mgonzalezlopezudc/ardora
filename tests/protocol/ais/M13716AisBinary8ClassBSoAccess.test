@@ -11,7 +11,7 @@ Runs 23–28 use safety broadcast Message 14. Runs 15 and 19 check that Messages
 #include <cmath>
 
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 
@@ -163,11 +163,7 @@ class Observer : public inet::aistest::ObservationProbe
             report->setCommunicationState(((announcement.target - announcement.at) << 4) | ((announcement.span - 1) << 1));
             report->setChunkLength(b(168));
             auto packet = new Packet("ITDMA announcement", encodeAisFrame(report));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(ais1));
-            band->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            aistest::setFrameTags(packet, Hz(ais1));
             sendDirect(packet, getParentModule()->getSubmodule("injector")->gate("transmitIn"));
             if (++index < announcements.size())
                 scheduleAt(aisBitTime(announcements[index].at * AIS_BITS_PER_SLOT), timer);

@@ -4,11 +4,8 @@ Check overlap, separated reception and a later clear version in every run.
 
 %extraargs: -r 0..3
 
-%includes:
+%file: test.cc
 #include "VdeSatPhyTestSupport.h"
-
-%activity:
-EV << "VDE-SAT PHY fixture compiled\n";
 
 %inifile: omnetpp.ini
 

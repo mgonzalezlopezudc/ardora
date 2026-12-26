@@ -11,8 +11,7 @@ minimum expiry and each edge of the sensing interval.
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 #include "inet/common/math/Functions.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarNoise.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
@@ -153,11 +152,7 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void handleMessage(cMessage *message) override
     {
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(group >= 2 ? 162025000 : 161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(group == 3 ? 0.0000092 : 0.000000046));
+        aistest::setFrameTags(packet, Hz(group >= 2 ? 162025000 : 161975000), W(group == 3 ? 0.0000092 : 0.000000046));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
         if (++period < (60 + 180 * group + 11) * 75 / 2)
             scheduleAt(aisBitTime(period * AIS_BITS_PER_SLOT), message);
@@ -200,7 +195,6 @@ EV << "Observer compiled\n";
 %file: test.ned
 
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import inet.physicallayer.wireless.common.backgroundnoise.IsotropicScalarBackgroundNoise;
@@ -218,18 +212,6 @@ simple Observer
         int scenario;
 }
 
-module EnergyEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
-}
-
 network AisSensingTest
 {
     submodules:
@@ -239,7 +221,7 @@ network AisSensingTest
                 sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium { backgroundNoise.typename = "FloorNoise"; }
-        emitter: EnergyEmitter;
+        emitter: AisTestEmitter;
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
         observer: Observer;
 }

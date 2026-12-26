@@ -97,9 +97,6 @@ class UnifiedObserver : public cSimpleModule, public cListener
             throw cRuntimeError("Incomplete unified observation exchange");
         std::cout << "Unified gateway delivered all six observations" << std::endl;
     }
-
-  public:
-    ~UnifiedObserver() override { unsubscribeAll(); }
 };
 
 Define_Module(UnifiedObserver);

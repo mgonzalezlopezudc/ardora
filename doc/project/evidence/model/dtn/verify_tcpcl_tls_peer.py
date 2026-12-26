@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Exercise production INET TCPCLv4 against an independent Python TLS wire peer."""
+"""Exercise production ARDORA TCPCLv4 against an independent Python TLS wire peer."""
 
 import argparse
 import os

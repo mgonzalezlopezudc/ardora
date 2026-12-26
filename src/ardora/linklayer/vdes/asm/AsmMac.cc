@@ -95,8 +95,6 @@ void AsmMac::initialize(int stage)
         const auto relayPath = par("aisRelayModule").stdstringValue();
         if (!relayPath.empty()) {
             auto reporting = getModuleByPath(relayPath.c_str());
-            if (!reporting)
-                throw cRuntimeError("Missing AIS relay module: %s", relayPath.c_str());
             reporting->subscribe(reportReceivedSignal, this);
         }
         maximumArrivalMargin = par("maximumArrivalMargin");
@@ -106,8 +104,6 @@ void AsmMac::initialize(int stage)
             frames.fill(INT64_MIN);
         loadFixedSchedule();
         auto port = getModuleByPath(par("radioPortModule"));
-        if (port == nullptr)
-            throw cRuntimeError("Missing ASM radio port");
         const auto coordinatorPath = par("transmissionCoordinatorModule").stdstringValue();
         if (!coordinatorPath.empty()) {
             coordinator = check_and_cast<VdesTransmissionCoordinator *>(getModuleByPath(coordinatorPath.c_str()));
@@ -280,7 +276,7 @@ void AsmMac::handleRequest(AsmServiceRequest *message)
         }) || std::any_of(pendingAcknowledgments.begin(), pendingAcknowledgments.end(),
             [requestId](const PendingAcknowledgment& pending) { return pending.request.id == requestId; });
     if (duplicated || expiry < SIMTIME_ZERO || type == 5 || type > 6 ||
-        (type == 0 && message->getEncapsulatedMessageId() != 8) ||
+        (type == 0 && (message->getEncapsulatedMessageId() != 8 || sourceId >= (1u << 30))) ||
         ((type == 0 || type == 2) && message->getCoded()) ||
         (message->getRequireDesignatedAccess() && type != 2) ||
         (message->getRecurring() && (type != 1 || periodicInterval == 0 || message->getRepeatScheduledBroadcast())) ||
@@ -820,16 +816,11 @@ void AsmMac::replenish(int64_t first)
     std::array<std::vector<int64_t>, 6> tiers;
     for (auto slot = first; slot < selectionEnd; slot++)
         if (!candidates.count(slot))
-            tiers[getCandidateTier(slot)].push_back(slot);
+            tiers[getCandidateTier(attemptChannel, slot, attemptSpan)].push_back(slot);
     for (size_t tier = 1; tier < tiers.size() && candidates.size() + declined < MIN_CANDIDATES; tier++)
         candidates.insert(tiers[tier].begin(), tiers[tier].end());
     if (candidates.size() + declined < MIN_CANDIDATES)
         candidates.clear();
-}
-
-int AsmMac::getCandidateTier(int64_t slot) const
-{
-    return getCandidateTier(attemptChannel, slot, attemptSpan);
 }
 
 int AsmMac::getCandidateTier(int channel, int64_t first, int span, bool usePeriodic, const Address *reply) const
@@ -912,13 +903,13 @@ void AsmMac::handleAccessTimer()
 
     if (!candidates.empty() && *candidates.begin() == slot && clock.atSlot(slot) == simTime()) {
         ageSlots(attemptChannel, slot);
-        if (getCandidateTier(slot) == 0) {
+        if (getCandidateTier(attemptChannel, slot, attemptSpan) == 0) {
             candidates.erase(slot);
             if (candidates.size() + declined < MIN_CANDIDATES)
                 replenish(slot + 1);
         }
         else if (!hasAllowance(attemptChannel, slot, attemptSpan,
-                request->type == 4 && request->exchange && request->exchange->retries > 0))
+                (request->type == 3 || request->type == 4) && request->exchange && request->exchange->retries > 0))
             candidates.erase(slot);
         else if (drawAccessProbability() <= probability) {
             if (transmit(request, attemptChannel, slot))
@@ -949,7 +940,6 @@ bool AsmMac::transmit(std::deque<Submission>::iterator request, int channel, int
         return false;
     transmitting = *request;
     queue.erase(request);
-    resetAttempt();
     return true;
 }
 

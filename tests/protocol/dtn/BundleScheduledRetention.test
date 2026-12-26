@@ -27,7 +27,7 @@ std::vector<uint8_t> subjectWire()
 }
 
 // Independently encoded report, including CRC-32C on both blocks.
-const auto reportWire = hex("9f8907060282028201008202820200820100821932c90019ea6044a6b5cf9d"
+const auto reportWire = fromHex("9f8907060282028201008202820200820100821932c90019ea6044a6b5cf9d"
                            "8601010002578201848481f481f481f481f5018202820100821903e80044bcd3c9b3ff");
 
 } // namespace
@@ -97,36 +97,16 @@ contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
 ab,ipn:1.0,ipn:2.0,0,2,696,0
 ba,ipn:2.0,ipn:1.0,13,15,752,0
 %inifile: omnetpp.ini
+include ../../BundleScheduledFixture.ini
+
 [General]
 network = BundleScheduledFixture
 simtime-resolution = ns
 sim-time-limit = ${case} <= 1 ? 13s : 73s
 output-scalar-file = "results/case-${case}.sca"
 cmdenv-express-mode = false
-**.probe.cmdenv-log-level = INFO
-**.cmdenv-log-level = WARN
-*.configurator.addStaticRoutes = true
-**.forwarding = false
-**.numApps = 1
-**.app[0].typename = "BundleScheduledFixtureApp"
 *.origin.app[0].scenario = ${case=0..4}
-*.relay.app[0].scenario = ${case}
-*.receiver.app[0].scenario = ${case}
-*.origin.app[0].role = 0
-*.relay.app[0].role = 1
-*.receiver.app[0].role = 2
-*.origin.app[0].sourceEid = "ipn:1.0"
-*.relay.app[0].sourceEid = "ipn:2.0"
-*.receiver.app[0].sourceEid = "ipn:3.0"
-*.origin.app[0].serviceEid = "ipn:1.1"
-*.relay.app[0].serviceEid = "ipn:2.1"
-*.receiver.app[0].serviceEid = "ipn:3.1"
-*.origin.app[0].localPort = 9010
-*.relay.app[0].localPort = 9020
-*.receiver.app[0].localPort = 9030
-**.ppp[*].ppp.mtu = 256B
 *.originRelayDelay = ${case} == 0 ? 4.499248s : 1ms
-*.origin.app[0].cla.scheduledRouting = true
 *.relay.app[0].cla.scheduledRouting = true
 *.receiver.app[0].cla.scheduledRouting = ${case} <= 1
 *.origin.app[0].cla.peers = ${case} <= 1 ? "relay%ppp0 9020 87 receiver%ppp1 9030 87" : "relay%ppp0 9020 128"

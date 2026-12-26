@@ -28,10 +28,12 @@ class Observer : public inet::aistest::ObservationProbe
         // allow a conservative 6 s before the first observable autonomous burst.
         const auto elapsed = after->time - firstAssigned->time;
         AIS_CHECK(elapsed >= SimTime(240) && elapsed <= SimTime(486));
-        for (auto event = firstAssigned + 1; event != after; ++event) {
+        for (auto event = firstAssigned + 1; event <= after; ++event) {
             const auto gap = event->time - (event - 1)->time;
             AIS_CHECK(gap >= SimTime(4) && gap <= SimTime(6));
         }
+        for (auto event = after; event != tx.end(); ++event)
+            AIS_CHECK(event->report->getMessageId() != 2);
         for (auto event = after + 1; event != after + 3; ++event) {
             const auto gap = event->time - (event - 1)->time;
             AIS_CHECK(gap >= SimTime(9) && gap <= SimTime(12));

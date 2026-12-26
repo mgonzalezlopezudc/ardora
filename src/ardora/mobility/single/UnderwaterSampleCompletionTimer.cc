@@ -48,7 +48,6 @@ class UnderwaterSampleCompletionTimer : public cSimpleModule, public cListener
   public:
     ~UnderwaterSampleCompletionTimer() override
     {
-        unsubscribeAll();
         cancelAndDelete(completion);
     }
 };

@@ -233,8 +233,6 @@ void VdeTerMac::stepTransmitSession(VdeTerTransmitSession& session)
 void VdeTerMac::processSessionResponse(const VdeTerAcknowledgment *ack, const VdeTerResourceAllocation *renewal,
     int64_t slot, VdeTerMap map, uint8_t linkId)
 {
-    if (transmitSessions.empty())
-        return;
     const auto selected = role == Role::SHIP ? transmitSessions.begin() :
         (ack == nullptr ? transmitSessions.end() : transmitSessions.find(ack->getSourceId()));
     if (selected == transmitSessions.end())

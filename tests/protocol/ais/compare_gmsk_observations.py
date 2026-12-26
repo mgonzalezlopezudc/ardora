@@ -150,7 +150,7 @@ def compare_row(record, criterion, provenance, reference, payload, interferer):
     else:
         encoded = len(frame(payload))
         require(encoded == record['encoded_bits'], 'encoded_bits disagrees with reference framing')
-        if (not 56 <= 8 * len(payload) <= 1008 or encoded < 112
+        if (not 56 <= 8 * len(payload) <= 1008
                 or encoded > 512 and (payload[0] >> 2 != 8 or encoded > 1252)):
             row['reason'] = 'unsupported_ais_frame_size'
             return row

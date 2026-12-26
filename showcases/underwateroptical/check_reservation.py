@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Verify slotted acoustic reservations after optical timeouts."""
-from decimal import Decimal
-import json
 import math
 from pathlib import Path
 import sys
+
+from check_hybrid import campaign, read_vectors
 
 
 # Bearer decisions, request slots, grant slots, completed exchanges, failures.
@@ -40,19 +40,11 @@ def verify(directory, name):
         ("surveyor.app[0]", "opticalSelected:vector"): choices,
         ("logger.app[0]", "rcvdPkSeqNo:vector"): arrivals,
     }
-    ids = {}
-    for line in next(directory.glob("*.vec")).read_text().splitlines():
-        fields = line.split()
-        if not fields:
-            continue
-        if fields[0] == "vector":
-            key = (fields[2].split(".", 1)[1], fields[3])
-            if key in vectors:
-                ids[fields[1]] = vectors[key]
-        elif fields[0] in ids:
-            ids[fields[0]].append((int(Decimal(fields[2]) * 10**9), int(fields[3])))
+    read_vectors(directory, vectors)
 
     def intervals(states, active):
+        if states and states[-1][1] == active:
+            raise ValueError(f"{name} unfinished acoustic burst")
         return [(t, end - t) for (t, state), (end, _) in zip(states, states[1:]) if state == active]
 
     sent = [(slot * SLOT, CONTROL) for slot in requests] + [((slot + 2) * SLOT, DATA) for slot in completed]
@@ -66,7 +58,11 @@ def verify(directory, name):
     expected = []
     for i, (decision, optical) in enumerate(choices):
         if optical:
-            expected.append((decision + (632063 if i == 1 else 632044), i))
+            # At 4 s the diagonal path adds 63 ns each way, versus 44 ns on axis.
+            flight = 63 if i == 1 else 44
+            if decision != (1 + 3 * i) * 10**9 + 2 * (568000 + flight):
+                raise ValueError(f"{name} unexpected optical probe round trip")
+            expected.append((decision + 632000 + flight, i))
         else:
             if decision != (1 + 3 * i) * 10**9 + 5000000:
                 raise ValueError(f"{name} expected fallback after 5 ms")
@@ -84,13 +80,8 @@ def verify(directory, name):
 
 
 def main(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete reservation campaign")
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        verify(root / result["directory"], result["config"])
+    for name, directory in campaign(root, CASES):
+        verify(directory, name)
 
 
 if __name__ == "__main__":

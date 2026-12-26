@@ -55,9 +55,9 @@ void VdeTerMac::processResourceRequest(const VdeTerResourceRequest& request, int
         return value.vessel == peer;
     }), resourceReplies.end());
     resourceReplies.push_back({peer, request.getOriginalSourceId(), request.getOriginalDestinationId(), arrived,
-        resourceArrivalSequence++, slot + 1, slot + 1 + getRacInterval(dataMap())});
+        slot + 1, slot + 1 + getRacInterval(dataMap())});
     std::sort(resourceReplies.begin(), resourceReplies.end(), [](const ResourceReply& left, const ResourceReply& right) {
-        return std::tie(left.arrived, left.vessel, left.sequence) < std::tie(right.arrived, right.vessel, right.sequence);
+        return std::tie(left.arrived, left.vessel) < std::tie(right.arrived, right.vessel);
     });
     scheduleShortAccess();
 }

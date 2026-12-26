@@ -10,9 +10,7 @@ Also compare the production protected prefix under late and complete overlap.
 #include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include "inet/common/Simsignals.h"
-#include "inet/features.h"
 
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
@@ -22,18 +20,17 @@ Also compare the production protected prefix under late and complete overlap.
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ISnir.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
-#endif
 
 using namespace inet;
 
 class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
 {
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
     cMessage *stimulus = nullptr;
     cMessage *measureIdentity = nullptr;
     const physicallayer::ITransmission *dataTransmission = nullptr;
     int transmissions = 0;
     int goodFrames = 0;
+    int protectedDataFrames = 0;
     int badFrames = 0;
 
     void transmit(bool data, const char *output)
@@ -125,7 +122,7 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
                                  identity->getDestinationAddress() != MacAddress("02:00:00:00:00:02") ||
                                  identity->getExchangeSequence() != 1))
                     throw cRuntimeError("Wrong independently decoded FAMA identity");
-                ++goodFrames; // The fixture received and classified the expected physical outcome.
+                ++protectedDataFrames;
                 return;
             }
             if (par("overlapFrame").intValue() == 3 && data)
@@ -170,7 +167,7 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
         PROTOCOL_CHECK(transmissions == 2);
         const auto mode = par("overlapFrame").intValue();
         if (mode >= 3) {
-            if (goodFrames != (mode == 3 ? 1 : 2) || badFrames != 0)
+            if (goodFrames != (mode == 4 ? 2 : 1) || protectedDataFrames != (mode >= 5 ? 1 : 0) || badFrames != 0)
                 throw cRuntimeError("Unexpected split-part frame delivery");
             if (mode == 3)
                 EV << "Late interference suppresses split-part DATA delivery\n";
@@ -189,9 +186,6 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
         cancelAndDelete(stimulus);
         cancelAndDelete(measureIdentity);
     }
-#else
-    void initialize() override { EV << "#SKIPPED: Acoustic FAMA framing feature disabled\n"; }
-#endif
 };
 
 Define_Module(AcousticFamaPhyFramingProbe);
@@ -231,7 +225,7 @@ network AcousticFamaPhyFramingFixture
                 antenna.mobilityModule = "^.^.sourcePosition";
                 initialRadioMode = "transmitter";
         }
-        receiver: <default(protectedIdentity ? firstAvailable("ardora.linklayer.acousticfama.AcousticFamaIdentityRadio", "GenericRadio") : "GenericRadio")> like IRadio {
+        receiver: <default(protectedIdentity ? "ardora.linklayer.acousticfama.AcousticFamaIdentityRadio" : "GenericRadio")> like IRadio {
             parameters:
                 antenna.mobilityModule = "^.^.receiverPosition";
                 receiver.typename = "AcousticReceiver";

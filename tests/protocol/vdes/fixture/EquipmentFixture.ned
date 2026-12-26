@@ -4,7 +4,6 @@ import inet.applications.contract.IApp;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.vdes.VdesVessel;
 import ardora.node.vdes.VdesSatellite;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple EquipmentProbe
@@ -64,14 +63,7 @@ network VdesEquipmentFixture
         scriptedMobility: StationaryMobility {
             subjectModule = "";
         }
-        externalAsm: VdesRadio {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-            receiver.analogModel.defaultBandwidth = 16kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        externalAsm: ScriptedAsmRadio;
         probe: EquipmentProbe;
         scenarioManager: ScenarioManager;
     connections allowunconnected:

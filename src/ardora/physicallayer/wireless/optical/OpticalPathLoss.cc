@@ -22,13 +22,11 @@ static cNEDValue nedf_opticalLinkAvailable(cComponent *context, cNEDValue argv[]
     auto pathLoss = check_and_cast<OpticalPathLoss *>(network->getModuleByPath(argv[0].stringValue()));
     auto transmitter = network->getModuleByPath(argv[1].stringValue());
     auto receiver = network->getModuleByPath(argv[2].stringValue());
-    if (!transmitter || !receiver)
-        throw cRuntimeError("opticalLinkAvailable needs a transmitter and receiver interface");
     auto tx = check_and_cast<IRadio *>(transmitter->getSubmodule("radio"))->getAntenna()->getMobility();
     auto rx = check_and_cast<IRadio *>(receiver->getSubmodule("radio"))->getAntenna()->getMobility();
     auto link = pathLoss->getGeometry().computeGain(tx->getCurrentPosition(), rx->getCurrentPosition(),
             tx->getCurrentAngularPosition().rotate(Coord::X_AXIS), rx->getCurrentAngularPosition().rotate(Coord::X_AXIS));
-    return link.status == OpticalPathLoss::LinkStatus::IN_DOMAIN &&
+    return link.status == OpticalPathLoss::LinkStatus::IN_DOMAIN && link.gain > 0 &&
            transmitter->par("emittedPower").doubleValueInUnit("W") * link.gain >= receiver->par("sensitivity").doubleValueInUnit("W");
 }
 

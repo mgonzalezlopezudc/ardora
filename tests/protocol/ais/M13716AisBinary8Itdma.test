@@ -8,8 +8,7 @@ to Class B SO, which uses Message 18. Run 10 covers that Class A-only case.
 %includes:
 #include "AisCheck.h"
 #include "AisBurstCheck.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisMessageSerializer.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/applications/ais/AisReporting.h"
@@ -56,6 +55,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     uint64_t reboundId = 0;
     bool carrierSelected = false;
     bool carrierObserved = false;
+    bool ordinaryPositionObserved = false;
     std::vector<bool> carrierLevels;
     std::vector<bool> transmittedLevels;
     bool carrierReceived = false;
@@ -154,11 +154,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             block.increment = 0;
             reservation->setReservations(0, block);
             auto packet = new Packet("Scripted conflicting Message 20", encodeAisFrame(reservation));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(161975000));
-            band->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            aistest::setFrameTags(packet, Hz(161975000));
             sendDirect(packet, getParentModule()->getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
             return;
         }
@@ -179,11 +175,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 reservation->setReservations(i, block);
             }
             auto packet = new Packet("Scripted candidate-window Message 20", encodeAisFrame(reservation));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(injection.frequency));
-            band->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            aistest::setFrameTags(packet, Hz(injection.frequency));
             sendDirect(packet, getParentModule()->getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
             if (!blocks.empty())
                 scheduleAt(aisBitTime(blocks.front().slot * 256), blockTimer);
@@ -246,11 +238,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 region->setChannelA(72);
                 region->setChannelB(14);
                 auto packet = new Packet("Scripted effective regional retune", encodeAisFrame(region));
-                packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-                auto band = packet->addTag<SignalBandReq>();
-                band->setCenterFrequency(Hz(announcedFrequency));
-                band->setBandwidth(Hz(25000));
-                packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+                aistest::setFrameTags(packet, Hz(announcedFrequency));
                 sendDirect(packet, getParentModule()->getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
                 break;
             }
@@ -524,7 +512,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             AIS_CHECK(requestId != 0);
             AIS_CHECK(variant() != 9);
             if (variant() == 1 || variant() == 3 || variant() == 10) {
-                AIS_CHECK(!itdma);
+                AIS_CHECK(!itdma && !ordinaryPositionObserved);
+                ordinaryPositionObserved = true;
                 return;
             }
             AIS_CHECK(itdma && frequency == desiredFrequency);
@@ -564,6 +553,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
         if (carrierObserved)
             AIS_CHECK(!carrierLevels.empty() && transmittedLevels == carrierLevels);
         AIS_CHECK(carrierSelected && requestId != 0);
+        AIS_CHECK(ordinaryPositionObserved == (variant() == 1 || variant() == 3 || variant() == 10));
         AIS_CHECK(preloadSuccesses == unsigned(preloadRequestCount()) && preloadSlots == unsigned(preloadCount()));
         if (variant() == 2)
             AIS_CHECK(carrierObserved && carrierReceived && closed && reboundCompleted && outcomes == 0 && applicationBursts == 0);

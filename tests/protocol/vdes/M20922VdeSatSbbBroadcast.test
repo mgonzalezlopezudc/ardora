@@ -1,11 +1,8 @@
 %description:
 Verify a production satellite transmits a complete bulletin in every permitted BBSC window.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

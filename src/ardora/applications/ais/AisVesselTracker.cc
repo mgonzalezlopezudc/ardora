@@ -51,10 +51,7 @@ simtime_t AisVesselTracker::Vessel::getLastReceived() const
     return std::max(lastDynamic ? lastDynamic->received : firstReceived, lastStaticReceived.value_or(firstReceived));
 }
 
-AisVesselTracker::~AisVesselTracker()
-{
-    unsubscribeAll();
-}
+AisVesselTracker::~AisVesselTracker() = default;
 
 void AisVesselTracker::initialize(int stage)
 {

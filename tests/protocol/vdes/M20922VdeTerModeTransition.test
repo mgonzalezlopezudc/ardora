@@ -3,11 +3,8 @@ Exercise terrestrial Link IDs 17 and 19 through decoded assignments, packet radi
 
 %extraargs: -r 0..5
 
-%includes:
+%file: test.cc
 #include "VdeTerAutonomousTestSupport.h"
-
-%activity:
-EV << "VDE-TER adaptive fixture compiled\n";
 
 %inifile: omnetpp.ini
 

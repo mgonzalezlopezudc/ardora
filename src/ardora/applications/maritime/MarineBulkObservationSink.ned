@@ -6,6 +6,7 @@ package ardora.applications.maritime;
 simple MarineBulkObservationSink extends MarineObservationSink
 {
     parameters:
+        acknowledgeObservations = false; // No per-record UDP acknowledgments on this service.
         double maximumAge @unit(s) = default(30s); // Age limit measured from the original creation time.
         maxPayloadBytes = 194B;
         numericPayload = false;

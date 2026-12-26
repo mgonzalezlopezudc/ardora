@@ -107,8 +107,6 @@ class ChatProbe : public cSimpleModule, public cListener
         JANUS_CHECK(rejected.empty() && sent == expected && received == expected);
     }
 
-  public:
-    ~ChatProbe() { unsubscribeAll(); }
 };
 
 Define_Module(ChatProbe);

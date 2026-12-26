@@ -486,10 +486,10 @@ void MaritimeCanvasVisualizer::refreshDisplay() const
     if (!scene)
         return;
     double angle = par("azimuth");
+    if (!(angle >= 0 && angle <= 90))
+        throw cRuntimeError("azimuth must be between 0 and 90 degrees");
     bool rotated = angle != azimuth;
     if (rotated) {
-        if (!(angle >= 0 && angle <= 90))
-            throw cRuntimeError("azimuth must be between 0 and 90 degrees");
         azimuth = angle;
         cosine = cos(math::deg2rad(angle));
         sine = sin(math::deg2rad(angle));

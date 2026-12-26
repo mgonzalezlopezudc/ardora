@@ -284,4 +284,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O so the evidence checks are enabled")
     main()

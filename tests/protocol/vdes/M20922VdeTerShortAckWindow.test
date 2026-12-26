@@ -6,11 +6,8 @@ actual deferral, later access and the unopposed ASM transmission control.
 In runs 4–6, move the request expiry across the matching ACK reception
 by one simulation tick. Require both ACKs to reach the ship's radio.
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

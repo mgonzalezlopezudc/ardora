@@ -46,7 +46,7 @@ class UnderwaterCarp : public ApplicationBase, public UdpSocket::ICallback
     int hops = 0, port = 0, interfaceId = -1;
     simtime_t lifetime;
     uint32_t generated = 0, lastAccepted = 0;
-    unsigned controls = 0, sent = 0, delivered = 0, droppedBusy = 0, noRelay = 0, unconfirmed = 0, expired = 0;
+    unsigned controls = 0, sent = 0, delivered = 0, droppedBusy = 0, noRelay = 0, unconfirmed = 0, expired = 0, socketErrors = 0;
 
     static constexpr int HEADER_BYTES = 16;
 
@@ -304,7 +304,11 @@ class UnderwaterCarp : public ApplicationBase, public UdpSocket::ICallback
             socket.destroy();
     }
 
-    void socketErrorArrived(UdpSocket *, Indication *indication) override { delete indication; }
+    void socketErrorArrived(UdpSocket *, Indication *indication) override
+    {
+        ++socketErrors;
+        delete indication;
+    }
 
     void socketClosed(UdpSocket *) override
     {
@@ -322,6 +326,7 @@ class UnderwaterCarp : public ApplicationBase, public UdpSocket::ICallback
         recordScalar("ackTimeouts", unconfirmed);
         recordScalar("noRelay", noRelay);
         recordScalar("expired", expired);
+        recordScalar("socketErrors", socketErrors);
         ApplicationBase::finish();
     }
 

@@ -55,6 +55,8 @@ def localization(name, data):
         events = sorted(set(arrivals) | {t + 3 * NANO for _, t, _ in arrivals.values() if t + 3 * NANO < 9 * NANO})
         samples = {}
         transitions = []
+        received = {t: actual_t for t, (actual_t, _) in zip(sorted(arrivals), ages)}
+        updates = []
         is_valid = False
         for t in events:
             samples = {i: timestamp for i, timestamp in samples.items() if t - timestamp < 3 * NANO}
@@ -62,12 +64,15 @@ def localization(name, data):
                 i, timestamp, _ = arrivals[t]
                 samples[i] = timestamp
             now_valid = len(samples) == 4
+            if now_valid and t in arrivals:
+                updates.append(received[t])
             if now_valid != is_valid:
                 transitions.append((t, int(now_valid)))
                 is_valid = now_valid
         assert len(transitions) == len(valid)
         assert all(abs(t - u) <= 1 and v == w for (t, v), (u, w) in zip(transitions, valid))
-        assert fixes and residuals
+        assert [t for t, _ in fixes] == updates, (name, fixes, updates)
+        assert [t for t, _ in residuals] == updates, (name, residuals, updates)
         assert all(math.dist(position, expected) < 2e-6 for _, position in fixes)
         assert all(residual < 1e-6 for _, residual in residuals)
     print(name, "fixes", len(fixes), "validity", valid,

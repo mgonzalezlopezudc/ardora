@@ -33,8 +33,6 @@ bool overlapsPairCUplink(const VdeTerOpportunity& opportunity)
 
 void VdeTerMac::observeSharedAllocation(const VdeTerResourceAllocation& grant, int64_t slot, bool incomingUpper, bool downlinkAnnouncement)
 {
-    if (grant.getLinkId() != 17 && grant.getLinkId() != 19)
-        return;
     const auto frame = VdeTerSlot::fromAbsoluteSlot(slot).frame;
     for (const auto& entry : boards) {
         const auto& board = entry.second;

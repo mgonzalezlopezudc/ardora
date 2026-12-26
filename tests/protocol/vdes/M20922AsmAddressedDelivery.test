@@ -3,11 +3,8 @@ Verify same-channel individual acknowledgments, a lost reply and distinct schedu
 
 %extraargs: -r 0..1
 
-%includes:
+%file: test.cc
 #include "AsmDeliveryTestSupport.h"
-
-%activity:
-EV << "ASM delivery fixture compiled\n";
 
 %inifile: omnetpp.ini
 

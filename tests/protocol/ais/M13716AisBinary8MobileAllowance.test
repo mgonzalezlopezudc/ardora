@@ -5,8 +5,7 @@ Exercise the socket and RF path for the mobile allowance, shore access and multi
 
 %includes:
 #include "AisCheck.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
@@ -19,6 +18,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
 {
     AisSocket socket;
     AisSocket competingSocket;
+    unsigned competingRejections = 0;
     cMessage *timer = nullptr;
     unsigned int successes = 0;
     unsigned int received = 0;
@@ -48,6 +48,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
         if (message != timer) {
             if (competingSocket.belongsToSocket(message)) {
                 AIS_CHECK(check_and_cast<AisServiceIndication *>(message)->getResult() == AIS_ALREADY_BOUND);
+                ++competingRejections;
                 competingSocket.processMessage(message);
             }
             else
@@ -66,10 +67,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
             const auto frame = encodeAisFrame(binary);
             AIS_CHECK(!fitsAisSlots(frame->getChunkLength(), 4, false) && fitsAisSlots(frame->getChunkLength(), 5, false));
             auto packet = new Packet("Scripted five-slot Message 8", frame);
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            packet->addTag<SignalBandReq>()->setCenterFrequency(Hz(161975000));
-            packet->getTagForUpdate<SignalBandReq>()->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            aistest::setFrameTags(packet, Hz(161975000));
             auto radio = getParentModule()->getParentModule()->getSubmodule("scriptedRadio");
             sendDirect(packet, radio->gate("transmitIn"));
         }
@@ -151,6 +149,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
 
     void finish() override
     {
+        AIS_CHECK(competingRejections == 1);
         if (par("sender").boolValue()) {
             AIS_CHECK(successes == 21 && limitObserved == par("mobile").boolValue());
             AIS_CHECK(longReceived);

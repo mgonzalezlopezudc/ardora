@@ -181,18 +181,7 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import ardora.physicallayer.wireless.ais.AisReceiver;
-
-module ObservedAisReceiver extends AisReceiver
-{
-    parameters:
-        @class(::inet::aistest::ObservedAisReceiver);
-}
 
 simple Observer
 {
@@ -200,46 +189,13 @@ simple Observer
         int testCase;
 }
 
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 1234500;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
-module RawEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
-}
-
 network AisGmskReceptionTest
 {
     submodules:
         radioMedium: AisRadioMedium;
-        source: ScriptedStation;
-        sink: ScriptedStation;
-        emitter: RawEmitter;
+        source: ScriptedAisStation { mmsi = 1234500; }
+        sink: ScriptedAisStation { mmsi = 1234500; }
+        emitter: AisTestEmitter;
         observer: Observer;
 }
 

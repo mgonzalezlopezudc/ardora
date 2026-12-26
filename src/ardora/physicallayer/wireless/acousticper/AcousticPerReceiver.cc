@@ -1,19 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <algorithm>
-#include <cmath>
-
-#include "inet/common/ModuleAccess.h"
-#include "inet/mobility/contract/IMobility.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerMedium.h"
-#include "ardora/physicallayer/wireless/acousticper/AcousticPerRadio.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
-#include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmitter.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/common/radio/packetlevel/ReceptionResult.h"
-#include "inet/physicallayer/wireless/generic/GenericPhyHeader_m.h"
 
 namespace inet::physicallayer {
 
@@ -26,9 +18,8 @@ class AcousticPerDecision : public ReceptionDecision
 {
   public:
     const double prediction;
-    const double linearSnir;
-    AcousticPerDecision(const IReception *reception, IRadioSignal::SignalPart part, bool possible, bool attempted, bool successful, double prediction, double linearSnir) :
-        ReceptionDecision(reception, part, possible, attempted, successful), prediction(prediction), linearSnir(linearSnir) {}
+    AcousticPerDecision(const IReception *reception, IRadioSignal::SignalPart part, bool possible, bool attempted, bool successful, double prediction) :
+        ReceptionDecision(reception, part, possible, attempted, successful), prediction(prediction) {}
 };
 
 Define_Module(AcousticPerReceiver);
@@ -88,10 +79,9 @@ const IReceptionDecision *AcousticPerReceiver::commitDecision(const IListening *
     bool possible = computeIsReceptionPossible(listening, reception, part);
     bool attempted = possible && computeIsReceptionAttempted(listening, reception, part, interference);
     double prediction = NaN;
-    double linearSnir = NaN;
     bool success = false;
     if (attempted) {
-        linearSnir = !strcmp(par("snirStatistic"), "min") ? snir->getMin() : snir->getMean();
+        const auto linearSnir = !strcmp(par("snirStatistic"), "min") ? snir->getMin() : snir->getMean();
         auto value = table->lookup(linearSnir);
         prediction = value.first;
         outOfRangeCount += value.second;
@@ -99,7 +89,7 @@ const IReceptionDecision *AcousticPerReceiver::commitDecision(const IListening *
         success = prediction == 0 || (prediction != 1 && getRNG(0)->doubleRand() >= prediction);
         failureCount += !success;
     }
-    return new AcousticPerDecision(reception, part, possible, attempted, success, prediction, linearSnir);
+    return new AcousticPerDecision(reception, part, possible, attempted, success, prediction);
 }
 
 const IReceptionResult *AcousticPerReceiver::computeReceptionResult(const IListening *listening, const IReception *reception, const IInterference *interference, const ISnir *snir, const std::vector<const IReceptionDecision *> *decisions) const

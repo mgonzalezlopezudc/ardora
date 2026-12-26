@@ -12,11 +12,8 @@ Runs 13–15 inject Messages 6, 12 and 21.
 
 %extraargs: -r 0..15
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %file: relay.ned
 import ardora.node.vdes.VdesVessel;

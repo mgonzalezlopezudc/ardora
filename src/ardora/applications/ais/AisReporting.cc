@@ -2,9 +2,9 @@
 
 #include "ardora/applications/ais/AisReporting.h"
 
-#include <ctime>
 #include <string_view>
 
+#include "ardora/linklayer/ais/AisUtc.h"
 #include "inet/common/packet/Packet.h"
 
 namespace inet::ais {
@@ -115,8 +115,7 @@ AisReporting::Motion AisReporting::getMotion() const
 Ptr<AisMessage> AisReporting::makeReport(int messageId, int part, uint32_t communicationState, bool itdma,
     bool carrierSense, bool assigned, bool lowPower, bool classA) const
 {
-    const auto utcTime = time_t(std::floor(par("utcEpoch").doubleValue() + simTime().dbl()));
-    const auto utc = *std::gmtime(&utcTime);
+    const auto utc = aisUtc(par("utcEpoch").doubleValue() + simTime().dbl());
     Ptr<AisMessage> message;
     if (messageId >= 1 && messageId <= 3) {
         auto report = makeShared<AisClassAPositionReport>();

@@ -3,11 +3,8 @@ Move a detected burst across the 2250-slot load-history boundary and change its 
 
 %extraargs: -r 0..7
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

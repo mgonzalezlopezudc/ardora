@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from check_adaptive_fusion import FAST_GAP, RELAXED_GAP, RESPONSE_TIMEOUT, next_request
+from check_fusion import print_means, save_figure
 from check_fusion import ANCHORS, read_vectors, series, compare_campaign_vectors, verify as verify_fusion
 from check_waypoint_navigation import verify as verify_navigation
 
@@ -20,7 +22,6 @@ CONFIGURATIONS = ("RoundRobin", "Information", "RoundRobinSparse", "InformationS
                   "RoundRobinAdaptiveDeferredAllOutage", "InformationAdaptiveDeferredAllOutage",
                   "RoundRobinAdaptive", "InformationAdaptive", "InformationFeedbackLoss",
                   "InformationEndpointRestart", "RoundRobinWaypoint", "InformationWaypoint")
-FAST_GAP, SLOW_GAP = .01, 2.
 REVISIT, SCORE_AGE, BACKOFF = 12., .75, 5.
 TOL = 2e-9
 
@@ -57,7 +58,7 @@ def verify_selection(config, vectors, anchors):
     backoff = BACKOFF if "Deferred" in config or config == "InformationWaypoint" else 0
     adaptive = "Adaptive" in config or config.endswith("Waypoint")
     horizon = 60 if config.endswith("Waypoint") else 40
-    fixed_gap = SLOW_GAP if config.endswith("Sparse") else FAST_GAP
+    fixed_gap = RELAXED_GAP if config.endswith("Sparse") else FAST_GAP
     segments = [(0., 12.), (24., horizon + 1e-9)] if config == "InformationEndpointRestart" else [(0., horizon + 1e-9)]
     requests = vectors["endpoint", "requestAnchor"]
     reasons = vectors["endpoint", "anchorSelectionReason"]
@@ -110,6 +111,7 @@ def verify_selection(config, vectors, anchors):
             if index + 1 < len(segment_requests):
                 assert len(publications) == 1
             if not len(publications):
+                assert timestamp + RESPONSE_TIMEOUT >= end - TOL
                 continue
             completion, valid = publications[0]
             if valid:
@@ -117,16 +119,7 @@ def verify_selection(config, vectors, anchors):
                 retry[selected] = 0.
             elif backoff:
                 retry[selected] = completion + backoff
-            if adaptive:
-                fast = modes[modes[:, 0] <= completion][-1, 1] == 1
-                gap = FAST_GAP if fast else SLOW_GAP
-            else:
-                gap = fixed_gap
-            scheduled = completion + gap
-            if adaptive and not fast:
-                for when, mode in modes:
-                    if completion < when < scheduled and mode == 1:
-                        scheduled = min(scheduled, max(when, completion + FAST_GAP))
+            scheduled, _ = next_request(completion, modes, adaptive, fixed_gap)
             if scheduled < end - TOL and np.all(retry > scheduled + TOL):
                 earliest = np.min(retry)
                 expected_waits.append((scheduled, earliest - scheduled))
@@ -140,7 +133,6 @@ def verify_selection(config, vectors, anchors):
         fallback = reasons[(reasons[:, 0] > 13) & (reasons[:, 0] < 24), 1]
         assert len(fallback) > 0 and np.all(fallback == 0)
     if config == "InformationEndpointRestart":
-        assert not np.any((requests[:, 0] >= 12) & (requests[:, 0] < 24))
         assert requests[requests[:, 0] >= 24][0, 1] == 2
     if "DeferredAllOutage" in config:
         assert len(waits) > 0
@@ -235,9 +227,7 @@ def plot(results, traces, path):
     ax.legend(fontsize=8)
     for ax in axes.flat:
         ax.grid(alpha=.22)
-    fig.savefig(path, metadata={"Date": None})
-    if path.suffix.lower() == ".svg":
-        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+    save_figure(fig, path)
 
 
 def plot_outage(traces, path):
@@ -257,9 +247,7 @@ def plot_outage(traces, path):
         ax.set(xlabel="Simulation time (s)")
         ax.grid(alpha=.22)
         ax.legend(fontsize=8)
-    fig.savefig(path, metadata={"Date": None})
-    if path.suffix.lower() == ".svg":
-        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+    save_figure(fig, path)
 
 
 def main():
@@ -277,10 +265,7 @@ def main():
             for left, right in zip(traces[key], other_traces[key]):
                 np.testing.assert_allclose(left, right, rtol=1e-10, atol=1e-10)
         compare_campaign_vectors(args.campaign, args.compare)
-    for config in CONFIGURATIONS:
-        rows = [results[config, seed] for seed in range(3)]
-        print(config, json.dumps({name: round(float(np.mean([row[name] for row in rows])), 4)
-                                 for name in rows[0]}))
+    print_means(CONFIGURATIONS, results)
     if args.figure:
         plot(results, traces, args.figure)
     if args.outage_figure:

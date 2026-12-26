@@ -1,0 +1,92 @@
+%description:
+Route two unsigned 32-bit source IDs through a relay. Replay one known and
+one unknown identity. At attosecond resolution, reject a fresh record whose
+one-second retention deadline would exceed the simulation time range.
+Reject source IDs below 1 or above the unsigned 32-bit limit.
+
+%file: feedback.cc
+#include "ardora/applications/maritime/MarineObservationHeader_m.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+
+class FeedbackSource : public cSimpleModule
+{
+    void initialize() override
+    {
+        auto notify = [this](uint32_t source, int sentAt, int createdAt) {
+            auto header = makeShared<MarineObservationHeader>();
+            header->setSourceId(source);
+            header->setCreationTimeNs(createdAt * 1000000000ULL);
+            sendDelayed(new Packet("feedback", header), SimTime(sentAt), "out");
+        };
+        notify(3000000000U, 1, 1);
+        notify(3000000000U, 1, 1);
+        notify(UINT32_MAX, 1, 1);
+        notify(43, 1, 1);
+        notify(43, 1, 1);
+        notify(UINT32_MAX, 2, 1);
+        notify(UINT32_MAX, 9, 9);
+    }
+    void handleMessage(cMessage *) override { throw cRuntimeError("Unexpected input"); }
+};
+Define_Module(FeedbackSource);
+
+%file: feedback.ned
+import ardora.applications.maritimedtn.MarineDeliveryFeedback;
+
+simple FeedbackSource
+{
+    parameters:
+        @class(::FeedbackSource);
+    gates:
+        output out;
+}
+
+network Feedback
+{
+    submodules:
+        source: FeedbackSource;
+        relay: MarineDeliveryFeedback {
+            role = "relay";
+            secondSourceId = 4294967295;
+        }
+        first: MarineDeliveryFeedback { role = "endpoint"; sourceId = 3000000000; }
+        second: MarineDeliveryFeedback { role = "endpoint"; sourceId = 4294967295; }
+    connections:
+        source.out --> relay.in;
+        relay.out++ --> first.in;
+        relay.out++ --> second.in;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = Feedback
+simtime-resolution = as
+sim-time-limit = 9.1s
+**.maxAge = 1s
+*.relay.firstSourceId = ${id=3000000000,0,-1,4294967296}
+cmdenv-stop-batch-on-error = false
+output-scalar-file = "feedback-${id}.sca"
+
+%extraargs: -r 0..3
+%exitcode: 1
+%contains: stdout
+Run statistics: total 4, successful 1, errors 3
+%contains-regex: stderr
+(Invalid delivery feedback firstSourceId.*){3}
+
+%postrun-command: python3 check.py
+
+%file: check.py
+from pathlib import Path
+
+counts = {}
+for line in Path("feedback-3000000000.sca").read_text().splitlines():
+    if line.startswith("scalar Feedback."):
+        _, module, key, value = line.split(maxsplit=3)
+        counts[module, key] = float(value)
+for module, expected in (("relay", (2, 1, 1, 3)), ("first", (1, 0, 0, 0)), ("second", (1, 0, 0, 0))):
+    observed = tuple(counts["Feedback." + module, key] for key in ("accepted", "duplicates", "expired", "rejected"))
+    if observed != expected:
+        raise SystemExit(f"{module} expected {expected}, got {observed}")

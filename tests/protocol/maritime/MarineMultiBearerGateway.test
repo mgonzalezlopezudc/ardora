@@ -103,9 +103,6 @@ class ObservationSelectionMonitor : public cSimpleModule, public cListener
         }
         EV_WARN << "Observation service selection verified for mode " << mode << endl;
     }
-
-  public:
-    virtual ~ObservationSelectionMonitor() override { unsubscribeAll(); }
 };
 
 class TerIndicationMonitor : public cSimpleModule

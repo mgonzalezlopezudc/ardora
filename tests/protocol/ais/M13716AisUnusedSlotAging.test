@@ -10,7 +10,7 @@ channels over the next four frames and observe when those slots become free.
 
 #include "AisTestSupport.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
@@ -133,11 +133,7 @@ class Observer : public inet::aistest::ObservationProbe
         report->setMmsi(250000009);
         report->setCommunicationState(7 << 14);
         auto packet = new Packet("Unrenewed SOTDMA allocation", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(sent ? 162025000 : 161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(sent ? 162025000 : 161975000));
         sendDirect(packet, getParentModule()->getSubmodule("injector")->gate("transmitIn"));
         if (++sent == 1)
             scheduleAt(aisBitTime(3701 * 256), timer);

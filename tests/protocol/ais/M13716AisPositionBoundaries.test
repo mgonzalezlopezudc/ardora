@@ -6,8 +6,7 @@ unavailable position, speed, course, heading and timestamp values.
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -44,11 +43,7 @@ class Observer : public inet::aistest::ObservationProbe
         Packet encoded("Reserialized position", report);
         AIS_CHECK(encoded.peekDataAsBytes()->getBytes() == bytes);
         auto packet = new Packet("Position vector", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(sent % 2 ? 162025000 : 161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(sent % 2 ? 162025000 : 161975000));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
         if (++sent < 4)
             scheduleAfter(SimTime(1), timer);

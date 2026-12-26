@@ -19,6 +19,12 @@ std::optional<JanusSchedule> decodeJanusSchedule(const JanusHeader& header)
         return JanusSchedule{true, index, SimTime(duration, SIMTIME_S)};
     }
     const int milliseconds = 160 * (((16 + index % 16) << (index / 16)) - 14);
+    if (SimTime::getScaleExp() > SIMTIME_MS) {
+        if (milliseconds % (1000 / SimTime::getScale()) != 0)
+            return std::nullopt;
+    }
+    else if (milliseconds > SimTime::getMaxTime().inUnit(SIMTIME_MS))
+        return std::nullopt;
     return JanusSchedule{false, index, SimTime(milliseconds, SIMTIME_MS)};
 }
 

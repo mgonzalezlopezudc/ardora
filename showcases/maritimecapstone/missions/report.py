@@ -38,6 +38,10 @@ def route():
                   "A handoff at the buoy alone cannot establish delivery.")
 
 
+def energy_change(before, after):
+    return after["radioJoules"] - before["radioJoules"]
+
+
 def outcomes(pairs):
     drawing = Diagram("First shore receipts as a share of generated observations", 448)
     for x, heading in [(15, "Exercise"), (276, "Control"), (558, "Intervention"), (842, "Radio energy change")]:
@@ -51,11 +55,11 @@ def outcomes(pairs):
                 ET.SubElement(drawing.root, "rect", x=str(x), y=str(y-10), width=str(width),
                               height="21", rx="4", fill=fill)
             drawing.text(x+188, y+7, f"{delivered}/{offered}", 19, color, True, "start")
-        delta = after["radioJoules"] - before["radioJoules"]
+        delta = energy_change(before, after)
         drawing.text(1014, y+7, f"{delta:+.2f} J" if delta else "0.00 J", 20,
                      OCHRE if delta > 0 else SEA if delta < 0 else MUTED, True, "end")
-    return figure(drawing, "2  ·  Bars show the share received at least once. Energy is the change in combined "
-                  "sensor, vehicle and buoy battery use over 240 s. The reef experiment changes the offer count.")
+    return figure(drawing, "2  ·  Bars show the share received at least once. Energy estimates sum depletion through each "
+                  "sensor, vehicle and buoy battery’s last sample, which may precede 240 s. Reef changes the offer count.")
 
 
 def storm(pair):
@@ -205,7 +209,7 @@ figcaption{margin-top:.45em}aside{background:#e8f6f1;border-left:4px solid #0076
 table{width:100%;border-collapse:collapse;font-size:.94em}td,th{padding:.49em .4em;border-bottom:1px solid #d5e5ee;text-align:left;vertical-align:top}
 th{background:#eaf4fb}td:first-child{width:22%;font-weight:bold}code{overflow-wrap:anywhere}
 @media print{body{background:white;font-size:10.4pt;line-height:1.44}section{margin:0;padding:0;box-shadow:none;break-before:page}
-section:first-child{break-before:auto}figure{break-inside:avoid}h1{font-size:2.35em}}
+td,th{padding:.32em .4em}section:first-child{break-before:auto}figure{break-inside:avoid}h1{font-size:2.35em}}
 @media(max-width:600px){body{font-size:14px}section{margin:0 0 12px}h1,h2{font-size:1.8em}}
 """
 
@@ -223,7 +227,7 @@ def render(runs, output, pdf=False):
 <main><section><header>INET MARITIME　 /　 01　 MISSION RESULTS</header>
 <h1>From seabed to shore</h1>
 <p class="lead">Six interventions delivered more observations. A seventh brought a test alarm
-to shore 45 seconds earlier. Filtering reef data saved energy but understated the peak
+to shore 45 seconds earlier. Filtering reef data understated the peak
 by {peak-filtered:.1f} °C.</p>
 {route()}
 <h3>What reached shore?</h3>
@@ -264,12 +268,10 @@ The experiment begins with a supplied alert and tests transport only.</td></tr>
 now admit six transfers. This tests relay capacity under a short deadline.</td></tr>
 <tr><td>Arctic</td><td>Move an 18 s window from 218 s to 205 s. Two more observations arrive
 before their 150 s lifetimes expire. The schedule represents sparse service.</td></tr>
-<tr><td>Offshore</td><td>At optical extinction of 0.4 per metre, the alternative sends acoustically.
-Recovering three sensor records costs 13.35 J across the local radios.</td></tr>
+<tr><td>Offshore</td><td>At extinction of 0.4 per metre, switching to sound delivers three more sensor records. Estimated energy change {energy_change(*pairs["Offshore"]):+.2f} J.</td></tr>
 <tr><td>Rescue</td><td>Copy each optical beacon onto the acoustic path. Two additional beacons arrive.
 One duplicate also reaches shore. Duplicate suppression preserves the count of six.</td></tr>
-<tr><td>Reef</td><td>Keep four of seven sensor samples. The {peak:.1f} °C peak at 70 s is suppressed.
-Shore sees a maximum of {filtered:.1f} °C. Radio use falls by 3.70 J.</td></tr>
+<tr><td>Reef</td><td>Keeping four of seven samples lowers the observed peak from {peak:.1f} °C to {filtered:.1f} °C. Estimated energy change {energy_change(*pairs["Reef"]):+.2f} J.</td></tr>
 <tr><td>Cable</td><td>At 2 m/s, widen the assumed Doppler tolerance from 1 to 20 Hz. Three more vehicle
 records arrive. This sensitivity trial changes the receiver assumption.</td></tr>
 </tbody></table>

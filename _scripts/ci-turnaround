@@ -36,7 +36,7 @@ def timings(run):
                            report_job=seconds(report["startedAt"], report["completedAt"]),
                            total=total,
                            runner_seconds=sum(seconds(job["startedAt"], job["completedAt"])
-                                              for job in checks + [report]))
+                                              for job in run["jobs"]))
     for mode, job in simulations.items():
         steps = [step for step in job["steps"] if step["conclusion"] == "success"]
 

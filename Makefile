@@ -3,9 +3,9 @@ JOBS ?= 1
 INET_ROOT ?= $(abspath ../inet)
 OPTIONS = --deep --make-so -o ARDORA -O out -pARDORA -DINET_IMPORT -I. \
           -I"$(INET_ROOT)/src" -L"$(INET_ROOT)/src" '-lINET$$(D)' \
-          -DINET_WITH_AIS -DINET_WITH_AISCOSIMULATION -DINET_WITH_VDES \
+          -DINET_WITH_AIS -DINET_WITH_VDES \
           -DINET_WITH_SYNTHETICACOUSTICRANGINGEXCHANGE \
-          -DINET_WITH_BUNDLESECURITY -DINET_WITH_BUNDLETCPCLTLS -lssl -lcrypto
+          -DINET_WITH_BUNDLETCPCLTLS -lssl -lcrypto
 
 ifeq ($(shell grep -c '^\#define INET_WITH_VISUALIZATIONOSG' "$(INET_ROOT)/src/inet/features.h" 2>/dev/null),0)
 OPTIONS += -X ardora/visualizer/osg

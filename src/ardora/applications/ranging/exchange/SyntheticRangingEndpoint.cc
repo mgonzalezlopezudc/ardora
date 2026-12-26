@@ -76,7 +76,7 @@ void SyntheticRangingEndpoint::initialize(int stage)
         const auto uncertaintyPath = par("uncertaintyModule").stdstringValue();
         if (!uncertaintyPath.empty()) {
             auto source = getModuleByPath(uncertaintyPath.c_str());
-            if (!source || source == this || getContainingNode(source) != getContainingNode(this))
+            if (source == this || getContainingNode(source) != getContainingNode(this))
                 throw cRuntimeError("Adaptive ranging requires a same-node uncertainty source");
             source->subscribe("positionUncertainty", this);
         }
@@ -723,11 +723,9 @@ void SyntheticRangingEndpoint::handleStopOperation(LifecycleOperation *)
         check_and_cast<RuntimeRangePositionEstimator *>(getSimulation()->getModule(estimatorModuleId))->withdraw(*this);
 }
 
-void SyntheticRangingEndpoint::handleCrashOperation(LifecycleOperation *)
+void SyntheticRangingEndpoint::handleCrashOperation(LifecycleOperation *operation)
 {
-    clearExchange();
-    if (estimatorModuleId != -1)
-        check_and_cast<RuntimeRangePositionEstimator *>(getSimulation()->getModule(estimatorModuleId))->withdraw(*this);
+    SyntheticRangingEndpoint::handleStopOperation(operation);
 }
 
 } // namespace inet

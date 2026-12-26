@@ -153,57 +153,13 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
 import ardora.applications.ais.AisNmeaRecorder;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import ardora.physicallayer.wireless.ais.AisReceiver;
-
-module ObservedAisReceiver extends AisReceiver
-{
-    parameters:
-        @class(::inet::aistest::ObservedAisReceiver);
-}
 
 simple Observer
 {
-}
-
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 1234500;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
-module RawEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
 }
 
 network AisGmskRetuneTest
@@ -214,9 +170,9 @@ network AisGmskRetuneTest
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        shore: ScriptedStation;
-        oldBand: ScriptedStation;
-        emitter: RawEmitter;
+        shore: ScriptedAisStation { mmsi = 1234500; }
+        oldBand: ScriptedAisStation { mmsi = 1234500; }
+        emitter: AisTestEmitter;
         ship: AisVessel { mmsi = 244005000; profile = "classA"; }
         recorder: AisNmeaRecorder { stationModule = "^.ship"; outputFile = "regional.nmea"; recordOwnReports = false; }
         observer: Observer;

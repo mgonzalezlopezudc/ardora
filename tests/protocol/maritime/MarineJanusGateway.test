@@ -28,7 +28,7 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
     cModule *sink = nullptr;
     cModule *forwarder = nullptr;
     cModule *wiredMac = nullptr;
-    cMessage *injectBadCrc = nullptr;
+    cMessage *injectFault = nullptr;
     cMessage *enableWiredLoss = nullptr;
     int scenario = 0;
     int validTransmissions = 0;
@@ -100,8 +100,8 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
         sink->subscribe("unique", this);
         sink->subscribe("observationDelay", this);
         if ((scenario == BAD_CRC || scenario == BAD_VERSION)) {
-            injectBadCrc = new cMessage("inject baseline with bad CRC");
-            scheduleAt(SimTime(1100, SIMTIME_MS), injectBadCrc);
+            injectFault = new cMessage(scenario == BAD_VERSION ? "inject unsupported version" : "inject bad CRC");
+            scheduleAt(SimTime(1100, SIMTIME_MS), injectFault);
         }
         else if (scenario == WIRED_LOSS) {
             enableWiredLoss = new cMessage("enable loss on wired leg");
@@ -111,14 +111,14 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
 
     void handleMessage(cMessage *message) override
     {
-        if (message == injectBadCrc) {
+        if (message == injectFault) {
             auto header = makeShared<JanusHeader>();
             header->setClassUserId(1);
             header->setApplicationData(0x200000000ULL);
             if (scenario == BAD_VERSION)
                 header->setVersion(3);
             header->setCrc(scenario == BAD_VERSION ? 0x26 : 0x10);
-            auto packet = new Packet("JANUS fixture with bad CRC", header);
+            auto packet = new Packet(scenario == BAD_VERSION ? "JANUS unsupported version" : "JANUS bad CRC", header);
             packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
             send(packet, "crcOut");
         }
@@ -239,9 +239,8 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
   public:
     ~JanusGatewayObserver()
     {
-        cancelAndDelete(injectBadCrc);
+        cancelAndDelete(injectFault);
         cancelAndDelete(enableWiredLoss);
-        unsubscribeAll();
     }
 };
 

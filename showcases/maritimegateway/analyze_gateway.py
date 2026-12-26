@@ -5,6 +5,7 @@
 
 import argparse
 import csv
+import math
 import shlex
 import statistics
 import sys
@@ -82,12 +83,18 @@ def measure(path, record_samples=None):
 
     vector_path = path.with_suffix(".vec")
     waits, lengths, delays = read_vectors(vector_path, GATEWAY_VECTORS)
-    if len(waits) != submitted or len(delays) != unique or (lengths and lengths[-1][1]):
-        raise ValueError(f"{path}: missing delay samples or queue failed to drain")
+    # Every accepted observation enters the queue once, then leaves on submission.
+    occupancy = [0] + [value for _, value in lengths]
+    if (occupancy[-1] != 0 or len(lengths) != ingress + submitted or
+            any(abs(after - before) != 1 for before, after in zip(occupancy, occupancy[1:])) or
+            min(occupancy) < 0):
+        raise ValueError(f"{path}: missing or inconsistent queue transitions")
+    if len(waits) != submitted or len(delays) != unique:
+        raise ValueError(f"{path}: missing delay samples")
     if config == "ChartedMobility":
         coordinates = [dict(samples) for samples in read_vectors(vector_path, POSITIONS)]
         for time, waypoint in [(0, (50, 50, -20)), (10, (150, 100, -30)), (20, (250, 150, -30))]:
-            if any(time not in samples or abs(samples[time] - value) > 1e-9
+            if any(time not in samples or not math.isclose(samples[time], value, rel_tol=0, abs_tol=1e-9)
                    for samples, value in zip(coordinates, waypoint, strict=True)):
                 raise ValueError(f"{path}: position did not reach waypoint at {time} s")
     acoustic = []
@@ -120,7 +127,7 @@ def measure(path, record_samples=None):
         "corrupt_at_buoy": int(corrupt_at_buoy),
         "queued_at_end": int(queued),
         "unique_delivered": int(unique),
-        "peak_queue_records": int(max((value for _, value in lengths), default=0)),
+        "peak_queue_records": int(max(occupancy)),
         "payload_goodput_bps": payload * 8 / 35,
         "mean_acoustic_s": statistics.mean(acoustic) if acoustic else None,
         "mean_surface_s": statistics.mean(surface) if surface else None,
@@ -173,8 +180,8 @@ def main():
              if candidate.stem.split("-#")[0] in EXPECTED_RECORDS]
     record_samples = [] if args.records else None
     runs = [measure(path, record_samples) for path in sorted(paths)]
-    if {(row["config"], row["seed"]) for row in runs} != {
-            (config, seed) for config in EXPECTED_RECORDS for seed in range(5)}:
+    if sorted((row["config"], row["seed"]) for row in runs) != sorted(
+            (config, seed) for config in EXPECTED_RECORDS for seed in range(5)):
         raise ValueError("Expected five matched seeds for each named configuration")
     if args.qtenv_vector:
         vectors = POSITIONS + GATEWAY_VECTORS

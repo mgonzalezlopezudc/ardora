@@ -4,6 +4,7 @@
 #define __INET_EQUIPMENTTESTSUPPORT_H
 
 #include "AsmCheck.h"
+#include <array>
 #include <memory>
 
 #include "inet/common/ModuleAccess.h"
@@ -564,18 +565,6 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             else
                 checkAsmAdmission(SimTime(0.01), true);
         }
-        else if (scenario == "cosite") {
-            if (index == 0) {
-                submitAis(firstMac);
-                scheduleAt(SimTime(1.601), step);
-            }
-            else if (index == 1) {
-                submitExternalAsm();
-                scheduleAt(SimTime(1.7), step);
-            }
-            else
-                submitExternalAsm();
-        }
         else if (scenario == "cositeMatrix") {
             const auto recovery = localStart + SimTime(localService == 3 || peerService == 3 ? 0.5 : 0.1);
             if (wantedBefore && simTime() < localStart) {
@@ -740,9 +729,12 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
 
     virtual void finish() override
     {
-        if (scenario == "candidate" && !candidateChecked)
-            throw cRuntimeError("Candidate evaluation was never reached");
-        if (scenario == "priority") {
+        if (scenario == "candidate") {
+            if (!candidateChecked)
+                throw cRuntimeError("Candidate evaluation was never reached");
+        }
+        else if (scenario == "priority") {
+            ASM_CHECK(stepIndex == 3);
             if (!hasBurst("first", SimTime(1.6), SimTime(1.601)) || lateConflicts != 0)
                 throw cRuntimeError("Expected uncontested AIS transmission at 1.6 s");
         }
@@ -754,6 +746,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 throw cRuntimeError("Expected AIS in slot 60 and deferred ASM in slot 65");
         }
         else if (scenario == "late") {
+            ASM_CHECK(stepIndex == 3);
             if (hasBurst("first", SimTime(1.6), SimTime(1.66)) || lateConflicts != 1)
                 throw cRuntimeError("Expected one late AIS conflict and no preemption");
         }
@@ -795,13 +788,21 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                         throw cRuntimeError("ASM transmission overlapped the reserved slot");
             }
         }
-        else if (scenario == "cosite")
-            ASM_CHECK(coSiteDrops == 1 && hasBurst("first", SimTime(1.6), SimTime(1.601)));
         else if (scenario == "cositeMatrix") {
-            static const char *names[] = {"AIS VHF burst", "ASM broadcast", "VDE-TER bulletin", "VDE-SAT RAC"};
+            static constexpr std::array<const char *, 4> localNames = {"AIS VHF burst", "ASM broadcast", "VDE-TER bulletin", "VDE-SAT RAC"};
+            static constexpr std::array<const char *, 4> peerNames = {
+                "AIS VHF burst", "Scripted external ASM", "Scripted external TER", "Scripted external SAT"
+            };
+            // Only AIS comes from a vessel. The other scripted services share the standalone radio.
+            const auto peerNode = peerService == 0 ? "peer" : "";
+            const auto peerStart = localStart + SimTime(wantedBefore ? -1 : 1, SIMTIME_MS);
+            const auto recovery = localStart + SimTime(localService == 3 || peerService == 3 ? 500 : 100, SIMTIME_MS);
+            const auto tick = SimTime::fromRaw(1);
+            ASM_CHECK(hasBurst("first", localStart, localStart + tick, localNames.at(localService)));
+            ASM_CHECK(hasBurst(peerNode, peerStart, peerStart + tick, peerNames.at(peerService)));
+            ASM_CHECK(hasBurst(peerNode, recovery, recovery + tick, peerNames.at(peerService)));
             const auto expected = ideal && localService != peerService ? 0 : 1;
-            if (coSiteDrops != expected ||
-                !hasBurst("first", localStart, localStart + SimTime::fromRaw(1), names[localService]))
+            if (coSiteDrops != expected)
                 throw cRuntimeError("Equipment overlap %d -> %d emitted %d drops, expected %d",
                     localService, peerService, coSiteDrops, expected);
         }
@@ -812,12 +813,14 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 hasBurst("", asmStart, asmStart + SimTime(1, SIMTIME_MS), "Scripted external ASM"));
         }
         else if (scenario == "restart")
-            ASM_CHECK(hasBurst("first", SimTime(1.6), SimTime(1.601)));
+            ASM_CHECK(stepIndex == 3 && hasBurst("first", SimTime(1.6), SimTime(1.601)));
         else if (scenario == "aisAdmission") {
             ASM_CHECK(aisDenials == 1 && aisAdmissions > 0);
             ASM_CHECK(!hasBurst("first", deniedAt, deniedAt + SimTime::fromRaw(1)));
             ASM_CHECK(hasBurst("first", deniedAt + SimTime::fromRaw(1), simTime()));
         }
+        else
+            throw cRuntimeError("Unknown equipment scenario '%s'", scenario.c_str());
         EV << "VDES equipment observations passed\n";
     }
 

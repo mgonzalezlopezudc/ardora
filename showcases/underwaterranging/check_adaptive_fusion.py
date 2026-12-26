@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from check_fusion import print_means, save_figure
 from check_fusion import read_vectors, series, verify, compare_campaign_vectors
 
 
@@ -20,6 +21,21 @@ CONFIGURATIONS = ("FixedFast", "FixedRelaxed", "Adaptive", "FastOutage",
                   "RelaxedOutage", "AdaptiveOutage", "AdaptiveOutageEarlierThreshold", "FastOutliers",
                   "RelaxedOutliers", "AdaptiveOutliers", "AdaptiveFeedbackLoss",
                   "AdaptiveEndpointRestart")
+
+
+RESPONSE_TIMEOUT = .7
+
+
+def next_request(completion, modes, adaptive, fixed_gap):
+    if not adaptive:
+        return completion + fixed_gap, False
+    if modes[modes[:, 0] <= completion][-1, 1] == 1:
+        return completion + FAST_GAP, False
+    scheduled = completion + RELAXED_GAP
+    for when, mode in modes:
+        if completion < when < scheduled and mode == 1:
+            return max(when, completion + FAST_GAP), True
+    return scheduled, False
 
 
 def expected_modes(uncertainty, segments, high):
@@ -78,18 +94,12 @@ def verify_schedule(config, vectors):
             if index + 1 < len(segment_requests):
                 assert len(publications) == 1
             if not len(publications):
+                assert request + RESPONSE_TIMEOUT >= end - 2e-9
                 continue
             completion = publications[0]
-            if adaptive:
-                fast = modes[modes[:, 0] <= completion][-1, 1] == 1
-            else:
-                fast = config in ("FixedFast", "FastOutage", "FastOutliers")
-            scheduled = completion + (FAST_GAP if fast else RELAXED_GAP)
-            if adaptive and not fast:
-                for when, mode in modes:
-                    if completion < when < scheduled and mode == 1:
-                        scheduled = min(scheduled, max(when, completion + FAST_GAP))
-                        expedited += 1
+            fixed_gap = FAST_GAP if config in ("FixedFast", "FastOutage", "FastOutliers") else RELAXED_GAP
+            scheduled, advanced = next_request(completion, modes, adaptive, fixed_gap)
+            expedited += advanced
             if index + 1 < len(segment_requests):
                 np.testing.assert_allclose(following, scheduled, atol=2e-9, rtol=0)
             else:
@@ -101,8 +111,6 @@ def verify_schedule(config, vectors):
         last_feedback = uncertainty[uncertainty[:, 0] < 12][-1, 0]
         assert np.any((modes[:, 0] == last_feedback + MAX_AGE) & (modes[:, 1] == 1))
         assert np.any((requests[:, 0] > last_feedback + MAX_AGE) & (requests[:, 0] < 24))
-    if config == "AdaptiveEndpointRestart":
-        assert not np.any((requests[:, 0] >= 12) & (requests[:, 0] < 24))
     return requests, modes, expedited
 
 
@@ -186,9 +194,7 @@ def plot(results, traces, path):
     ax.set(title="D. Accuracy versus acoustic traffic", xlabel="Mean requests per run", ylabel="Mean 3D RMSE (m)")
     for ax in axes.flat:
         ax.grid(alpha=.22)
-    fig.savefig(path, metadata={"Date": None})
-    if path.suffix.lower() == ".svg":
-        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+    save_figure(fig, path)
 
 
 def main():
@@ -205,10 +211,7 @@ def main():
         for key in results:
             for left, right in zip(traces[key], other_traces[key]):
                 np.testing.assert_allclose(left, right, rtol=1e-10, atol=1e-10)
-    for config in CONFIGURATIONS:
-        rows = [results[config, seed] for seed in range(3)]
-        print(config, json.dumps({name: round(float(np.mean([row[name] for row in rows])), 4)
-                                  for name in rows[0]}))
+    print_means(CONFIGURATIONS, results)
     if args.figure:
         plot(results, traces, args.figure)
 

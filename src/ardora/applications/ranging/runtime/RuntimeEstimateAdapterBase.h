@@ -20,6 +20,7 @@ class INET_API RuntimeEstimateAdapterBase : public ApplicationBase, public cList
     void unsubscribeEstimator();
 
   protected:
+    void bindForwarder(const char *adapterPath, const char *liveMode, const char *frame, const char *quantity);
     void setModules(RuntimeRangePositionEstimator *estimator, UnderwaterForwarder *forwarder);
     RuntimeRangePositionEstimator *getEstimator() const;
     UnderwaterForwarder *getForwarder() const;

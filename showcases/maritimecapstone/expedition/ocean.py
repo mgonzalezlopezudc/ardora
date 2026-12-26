@@ -49,6 +49,7 @@ class Water:
 
 def link(water, x, z, time, interferers=(), offset=0):
     distance = math.hypot(x, z)
+    interferers = tuple(interferers)
     if distance <= 0 or any(p < 0 or not math.isfinite(p) for p in interferers):
         raise ValueError("Invalid range or received power")
     direct = distance / water.speed(z / 2)

@@ -2,6 +2,8 @@
 Compare two independently packed messages, full-capacity blocks and malformed block lengths for terrestrial Link IDs 11, 17 and 19.
 
 %includes:
+#include "ardora/linklayer/vdes/ter/VdeTerMessageSerializer.h"
+#include "ardora/linklayer/vdes/ter/VdeTerDataSession.h"
 #include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
 #include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 #include "ardora/linklayer/vdes/ter/VdeTerDataFragment_m.h"
@@ -51,6 +53,36 @@ static void check(const char *text, bool condition)
 }
 
 %activity:
+{
+    // Bypass frame dispatch to exercise the registered short-data reader itself.
+    const std::vector<uint8_t> bytes{91, 0, 12, 0, 0, 0, 1, 0, 0, 0, 0, 0};
+    MemoryInputStream stream(bytes);
+    check("Short data accepted type 91", VdeTerMessageSerializer().deserializeFields(stream, typeid(VdeTerShortData))->isIncorrect());
+}
+{
+    VdeTerReceiveSession session{};
+    const auto segment = VdeTerUnsignedSegment::encode(1, std::vector<uint8_t>(427));
+    const auto first = std::vector<uint8_t>(segment.begin(), segment.begin() + 215);
+    check("Rejected first fragment", session.storeFragment(0, {first, 215}));
+    auto conflict = first;
+    conflict[3]++;
+    check("Duplicate replaced segment length", !session.storeFragment(0, {conflict, 215}) &&
+        session.header && session.header->payloadBytes == 427);
+    check("Accepted oversized end before the gap closed", !session.storeFragment(2, {{0, 0}, 215}));
+    check("Rejected valid end", session.storeFragment(2, {{0}, 215}));
+    check("Middle fragment did not close the gap", session.storeFragment(1, {std::vector<uint8_t>(215), 215}) &&
+        session.firstMissing == 3 && session.contiguousBytes == segment.size());
+
+    VdeTerReceiveSession early{};
+    check("Rejected valid end before header", early.storeFragment(2, {{0}, 215}));
+    check("Rejected consistent header", early.storeFragment(0, {first, 215}));
+    VdeTerReceiveSession inconsistent{};
+    check("Failed to buffer early end", inconsistent.storeFragment(2, {{0, 0}, 215}));
+    for (int attempt = 0; attempt < 2; ++attempt)
+        check("Header contradicted prior acknowledgment", !inconsistent.storeFragment(0, {first, 215}) &&
+            !inconsistent.header && inconsistent.firstMissing == 0);
+}
+
 // Table 36. Cross the octet boundary in the nine-bit selection
 // interval and vary the quota independently of the system status.
 for (int interval : {0, 255, 256, 511}) {

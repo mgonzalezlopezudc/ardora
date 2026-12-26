@@ -21,9 +21,6 @@ class AcousticEnergyObserver : public cSimpleModule, public cListener
     cModule *receiverRadio = nullptr;
     cModule *busyRadio = nullptr;
     cModule *idleRadio = nullptr;
-    bool sourceTransmitting = false;
-    bool receiverReceiving = false;
-    bool energyBusy = false;
     bool busyReceiving = false;
     bool idleStayedIdle = true;
     int deliveries = 0;
@@ -63,7 +60,7 @@ class AcousticEnergyObserver : public cSimpleModule, public cListener
         PROTOCOL_CHECK(std::abs(capacity("receiver") - 99.382) < 1e-8);
         PROTOCOL_CHECK(std::abs(capacity("busy") - 99.264) < 1e-8);
         PROTOCOL_CHECK(std::abs(capacity("idle") - 99.5) < 1e-8);
-        PROTOCOL_CHECK(sourceTransmitting && receiverReceiving && energyBusy && !busyReceiving && idleStayedIdle);
+        PROTOCOL_CHECK(!busyReceiving && idleStayedIdle);
         PROTOCOL_CHECK(txStart == SimTime(1) && txEnd == SimTime(2180, SIMTIME_MS));
         PROTOCOL_CHECK(receiveStart == SimTime(1100, SIMTIME_MS) && receiveEnd == SimTime(2280, SIMTIME_MS));
         PROTOCOL_CHECK(busyStart == SimTime(1100, SIMTIME_MS) && busyEnd == SimTime(2280, SIMTIME_MS));
@@ -76,28 +73,25 @@ class AcousticEnergyObserver : public cSimpleModule, public cListener
     virtual void receiveSignal(cComponent *component, simsignal_t signal, intval_t state, cObject *) override
     {
         if (component == sourceRadio && signal == IRadio::transmissionStateChangedSignal && state == IRadio::TRANSMISSION_STATE_TRANSMITTING) {
-            sourceTransmitting = true;
             txStart = simTime();
         }
         else if (component == sourceRadio && signal == IRadio::transmissionStateChangedSignal &&
-                 sourceTransmitting && state != IRadio::TRANSMISSION_STATE_TRANSMITTING)
+                 txStart >= SIMTIME_ZERO && state != IRadio::TRANSMISSION_STATE_TRANSMITTING)
             txEnd = simTime();
         if (component == receiverRadio && signal == IRadio::receptionStateChangedSignal) {
             if (state == IRadio::RECEPTION_STATE_RECEIVING) {
-                receiverReceiving = true;
                 receiveStart = simTime();
             }
-            else if (receiverReceiving && receiveEnd < SIMTIME_ZERO)
+            else if (receiveStart >= SIMTIME_ZERO && receiveEnd < SIMTIME_ZERO)
                 receiveEnd = simTime();
         }
         if (component == busyRadio && signal == IRadio::receptionStateChangedSignal) {
             if (state == IRadio::RECEPTION_STATE_BUSY) {
-                energyBusy = true;
                 busyStart = simTime();
             }
             else if (state == IRadio::RECEPTION_STATE_RECEIVING)
                 busyReceiving = true;
-            else if (energyBusy && busyEnd < SIMTIME_ZERO)
+            else if (busyStart >= SIMTIME_ZERO && busyEnd < SIMTIME_ZERO)
                 busyEnd = simTime();
         }
         if (component == idleRadio && signal == IRadio::receptionStateChangedSignal &&

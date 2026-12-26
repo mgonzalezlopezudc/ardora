@@ -3,19 +3,15 @@ Check the private Slotted FAMA MAC frame bytes, CRC, and admission checks.
 
 %includes:
 #include "../protocol/ProtocolCheck.h"
-#include "inet/features.h"
 
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
 #include <algorithm>
 
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
 #include "inet/physicallayer/wireless/generic/GenericPhyHeader_m.h"
-#endif
 
 %activity:
-#ifdef INET_WITH_ACOUSTICRESERVATIONMAC
 using namespace inet;
 
 const std::vector<uint8_t> rtsBytes = {
@@ -134,9 +130,6 @@ for (auto frameType : {ACOUSTIC_FAMA_CTS, ACOUSTIC_FAMA_ACK}) {
     PROTOCOL_CHECK(control->getFrameType() == frameType);
 }
 EV << "Acoustic FAMA framing verified\n";
-#else
-EV << "#SKIPPED: Acoustic FAMA framing feature disabled\n";
-#endif
 
 %contains: stdout
 Acoustic FAMA framing verified

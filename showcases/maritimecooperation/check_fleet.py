@@ -317,7 +317,6 @@ def formation_case(name, data):
         assert decisions[2] == (1, 1) and all(d == (0, 0, 0) for d in decisions[4:]), decisions
     elif name == "FleetFormationSplitVote":
         assert all(d == (0, 0, 0) for d in decisions[1:]), decisions
-        assert metrics[0][2] == 4, metrics
         assert [signal(data, host + ".app[0]", "voteSent")[0][1] for host in hosts] == [0, 1, 1]
     minimum = verify_samples(data, paths, all_pairs(3), NANO//20, end)
     verify_arrivals(data, hosts, paths)

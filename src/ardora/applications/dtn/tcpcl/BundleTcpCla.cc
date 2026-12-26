@@ -102,11 +102,11 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     void handleCrashOperation(LifecycleOperation *operation) override { reset(); }
     void finish() override;
 
-    void sendBytes(const std::vector<uint8_t>& bytes);
+    bool sendBytes(const std::vector<uint8_t>& bytes);
     void sendTransport(const std::vector<uint8_t>& bytes);
     void sendContact();
     void receiveTls(std::vector<uint8_t> ciphertext);
-    void sendSessionInit();
+    bool sendSessionInit();
     void receiveContact(const std::vector<uint8_t>& bytes);
     void receiveSessionInit(const std::vector<uint8_t>& bytes);
     void receiveMessage(const std::vector<uint8_t>& bytes);
@@ -117,7 +117,7 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     void sendSegment();
     void receiveSegment(const std::vector<uint8_t>& bytes);
     uint8_t parseExtensions(const std::vector<uint8_t>& bytes, size_t begin, size_t end, bool transfer);
-    void refuse(uint64_t id, uint8_t reason);
+    bool refuse(uint64_t id, uint8_t reason);
     void terminate(uint8_t reason);
     void closeSession(bool success);
     void fail();
@@ -244,8 +244,8 @@ void BundleTcpCla::handleMessageWhenUp(cMessage *msg)
             fail();
     }
     else if (msg == keepaliveTimer) {
-        ++sentKeepalives;
-        sendBytes({KEEPALIVE});
+        if (sendBytes({KEEPALIVE}))
+            ++sentKeepalives;
     }
     else if (msg == idleTimer) {
         ++idleTimeouts;
@@ -274,12 +274,12 @@ void BundleTcpCla::socketEstablished(TcpSocket *connected)
     connected->read(readSize);
 }
 
-void BundleTcpCla::sendBytes(const std::vector<uint8_t>& bytes)
+bool BundleTcpCla::sendBytes(const std::vector<uint8_t>& bytes)
 {
     if (tls && tls->isEstablished()) {
         if (!tls->write(bytes)) {
             fail();
-            return;
+            return false;
         }
         sendTransport(tls->takeOutput());
     }
@@ -287,6 +287,7 @@ void BundleTcpCla::sendBytes(const std::vector<uint8_t>& bytes)
         sendTransport(bytes);
     if (phase == Phase::ESTABLISHED && negotiatedKeepalive)
         rescheduleAfter(SimTime(negotiatedKeepalive, SIMTIME_S), keepaliveTimer);
+    return true;
 }
 
 void BundleTcpCla::sendTransport(const std::vector<uint8_t>& bytes)
@@ -303,7 +304,7 @@ void BundleTcpCla::sendContact()
     sendTransport(contact);
 }
 
-void BundleTcpCla::sendSessionInit()
+bool BundleTcpCla::sendSessionInit()
 {
     std::vector<uint8_t> bytes{INIT};
     appendUnsigned(bytes, keepaliveInterval, 2);
@@ -312,7 +313,7 @@ void BundleTcpCla::sendSessionInit()
     appendUnsigned(bytes, nodeId.size(), 2);
     bytes.insert(bytes.end(), nodeId.begin(), nodeId.end());
     appendUnsigned(bytes, 0, 4);
-    sendBytes(bytes);
+    return sendBytes(bytes);
 }
 
 void BundleTcpCla::receiveContact(const std::vector<uint8_t>& bytes)
@@ -397,8 +398,8 @@ void BundleTcpCla::receiveSessionInit(const std::vector<uint8_t>& bytes)
     }
     peerSegmentMru = std::min<uint64_t>(rxSegment, segmentMru);
     peerTransferMru = std::min<uint64_t>(rxTransfer, BundleEncoding::MAX_BUNDLE_BYTES);
-    if (!active)
-        sendSessionInit();
+    if (!active && !sendSessionInit())
+        return;
     ++started;
     phase = Phase::ESTABLISHED;
     negotiatedKeepalive = std::min<uint64_t>(keepaliveInterval, getUnsigned(bytes, 1, 2));
@@ -493,23 +494,26 @@ void BundleTcpCla::sendSegment()
         appendUnsigned(bytes, 0, 4);
     appendUnsigned(bytes, length, 8);
     bytes.insert(bytes.end(), payload.begin() + written, payload.begin() + written + length);
+    if (!sendBytes(bytes))
+        return;
     written += length;
     if (lastFlags & END) {
         agent->recordTcpProgress(*outgoingIdentity, BundleProtocolAgent::TcpProgress::END_SENT);
         cancelEvent(transferExpiryTimer);
     }
     ++sentSegments;
-    sendBytes(bytes);
 }
 
-void BundleTcpCla::refuse(uint64_t id, uint8_t reason)
+bool BundleTcpCla::refuse(uint64_t id, uint8_t reason)
 {
     std::vector<uint8_t> bytes{REFUSE, reason};
     appendUnsigned(bytes, id, 8);
-    sendBytes(bytes);
+    if (!sendBytes(bytes))
+        return false;
     if (!refusalReason)
         ++rejected; // Count transfers, not the number of refusal messages.
     refusalReason = reason;
+    return true;
 }
 
 void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
@@ -533,8 +537,8 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
         refusalReason.reset();
         lengthOffset = 14 + getUnsigned(bytes, 10, 4);
         const auto reason = parseExtensions(bytes, 14, lengthOffset, true);
-        if (reason)
-            refuse(id, reason);
+        if (reason && !refuse(id, reason))
+            return;
     }
     else if (!incomingId || *incomingId != id) {
         fail();
@@ -543,14 +547,15 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
     else if (refusalReason) {
         // Additional segments may already be in flight when we refuse
         // the transfer. Each needs its own XFER_REFUSE (§5.2.4).
-        refuse(id, *refusalReason);
+        if (!refuse(id, *refusalReason))
+            return;
     }
     const auto count = bytes.size() - lengthOffset - 8;
-    if (!refusalReason && count > transferMru - incoming.size())
-        refuse(id, NO_RESOURCES);
+    if (!refusalReason && count > transferMru - incoming.size() && !refuse(id, NO_RESOURCES))
+        return;
     if (!refusalReason && declaredLength && (incoming.size() + count > *declaredLength ||
-        ((flags & END) && incoming.size() + count != *declaredLength)))
-        refuse(id, NOT_ACCEPTABLE);
+        ((flags & END) && incoming.size() + count != *declaredLength)) && !refuse(id, NOT_ACCEPTABLE))
+        return;
     if (!refusalReason) {
         incoming.insert(incoming.end(), bytes.begin() + lengthOffset + 8, bytes.end());
         const auto total = incoming.size();
@@ -558,15 +563,16 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
             const auto admitted = agent->admitTcpBundle(std::move(incoming), allowBundleFragments);
             if (admitted == BundleStore::Admission::ACCEPTED)
                 ++received;
-            else
-                refuse(id, admitted == BundleStore::Admission::DUPLICATE ? COMPLETED :
-                       admitted == BundleStore::Admission::FULL ? NO_RESOURCES : NOT_ACCEPTABLE);
+            else if (!refuse(id, admitted == BundleStore::Admission::DUPLICATE ? COMPLETED :
+                             admitted == BundleStore::Admission::FULL ? NO_RESOURCES : NOT_ACCEPTABLE))
+                return;
         }
         if (!refusalReason) {
             std::vector<uint8_t> ack{ACK, flags};
             appendUnsigned(ack, id, 8);
             appendUnsigned(ack, total, 8);
-            sendBytes(ack);
+            if (!sendBytes(ack))
+                return;
             ++receivedSegments;
         }
     }
@@ -587,8 +593,8 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
                 return;
             }
         }
-        else
-            sendBytes({TERM, REPLY, bytes[2]});
+        else if (!sendBytes({TERM, REPLY, bytes[2]}))
+            return;
         closeSession(bytes[2] == 0 && !sessionInterrupted && !outgoing && (!incomingId || refusalReason));
     }
     else if (phase == Phase::ENDING) {
@@ -661,8 +667,8 @@ void BundleTcpCla::socketDataArrived(TcpSocket *connected, Packet *packet, bool 
         }
     }
     catch (const std::invalid_argument&) {
-        if (phase != Phase::CONTACT && !pending.empty())
-            sendBytes({REJECT, 1, pending.front()});
+        if (phase != Phase::CONTACT && !pending.empty() && !sendBytes({REJECT, 1, pending.front()}))
+            return;
         closeSession(false);
     }
     catch (const std::length_error&) {

@@ -1,11 +1,8 @@
 %description:
 Exercise the sixteen co-site service pairs and both start orders for the four AIS and ASM pairs.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

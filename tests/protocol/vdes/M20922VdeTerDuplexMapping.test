@@ -1,11 +1,8 @@
 %description:
 Exercise the advertised terrestrial duplex arrangement with actual directional data and signaling RF.
 
-%includes:
+%file: test.cc
 #include "VdeTerAutonomousTestSupport.h"
-
-%activity:
-EV << "VDE-TER duplex fixture compiled\n";
 
 %inifile: omnetpp.ini
 

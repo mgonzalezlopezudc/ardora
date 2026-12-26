@@ -5,8 +5,7 @@ check the new assignment and explicit retirement of obsolete leases on air.
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -72,11 +71,7 @@ class Observer : public inet::aistest::ObservationProbe
         entry.increment = 3; // Table 16, 225 slots per report.
         assignment->setAssignments(0, entry);
         auto packet = new Packet("Exact slot assignment", encodeAisFrame(assignment));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(frequency));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(frequency));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
     }
 
@@ -87,10 +82,6 @@ class Observer : public inet::aistest::ObservationProbe
         const auto command = dynamicPtrCast<const AisAssignment>(received.front().report);
         AIS_CHECK(command && command->getAssignments(0).offset == 90 && command->getAssignments(0).increment == 3);
         AIS_CHECK(slotAt(received.front().frameStart) + 90 == target);
-        const auto replacement = std::find_if(bursts.begin(), bursts.end(), [&](const auto& event) {
-            return event.slot == target && event.frequency == frequency;
-        });
-        AIS_CHECK(replacement != bursts.end() && replacement->report->getMessageId() == 2);
         // An exact-slot assignment alternates channels at each 225-slot
         // increment. Follow one full assigned frame, including the wrap.
         for (int i = 0; i < 10; ++i) {

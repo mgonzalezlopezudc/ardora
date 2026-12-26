@@ -136,6 +136,8 @@ def read_quality(path, satellite_count, duration):
         if reader.fieldnames != ["satellite", "minute_start_s", "rate_bps"]:
             raise ValueError("quality CSV requires satellite,minute_start_s,rate_bps")
         for row in reader:
+            if None in row or None in row.values():
+                raise ValueError("quality CSV requires three fields per row")
             i, start, rate = int(row["satellite"]), int(row["minute_start_s"]), float(row["rate_bps"])
             if not 0 <= i < satellite_count or start < 0 or start % 60 or start // 60 >= minutes:
                 raise ValueError("quality CSV satellite or minute outside schedule")

@@ -215,6 +215,8 @@ class AsmPhyProbe : public cSimpleModule, public cListener
     virtual ~AsmPhyProbe() { cancelAndDelete(step); }
 };
 
+Define_Module(AsmPhyProbe);
+
 } // namespace inet::vdes::test
 
 #endif

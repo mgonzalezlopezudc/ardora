@@ -12,19 +12,6 @@ namespace {
 
 constexpr int holdFrames = 3;
 constexpr uint8_t downlinkMode = 17;
-
-Ptr<VdeTerResourceAllocation> makeDownlinkGrant(const VdeTerAssignment& assignment, unsigned delay)
-{
-    auto grant = makeShared<VdeTerResourceAllocation>();
-    grant->setSourceId(assignment.controller);
-    grant->setDestinationId(assignment.vessel);
-    grant->setTransmitChannel(assignment.transmitChannel);
-    grant->setReceiveChannel(assignment.receiveChannel);
-    grant->setLinkId(assignment.linkId);
-    grant->setFrameDelay(delay);
-    return grant;
-}
-
 } // namespace
 
 bool VdeTerMac::hasActiveReceiveSession() const
@@ -90,7 +77,7 @@ void VdeTerMac::processDownlinkAccess(int64_t slot)
                 item.overlaps(frame + 1, frame + 1 + holdFrames);
         }))
             continue;
-        auto grant = makeDownlinkGrant(current, 1);
+        auto grant = makeGrant(current, 1);
         if (session.pendingLinkId)
             grant->setLinkId(*session.pendingLinkId);
         if (sendFrame(grant, downlinkMode, frequency, "VDE-TER downlink renewal")) {
@@ -142,7 +129,7 @@ void VdeTerMac::processDownlinkAccess(int64_t slot)
         announcement->setDestinationId(peer);
         announcement->setOriginalSourceId(it->originalSource == 0 ? stationId : it->originalSource);
         announcement->setOriginalDestinationId(peer);
-        const auto grant = makeDownlinkGrant(assignment, allocationDelay);
+        const auto grant = makeGrant(assignment, allocationDelay);
         if (sendFrames({announcement, grant}, downlinkMode, frequency, "VDE-TER Message 90 and 4")) {
             assignments.push_back(assignment);
             publish(assignment);

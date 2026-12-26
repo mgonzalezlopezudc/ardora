@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from prepare import optical, rays
+from prepare import optical, rays, validate_environment
 
 
 def evaluate(data, bitrate, frequency, transmit_w, threshold, max_age):
@@ -15,12 +15,9 @@ def evaluate(data, bitrate, frequency, transmit_w, threshold, max_age):
     if not all(math.isfinite(x) and x > 0 for x in
                (bitrate, frequency, transmit_w, threshold, max_age)):
         raise ValueError("link inputs must be finite and positive")
-    samples = data["samples"]
+    samples, cfg, ocean = validate_environment(data)
     if len(samples) < 2:
         raise ValueError("at least two samples are required")
-    ocean = data["ocean"]
-    def valid_position(point):
-        return len(point) == 3 and all(math.isfinite(x) for x in point)
     decisions = []
     for i, sample in enumerate(samples[:-1]):
         nxt = samples[i + 1]
@@ -29,10 +26,6 @@ def evaluate(data, bitrate, frequency, transmit_w, threshold, max_age):
         if not math.isfinite(dt) or dt <= 0 or dt > max_age:
             raise ValueError("sample times must increase within the maximum age")
         a, b = sample["a"]["position"], sample["b"]["position"]
-        if not all(valid_position(p) for p in (a, b, nxt["a"]["position"], nxt["b"]["position"])):
-            raise ValueError("positions must have three finite coordinates")
-        if not math.isfinite(sample["timeS"]) or not math.isfinite(nxt["timeS"]):
-            raise ValueError("sample times must be finite")
         delta = [y - x for x, y in zip(a, b)]
         distance = math.sqrt(sum(x * x for x in delta))
         if distance == 0:
@@ -49,14 +42,14 @@ def evaluate(data, bitrate, frequency, transmit_w, threshold, max_age):
         delay, gain, spread = rays(a, b, profile["layers"], ocean["bottomDepthM"],
                                    profile["reflectionPower"], profile["absorptionPerM"])
         noise = sum(sample["noiseSourcesW"])
-        if not math.isfinite(noise) or noise <= 0 or any(not math.isfinite(p) or p < 0 for p in sample["noiseSourcesW"]):
+        if noise <= 0:
             raise ValueError("positive receiver-referred noise is required")
         ratio = transmit_w * gain / noise
         # This is a feasibility indicator, not an equalizer or packet error model.
         dispersion_symbols = spread * bitrate
         acoustic = ratio >= threshold and dispersion_symbols <= 1
-        current_optical = optical(sample, data["optical"])
-        next_optical = optical(nxt, data["optical"])
+        current_optical = optical(sample, cfg)
+        next_optical = optical(nxt, cfg)
         # One-sample lookahead represents a forecast available at decision time.
         # No delivery is inferred from this geometric decision.
         predicted_optical = current_optical and next_optical

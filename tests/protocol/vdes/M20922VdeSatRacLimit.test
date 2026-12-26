@@ -1,11 +1,8 @@
 %description:
 Exercise quota on the production satellite VDES transmit and receive paths.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

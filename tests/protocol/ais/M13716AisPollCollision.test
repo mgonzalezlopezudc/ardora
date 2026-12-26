@@ -7,8 +7,7 @@ and absence of overlapping physical transmissions.
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -70,11 +69,7 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(request && request->getDestination1() == 244001001 &&
             request->getRequestedMessage1() == 24 && request->getOffset1() == 40);
         auto packet = new Packet("Offset interrogation", encodeAisFrame(request));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(frequency));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(frequency));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
     }
 

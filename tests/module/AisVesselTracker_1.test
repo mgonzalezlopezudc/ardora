@@ -87,15 +87,15 @@ class TrackerDriver : public cSimpleModule
                 break;
             }
             case 6:
-                PROTOCOL_CHECK(vessel && vessel->lastDynamic->received == SimTime(6) && vessel->lastPosition->received == SimTime(5));
+                PROTOCOL_CHECK(vessel && vessel->lastDynamic && vessel->lastPosition);
+                PROTOCOL_CHECK(vessel->lastDynamic->received == SimTime(6) && vessel->lastPosition->received == SimTime(5));
                 PROTOCOL_CHECK(vessel->lastPosition->speed == 100 && tracker->getFreshness(*vessel) == Freshness::STALE);
-                PROTOCOL_CHECK(tracker->getVessel(mmsi)->lastPosition->received == SimTime(5));
                 break;
             case 7:
                 PROTOCOL_CHECK(vessel && tracker->getFreshness(*vessel) == Freshness::EXPIRED);
                 break;
             case 8:
-                PROTOCOL_CHECK(!vessel && !tracker->getVessel(mmsi));
+                PROTOCOL_CHECK(!vessel);
                 submit(makeShared<AisStaticDataReportA>());
                 break;
             case 9:

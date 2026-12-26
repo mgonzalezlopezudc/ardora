@@ -6,11 +6,11 @@
 #include <vector>
 
 #include "inet/applications/udpapp/UdpBasicApp.h"
+#include "ardora/applications/underwatercooperation/CooperativeFleet.h"
 #include "ardora/applications/underwatercooperation/CooperativeWireCodec.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "ardora/mobility/single/CooperativeWaypointMobility.h"
-#include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/transportlayer/common/L4PortTag_m.h"
 
@@ -90,12 +90,7 @@ class CooperativeFleetFormationApp : public UdpBasicApp
     }
     virtual void handleStartOperation(LifecycleOperation *operation) override
     {
-        auto now = simTime();
-        auto next = epoch;
-        if (now > epoch) {
-            auto elapsed = (now - epoch).raw();
-            next += period * (elapsed / period.raw() + (elapsed % period.raw() != 0));
-        }
+        auto next = nextFleetRound(epoch, period, simTime());
         if (hasRound && next <= epoch + period * round)
             next = epoch + period * (round + 1LL);
         startTime = computeClockTimeFromSimTime(next);
@@ -103,20 +98,10 @@ class CooperativeFleetFormationApp : public UdpBasicApp
     }
     virtual void processStart() override
     {
-        roster.clear();
         destAddresses.clear();
         destAddressStr.clear();
-        for (const auto& name : cStringTokenizer(par("roster").stringValue()).asVector()) {
-            auto address = L3AddressResolver().resolve(name.c_str());
-            if (address.isUnspecified() || std::find(roster.begin(), roster.end(), address) != roster.end())
-                throw cRuntimeError("Formation roster addresses must resolve uniquely");
-            roster.push_back(address);
-        }
-        auto ownAddress = L3AddressResolver().addressOf(getContainingNode(this));
-        auto ownEntry = std::find(roster.begin(), roster.end(), ownAddress);
-        if (ownEntry == roster.end())
-            throw cRuntimeError("Local address is missing from formation roster");
-        rank = ownEntry - roster.begin();
+        rank = resolveFleetRoster(this, roster,
+            "Formation roster addresses must resolve uniquely", "Local address is missing from formation roster");
         UdpBasicApp::processStart();
     }
     virtual void sendPacket() override

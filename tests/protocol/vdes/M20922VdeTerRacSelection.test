@@ -3,11 +3,8 @@ Check eight eligible RAC candidates against seven under a decoded non-default se
 
 %extraargs: -r 0..1
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -50,7 +50,6 @@ class MarineGatewayQueueSelectionProbe : public MarineObservationGateway
         REQUIRE(selected.enqueuedAt == SimTime(1) && queue.size() == 1 && getQueuedBytes() == 23);
         selected = takeQueuedRecord(0);
         REQUIRE(selected.enqueuedAt == SimTime(3) && queue.empty() && getQueuedBytes() == 0);
-        submissionsUntilOldestFirst = 0;
         EV << "Marine gateway queue selection verified\n";
     }
 };

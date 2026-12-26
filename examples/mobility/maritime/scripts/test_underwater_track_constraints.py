@@ -39,7 +39,7 @@ class UnderwaterTrackConstraintsTest(unittest.TestCase):
         # A diagonal through the lower-left corner of the land cell is
         # rejected even if the endpoints lie in wet cells.
         with self.assertRaisesRegex(ValueError, "land"):
-            self.grid.validate_segment((10, 20, 1), (14, 28, 1))
+            self.grid.validate_segment((10, 24, 1), (12, 20, 1))
         # x=11 belongs to the cell on its right, including along a boundary.
         with self.assertRaisesRegex(ValueError, "land"):
             self.grid.validate_segment((11, 20, 1), (11, 28, 1))

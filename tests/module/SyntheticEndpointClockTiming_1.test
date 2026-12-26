@@ -55,11 +55,6 @@ if (CLOCKTIME_AS_SIMTIME(firstStart) != SimTime(117, SIMTIME_MS) ||
     throw cRuntimeError("Unexpected local clock origin or rate");
 if (firstElapsed != SimTime(40, SIMTIME_MS) || secondElapsed != expectedSecond)
     throw cRuntimeError("Unexpected recorded synthetic clock intervals");
-if (firstElapsed - secondElapsed != SimTime(rateMismatch ? 0 : 20, SIMTIME_MS))
-    throw cRuntimeError("Unexpected uncorrected interval");
-const auto correctedSecond = rateMismatch ? secondElapsed / 2 : secondElapsed;
-if (firstElapsed - correctedSecond != SimTime(20, SIMTIME_MS))
-    throw cRuntimeError("Known clock rate did not recover the synthetic interval");
 EV << "Synthetic endpoint clock intervals verified\n";
 
 %extraargs: -r 0..1

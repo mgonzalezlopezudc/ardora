@@ -34,10 +34,14 @@ with TemporaryDirectory() as output:
     assert manifest["row_counts"]["position_associations.csv"] == len(deliveries)
     with (Path(output) / "position_associations.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
-    for row in rows:
-        record = run.records["DELIVERY"][int(row["delivery_record_index"])]
-        key = (run.id, int(row["transmission_id"]), int(row["receiver_module_id"]))
-        assert deliveries[key] == record
+    keys = [(row["run_id"], int(row["transmission_id"]), int(row["receiver_module_id"])) for row in rows]
+    if len(keys) != len(deliveries) or set(keys) != set(deliveries):
+        raise RuntimeError("Exported position associations must identify each delivery exactly once")
+    for key, row in zip(keys, rows):
+        index = int(row["delivery_record_index"])
+        records = run.records["DELIVERY"]
+        if not 0 <= index < len(records) or deliveries[key] != records[index]:
+            raise RuntimeError(f"Incorrect delivery record index {index} for {key}")
 
 %file: test.ned
 

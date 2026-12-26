@@ -1,11 +1,8 @@
 %description:
 Check that actual AIS RF blocks a competing ASM claim and releases the interval afterwards.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -5,7 +5,7 @@ package ardora.applications.vdes;
 import inet.applications.contract.IApp;
 import inet.common.SimpleModule;
 
-// Submits one VDE service request and records asynchronous results. Paging takes
+// Submits a train of VDE service requests and records asynchronous results. Paging takes
 // precedence over allocated transfer. Otherwise the application sends short data with
 // the selected acknowledgement policy. Connect the socket to the service selected by
 // satellite.

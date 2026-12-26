@@ -178,7 +178,7 @@ def launch(config, seed, directory, *, record=None, replay=None, peer_script=Non
             stage_header, _, stage_final = read_transcript(stage, exponent=EXPONENT, completed=False)
             if stage_header != expected or stage_final != final:
                 raise ValueError("staged transcript did not reach the accepted final boundary")
-        if expected or config.startswith("ClosedLoop"):
+        if config.startswith("ClosedLoop"):
             _, read_run = import_analysis()
             observation = read_run(directory / "observations.csv")
             if observation.end != final[1] or observation.scale != EXPONENT:

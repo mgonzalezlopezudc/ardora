@@ -65,13 +65,13 @@ class OceanCurrentTestDriver : public cSimpleModule
         if (!std::isfinite(actual.x) || !std::isfinite(actual.y) || !std::isfinite(actual.z) ||
             std::abs(actual.x - expected.x) > 1e-3 || std::abs(actual.y - expected.y) > 1e-3 ||
             std::abs(actual.z - expected.z) > 1e-3)
-            throw cRuntimeError("Unexpected AUV position (%.4f, %.4f, %.4f) vs (%.4f, %.4f, %.4f)",
+            throw cRuntimeError("Unexpected AUV vector (%.4f, %.4f, %.4f) vs (%.4f, %.4f, %.4f)",
                     actual.x, actual.y, actual.z, expected.x, expected.y, expected.z);
     }
 
     void initialize() override
     {
-        scheduleAt(SimTime(10, SIMTIME_S), timer);
+        scheduleAt(SIMTIME_ZERO, timer);
     }
 
     void handleMessage(cMessage *) override
@@ -79,6 +79,12 @@ class OceanCurrentTestDriver : public cSimpleModule
         auto *shallow = check_and_cast<OceanCurrentMobility *>(getParentModule()->getSubmodule("shallowAuv")->getSubmodule("mobility"));
         auto *deep = check_and_cast<OceanCurrentMobility *>(getParentModule()->getSubmodule("deepAuv")->getSubmodule("mobility"));
 
+        if (simTime() == SIMTIME_ZERO) {
+            checkPosition(shallow->getCurrentVelocity(), Coord(1.6, 0.2, 0));
+            checkPosition(deep->getCurrentVelocity(), Coord(1.1 + 0.5 * std::exp(-2.0), 0.2 * std::exp(-2.0), 0));
+            scheduleAt(SimTime(10, SIMTIME_S), timer);
+            return;
+        }
         const Coord pShallow = shallow->getCurrentPosition();
         const Coord pDeep = deep->getCurrentPosition();
 

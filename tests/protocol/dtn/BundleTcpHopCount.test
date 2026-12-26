@@ -5,6 +5,7 @@ checks the incremented bundle bytes before the native destination delivers.
 Two Age controls delay the outgoing contact until after relay admission.
 
 %file: HopCountWirePeer.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -17,14 +18,6 @@ using namespace inet;
 using namespace inet::dtn;
 
 namespace BundleTcpHopCount {
-
-static std::vector<uint8_t> fromHex(std::string_view hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 static std::vector<uint8_t> bundleWire(bool forwarded, bool age = false, uint64_t ageMs = 250)
 {

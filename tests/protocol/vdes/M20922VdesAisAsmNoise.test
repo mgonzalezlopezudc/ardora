@@ -1,11 +1,8 @@
 %description:
 Check independent 25 kHz and 16 kHz noise floors in both listening orders on a shared medium.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

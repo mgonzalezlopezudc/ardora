@@ -3,11 +3,8 @@ Exercise shore RATDMA without a fixed schedule, including avoidance of decoded A
 
 %extraargs: -r 0..1
 
-%includes:
+%file: test.cc
 #include "FixedAccessTestSupport.h"
-
-%activity:
-EV << "ASM fixed access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

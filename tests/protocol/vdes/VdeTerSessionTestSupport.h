@@ -149,12 +149,6 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         return scenario == "continuation" && (variant == 2 || variant == 3);
     }
 
-    static void require(bool test, const char *description)
-    {
-        if (!test)
-            throw cRuntimeError("%s", description);
-    }
-
     static std::vector<uint8_t> payload(size_t size, unsigned seed)
     {
         std::vector<uint8_t> bytes(size);
@@ -687,7 +681,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     jam(frame);
                 if (scenario == "shipBroadcast" && variant == 2 && !interferenceCount)
                     jam(frame);
-                if (scenario == "ack" && (variant == 3 || variant >= 5)) {
+                const bool lossRow = scenario == "loss" && (variant == 3 || variant == 6);
+                if (lossRow || (scenario == "ack" && (variant == 3 || variant >= 5))) {
                     auto& row = ackRows[frame];
                     require(position == row.size() + 1, "Nonconsecutive fragment position");
                     row.push_back(fragment->getFragmentNumber());
@@ -698,10 +693,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     firstFragmentFrames.push_back(frame);
                 if (scenario == "ack" && (variant == 2 || variant >= 5) && !interferenceCount)
                     jam(frame);
-                if (scenario == "loss" && (variant == 3 || variant == 6)) {
-                    auto& row = ackRows[frame];
-                    require(position == row.size() + 1, "Nonconsecutive fragment position during loss fixture");
-                    row.push_back(fragment->getFragmentNumber());
+                if (lossRow) {
                     if (fragment->getFragmentNumber() == 0 || (variant == 6 && fragment->getFragmentNumber() == 2 && frame == lostFrame))
                         inducedLossMasks[frame] |= 1u << (position - 1);
                 }
@@ -771,8 +763,10 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             require(shore->received.empty() && outcomes.at(2).first == VDE_SUCCESS,
                 "Shore did not complete its second request or accepted traffic for another vessel");
             if (variant == 0) {
-                require(shortBursts.size() == 5 && outcomes.at(1).first == VDE_SUCCESS && results.at(1).first == VDE_SUCCESS &&
-                    ships[0]->received.size() == 2 && ships[1]->received.size() == 2, "Controlled short data delivery or ACK count disagreed");
+                require(shortBursts.size() == 5 && outcomes.at(1).first == VDE_SUCCESS && results.at(1).first == VDE_SUCCESS,
+                    "Controlled short data delivery or ACK count disagreed");
+                ships[0]->verifyShortData({{controller, firstVessel, 13}, {controller, 0, 19}});
+                ships[1]->verifyShortData({{firstVessel, firstVessel + 1, 17}, {controller, 0, 19}});
                 require(shortBursts[0].type == 92 && shortBursts[0].destination == firstVessel &&
                     shortBursts[1].type == 13 && shortBursts[1].source == firstVessel && shortBursts[1].destination == controller &&
                     shortBursts[2].type == 92 && shortBursts[2].destination == firstVessel + 1 &&
@@ -782,6 +776,12 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             }
             else {
                 require(outcomes.at(1).first == VDE_NO_ACK && ships[1]->received.empty(), "Shore accepted a reply outside its own window");
+                // The ACK is late, but the ship receives the original and all three retries.
+                ships[0]->verifyShortData({{controller, firstVessel, 13}, {controller, firstVessel, 13},
+                    {controller, firstVessel, 13}, {controller, firstVessel, 13}, {controller, firstVessel, 17}});
+                for (unsigned attempt = 0; attempt < 4; ++attempt)
+                    require(ships[0]->received[attempt]->getPayloadArraySize() == 13 &&
+                        ships[0]->received[attempt]->getRetransmissionNumber() == attempt, "Wrong short data retry sequence");
                 require(std::any_of(shortBursts.begin(), shortBursts.end(), [&](const ShortBurst& burst) {
                     return burst.type == 13 && burst.slot >= shortBursts.front().slot + 61 &&
                         clock.atSlot(burst.slot) < SimTime(60);
@@ -845,6 +845,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         }
         else if (scenario == "downlink") {
             const auto& outcomes = shore->outcomes;
+            require(!counts.empty(), "No downlink fragments observed");
             const auto frame = counts.begin()->first.second;
             const auto key = std::make_pair(firstVessel, frame);
             require(ships[1]->segments.empty(), "The other receiving vessel delivered an addressed segment");

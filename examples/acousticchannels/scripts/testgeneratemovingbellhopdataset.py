@@ -6,7 +6,7 @@ import testgeneratebellhopinputs
 from validate_channel_dataset import DatasetError
 
 
-class MovingBellhopInputTest(testgeneratebellhopinputs.BellhopInputTest):
+class MovingBellhopInputTest(testgeneratebellhopinputs.BellhopFixture):
     def setUp(self):
         super().setUp()
         raw = b"0 150 0 -5 5 155 0 -5 12 160 0 -5\n"
@@ -15,11 +15,6 @@ class MovingBellhopInputTest(testgeneratebellhopinputs.BellhopInputTest):
         self.data["maxPacketDurationSeconds"] = "1"
         self.data["maxSnapshotAgeSeconds"] = "5"
         self.data["snapshotTimes_s"] = ["0", "1", "5", "6", "11"]
-
-    # These inherited checks cover the fixed request and are run in its class.
-    test_order_and_environment = None
-    test_validation = None
-    test_geometry_and_duplicate = None
 
     def test_positions_and_hash(self):
         _, _, _, jobs = self.prepare()
@@ -48,6 +43,19 @@ class MovingBellhopInputTest(testgeneratebellhopinputs.BellhopInputTest):
         self.data["endpoints"][0]["trackFile"] = "../b.trace"
         with self.assertRaises(DatasetError):
             self.prepare()
+
+    def test_playback_and_generator_limits(self):
+        for last_point, error in [
+            ("9223372036.851 150 0 -5", "timestamp"),
+            ("12 100001 0 -5", "coordinate"),
+            ("10 150 0 -5", "ends before"),
+        ]:
+            with self.subTest(last_point=last_point):
+                raw = f"0 150 0 -5 {last_point}\n".encode("ascii")
+                (self.root / "b.trace").write_bytes(raw)
+                self.data["endpoints"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+                with self.assertRaisesRegex(DatasetError, error):
+                    self.prepare()
 
     def test_too_many_mandatory_track_knots(self):
         points = [f"0.{i:09d} 150 0 -5" for i in range(1025)]

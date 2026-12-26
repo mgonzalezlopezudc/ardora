@@ -14,7 +14,7 @@ shore bulletin lifetime. Restart the shore station between cycles.
 #include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
 #include "ardora/linklayer/vdes/ter/VdeTerSlotMap.h"
 
-%global:
+%module: RenewalApp
 using namespace inet;
 using namespace inet::vdes::ter;
 
@@ -186,9 +186,6 @@ class RenewalApp : public cSimpleModule, public cListener, public LifecycleContr
 };
 
 Define_Module(RenewalApp);
-
-%activity:
-EV << "Renewal probe compiled\n";
 
 %file: test.ned
 import inet.applications.contract.IApp;

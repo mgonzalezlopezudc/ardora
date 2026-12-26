@@ -5,6 +5,8 @@ Isolate the live record, serialized byte and retained identity limits.
 %extraargs: -r 0..4
 
 %file: BundleAgentProbe.cc
+#include <vector>
+
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "inet/common/lifecycle/LifecycleController.h"
@@ -18,14 +20,15 @@ using namespace inet::dtn;
 class BundleAgentProbe : public cSimpleModule, public LifecycleController
 {
   private:
-    uint64_t requestId = 0;
+    std::vector<int> submittingProducers;
 
     void submit(int producer, const char *destination, uint64_t lifetimeMs, const char *identity = nullptr)
     {
         auto request = new BundleRequest("test request");
         request->setProducerId(identity ? identity : producer == 0 ? "alpha" : "bravo");
         request->setDestination(destination);
-        request->setRequestId(++requestId);
+        submittingProducers.push_back(producer);
+        request->setRequestId(submittingProducers.size());
         request->setLifetimeMs(lifetimeMs);
         request->setAduArraySize(1);
         request->setAdu(0, 0xaa);
@@ -35,6 +38,9 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
     void expectResult(uint64_t id, BundleRequestOutcome outcome, uint64_t creation = 0, uint64_t sequence = 0)
     {
         std::unique_ptr<BundleRequestResult> result(check_and_cast<BundleRequestResult *>(receive()));
+        int producer = submittingProducers.at(id - 1);
+        if (!result->arrivedOn("results", producer))
+            throw cRuntimeError("Request %llu returned to the wrong producer, expected %d", (unsigned long long)id, producer);
         if (result->getRequestId() != id || result->getOutcome() != outcome)
             throw cRuntimeError("Request %llu returned outcome %d, expected %d", (unsigned long long)id, int(result->getOutcome()), int(outcome));
         if (result->getCreationMs() != creation || result->getSequence() != sequence ||

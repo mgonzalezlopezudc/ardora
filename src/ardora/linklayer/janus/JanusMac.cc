@@ -385,8 +385,7 @@ void JanusMac::completeObservation()
 
 Ptr<const JanusHeader> JanusMac::validateScheduleRequest(const Packet& packet) const
 {
-    if (packet.hasBitError() || packet.findTag<JanusEmergencyReq>() != nullptr ||
-        packet.getDataLength() != b(64))
+    if (packet.hasBitError() || packet.findTag<JanusEmergencyReq>() != nullptr)
         return nullptr;
     auto protocol = packet.findTag<PacketProtocolTag>();
     if (protocol == nullptr || protocol->getProtocol() != &janusProtocol)

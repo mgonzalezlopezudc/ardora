@@ -19,6 +19,8 @@ class ContactMissionTest(unittest.TestCase):
         self.assertEqual(result["paths"][0]["completion"], 6)
         self.assertIsNone(choose_path(path, **params, current=[-1, 0])["selected"])
         self.assertIsNone(choose_path(path, **params, current=[0, 2])["selected"])
+        self.assertEqual(choose_path(path, **params, current=[2, 2])["selected"], "p")
+        self.assertIsNone(choose_path(path, **params, current=[2, 2.01])["selected"])
 
     def test_dock_timeout_and_full_capacity(self):
         d = Dock(10, 4)

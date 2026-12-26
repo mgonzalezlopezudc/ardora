@@ -95,7 +95,10 @@ def contention_plot(events, counts, busy, output):
         # The sample describes the window immediately before its timestamp.
         end_times, values = vector.vectime, vector.vecvalue
         initial = np.flatnonzero(end_times <= 5.0)
-        if not len(initial) or not np.allclose(np.diff(end_times[initial]), OBSERVATION_SECONDS):
+        # Half-duplex sensing stops on the first transmission.
+        first, last = (6, 47) if config == "Contention" else (1, 22)
+        expected = np.arange(first, last + 1) * OBSERVATION_SECONDS
+        if len(initial) != len(expected) or not np.allclose(end_times[initial], expected, rtol=0, atol=1e-9):
             raise ValueError(f"{config} has no uninterrupted initial observation sequence")
         edges = np.r_[end_times[0] - OBSERVATION_SECONDS, end_times[initial]]
         timeline.stairs(level + 0.42 * values[initial], edges, baseline=None, color=color)
@@ -150,9 +153,7 @@ def main():
 
     args.output.mkdir(parents=True, exist_ok=True)
     plt.style.use(Path(__file__).resolve().parents[1] / "maritime/figures.mplstyle")
-    plt.rcParams.update({"svg.hashsalt": "janus-showcases", "svg.fonttype": "none",
-                         "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.axisbelow": True})
+    plt.rcParams.update({"svg.hashsalt": "janus-showcases", "axes.axisbelow": True})
     propagation_plot(events, args.output)
     contention_plot(events, counts, busy, args.output)
     mobility_plot(events, args.output)

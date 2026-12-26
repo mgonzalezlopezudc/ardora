@@ -3,11 +3,8 @@ Learn 226, 227 or 228 reserved slots over real RF before a queued request and co
 
 %extraargs: -r 0..16
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

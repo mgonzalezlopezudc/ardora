@@ -295,11 +295,16 @@ void MarineMultiBearerGateway::submitLegacyHead(uint8_t extraReadyMask)
         emitBearerHandoff(record, marineobservation::BearerId::UDP, std::nullopt, readyMask);
         return;
     }
-    auto record = takeHeadForSubmission();
+    submitTerRecord(takeHeadForSubmission(), readyMask);
+}
+
+void MarineMultiBearerGateway::submitTerRecord(const QueuedRecord& record, uint8_t readyMask)
+{
     outstanding = terSocket->sendShortData(shoreStationId, record.data->getBytes(), VDE_SHORT_ACKNOWLEDGED,
                                             record.deadline.value_or(SIMTIME_ZERO));
     const auto& header = record.header;
     outstandingTrace = PendingTrace{header->getSourceId(), header->getSequence()};
+    advanceOldestFirstInterval(); // The interval is zero for legacy selection.
     vdeSubmitted++;
     emitBearerHandoff(record, marineobservation::BearerId::TER, outstanding, readyMask);
     emit(vdeSubmittedSignal, 1L);
@@ -372,22 +377,8 @@ void MarineMultiBearerGateway::submitExactRecord(const ServiceDecision& decision
         advanceOldestFirstInterval();
         satellite->submit(record, decision.readyMask);
     }
-    else {
-        outstanding = terSocket->sendShortData(shoreStationId, record.data->getBytes(), VDE_SHORT_ACKNOWLEDGED,
-                record.deadline.value_or(SIMTIME_ZERO));
-        const auto& header = record.header;
-        outstandingTrace = PendingTrace{header->getSourceId(), header->getSequence()};
-        advanceOldestFirstInterval();
-        vdeSubmitted++;
-        emitBearerHandoff(record, marineobservation::BearerId::TER, outstanding, decision.readyMask);
-        emit(vdeSubmittedSignal, 1L);
-        if (hasListeners(packetSentSignal)) {
-            Packet observation("observation", record.data);
-            emit(packetSentSignal, &observation);
-        }
-        emitQueueWait(record);
-        emitQueueLength();
-    }
+    else
+        submitTerRecord(record, decision.readyMask);
 }
 
 bool MarineMultiBearerGateway::canFinishStop() const

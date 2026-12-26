@@ -187,9 +187,6 @@ class SyntheticPacketTimingEndpoint : public cSimpleModule, public cListener
                 if (!deadlineTimer->isScheduled())
                     throw cRuntimeError("Expected an outstanding exchange at the lifecycle boundary");
                 cancelEvent(deadlineTimer);
-                txEndClock = clocktime_t{};
-                rxStartClock = clocktime_t{};
-                completedPacket = nullptr;
                 ++canceled;
                 // The next request belongs to a fresh exchange on this same endpoint.
                 scheduleAt(ms(500), requestTimer);

@@ -97,7 +97,6 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     {
         uint64_t requestId;
         BoardKey board;
-        int64_t first;
         int64_t end;
         int64_t selected;
     };
@@ -136,7 +135,6 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
         uint32_t originalSource;
         uint32_t originalDestination;
         simtime_t arrived;
-        uint64_t sequence;
         int64_t next;
         int64_t end;
     };
@@ -187,7 +185,6 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     std::map<uint32_t, VdeTerTransmitSession> transmitSessions;
     std::map<uint32_t, VdeTerReceiveSession> receiveSessions;
     uint16_t nextSegmentSequence = 0;
-    uint64_t resourceArrivalSequence = 0;
     unsigned allocationDelay = 1;
     int uplinkLanes = 5;
     int firstAllocationLane = 1;
@@ -286,7 +283,7 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     bool matchesReplyResource(int64_t slot, VdeTerSlotFunction function, VdeTerMap map) const;
     bool observesAssignment(int logicalChannel, int64_t frame, VdeTerMap map) const;
     std::optional<VdeTerAssignment> selectAutonomousAssignment(uint32_t peer, int64_t slot, bool broadcast);
-    Ptr<VdeTerResourceAllocation> makeAutonomousGrant(const VdeTerAssignment& assignment) const;
+    Ptr<VdeTerResourceAllocation> makeGrant(const VdeTerAssignment& assignment, unsigned delay = 1) const;
     void processAutonomousRequest(const VdeTerResourceRequest& request, int64_t slot, simtime_t arrived);
     void processAutonomousGrantReply(int64_t slot);
     void processAutonomousBroadcast(const VdeTerResourceRequest& announcement, const VdeTerResourceAllocation& grant, int64_t slot);

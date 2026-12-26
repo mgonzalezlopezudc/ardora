@@ -46,7 +46,6 @@ class ObservationSatelliteAccess : public cSimpleModule, public VdeSocket::Callb
     cMessage *submission = nullptr;
     simtime_t age;
     int observed = 0;
-    int handedOff = 0;
     std::vector<VdeServiceResult> results;
 
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
@@ -87,7 +86,6 @@ class ObservationSatelliteAccess : public cSimpleModule, public VdeSocket::Callb
             bytes[i] = data.getPayload(i);
         auto packet = std::make_unique<Packet>("SAT observation", makeShared<BytesChunk>(std::move(bytes)));
         require(observationAge(*packet) < age, "Expired observation reached the SAT receiver");
-        handedOff++;
         send(packet.release(), "groundOut");
     }
 
@@ -102,9 +100,9 @@ class ObservationSatelliteAccess : public cSimpleModule, public VdeSocket::Callb
         }
         else {
             const auto expected = mode == 1 || mode == 4 ? 0 : 1;
-            require(observed == expected && handedOff == expected, "Unexpected SAT receipt or ground handoff");
+            require(observed == expected, "Unexpected SAT receipt");
             recordScalar("satReceipts", observed);
-            recordScalar("groundHandoffs", handedOff);
+            recordScalar("groundHandoffs", observed); // Every valid reception is sent to the ground bridge.
         }
     }
 

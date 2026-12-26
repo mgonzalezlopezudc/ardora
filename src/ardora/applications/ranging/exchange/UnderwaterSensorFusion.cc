@@ -55,7 +55,8 @@ class UnderwaterNavigationSensor : public ApplicationBase, public cListener
     simtime_t previousTime;
     Coord previousPosition;
     bool first = true;
-    double interval, motionNoise, depthNoise, rangeNoise;
+    simtime_t interval;
+    double motionNoise, depthNoise, rangeNoise;
     void metric(const char *name, double value) { emit(registerSignal(name), value); }
     double noise(double stddev, int rng) { return stddev == 0 ? 0 : normal(0, stddev, rng); }
 
@@ -64,6 +65,8 @@ class UnderwaterNavigationSensor : public ApplicationBase, public cListener
         ApplicationBase::initialize(stage);
         if (stage == INITSTAGE_LOCAL) {
             interval = positive(this, "interval");
+            if (interval == SIMTIME_ZERO)
+                throw cRuntimeError("Navigation interval rounds to zero at the configured time resolution");
             motionNoise = positive(this, "velocityNoiseStd", true);
             depthNoise = positive(this, "depthNoiseStd", true);
             rangeNoise = positive(this, "rangeNoiseStd", true);

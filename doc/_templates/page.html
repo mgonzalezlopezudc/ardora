@@ -83,66 +83,27 @@
             <svg><use href="#svg-paintbrush"></use></svg>
           </button>
           <ul id="ardora-style-menu" class="ardora-style-menu" role="menu" aria-label="Documentation look and feel" hidden>
+            {% for style, name, fonts, colors in [
+              ("atlas", "Bioluminescent Atlas", "Plus Jakarta Sans · Inter", ['#FAFDFE', '#005F8A', '#07131E', '#38D9F5']),
+              ("observatory", "Nautical Observatory", "Newsreader · IBM Plex Sans", ['#FCFBF8', '#144673', '#0F141B', '#E09652']),
+              ("telemetry", "Nordic Telemetry", "Space Grotesk · Inter", ['#FFFFFF', '#0B5CAD', '#0B0F17', '#FB7185']),
+              ("pelagic", "Pelagic Emerald", "Sora · DM Sans", ['#F9FCFB', '#0B6E69', '#071517', '#2DD4BF']),
+            ] %}
             <li role="none">
-              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="atlas" aria-checked="true">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="{{ style }}" aria-checked="{{ 'true' if style == 'atlas' else 'false' }}">
                 <span class="ardora-style-dots" aria-hidden="true">
-                  <span style="background:#FAFDFE"></span>
-                  <span style="background:#005F8A"></span>
-                  <span style="background:#07131E"></span>
-                  <span style="background:#38D9F5"></span>
+                  {% for color in colors %}
+                  <span style="background:{{ color }}"></span>
+                  {% endfor %}
                 </span>
                 <span class="ardora-style-text">
-                  <span class="ardora-style-name">Bioluminescent Atlas</span>
-                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                  <span class="ardora-style-name">{{ name }}</span>
+                  <span class="ardora-style-sub">{{ fonts }}</span>
                 </span>
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
             </li>
-            <li role="none">
-              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="observatory" aria-checked="false">
-                <span class="ardora-style-dots" aria-hidden="true">
-                  <span style="background:#FCFBF8"></span>
-                  <span style="background:#144673"></span>
-                  <span style="background:#0F141B"></span>
-                  <span style="background:#E09652"></span>
-                </span>
-                <span class="ardora-style-text">
-                  <span class="ardora-style-name">Nautical Observatory</span>
-                  <span class="ardora-style-sub">Newsreader · IBM Plex Sans</span>
-                </span>
-                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="telemetry" aria-checked="false">
-                <span class="ardora-style-dots" aria-hidden="true">
-                  <span style="background:#FFFFFF"></span>
-                  <span style="background:#0B5CAD"></span>
-                  <span style="background:#0B0F17"></span>
-                  <span style="background:#FB7185"></span>
-                </span>
-                <span class="ardora-style-text">
-                  <span class="ardora-style-name">Nordic Telemetry</span>
-                  <span class="ardora-style-sub">Space Grotesk · Inter</span>
-                </span>
-                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="pelagic" aria-checked="false">
-                <span class="ardora-style-dots" aria-hidden="true">
-                  <span style="background:#F9FCFB"></span>
-                  <span style="background:#0B6E69"></span>
-                  <span style="background:#071517"></span>
-                  <span style="background:#2DD4BF"></span>
-                </span>
-                <span class="ardora-style-text">
-                  <span class="ardora-style-name">Pelagic Emerald</span>
-                  <span class="ardora-style-sub">Sora · DM Sans</span>
-                </span>
-                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
-              </button>
-            </li>
+            {% endfor %}
           </ul>
         </div>
 

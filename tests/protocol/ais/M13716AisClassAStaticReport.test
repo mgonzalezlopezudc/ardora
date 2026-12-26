@@ -7,8 +7,7 @@ Deliver Class A voyage reports and verify startup and daily manufacturer identif
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include <set>
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -43,12 +42,8 @@ class Observer : public inet::aistest::ObservationProbe
         block.increment = 5;
         management->setReservations(0, block);
         auto packet = new Packet("Scripted FATDMA reservation", encodeAisFrame(management));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(reservationCount == 0 ? 161975000 : 162025000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-        sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("upperLayerIn"));
+        aistest::setFrameTags(packet, Hz(reservationCount == 0 ? 161975000 : 162025000));
+        sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
         if (++reservationCount == 1)
             scheduleAfter(aisBitTime(256), reservation);
     }
@@ -148,7 +143,6 @@ import inet.common.scenario.ScenarioManager;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
 
 simple Observer
 {
@@ -173,16 +167,9 @@ network AisTestNet
         observer: Observer;
         // Only the two blocked-access cases inject Message 20. The scripted
         // sender never needs to receive the day's ship and shore traffic.
-        scriptedRadio: Radio if observer.block != 0 {
-            parameters:
-                initialRadioMode = "transmitter";
-                radioMediumModule = "^.radioMedium";
-                antenna.mobilityModule = "^.^.shore.mobility";
-                transmitter.typename = "AisTransmitter";
-                receiver.typename = "GenericReceiver";
-                receiver.energyDetection = -110dBm;
-                receiver.analogModel.defaultCenterFrequency = 161.975MHz;
-                receiver.analogModel.defaultBandwidth = 25kHz;
+        scriptedRadio: ScriptedAisRadio if observer.block != 0 {
+            radioMediumModule = "^.^.radioMedium";
+            mobilityModule = "^.^.^.shore.mobility";
         }
     connections allowunconnected:
 }
@@ -190,6 +177,7 @@ network AisTestNet
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = ${variant} >= 3 ? 87200s : 87130s
 seed-set = 0

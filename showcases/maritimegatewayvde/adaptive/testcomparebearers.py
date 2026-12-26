@@ -34,7 +34,7 @@ def wire(generation, sequence=0, payload=b"0123456789"):
 
 
 def rows_for_records(*, generations=(63,), source="acoustic", backhaul="udp", receipt_time=None,
-                     duplicates=False, refuse=False, service_result=0):
+                     duplicates=False, refuse=False, service_result=0, control=None):
     rows = [row("queue", 0, result=0)]
     for sequence, generation in enumerate(generations):
         identity = (ORIGIN, sequence)
@@ -45,10 +45,10 @@ def rows_for_records(*, generations=(63,), source="acoustic", backhaul="udp", re
         route_time = generation + 1
         request = sequence if backhaul in ("ter", "sat") else ""
         rows.extend((
-            row("sent", generation, identity, source, wire=observation, ready=3),
+            row("sent", generation, identity, source, wire=observation, ready=1 if control == "Gateway" else 3),
             row("admission", route_time, identity, wire=observation),
             row("queue", route_time, result=1),
-            row("handoff", route_time, identity, backhaul, request, wire=observation, ready=7),
+            row("handoff", route_time, identity, backhaul, request, wire=observation, ready=1 if control == "Source" else 7),
             row("queue", route_time, result=0),
         ))
         if receipt_time is not None:
@@ -142,14 +142,24 @@ class CompareBearersTest(unittest.TestCase):
                 comparison.check_control(good, "Agreement", policy)
         for policy, source, gateway in zip(comparison.POLICIES, ("optical", "acoustic", "optical"), ("udp", "ter", "sat")):
             with self.subTest(policy=policy):
-                comparison.check_control(parse(rows_for_records(source=source, backhaul="udp")), "Source", policy)
-                comparison.check_control(parse(rows_for_records(source="acoustic", backhaul=gateway)), "Gateway", policy)
+                comparison.check_control(parse(rows_for_records(source=source, control="Source")), "Source", policy)
+                comparison.check_control(parse(rows_for_records(backhaul=gateway, control="Gateway")), "Gateway", policy)
                 wrong = next(bearer for bearer in comparison.SOURCE_BEARERS if bearer != source)
                 with self.assertRaisesRegex(comparison.CaptureError, "wrong source bearer"):
                     comparison.check_control(parse(rows_for_records(source=wrong, backhaul="udp")), "Source", policy)
                 wrong = next(bearer for bearer in comparison.GATEWAY_BEARERS if bearer != gateway)
                 with self.assertRaisesRegex(comparison.CaptureError, "wrong gateway bearer"):
                     comparison.check_control(parse(rows_for_records(source="acoustic", backhaul=wrong)), "Gateway", policy)
+
+    def test_gateway_mask_and_pinned_paths(self):
+        for mask in ("", 0, 2, 8):
+            rows = rows_for_records()
+            next(item for item in rows if item[0] == "handoff")[-1] = mask
+            with self.subTest(mask=mask), self.assertRaises(comparison.CaptureError):
+                parse(rows)
+        for prefix, source in [("Source", "optical"), ("Gateway", "acoustic")]:
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(comparison.CaptureError, "pinned"):
+                comparison.check_control(parse(rows_for_records(source=source)), prefix, "Earliest")
 
     def test_missing_decision_and_missing_readiness(self):
         source_rows = rows_for_records(source="optical")
@@ -207,6 +217,8 @@ scalar AdaptiveObservation.shore.app[0] received 1
 """
         read_scalars = comparison.check_scalar_summary
         self.assertEqual(read_scalars(data, "AgreementWeightedEnergy", 0, trace), "AgreementWeightedEnergy-0-example")
+        with self.assertRaisesRegex(ValueError, "unsigned integer"):
+            read_scalars(data.replace(b"queued 0", b"queued 1/0"), "AgreementWeightedEnergy", 0, trace)
         with self.assertRaisesRegex(comparison.CaptureError, "Unmatched scalar run metadata"):
             read_scalars(data, "AgreementWeightedEnergy", 1, trace)
         with self.assertRaisesRegex(comparison.CaptureError, "disagrees with capture"):
@@ -224,7 +236,7 @@ scalar AdaptiveObservation.shore.app[0] received 1
                     order = comparison.policy_order(policy, agreement=prefix == "Agreement")
                     source = "acoustic" if prefix == "Gateway" else order["source"][0]
                     backhaul = "udp" if prefix == "Source" else order["gateway"][0]
-                    case = rows_for_records(source=source, backhaul=backhaul)
+                    case = rows_for_records(source=source, backhaul=backhaul, control=prefix)
                 (directory / f"{config}.csv").write_text(to_csv(case), encoding="utf-8")
             result = comparison.compare(directory, HORIZON, (50, 30))
             self.assertEqual(len(result["fullPath"]), 4)

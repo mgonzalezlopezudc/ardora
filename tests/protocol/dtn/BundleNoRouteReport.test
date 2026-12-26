@@ -2,6 +2,7 @@
 Check static UDP no-known-route deletion and its status reports.
 
 %file: NoRouteProbe.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
@@ -11,14 +12,6 @@ Check static UDP no-known-route deletion and its status reports.
 
 using namespace inet;
 using namespace inet::dtn;
-
-static std::vector<uint8_t> hexBytes(std::string_view hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 class NoRouteSender : public cSimpleModule
 {
@@ -81,6 +74,7 @@ class NoRouteProbe : public cSimpleModule, public cListener
     int reports = 0;
     int reportSubmissions = 0;
     int deliveries = 0;
+    int registrations = 0;
     cMessage *registration = nullptr;
 
     bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 7; }
@@ -108,6 +102,7 @@ class NoRouteProbe : public cSimpleModule, public cListener
         }
         const std::unique_ptr<cMessage> owner(msg);
         if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            ++registrations;
             if (!result->getAccepted())
                 throw cRuntimeError("Service registration failed");
         }
@@ -147,7 +142,7 @@ class NoRouteProbe : public cSimpleModule, public cListener
                 static_cast<int>(*decoded.statusReport->reason) != (scenario == 1 ? 1 : 6))
                 throw cRuntimeError("Incorrect submitted deletion report");
             if (scenario == 0) {
-                const auto expected = hexBytes("8201848481f481f481f482f51904b1068201692f2f73656e736f722f821903e800");
+                const auto expected = fromHex("8201848481f481f481f482f51904b1068201692f2f73656e736f722f821903e800");
                 const std::vector<uint8_t> payload(data.begin() + decoded.payloadOffset,
                                                    data.begin() + decoded.payloadOffset + decoded.payloadLength);
                 if (payload != expected)
@@ -162,6 +157,8 @@ class NoRouteProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
+        if (registrations != (role != 0))
+            throw cRuntimeError("Missing or repeated local registration reply");
         const int expectedReports = expectsReport() ? 1 : 0;
         const int expectedDeliveries = (role == 1 && scenario == 5) || (role == 2 && scenario == 4);
         if (reports != (role == 0 ? expectedReports : 0) ||
@@ -172,7 +169,7 @@ class NoRouteProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~NoRouteProbe() override { unsubscribeAll(); cancelAndDelete(registration); }
+    ~NoRouteProbe() override { cancelAndDelete(registration); }
 };
 
 Define_Module(NoRouteSender);

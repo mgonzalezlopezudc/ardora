@@ -47,7 +47,6 @@ class MarineVdeTerObserver : public cSimpleModule, public cListener
     int unique = 0;
     int outstanding = 0;
     int boardTraffic = 0;
-    int acknowledgmentTraffic = 0;
     std::vector<std::vector<uint8_t>> sentBytes;
     std::vector<int> submitted;
     std::vector<int> onAir;
@@ -155,7 +154,6 @@ class MarineVdeTerObserver : public cSimpleModule, public cListener
             else if (auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(frame)) {
                 require(ack->getSourceId() == 244000001 && ack->getDestinationId() == 244001001 &&
                     function == VdeTerSlotFunction::ASC, "Expected matching Message 13 on ASC");
-                acknowledgmentTraffic++;
                 ackEnds.push_back(tx->getEndTime());
             }
             return;
@@ -254,20 +252,23 @@ class MarineVdeTerObserver : public cSimpleModule, public cListener
         else if (scenario == 6)
             require(submitted == first && onAir == std::vector<int>({0, 0, 0, 0}) && shoreReceives == onAir &&
                 results == std::vector<int>({VDE_NO_ACK}) && delivered == onAir &&
-                acknowledgmentTraffic == 4 && completionTimes[0] > ackEnds.back(),
+                ackEnds.size() == 4 && completionTimes[0] > ackEnds.back(),
                 "Reverse ACK loss failed to distinguish sender completion from shore reception or deduplication");
         else
             require(submitted == none && onAir == none && results == none && shoreReceives == none &&
                 delivered == none, "Rejected or queued-expired record reached VDE service");
-        if (scenario == 0 || scenario == 2 || scenario == 4)
-            require(ackEnds.size() == onAir.size() && completionTimes.back() > ackEnds.back(),
-                "Successful request must follow the matching on-air acknowledgment");
+        if (scenario == 0 || scenario == 2 || scenario == 4) {
+            require(ackEnds.size() == onAir.size(), "Missing or extra on-air acknowledgment");
+            for (size_t i = 0; i < ackEnds.size(); ++i)
+                require(completionTimes.at(onAir[i]) > ackEnds[i],
+                    "Successful request must follow the matching on-air acknowledgment");
+        }
         require(unique == (scenario == 0 ? 2 : scenario == 2 || scenario == 6 ? 1 : 0), "Wrong sink unique count");
         EV_WARN << "Marine VDE-TER gateway verified scenario " << scenario << "\n";
     }
 
   public:
-    ~MarineVdeTerObserver() { cancelAndDelete(action); unsubscribeAll(); }
+    ~MarineVdeTerObserver() { cancelAndDelete(action); }
 };
 
 Define_Module(MarineVdeTerObserver);

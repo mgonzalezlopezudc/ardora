@@ -1,11 +1,8 @@
 %description:
 Verify disjoint bands, same-band interference and rejection of a decoded frame on the wrong physical band.
 
-%includes:
+%file: test.cc
 #include "VdeTerPhyTestSupport.h"
-
-%activity:
-EV << "VDE-TER PHY fixture compiled\n";
 
 %inifile: omnetpp.ini
 

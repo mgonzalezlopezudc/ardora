@@ -31,7 +31,7 @@ sequenceDiagram
 | 12 | App-only shutdown at 70 s confirms TER and SAT closure. Restart at 72 s binds fresh sockets. A replayed SAT callback at 73 s is stale and an observation replay at 75 s is dropped using retained history. The fresh record at 76 s uses UDP. |
 | 13 | Identical on-wire replay arrives at 113 s and expires at ingress before scheduling. |
 | 14 | A successful SAT request with the shore UDP port unbound yields zero final receipts. |
-| 15–16 | Gateway and vessel shutdown at 70 s in either ordering leave the original SAT request outstanding and make no further handoff. The asynchronous SAT close arrives after the vessel MAC stops. |
+| 15–16 | In either shutdown order the SAT close arrives after the vessel MAC stops at 70 s. The vessel sends no terminal indication. At 72 s the gateway records a local abort (result −1) when its two-second stop timeout expires. It makes no further handoff. |
 | 17 | With interval three, deadline order sends 44 by UDP at 64 s and 43 by TER at 66 s, then FIFO sends 42 by SAT at 68 s ahead of earlier-deadline 45. Record 45 goes by UDP at 69 s. A duplicate drops at 69.50000709 s and record 46 still uses UDP at 70.20000709 s. |
 | 18 | Crash with a live SAT binding prevents restart. |
 | 19–20 | All predictions equal to the deadline leave one queue expiry with no send. Separately, TER accepts a request and reports terminal expiry at 64.01 s. |

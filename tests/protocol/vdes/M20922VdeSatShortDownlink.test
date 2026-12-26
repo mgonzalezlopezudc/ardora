@@ -3,11 +3,8 @@ Require the next short downlink to wait for the first reply or timeout and deliv
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

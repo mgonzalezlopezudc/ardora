@@ -74,9 +74,12 @@ class Environment(unittest.TestCase):
     def test_timeline(self):
         run = simulate("Ocean Digital Twin", 0, duration=5)
         self.assertEqual(audit(run)["ticks"], 5)
-        run["events"].insert(0, (0, 1, "ack", "synthetic"))
-        with self.assertRaises(ValueError):
-            audit(run)
+        ack = (0, 1, "ack", "synthetic")
+        for index in (1, len(run["events"])):
+            events = list(run["events"])
+            events.insert(index, ack)
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "Confirmation without prior arrival"):
+                audit(dict(run, events=events))
 
     def test_constant_speed(self):
         water = Water(gradient=-0.004)
@@ -89,7 +92,9 @@ class Environment(unittest.TestCase):
 
     def test_interference(self):
         water = Water()
-        self.assertEqual(link(water, 0, 10, 0, [1, 2, 3]), link(water, 0, 10, 0, [6]))
+        self.assertEqual(link(water, 22, 10, 0, [1, 2, 3])["rate"], 800)
+        self.assertEqual(link(water, 22, 10, 0, [3])["rate"], 2400)
+        self.assertEqual(link(water, 0, 10, 0, iter([1e9])), link(water, 0, 10, 0, [1e9]))
         self.assertEqual(link(water, 0, 10, 0, [1e9])["state"], "acquisition")
         for offset, state in ((0, "lock"), (3, "tracking"), (6, "synchronization")):
             self.assertEqual(link(water, 0, 10, 0, offset=offset)["state"], state)

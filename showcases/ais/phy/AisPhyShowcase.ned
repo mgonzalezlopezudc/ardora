@@ -2,52 +2,21 @@
 
 package ardora.showcases.ais.phy;
 
-import ardora.applications.ais.AisReporting;
-import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisShoreStation;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
+import ardora.showcases.ais.AisMonitorBase;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.visualizer.canvas.common.StatisticCanvasVisualizer;
 import inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer;
 import inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer;
 import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 
 // A shore receiver which listens on both AIS channels without scheduling transmissions.
-module AisPhyMonitor
+module AisPhyMonitor extends AisMonitorBase
 {
     parameters:
-        @networkNode;
-        @display("bgb=500,450;i=ardora/detailed/coaststation");
-    submodules:
-        mobility: StationaryMobility {
-            @display("p=100,100;is=s");
-        }
-        reporting: AisReporting {
-            parameters:
-                mmsi = 1234502;
-                mobilityModule = "^.mobility";
-                geographicCoordinateSystemModule = "";
-                @display("p=320,85");
-        }
-        mac: AisMac {
-            parameters:
-                profile = "scripted";
-                @display("p=320,225");
-        }
-        radio: AisRadioPort {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-                @display("p=320,365");
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
+        mmsi = 1234502;
+        mobility.typename = "inet.mobility.static.StationaryMobility";
 }
 
 // Displays radio activity and report counts for the AIS reception experiment.

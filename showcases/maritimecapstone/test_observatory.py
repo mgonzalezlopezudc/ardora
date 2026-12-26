@@ -145,6 +145,26 @@ class ObservatoryTest(unittest.TestCase):
         self.sca.write_text("".join(lines))
         self.vec.write_text("".join(vectors))
 
+    def test_declared_sources_include_idle_vehicles_and_no_extras(self):
+        self.write_results()
+        for source in (None, 303):
+            rows = [r for r in self.rows if r[1] != 202] if source is None else list(self.rows)
+            if source:
+                rows.insert(3, ["source", source, "", "", ""])
+                rows.insert(-2, ["sourceTotal", source, "", "", 0])
+            self.write_trace(rows)
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "Source declarations"):
+                read_results(self.directory, "Demo")
+
+    def test_reject_concatenated_runs(self):
+        self.write_results()
+        for path in (self.sca, self.vec):
+            original = path.read_text()
+            path.write_text(original + "run Other-99\n")
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Multiple runs"):
+                read_results(self.directory, "Demo")
+            path.write_text(original)
+
     def test_result_join_and_independent_counters(self):
         self.write_results()
         run = read_results(self.directory, "Demo")

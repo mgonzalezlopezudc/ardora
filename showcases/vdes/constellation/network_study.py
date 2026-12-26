@@ -118,7 +118,7 @@ def forecast(route, packet, lookup, nodes, duration, *, contacts=None):
 def simulate(config):
     """Forward whole packets in one-second slots over explicit routes.
 
-    Eligibility, packet order, buffer admission and resource use are logged.
+    Events cover route choices, queue admissions, transfers, collisions and outcomes.
     A transfer reaches its next queue at the following second.
     """
     duration = config["duration_s"]
@@ -184,14 +184,23 @@ def simulate(config):
         forecasts = [(value, index, route) for index, route in enumerate(routes)
                      if (value := forecast(route, packet, lookup, nodes, duration, contacts=contacts)) is not None]
         # Keep the first route as a control even if the forecast sees no contact.
-        packet["route"] = min(forecasts)[2] if forecasts else routes[0]
+        arrival, _, packet["route"] = min(forecasts, default=(None, None, routes[0]))
         events.append(dict(time_s=packet["created_s"], packet=identity, event="route_selected",
-                           route=packet["route"], forecast_arrival_s=min(forecasts)[0] if forecasts else None))
+                           route=packet["route"], forecast_arrival_s=arrival))
         offered[identity] = packet
         arrivals[packet["created_s"]].append((packet, 0))
 
     delivered, discarded = {}, {}
     for time in range(duration):
+        for node, queue in queues.items():
+            alive = []
+            for packet, hop in queue:
+                if time >= packet["deadline_s"]:
+                    discarded[packet["id"]] = "expired"
+                    events.append(dict(time_s=time, packet=packet["id"], event="expired", node=node))
+                else:
+                    alive.append((packet, hop))
+            queues[node] = alive
         for packet, hop in arrivals[time]:
             identity, node = packet["id"], packet["route"][hop]
             if time >= packet["deadline_s"]:
@@ -206,15 +215,6 @@ def simulate(config):
             else:
                 queues[node].append((packet, hop))
                 events.append(dict(time_s=time, packet=identity, event="queued", node=node))
-        for node, queue in queues.items():
-            alive = []
-            for packet, hop in queue:
-                if time >= packet["deadline_s"]:
-                    discarded[packet["id"]] = "expired"
-                    events.append(dict(time_s=time, packet=packet["id"], event="expired", node=node))
-                else:
-                    alive.append((packet, hop))
-            queues[node] = alive
         # No later transfer can use this slot. Only physical eligibility is
         # reusable, since contention and interference depend on the queues.
         link_available = contacts.pop(time, None) or slot_contacts(nodes, lookup, time)

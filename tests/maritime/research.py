@@ -3,7 +3,6 @@
 
 import argparse
 import csv
-import hashlib
 import html
 from importlib import metadata
 import itertools
@@ -17,6 +16,7 @@ import subprocess
 import time
 
 from maritime import HERE, ROOT, TUTORIAL, Suite, Results, require
+from evidence import digest
 from execution import execute_isolated
 
 FAMILY = ("ais", "acoustic", "dtncollection", "janus", "maritime", "underwater", "vdes", "scheduledobservation")
@@ -170,7 +170,8 @@ def compare_runs(reference, candidate):
                     0 <= row["received"] <= row["offered"], "invalid reception count")
             delay = row["delay_s"]
             require((delay is None and not row["received"]) or
-                    (row["received"] and isinstance(delay, (int, float)) and math.isfinite(delay) and delay >= 0),
+                    (row["received"] and isinstance(delay, (int, float)) and not isinstance(delay, bool)
+                     and math.isfinite(delay) and delay >= 0),
                     "invalid mean delay")
             result[key] = row
         return result
@@ -245,11 +246,6 @@ def smoke(output, pattern, mode, horizon, timeout, first_per_ini=False):
     require(all(entry["returncode"] == 0 for entry in selected), "catalogue smoke failures")
 
 
-def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def environment(mode):
     library = ROOT / "src" / ("libARDORA_dbg.so" if mode == "debug" else "libARDORA.so")
     inet = Path(os.environ["INET_ROOT"]).resolve()
@@ -313,14 +309,17 @@ def collection_controls(directory):
     for config in ("NoCharge", "RadioOnly", "Cooperative"):
         with (directory / f"{config}-#0.sca").open() as stream:
             values = {}
+            identity = {}
             for line in stream:
                 if line.startswith(("par CooperativeCollection.", "scalar CooperativeCollection.")):
                     kind, module, name, value = line.strip().split(maxsplit=3)
                     values[(kind, module.removeprefix("CooperativeCollection."), name)] = value
-                elif line.startswith("attr configname "):
-                    require(line.split()[2] == config, "wrong collection configuration")
-                elif line.startswith("attr seedset "):
-                    require(line.split()[2] == "0", "wrong collection seed")
+                elif line.startswith(("attr configname ", "attr seedset ")):
+                    _, key, value = line.split()
+                    require(key not in identity, f"duplicate collection {key}")
+                    identity[key] = value
+            require(identity == {"configname": config, "seedset": "0"},
+                    f"missing or incorrect collection identity for {config}")
             cases[config] = values
     expected = []
     with (directory / "NoCharge-#0.vec").open() as stream:
@@ -338,7 +337,10 @@ def collection_controls(directory):
     for index, (node, destination, turning_time) in enumerate((("dataMule", 0, 5), ("eastMule", 24, 7))):
         direction = 1 if destination > 10 else -1
         samples = positions[node]
-        require(samples and max(t for t, _ in samples) >= 2*turning_time, "incomplete trajectory")
+        times = {t for t, _ in samples}
+        require(any(0 < t < turning_time for t in times) and turning_time in times and
+                any(turning_time < t < 2*turning_time for t in times) and 2*turning_time in times,
+                f"incomplete trajectory for {node}")
         # With two metres per second and an immediate turn, signed distance
         # from the depot is triangular in time.
         max_error = max(abs(value - (10 + direction*2*max(0, min(t, 2*turning_time-t))))
@@ -392,7 +394,8 @@ def main():
     horizon.add_argument("--horizon", type=float, default=1)
     horizon.add_argument("--full", action="store_true", help="run the configured simulation duration")
     command.add_argument("--timeout", type=float, default=120, help="wall time limit per selected run (seconds)")
-    command.add_argument("--first-per-ini", action="store_true", help="run the first matching declaration in each INI")
+    command.add_argument("--first-per-ini", action="store_true",
+                         help="run the first matching named configuration in each INI, falling back to General")
     command.add_argument("--mode", choices=("release", "debug"), default="release")
     command = subs.add_parser("sensitivity")
     command.add_argument("output", type=Path)

@@ -6,11 +6,8 @@ in the same subframe on the default and custom pair A maps.
 
 %extraargs: -r 0..6
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

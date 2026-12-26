@@ -18,8 +18,6 @@ namespace inet::physicallayer {
 
 namespace {
 
-bool isMultipathAnalogModel(const IMediumAnalogModel *model);
-
 struct Ray
 {
     m length;
@@ -41,61 +39,6 @@ class MultipathArrival : public Arrival
 };
 
 } // namespace
-
-class AcousticMultipathPropagation : public PropagationBase
-{
-  protected:
-    double surfaceZ = 0;
-    double bottomDepth = 0;
-    double surfacePower = 0;
-    double bottomPower = 0;
-
-    virtual void initialize(int stage) override
-    {
-        PropagationBase::initialize(stage);
-        if (stage == INITSTAGE_LOCAL) {
-            surfaceZ = par("surfaceZ");
-            bottomDepth = par("bottomDepth");
-            surfacePower = par("surfacePower");
-            bottomPower = par("bottomPower");
-            if (!std::isfinite(surfaceZ) || !std::isfinite(bottomDepth) || bottomDepth <= 0 ||
-                !std::isfinite(propagationSpeed.get()) || propagationSpeed <= mps(0) ||
-                !(surfacePower >= 0 && surfacePower <= 1 && bottomPower >= 0 && bottomPower <= 1))
-                throw cRuntimeError("Expected finite water depth and sound speed and reflection power fractions in [0,1]");
-        }
-    }
-
-  public:
-    virtual const IArrival *computeArrival(const ITransmission *tx, IMobility *mobility) const override
-    {
-        if (!isMultipathAnalogModel(tx->getMedium()->getAnalogModel()))
-            throw cRuntimeError("Acoustic multipath propagation requires AcousticMultipathAnalogModel");
-        const Coord start = tx->getStartPosition();
-        const Coord end = mobility->getCurrentPosition();
-        for (auto position : {start, end})
-            if (!(position.z < surfaceZ && position.z > surfaceZ - bottomDepth))
-                throw cRuntimeError("Multipath endpoints must be inside the water column");
-        std::vector<Ray> rays;
-        simtime_t lastDelay = SIMTIME_ZERO;
-        auto addRay = [&](double imageZ, double fraction) {
-            if (fraction == 0)
-                return;
-            m length(Coord(start.x, start.y, imageZ).distance(end));
-            simtime_t delay = (length / propagationSpeed).get<s>();
-            rays.push_back({length, delay, fraction});
-            lastDelay = std::max(lastDelay, delay);
-        };
-        addRay(start.z, 1);
-        addRay(2 * surfaceZ - start.z, surfacePower);
-        addRay(2 * (surfaceZ - bottomDepth) - start.z, bottomPower);
-        if (lastDelay - rays.front().delay >= tx->getDuration())
-            throw cRuntimeError("Multipath spread must be shorter than the transmitted frame");
-        arrivalComputationCount++;
-        return new MultipathArrival(tx, end, mobility->getCurrentAngularPosition(), std::move(rays), lastDelay);
-    }
-};
-
-Define_Module(AcousticMultipathPropagation);
 
 class AcousticMultipathAnalogModel : public DimensionalMediumAnalogModel
 {
@@ -134,19 +77,64 @@ class AcousticMultipathAnalogModel : public DimensionalMediumAnalogModel
 
 Define_Module(AcousticMultipathAnalogModel);
 
-namespace {
-
-bool isMultipathAnalogModel(const IMediumAnalogModel *model)
+class AcousticMultipathPropagation : public PropagationBase
 {
-    return dynamic_cast<const AcousticMultipathAnalogModel *>(model) != nullptr;
-}
+  protected:
+    double surfaceZ = 0;
+    double bottomDepth = 0;
+    double surfacePower = 0;
+    double bottomPower = 0;
 
-} // namespace
+    virtual void initialize(int stage) override
+    {
+        PropagationBase::initialize(stage);
+        if (stage == INITSTAGE_LOCAL) {
+            surfaceZ = par("surfaceZ");
+            bottomDepth = par("bottomDepth");
+            surfacePower = par("surfacePower");
+            bottomPower = par("bottomPower");
+            if (!std::isfinite(surfaceZ) || !std::isfinite(bottomDepth) || bottomDepth <= 0 ||
+                !std::isfinite(propagationSpeed.get()) || propagationSpeed <= mps(0) ||
+                !(surfacePower >= 0 && surfacePower <= 1 && bottomPower >= 0 && bottomPower <= 1))
+                throw cRuntimeError("Expected finite water depth and sound speed and reflection power fractions in [0,1]");
+        }
+    }
+
+  public:
+    virtual const IArrival *computeArrival(const ITransmission *tx, IMobility *mobility) const override
+    {
+        if (!dynamic_cast<const AcousticMultipathAnalogModel *>(tx->getMedium()->getAnalogModel()))
+            throw cRuntimeError("Acoustic multipath propagation requires AcousticMultipathAnalogModel");
+        const Coord start = tx->getStartPosition();
+        const Coord end = mobility->getCurrentPosition();
+        for (auto position : {start, end})
+            if (!(position.z < surfaceZ && position.z > surfaceZ - bottomDepth))
+                throw cRuntimeError("Multipath endpoints must be inside the water column");
+        std::vector<Ray> rays;
+        simtime_t lastDelay = SIMTIME_ZERO;
+        auto addRay = [&](double imageZ, double fraction) {
+            if (fraction == 0)
+                return;
+            m length(Coord(start.x, start.y, imageZ).distance(end));
+            simtime_t delay = (length / propagationSpeed).get<s>();
+            rays.push_back({length, delay, fraction});
+            lastDelay = std::max(lastDelay, delay);
+        };
+        addRay(start.z, 1);
+        addRay(2 * surfaceZ - start.z, surfacePower);
+        addRay(2 * (surfaceZ - bottomDepth) - start.z, bottomPower);
+        if (lastDelay - rays.front().delay >= tx->getDuration())
+            throw cRuntimeError("Multipath spread must be shorter than the transmitted frame");
+        arrivalComputationCount++;
+        return new MultipathArrival(tx, end, mobility->getCurrentAngularPosition(), std::move(rays), lastDelay);
+    }
+};
+
+Define_Module(AcousticMultipathPropagation);
 
 class AcousticMultipathMeasurement : public cSimpleModule, public cListener
 {
   protected:
-    opp_component_ptr<cModule> observedRadio;
     simsignal_t peakSignal = SIMSIGNAL_NULL;
     simsignal_t meanSignal = SIMSIGNAL_NULL;
     simsignal_t decodedSignal = SIMSIGNAL_NULL;
@@ -156,9 +144,7 @@ class AcousticMultipathMeasurement : public cSimpleModule, public cListener
         peakSignal = registerSignal("peakSnir");
         meanSignal = registerSignal("meanSnir");
         decodedSignal = registerSignal("decoded");
-        observedRadio = getModuleByPath(par("radioModule").stringValue());
-        if (!observedRadio.getNullable())
-            throw cRuntimeError("Expected a radio module for multipath measurement");
+        auto observedRadio = getModuleByPath(par("radioModule").stringValue());
         observedRadio->subscribe(packetSentToUpperSignal, this);
     }
 
@@ -169,13 +155,6 @@ class AcousticMultipathMeasurement : public cSimpleModule, public cListener
         emit(peakSignal, snir->getMaximumSnir());
         emit(meanSignal, snir->getAverageSnir());
         emit(decodedSignal, !packet->hasBitError());
-    }
-
-  public:
-    virtual ~AcousticMultipathMeasurement()
-    {
-        if (observedRadio.getNullable())
-            observedRadio->unsubscribe(packetSentToUpperSignal, this);
     }
 };
 

@@ -1,11 +1,8 @@
 %description:
 Time quiet after the last block and count every occupied slot in a rolling minute, including a multi-slot chain.
 
-%includes:
+%file: test.cc
 #include "AsmMitdmaTestSupport.h"
-
-%activity:
-EV << "ASM MITDMA fixture compiled\n";
 
 %inifile: omnetpp.ini
 

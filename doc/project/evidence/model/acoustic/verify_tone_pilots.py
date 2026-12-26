@@ -48,9 +48,9 @@ def detect(samples):
         return None
     scores = {}
     for offset, pilot in PILOTS.items():
-        correlation = [samples[i] * pilot[i].conjugate() for i in range(LISTEN_END)]
+        correlation = [samples[i] * pilot[i].conjugate() for i in range(EARLIEST, LISTEN_END)]
         scores[offset] = max(abs(sum(correlation[start:start + TONE_SAMPLES])) / TONE_SAMPLES
-                             for start in range(EARLIEST, LATEST + 1))
+                             for start in range(LATEST - EARLIEST + 1))
     return {offset for offset, score in scores.items() if score > THRESHOLD}, scores
 
 
@@ -116,11 +116,15 @@ def verify_out_of_domain():
 
     present, _ = detect(observe([(a, 640, 0.20)]))
     assert not present
+    assert detect(observe([], masked=range(LISTEN_START))) == detect(observe([]))
+    assert detect(observe([], masked=[LISTEN_START])) is None
     assert detect(observe([(a, EARLIEST, 0.5)], masked=range(EARLIEST, EARLIEST + 40))) is None
     print("Below-floor and half-duplex controls cannot establish a contender count")
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O so the evidence checks are enabled")
     prove_bounds()
     verify_shared_tone_ambiguity()
     verify_distinct_pilots()

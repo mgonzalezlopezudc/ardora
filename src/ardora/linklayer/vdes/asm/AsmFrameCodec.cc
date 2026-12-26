@@ -14,9 +14,16 @@ const Protocol asmProtocol("asm", "VDES Application Specific Messages");
 
 namespace {
 
+bool isAsmLink(uint8_t linkId)
+{
+    return linkId != 0 && linkId != 4 && linkId <= 7;
+}
+
 Ptr<BytesChunk> encodeFrame(uint8_t linkId, const Ptr<const FieldsChunk>& message)
 {
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
+    if (!isAsmLink(linkId))
+        throw cRuntimeError("Invalid ASM Link ID %u", static_cast<unsigned>(linkId));
     MemoryOutputStream stream;
     stream.writeByte(mode.linkId);
     Chunk::serialize(stream, message);
@@ -59,7 +66,7 @@ Ptr<const BytesChunk> readPrefix(const Packet& packet)
     if (!prefix)
         return nullptr;
     const auto linkId = prefix->getByte(0);
-    return linkId != 0 && linkId != 4 && linkId <= 7 ? prefix : nullptr;
+    return isAsmLink(linkId) ? prefix : nullptr;
 }
 
 } // namespace

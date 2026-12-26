@@ -235,9 +235,6 @@ class RecordSelectionProbe : public cSimpleModule, public cListener
             throw cRuntimeError("Unexpected UDP shore delivery order, loss or duplicate");
         std::cout << "Record selection verified for mode " << mode << std::endl;
     }
-
-  public:
-    ~RecordSelectionProbe() override { unsubscribeAll(); }
 };
 
 Define_Module(RecordSelectionSource);

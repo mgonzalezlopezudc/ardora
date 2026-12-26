@@ -13,7 +13,6 @@ import math
 import os
 from pathlib import Path
 import re
-import sys
 import tempfile
 
 PROFILES = {"classA", "classBSo", "classBCs"}
@@ -26,10 +25,10 @@ def timestamp(value):
 
 
 def microseconds(value):
-    result = Decimal(value) * 1000000
-    if not result.is_finite() or result != result.to_integral_value():
+    seconds = Decimal(value)
+    if not seconds.is_finite() or seconds.as_tuple().exponent < -6:
         raise ValueError("time must have at most six fractional digits")
-    return int(result)
+    return int(seconds * 1000000)
 
 
 def seconds(value):
@@ -42,7 +41,7 @@ def generate(args):
     manifest_path = args.track_manifest.resolve()
     bundle = manifest_path.parent
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if data["schema_version"] != 1:
+    if type(data["schema_version"]) is not int or data["schema_version"] != 1:
         raise ValueError("unsupported track manifest")
     origin, end = timestamp(data["origin_utc"]), timestamp(data["end_utc"])
     elapsed = end - origin
@@ -91,7 +90,7 @@ def generate(args):
                 raise ValueError("invalid profile header")
             for row in reader:
                 mmsi, profile = row["mmsi"], row["profile"]
-                if mmsi not in identities or mmsi in profiles or profile not in PROFILES:
+                if None in row or mmsi not in identities or mmsi in profiles or profile not in PROFILES:
                     raise ValueError("invalid profile record")
                 profiles[mmsi] = profile
     lines = [Path(__file__).with_name("imported-fleet-base.ini").read_text(),
@@ -144,7 +143,7 @@ def main():
     args = parser.parse_args()
     try:
         generate(args)
-    except (OSError, ValueError, KeyError, TypeError, InvalidOperation, json.JSONDecodeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, InvalidOperation) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 
 

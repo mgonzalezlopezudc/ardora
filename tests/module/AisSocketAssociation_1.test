@@ -6,7 +6,7 @@ and during close. Class B CS provides the unsupported transmission control.
 #include "../protocol/ProtocolCheck.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 
-%global:
+%module: AssociationProbe
 using namespace inet;
 using namespace inet::ais;
 
@@ -90,9 +90,6 @@ class AssociationProbe : public cSimpleModule, public cListener, public AisSocke
 };
 
 Define_Module(AssociationProbe);
-
-%activity:
-EV << "AIS association probe compiled\n";
 
 %file: test.ned
 import inet.applications.contract.IApp;

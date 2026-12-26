@@ -98,15 +98,7 @@ void MarineObservationSink::acceptObservation(Packet *packet)
         return;
     simtime_t creationTime;
     auto header = MarineObservationCodec::readHeader(*packet, maxPayloadBytes, simTime(), creationTime);
-    Ptr<const BytesChunk> bytes;
-    if (header != nullptr) {
-        try {
-            bytes = packet->peekDataAsBytes();
-        }
-        catch (const cRuntimeError&) {
-            // The data could not be represented as an observation wire record.
-        }
-    }
+    const auto bytes = header ? MarineObservationCodec::readBytes(*packet) : nullptr;
     if (bytes == nullptr ||
         (numericPayload && !MarineNumericReading::isValid(bytes->getBytes().data() + MarineObservationCodec::HEADER_BYTES,
                                                          header->getPayloadLength()))) {
@@ -123,6 +115,7 @@ void MarineObservationSink::acceptObservation(Packet *packet)
     received++;
     auto identity = std::make_pair(header->getSourceId(), header->getSequence());
     auto [first, inserted] = firstRecords.try_emplace(identity, bytes);
+    const bool confirmed = inserted || bytes->getBytes() == first->second->getBytes();
     if (inserted) {
         unique++;
         auto payloadBytes = header->getPayloadLength();
@@ -133,14 +126,12 @@ void MarineObservationSink::acceptObservation(Packet *packet)
     }
     else {
         duplicates++;
-        bool conflict = bytes->getBytes() != first->second->getBytes();
-        if (conflict)
+        if (!confirmed)
             conflicts++;
         emit(duplicatesSignal, 1L);
-        if (conflict)
+        if (!confirmed)
             emit(conflictsSignal, 1L);
     }
-    bool confirmed = inserted || bytes->getBytes() == first->second->getBytes();
     if (confirmed && hasListeners(observationConfirmedSignal))
         emit(observationConfirmedSignal, packet);
     if (confirmed && par("acknowledgeObservations").boolValue()) {
@@ -206,7 +197,8 @@ bool MarineObservationSink::acceptBatch(const MarineObservationHeader& header, c
     std::vector<RetainedItem> newItems;
     for (const auto& item : *items) {
         simtime_t generated = *MarineObservationCodec::decodeTimestamp(item.generationNs);
-        if (now - generated >= maxItemAge || maxItemAge > SimTime::getMaxTime() - generated)
+        // Batch decoding guarantees generated <= creationTime, whose deadline fits above.
+        if (now - generated >= maxItemAge)
             return reject();
         auto previous = batchItems.find({header.getSourceId(), item.sampleSequence});
         if (previous == batchItems.end())

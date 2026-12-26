@@ -8,8 +8,7 @@ four access intervals. Observe the actual reply or exhaustion.
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -43,11 +42,9 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(poll == SIMTIME_ZERO && event.frequency == par("frequency").intValue());
             AIS_CHECK(request->getMmsi() == 244001002 && request->getDestination() == 244001001);
             AIS_CHECK(request->getSequence() == 2 && std::string(request->getText()) == "TEST");
-            if (!par("windows").intValue()) {
-                poll = event.frameStart;
-                return;
-            }
             poll = event.frameStart;
+            if (!par("windows").intValue())
+                return;
             slot = int64_t(std::floor(simTime().dbl() * 37.5)) + 1;
             scheduleAt(aisBitTime(slot * AIS_BITS_PER_SLOT), pulse);
         }
@@ -81,11 +78,7 @@ class Observer : public inet::aistest::ObservationProbe
         }
         AIS_CHECK(message == pulse);
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(par("frequency").intValue()));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
+        aistest::setFrameTags(packet, Hz(par("frequency").intValue()), W(0.0001));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
         const auto next = aisBitTime(++slot * AIS_BITS_PER_SLOT);
         if (next < poll + SimTime(30 * par("windows").intValue()))
@@ -121,12 +114,8 @@ EV << "Safety acknowledgment probe compiled\n";
 
 %file: test.ned
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.linklayer.ais.AisMac;
-import ardora.applications.ais.AisReporting;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.mobility.static.StationaryMobility;
 
 simple Observer
 {
@@ -135,39 +124,6 @@ simple Observer
         int frequency;
         int windows;
 }
-module EnergyEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
-}
-
-module Peer
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 244001002;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
 network AisTestNet
 {
     submodules:
@@ -176,9 +132,9 @@ network AisTestNet
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        peer: Peer;
+        peer: ScriptedAisStation { mmsi = 244001002; }
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
-        emitter: EnergyEmitter;
+        emitter: AisTestEmitter;
         observer: Observer;
 }
 

@@ -11,6 +11,7 @@ import ardora.applications.maritime.MarineObservationSink;
 simple MarineDtnObservationSink extends MarineObservationSink
 {
     parameters:
+        acknowledgeObservations = false; // No per-record UDP acknowledgments on this service.
         string serviceEid; // Endpoint identifier registered with the local bundle agent.
         double maxRecordAge @unit(s); // Age limit measured from the original record creation time.
         localPort = default(0); // This sink binds to a bundle service instead of UDP.

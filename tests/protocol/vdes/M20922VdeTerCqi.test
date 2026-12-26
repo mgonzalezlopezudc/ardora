@@ -3,11 +3,8 @@ Measure CQI averaging, saturation and adjacent 0.25 dB quantization levels from 
 
 %extraargs: -r 0..8
 
-%includes:
+%file: test.cc
 #include "VdeTerAutonomousTestSupport.h"
-
-%activity:
-EV << "VDE-TER adaptive fixture compiled\n";
 
 %inifile: omnetpp.ini
 

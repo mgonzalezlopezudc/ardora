@@ -87,55 +87,59 @@ html body[data-style="atlas"] {
   --ardora-logo-border: #D4E4EE;
 }
 
+{% set atlas_dark -%}
+--color-background-primary: #07131E;
+--color-background-secondary: #0B1C2B;
+--color-background-hover: #122A40;
+--color-background-hover--transparent: rgba(18, 42, 64, 0);
+--color-background-border: #18344B;
+--color-background-item: #11293E;
+--color-background-muted: #0E2234;
+
+--color-foreground-primary: #E6F2F8;
+--color-foreground-secondary: #9CBBD0;
+--color-foreground-muted: #7C9CB3;
+--color-foreground-border: #254866;
+
+--color-brand-primary: #38D9F5;
+--color-brand-content: #67E8F9;
+--color-brand-visited: #5CC8E6;
+
+--color-sidebar-background: #0B1C2B;
+--color-sidebar-background-border: #18344B;
+--color-sidebar-item-background--hover: #11293E;
+--color-sidebar-item-background--current: #133049;
+--color-sidebar-link-text: #BDD5E4;
+--color-sidebar-link-text--top-level: #E6F2F8;
+--color-sidebar-caption-text: #7FA3BC;
+
+--color-code-background: #0C2032;
+--color-code-foreground: #E6F2F8;
+--color-inline-code-background: #11293E;
+
+--color-admonition-background: #0B2031;
+--color-admonition-title-background--note: #10324B;
+--color-admonition-title--note: #38D9F5;
+--color-admonition-title-background--tip: #0A2E33;
+--color-admonition-title--tip: #2DD4BF;
+--color-admonition-title-background--important: #0A2E33;
+--color-admonition-title--important: #2DD4BF;
+--color-admonition-title-background--warning: #2E2212;
+--color-admonition-title--warning: #FBBF24;
+
+--ardora-accent: #2DD4BF;
+--ardora-table-head: #0E2234;
+--ardora-topbar-bg: rgba(7, 19, 30, 0.90);
+--ardora-menu-bg: #0D2133;
+--ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+--ardora-logo-bg: rgba(240, 248, 255, 0.95);
+--ardora-logo-border: rgba(56, 217, 245, 0.32);
+{%- endset %}
+
 @media not print {
   html body[data-theme="dark"],
   html body[data-style="atlas"][data-theme="dark"] {
-    --color-background-primary: #07131E;
-    --color-background-secondary: #0B1C2B;
-    --color-background-hover: #122A40;
-    --color-background-hover--transparent: rgba(18, 42, 64, 0);
-    --color-background-border: #18344B;
-    --color-background-item: #11293E;
-    --color-background-muted: #0E2234;
-
-    --color-foreground-primary: #E6F2F8;
-    --color-foreground-secondary: #9CBBD0;
-    --color-foreground-muted: #7C9CB3;
-    --color-foreground-border: #254866;
-
-    --color-brand-primary: #38D9F5;
-    --color-brand-content: #67E8F9;
-    --color-brand-visited: #5CC8E6;
-
-    --color-sidebar-background: #0B1C2B;
-    --color-sidebar-background-border: #18344B;
-    --color-sidebar-item-background--hover: #11293E;
-    --color-sidebar-item-background--current: #133049;
-    --color-sidebar-link-text: #BDD5E4;
-    --color-sidebar-link-text--top-level: #E6F2F8;
-    --color-sidebar-caption-text: #7FA3BC;
-
-    --color-code-background: #0C2032;
-    --color-code-foreground: #E6F2F8;
-    --color-inline-code-background: #11293E;
-
-    --color-admonition-background: #0B2031;
-    --color-admonition-title-background--note: #10324B;
-    --color-admonition-title--note: #38D9F5;
-    --color-admonition-title-background--tip: #0A2E33;
-    --color-admonition-title--tip: #2DD4BF;
-    --color-admonition-title-background--important: #0A2E33;
-    --color-admonition-title--important: #2DD4BF;
-    --color-admonition-title-background--warning: #2E2212;
-    --color-admonition-title--warning: #FBBF24;
-
-    --ardora-accent: #2DD4BF;
-    --ardora-table-head: #0E2234;
-    --ardora-topbar-bg: rgba(7, 19, 30, 0.90);
-    --ardora-menu-bg: #0D2133;
-    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-    --ardora-logo-bg: rgba(240, 248, 255, 0.95);
-    --ardora-logo-border: rgba(56, 217, 245, 0.32);
+    {{ atlas_dark | indent(4) }}
   }
 }
 
@@ -143,52 +147,7 @@ html body[data-style="atlas"] {
   @media (prefers-color-scheme: dark) {
     html body:not([data-theme="light"]),
     html body[data-style="atlas"]:not([data-theme="light"]) {
-      --color-background-primary: #07131E;
-      --color-background-secondary: #0B1C2B;
-      --color-background-hover: #122A40;
-      --color-background-hover--transparent: rgba(18, 42, 64, 0);
-      --color-background-border: #18344B;
-      --color-background-item: #11293E;
-      --color-background-muted: #0E2234;
-
-      --color-foreground-primary: #E6F2F8;
-      --color-foreground-secondary: #9CBBD0;
-      --color-foreground-muted: #7C9CB3;
-      --color-foreground-border: #254866;
-
-      --color-brand-primary: #38D9F5;
-      --color-brand-content: #67E8F9;
-      --color-brand-visited: #5CC8E6;
-
-      --color-sidebar-background: #0B1C2B;
-      --color-sidebar-background-border: #18344B;
-      --color-sidebar-item-background--hover: #11293E;
-      --color-sidebar-item-background--current: #133049;
-      --color-sidebar-link-text: #BDD5E4;
-      --color-sidebar-link-text--top-level: #E6F2F8;
-      --color-sidebar-caption-text: #7FA3BC;
-
-      --color-code-background: #0C2032;
-      --color-code-foreground: #E6F2F8;
-      --color-inline-code-background: #11293E;
-
-      --color-admonition-background: #0B2031;
-      --color-admonition-title-background--note: #10324B;
-      --color-admonition-title--note: #38D9F5;
-      --color-admonition-title-background--tip: #0A2E33;
-      --color-admonition-title--tip: #2DD4BF;
-      --color-admonition-title-background--important: #0A2E33;
-      --color-admonition-title--important: #2DD4BF;
-      --color-admonition-title-background--warning: #2E2212;
-      --color-admonition-title--warning: #FBBF24;
-
-      --ardora-accent: #2DD4BF;
-      --ardora-table-head: #0E2234;
-      --ardora-topbar-bg: rgba(7, 19, 30, 0.90);
-      --ardora-menu-bg: #0D2133;
-      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-      --ardora-logo-bg: rgba(240, 248, 255, 0.95);
-      --ardora-logo-border: rgba(56, 217, 245, 0.32);
+      {{ atlas_dark | indent(6) }}
     }
   }
 }
@@ -249,106 +208,65 @@ html body[data-style="observatory"] {
   --ardora-logo-border: #E2DDD2;
 }
 
+{% set observatory_dark -%}
+--color-background-primary: #0F141B;
+--color-background-secondary: #151C25;
+--color-background-hover: #1E2836;
+--color-background-hover--transparent: rgba(30, 40, 54, 0);
+--color-background-border: #263140;
+--color-background-item: #1E2937;
+--color-background-muted: #19222E;
+
+--color-foreground-primary: #ECE9E1;
+--color-foreground-secondary: #A6B1BD;
+--color-foreground-muted: #84919F;
+--color-foreground-border: #364559;
+
+--color-brand-primary: #64B5E5;
+--color-brand-content: #7CCBE8;
+--color-brand-visited: #87B9D9;
+
+--color-sidebar-background: #151C25;
+--color-sidebar-background-border: #263140;
+--color-sidebar-item-background--hover: #1E2836;
+--color-sidebar-item-background--current: #222E3D;
+--color-sidebar-link-text: #C7CFD8;
+--color-sidebar-link-text--top-level: #ECE9E1;
+--color-sidebar-caption-text: #8D99A7;
+
+--color-code-background: #17202B;
+--color-code-foreground: #ECE9E1;
+--color-inline-code-background: #1E2937;
+
+--color-admonition-background: #161E28;
+--color-admonition-title-background--note: #1B2C3E;
+--color-admonition-title--note: #64B5E5;
+--color-admonition-title-background--tip: #282018;
+--color-admonition-title--tip: #E09652;
+--color-admonition-title-background--important: #282018;
+--color-admonition-title--important: #E09652;
+--color-admonition-title-background--warning: #2D2116;
+--color-admonition-title--warning: #E09652;
+
+--ardora-accent: #E09652;
+--ardora-table-head: #19222E;
+--ardora-topbar-bg: rgba(15, 20, 27, 0.90);
+--ardora-menu-bg: #17202B;
+--ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+--ardora-logo-bg: rgba(246, 244, 238, 0.95);
+--ardora-logo-border: rgba(224, 150, 82, 0.30);
+{%- endset %}
+
 @media not print {
   html body[data-style="observatory"][data-theme="dark"] {
-    --color-background-primary: #0F141B;
-    --color-background-secondary: #151C25;
-    --color-background-hover: #1E2836;
-    --color-background-hover--transparent: rgba(30, 40, 54, 0);
-    --color-background-border: #263140;
-    --color-background-item: #1E2937;
-    --color-background-muted: #19222E;
-
-    --color-foreground-primary: #ECE9E1;
-    --color-foreground-secondary: #A6B1BD;
-    --color-foreground-muted: #84919F;
-    --color-foreground-border: #364559;
-
-    --color-brand-primary: #64B5E5;
-    --color-brand-content: #7CCBE8;
-    --color-brand-visited: #87B9D9;
-
-    --color-sidebar-background: #151C25;
-    --color-sidebar-background-border: #263140;
-    --color-sidebar-item-background--hover: #1E2836;
-    --color-sidebar-item-background--current: #222E3D;
-    --color-sidebar-link-text: #C7CFD8;
-    --color-sidebar-link-text--top-level: #ECE9E1;
-    --color-sidebar-caption-text: #8D99A7;
-
-    --color-code-background: #17202B;
-    --color-code-foreground: #ECE9E1;
-    --color-inline-code-background: #1E2937;
-
-    --color-admonition-background: #161E28;
-    --color-admonition-title-background--note: #1B2C3E;
-    --color-admonition-title--note: #64B5E5;
-    --color-admonition-title-background--tip: #282018;
-    --color-admonition-title--tip: #E09652;
-    --color-admonition-title-background--important: #282018;
-    --color-admonition-title--important: #E09652;
-    --color-admonition-title-background--warning: #2D2116;
-    --color-admonition-title--warning: #E09652;
-
-    --ardora-accent: #E09652;
-    --ardora-table-head: #19222E;
-    --ardora-topbar-bg: rgba(15, 20, 27, 0.90);
-    --ardora-menu-bg: #17202B;
-    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-    --ardora-logo-bg: rgba(246, 244, 238, 0.95);
-    --ardora-logo-border: rgba(224, 150, 82, 0.30);
+    {{ observatory_dark | indent(4) }}
   }
 }
 
 @media not print {
   @media (prefers-color-scheme: dark) {
     html body[data-style="observatory"]:not([data-theme="light"]) {
-      --color-background-primary: #0F141B;
-      --color-background-secondary: #151C25;
-      --color-background-hover: #1E2836;
-      --color-background-hover--transparent: rgba(30, 40, 54, 0);
-      --color-background-border: #263140;
-      --color-background-item: #1E2937;
-      --color-background-muted: #19222E;
-
-      --color-foreground-primary: #ECE9E1;
-      --color-foreground-secondary: #A6B1BD;
-      --color-foreground-muted: #84919F;
-      --color-foreground-border: #364559;
-
-      --color-brand-primary: #64B5E5;
-      --color-brand-content: #7CCBE8;
-      --color-brand-visited: #87B9D9;
-
-      --color-sidebar-background: #151C25;
-      --color-sidebar-background-border: #263140;
-      --color-sidebar-item-background--hover: #1E2836;
-      --color-sidebar-item-background--current: #222E3D;
-      --color-sidebar-link-text: #C7CFD8;
-      --color-sidebar-link-text--top-level: #ECE9E1;
-      --color-sidebar-caption-text: #8D99A7;
-
-      --color-code-background: #17202B;
-      --color-code-foreground: #ECE9E1;
-      --color-inline-code-background: #1E2937;
-
-      --color-admonition-background: #161E28;
-      --color-admonition-title-background--note: #1B2C3E;
-      --color-admonition-title--note: #64B5E5;
-      --color-admonition-title-background--tip: #282018;
-      --color-admonition-title--tip: #E09652;
-      --color-admonition-title-background--important: #282018;
-      --color-admonition-title--important: #E09652;
-      --color-admonition-title-background--warning: #2D2116;
-      --color-admonition-title--warning: #E09652;
-
-      --ardora-accent: #E09652;
-      --ardora-table-head: #19222E;
-      --ardora-topbar-bg: rgba(15, 20, 27, 0.90);
-      --ardora-menu-bg: #17202B;
-      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-      --ardora-logo-bg: rgba(246, 244, 238, 0.95);
-      --ardora-logo-border: rgba(224, 150, 82, 0.30);
+      {{ observatory_dark | indent(6) }}
     }
   }
 }
@@ -409,106 +327,65 @@ html body[data-style="telemetry"] {
   --ardora-logo-border: #E2E8F0;
 }
 
+{% set telemetry_dark -%}
+--color-background-primary: #0B0F17;
+--color-background-secondary: #111827;
+--color-background-hover: #1A2436;
+--color-background-hover--transparent: rgba(26, 36, 54, 0);
+--color-background-border: #1F2937;
+--color-background-item: #1B2638;
+--color-background-muted: #141D2E;
+
+--color-foreground-primary: #F1F5F9;
+--color-foreground-secondary: #94A3B8;
+--color-foreground-muted: #7C8DA4;
+--color-foreground-border: #334155;
+
+--color-brand-primary: #38BDF8;
+--color-brand-content: #60A5FA;
+--color-brand-visited: #7DD3FC;
+
+--color-sidebar-background: #111827;
+--color-sidebar-background-border: #1F2937;
+--color-sidebar-item-background--hover: #1A2436;
+--color-sidebar-item-background--current: #1D2B42;
+--color-sidebar-link-text: #CBD5E1;
+--color-sidebar-link-text--top-level: #F1F5F9;
+--color-sidebar-caption-text: #94A3B8;
+
+--color-code-background: #131C2B;
+--color-code-foreground: #F1F5F9;
+--color-inline-code-background: #1B2638;
+
+--color-admonition-background: #111A28;
+--color-admonition-title-background--note: #142B42;
+--color-admonition-title--note: #38BDF8;
+--color-admonition-title-background--tip: #112C29;
+--color-admonition-title--tip: #34D399;
+--color-admonition-title-background--important: #2B151D;
+--color-admonition-title--important: #FB7185;
+--color-admonition-title-background--warning: #2B151D;
+--color-admonition-title--warning: #FB7185;
+
+--ardora-accent: #FB7185;
+--ardora-table-head: #141D2E;
+--ardora-topbar-bg: rgba(11, 15, 23, 0.90);
+--ardora-menu-bg: #131C2B;
+--ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+--ardora-logo-bg: rgba(244, 248, 252, 0.95);
+--ardora-logo-border: rgba(56, 189, 248, 0.30);
+{%- endset %}
+
 @media not print {
   html body[data-style="telemetry"][data-theme="dark"] {
-    --color-background-primary: #0B0F17;
-    --color-background-secondary: #111827;
-    --color-background-hover: #1A2436;
-    --color-background-hover--transparent: rgba(26, 36, 54, 0);
-    --color-background-border: #1F2937;
-    --color-background-item: #1B2638;
-    --color-background-muted: #141D2E;
-
-    --color-foreground-primary: #F1F5F9;
-    --color-foreground-secondary: #94A3B8;
-    --color-foreground-muted: #7C8DA4;
-    --color-foreground-border: #334155;
-
-    --color-brand-primary: #38BDF8;
-    --color-brand-content: #60A5FA;
-    --color-brand-visited: #7DD3FC;
-
-    --color-sidebar-background: #111827;
-    --color-sidebar-background-border: #1F2937;
-    --color-sidebar-item-background--hover: #1A2436;
-    --color-sidebar-item-background--current: #1D2B42;
-    --color-sidebar-link-text: #CBD5E1;
-    --color-sidebar-link-text--top-level: #F1F5F9;
-    --color-sidebar-caption-text: #94A3B8;
-
-    --color-code-background: #131C2B;
-    --color-code-foreground: #F1F5F9;
-    --color-inline-code-background: #1B2638;
-
-    --color-admonition-background: #111A28;
-    --color-admonition-title-background--note: #142B42;
-    --color-admonition-title--note: #38BDF8;
-    --color-admonition-title-background--tip: #112C29;
-    --color-admonition-title--tip: #34D399;
-    --color-admonition-title-background--important: #2B151D;
-    --color-admonition-title--important: #FB7185;
-    --color-admonition-title-background--warning: #2B151D;
-    --color-admonition-title--warning: #FB7185;
-
-    --ardora-accent: #FB7185;
-    --ardora-table-head: #141D2E;
-    --ardora-topbar-bg: rgba(11, 15, 23, 0.90);
-    --ardora-menu-bg: #131C2B;
-    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-    --ardora-logo-bg: rgba(244, 248, 252, 0.95);
-    --ardora-logo-border: rgba(56, 189, 248, 0.30);
+    {{ telemetry_dark | indent(4) }}
   }
 }
 
 @media not print {
   @media (prefers-color-scheme: dark) {
     html body[data-style="telemetry"]:not([data-theme="light"]) {
-      --color-background-primary: #0B0F17;
-      --color-background-secondary: #111827;
-      --color-background-hover: #1A2436;
-      --color-background-hover--transparent: rgba(26, 36, 54, 0);
-      --color-background-border: #1F2937;
-      --color-background-item: #1B2638;
-      --color-background-muted: #141D2E;
-
-      --color-foreground-primary: #F1F5F9;
-      --color-foreground-secondary: #94A3B8;
-      --color-foreground-muted: #7C8DA4;
-      --color-foreground-border: #334155;
-
-      --color-brand-primary: #38BDF8;
-      --color-brand-content: #60A5FA;
-      --color-brand-visited: #7DD3FC;
-
-      --color-sidebar-background: #111827;
-      --color-sidebar-background-border: #1F2937;
-      --color-sidebar-item-background--hover: #1A2436;
-      --color-sidebar-item-background--current: #1D2B42;
-      --color-sidebar-link-text: #CBD5E1;
-      --color-sidebar-link-text--top-level: #F1F5F9;
-      --color-sidebar-caption-text: #94A3B8;
-
-      --color-code-background: #131C2B;
-      --color-code-foreground: #F1F5F9;
-      --color-inline-code-background: #1B2638;
-
-      --color-admonition-background: #111A28;
-      --color-admonition-title-background--note: #142B42;
-      --color-admonition-title--note: #38BDF8;
-      --color-admonition-title-background--tip: #112C29;
-      --color-admonition-title--tip: #34D399;
-      --color-admonition-title-background--important: #2B151D;
-      --color-admonition-title--important: #FB7185;
-      --color-admonition-title-background--warning: #2B151D;
-      --color-admonition-title--warning: #FB7185;
-
-      --ardora-accent: #FB7185;
-      --ardora-table-head: #141D2E;
-      --ardora-topbar-bg: rgba(11, 15, 23, 0.90);
-      --ardora-menu-bg: #131C2B;
-      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-      --ardora-logo-bg: rgba(244, 248, 252, 0.95);
-      --ardora-logo-border: rgba(56, 189, 248, 0.30);
+      {{ telemetry_dark | indent(6) }}
     }
   }
 }
@@ -569,106 +446,65 @@ html body[data-style="pelagic"] {
   --ardora-logo-border: #D3E4DF;
 }
 
+{% set pelagic_dark -%}
+--color-background-primary: #071517;
+--color-background-secondary: #0C2023;
+--color-background-hover: #132F34;
+--color-background-hover--transparent: rgba(19, 47, 52, 0);
+--color-background-border: #1A393E;
+--color-background-item: #132E33;
+--color-background-muted: #0F262A;
+
+--color-foreground-primary: #E4F3F1;
+--color-foreground-secondary: #98BCBF;
+--color-foreground-muted: #769C9F;
+--color-foreground-border: #275057;
+
+--color-brand-primary: #2DD4BF;
+--color-brand-content: #5EEAD4;
+--color-brand-visited: #52C4B6;
+
+--color-sidebar-background: #0C2023;
+--color-sidebar-background-border: #1A393E;
+--color-sidebar-item-background--hover: #132F34;
+--color-sidebar-item-background--current: #15363C;
+--color-sidebar-link-text: #BEDAD8;
+--color-sidebar-link-text--top-level: #E4F3F1;
+--color-sidebar-caption-text: #7EA5A8;
+
+--color-code-background: #0E2428;
+--color-code-foreground: #E4F3F1;
+--color-inline-code-background: #132E33;
+
+--color-admonition-background: #0C2125;
+--color-admonition-title-background--note: #103237;
+--color-admonition-title--note: #2DD4BF;
+--color-admonition-title-background--tip: #1C1836;
+--color-admonition-title--tip: #A78BFA;
+--color-admonition-title-background--important: #1C1836;
+--color-admonition-title--important: #A78BFA;
+--color-admonition-title-background--warning: #2C2213;
+--color-admonition-title--warning: #FBBF24;
+
+--ardora-accent: #A78BFA;
+--ardora-table-head: #0F262A;
+--ardora-topbar-bg: rgba(7, 21, 23, 0.90);
+--ardora-menu-bg: #0E2428;
+--ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+--ardora-logo-bg: rgba(240, 250, 249, 0.95);
+--ardora-logo-border: rgba(45, 212, 191, 0.30);
+{%- endset %}
+
 @media not print {
   html body[data-style="pelagic"][data-theme="dark"] {
-    --color-background-primary: #071517;
-    --color-background-secondary: #0C2023;
-    --color-background-hover: #132F34;
-    --color-background-hover--transparent: rgba(19, 47, 52, 0);
-    --color-background-border: #1A393E;
-    --color-background-item: #132E33;
-    --color-background-muted: #0F262A;
-
-    --color-foreground-primary: #E4F3F1;
-    --color-foreground-secondary: #98BCBF;
-    --color-foreground-muted: #769C9F;
-    --color-foreground-border: #275057;
-
-    --color-brand-primary: #2DD4BF;
-    --color-brand-content: #5EEAD4;
-    --color-brand-visited: #52C4B6;
-
-    --color-sidebar-background: #0C2023;
-    --color-sidebar-background-border: #1A393E;
-    --color-sidebar-item-background--hover: #132F34;
-    --color-sidebar-item-background--current: #15363C;
-    --color-sidebar-link-text: #BEDAD8;
-    --color-sidebar-link-text--top-level: #E4F3F1;
-    --color-sidebar-caption-text: #7EA5A8;
-
-    --color-code-background: #0E2428;
-    --color-code-foreground: #E4F3F1;
-    --color-inline-code-background: #132E33;
-
-    --color-admonition-background: #0C2125;
-    --color-admonition-title-background--note: #103237;
-    --color-admonition-title--note: #2DD4BF;
-    --color-admonition-title-background--tip: #1C1836;
-    --color-admonition-title--tip: #A78BFA;
-    --color-admonition-title-background--important: #1C1836;
-    --color-admonition-title--important: #A78BFA;
-    --color-admonition-title-background--warning: #2C2213;
-    --color-admonition-title--warning: #FBBF24;
-
-    --ardora-accent: #A78BFA;
-    --ardora-table-head: #0F262A;
-    --ardora-topbar-bg: rgba(7, 21, 23, 0.90);
-    --ardora-menu-bg: #0E2428;
-    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-    --ardora-logo-bg: rgba(240, 250, 249, 0.95);
-    --ardora-logo-border: rgba(45, 212, 191, 0.30);
+    {{ pelagic_dark | indent(4) }}
   }
 }
 
 @media not print {
   @media (prefers-color-scheme: dark) {
     html body[data-style="pelagic"]:not([data-theme="light"]) {
-      --color-background-primary: #071517;
-      --color-background-secondary: #0C2023;
-      --color-background-hover: #132F34;
-      --color-background-hover--transparent: rgba(19, 47, 52, 0);
-      --color-background-border: #1A393E;
-      --color-background-item: #132E33;
-      --color-background-muted: #0F262A;
-
-      --color-foreground-primary: #E4F3F1;
-      --color-foreground-secondary: #98BCBF;
-      --color-foreground-muted: #769C9F;
-      --color-foreground-border: #275057;
-
-      --color-brand-primary: #2DD4BF;
-      --color-brand-content: #5EEAD4;
-      --color-brand-visited: #52C4B6;
-
-      --color-sidebar-background: #0C2023;
-      --color-sidebar-background-border: #1A393E;
-      --color-sidebar-item-background--hover: #132F34;
-      --color-sidebar-item-background--current: #15363C;
-      --color-sidebar-link-text: #BEDAD8;
-      --color-sidebar-link-text--top-level: #E4F3F1;
-      --color-sidebar-caption-text: #7EA5A8;
-
-      --color-code-background: #0E2428;
-      --color-code-foreground: #E4F3F1;
-      --color-inline-code-background: #132E33;
-
-      --color-admonition-background: #0C2125;
-      --color-admonition-title-background--note: #103237;
-      --color-admonition-title--note: #2DD4BF;
-      --color-admonition-title-background--tip: #1C1836;
-      --color-admonition-title--tip: #A78BFA;
-      --color-admonition-title-background--important: #1C1836;
-      --color-admonition-title--important: #A78BFA;
-      --color-admonition-title-background--warning: #2C2213;
-      --color-admonition-title--warning: #FBBF24;
-
-      --ardora-accent: #A78BFA;
-      --ardora-table-head: #0F262A;
-      --ardora-topbar-bg: rgba(7, 21, 23, 0.90);
-      --ardora-menu-bg: #0E2428;
-      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
-      --ardora-logo-bg: rgba(240, 250, 249, 0.95);
-      --ardora-logo-border: rgba(45, 212, 191, 0.30);
+      {{ pelagic_dark | indent(6) }}
     }
   }
 }
@@ -1589,8 +1425,7 @@ article[role="main"] img.chapter-art {
   border-radius: 0.55rem;
 }
 
-article[role="main"] > section > img,
-#ardora-documentation > img {
+article[role="main"] > section > img {
   display: block;
   margin: 1.15rem auto;
   max-width: 100%;
@@ -1679,64 +1514,6 @@ article[role="main"] video {
   margin-inline: auto;
 }
 
-/* Home Page 3-Column Directory Cards */
-#start-where-your-question-begins > .toctree-wrapper {
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-background-border);
-  border-radius: 0.6rem;
-  padding: 0.85rem 1rem;
-  margin: 0 0 0.75rem;
-}
-
-#start-where-your-question-begins > .toctree-wrapper .caption {
-  font-family: var(--font-stack--headings);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--color-foreground-muted);
-  margin: 0 0 0.45rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--color-background-border);
-}
-
-#start-where-your-question-begins > .toctree-wrapper ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-#start-where-your-question-begins > .toctree-wrapper li {
-  margin: 0.25rem 0;
-}
-
-#start-where-your-question-begins > .toctree-wrapper a {
-  font-size: 0.88rem;
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--color-foreground-primary);
-}
-
-#start-where-your-question-begins > .toctree-wrapper a:hover {
-  color: var(--color-brand-primary);
-  text-decoration: underline;
-}
-
-@media (min-width: 48em) {
-  #start-where-your-question-begins {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-    align-items: stretch;
-  }
-  #start-where-your-question-begins > h2,
-  #start-where-your-question-begins > .table-wrapper {
-    grid-column: 1 / -1;
-  }
-  #start-where-your-question-begins > .toctree-wrapper {
-    margin: 0;
-  }
-}
 
 /* Interactive Maritime Physics Explorer — Theme & Dark-Mode Adaptation */
 article[role="main"] .mpe-panel {

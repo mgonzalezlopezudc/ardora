@@ -50,6 +50,8 @@ def main():
     with args.trajectory.open(newline='') as stream:
         waypoints = [(float(row['time']), float(row['latitude']), float(row['longitude']))
                      for row in csv.DictReader(stream)]
+    if any(not all(map(math.isfinite, point)) for point in waypoints):
+        parser.error('trajectory times and coordinates must be finite')
     if not waypoints or any(a[0] >= b[0] for a, b in zip(waypoints, waypoints[1:])):
         parser.error('trajectory must contain waypoints with strictly increasing times')
     source = next(station for station in run.records['STATION'] if station.path.rsplit('.', 1)[-1] == args.vessel)

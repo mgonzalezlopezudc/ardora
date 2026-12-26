@@ -4,11 +4,8 @@ two ACKs. Check recovery from each mask and the per-fragment retry limit.
 
 Case 7 loses two different originals before a single cumulative reply.
 Cases 8 and 9 swap losses between two overlapping downlink sessions.
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Downlink ACK history fixture compiled\n";
 
 %inifile: omnetpp.ini
 
@@ -31,5 +28,5 @@ seed-set = 0
 %extraargs: -r 0..9
 %contains: stdout
 Run statistics: total 10, successful 10
-%contains: stdout
-Downlink ACK history passed
+%contains-regex: stdout
+(?:Downlink ACK history passed[\s\S]*?){10}

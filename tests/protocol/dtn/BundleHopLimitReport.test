@@ -8,6 +8,7 @@ Cases 17–24 isolate the block reporting flag, local reporting switch and CRC c
 Cases 12–16 vary private-extension processing flags and CRC with otherwise identical report-requesting subjects.
 
 %file: HopLimitProbe.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
@@ -18,14 +19,6 @@ Cases 12–16 vary private-extension processing flags and CRC with otherwise ide
 
 using namespace inet;
 using namespace inet::dtn;
-
-static std::vector<uint8_t> fromHex(std::string_view hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequence = 0)
 {
@@ -58,7 +51,7 @@ static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequ
         return wire;
     }
     if (scenario >= 12 && scenario <= 24) {
-        // Independent CRC-32C vectors for retain, remove, delete, both,
+        // Independent CRC-32C vectors for both, retain, remove, delete,
         // and a corrupted CRC on the remove control.
         static const char *blocks[] = {
             "8618c002140241ab44a7adf314",
@@ -145,6 +138,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     int reports = 0;
     int reportSubmissions = 0;
     int deliveries = 0;
+    int registrations = 0;
     int dataSubmissions = 0;
     int observedIngress = 0;
     cMessage *registration = nullptr;
@@ -196,6 +190,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
         }
         const std::unique_ptr<cMessage> owner(msg);
         if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            ++registrations;
             if (!result->getAccepted())
                 throw cRuntimeError("Service registration failed");
         }
@@ -209,12 +204,14 @@ class HopLimitProbe : public cSimpleModule, public cListener
             };
             if (role != 1 || scenario != 31 ||
                 !(reports == 0 ? validSubject(reception) && reception->getHasReceptionTime() && reception->getReceptionTimeMs() == 1050 :
-                  reports == 1 && validSubject(deletion) && deletion->getHasStatusTime() && deletion->getStatusTimeMs() == 1090))
+                  reports == 1 && validSubject(deletion) && deletion->getKind() == static_cast<short>(BundleStatusAssertion::DELETION) &&
+                  deletion->getHasStatusTime() && deletion->getStatusTimeMs() == 1090))
                 throw cRuntimeError("Partial or incorrect combined record");
             ++reports;
         }
         else if (auto report = dynamic_cast<BundleDispositionReportIndication *>(msg)) {
-            if (role != 0 || !expectsReport() || (scenario == 24 && reports != 1) || report->getLifetimeExpired() ||
+            if (report->getKind() != static_cast<short>(BundleStatusAssertion::DELETION) ||
+                role != 0 || !expectsReport() || (scenario == 24 && reports != 1) || report->getLifetimeExpired() ||
                 report->getReasonCode() != (reportCrcFailure() ? 8 : scenario >= 12 ? 11 : 9) || !report->getHasStatusTime() ||
                 report->getStatusTimeMs() != 1201 || report->getSubjectIsFragment() ||
                 std::string(report->getReporter()) != "dtn://relay/" ||
@@ -290,6 +287,8 @@ class HopLimitProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
+        if (registrations != (role != 0))
+            throw cRuntimeError("Missing or repeated local registration reply");
         if (role == 1 && ((snapshot && (!checkedRecord || observedIngress != 1)) || dataSubmissions != (scenario == 6 || scenario == 28 || forwardPrivate())))
             throw cRuntimeError("Wrong private-extension ingress or data submission count");
         const int expectedReports = int(expectsReport()) + int(expectsReception());
@@ -304,7 +303,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~HopLimitProbe() override { unsubscribeAll(); cancelAndDelete(registration); cancelAndDelete(snapshot); }
+    ~HopLimitProbe() override { cancelAndDelete(registration); cancelAndDelete(snapshot); }
 };
 
 Define_Module(HopLimitSender);

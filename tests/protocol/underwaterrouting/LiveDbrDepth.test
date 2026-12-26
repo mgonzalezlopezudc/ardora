@@ -140,98 +140,21 @@ class ScriptedDepthProducer : public cSimpleModule
 };
 Define_Module(ScriptedDepthProducer);
 
-%file: test.ned
-import inet.applications.contract.IApp;
-import inet.common.SimpleModule;
-import inet.common.scenario.ScenarioManager;
-import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
-import inet.node.inet.StandardHost;
-import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
-
-simple LiveDbrDepthWireProbe extends SimpleModule like IApp
-{
-    parameters:
-        int scenario;
-        string interfaceTableModule = default("^.interfaceTable");
-        @class(::LiveDbrDepthWireProbe);
-        @lifecycleSupport;
-    gates:
-        input socketIn @labels(UdpCommand/up);
-        output socketOut @labels(UdpCommand/down);
-}
-
-simple ScriptedDepthProducer
-{
-    parameters:
-        int scenario = default(-1);
-        @class(::ScriptedDepthProducer);
-}
-
-module ScriptedDbrRelay extends StandardHost
-{
-    submodules:
-        producer: ScriptedDepthProducer;
-        other: ScriptedDepthProducer;
-}
-
-network LiveDbrDepthFixture
-{
-    submodules:
-        configurator: Ipv4NetworkConfigurator;
-        acousticMedium: AcousticRadioMedium;
-        injector: StandardHost;
-        relay: ScriptedDbrRelay;
-        sink: StandardHost;
-        scenarioManager: ScenarioManager;
-}
-
 %inifile: omnetpp.ini
+include ../../fixture/LiveDbrDepthFixture.ini
+
 [General]
-network = LiveDbrDepthFixture
-simtime-resolution = ns
-sim-time-limit = 3100ms
-seed-set = 0
-cmdenv-express-mode = true
-cmdenv-stop-batch-on-error = false
+ned-path = ../../fixture
 output-scalar-file = "${resultdir}/case-${scenario}.sca"
-*.configurator.addDefaultRoutes = false
-*.configurator.addStaticRoutes = false
-*.*.numWlanInterfaces = 1
-*.*.numApps = 1
-*.*.mobility.typename = "StationaryMobility"
-*.*.mobility.initFromDisplayString = false
-*.*.mobility.initialX = 0m
-*.*.mobility.initialY = 0m
-*.injector.mobility.initialZ = -120m
-*.relay.mobility.initialZ = -90m
-*.sink.mobility.initialZ = -60m
-*.injector.app[0].typename = "LiveDbrDepthWireProbe"
 *.injector.app[0].scenario = ${scenario=0..15}
+*.relay.hasOtherProducer = true
 *.relay.producer.scenario = ${scenario} == 11 ? -1 : ${scenario}
 *.relay.other.scenario = ${scenario} == 11 ? 11 : -1
-*.relay.app[0].typename = "UnderwaterDbr"
-*.relay.app[0].originId = 43
-*.relay.app[0].relay = true
-*.relay.app[0].depth = 90m
 *.relay.app[0].useLiveDepth = ${scenario} != 12 && ${scenario} != 13
 *.relay.app[0].depthAdapterModule = ${scenario} == 12 || ${scenario} == 13 ? "" : "^.producer"
 *.relay.app[0].dbrEstimateFrame = ${scenario} == 12 ? "" : "fixture-depth"
 *.relay.app[0].dbrEstimateTrace = ${scenario} == 13 || ${scenario} == 14 ? xml("<depthTrace frameId='fixture-depth'><estimate timeNs='0' depthMm='90000' validUntilNs='3000000000'/></depthTrace>") : xml("<depthTrace/>")
-*.sink.app[0].typename = "UnderwaterDbr"
-*.sink.app[0].originId = 44
-*.sink.app[0].depth = 30m
-*.sink.app[0].sink = true
 *.scenarioManager.script = ${scenario} == 9 ? xml("<scenario><shutdown t='1.05s' module='relay.app[0]'/><startup t='1.2s' module='relay.app[0]'/></scenario>") : (${scenario} == 10 ? xml("<scenario><crash t='1.05s' module='relay.app[0]'/><startup t='1.2s' module='relay.app[0]'/></scenario>") : xml("<scenario/>"))
-*.*.wlan[0].typename = "AcousticInterface"
-*.*.wlan[0].bitrate = 19600bps
-*.*.wlan[0].radio.transmitter.preambleDuration = 0.01s
-*.*.wlan[0].radio.radioMediumModule = "acousticMedium"
-*.*.wlan[0].radio.sendRawBytes = true
-*.*.wlan[0].radio.receiver.analogModel.defaultSensitivity = -55dBm
-*.acousticMedium.backgroundNoise.power = -100dBm
-*.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s
-**.arp.typename = "GlobalArp"
-**.checksumMode = "computed"
 
 %extraargs: -r 0..15
 %exitcode: 1

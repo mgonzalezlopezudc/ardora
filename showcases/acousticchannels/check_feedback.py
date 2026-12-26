@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Check actual report airtime, freshness, loss and forward mode decisions."""
-import json
 import math
 from pathlib import Path
 import re
 import sys
 
-from check_listening import read
+from check_listening import campaign, read
+from check_adaptive import check_forward_energy
 
 
 # Forward mode and decode sequences, report transmissions, delivered indications,
@@ -58,24 +58,17 @@ def verify(directory, name):
         raise ValueError(f"{name} incorrect accepted feedback")
     sca = next(directory.glob("*.sca")).read_text()
     forward_energy = sum(d * (25 if mode == "F" else 100) / 1e9 for d, mode in zip(forward_durations, modes))
-    actual = float(re.search(r'^scalar \S+\.transmitter\.transmitter radiatedEnergy (\S+)', sca, re.M)[1]) * 1e9
-    if not math.isclose(actual, forward_energy, rel_tol=1e-10):
-        raise ValueError(f"{name} incorrect forward energy")
-    reverse_energy = len(sent) * report_duration * (25 if name == "ReturnEfficient" else 1000) / 1e9
+    actual = check_forward_energy(sca, name, forward_energy)
+    match = re.search(r"^par \S+\.returnTransmitter\.transmitter\.analogModel power (\S+)W$", sca, re.M)
+    if not match or not math.isclose(float(match[1]) * 1e9, 25 if name == "ReturnEfficient" else 1000):
+        raise ValueError(f"{name} unexpected reverse transmitter power")
+    reverse_energy = len(sent) * report_duration * float(match[1])
     print(name, modes, flags, len(accepted), "accepted", f"{actual:g} + {reverse_energy:g} nJ")
     return actual, reverse_energy
 
 
 def check(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete acoustic feedback campaign")
-    values = {}
-    for r in results:
-        if r["status"] or "error" in r:
-            raise ValueError(r)
-        values[r["config"]] = verify(root / r["directory"], r["config"])
-    return values
+    return {name: verify(directory, name) for name, directory in campaign(root, CASES)}
 
 
 if __name__ == "__main__":

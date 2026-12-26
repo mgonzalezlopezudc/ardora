@@ -9,11 +9,8 @@ then admit exactly the three legal post-activation uplinks when the bulletin is 
 
 %extraargs: -r 0..8
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite guard fixture compiled\n";
 
 %inifile: omnetpp.ini
 

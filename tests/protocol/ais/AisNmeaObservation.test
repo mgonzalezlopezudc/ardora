@@ -52,8 +52,7 @@ for name, wanted in (("sender", expected("AIVDO")), ("success", expected("AIVDM"
 #include "AisTestSupport.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/chunk/BitsChunk.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -79,11 +78,7 @@ class Observer : public inet::aistest::ObservationProbe
             for (char level : levels)
                 bits.push_back(level == '1');
             auto packet = new Packet("raw AIS frame", makeShared<BitsChunk>(bits));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(161975000));
-            band->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            aistest::setFrameTags(packet, Hz(161975000));
             sendDirect(packet, getParentModule()->getSubmodule("rawEmitter")->getSubmodule("radio")->gate("transmitIn"));
             return;
         }
@@ -140,35 +135,11 @@ EV << "Observer compiled\n";
 %file: test.ned
 
 import ardora.applications.ais.AisNmeaRecorder;
-import ardora.applications.ais.AisReporting;
-import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer {}
-
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 123456789;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
 
 module RawEmitter
 {
@@ -185,10 +156,10 @@ network AisNmeaObservationTest
 {
     submodules:
         radioMedium: AisRadioMedium;
-        sender: ScriptedStation;
+        sender: ScriptedAisStation { mmsi = 123456789; }
         rawEmitter: RawEmitter;
-        success: ScriptedStation;
-        loss: ScriptedStation;
+        success: ScriptedAisStation { mmsi = 123456789; }
+        loss: ScriptedAisStation { mmsi = 123456789; }
         observer: Observer;
         senderRecorder: AisNmeaRecorder { stationModule = "^.sender"; outputFile = "sender.nmea"; }
         successRecorder: AisNmeaRecorder { stationModule = "^.success"; outputFile = "success.nmea"; }
@@ -198,6 +169,7 @@ network AisNmeaObservationTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisNmeaObservationTest
 sim-time-limit = 3.5s
 **.mobility.initFromDisplayString = false

@@ -6,6 +6,7 @@ with and without an unassigned processing flag.
 Cases 27–48 isolate malformed blocks and compare independent positive controls.
 
 %file: BundleFormatProbe.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
@@ -19,14 +20,6 @@ using namespace inet;
 using namespace inet::dtn;
 
 namespace {
-
-std::vector<uint8_t> fromHex(std::string_view hex)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 struct WireCase {
     const char *input;
@@ -276,6 +269,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
     simtime_t ingress;
     int submissions = 0;
     int deliveries = 0;
+    int registrations = 0;
 
   protected:
     using cListener::finish;
@@ -306,6 +300,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
         else {
             const std::unique_ptr<cMessage> owner(msg);
             if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+                ++registrations;
                 if (!result->getAccepted())
                     throw cRuntimeError("Registration failed in scenario %d", scenario);
             }
@@ -373,6 +368,8 @@ class BundleFormatProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (registrations != (role == 2))
+            throw cRuntimeError("Missing or repeated local registration reply");
         if (role == 1 && scenario >= 21 && arrivals != 1)
             throw cRuntimeError("Wire input did not reach relay");
         const bool forwarded = scenario >= 27 ? isolatedCases[scenario - 27].output != nullptr : scenario == 21 || scenario == 22 || scenario >= 25 ||

@@ -863,33 +863,28 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         }
         else if (scenario == "version") {
             at(SimTime(123198, SIMTIME_MS), [this] {
-                auto control = makeMacControl(variant == 2 ? 2 : 1, variant == 2 ? 0 : 255, variant ? 2 : 4);
+                auto control = makeMacControl(variant == 2 ? 2 : 1, variant >= 2 ? 0 : 255, variant ? 1 : 4);
                 if (variant >= 3) {
-                    control = makeMacControl(1, 0);
                     control->setSelectionInterval(0);
                     control->setRacLimit(variant - 2);
                     control->setAdditionalRacModes(1); // Link 21 is optional in addition to 20.
                 }
                 else if (variant)
                     control->setSatelliteId(2);
-                control->setPrimaryNetworkId(variant ? 1 : 4);
                 control->setRoamingNetworkId(0);
                 transmit(control, 32);
             });
-            at(SimTime(149), [this] {
+            const auto checkPrimary = [this] {
                 expectSettings(1, 0, variant >= 3 ? 0 : 12, variant >= 3 ? variant - 2 : 3);
                 requireBulletin(vessel->getAccessSettings().getAdditionalRacModes() == (variant >= 3 ? 1 : 0),
                     "Alternate RAC mode leaked between boards");
-            });
+            };
+            at(SimTime(149), checkPrimary);
             at(SimTime(151), [this] {
                 expectSettings(2, 255, 0, 1);
                 requireBulletin(vessel->getAccessSettings().getAdditionalRacModes() == 0, "RAC options leaked to board 2");
             });
-            at(SimTime(211), [this] {
-                expectSettings(1, 0, variant >= 3 ? 0 : 12, variant >= 3 ? variant - 2 : 3);
-                requireBulletin(vessel->getAccessSettings().getAdditionalRacModes() == (variant >= 3 ? 1 : 0),
-                    "Alternate RAC mode leaked between boards");
-            });
+            at(SimTime(211), checkPrimary);
             // The short-data service in this profile uses Link ID 20 even
             // when the board also permits 21. Check its payload limit.
             at(SimTime(124), [this] {
@@ -949,6 +944,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const auto limited = scenario == "rac";
             const VdesSlotClock clock;
             at(SimTime(64), [this] {
+                requireBulletin(vessel->getSlotMap().racStarts(630, -1).empty(), "Negative interval count produced RAC starts");
                 const auto starts = vessel->getSlotMap().racStarts(630, 12);
                 requireBulletin(starts.size() == 37 && starts[34] == 800 && starts[35] == 1350 && starts[36] == 1355 &&
                     vessel->getSlotMap().racStarts(631, 1) == std::vector<int64_t>({635, 640, 645, 650}),
@@ -1506,23 +1502,23 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     transmitTer(grant, 161837500, variant == 14 ? nullptr : request);
                 });
             }
+            const auto announce = [this, up](bool renewal) {
+                auto grant = makeShared<VdeTerResourceAllocation>();
+                grant->setSourceId(244000002);
+                grant->setDestinationId(244001010);
+                grant->setLinkId(17);
+                grant->setFrameDelay(1);
+                grant->setTransmitChannel(up ? 7 : 13);
+                grant->setReceiveChannel(up ? 8 : 14);
+                auto acknowledgment = Ptr<VdeTerAcknowledgment>();
+                if (renewal) {
+                    acknowledgment = makeShared<VdeTerAcknowledgment>();
+                    acknowledgment->setSourceId(grant->getSourceId());
+                    acknowledgment->setDestinationId(grant->getDestinationId());
+                }
+                transmitTer(grant, 157237500, acknowledgment);
+            };
             if (!up && !duplex && !interference && variant != 0) {
-                const auto announce = [this](bool renewal) {
-                    auto grant = makeShared<VdeTerResourceAllocation>();
-                    grant->setSourceId(244000002);
-                    grant->setDestinationId(244001010);
-                    grant->setLinkId(17);
-                    grant->setFrameDelay(1);
-                    grant->setTransmitChannel(13);
-                    grant->setReceiveChannel(14);
-                    auto acknowledgment = Ptr<VdeTerAcknowledgment>();
-                    if (renewal) {
-                        acknowledgment = makeShared<VdeTerAcknowledgment>();
-                        acknowledgment->setSourceId(grant->getSourceId());
-                        acknowledgment->setDestinationId(grant->getDestinationId());
-                    }
-                    transmitTer(grant, 157237500, acknowledgment);
-                };
                 at(SimTime(variant >= 3 ? 126240 : 133440, SIMTIME_MS), [announce] { announce(false); });
                 if (variant == 3)
                     at(VdesSlotClock().atSlot(5039), [announce] { announce(true); });
@@ -1536,22 +1532,6 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 }
             }
             if (up && !outside && variant >= 6 && variant != 9) {
-                const auto announce = [this](bool renewal) {
-                    auto grant = makeShared<VdeTerResourceAllocation>();
-                    grant->setSourceId(244000002);
-                    grant->setDestinationId(244001010);
-                    grant->setLinkId(17);
-                    grant->setFrameDelay(1);
-                    grant->setTransmitChannel(7);
-                    grant->setReceiveChannel(8);
-                    auto ack = Ptr<VdeTerAcknowledgment>();
-                    if (renewal) {
-                        ack = makeShared<VdeTerAcknowledgment>();
-                        ack->setSourceId(244000002);
-                        ack->setDestinationId(244001010);
-                    }
-                    transmitTer(grant, 157237500, ack);
-                };
                 const VdesSlotClock clock;
                 const int initialFrame = variant == 6 || variant == 10 ? 46 : variant == 7 ? 45 : 42;
                 at(clock.atSlot(initialFrame * 90 + 54), [announce] { announce(false); });
@@ -1636,8 +1616,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     if (variant == 9 || variant == 10) {
                         // Pair A is satellite-exclusive. The terrestrial grant in
                         // run 10 must not delay it relative to the clear run 9.
-                        const auto first = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& t) { return t.type == 30; });
-                        requireBulletin(sharedData.empty() && first != uplinks.end() && count(uplinks, 30) == 1 &&
+                        requireBulletin(sharedData.empty() && count(uplinks, 30) == 1 &&
                             count(uplinks, 31) == 5 && count(uplinks, 32) == 1,
                             "Exclusive-band control did not send the seven data fragments on pair A");
                         const VdesSlotClock clock;
@@ -2617,8 +2596,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                             EV_INFO << "Measured paging CQI " << int(bytes[6]) << "\n";
                         }
                         else if (scriptedPaging()) {
-                            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-                            requireBulletin(bytes == simplifiedReply() && analog->getPower() == W(5),
+                            requireBulletin(bytes == simplifiedReply() && band->getPower() == W(5),
                                 "Simplified terminal sent the wrong capability, identity or power");
                         }
                         else
@@ -2907,7 +2885,6 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
     void interceptUplinkHistory(const ITransmission& tx, const Ptr<const VdeSatMessage>& message)
     {
-        // The middle fragment is index 1 on LC 7 and index 2 on LC 6.
         if (message->getMessageType() == 31) {
             const auto frag = staticPtrCast<const VdeSatFragment>(message);
             const int ship = frag->getSourceId() == shipId ? 0 : 1;

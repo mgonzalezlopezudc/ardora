@@ -11,17 +11,50 @@ estimation and verifying continuous dead-reckoned propagation between fixes.
 
 using namespace inet;
 
-class MobileAuvRangingProbe : public cSimpleModule
+class MobileAuvRangingProbe : public cSimpleModule, public cListener
 {
     cMessage *checkTimer = new cMessage("check mobile auv estimate");
     int scenario = -1;
     bool checkedFix = false;
     bool checkedDr = false;
+    int observations = 0;
+    double rangeA = 0, rangeB = 0, fusedX = 0;
+    simtime_t stampA, stampB, lastFix;
+    static constexpr double biasedSpeed = 2.05; // 2 m/s motion and 0.05 m/s bias
 
     void initialize() override
     {
         scenario = par("scenario").intValue();
+        if (scenario == 2)
+            getParentModule()->getSubmodule("auv")->getSubmodule("endpoint")->subscribe("observationGroup", this);
         scheduleAt(SimTime(3000, SIMTIME_MS), checkTimer);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto group = check_and_cast<const SyntheticRangeObservationGroup *>(value);
+        const auto& item = group->getObservations().at(0);
+        const auto now = group->getObservationTime();
+        if (!item.valid)
+            throw cRuntimeError("Expected uninterrupted mobile ranging");
+        if (item.referenceId == "a") {
+            rangeA = item.valueM;
+            stampA = now;
+        }
+        else if (item.referenceId == "b") {
+            rangeB = item.valueM;
+            stampB = now;
+        }
+        if (++observations < 4)
+            return;
+        // A and B differ only in X. Subtract their squared range equations
+        // after shifting the anchors to the newest observation time.
+        const double a = biasedSpeed * (now - stampA).dbl();
+        const double b = 40 + biasedSpeed * (now - stampB).dbl();
+        const double acousticX = (rangeA * rangeA - rangeB * rangeB + b * b - a * a) / (2 * (b - a));
+        const double predictedX = fusedX + biasedSpeed * (now - lastFix).dbl();
+        fusedX = observations == 4 ? acousticX : 0.8 * acousticX + 0.2 * predictedX;
+        lastFix = now;
     }
 
     void handleMessage(cMessage *) override
@@ -41,10 +74,12 @@ class MobileAuvRangingProbe : public cSimpleModule
         if (!checkedFix) {
             checkedFix = true;
             if (scenario == 0) {
-                // Static uncompensated estimator on a 2 m/s moving AUV either fails residual or has > 1 m error.
-                if (res.status == RuntimeRangePositionEstimator::Status::VALID &&
-                    (!res.position || !std::isfinite(err(*res.position)) || err(*res.position) < 1.0))
-                    throw cRuntimeError("Uncompensated static estimator unexpectedly achieved < 1 m error on moving AUV");
+                using Status = RuntimeRangePositionEstimator::Status;
+                const bool poorFit = res.status == Status::VALID && res.position &&
+                    std::isfinite(err(*res.position)) && err(*res.position) >= 1.0;
+                if (res.references != std::vector<std::string>{"a", "b", "c", "d"} ||
+                    (res.status != Status::RESIDUAL_EXCEEDED && !poorFit))
+                    throw cRuntimeError("Expected a four-anchor residual failure or at least 1 m static error");
             }
             else if (scenario == 1) {
                 if (res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position)
@@ -64,7 +99,13 @@ class MobileAuvRangingProbe : public cSimpleModule
         }
         else {
             checkedDr = true;
-            if (scenario == 1) {
+            if (scenario == 2) {
+                const double expectedX = fusedX + biasedSpeed * (simTime() - lastFix).dbl();
+                if (observations < 5 || res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position ||
+                    res.newest != lastFix || !(std::abs((*res.position)[0] - expectedX) <= 1e-6))
+                    throw cRuntimeError("Expected a later fix blended with the biased prediction at 4 s");
+            }
+            else if (scenario == 1) {
                 if (res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position)
                     throw cRuntimeError("DR-propagated estimate lost validity prematurely");
                 if (!(err(*res.position) <= 0.05))
@@ -73,6 +114,7 @@ class MobileAuvRangingProbe : public cSimpleModule
         }
     }
 
+    using cListener::finish;
     void finish() override
     {
         if (!checkedFix || !checkedDr)

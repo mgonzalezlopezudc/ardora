@@ -1,11 +1,8 @@
 %description:
 Occupy a previously announced continuation and assert interruption followed by ordinary access after quiet time.
 
-%includes:
+%file: test.cc
 #include "AsmMitdmaTestSupport.h"
-
-%activity:
-EV << "ASM MITDMA fixture compiled\n";
 
 %inifile: omnetpp.ini
 

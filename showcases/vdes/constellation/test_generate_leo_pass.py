@@ -7,7 +7,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 SCRIPT = Path(__file__).with_name("generate_leo_pass.py")
 spec = importlib.util.spec_from_file_location("leo", SCRIPT)
@@ -32,10 +32,21 @@ class GeneratorTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cover"):
                 leo.read_quality(path, 2, 120)
 
+    def test_quality_row_width(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "quality.csv"
+            for row in ("0,0,10,9", "0,0"):
+                path.write_text(f"satellite,minute_start_s,rate_bps\n{row}\n")
+                with self.subTest(row=row), self.assertRaisesRegex(ValueError, "three fields"):
+                    leo.read_quality(path, 1, 60)
+
     @unittest.skipUnless(importlib.util.find_spec("sgp4"), "optional sgp4 package unavailable")
     def test_sgp4_at_reference_epoch(self):
-        fixture = SCRIPT.parents[3] / "tests/module/SatelliteMobility_1.test"
-        tle = fixture.read_text().split("%file: sat5.tle")[1].split("%file: test.ned")[0]
+        # Vallado et al., SGP4 verification case 00005 (SGP4-VER.TLE, tcppver.out).
+        tle = """TEME EXAMPLE
+1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753
+2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667
+"""
         start = datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)
         epoch = start + datetime.timedelta(days=178.78495062)
         with tempfile.TemporaryDirectory() as directory:
@@ -102,13 +113,14 @@ class GeneratorTest(unittest.TestCase):
         self_test = self
         api = types.ModuleType("sgp4.api")
         api.Satrec = Satellite
-        api.jday = lambda *args: (2451545.0, 0.0)
+        api.jday = Mock(return_value=(2451545.0, 0.0))
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "test.tle"
             path.write_text("example\n1 test\n2 test\n", encoding="ascii")
             with patch.dict(sys.modules, {"sgp4": types.ModuleType("sgp4"), "sgp4.api": api}):
-                position = leo.tle_positions(path, datetime.datetime(2000, 1, 1, 12,
-                                                                     tzinfo=datetime.timezone.utc))[0](0)
+                position = leo.tle_positions(path, datetime.datetime(2000, 1, 1, 11, 59,
+                                                                     tzinfo=datetime.timezone.utc))[0](60.25)
+            api.jday.assert_called_once_with(2000, 1, 1, 12, 0, .25)
         self.assertAlmostEqual(sum(x*x for x in position), 1e6)
         self.assertGreater(position[1], 0)
 

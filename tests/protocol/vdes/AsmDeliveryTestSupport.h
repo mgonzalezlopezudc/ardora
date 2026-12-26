@@ -3,13 +3,12 @@
 #ifndef __INET_ASMDELIVERYTESTSUPPORT_H
 #define __INET_ASMDELIVERYTESTSUPPORT_H
 
-#include "AsmCheck.h"
+#include "AsmSocketTestSupport.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/common/ModuleAccess.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
-#include "ardora/linklayer/vdes/asm/AsmSocket.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 
@@ -85,22 +84,6 @@ Define_Module(DeliveryFixtureMac);
 class AsmDeliveryProbe : public cSimpleModule, public cListener
 {
   private:
-    struct Endpoint : AsmSocket::Callback
-    {
-        AsmSocket socket;
-        std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
-        std::vector<Ptr<const Chunk>> deliveries;
-        simtime_t deliveredAt;
-
-        virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
-        virtual void socketClosed() override {}
-        virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
-        virtual void broadcastReceived(const Packet& packet) override {
-            deliveries.push_back(packet.peekData());
-            deliveredAt = simTime();
-        }
-    };
-
     struct AirFrame
     {
         int64_t slot;
@@ -111,7 +94,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         Ptr<const AsmDeliveryMessage> delivery;
     };
 
-    std::array<Endpoint, 4> endpoints;
+    std::array<AsmEndpoint, 4> endpoints;
     std::vector<AirFrame> addressedBursts;
     std::vector<AirFrame> acknowledgments;
     std::vector<AirFrame> otherBursts;
@@ -119,7 +102,6 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     std::string scenario;
     int variant = 0;
     cMessage *action = nullptr;
-    IRadioMedium *medium = nullptr;
     VdesSlotClock clock;
     std::vector<uint8_t> payload;
     static constexpr uint32_t sender = 244001001;
@@ -137,16 +119,6 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         {1400, 10, 25}, {1260, 9, 22}, {1280, 10, 23}, {600, 5, 10}, {600, 5, 10}
     };
     static constexpr AllowanceRequest secondRequests[] = {{690, 6, 12}, {780, 6, 13}};
-
-    template<typename Message>
-    static void verifyPayload(const Message& received, uint16_t identifier, const std::vector<uint8_t>& data)
-    {
-        if (received.getApplicationId() != identifier || received.getPayloadBitsArraySize() != data.size() * 8)
-            throw cRuntimeError("Wrong ASM application ID or payload length");
-        for (size_t i = 0; i < received.getPayloadBitsArraySize(); i++)
-            if (received.getPayloadBits(i) != bool(data[i / 8] & (0x80 >> (i % 8))))
-                throw cRuntimeError("Wrong ASM payload bit %zu", i);
-    }
 
     void verifyAck(const AirFrame& ack, const AirFrame& data, unsigned mask) const
     {
@@ -304,7 +276,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         if (scenario == "allowance" && (variant < 0 || variant >= 5))
             throw cRuntimeError("Unknown allowance variant");
         auto radioMedium = getParentModule()->getSubmodule("radioMedium");
-        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
         for (size_t i = 0; i < endpoints.size(); i++) {
             auto& endpoint = endpoints[i];
@@ -422,7 +394,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 ASM_CHECK(check_and_cast<DeliveryFixtureMac *>(mac)->getLateBlocks() == 2);
             }
             // The late scripted replay must never rescue a failed automatic repeat.
-            ASM_CHECK(endpoints[1].deliveredAt < addressedBursts[4].start);
+            ASM_CHECK(endpoints[1].deliveryTimes.back() < addressedBursts[4].start);
             for (int i = 0; i < 2; ++i) {
                 ASM_CHECK(addressedBursts[i + 4].start == addressedBursts[i].start + SimTime(1190));
                 const auto& original = addressedBursts[i].scheduled;
@@ -473,6 +445,10 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 otherBursts[0].frequency != Hz(variant ? 162000000 : 161950000) || otherBursts[1].frequency != otherBursts[0].frequency)
                 throw cRuntimeError("Wrong individual ASM retry");
             for (size_t i = 0; i < 2; ++i) {
+                const auto message = dynamicPtrCast<const AsmIndividualMessage>(deliveries[2 * i]);
+                if (!message || message->getDestinationId() != receiver || message->getRetransmit() != (i == 1))
+                    throw cRuntimeError("Unexpected individual delivery or retry");
+                verifyPayload(*message, 0x5bc0, {0xaa, 0x55});
                 const auto& ack = acknowledgments[2 * i];
                 verifyAck(ack, otherBursts[i], 0);
                 if (ack.start > otherBursts[i].end + SimTime(16))
@@ -481,6 +457,10 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             verifyPayload(*first, 0x5bc0, {0xaa, 0x55});
             verifyPayload(*retry, 0x5bc0, {0xaa, 0x55});
             verifyChain(0, {0, 1}, false, acknowledgments[1], 0);
+            const auto scheduled = dynamicPtrCast<const AsmScheduledAddressedData>(deliveries[1]);
+            if (!scheduled || scheduled->getDestinationId() != receiver || scheduled->getRetransmit())
+                throw cRuntimeError("Missing scheduled delivery between individual transmissions");
+            verifyPayload(*scheduled, 0x31c8, payload);
         }
         else if (scenario == "allowance")
             verifyAllowance();

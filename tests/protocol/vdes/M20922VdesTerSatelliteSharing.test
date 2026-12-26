@@ -3,11 +3,8 @@ Check default ship-to-ship delivery and live lower-band grants during a pair C u
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite sharing fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -1,11 +1,8 @@
 %description:
 Exercise alternate-channel selection and fallback after a failed interval.
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

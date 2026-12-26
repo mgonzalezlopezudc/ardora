@@ -7,7 +7,6 @@
 
 #include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "ardora/applications/underwaterrouting/UnderwaterForwarder.h"
-#include "inet/common/ModuleAccess.h"
 
 namespace inet {
 
@@ -22,17 +21,8 @@ void RuntimeDepthAdapter::initialize(int stage)
             par("forwarderModule").stdstringValue().empty())
             throw cRuntimeError("Invalid runtime depth adapter configuration");
     }
-    else if (stage == INITSTAGE_TRANSPORT_LAYER) {
-        auto estimator = check_and_cast<RuntimeRangePositionEstimator *>(getModuleByPath(par("estimatorModule").stringValue()));
-        auto forwarder = check_and_cast<UnderwaterForwarder *>(getModuleByPath(par("forwarderModule").stringValue()));
-        const auto reversePath = forwarder->par("depthAdapterModule").stdstringValue();
-        if (getContainingNode(estimator) != getContainingNode(this) || getContainingNode(forwarder) != getContainingNode(this) ||
-            !forwarder->par("useLiveDepth").boolValue() || reversePath.empty() ||
-            forwarder->getModuleByPath(reversePath.c_str()) != this ||
-            estimator->getFrameId() != forwarder->par("dbrEstimateFrame").stdstringValue())
-            throw cRuntimeError("Invalid runtime depth adapter association or frame");
-        setModules(estimator, forwarder);
-    }
+    else if (stage == INITSTAGE_TRANSPORT_LAYER)
+        bindForwarder("depthAdapterModule", "useLiveDepth", "dbrEstimateFrame", "depth");
 }
 
 std::optional<uint32_t> RuntimeDepthAdapter::convertDepth(double surface, double estimate)

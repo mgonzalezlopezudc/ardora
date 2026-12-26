@@ -1,6 +1,7 @@
 %description:
 Exercise production estimator ingress, geometry, sample expiry, and atomic
-rejection through a bound module in the same event context.
+rejection through a bound module in the same event context. Check that the
+fusion weight applies only once to a new acoustic fix.
 
 %file: fixture.cc
 #include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
@@ -41,6 +42,32 @@ class EstimatorProbe : public cSimpleModule, public cListener
     }
     virtual void handleMessage(cMessage *) override {
         using Status = RuntimeRangePositionEstimator::Status;
+        if (scenario == 5) {
+            const auto checkFusion = [&]() {
+                const auto fix = estimator->getResult();
+                if (fix.status != Status::VALID || !fix.position || !(std::abs((*fix.position)[0] - 1) <= 1e-8) ||
+                    lastRevision != 2)
+                    throw cRuntimeError("Expected one half-weight update from x=0 to x=2");
+            };
+            if (step++ == 0) {
+                add(0, {{"e", 0, false}});
+                add(1, {{"a", 0, true}, {"b", 4, true}, {"c", 4, true}, {"d", 4, true}});
+                const std::vector<Group::Observation> ranges = {
+                    {"a", 2, true}, {"b", 2, true}, {"c", std::sqrt(20.0), true}, {"d", std::sqrt(20.0), true}};
+                add(2, ranges);
+                checkFusion();
+                add(2, ranges);
+                checkFusion();
+                add(1, {{"a", 0, true}});
+                checkFusion();
+                timer->setSchedulingPriority(1); // Observe the expiry of invalid marker e.
+                scheduleAt(SimTime(11, SIMTIME_NS), timer);
+                return;
+            }
+            checkFusion();
+            EV << "Runtime range estimator verified" << endl;
+            return;
+        }
         if (scenario == 4) {
             if (step++ == 0) {
                 add(0, {{"e", 0, false}});
@@ -146,7 +173,7 @@ class EstimatorProbe : public cSimpleModule, public cListener
     }
     using cListener::finish;
     virtual void finish() override {
-        if (lastRevision != (scenario == 0 ? 8 : 2))
+        if (lastRevision != (scenario == 0 ? 8 : scenario == 5 ? 3 : 2))
             throw cRuntimeError("Unexpected estimator notification count");
     }
   public:
@@ -156,13 +183,22 @@ Define_Module(EstimatorProbe);
 
 %file: test.ned
 import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import inet.mobility.static.StationaryMobility;
 simple TestEstimator extends RuntimeRangePositionEstimator { @class(::TestEstimator); }
 simple EstimatorProbe { @class(::EstimatorProbe); }
 network RuntimeRangePositionFixture
 {
     parameters:
         int scenario;
+        @networkNode;
     submodules:
+        mobility: StationaryMobility if scenario == 5 {
+            subjectModule = "";
+            initFromDisplayString = false;
+            initialX = 0m;
+            initialY = 0m;
+            initialZ = 0m;
+        }
         estimator: TestEstimator;
         probe: EstimatorProbe;
 }
@@ -172,13 +208,17 @@ network RuntimeRangePositionFixture
 network = RuntimeRangePositionFixture
 simtime-resolution = ns
 sim-time-limit = 15ns
-*.scenario = ${case=0..4}
+*.scenario = ${case=0..5}
+*.estimator.mobilityModule = ${case} == 5 ? "^.mobility" : ""
+*.estimator.motionCompensation = ${case} == 5
+*.estimator.deadReckoningFusion = ${case} == 5
+*.estimator.drFusionAlpha = 0.5
 *.estimator.anchorPositions = ${case} == 1 ? "a,0,0,0\nb,4,0,0\nc,0,4,0\nd,4,4,0\ne,8,8,0" : ${case} == 3 ? "a,100000,-100000,100000\nb,100004,-100000,100000\nc,100000,-99996,100000\nd,100000,-100000,100004\ne,100004,-99996,100004" : "a,0,0,0\nb,4,0,0\nc,0,4,0\nd,0,0,4\ne,4,4,4"
 *.estimator.maxObservationAge = 10ns
 *.estimator.maxRangeResidual = 0.1m
 
-%extraargs: -r 0..4
+%extraargs: -r 0..5
 %contains: stdout
 Runtime range estimator verified
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 6, successful 6

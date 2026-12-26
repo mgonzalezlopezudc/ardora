@@ -2,6 +2,8 @@
 Compare satellite data and signaling block sizes, independent wire vectors, parsed fields and physical timing.
 
 %includes:
+#include "VdeSatTestBlock.h"
+#include "ardora/linklayer/vdes/sat/VdeSatSlotMap.h"
 #include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
@@ -9,20 +11,7 @@ Compare satellite data and signaling block sizes, independent wire vectors, pars
 using namespace inet;
 using namespace inet::vdes::sat;
 
-// A2-1.2.5 checksum, independently computed on the complete padded block.
-static std::vector<uint8_t> paddedBlock(std::vector<uint8_t> bytes, size_t size)
-{
-    bytes.resize(size - 4, 0x23);
-    uint32_t crc = 0xffffffff;
-    for (auto byte : bytes) {
-        crc ^= uint32_t(byte) << 24;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
-    }
-    for (int shift = 24; shift >= 0; shift -= 8)
-        bytes.push_back(crc >> shift);
-    return bytes;
-}
+using inet::vdes::test::paddedBlock;
 
 static void verifyFragment(const std::vector<uint8_t>& wire, int link, size_t capacity)
 {
@@ -71,10 +60,16 @@ static void verifyNumberedFragments(int link, int size, int capacity, const Ptr<
 }
 
 %activity:
-using namespace inet;
-using namespace inet::vdes::sat;
+{
+    auto pair = VdeSatChannelPair::defaultPair(0);
+    pair.lengths[0] = 102; // Fits the minute but exceeds the four-bit length field.
+    if (VdeSatSlotMap::expand(pair))
+        throw cRuntimeError("Oversized bulletin length accepted");
+}
+
 for (const auto& [link, size, capacity, symbols, rate, slots] :
-    std::vector<std::tuple<int, int, int, int, int, int>>{{21, 92, 73, 627, 33600, 1}, {25, 597, 578, 10046, 4200, 90}}) {
+    std::vector<std::tuple<int, int, int, int, int, int>>{{21, 92, 73, 627, 33600, 1}, {25, 597, 578, 10046, 4200, 90},
+        {28, 2640, 2621, 86112, 36000, 90}}) {
     const auto& mode = physicallayer::getVdesPhyMode(link);
     if (mode.informationBytes != size || mode.getDuration() != SimTime(symbols) / rate || mode.slots != slots)
         throw cRuntimeError("Satellite data mode differs from the independent PHY dimensions");
@@ -92,11 +87,19 @@ for (const auto& [link, size, capacity, symbols, rate, slots] :
     const auto length = 12 + capacity;
     std::vector<uint8_t> message{0x1e, uint8_t(length >> 8), uint8_t(length), 0x10, 0x20, 0x30, 0x40, 1, 7, 0x50, 0x60, 0x70, 0x80, 0, 0};
     message.resize(size - 4, 0xa5);
-    if (bytes->getBytes() != paddedBlock(message, size))
+    const auto block = paddedBlock(message, size);
+    if (link == 28) {
+        std::vector<uint8_t> expected{0x1e, 0x0a, 0x49, 0x10, 0x20, 0x30, 0x40, 0x01, 0x07, 0x50, 0x60, 0x70, 0x80, 0, 0};
+        expected.resize(2636, 0xa5);
+        expected.insert(expected.end(), {0xc7, 0xd3, 0xdd, 0x5f});
+        if (block != expected)
+            throw cRuntimeError("Mode 28 differs from the independent 4 by 660 byte vector");
+    }
+    if (bytes->getBytes() != block)
         throw cRuntimeError("Independent full-capacity mode %d vector differs", link);
     if (bytes->getChunkLength() != B(size))
         throw cRuntimeError("Satellite block has the wrong length");
-    verifyFragment(paddedBlock(message, size), link, capacity);
+    verifyFragment(block, link, capacity);
     verifyNumberedFragments(link, size, capacity, fragment, message);
     // Incorrect physical block length with a valid short message and CRC.
     message.resize(16);
@@ -118,42 +121,6 @@ for (const auto& [link, size, capacity, symbols, rate, slots] :
     if (!rejected)
         throw cRuntimeError("Accepted oversized mode %d fragment", link);
 }
-std::vector<uint8_t> expected{0x1e, 0x0a, 0x49, 0x10, 0x20, 0x30, 0x40, 0x01, 0x07, 0x50, 0x60, 0x70, 0x80, 0, 0};
-expected.resize(2636, 0xa5);
-expected.insert(expected.end(), {0xc7, 0xd3, 0xdd, 0x5f});
-auto fragment = makeShared<VdeSatFragment>();
-fragment->setMessageType(30);
-fragment->setSourceId(0x10203040);
-fragment->setSatelliteId(1);
-fragment->setSessionId(7);
-fragment->setDestinationId(0x50607080);
-fragment->setPayloadArraySize(2621);
-fragment->setChunkLength(B(2636));
-for (size_t i = 0; i < 2621; i++)
-    fragment->setPayload(i, 0xa5);
-if (encodeVdeSatFrame(28, fragment)->getBytes() != expected)
-    throw cRuntimeError("Mode 28 differs from the independent 4 by 660 byte vector");
-verifyFragment(expected, 28, 2621);
-verifyNumberedFragments(28, 2640, 2621, fragment, {expected.begin(), expected.end() - 4});
-auto shortFragment = expected;
-shortFragment.resize(16);
-shortFragment[1] = 0;
-shortFragment[2] = 13;
-for (const int wrongSize : {2639, 2641})
-    if (decodeVdeSatFrame(28, Packet("Wrong mode 28 block", makeShared<BytesChunk>(paddedBlock(shortFragment, wrongSize)))))
-        throw cRuntimeError("Accepted wrong mode 28 block length");
-auto oversized = staticPtrCast<VdeSatFragment>(fragment->dupShared());
-oversized->setPayloadArraySize(2622);
-oversized->setChunkLength(B(2637));
-bool rejected = false;
-try {
-    encodeVdeSatFrame(28, oversized);
-}
-catch (const cRuntimeError&) {
-    rejected = true;
-}
-if (!rejected)
-    throw cRuntimeError("Accepted oversized mode 28 block");
 const auto finishLink20 = [](std::vector<uint8_t>& bytes) {
     uint16_t crc = 0;
     for (auto byte : bytes) {
@@ -225,6 +192,18 @@ for (int type : {36, 34}) {
         }
         if (encodeVdeSatFrame(link, outbound)->getBytes() != bytes)
             throw cRuntimeError("Wrong short ACK encoding, type %d", type);
+        if (lost == 0) {
+            auto invalid = staticPtrCast<VdeSatShortAck>(outbound->dupShared());
+            invalid->setShips(0, 0);
+            try {
+                encodeVdeSatFrame(link, invalid);
+                throw cRuntimeError("Encoded a NACK without a ship");
+            }
+            catch (const cRuntimeError& error) {
+                if (std::string(error.what()).find("NACK requires a ship identifier") == std::string::npos)
+                    throw;
+            }
+        }
     }
 }
 // Table 88. The type identifies a destination configured at the satellite.
@@ -375,7 +354,7 @@ for (uint8_t type : {14, 16}) {
     }
     downlink->setPayloadArraySize(24);
     downlink->setChunkLength(B(36));
-    rejected = false;
+    bool rejected = false;
     try {
         encodeVdeSatFrame(32, downlink);
     }

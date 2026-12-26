@@ -138,37 +138,10 @@ network = MultiAnchorFixture
 simtime-resolution = ns
 sim-time-limit = 5100ms
 *.scenarioManager.script = xml("<scenario><shutdown t='2s' module='responder'/><startup t='3.25s' module='responder'/></scenario>")
-*.requester.requesterId = 1
-*.requester.responderId = 1
-*.requester.referenceId = ""
-*.requester.acquisitionMode = "sequential"
 *.requester.anchorList = "2,a,1\n3,b,1"
 *.requester.interAnchorInterval = 400ms
-*.requester.acquisitionStartTime = 100ms
-*.responder.requesterId = 1
-*.responder.responderId = 2
-**.oscillator.nominalTickLength = 1ms
-**.initFromDisplayString = false
-**.subjectModule = ""
-*.secondPosition.initialX = 30m
-**.initialX = 0m
-**.initialY = 0m
-**.initialZ = 0m
 *.replayRadio.initialRadioMode = "transmitter"
-**.initialRadioMode = "transceiver"
-**.signalAnalogRepresentation = "dimensional"
-**.transmitter.bitrate = 1000bps
-**.transmitter.headerLength = 96b
-**.transmitter.analogModel.power = 1uW
-**.transmitter.analogModel.centerFrequency = 11520Hz
-**.transmitter.analogModel.bandwidth = 4160Hz
-**.receiver.typename = "AcousticReceiver"
-**.receiver.analogModel.defaultCenterFrequency = 11520Hz
-**.receiver.analogModel.defaultBandwidth = 4160Hz
-**.receiver.analogModel.defaultSensitivity = -140dBm
-*.radioMedium.propagation.propagationSpeed = 1500mps
-*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1s
-*.radioMedium.backgroundNoise.power = -120dBm
+include ../../SyntheticMultiAnchorFixture.ini
 
 %contains: stdout
 Sequential ranging recovery verified

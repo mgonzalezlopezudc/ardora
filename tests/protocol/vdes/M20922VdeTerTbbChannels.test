@@ -1,11 +1,8 @@
 %description:
 Acquire one board in isolation on channel 1024 or 2024 and use the controlled simplex RAC.
 
-%includes:
+%file: test.cc
 #include "VdeTerBulletinTestSupport.h"
-
-%activity:
-EV << "VDE-TER bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

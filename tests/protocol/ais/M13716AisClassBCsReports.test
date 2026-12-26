@@ -9,8 +9,7 @@ Check the next pair stays on its channel when the first Part B cannot transmit.
 #include <algorithm>
 
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -54,11 +53,7 @@ class Observer : public inet::aistest::ObservationProbe
         entry.increment = 5;
         report->setReservations(0, entry);
         auto packet = new Packet("Scripted Part B reservation", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(firstStaticFrequency));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(2));
+        aistest::setFrameTags(packet, Hz(firstStaticFrequency), W(2));
         sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
     }
 

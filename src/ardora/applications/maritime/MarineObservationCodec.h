@@ -38,6 +38,8 @@ class INET_API MarineObservationCodec
      */
     static Ptr<const MarineObservationHeader> readHeader(const Packet& packet, int maxPayloadBytes,
                                                          simtime_t now, simtime_t& creationTime);
+    /** Return null if a packet cannot be serialized as observation bytes. */
+    static Ptr<const BytesChunk> readBytes(const Packet& packet);
 };
 
 } // namespace inet

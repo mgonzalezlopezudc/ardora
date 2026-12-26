@@ -110,8 +110,7 @@ void VdeTerMac::closeService(bool notify, bool stopping)
         if (unacknowledgedOnAir)
             indicate(VDE_SEND, VDE_INTERRUPTED, unacknowledgedOnAir->socket, unacknowledgedOnAir->id);
         for (const auto& pending : shortQueue)
-            if (pending.socket >= 0)
-                indicate(VDE_SEND, VDE_INTERRUPTED, pending.socket, pending.id);
+            indicate(VDE_SEND, VDE_INTERRUPTED, pending.socket, pending.id);
         for (const auto& entry : awaitingAck)
             indicate(VDE_SEND, VDE_INTERRUPTED, entry.second.request.socket, entry.second.request.id);
         if (awaitingGrant)
@@ -248,7 +247,7 @@ void VdeTerMac::processShortRac(int64_t slot)
         for (size_t tier = 1; tier < tiers.size() && candidates.size() < minCandidates; tier++)
             candidates.insert(candidates.end(), tiers[tier].begin(), tiers[tier].end());
         const auto target = candidates.size() < minCandidates ? -1 : candidates[intuniform(0, candidates.size() - 1)];
-        racAttempt = RacAttempt{selected->id, identity, earliest, end, target};
+        racAttempt = RacAttempt{selected->id, identity, end, target};
     }
     if (racAttempt->selected == -1) {
         if (slot >= racAttempt->end)
@@ -272,7 +271,7 @@ void VdeTerMac::processShortRac(int64_t slot)
         request->setOriginalDestinationId(selected->destination);
         if (autonomous && selected->transfer && selected->destination == 0) {
             const auto assignment = selectAutonomousAssignment(0, slot, true);
-            if (!assignment || !sendFrames({request, makeAutonomousGrant(*assignment)}, shortLinkId,
+            if (!assignment || !sendFrames({request, makeGrant(*assignment)}, shortLinkId,
                 dataFrequency(), "VDE-TER autonomous Message 90 and 4")) {
                 completeRacAttempt(*selected, std::max(slot + 1, finish));
                 return;
@@ -443,13 +442,16 @@ void VdeTerMac::scheduleShortAccess()
         next = std::min(next, clock.atSlot(target));
     }
     if (role == Role::SHORE) {
-        for (const auto& reply : ackReplies) {
-            auto candidate = std::max(nextSlot(), reply.first);
-            while (candidate < reply.end &&
-                !isShoreAsc(candidate))
-                candidate++;
+        const auto scheduleReply = [&](int64_t first, int64_t end) {
+            auto candidate = std::max(nextSlot(), first);
+            while (candidate < end && !isShoreAsc(candidate))
+                ++candidate;
             next = std::min(next, clock.atSlot(candidate));
-        }
+        };
+        for (const auto& reply : ackReplies)
+            scheduleReply(reply.first, reply.end);
+        for (const auto& reply : resourceReplies)
+            scheduleReply(reply.next, reply.end);
     }
     if (role == Role::SHIP)
         for (const auto& reply : ackReplies)
@@ -457,14 +459,6 @@ void VdeTerMac::scheduleShortAccess()
     if (usesAutonomousAccess())
         for (const auto& reply : resourceReplies)
             next = std::min(next, clock.atSlot(reply.next));
-    if (role == Role::SHORE)
-        for (const auto& reply : resourceReplies) {
-            auto candidate = std::max(nextSlot(), reply.next);
-            while (candidate < reply.end &&
-                !isShoreAsc(candidate))
-                candidate++;
-            next = std::min(next, clock.atSlot(candidate));
-        }
     if (next == SimTime::getMaxTime())
         cancelEvent(shortAccess);
     else

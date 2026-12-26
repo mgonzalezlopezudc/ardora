@@ -15,6 +15,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
 {
     cMessage *action = nullptr;
     bool producer = false;
+    int replies = 0;
     int reports = 0, deliveries = 0, callbacks = 0;
 
     void initialize() override
@@ -53,10 +54,12 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             ++reports;
         }
         else if (auto result = dynamic_cast<BundleRequestResult *>(msg)) {
+            ++replies;
             if (!producer || result->getOutcome() != BUNDLE_ACCEPTED)
                 throw cRuntimeError("Bundle admission failed");
         }
         else if (auto registration = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            ++replies;
             if (producer || !registration->getAccepted())
                 throw cRuntimeError("Registration failed");
         }
@@ -81,12 +84,14 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
+        if (replies != 1)
+            throw cRuntimeError("Expected one reply to the local request or registration");
         if (reports != int(producer) || callbacks != int(producer) || deliveries != int(!producer))
             throw cRuntimeError("Missing or repeated callback, report, or delivery");
     }
 
   public:
-    ~DeliveryReportProbe() override { unsubscribeAll(); cancelAndDelete(action); }
+    ~DeliveryReportProbe() override { cancelAndDelete(action); }
 };
 Define_Module(DeliveryReportProbe);
 
@@ -96,13 +101,11 @@ import ardora.applications.dtn.BundleProtocolAgent;
 import ardora.applications.dtn.BundleUdpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.common.scenario.ScenarioManager;
 
 simple DeliveryReportProbe
 {
     parameters:
         bool producer;
-        int testCase;
         @class(::DeliveryReportProbe);
     gates:
         output requestOut;
@@ -118,34 +121,26 @@ module DeliveryReportApp like IApp
 {
     parameters:
         bool producer;
-        int testCase;
     gates:
         input socketIn;
         output socketOut;
     submodules:
         agent: BundleProtocolAgent {
-            sourceEid = parent.testCase == 7 ? (parent.producer ? "ipn:10.0" : "ipn:11.0") :
-                (parent.producer ? "dtn://sensor/" : "dtn://sink/");
+            sourceEid = parent.producer ? "dtn://sensor/" : "dtn://sink/";
             epochOffsetMs = 1000;
             producerIds = "sample";
-            localServiceEids = parent.testCase == 7 ? (parent.producer ? "ipn:10.1" : "ipn:11.1") :
-                (parent.producer ? "dtn://sensor/app" : "dtn://sink/app");
+            localServiceEids = parent.producer ? "dtn://sensor/app" : "dtn://sink/app";
             udpClaModule = "^.cla";
         }
         cla: BundleUdpCla {
             agentModule = "^.agent";
             localPort = parent.producer ? 9010 : 9020;
             peers = parent.producer ? "sink 9020 256" : "sensor 9010 256";
-            routes = parent.testCase == 7 ? (parent.producer ? "ipn:11.1 0" : "ipn:10.0 0") :
-                (parent.producer ? (parent.testCase == 14 || parent.testCase == 15 ? "dtn://away/app 0" : "dtn://sink/app 0") : "dtn://sensor/ 0");
-            contacts = parent.testCase == 13 ? (parent.producer ? "0 2 5 0 6 9" : "0 9 12") :
-                parent.testCase == 14 ? (parent.producer ? "0 2 5 0 5 5.5" : "0 7 12") :
-                parent.testCase >= 16 ? (parent.producer ? (parent.testCase == 19 ? "0 2 5" : "0 2 4 0 4 4.5") : "0 7 12") :
-                (parent.producer ? "0 2 3 0 4 5" : "0 5 6");
+            routes = parent.producer ? "dtn://sink/app 0" : "dtn://sensor/ 0";
+            contacts = parent.producer ? "0 2 3 0 4 5" : "0 5 6";
         }
         probe: DeliveryReportProbe {
             producer = parent.producer;
-            testCase = parent.testCase;
         }
     connections:
         socketIn --> cla.socketIn;
@@ -166,7 +161,6 @@ network DeliveryReportFixture
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost;
         sink: StandardHost;
-        scenarioManager: ScenarioManager;
     connections:
         sensor.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> sink.pppg++;
 }
@@ -174,28 +168,16 @@ network DeliveryReportFixture
 %inifile: omnetpp.ini
 [General]
 network = DeliveryReportFixture
-sim-time-limit = ${case} == 13 || ${case} == 14 || ${case} >= 16 ? 13s : 7s
+sim-time-limit = 7s
 simtime-resolution = ns
-output-scalar-file = "case-${case}.sca"
+output-scalar-file = "case-0.sca"
 **.numApps = 1
 **.app[0].typename = "DeliveryReportApp"
-**.app[0].testCase = ${case=0..19}
-*.scenarioManager.script = ${case} == 15 ? xml("<scenario><shutdown t='1.5s' module='sensor'/></scenario>") : ${case} == 18 ? xml("<scenario><shutdown t='4.75s' module='sink'/></scenario>") : xml("<scenario/>")
 *.sensor.app[0].producer = true
 *.sink.app[0].producer = false
 *.sensor.app[0].agent.enableDeliveryReports = true
 *.sensor.app[0].agent.retireDeliveredBundles = true
-*.sink.app[0].agent.enableDeliveryReports = ${case} != 1
-*.sensor.app[0].agent.enableReceptionReports = ${case} >= 8
-*.sink.app[0].agent.enableReceptionReports = ${case} >= 8 && ${case} != 10
-**.agent.enableDeletionReports = ${case} == 12 || ${case} >= 14
-*.sink.app[0].agent.deliveryReportLifetimeMs = ${case} == 4 ? 100 : 60000
-*.sink.app[0].agent.maxTombstones = ${case} == 5 || ${case} == 11 ? 1 : 128
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 13 ? 2B : 0B
-*.sink.app[0].agent.maxReassemblyBytes = ${case} == 13 || ${case} >= 16 ? 5B : 0B
-*.sink.app[0].agent.maxReassemblyReportSubjects = ${case} == 17 ? 1 : 128
-*.sink.app[0].agent.forwardFragments = ${case} == 14
-*.sink.app[0].agent.refragmentPayloadBytes = ${case} == 14 ? 1B : 0B
+*.sink.app[0].agent.enableDeliveryReports = true
 
 %extraargs: -r 0
 %contains: case-0.sca

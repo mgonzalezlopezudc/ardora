@@ -3,154 +3,52 @@ Exercise time-varying DBR depth estimates on real acoustic UDP ingress,
 radio departure and unique sink receipt. Probe invalid trace activation.
 
 %file: observer.cc
-#include <string_view>
-#include <tuple>
+#include "DbrLiveTestSupport.h"
 
-#include "inet/applications/base/ApplicationBase.h"
-#include "inet/common/ModuleAccess.h"
-#include "inet/common/Simsignals.h"
-#include "inet/common/packet/Packet.h"
-#include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/common/InterfaceTag_m.h"
-#include "inet/networklayer/common/FragmentationTag_m.h"
-#include "inet/networklayer/common/NetworkInterface.h"
-#include "inet/networklayer/contract/IInterfaceTable.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
-#include "inet/transportlayer/contract/udp/UdpSocket.h"
+using namespace dbrtest;
 
-using namespace inet;
-using namespace inet::physicallayer;
-
-class DbrEstimateReplayInjector : public ApplicationBase, public cListener
+class DbrEstimateReplayInjector : public WireProbe
 {
-    using cListener::finish;
-    struct Offer {
-        int sendMs;
-        uint8_t sequence;
-        uint8_t budget;
-        uint32_t previousDepthMm;
-    };
-    using Delivery = std::tuple<simtime_t, int, uint32_t, int>;
-
-    UdpSocket socket;
-    cMessage *timer = new cMessage("inject");
-    int interfaceId = -1;
-    int scenario = -1;
-    size_t nextOffer = 0;
-    std::vector<Offer> offers;
-    std::vector<Delivery> submissions;
-    std::vector<Delivery> receipts;
-    std::vector<simtime_t> departures;
-
-    void handleStartOperation(LifecycleOperation *) override
+    void configure() override
     {
-        scenario = par("scenario");
-        auto table = getModuleFromPar<IInterfaceTable>(par("interfaceTableModule"), this);
-        interfaceId = table->findInterfaceByName("wlan0")->getInterfaceId();
-        socket.setOutputGate(gate("socketOut"));
-        socket.bind(5555);
-        socket.setTimeToLive(1);
-        auto network = getParentModule()->getParentModule();
-        network->getSubmodule("relay")->getSubmodule("app", 0)->subscribe(packetSentSignal, this);
-        network->getSubmodule("sink")->getSubmodule("app", 0)->subscribe(packetReceivedSignal, this);
-        network->getSubmodule("acousticMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
-        offers.push_back({930, 7, 1, scenario >= 13 ? 34000u : 120000u});
+        offers.push_back({atMs(930), 7, scenario >= 13 ? 34000u : 120000u});
         if (scenario == 1 || scenario == 4 || scenario == 5 || scenario == 6)
-            offers.push_back({1030, 7, 3, 150000});
+            offers.push_back({atMs(1030), 7, 150000, 3});
         else if (scenario == 2)
-            offers.push_back({1030, 8, 1, 120000});
+            offers.push_back({atMs(1030), 8, 120000});
         else if (scenario == 3)
-            offers.push_back({1030, 7, 0, 75000});
+            offers.push_back({atMs(1030), 7, 75000, 0});
         else if (scenario == 7 || scenario == 8)
-            offers.push_back({1230, 8, 1, 120000});
+            offers.push_back({atMs(1230), 8, 120000});
         if (scenario == 6)
-            offers.push_back({1830, 8, 1, 120000});
+            offers.push_back({atMs(1830), 8, 120000});
         if (scenario == 15)
-            offers.push_back({1830, 8, 1, 34000});
+            offers.push_back({atMs(1830), 8, 34000});
         if (scenario == 16) {
-            offers.push_back({1030, 10, 1, 34000});
-            offers.push_back({1530, 8, 1, 34000});
-            offers.push_back({2230, 9, 1, 34000});
+            offers.push_back({atMs(1030), 10, 34000});
+            offers.push_back({atMs(1530), 8, 34000});
+            offers.push_back({atMs(2230), 9, 34000});
         }
-        scheduleAt(SimTime(offers.front().sendMs, SIMTIME_MS), timer);
-    }
 
-    void handleStopOperation(LifecycleOperation *) override { cancelEvent(timer); socket.close(); }
-    void handleCrashOperation(LifecycleOperation *) override { cancelEvent(timer); }
-
-    void handleMessageWhenUp(cMessage *message) override
-    {
-        if (message != timer) {
-            socket.processMessage(message);
-            return;
-        }
-        const auto& offer = offers.at(nextOffer++);
-        const auto depth = offer.previousDepthMm;
-        std::vector<uint8_t> bytes = {
-            1, 1, 0, offer.budget,
-            0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, offer.sequence,
-            0, 0, 0, 0, 0x1d, 0xcd, 0x65, 0, // 0.5 s
-            static_cast<uint8_t>(depth >> 24), static_cast<uint8_t>(depth >> 16),
-            static_cast<uint8_t>(depth >> 8), static_cast<uint8_t>(depth),
-            0, 5, 'w', 'a', 't', 'e', 'r'
-        };
-        auto packet = new Packet("DBR test input", makeShared<BytesChunk>(std::move(bytes)));
-        packet->addTag<InterfaceReq>()->setInterfaceId(interfaceId);
-        packet->addTag<FragmentationReq>()->setDontFragment(true);
-        socket.sendTo(packet, Ipv4Address::ALLONES_ADDRESS, 5555);
-        if (nextOffer < offers.size())
-            scheduleAt(SimTime(offers.at(nextOffer).sendMs, SIMTIME_MS), timer);
-    }
-
-    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
-    {
-        if (signal == IRadioMedium::signalAddedSignal) {
-            auto transmission = check_and_cast<const ITransmission *>(value);
-            auto radio = check_and_cast<const cModule *>(transmission->getTransmitterRadio());
-            if (std::string_view(radio->getParentModule()->getParentModule()->getName()) == "relay")
-                departures.push_back(transmission->getStartTime());
-            return;
-        }
-        const auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
-        if (bytes.size() != 35 || bytes[0] != 1 || bytes[1] != 1 || bytes[2] != 0 ||
-            bytes[7] != 42 || bytes[34] != 'r')
-            throw cRuntimeError("Relayed DBR record changed the wire contract");
-        const uint32_t depth = (uint32_t(bytes[24]) << 24) | (uint32_t(bytes[25]) << 16) |
-            (uint32_t(bytes[26]) << 8) | uint32_t(bytes[27]);
-        auto& sink = signal == packetSentSignal ? submissions : receipts;
-        sink.emplace_back(simTime(), bytes[15], depth, bytes[3]);
+        if (scenario == 1 || scenario == 5)
+            expected.emplace_back(atMs(1700), 7, 90000);
+        if (scenario == 2)
+            expected.emplace_back(atMs(1700), 8, 60000);
+        if (scenario == 0 || scenario == 2)
+            expected.emplace_back(atMs(1800), 7, 90000);
+        if (scenario == 7 || scenario == 8)
+            expected.emplace_back(atMs(1900), 8, 60000);
+        if (scenario == 14)
+            expected.emplace_back(atMs(1800), 7, 4000);
+        if (scenario == 16)
+            expected.emplace_back(atMs(3100), 9, 4000);
     }
 
     void finish() override
     {
-        std::vector<Delivery> expectedSubmissions;
-        if (scenario == 1 || scenario == 5)
-            expectedSubmissions.emplace_back(SimTime(1700, SIMTIME_MS), 7, 90000, 0);
-        if (scenario == 2)
-            expectedSubmissions.emplace_back(SimTime(1700, SIMTIME_MS), 8, 60000, 0);
-        if (scenario == 0 || scenario == 2)
-            expectedSubmissions.emplace_back(SimTime(1800, SIMTIME_MS), 7, 90000, 0);
-        if (scenario == 7 || scenario == 8)
-            expectedSubmissions.emplace_back(SimTime(1900, SIMTIME_MS), 8, 60000, 0);
-        if (scenario == 14)
-            expectedSubmissions.emplace_back(SimTime(1800, SIMTIME_MS), 7, 4000, 0);
-        if (scenario == 16)
-            expectedSubmissions.emplace_back(SimTime(3100, SIMTIME_MS), 9, 4000, 0);
-        std::vector<simtime_t> expectedDepartures;
-        auto expectedReceipts = expectedSubmissions;
-        for (auto& delivery : expectedReceipts) {
-            expectedDepartures.push_back(std::get<0>(delivery));
-            std::get<0>(delivery) += SimTime(70, SIMTIME_MS);
-        }
-        if (submissions != expectedSubmissions || departures != expectedDepartures || receipts != expectedReceipts)
-            throw cRuntimeError("Unexpected submission, departure, or receipt in DBR estimate scenario %d", scenario);
+        WireProbe::finish();
         std::cout << "DBR estimate replay passed scenario " << scenario << std::endl;
     }
-
-  public:
-    ~DbrEstimateReplayInjector() override { cancelAndDelete(timer); }
 };
 
 Define_Module(DbrEstimateReplayInjector);

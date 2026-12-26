@@ -5,11 +5,8 @@ Runs 13–16 update a shore station position across 120 NM during startup and ch
 
 %extraargs: -r 0..16
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

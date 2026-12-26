@@ -1,11 +1,8 @@
 %description:
 Lose actual final and compound acknowledgments, or strip one constituent after RF reception. Check recovered history, response deadlines, and fresh access.
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

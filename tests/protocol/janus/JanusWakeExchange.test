@@ -37,8 +37,7 @@ class JanusWakeProbe : public cSimpleModule, public cListener
 
     void initialize() override
     {
-        for (auto source : {"source"})
-            getParentModule()->getSubmodule(source)->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        getParentModule()->getSubmodule("source")->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         scenario = par("scenario");
         auto sink = getParentModule()->getSubmodule("sink");
         sink->subscribe("experimentWake", this);
@@ -80,8 +79,6 @@ class JanusWakeProbe : public cSimpleModule, public cListener
         require(deliveries == (scenario == 0 || scenario == 2 || scenario == 4 || scenario == 5 || scenario == 6));
     }
 
-  public:
-    ~JanusWakeProbe() { unsubscribeAll(); }
 };
 
 Define_Module(JanusWakeProbe);

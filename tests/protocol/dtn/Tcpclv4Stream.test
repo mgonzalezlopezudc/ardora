@@ -3,6 +3,7 @@ Exercise fixed TCPCLv4 contact, session, segmented transfer, acknowledgment
 and termination vectors over native INET TCP in both socket read modes.
 
 %file: endpoint.cc
+#include "BundleTestBytes.h"
 #include <algorithm>
 #include <stdexcept>
 
@@ -28,14 +29,6 @@ class TcpclStreamEndpoint : public cSimpleModule, public TcpSocket::ICallback
     std::vector<uint8_t> unread;
     dtn::Tcpclv4StreamFramer framer{100, 64};
 
-    static std::vector<uint8_t> hex(const std::string& text)
-    {
-        std::vector<uint8_t> bytes;
-        for (size_t i = 0; i < text.size(); i += 2)
-            bytes.push_back(std::stoul(text.substr(i, 2), nullptr, 16));
-        return bytes;
-    }
-
     void sendBytes(const std::vector<uint8_t>& bytes)
     {
         socket.send(new Packet("TCPCL fixture bytes", makeShared<BytesChunk>(bytes)));
@@ -45,23 +38,23 @@ class TcpclStreamEndpoint : public cSimpleModule, public TcpSocket::ICallback
     {
         active = par("active");
         explicitRead = par("explicitRead");
-        const auto contact = hex("64746e210400");
-        const auto activeInit = hex("070000000000000000006400000000000003e8000869706e3a31302e3000000000");
-        const auto passiveInit = hex("07000f0000000000000027000000000000003b000869706e3a31312e3000000000");
-        const auto transfer = hex(
+        const auto contact = fromHex("64746e210400");
+        const auto activeInit = fromHex("070000000000000000006400000000000003e8000869706e3a31302e3000000000");
+        const auto passiveInit = fromHex("07000f0000000000000027000000000000003b000869706e3a31312e3000000000");
+        const auto transfer = fromHex(
             "010200000000000000070000000000000000000000149f8907040282016a2f2f73696e6b2f6170708201"
             "010100000000000000070000000000000027692f2f73656e736f722f820100821903e8001907d044c1dee542860101000241aa446c831d64ff");
-        const auto acknowledgments = hex("02020000000000000007000000000000001402010000000000000007000000000000003b");
-        const auto terminate = hex("050000");
-        const auto terminateReply = hex("050100");
+        const auto acknowledgments = fromHex("02020000000000000007000000000000001402010000000000000007000000000000003b");
+        const auto terminate = fromHex("050000");
+        const auto terminateReply = fromHex("050100");
         try {
             // Both lengths must be refused as soon as their fields arrive.
-            framer.messageLength(hex("010000000000000000070000000000000065"));
+            framer.messageLength(fromHex("010000000000000000070000000000000065"));
             throw cRuntimeError("Oversized TCPCL segment was not refused immediately");
         }
         catch (const std::length_error&) {}
         try {
-            framer.messageLength(hex("0102000000000000000700000041"));
+            framer.messageLength(fromHex("0102000000000000000700000041"));
             throw cRuntimeError("Oversized TCPCL extension was not refused immediately");
         }
         catch (const std::length_error&) {}

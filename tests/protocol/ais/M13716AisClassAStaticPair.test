@@ -53,6 +53,7 @@ class Observer : public inet::aistest::ObservationProbe
     {
         AIS_CHECK(evaluated);
         std::set<int64_t> reserved;
+        bool periodThreeInWindow = false;
         const auto declarations = select("ship", false, 20, 20);
         for (const auto& event : declarations) {
             if (event.time > trigger || event.frequency != ais1)
@@ -64,9 +65,12 @@ class Observer : public inet::aistest::ObservationProbe
                 const auto& block = report->getReservations(i);
                 const auto expiry = announcedAt + 2250 * block.timeoutMinutes;
                 const auto period = block.increment == 0 ? 2250 : block.increment;
-                for (auto start = announcedAt + block.offset; start < expiry; start += period)
+                for (auto start = announcedAt + block.offset; start < expiry; start += period) {
+                    if (period == 3 && start >= 4951 && start <= 5100)
+                        periodThreeInWindow = true;
                     for (int slot = 0; slot < block.slotCount; ++slot)
                         reserved.insert(start + slot);
+                }
             }
         }
 
@@ -81,10 +85,12 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(free > 0 && candidates.empty() && sent.empty() && received.empty());
         }
         else {
-            AIS_CHECK(sent.size() == 1 && received.size() == 1);
+            AIS_CHECK(periodThreeInWindow && sent.size() == 1 && received.size() == 1);
+            for (const auto& entry : candidates)
+                AIS_CHECK(!reserved.count(entry.first) && !reserved.count(entry.first + 1));
             const auto slot = slotAt(sent.front().time);
             AIS_CHECK(sent.front().frequency == ais1 && received.front().frequency == ais1);
-            AIS_CHECK(candidates.count(slot) && !reserved.count(slot) && !reserved.count(slot + 1));
+            AIS_CHECK(candidates.count(slot));
             const auto voyage = dynamicPtrCast<const AisStaticVoyageReport>(received.front().report);
             AIS_CHECK(voyage && voyage->getChunkLength() == b(424) && std::string(voyage->getDestination()) == "PORT");
         }

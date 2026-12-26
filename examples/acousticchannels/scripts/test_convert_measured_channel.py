@@ -39,6 +39,19 @@ class MeasuredDiagnosticTest(unittest.TestCase):
             self.assertEqual(reader.fieldnames, list(FIELDS))
             return list(reader)
 
+    def test_single_peak_and_signed_minimum(self):
+        from validate_measured_diagnostic import validate
+        for response, delay in ((self.np.array([[-128, 1]], dtype="int8"), 0),
+                                (self.np.array([[0.] * 59 + [3.]]), .059)):
+            with self.subTest(delay=delay):
+                self.data["h"] = response
+                self.write()
+                row, = self.run_conversion(0)
+                self.assertEqual(int(row["retained_samples"]), 1)
+                self.assertEqual(float(row["first_delay_s"]), delay)
+                self.assertEqual(float(row["rms_delay_spread_s"]), 0)
+                self.assertEqual(validate(self.source, self.output), (1, 0))
+
     def test_two_taps_and_time_series(self):
         self.write()
         rows = self.run_conversion(-20)

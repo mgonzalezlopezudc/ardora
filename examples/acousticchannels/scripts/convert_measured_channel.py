@@ -50,7 +50,8 @@ def summarize(data, threshold_db, source_hash):
         raise ValueError("h must be a nonempty finite numeric slow-time by delay matrix")
     result = []
     for index, row in enumerate(response):
-        amplitude = np.abs(row)
+        # A signed integer's minimum has no positive counterpart in its dtype.
+        amplitude = np.abs(row.astype(float) if np.issubdtype(row.dtype, np.signedinteger) else row)
         peak = float(np.max(amplitude))
         if not math.isfinite(peak) or peak <= 0:
             raise ValueError(f"response row {index} has no finite nonzero peak")

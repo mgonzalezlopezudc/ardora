@@ -4,6 +4,7 @@ negotiated receive deadline. Delay a real peer's KEEPALIVE at the CLA socket
 boundary. A preceding data ACK resets the outgoing one-second timer.
 
 %file: KeepaliveProbe.cc
+#include "BundleTestBytes.h"
 #include "BundleDeliveryProbe.h"
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"
@@ -15,14 +16,6 @@ using namespace inet;
 using namespace inet::dtn;
 
 namespace KeepaliveBoundary {
-
-std::vector<uint8_t> hex(std::string_view value)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < value.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(value.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
 
 class DeadlineTrace : public cSimpleModule
 {
@@ -55,14 +48,14 @@ class DeadlineTrace : public cSimpleModule
             const std::vector<uint8_t> frame(stream.unread.begin(), stream.unread.begin() + *length);
             stream.unread.erase(stream.unread.begin(), stream.unread.begin() + *length);
             if (stream.contact) {
-                if (frame != hex("64746e210400"))
+                if (frame != fromHex("64746e210400"))
                     throw cRuntimeError("Wrong contact header");
                 stream.contact = false;
                 continue;
             }
             if (outgoing) {
                 if (frame.front() == 2) {
-                    if (frame != hex("02030000000000000000000000000000003b") || ackTime != SIMTIME_ZERO)
+                    if (frame != fromHex("02030000000000000000000000000000003b") || ackTime != SIMTIME_ZERO)
                         throw cRuntimeError("Wrong final data ACK");
                     ackTime = simTime();
                 }
@@ -72,7 +65,7 @@ class DeadlineTrace : public cSimpleModule
                     ++observedKeepalives;
                 }
                 else if (frame.front() == 5) {
-                    if (terminated || frame != hex("050001") || expectedTermination == SIMTIME_ZERO || simTime() != expectedTermination)
+                    if (terminated || frame != fromHex("050001") || expectedTermination == SIMTIME_ZERO || simTime() != expectedTermination)
                         throw cRuntimeError("Wrong idle termination time or reason: %s vs %s", simTime().str().c_str(), expectedTermination.str().c_str());
                     terminated = true;
                 }
@@ -94,14 +87,14 @@ class DeadlineTrace : public cSimpleModule
             ++deliveredKeepalives;
             if (offset <= 0)
                 expectedTermination = simTime() + SimTime(2);
-            observe(inbound, hex("04"), false);
+            observe(inbound, fromHex("04"), false);
             send(msg, "claOut");
             return;
         }
         const bool outgoing = msg->arrivedOn("claIn");
         if (const auto packet = dynamic_cast<Packet *>(msg)) {
             const auto bytes = packet->peekDataAsBytes()->getBytes();
-            if (!outgoing && bytes == hex("04")) {
+            if (!outgoing && bytes == fromHex("04")) {
                 if (captured || ackTime == SIMTIME_ZERO || deadline <= simTime())
                     throw cRuntimeError("Expected the early peer keepalive following the data ACK");
                 captured = true;
@@ -160,8 +153,8 @@ class Peer : public cSimpleModule, public TcpSocket::ICallback
                 socket.connect(L3AddressResolver().resolve("receiver"), 4556);
             else {
                 // One whole 59-byte BPv7 bundle with valid primary and payload CRCs.
-                auto bytes = hex("0103000000000000000000000000000000000000003b");
-                const auto bundle = hex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e800199c404482c71ef3860101000241aa446c831d64ff");
+                auto bytes = fromHex("0103000000000000000000000000000000000000003b");
+                const auto bundle = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e800199c404482c71ef3860101000241aa446c831d64ff");
                 bytes.insert(bytes.end(), bundle.begin(), bundle.end());
                 sendBytes(bytes);
             }
@@ -170,7 +163,7 @@ class Peer : public cSimpleModule, public TcpSocket::ICallback
             socket.processMessage(msg);
     }
 
-    void socketEstablished(TcpSocket *) override { sendBytes(hex("64746e210400")); }
+    void socketEstablished(TcpSocket *) override { sendBytes(fromHex("64746e210400")); }
 
     void socketDataArrived(TcpSocket *, Packet *packet, bool urgent) override
     {
@@ -185,22 +178,22 @@ class Peer : public cSimpleModule, public TcpSocket::ICallback
                 return;
             std::vector<uint8_t> frame(unread.begin(), unread.begin() + *size);
             unread.erase(unread.begin(), unread.begin() + *size);
-            if (phase == 0 && frame == hex("64746e210400"))
-                sendBytes(hex("07000100000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000"));
+            if (phase == 0 && frame == fromHex("64746e210400"))
+                sendBytes(fromHex("07000100000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000"));
             else if (phase == 1 && frame.front() == 7) {
                 if (frame[1] != 0 || frame[2] != 1)
                     throw cRuntimeError("Expected one-second peer keepalive");
                 scheduleAfter(SimTime(500, SIMTIME_MS), action);
             }
-            else if (phase == 2 && frame == hex("02030000000000000000000000000000003b")) {
+            else if (phase == 2 && frame == fromHex("02030000000000000000000000000000003b")) {
                 // The ACK must reset the outgoing keepalive timer.
             }
-            else if (phase == 3 && frame == hex("04"))
-                sendBytes(hex("04"));
-            else if (phase >= 4 && frame == hex("04"))
+            else if (phase == 3 && frame == fromHex("04"))
+                sendBytes(fromHex("04"));
+            else if (phase >= 4 && frame == fromHex("04"))
                 continue;
-            else if (phase >= 4 && frame == hex("050001")) {
-                sendBytes(hex("050101"));
+            else if (phase >= 4 && frame == fromHex("050001")) {
+                sendBytes(fromHex("050101"));
                 termination = true;
             }
             else

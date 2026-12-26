@@ -15,6 +15,7 @@ import numpy as np
 from omnetpp.scave import results
 
 from check_adaptive_reliable_dock import check
+from check_fleet import signal
 
 
 NANO = 10**9
@@ -87,10 +88,6 @@ def extract(roots, checked):
     for case in data:
         print(case, len(data[case]), "validated native vectors;", configs[case]["sim-time-limit"], "horizon")
     return configs, data
-
-
-def signal(data, module, name):
-    return data.get((module, name + ":vector"), [])
 
 
 def events(data, node, name, value):

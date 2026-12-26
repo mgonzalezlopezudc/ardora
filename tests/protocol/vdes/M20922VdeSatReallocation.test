@@ -2,11 +2,8 @@
 M.2092-2 A5-3.2. After an uplink renewal, move LC 7 to another ship or session.
 A grant on LC 6 must leave the original session active.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

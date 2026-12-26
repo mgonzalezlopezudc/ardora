@@ -13,7 +13,6 @@ Register_Serializer(AsmGeographicMessage, AsmDeliveryMessageSerializer);
 namespace {
 
 constexpr int identifierBits = 16;
-constexpr int commonHeaderBits = 45;
 constexpr int halfCircle = 108000;
 constexpr int quarterCircle = 54000;
 
@@ -109,7 +108,7 @@ void AsmDeliveryMessageSerializer::serializeFields(MemoryOutputStream& stream, c
 const Ptr<Chunk> AsmDeliveryMessageSerializer::deserializeFields(MemoryInputStream& stream, const std::type_info& typeInfo) const
 {
     Ptr<AsmDeliveryMessage> message;
-    int required = commonHeaderBits;
+    int required = 45;
     if (typeInfo == typeid(AsmIndividualMessage)) {
         message = makeShared<AsmIndividualMessage>();
         required = INDIVIDUAL_HEADER_BITS;

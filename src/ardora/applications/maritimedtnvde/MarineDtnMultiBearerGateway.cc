@@ -294,21 +294,19 @@ void MarineDtnMultiBearerGateway::handleDtnResult(const BundleRequestResult& res
     dtnPending.reset();
     EV_INFO << "DTN admission result for observation (" << pending.observationSource << ", "
             << pending.observationSequence << ") with " << pending.bytes << " ADU bytes" << endl;
-    if (result.getOutcome() == BUNDLE_ACCEPTED) {
+    const bool admitted = result.getOutcome() == BUNDLE_ACCEPTED;
+    if (admitted) {
         if (result.getCreationMs() != pending.expectedCreationMs)
             throw cRuntimeError("BPA creation time does not match the DTN handoff bucket");
         dtnAdmitted++;
-        emitBearerCompletion(marineobservation::BearerId::DTN, pending.observationSource,
-                pending.observationSequence, pending.requestId, static_cast<int>(result.getOutcome()));
-        emit(dtnAdmittedSignal, 1L);
     }
     else {
         recordEvent(LOCAL_DROP);
         dtnRejected++;
-        emitBearerCompletion(marineobservation::BearerId::DTN, pending.observationSource,
-                pending.observationSequence, pending.requestId, static_cast<int>(result.getOutcome()));
-        emit(dtnRejectedSignal, 1L);
     }
+    emitBearerCompletion(marineobservation::BearerId::DTN, pending.observationSource,
+            pending.observationSequence, pending.requestId, static_cast<int>(result.getOutcome()));
+    emit(admitted ? dtnAdmittedSignal : dtnRejectedSignal, 1L);
     if (operationalState == State::STOPPING_OPERATION && canFinishStop())
         finishActiveOperation();
     else

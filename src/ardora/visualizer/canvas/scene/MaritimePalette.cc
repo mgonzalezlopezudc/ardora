@@ -273,55 +273,35 @@ void setupPalette()
     auto view = env->getMainWindow()->findChild<QMenu *>("menuView");
     if (!view)
         return;
-    auto menu = view->findChild<QMenu *>("ardoraPalette");
-    auto selected = env->getPref(preference).toString();
-    const Palette *current = &defaultPalette;
-    for (const auto& palette : palettes)
-        if (selected == QString::fromUtf8(palette.name))
-            current = &palette;
-    if (!menu) {
-        menu = view->addMenu("ARDORA palette");
-        menu->setObjectName("ardoraPalette");
-        auto group = new QActionGroup(menu);
-        for (const auto& palette : palettes) {
-            auto action = menu->addAction(QString::fromUtf8(palette.name));
-            action->setCheckable(true);
-            group->addAction(action);
-            QObject::connect(action, &QAction::triggered, menu, [env, &palette]() {
-                env->setPref(preference, QString::fromUtf8(palette.name));
-                applyPalette(getSimulation()->getSystemModule(), palette);
-                env->callRefreshInspectors();
-            });
+    auto setupMenu = [view, env](const char *id, const char *caption, const char *key,
+                                 const auto& entries, const auto& fallback, auto apply) {
+        auto menu = view->findChild<QMenu *>(id);
+        auto selected = env->getPref(key).toString();
+        auto current = &fallback;
+        for (const auto& entry : entries)
+            if (selected == QString::fromUtf8(entry.name))
+                current = &entry;
+        if (!menu) {
+            menu = view->addMenu(caption);
+            menu->setObjectName(id);
+            auto group = new QActionGroup(menu);
+            for (const auto& entry : entries) {
+                auto action = menu->addAction(QString::fromUtf8(entry.name));
+                action->setCheckable(true);
+                group->addAction(action);
+                QObject::connect(action, &QAction::triggered, menu, [env, key, apply, entry]() {
+                    env->setPref(key, QString::fromUtf8(entry.name));
+                    apply(getSimulation()->getSystemModule(), entry);
+                    env->callRefreshInspectors();
+                });
+            }
         }
-    }
-    for (auto action : menu->actions())
-        action->setChecked(action->text() == QString::fromUtf8(current->name));
-    menu->setEnabled(applyPalette(getSimulation()->getSystemModule(), *current));
-
-    auto styleMenu = view->findChild<QMenu *>("ardoraIconStyle");
-    auto selectedStyle = env->getPref(iconStylePreference).toString();
-    const IconStyle *currentStyle = &defaultIconStyle;
-    for (const auto& style : iconStyles)
-        if (selectedStyle == QString::fromUtf8(style.name))
-            currentStyle = &style;
-    if (!styleMenu) {
-        styleMenu = view->addMenu("ARDORA icon style");
-        styleMenu->setObjectName("ardoraIconStyle");
-        auto group = new QActionGroup(styleMenu);
-        for (const auto& style : iconStyles) {
-            auto action = styleMenu->addAction(QString::fromUtf8(style.name));
-            action->setCheckable(true);
-            group->addAction(action);
-            QObject::connect(action, &QAction::triggered, styleMenu, [env, &style]() {
-                env->setPref(iconStylePreference, QString::fromUtf8(style.name));
-                applyIconStyle(getSimulation()->getSystemModule(), style);
-                env->callRefreshInspectors();
-            });
-        }
-    }
-    for (auto action : styleMenu->actions())
-        action->setChecked(action->text() == QString::fromUtf8(currentStyle->name));
-    styleMenu->setEnabled(applyIconStyle(getSimulation()->getSystemModule(), *currentStyle));
+        for (auto action : menu->actions())
+            action->setChecked(action->text() == QString::fromUtf8(current->name));
+        menu->setEnabled(apply(getSimulation()->getSystemModule(), *current));
+    };
+    setupMenu("ardoraPalette", "ARDORA palette", preference, palettes, defaultPalette, applyPalette);
+    setupMenu("ardoraIconStyle", "ARDORA icon style", iconStylePreference, iconStyles, defaultIconStyle, applyIconStyle);
 }
 
 EXECUTE_ON_SIMULATION_LIFECYCLE_EVENT(LF_POST_NETWORK_INITIALIZE, setupPalette());

@@ -116,6 +116,9 @@ struct VdeTerReceiveSession
     std::set<int64_t> receiveGrantFrames;
     bool broadcast = false;
     std::optional<uint8_t> recommendedLinkId;
+
+    /** Reject conflicting duplicates and validate buffered lengths as gaps close. */
+    bool storeFragment(int ordinal, Fragment fragment);
 };
 
 } // namespace inet::vdes::ter

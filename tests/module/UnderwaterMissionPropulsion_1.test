@@ -3,11 +3,9 @@ Check live mission propulsion against electrical storage across sampling, depart
 stop, crash and restart. Replay power accounting has a separate fixture.
 
 %includes:
-#include "../protocol/ProtocolCheck.h"
+#include "MissionLifecycleController.h"
 #include <cmath>
 
-#include "inet/common/lifecycle/LifecycleController.h"
-#include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "ardora/mobility/single/UnderwaterSampleCompletion_m.h"
 #include "inet/power/contract/IEpEnergyConsumer.h"
@@ -16,21 +14,6 @@ stop, crash and restart. Replay power accounting has a separate fixture.
 %global:
 using namespace inet;
 using namespace inet::power;
-
-class PropulsionLifecycleController : public cSimpleModule, public LifecycleController
-{
-  public:
-    void perform(cModule *module, LifecycleOperation *operation)
-    {
-        Enter_Method("perform");
-        LifecycleOperation::StringMap parameters;
-        operation->initialize(module, parameters);
-        const bool finished = initiateOperation(operation);
-        PROTOCOL_CHECK(finished);
-    }
-};
-
-Define_Module(PropulsionLifecycleController);
 
 class PropulsionSampleListener : public cListener
 {
@@ -48,10 +31,10 @@ import ardora.mobility.single.UnderwaterMissionMobility;
 import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.storage.SimpleEpEnergyStorage;
 
-simple PropulsionLifecycleController
+simple MissionLifecycleController
 {
     parameters:
-        @class(PropulsionLifecycleController);
+        @class(::MissionLifecycleController);
 }
 
 network UnderwaterMissionPropulsionFixture
@@ -72,7 +55,7 @@ network UnderwaterMissionPropulsionFixture
             completedLegDuration = 5s;
             timedOutLegDuration = 5s;
         }
-        lifecycle: PropulsionLifecycleController;
+        lifecycle: MissionLifecycleController;
         test: Test;
 }
 
@@ -96,7 +79,7 @@ auto module = scene->getSubmodule("mobility");
 const auto mobility = check_and_cast<IMobility *>(module);
 const auto storage = check_and_cast<IEpEnergyStorage *>(scene->getSubmodule("energyStorage"));
 const auto consumer = check_and_cast<IEpEnergyConsumer *>(scene->getSubmodule("propulsion"));
-const auto lifecycle = check_and_cast<PropulsionLifecycleController *>(scene->getSubmodule("lifecycle"));
+const auto lifecycle = check_and_cast<MissionLifecycleController *>(scene->getSubmodule("lifecycle"));
 const auto scenario = scene->par("scenario").intValue();
 PropulsionSampleListener listener;
 module->subscribe("sampleRequested", &listener);

@@ -240,7 +240,6 @@ class INET_API AsmMac : public OperationalBase, public cListener
     void handleAccessTimer();
     void startInterval(const Submission& request, int64_t first, int channel);
     void replenish(int64_t first);
-    int getCandidateTier(int64_t slot) const;
     int getCandidateTier(int channel, int64_t first, int span, bool usePeriodic = false, const Address *reply = nullptr) const;
     bool isMitdmaExcluded(int64_t slot, const Address *reply) const;
     void resetAttempt();

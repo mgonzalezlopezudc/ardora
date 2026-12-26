@@ -1,11 +1,8 @@
 %description:
 Exercise transition on the production terrestrial VDES access and packet-level radio paths.
 
-%includes:
+%file: test.cc
 #include "VdeTerAutonomousTestSupport.h"
-
-%activity:
-EV << "VDE-TER autonomous fixture compiled\n";
 
 %inifile: omnetpp.ini
 

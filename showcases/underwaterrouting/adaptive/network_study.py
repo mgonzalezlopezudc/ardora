@@ -37,7 +37,8 @@ def timestamp_exchange(start, distance, sound_speed, offset, rate, processing):
 
 def range_from_exchange(exchange, rate, sound_speed):
     t1, t2, t3, t4 = exchange
-    if rate <= 0 or sound_speed <= 0 or t4 < t1 or t3 < t2:
+    if (not all(map(math.isfinite, (t1, t2, t3, t4, rate, sound_speed)))
+            or rate <= 0 or sound_speed <= 0 or t4 < t1 or t3 < t2):
         raise ValueError("invalid timestamps or units")
     travel = (t4 - t1) - (t3 - t2) / rate
     if travel < -1e-12:
@@ -62,8 +63,6 @@ def position_from_ranges(anchors):
     x0, y0, r0 = anchors[0]
     aa = ab = bb = ac = bc = 0.
     for x, y, r in anchors[1:]:
-        if not all(math.isfinite(v) for v in (x, y, r)) or r < 0:
-            raise ValueError("invalid anchor")
         a, b = 2 * (x - x0), 2 * (y - y0)
         c = r0*r0 - r*r + x*x - x0*x0 + y*y - y0*y0
         aa += a*a
@@ -78,7 +77,7 @@ def position_from_ranges(anchors):
 
 
 def choose_relay(neighbors, uncertainty_limit, cost_multiplier=1):
-    """Choose the furthest eligible forwarder using link and energy costs."""
+    """Minimize the weighted depth, loss and energy cost among eligible relays."""
     candidates = [n for n in neighbors if n["depth"] < 100 and n["uncertainty"] <= uncertainty_limit
                   and n["energy"] >= n["cost"] * cost_multiplier and n["probability"] > 0]
     return min(candidates, key=lambda n: ((n["depth"] + 15 * (1 - n["probability"]) +
@@ -100,12 +99,12 @@ def run(seed, adaptive=True, count=30):
     events = []
     for i, randoms in enumerate(draws):
         now = i * 5.
-        # A periodic beacon refreshes both neighbors. An outage removes east.
+        # The eastern relay is unavailable during the outage.
         available = [n for n in neighbors if not (50 <= now < 90 and n["id"] == "east")]
         # Clock pairs have a fixed 1% synthetic rate error and a 2 s offset.
         offset, rate = estimate_clock([(now, 2 + 1.01 * now), (now + 1, 2 + 1.01 * (now + 1))])
         corrected = (2 + 1.01 * (now + .1) - offset) / rate
-        # Three known anchors and one relay cooperate on a two-way range fix.
+        # Range to four fixed anchors.
         anchors = [(0., 0.), (100., 0.), (0., 100.), (100., 100.)]
         position = (30., 40.)
         ranges = []
@@ -118,14 +117,15 @@ def run(seed, adaptive=True, count=30):
             mode, failures, successes = "reserved", 0, 0
         elif adaptive and mode == "reserved" and successes >= 4:
             mode, failures, successes = "aloha", 0, 0
-        forwarder = choose_relay(available, 5, 1.3 if mode == "reserved" else 1)
+        cost_multiplier = 1.3 if mode == "reserved" else 1
+        forwarder = choose_relay(available, 5, cost_multiplier)
         if forwarder is None:
             events.append(dict(time=now, event="no_forwarder", mode=mode))
             continue
         # The channel offers three attempts, with one pre-sampled variate per attempt.
         # A reservation reduces collision probability at the expense of extra energy.
         probability = forwarder["probability"] * (.65 if mode == "aloha" else .95)
-        cost = forwarder["cost"] * (1.3 if mode == "reserved" else 1)
+        cost = forwarder["cost"] * cost_multiplier
         success = False
         for draw in randoms:
             if forwarder["energy"] < cost:

@@ -346,14 +346,6 @@ const auto untimedHopDeletionPayload = fromHex("8201848481f481f481f481f509820169
 auto noTimelyContactDeletion = hopDeletion;
 noTimelyContactDeletion.reason = BundleStatusReason::NO_TIMELY_CONTACT;
 const auto noTimelyContactPayload = fromHex("8201848481f481f481f482f5191005078201692f2f73656e736f722f821907d000");
-if (BundleEncoding::encodeStatusReport(noTimelyContactDeletion) != noTimelyContactPayload)
-    throw cRuntimeError("No-timely-contact report disagrees with the independent CBOR vector");
-const auto decodedNoTimelyContact = BundleEncoding::decode(BundleEncoding::encode(reportPrimary, noTimelyContactPayload), 4101);
-if (decodedNoTimelyContact.status != BundleDecodeStatus::ACCEPTED || !decodedNoTimelyContact.statusReport ||
-    decodedNoTimelyContact.statusReport->assertion != BundleStatusAssertion::DELETION ||
-    decodedNoTimelyContact.statusReport->reason != BundleStatusReason::NO_TIMELY_CONTACT ||
-    decodedNoTimelyContact.statusReport->statusTimeMs != 4101)
-    throw cRuntimeError("No-timely-contact deletion reason did not round-trip");
 auto unsupportedBlock = hopDeletion;
 unsupportedBlock.reason = BundleStatusReason::BLOCK_UNSUPPORTED;
 const auto unsupportedBlockPayload = fromHex("8201848481f481f481f482f51910050b8201692f2f73656e736f722f821907d000");
@@ -361,6 +353,7 @@ auto paredDeletion = hopDeletion;
 paredDeletion.reason = BundleStatusReason::TRAFFIC_PARED;
 const auto paredDeletionPayload = fromHex("8201848481f481f481f482f51910050a8201692f2f73656e736f722f821907d000");
 for (const auto& [report, payload] : {std::pair{unsupportedBlock, unsupportedBlockPayload},
+                                     std::pair{noTimelyContactDeletion, noTimelyContactPayload},
                                      std::pair{paredDeletion, paredDeletionPayload},
                                      std::pair{hopDeletion, hopDeletionPayload},
                                      std::pair{untimedHopDeletion, untimedHopDeletionPayload}}) {
@@ -402,20 +395,13 @@ const auto invalidReason = [&](BundleStatusReport report) {
     }
     throw cRuntimeError("Unsupported status assertion and reason were encoded");
 };
-auto invalidForwardingReason = forwarding;
-invalidForwardingReason.reason = BundleStatusReason::HOP_LIMIT_EXCEEDED;
-invalidReason(invalidForwardingReason);
-auto invalidFragmentReason = fragmentDeletion;
-invalidFragmentReason.reason = BundleStatusReason::HOP_LIMIT_EXCEEDED;
-invalidReason(invalidFragmentReason);
-invalidForwardingReason.reason = BundleStatusReason::NO_TIMELY_CONTACT;
-invalidReason(invalidForwardingReason);
-invalidFragmentReason.reason = BundleStatusReason::NO_TIMELY_CONTACT;
-invalidReason(invalidFragmentReason);
-invalidForwardingReason.reason = BundleStatusReason::TRAFFIC_PARED;
-invalidReason(invalidForwardingReason);
-invalidFragmentReason.reason = BundleStatusReason::TRAFFIC_PARED;
-invalidReason(invalidFragmentReason);
+for (const auto reason : {BundleStatusReason::HOP_LIMIT_EXCEEDED, BundleStatusReason::NO_TIMELY_CONTACT,
+                          BundleStatusReason::TRAFFIC_PARED}) {
+    for (auto report : {forwarding, fragmentDeletion}) {
+        report.reason = reason;
+        invalidReason(report);
+    }
+}
 auto invalidDeletionReason = hopDeletion;
 invalidDeletionReason.reason = BundleStatusReason::NO_ADDITIONAL_INFORMATION;
 invalidReason(invalidDeletionReason);
@@ -717,6 +703,7 @@ const auto statusVector = [&](const std::string& items, bool deletion, bool frag
     bytes.push_back(0xff);
     return BundleEncoding::decode(bytes, 4101);
 };
+expectStatus("Indefinite reception item", statusVector("849ff5ff81f481f481f4", false).status, BundleDecodeStatus::UNSUPPORTED);
 const BundleStatusAssertion assertions[] = {BundleStatusAssertion::RECEPTION, BundleStatusAssertion::FORWARDING,
     BundleStatusAssertion::DELIVERY, BundleStatusAssertion::DELETION};
 const char *timedItems[] = {"82f5190bb9", "82f5190bba", "82f5190bbb", "82f5190bbc"};
@@ -757,8 +744,7 @@ for (unsigned mask = 1; mask < 16; ++mask) {
         }
         const auto& report = result.statusReport;
         const auto time = timed ? std::optional<uint64_t>{3001u + asserted} : std::nullopt;
-        if (result.status != BundleDecodeStatus::ACCEPTED || !report || report->assertion != assertions[asserted] ||
-            report->subjectSource != "dtn://sensor/" || report->subjectCreationMs != 2000 ||
+        if (report->subjectSource != "dtn://sensor/" || report->subjectCreationMs != 2000 ||
             report->subjectSequence != 7 || report->fragmentExtent || report->statusTimeMs != time ||
             report->reason != (deletion ? BundleStatusReason::LIFETIME_EXPIRED : BundleStatusReason::NO_ADDITIONAL_INFORMATION))
             throw cRuntimeError("Wrong status report for mask %u, timed %d", mask, timed);

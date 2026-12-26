@@ -14,7 +14,6 @@ constexpr int SEGMENT_BYTES = 170;
 constexpr int MAX_OBJECT_BYTES = 65536;
 constexpr int MAX_ACTIVE = 4;
 constexpr int MAX_IDENTITIES = 16;
-constexpr int MAX_RESERVED_BYTES = MAX_ACTIVE * MAX_OBJECT_BYTES;
 constexpr uint32_t VERSION = 0x01000000;
 
 const simsignal_t objectReceivedSignal = cComponent::registerSignal("objectReceived");
@@ -232,11 +231,8 @@ void MarineBulkObservationSink::acceptSegment(Packet& packet)
         malformedSegments++;
         return;
     }
-    Ptr<const BytesChunk> wire;
-    try {
-        wire = packet.peekDataAsBytes();
-    }
-    catch (const cRuntimeError&) {
+    const auto wire = MarineObservationCodec::readBytes(packet);
+    if (!wire) {
         malformedSegments++;
         return;
     }
@@ -263,7 +259,7 @@ void MarineBulkObservationSink::acceptSegment(Packet& packet)
     const Identity key{header->getSourceId(), readUnsigned(bytes, base + 4, 8)};
     auto it = entries.find(key);
     if (it == entries.end()) {
-        if (entries.size() >= MAX_IDENTITIES || active >= MAX_ACTIVE || size > MAX_RESERVED_BYTES - reserved) {
+        if (entries.size() >= MAX_IDENTITIES || active >= MAX_ACTIVE) {
             refused++;
             return;
         }

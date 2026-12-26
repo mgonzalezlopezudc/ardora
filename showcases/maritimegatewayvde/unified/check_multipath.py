@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Check replicated observation identities across independent shore captures."""
-import json
 from pathlib import Path
 import re
 import sys
 
-from check import read_events
+from check import check_campaign, read_events
 
 
 CASES = {
@@ -59,13 +58,7 @@ def verify(directory, name):
 
 
 def main(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete multipath campaign")
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        verify(root / result["directory"], result["config"])
+    check_campaign(root, CASES, verify)
 
 
 if __name__ == "__main__":

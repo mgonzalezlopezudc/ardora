@@ -96,9 +96,6 @@ class RecoveryMonitor : public cSimpleModule, public cListener
         PROTOCOL_CHECK(direct == std::vector<int>({4, 5, 10, 11, 16, 17, 22, 23}));
         EV_INFO << "Gateway recovery checks passed" << endl;
     }
-
-  public:
-    ~RecoveryMonitor() override { unsubscribeAll(); }
 };
 
 Define_Module(RecoveryMonitor);

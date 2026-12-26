@@ -119,10 +119,14 @@ const auto recordLimit = admitSecond(recordLimited, 1000);
 PROTOCOL_CHECK(recordLimit.outcome == Admission::FULL);
 PROTOCOL_CHECK(recordLimited.getTombstoneCount() == 1);
 
+const auto fromHex = [](std::string_view hex) {
+    std::vector<uint8_t> bytes;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
+    return bytes;
+};
 const std::string ageHex = "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e186070200024100446bf35568860101000241aa446c831d64ff";
-std::vector<uint8_t> ageWire;
-for (size_t i = 0; i < ageHex.size(); i += 2)
-    ageWire.push_back(std::stoul(ageHex.substr(i, 2), nullptr, 16));
+const auto ageWire = fromHex(ageHex);
 BundleStore ageStore(1, 1, ageWire.size());
 const auto ageAdmission = ageStore.admit(std::vector<uint8_t>(ageWire), 1200);
 if (ageAdmission.outcome != Admission::ACCEPTED || !ageAdmission.acceptedIdentity ||
@@ -140,9 +144,7 @@ const std::string hopHex =
     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542"
     "860a021002448218640044db675d49"
     "860101000241aa446c831d64ff";
-std::vector<uint8_t> hopWire;
-for (size_t i = 0; i < hopHex.size(); i += 2)
-    hopWire.push_back(std::stoul(hopHex.substr(i, 2), nullptr, 16));
+auto hopWire = fromHex(hopHex);
 const auto hop = BundleEncoding::decode(hopWire, 1000);
 if (hop.status != BundleDecodeStatus::ACCEPTED || !hop.hopCountBlock ||
     hop.hopCountBlock->limit != 100 || hop.hopCountBlock->count != 0)
@@ -151,12 +153,6 @@ hopWire[hop.payloadOffset - 10] ^= 0x80;
 if (BundleEncoding::decode(hopWire, 1000).status != BundleDecodeStatus::BAD_CRC)
     throw cRuntimeError("Failed to reject corrupt Hop Count block");
 
-const auto fromHex = [](std::string_view hex) {
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-    return bytes;
-};
 const auto node23 = fromHex("860605000245820282170044a5b33c5b");
 const auto node24 = fromHex("86060500024682028218180044c817537c");
 const auto hopBlock = fromHex("860a021002448218640044db675d49");

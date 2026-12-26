@@ -3,11 +3,8 @@ Interfere with individual fragment positions, all retry attempts, or a full assi
 
 %extraargs: -r 0..6
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

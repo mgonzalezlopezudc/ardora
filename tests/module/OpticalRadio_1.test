@@ -196,12 +196,13 @@ const auto attempted = rx->getReceptionsInProgress();
 PROTOCOL_CHECK(attempted.size() == 1);
 const auto opticalMedium = check_and_cast<IRadioMedium *>(medium);
 const auto transmission = attempted.front();
+const auto listening = opticalMedium->getListening(rx, transmission);
 bool earlyDecisionRefused = false;
 try {
-    opticalMedium->getReceptionDecision(rx, opticalMedium->getListening(rx, transmission), transmission, IRadioSignal::SIGNAL_PART_WHOLE);
+    opticalMedium->getReceptionDecision(rx, listening, transmission, IRadioSignal::SIGNAL_PART_WHOLE);
 }
-catch (const cRuntimeError&) {
-    earlyDecisionRefused = true;
+catch (const cRuntimeError& error) {
+    earlyDecisionRefused = std::string(error.what()).find("unavailable before an attempted whole frame completes") != std::string::npos;
 }
 PROTOCOL_CHECK(earlyDecisionRefused && probe.dispositions.empty());
 wait(18);

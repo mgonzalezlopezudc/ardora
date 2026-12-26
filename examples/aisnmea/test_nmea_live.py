@@ -11,6 +11,31 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 
 
+def socket_closed_before_finish(lines, port):
+    pattern = re.compile(rf"^(\d+)\s+bind\((\d+), .*sin_port=htons\({port}\).*\)\s+= 0$")
+    marker = next((i for i, line in enumerate(lines) if "Calling finish()" in line), 0)
+    for index, line in enumerate(lines[:marker]):
+        if bind := pattern.match(line):
+            pid, fd = bind.groups()
+            return any(re.match(rf"^{pid}\s+close\({fd}\)\s+= 0$", entry)
+                       for entry in lines[index + 1:marker])
+    return False
+
+
+class SocketTraceTest(unittest.TestCase):
+    def test_only_bound_descriptor_closed_before_finish_counts(self):
+        close = "123 close(5) = 0"
+        bind = "123 bind(5, {sa_family=AF_INET, sin_port=htons(1234)}, 16) = 0"
+        finish = '123 write(1, "Calling finish()", 16) = 16'
+        lines = [close, bind, "124 close(5) = 0", finish, close]
+        self.assertFalse(socket_closed_before_finish(lines, 1234))
+        lines.insert(2, close)
+        self.assertTrue(socket_closed_before_finish(lines, 1234))
+        self.assertFalse(socket_closed_before_finish(lines, 2345))
+        lines[1] = bind.replace("= 0", "= -1")
+        self.assertFalse(socket_closed_before_finish(lines, 1234))
+
+
 @unittest.skipUnless(shutil.which("ardora"), "requires INET environment")
 class NmeaLiveTest(unittest.TestCase):
     def run_case(self, config):
@@ -58,15 +83,8 @@ class NmeaLiveTest(unittest.TestCase):
                     self.assertEqual(len(packets), 1)
                     self.assertTrue(contents.startswith(packets[0]))
                     self.assertGreater(len(contents), len(packets[0]))
-                    lines = trace.read_text().splitlines()
-                    bind = next((re.search(r"^(\d+)\s+bind\((\d+), .*sin_port=htons\(" +
-                                           str(local) + r"\)", line) for line in lines
-                                 if re.search(r"sin_port=htons\(" + str(local) + r"\)", line)), None)
-                    self.assertIsNotNone(bind)
-                    marker = next(i for i, line in enumerate(lines) if "Calling finish()" in line)
-                    close = next(i for i, line in enumerate(lines)
-                                 if re.search(rf"^{bind.group(1)}\s+close\({bind.group(2)}\)\s+= 0", line))
-                    self.assertLess(close, marker)
+                    self.assertTrue(socket_closed_before_finish(trace.read_text().splitlines(), local),
+                                    "socket still open at finish")
                 else:
                     import csv
                     from pyais import decode

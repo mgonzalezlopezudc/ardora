@@ -48,11 +48,8 @@ class INET_API AcousticSlotTiming
             throw cRuntimeError("Invalid acoustic slot timing parameters");
         auto delta = std::max(now, epoch) - epoch;
         auto index = delta / duration;
-        if (delta % duration != 0) {
-            if (index == INT64_MAX)
-                return std::nullopt;
+        if (delta % duration != 0)
             index++;
-        }
         if (index <= lastIndex) {
             if (lastIndex == INT64_MAX)
                 return std::nullopt;

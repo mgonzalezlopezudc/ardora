@@ -8,12 +8,12 @@
 #include <optional>
 
 #include "inet/applications/udpapp/UdpBasicApp.h"
+#include "ardora/applications/underwatercooperation/CooperativeFleet.h"
 #include "inet/common/MemoryInputStream.h"
 #include "inet/common/MemoryOutputStream.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "ardora/mobility/single/CooperativeWaypointMobility.h"
-#include "inet/networklayer/common/L3AddressResolver.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/power/contract/IEpEnergyStorage.h"
 #include "inet/transportlayer/common/L4PortTag_m.h"
@@ -83,12 +83,7 @@ class CooperativeFleetTaskApp : public UdpBasicApp
 
     virtual void handleStartOperation(LifecycleOperation *operation) override
     {
-        auto now = simTime();
-        auto next = epoch;
-        if (now > epoch) {
-            auto elapsed = (now - epoch).raw();
-            next += period * (elapsed / period.raw() + (elapsed % period.raw() != 0));
-        }
+        auto next = nextFleetRound(epoch, period, simTime());
         if (lastRound && next == epoch + period * *lastRound)
             next += period;
         startTime = computeClockTimeFromSimTime(next);
@@ -97,22 +92,21 @@ class CooperativeFleetTaskApp : public UdpBasicApp
 
     virtual void processStart() override
     {
-        roster.clear();
-        for (const auto& name : cStringTokenizer(par("roster").stringValue()).asVector()) {
-            auto address = L3AddressResolver().resolve(name.c_str());
-            if (address.isUnspecified() || std::find(roster.begin(), roster.end(), address) != roster.end())
-                throw cRuntimeError("Fleet roster addresses must be distinct and resolvable");
-            roster.push_back(address);
-        }
-        auto ownAddress = L3AddressResolver().addressOf(getContainingNode(this));
-        auto own = std::find(roster.begin(), roster.end(), ownAddress);
-        if (own == roster.end())
-            throw cRuntimeError("Fleet roster does not identify this node");
-        rank = own - roster.begin();
+        rank = resolveFleetRoster(this, roster,
+            "Fleet roster addresses must be distinct and resolvable", "Fleet roster does not identify this node");
         auto path = par("energyStorageModule").stringValue();
         storage = *path ? check_and_cast<power::IEpEnergyStorage *>(getModuleByPath(path)) : nullptr;
         destAddresses.clear(); destAddressStr.clear();
         UdpBasicApp::processStart();
+    }
+
+    virtual void processSend() override
+    {
+        UdpBasicApp::processSend();
+        // UdpBasicApp rearms the periodic timer even if reading the battery
+        // synchronously crashed the node during sendPacket().
+        if (operationalState != OPERATING)
+            cancelClockEvent(selfMsg);
     }
 
     virtual void sendPacket() override
@@ -127,7 +121,9 @@ class CooperativeFleetTaskApp : public UdpBasicApp
         emit(xSignal, position.x); emit(ySignal, position.y); emit(zSignal, position.z);
         for (auto& row : rows) row.reset();
         Costs costs;
-        double availableEnergy = storage ? storage->getResidualEnergyCapacity().get() - energyReserve : 0;
+        double availableEnergy = storage ? fleetResidualEnergy(storage) - energyReserve : 0;
+        if (operationalState != OPERATING)
+            return;
         if (storage && !std::isfinite(availableEnergy))
             throw cRuntimeError("Fleet energy storage returned nonfinite capacity");
         for (int i = 0; i < TASKS; ++i) {

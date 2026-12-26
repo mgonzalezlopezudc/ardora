@@ -215,11 +215,8 @@ class MarineVdeSatSender : public MarineVdeSatEndpoint
             refused++;
             return;
         }
-        Ptr<const BytesChunk> bytes;
-        try {
-            bytes = packet->peekDataAsBytes();
-        }
-        catch (const cRuntimeError&) {
+        const auto bytes = MarineObservationCodec::readBytes(*packet);
+        if (!bytes) {
             refused++;
             return;
         }

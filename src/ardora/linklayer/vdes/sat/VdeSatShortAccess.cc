@@ -24,12 +24,6 @@ constexpr int maximumRacAttempts = 4;
 constexpr int maximumPages = 2;
 constexpr int quotaSeconds = 15 * 60;
 
-template<typename T>
-VdeSatMac::BoardKey boardKey(const T& message)
-{
-    return {message.getSatelliteId(), message.getPrimaryNetworkId(), message.getRoamingNetworkId(), message.getVersion()};
-}
-
 } // namespace
 
 void VdeSatMac::indicate(VdeServiceOperation operation, VdeServiceResult result, int socket, uint64_t id)
@@ -157,7 +151,8 @@ void VdeSatMac::deliverShort(uint32_t source, uint32_t destination, uint8_t sate
 
 void VdeSatMac::resetService()
 {
-    const auto interrupted = shortQueue.size() + (shortActive ? 1 : 0);
+    const auto interrupted = shortQueue.size() + shortActive.has_value() + pendingUplink.has_value() +
+        std::count_if(dataSessions.begin(), dataSessions.end(), [](const auto& entry) { return entry.second.request.has_value(); });
     if (interrupted)
         emit(registerSignal("serviceInterrupted"), static_cast<intval_t>(interrupted));
     interruptData(false);

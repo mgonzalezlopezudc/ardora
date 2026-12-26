@@ -1,11 +1,8 @@
 %description:
 Alternate valid and CRC-corrupted bulletin fragments on both 1024 and 2024, then compare priority and expiry despite reversed arrival order.
 
-%includes:
+%file: test.cc
 #include "VdeTerBulletinTestSupport.h"
-
-%activity:
-EV << "VDE-TER bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -335,6 +335,5 @@ Marine gateway queue scenario 8 verified
 %contains: stdout
 Marine gateway queue scenario 9 verified
 
-%postrun-command: grep "undisposed object:" test.out > test_undisposed.out || true
-%not-contains: test_undisposed.out
+%not-contains: stdout
 undisposed object: (

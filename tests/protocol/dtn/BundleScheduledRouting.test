@@ -138,19 +138,19 @@ NodePlan makeNodePlan(int scenario, int role)
         auto wire = observation(1000, 12000, "ipn:4.0");
         if (scenario == PREVIOUS_NODE) {
             // Valid CRC-32C Previous Node extension for ipn:23.0.
-            const auto previous = hex("860605000245820282170044a5b33c5b");
+            const auto previous = fromHex("860605000245820282170044a5b33c5b");
             wire.insert(wire.begin() + 31, previous.begin(), previous.end());
         }
         else if (scenario == ALLOCATOR_SOURCE)
             wire = observation(1000, 12000, "ipn:23.4.0");
         else if (scenario == ALLOCATOR_REPORT_TO) {
             // A cross-node report-to with valid CRC is rejected at BPA admission.
-            wire = hex("9f89071a00040004028202820301820282040082028318170400821903e800192ee044d74d38ea"
+            wire = fromHex("9f89071a00040004028202820301820282040082028318170400821903e800192ee044d74d38ea"
                        "860101000250000102030405060708090a0b0c0d0e0f44cb6b0867ff");
         }
         else if (scenario == ZERO_CREATION) {
             // Zero creation with an Age block whose encoded age is zero.
-            wire = hex("9f8907040282028203018202820400820100820000192ee0445a516a7e"
+            wire = fromHex("9f8907040282028203018202820400820100820000192ee0445a516a7e"
                        "86070500024100441088daf1860101000250000102030405060708090a0b0c0d0e0f44cb6b0867ff");
         }
         else
@@ -202,6 +202,8 @@ ad,ipn:1.0,ipn:3.0,12,14,696,0
 contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
 ad,ipn:1.0,ipn:3.0,0,12,696,0
 %inifile: omnetpp.ini
+include ../../BundleScheduledFixture.ini
+
 [General]
 network = BundleScheduledFixture
 simtime-resolution = ns
@@ -209,31 +211,9 @@ sim-time-limit = (${case} == 15 || ${case} == 39) ? 1.500999999s : ((${case} == 
 output-scalar-file = "results/case-${case}.sca"
 cmdenv-express-mode = false
 cmdenv-stop-batch-on-error = false
-**.probe.cmdenv-log-level = INFO
-**.cmdenv-log-level = WARN
-*.configurator.addStaticRoutes = true
-**.forwarding = false
-**.numApps = 1
-**.app[0].typename = "BundleScheduledFixtureApp"
 *.origin.app[0].scenario = ${case=0..43}
 *.origin.app[0].agent.udpClaModule = ${case} == 43 ? "^.^.^.relay.app[0].cla" : "^.cla"
 *.origin.app[0].agent.persistentStore = ${case} >= 39
-*.relay.app[0].scenario = ${case}
-*.receiver.app[0].scenario = ${case}
-*.origin.app[0].role = 0
-*.relay.app[0].role = 1
-*.receiver.app[0].role = 2
-*.origin.app[0].sourceEid = "ipn:1.0"
-*.relay.app[0].sourceEid = "ipn:2.0"
-*.receiver.app[0].sourceEid = "ipn:3.0"
-*.origin.app[0].serviceEid = "ipn:1.1"
-*.relay.app[0].serviceEid = "ipn:2.1"
-*.receiver.app[0].serviceEid = "ipn:3.1"
-*.origin.app[0].localPort = 9010
-*.relay.app[0].localPort = 9020
-*.receiver.app[0].localPort = 9030
-**.ppp[*].ppp.mtu = 256B
-*.origin.app[0].cla.scheduledRouting = true
 *.relay.app[0].cla.scheduledRouting = ${case} == 0 || ${case} == 11
 *.receiver.app[0].cla.scheduledRouting = true
 *.origin.app[0].cla.peers = ${case} == 0 ? "relay%ppp0 9020 87 receiver%ppp1 9030 87" : ${case} == 11 ? "relay%ppp0 9020 87 receiver%ppp1 9030 86" : ${case} == 10 ? "receiver%ppp1 9030 86" : ${case} >= 18 && ${case} <= 22 ? "receiver%ppp1 9030 128 10.0.4.2 4556 128" : (${case} == 7 || ${case} == 8 || ((${case} >= 12 && ${case} <= 16) || ${case} >= 39)) ? "receiver%ppp1 9030 87 10.0.4.2 4556 87" : "receiver%ppp1 9030 87"

@@ -1,11 +1,8 @@
 %description:
 Verify priority, FIFO order and expiry through the broadcast socket.
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -4,6 +4,7 @@
 #define __INET_VDETERSHORTTESTSUPPORT_H
 
 #include <set>
+#include <tuple>
 
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/ModuleAccess.h"
@@ -25,6 +26,12 @@ namespace inet::vdes::test {
 using namespace units::values;
 using namespace physicallayer;
 using namespace ter;
+
+inline void require(bool condition, const char *description)
+{
+    if (!condition)
+        throw cRuntimeError("%s", description);
+}
 
 class VdeTerSocketProbe : public ApplicationBase, public VdeSocket::Callback
 {
@@ -69,6 +76,24 @@ class VdeTerSocketProbe : public ApplicationBase, public VdeSocket::Callback
     std::map<uint64_t, std::pair<VdeServiceResult, simtime_t>> outcomes;
     std::vector<Ptr<const VdeTerShortData>> received;
     std::vector<Ptr<const VdeTerSegmentData>> segments;
+
+    void verifyShortData(std::multiset<std::tuple<uint32_t, uint32_t, size_t>> expected) const
+    {
+        // The socket may deliver concurrent requests in a different order.
+        for (const auto& data : received) {
+            const auto match = expected.find({data->getSourceId(), data->getDestinationId(), data->getPayloadArraySize()});
+            if (match == expected.end())
+                throw cRuntimeError("Unexpected short data from %u to %u (%zu bytes) at %s",
+                    data->getSourceId(), data->getDestinationId(), data->getPayloadArraySize(), getFullPath().c_str());
+            expected.erase(match);
+            for (size_t i = 0; i < data->getPayloadArraySize(); ++i)
+                require(data->getPayload(i) == 0x7d, "Short data payload changed");
+        }
+        if (!expected.empty()) {
+            const auto& [source, destination, length] = *expected.begin();
+            throw cRuntimeError("Missing short data from %u to %u (%zu bytes) at %s", source, destination, length, getFullPath().c_str());
+        }
+    }
 
     uint64_t submit(uint32_t destination, size_t length, bool acknowledged, simtime_t expiry = SIMTIME_ZERO)
     {
@@ -186,12 +211,6 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         band->setBandwidth(Hz(16000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
         send(packet, "asmOut", channel);
-    }
-
-    static void require(bool condition, const char *description)
-    {
-        if (!condition)
-            throw cRuntimeError("%s", description);
     }
 
   protected:
@@ -422,7 +441,7 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
             require(getVdeTerOpportunity(VdeTerMap::CONTROLLED_SIMPLEX, ack.slot).function == VdeTerSlotFunction::ASC,
                 "VDE-TER acknowledgment used a non-ASC resource");
         if (scenario == "short") {
-            require(shortData.size() == 3 && replies.size() == 2 && shore->received.size() == 3,
+            require(shortData.size() == 3 && replies.size() == 2,
                 "Invalid short data RF counts");
             require(ship->outcomes.size() == 5 && ship->outcomes.at(1).first == VDE_SUCCESS &&
                 ship->outcomes.at(2).first == VDE_SUCCESS && ship->outcomes.at(3).first == VDE_SUCCESS &&
@@ -435,9 +454,7 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
             });
             require(secondAcknowledged != shortData.end() && secondAcknowledged->start >= firstAck,
                 "A second acknowledged request started before the first reply");
-            for (const auto& data : shore->received)
-                require(data->getPayloadArraySize() == 5 || data->getPayloadArraySize() == 217 || data->getPayloadArraySize() == 218,
-                    "Short data payload length changed on the air");
+            shore->verifyShortData({{shipMmsi, controller, 217}, {shipMmsi, controller, 5}, {shipMmsi, controller, 218}});
         }
         else if (scenario == "shortAckWindow") {
             if (variant >= 1 && variant <= 3) {
@@ -528,6 +545,8 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         else if (scenario == "override") {
             const auto expected = variant == 1 ? 45u : 5u;
             require(shortData.size() == expected && ship->outcomes.size() == expected, "MAC override fixture did not complete all requests");
+            for (unsigned id = 1; id <= expected; ++id)
+                require(ship->outcomes.at(id).first == VDE_SUCCESS, "A short data request failed under the MAC override");
             std::set<int64_t> frames;
             for (size_t i = 0; i < 5; i++)
                 frames.insert(shortData[i].slot / 90);

@@ -1,79 +1,15 @@
 %description:
 Check clean reception on disjoint bands, same-band interference and own-equipment exclusion.
 
-%includes:
+%file: test.cc
 #include "AsmPhyTestSupport.h"
-
-%global:
-using namespace inet::vdes::test;
-class Probe : public AsmPhyProbe {};
-Define_Module(Probe);
-
-%activity:
-EV << "ASM probe compiled\n";
-
-%file: test.ned
-
-import inet.mobility.static.StationaryMobility;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
-import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
-
-simple Probe
-{
-    parameters:
-        bool timing;
-    gates:
-        output sendOut[2];
-        input receiveIn[6];
-}
-
-module AsmPhyStation
-{
-    parameters:
-        @networkNode;
-        bool vdesEquipment = true;
-    gates:
-        input radioIn;
-        output radioOut[2];
-    submodules:
-        mobility: StationaryMobility;
-        tx: VdesRadio {
-            initialRadioMode = "transmitter";
-            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-        }
-        rx[2]: VdesRadio {
-            initialRadioMode = "receiver";
-            receiver.analogModel.defaultCenterFrequency = index == 0 ? 161.950MHz : 162.000MHz;
-        }
-    connections allowunconnected:
-        radioIn --> tx.upperLayerIn;
-        for i=0..1 {
-            rx[i].upperLayerOut --> radioOut[i];
-        }
-}
-
-network AsmPhyTest
-{
-    submodules:
-        radioMedium: VdesRadioMedium;
-        station[3]: AsmPhyStation;
-        probe: Probe {
-            timing = false;
-        }
-    connections allowunconnected:
-        probe.sendOut[0] --> station[0].radioIn;
-        probe.sendOut[1] --> station[1].radioIn;
-        for i=0..1 {
-            station[2].radioOut[i] --> probe.receiveIn[i];
-            station[0].radioOut[i] --> probe.receiveIn[2+i];
-            station[1].radioOut[i] --> probe.receiveIn[4+i];
-        }
-}
 
 %inifile: omnetpp.ini
 
 [General]
 network = AsmPhyTest
+ned-path = ../../fixture
+*.probe.timing = false
 sim-time-limit = 0.3s
 simtime-resolution = ps
 cmdenv-event-banners = false

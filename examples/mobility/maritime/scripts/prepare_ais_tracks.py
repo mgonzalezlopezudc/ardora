@@ -163,6 +163,14 @@ def ini_string(value):
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("$", r"\x24") + '"'
 
 
+def write_waypoints(path, points):
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(("latitude", "longitude", "altitude", "time"))
+        for point in points:
+            writer.writerow((point.latitude, point.longitude, 0, elapsed_seconds(points[0].timestamp, point.timestamp)))
+
+
 def write_tracks(directory, tracks, start, end):
     tracks_directory = directory / "tracks"
     tracks_directory.mkdir(parents=True)
@@ -178,11 +186,7 @@ def write_tracks(directory, tracks, start, end):
     for index, track in enumerate(tracks):
         first = track.waypoints[0].timestamp
         filename = f"{track.mmsi}.csv"
-        with (tracks_directory / filename).open("w", encoding="utf-8", newline="") as file:
-            writer = csv.writer(file, lineterminator="\n")
-            writer.writerow(("latitude", "longitude", "altitude", "time"))
-            for waypoint in track.waypoints:
-                writer.writerow((waypoint.latitude, waypoint.longitude, 0, elapsed_seconds(first, waypoint.timestamp)))
+        write_waypoints(tracks_directory / filename, track.waypoints)
         node = f"*.vessel[{index}]"
         lines.extend((
             "",
@@ -240,7 +244,6 @@ def convert_research(args):
         before = [t for t in times if t <= start]
         after = [t for t in times if t >= end]
         selected = ([before[-1]] if before else []) + [t for t in times if start < t < end] + ([after[0]] if after else [])
-        selected = sorted(set(selected))
         if any(len({(p.latitude, p.longitude) for p in by_time[t]}) > 1 for t in selected):
             rejected["conflicting_duplicate"] += 1
             continue
@@ -268,11 +271,7 @@ def convert_research(args):
         entries = []
         for mmsi, points in accepted:
             path = tracks_dir / f"{mmsi}.csv"
-            with path.open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.writer(stream, lineterminator="\n")
-                writer.writerow(("latitude", "longitude", "altitude", "time"))
-                for point in points:
-                    writer.writerow((point.latitude, point.longitude, 0, elapsed_seconds(points[0].timestamp, point.timestamp)))
+            write_waypoints(path, points)
             entries.append(dict(mmsi=mmsi, path=f"tracks/{mmsi}.csv",
                                 first_observation_utc=points[0].timestamp.isoformat().replace("+00:00", "Z"),
                                 start_offset_us=elapsed_microseconds(start, points[0].timestamp),

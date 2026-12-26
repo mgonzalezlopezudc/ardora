@@ -2,7 +2,7 @@
 
 Three ships each offer 200 AIS binary broadcasts and 200 terrestrial VDE
 messages during four minutes of joint overload. In seed set 0 each ship
-transmits 80 AIS broadcasts. Shore receives 76 from ship 1 and 69 from
+transmits 80 AIS broadcasts. Shore receives 75 from ship 1 and 69 from
 ship 2. Counting only departures
 would hide that difference.
 
@@ -43,29 +43,34 @@ change of access conditions outside the test.
 ## What reached shore
 
 Each entry gives transmissions and shore deliveries during the four
-high-load minutes, in ship order 0, 1, 2. The two sparse services in
-runs 0 and 1 each delivered all 12 requests per ship over the same
-interval. The service left at low load in runs 2–5 also delivered all 12.
+high-load minutes, in ship order 0, 1, 2. The shore received every sparse AIS request. For sparse VDE,
+ship 2 in runs 0 and 3 and ship 1 in run 1 delivered 11 of their 12
+requests in that interval. The other ships delivered all 12.
 
 | Run | Seed | High load | Transmissions per ship | Deliveries per ship |
 | ---: | ---: | --- | --- | --- |
 | 2 | 0 | AIS only | 80, 80, 80 | 74, 73, 73 |
 | 3 | 1 | AIS only | 80, 80, 80 | 76, 72, 72 |
-| 4 | 0 | VDE only | 79, 82, 74 | 76, 78, 69 |
+| 4 | 0 | VDE only | 76, 82, 73 | 73, 79, 69 |
 | 5 | 1 | VDE only | 84, 81, 79 | 84, 81, 79 |
-| 6 | 0 | Joint, AIS | 80, 80, 80 | 73, 76, 69 |
-| 6 | 0 | Joint, VDE | 78, 77, 77 | 74, 74, 75 |
-| 7 | 1 | Joint, AIS | 80, 80, 80 | 73, 74, 73 |
-| 7 | 1 | Joint, VDE | 72, 76, 75 | 70, 72, 73 |
+| 6 | 0 | Joint, AIS | 80, 80, 80 | 72, 75, 69 |
+| 6 | 0 | Joint, VDE | 81, 78, 77 | 79, 77, 75 |
+| 7 | 1 | Joint, AIS | 80, 80, 80 | 72, 75, 73 |
+| 7 | 1 | Joint, VDE | 71, 75, 74 | 70, 74, 74 |
 
-Each ship kept sending six Class A positions per measured minute. Shore
-heard five from ship 0 in each of the last three minutes of run 6 and
-all six in every other ship-minute. In both joint-load runs, ship 0's
-first two VDE requests after the load dropped succeeded. Its request at
-453 seconds expired at 457 seconds. A diagnostic replay showed two
-searches starting at 453.0133 and 455.8933 seconds. No transmission
-followed before expiry. All ships delivered all sparse application
-requests in the final minute.
+Shore received all six Class A positions from every ship in every
+measured minute. The shared transmitter excludes slots committed to AIS
+random access when selecting a VDE transmission opportunity. Six sparse
+VDE requests expired four seconds after submission.
+
+| Run | Ship | Submission time (s) |
+| ---: | ---: | ---: |
+| 0 | 2 | 369 |
+| 1 | 1 | 381 |
+| 2 | 0 | 513 |
+| 3 | 0 | 483 |
+| 3 | 2 | 309 |
+| 7 | 2 | 429 |
 
 ## Checks and limits
 
@@ -93,7 +98,7 @@ claim of a standard requirement or a general guarantee of fair access.
   minute and delivers at least 75% of those departures.
 - Across four minutes, the ship with the fewest deliveries must reach
   at least 80% of the best ship's count for that service. The lowest
-  observed ratio was 69/78 in run 4.
+  observed ratio was 69/79 in run 4.
 - Every ship delivers at least five of its six position reports per
   measured minute.
 

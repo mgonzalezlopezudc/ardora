@@ -69,7 +69,7 @@ def summarize(configuration, directory):
     for i, (start, status, expiry, error) in enumerate(states):
         end = states[i + 1][0] if i + 1 < len(states) else HORIZON
         if status == 5:
-            span = max(0, min(end, expiry, HORIZON) - start)
+            span = min(end, expiry) - start
             valid += span
             weighted_error += span * error
     delivered = len(expected)

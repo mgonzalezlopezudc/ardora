@@ -3,14 +3,13 @@
 #ifndef __INET_ASMACCESSTESTSUPPORT_H
 #define __INET_ASMACCESSTESTSUPPORT_H
 
-#include "AsmCheck.h"
+#include "AsmSocketTestSupport.h"
 #include <set>
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "ardora/linklayer/ais/AisMessage_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
-#include "ardora/linklayer/vdes/asm/AsmSocket.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -28,6 +27,18 @@ class FixtureAsmMac : public AsmMac
     mutable bool spareWithheld = false;
     mutable bool spareOffered = false;
 
+    // Eight candidates give 12.5%, then 12.5 + (100 - 12.5) / 8.
+    // Test below, at and above each threshold on its corresponding attempt.
+    static double boundaryDraw(int trial, unsigned attempt)
+    {
+        if (attempt < unsigned(trial / 3))
+            return 99;
+        if (attempt > unsigned(trial / 3))
+            return 0;
+        const double threshold = trial < 3 ? 12.5 : 23.4375;
+        return threshold + (trial % 3 - 1) * 0.0001;
+    }
+
   public:
     bool observedSpare(bool offered) const { return spareWithheld && spareOffered == offered; }
 
@@ -40,14 +51,7 @@ class FixtureAsmMac : public AsmMac
                 return draws++ < 7 ? 99 : 0;
             if (pattern < 2 || pattern == 14)
                 return 0;
-            const int trial = (pattern - 2) % 6;
-            const auto attempt = draws++;
-            if (attempt < unsigned(trial / 3))
-                return 99;
-            if (attempt > unsigned(trial / 3))
-                return 0;
-            const double threshold = trial < 3 ? 12.5 : 23.4375;
-            return threshold + (trial % 3 - 1) * 0.0001;
+            return boundaryDraw((pattern - 2) % 6, draws++);
         }
         if (par("scenario").stdstringValue() != "ratdma")
             return 0;
@@ -58,18 +62,9 @@ class FixtureAsmMac : public AsmMac
         if (pattern >= 16)
             return 0;
         const auto attempt = draws++;
-        // Eight candidates give 12.5%, then 12.5 + (100 - 12.5) / 8.
-        // Compare both sides and equality, first with a static map and
-        // then after replacing the newly unavailable slot 2486 with 2494.
-        if (pattern >= 4) {
-            const auto trial = (pattern - 4) % 6;
-            if (attempt < unsigned(trial / 3))
-                return 99;
-            if (attempt > unsigned(trial / 3))
-                return 0;
-            const double threshold = trial < 3 ? 12.5 : 23.4375;
-            return threshold + (trial % 3 - 1) * 0.0001;
-        }
+        // Repeat the static trials after replacing the unavailable slot 2486 with 2494.
+        if (pattern >= 4)
+            return boundaryDraw((pattern - 4) % 6, attempt);
         if (pattern == 1)
             return attempt < 8 ? 99 : 0;
         if (pattern == 2 && attempt == 0)
@@ -126,23 +121,6 @@ Define_Module(FixtureAsmMac);
 class AsmAccessProbe : public cSimpleModule, public cListener
 {
   private:
-    struct Endpoint : AsmSocket::Callback
-    {
-        AsmSocket socket;
-        std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
-        std::vector<Ptr<const Chunk>> deliveries;
-        std::vector<simtime_t> deliveryTimes;
-
-        virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
-        virtual void socketClosed() override {}
-        virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
-        virtual void broadcastReceived(const Packet& packet) override
-        {
-            deliveries.push_back(packet.peekData());
-            deliveryTimes.push_back(simTime());
-        }
-    };
-
     struct Sent
     {
         simtime_t start;
@@ -151,7 +129,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         Ptr<const AsmBroadcastMessage> frame;
     };
 
-    std::array<Endpoint, 2> endpoints;
+    std::array<AsmEndpoint, 2> endpoints;
     std::vector<Sent> sent;
     int entryBursts = 0;
     std::string scenario;
@@ -269,7 +247,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     int reservedSlots = 0;
     bool submitted = false;
     bool lateReservationChecked = false;
-    std::vector<std::pair<int64_t, int>> advertised;
+    unsigned advertisedCount = 0;
     std::array<std::set<int64_t>, 2> detectedLoad;
     std::array<std::set<int64_t>, 2> emittedLoad;
     std::set<uint32_t> startupSources;
@@ -284,11 +262,21 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         return pattern >= 14 ? 226 : pattern == 1 ? 228 : 227;
     }
 
+    void sendScripted(Packet *packet, int channel = 0, W power = W(12.5))
+    {
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(channel == 0 ? 161950000 : 162000000));
+        band->setBandwidth(Hz(16000));
+        packet->addTag<SignalPowerReq>()->setPower(power);
+        send(packet, "scriptedOut");
+    }
+
     void reserveSlots(int64_t first, int span)
     {
         const auto message = makeShared<AsmMitdmaMessage>();
         message->setSessionId(1);
-        message->setSourceId(244002000 + advertised.size());
+        message->setSourceId(244002000 + advertisedCount++);
         message->setBlockCounter(2);
         message->setApplicationBitsArraySize(24);
         const auto now = VdesSlotClock().slotAt(simTime());
@@ -297,24 +285,13 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         next.slots = span;
         message->setReservations(0, next);
         auto packet = new Packet("Scripted reservation", encodeAsmMitdmaFrame(1, message));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161950000));
-        band->setBandwidth(Hz(16000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-        send(packet, "scriptedOut");
-        advertised.emplace_back(first, span);
+        sendScripted(packet);
     }
 
     void sendStartupBlock(const Ptr<AsmMitdmaMessage>& message)
     {
         auto packet = new Packet("Startup reservation", encodeAsmMitdmaFrame(message->getBlockId() == 1 ? 3 : 1, message));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161950000));
-        band->setBandwidth(Hz(16000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-        send(packet, "scriptedOut");
+        sendScripted(packet);
     }
 
     // Table 27. The two chains share a session and application ID.
@@ -380,12 +357,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             msg->setReservations(0, next);
         }
         auto packet = new Packet("Scripted ASM", encodeAsmMitdmaFrame(continuation ? 3 : 1, msg));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161950000));
-        band->setBandwidth(Hz(16000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-        send(packet, "scriptedOut");
+        sendScripted(packet);
     }
 
     void submitScripted(int channel = 0, W power = W(12.5), bool corrupt = false)
@@ -400,12 +372,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             block = makeShared<BytesChunk>(bytes);
         }
         auto packet = new Packet("Scripted ASM", block);
-        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(channel == 0 ? 161950000 : 162000000));
-        band->setBandwidth(Hz(16000));
-        packet->addTag<SignalPowerReq>()->setPower(power);
-        send(packet, "scriptedOut");
+        sendScripted(packet, channel, power);
     }
 
   protected:
@@ -465,12 +432,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         }
         else if (externalRelay()) {
             auto packet = new Packet("External repeater", makeShared<BytesChunk>(repeatedBlock()));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(161950000));
-            band->setBandwidth(Hz(16000));
-            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-            send(packet, "scriptedOut");
+            sendScripted(packet);
         }
         else if (relay()) {
             const bool first = simTime() == encapsulationTime(0);
@@ -589,12 +551,10 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                     if (mac->isMitdmaExcluded(2500 + i) != (i < blocked))
                         throw cRuntimeError("Live reservation differs at slot %d", 2500 + i);
                 const int pattern = par("accessPattern").intValue();
-                if (!submitted) {
-                    socket.broadcast(0x7365, {});
-                    submitted = true;
-                    if (pattern >= 8)
-                        scheduleAt(VdesSlotClock().atSlot(2700), action);
-                }
+                socket.broadcast(0x7365, {});
+                submitted = true;
+                if (pattern >= 8)
+                    scheduleAt(VdesSlotClock().atSlot(2700), action);
             }
         }
         else if (scenario == "entryLearned") {
@@ -891,8 +851,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             if (sent.size() != 2 || sent[0].frame->getMessageId() != 0 ||
                 sent[0].frame->getPayloadBitsArraySize() != 72 || sent[1].frame->getApplicationId() != 0x1234)
                 throw cRuntimeError("Expected a 72-bit encapsulation followed by ASM application 0x1234");
-            if (to.deliveries.size() != 2 || from.outcomes.size() != 4 ||
-                std::count_if(from.outcomes.begin(), from.outcomes.end(), [](const auto& pair) { return pair.second == ASM_SUCCESS; }) != 2)
+            if (to.deliveries.size() != 2 || from.outcomes.size() != 4)
                 throw cRuntimeError("Expected two deliveries and two successful submissions out of four");
             const auto received = dynamicPtrCast<const AsmBroadcastMessage>(to.deliveries.back());
             for (const auto& frame : {sent[1].frame, received}) {

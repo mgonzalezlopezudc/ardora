@@ -2,48 +2,16 @@
 
 package ardora.showcases.ais.space;
 
-import ardora.applications.ais.AisReporting;
 import ardora.applications.ais.measurement.AisMeasurementObserver;
-import inet.common.geometry.common.IGeographicCoordinateSystem;
-import inet.environment.contract.IPhysicalEnvironment;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.contract.IMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
+import ardora.showcases.ais.AisMonitorBase;
+import inet.common.geometry.common.IGeographicCoordinateSystem;
+import inet.environment.contract.IPhysicalEnvironment;
 
-// Listen on both AIS channels without scheduling any transmissions.
-module AisFootprintMonitor
+// Each receiver has its own MMSI in the observation file.
+module AisFootprintMonitor extends AisMonitorBase
 {
-    parameters:
-        int mmsi; // Identifies this listener in the observation file.
-        @networkNode;
-        @display("bgb=500,450;i=ardora/detailed/coaststation");
-    submodules:
-        mobility: <default("StationaryMobility")> like IMobility {
-            @display("p=100,100;is=s");
-        }
-        reporting: AisReporting {
-            mmsi = parent.mmsi;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-            @display("p=320,85");
-        }
-        mac: AisMac {
-            profile = "scripted";
-            @display("p=320,225");
-        }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-            @display("p=320,365");
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
 }
 
 // The marker enables WGS84 visibility checks in VdeSatellitePathLoss.

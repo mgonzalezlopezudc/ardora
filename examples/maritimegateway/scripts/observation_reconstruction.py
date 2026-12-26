@@ -59,7 +59,6 @@ def reconstruct(capture, origin, samples):
         if sequence not in seen_samples:
             seen_samples.add(sequence)
             events.append((receipt.event_time, receipt.generation, value))
-    events.sort(key=lambda event: event[0])
 
     next_delivery = 0
     freshest = None

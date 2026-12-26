@@ -225,9 +225,6 @@ import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisVessel;
 import ardora.node.ais.AisShoreStation;
-import ardora.linklayer.ais.AisMac;
-import ardora.applications.ais.AisReporting;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import inet.mobility.static.StationaryMobility;
 
@@ -253,28 +250,6 @@ simple Observer
         bool automatic;
 }
 
-module Peer
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 244001002;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
 network AisTestNet
 {
     submodules:
@@ -285,12 +260,13 @@ network AisTestNet
         radioMedium: AisRadioMedium;
         ship: AisVessel { mmsi = 244001001; hasApp = true; }
         automaticPeer: AisShoreStation { mmsi = 244001003; }
-        peer: Peer;
+        peer: ScriptedAisStation { mmsi = 244001002; }
         observer: Observer;
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 180s
 seed-set = 0

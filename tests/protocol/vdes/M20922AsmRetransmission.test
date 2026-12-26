@@ -3,11 +3,8 @@ Check selective scheduled retries, repeated NACKs and a lost scheduled acknowled
 
 %extraargs: -r 0..3
 
-%includes:
+%file: test.cc
 #include "AsmDeliveryTestSupport.h"
-
-%activity:
-EV << "ASM delivery fixture compiled\n";
 
 %inifile: omnetpp.ini
 

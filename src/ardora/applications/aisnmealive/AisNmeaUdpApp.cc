@@ -12,11 +12,6 @@ Define_Module(AisNmeaUdpApp);
 
 AisNmeaUdpApp::~AisNmeaUdpApp()
 {
-    if (recorderId >= 0) {
-        auto recorder = getSimulation()->getModule(recorderId);
-        if (recorder)
-            recorder->unsubscribe(sentenceSignal, this);
-    }
     cancelAndDelete(timer);
 }
 
@@ -45,8 +40,6 @@ void AisNmeaUdpApp::initialize(int stage)
     }
     else if (stage == INITSTAGE_LAST) {
         auto recorder = getModuleByPath(par("recorderModule").stringValue());
-        if (!recorder)
-            throw cRuntimeError("Recorder module not found");
         sentenceSignal = registerSignal("sentenceEncoded");
         recorder->subscribe(sentenceSignal, this);
         recorderId = recorder->getId();
@@ -85,6 +78,7 @@ void AisNmeaUdpApp::socketDataArrived(UdpSocket *, Packet *packet)
 
 void AisNmeaUdpApp::socketErrorArrived(UdpSocket *, Indication *indication)
 {
+    EV_WARN << "NMEA UDP error on destination port " << destinationPort << ": " << indication->str() << endl;
     delete indication;
 }
 

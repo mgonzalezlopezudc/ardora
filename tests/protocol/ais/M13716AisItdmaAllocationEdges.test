@@ -12,7 +12,7 @@ receives the scripted burst in those physical slots.
 #include <cmath>
 
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
@@ -56,8 +56,8 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
     int increment() const { return getSimulation()->getSystemModule()->par("increment").intValue(); }
     bool crossing() const { return getParentModule()->getParentModule()->par("crossing").boolValue(); }
     int extendedSpan() const { return getSimulation()->getSystemModule()->par("extendedSpan").intValue(); }
-    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() > 1 ? 5 : 1; }
-    int64_t target() const { return crossing() ? 4499 : increment() <= 1 && !extendedSpan() ? 4951 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
+    int span() const { return getSimulation()->getSystemModule()->par("expectedSpan").intValue(); }
+    int64_t target() const { return getSimulation()->getSystemModule()->par("expectedSlot").intValue(); }
 
     void initialize() override
     {
@@ -163,11 +163,7 @@ class Observer : public inet::aistest::ObservationProbe
         }
         report->setMmsi(250000009);
         auto packet = new Packet("Scripted ITDMA allocation/burst", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(161975000));
         sendDirect(packet, getParentModule()->getSubmodule("injector")->gate("transmitIn"));
         if (!announced) {
             announced = true;
@@ -226,6 +222,8 @@ simple Observer
 network ClassBSoAccess
 {
     parameters:
+        int expectedSlot;
+        int expectedSpan;
         int extendedSpan;
         int increment;
         bool crossing;
@@ -250,6 +248,8 @@ network ClassBSoAccess
 ned-path = ../../fixture
 network = ClassBSoAccess
 *.increment = ${increment=1,8191,10,10,1,1,1,0,5308,8191,8190}
+*.expectedSlot = ${4951,12690,4499,4499,12692,12692,12692,4951,17999,20882,20881 ! increment}
+*.expectedSpan = ${1,5,5,5,1,2,3,1,3,3,3 ! increment}
 *.crossing = ${crossing=false,false,true,true,false,false,false,false,false,false,false ! increment}
 *.silent = ${silent=false,false,false,true,false,false,false,true,false,false,false ! increment}
 *.extendedSpan = ${extended=0,0,0,0,1,2,3,0,3,3,3 ! increment}

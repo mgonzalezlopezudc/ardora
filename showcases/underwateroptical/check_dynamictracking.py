@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Verify sampled pointing against an independent planar survey calculation."""
 from decimal import Decimal
-import json
 import math
 from pathlib import Path
 import sys
 
-from check_hybrid import verify as verify_packets
+from check_hybrid import campaign, verify as verify_packets
 
 
 # Bearer sequence, echoes, sample period (ns), acquisition delay (ns),
@@ -56,13 +55,8 @@ def read(directory):
 
 
 def verify(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete optical tracking campaign")
-    for r in results:
-        if r["status"] or "error" in r:
-            raise ValueError(r)
-        name, directory = r["config"], root / r["directory"]
+    checked = {}
+    for name, directory in campaign(root, CASES):
         _, _, period, acquisition, survey_rate, logger_rate, bias = CASES[name]
         verify_packets(directory, name, {k: v[:2] for k, v in CASES.items()})
         data = read(directory)
@@ -74,7 +68,8 @@ def verify(root):
                         not math.isclose(value, expected_value, abs_tol=1e-6) for (_, value), (_, expected_value)
                         in zip(samples, reference)):
                     raise ValueError(f"{name} {host} mismatch in {metric}")
-    return {r["config"]: read(root / r["directory"]) for r in results}
+        checked[name] = data
+    return checked
 
 
 if __name__ == "__main__":

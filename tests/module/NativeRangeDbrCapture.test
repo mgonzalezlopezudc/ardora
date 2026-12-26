@@ -67,6 +67,8 @@ class NativeRangeCapture : public cSimpleModule, public cListener
         if (observations != (scenario == 0 ? 2 : scenario == 4 ? 3 : 1))
             throw cRuntimeError("Incorrect captured observation count");
         output.close();
+        if (!output)
+            throw cRuntimeError("Could not write observation capture");
         std::cout << "Native ranging capture passed case " << scenario << std::endl;
     }
 
@@ -133,7 +135,6 @@ simtime-resolution = ns
 sim-time-limit = 2400ms
 seed-set = 0
 *.capture.scenario = ${case=0..7}
-*.capture.referenceId = ${case} == 0 || ${case} == 4 ? "origin" : ${case} == 1 || ${case} == 5 ? "east" : ${case} == 2 || ${case} == 6 ? "south" : "up"
 *.scenarioManager.script = ${case} == 0 ? xml("<scenario><shutdown t='800ms' module='responder'/></scenario>") : ${case} == 4 ? xml("<scenario><shutdown t='800ms' module='responder'/><startup t='1550ms' module='responder'/></scenario>") : xml("<scenario/>")
 *.firstClock.initialClockTime = 17ms
 *.secondClock.initialClockTime = 37ms

@@ -1,0 +1,31 @@
+%description:
+Convert Unix seconds to the UTC calendar used by AIS reports. Reject invalid
+epochs before narrowing to time_t or accessing an unavailable calendar.
+
+%includes:
+#include "ardora/linklayer/ais/AisUtc.h"
+
+%activity:
+using namespace inet::ais;
+const auto before = aisUtc(-0.25);
+const auto after = aisUtc(0.75);
+if (before.tm_year != 69 || before.tm_mon != 11 || before.tm_mday != 31 ||
+    before.tm_hour != 23 || before.tm_min != 59 || before.tm_sec != 59 ||
+    after.tm_year != 70 || after.tm_mon != 0 || after.tm_mday != 1 || after.tm_sec != 0)
+    throw cRuntimeError("Incorrect AIS UTC rollover");
+for (double epoch : {1e17, -1e17, 1e30, -1e30, std::ldexp(1.0, 63),
+                     std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
+    bool rejected = false;
+    try {
+        aisUtc(epoch);
+    }
+    catch (const cRuntimeError& error) {
+        rejected = std::string(error.what()).find("utcEpoch") != std::string::npos;
+    }
+    if (!rejected)
+        throw cRuntimeError("Expected AIS utcEpoch rejection for %g", epoch);
+}
+EV << "AIS UTC boundaries passed\n";
+
+%contains: stdout
+AIS UTC boundaries passed

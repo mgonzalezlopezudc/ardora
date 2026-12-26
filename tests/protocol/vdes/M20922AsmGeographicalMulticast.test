@@ -1,11 +1,8 @@
 %description:
 Deliver to inside and boundary receivers and reject an outside receiver on each edge, including an antimeridian rectangle.
 
-%includes:
+%file: test.cc
 #include "AsmDeliveryTestSupport.h"
-
-%activity:
-EV << "ASM delivery fixture compiled\n";
 
 %inifile: omnetpp.ini
 

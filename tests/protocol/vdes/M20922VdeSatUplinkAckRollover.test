@@ -3,11 +3,8 @@ Check every uplink fragment, idle burst position and retry against the 200-bit A
 Lose the final ACK in case 1 and forbid retries beyond the renewed allocation.
 Cases 2–9 cover every renewal from 6 to 13 subframes and lose all later ACKs.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

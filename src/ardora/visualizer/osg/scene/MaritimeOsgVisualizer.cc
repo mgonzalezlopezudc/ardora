@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "ardora/visualizer/osg/scene/MaritimeOsgVisualizer.h"
+#include "ardora/visualizer/osg/scene/MaritimeOsgUtils.h"
 
 #include <omnetpp/osgutil.h>
-#include <osg/Camera>
 #include <osg/Depth>
 #include <osg/LineWidth>
 #include <osg/Point>
 #include <osg/Program>
-#include <osg/ShapeDrawable>
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/Simsignals.h"
@@ -35,6 +34,7 @@ Define_Module(MaritimeOsgVisualizer);
 namespace {
 
 using namespace ::osg;
+using namespace maritime;
 
 const Vec4 brass(1, 0.53, 0.035, 1);
 const Vec4 teal(0.06, 0.88, 0.86, 1);
@@ -55,14 +55,6 @@ void transparent(Node *node)
     state->setMode(GL_BLEND, StateAttribute::ON);
     state->setRenderingHint(StateSet::TRANSPARENT_BIN);
     state->setAttributeAndModes(new Depth(Depth::LEQUAL, 0, 1, false));
-}
-
-ShapeDrawable *shape(Group *parent, Shape *part, Vec4 color)
-{
-    auto drawable = new ShapeDrawable(part);
-    drawable->setColor(color);
-    parent->addChild(drawable);
-    return drawable;
 }
 
 // Both planes use the same local coordinates, in metres relative to the
@@ -342,11 +334,6 @@ void main() {
 )glsl");
 }
 
-void box(Group *parent, Vec3 center, Vec3 size, Vec4 color)
-{
-    shape(parent, new ::osg::Box(center, size.x(), size.y(), size.z()), color);
-}
-
 void drum(Group *parent, Vec3 center, float radius, float height, Vec4 color, bool horizontal = false)
 {
     auto cylinder = new Cylinder(center, radius, height);
@@ -521,6 +508,17 @@ void main() {
     return shell;
 }
 
+void addStroke(Group *parent, Vec3Array *points, GLenum primitive, float width, float gain)
+{
+    auto geom = new Geometry();
+    geom->setVertexArray(points);
+    geom->addPrimitiveSet(new DrawArrays(primitive, 0, points->size()));
+    auto state = geom->getOrCreateStateSet();
+    state->setAttributeAndModes(new LineWidth(width));
+    state->addUniform(new Uniform("gain", gain));
+    parent->addChild(geom);
+}
+
 MatrixTransform *receptionRing(double radius, Uniform *& tintUniform, Uniform *& alphaUniform)
 {
     auto ring = new MatrixTransform();
@@ -530,17 +528,8 @@ MatrixTransform *receptionRing(double radius, Uniform *& tintUniform, Uniform *&
         double angle = i * 2.0 * M_PI / 64.0;
         points->push_back(Vec3(radius * cos(angle), radius * sin(angle), 0));
     }
-    auto addLoop = [&](float width, float gain) {
-        auto geom = new Geometry();
-        geom->setVertexArray(points);
-        geom->addPrimitiveSet(new DrawArrays(GL_LINE_LOOP, 0, points->size()));
-        auto st = geom->getOrCreateStateSet();
-        st->setAttributeAndModes(new LineWidth(width));
-        st->addUniform(new Uniform("gain", gain));
-        ring->addChild(geom);
-    };
-    addLoop(9.0f, 0.30f);
-    addLoop(3.2f, 1.0f);
+    addStroke(ring, points, GL_LINE_LOOP, 9.0f, 0.30f);
+    addStroke(ring, points, GL_LINE_LOOP, 3.2f, 1.0f);
     auto state = ring->getOrCreateStateSet();
     tintUniform = new Uniform("tint", Vec4(.25, 1., .94, 1.));
     alphaUniform = new Uniform("alpha", 1.0f);
@@ -560,22 +549,6 @@ void main() {
 }
 )glsl");
     return ring;
-}
-
-std::string shortNodeName(const cModule *module)
-{
-    if (!module)
-        return "?";
-    if (const char *dn = module->getDisplayName(); dn && *dn)
-        return dn;
-    return module->getFullName();
-}
-
-std::string truncateLabel(const std::string& text, size_t maxLen)
-{
-    if (text.size() <= maxLen)
-        return text;
-    return text.substr(0, maxLen - 3) + "...";
 }
 
 constexpr int kAcousticTickerRows = 3;
@@ -655,17 +628,8 @@ Group *dtnTransferArc(const Vec3& from, const Vec3& to, double lift, Uniform *& 
         p.z() += 4.0 * lift * t * (1.0 - t);
         pts->push_back(p);
     }
-    auto addStroke = [&](float width, float gain) {
-        auto geom = new Geometry();
-        geom->setVertexArray(pts);
-        geom->addPrimitiveSet(new DrawArrays(GL_LINE_STRIP, 0, pts->size()));
-        auto st = geom->getOrCreateStateSet();
-        st->setAttributeAndModes(new LineWidth(width));
-        st->addUniform(new Uniform("gain", gain));
-        group->addChild(geom);
-    };
-    addStroke(8.0f, 0.28f);
-    addStroke(2.8f, 1.0f);
+    addStroke(group, pts, GL_LINE_STRIP, 8.0f, 0.28f);
+    addStroke(group, pts, GL_LINE_STRIP, 2.8f, 1.0f);
 
     // Endpoint markers
     auto caps = new Geometry();
@@ -700,39 +664,8 @@ void main() {
 std::vector<osgText::Text *> createMaritimeHud(Group *world, const char *title, bool showLegend, bool showTicker,
         bool hasAcoustic, bool hasOptical, bool hasDtn, bool hasRanging)
 {
-    auto camera = new Camera();
-    camera->setReferenceFrame(Transform::ABSOLUTE_RF);
-    camera->setProjectionMatrix(Matrix::ortho2D(0, 1600, 0, 800));
-    camera->setViewMatrix(Matrix::identity());
-    camera->setRenderOrder(Camera::POST_RENDER);
-    camera->setClearMask(0);
-    camera->setAllowEventFocus(false);
-    auto state = camera->getOrCreateStateSet();
-    state->setMode(GL_DEPTH_TEST, StateAttribute::OFF);
-    state->setMode(GL_BLEND, StateAttribute::ON);
     float top = (showLegend && showTicker) ? 174.f : (showTicker ? 142.f : 78.f);
-    auto panel = new Geometry();
-    auto corners = new Vec3Array();
-    for (float x : {28.f, 590.f})
-        for (float y : {24.f, top})
-            corners->push_back(Vec3(x, y, 0));
-    auto colors = new Vec4Array();
-    colors->push_back(Vec4(.015, .068, .115, .86));
-    panel->setVertexArray(corners);
-    panel->setColorArray(colors, Array::BIND_OVERALL);
-    panel->addPrimitiveSet(new DrawArrays(GL_TRIANGLE_STRIP, 0, 4));
-    camera->addChild(panel);
-    auto makeText = [&](float x, float y, float size, const char *font, Vec4 color, const char *value) {
-        auto label = new osgText::Text();
-        label->setFont(font);
-        label->setFontResolution(64, 64);
-        label->setCharacterSize(size);
-        label->setPosition(Vec3(x, y, 0));
-        label->setColor(color);
-        label->setText(value);
-        camera->addChild(label);
-        return label;
-    };
+    auto camera = createHudPanel(world, 590.f, 24.f, top, .86f);
     auto addSwatch = [&](float x, float y, Vec4 color) {
         auto swatch = new Geometry();
         auto verts = new Vec3Array();
@@ -752,34 +685,34 @@ std::vector<osgText::Text *> createMaritimeHud(Group *world, const char *title, 
         if (hasAcoustic) {
             Vec4 c(.22f, .88f, .92f, 1.f);
             addSwatch(cursorX, legendY + 1.f, c);
-            makeText(cursorX + 18.f, legendY, 14, "DejaVuSans-Bold.ttf", c, "ACOUSTIC");
+            caption(camera, cursorX + 18.f, legendY, 14, c, "ACOUSTIC");
             cursorX += 136.f;
         }
         if (hasOptical) {
             Vec4 c(.18f, .92f, .72f, 1.f);
             addSwatch(cursorX, legendY + 1.f, c);
-            makeText(cursorX + 18.f, legendY, 14, "DejaVuSans-Bold.ttf", c, "OPTICAL");
+            caption(camera, cursorX + 18.f, legendY, 14, c, "OPTICAL");
             cursorX += 124.f;
         }
         if (hasDtn) {
             Vec4 c(.98f, .76f, .24f, 1.f);
             addSwatch(cursorX, legendY + 1.f, c);
-            makeText(cursorX + 18.f, legendY, 14, "DejaVuSans-Bold.ttf", c, "DTN CUSTODY");
+            caption(camera, cursorX + 18.f, legendY, 14, c, "DTN CUSTODY");
             cursorX += 156.f;
         }
         if (hasRanging) {
             Vec4 c(.88f, .38f, .92f, 1.f);
             addSwatch(cursorX, legendY + 1.f, c);
-            makeText(cursorX + 18.f, legendY, 14, "DejaVuSans-Bold.ttf", c, "RANGING FIX");
+            caption(camera, cursorX + 18.f, legendY, 14, c, "RANGING FIX");
         }
     }
     std::vector<osgText::Text *> rows;
     if (showTicker) {
-        makeText(46, 112, 16, "DejaVuSans-Bold.ttf", ivory, title);
+        caption(camera, 46, 112, 16, ivory, title);
         for (int i = 0; i < kAcousticTickerRows; i++)
-            rows.push_back(makeText(46, 84 - i * 24, 15, "DejaVuSansMono.ttf", Vec4(.82, .95, .97, 1), i == 0 ? "waiting for traffic..." : ""));
+            rows.push_back(caption(camera, 46, 84 - i * 24, 15, Vec4(.82, .95, .97, 1),
+                    i == 0 ? "waiting for traffic..." : "", "DejaVuSansMono.ttf"));
     }
-    world->addChild(camera);
     return rows;
 }
 
@@ -886,11 +819,9 @@ void MaritimeOsgVisualizer::initialize(int stage)
 #endif
     }
     if (displayDtnTransfers) {
-        dtnHandoffSig = registerSignal("dtnHandoff");
         dtnAdmittedSig = registerSignal("dtnAdmitted");
         bundleSubmittedSig = registerSignal("bundleSubmitted");
         bundleReceivedSig = registerSignal("bundleReceived");
-        visualizationSubjectModule->subscribe(dtnHandoffSig, this);
         visualizationSubjectModule->subscribe(dtnAdmittedSig, this);
         visualizationSubjectModule->subscribe(bundleSubmittedSig, this);
         visualizationSubjectModule->subscribe(bundleReceivedSig, this);
@@ -927,7 +858,6 @@ void MaritimeOsgVisualizer::preDelete(cComponent *root)
 #endif
         if (displayDtnTransfers) {
             if (auto subject = findModuleByPath(par("visualizationSubjectModule"))) {
-                subject->unsubscribe(dtnHandoffSig, this);
                 subject->unsubscribe(dtnAdmittedSig, this);
                 subject->unsubscribe(bundleSubmittedSig, this);
                 subject->unsubscribe(bundleReceivedSig, this);
@@ -943,6 +873,7 @@ void MaritimeOsgVisualizer::preDelete(cComponent *root)
         opticalBeams.clear();
         dtnCustodians.clear();
         dtnTransfers.clear();
+        dtnSubmissions.clear();
         tickerTexts.clear();
         if (world->getNumParents())
             world->getParent(0)->removeChild(world);
@@ -958,33 +889,25 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
         Enter_Method_Silent();
         auto transmission = check_and_cast<physicallayer::ITransmission *>(object);
         auto srcMod = dynamic_cast<cModule *>(source);
-        Coord start = transmission->getStartPosition() - origin;
-        Vec3 localPos(start.x - extent.x / 2, start.y - extent.y / 2, start.z);
-        if (srcMod && srcMod->getId() == opticalMediumId) {
+        Vec3 localPos = localPosition(transmission->getStartPosition());
+        bool optical = srcMod && srcMod->getId() == opticalMediumId;
+        if (optical) {
             auto q = transmission->getStartOrientation();
             opticalBeams.push_back({transmission->getStartTime(), transmission->getEndTime(),
                 localPos, Quat(q.v.x, q.v.y, q.v.z, q.s)});
-            if (displayTicker) {
-                auto txRadio = dynamic_cast<const cModule *>(transmission->getTransmitterRadio());
-                auto txHost = txRadio ? findContainingNode(txRadio) : nullptr;
-                auto pkt = transmission->getPacket();
-                std::string pktName = pkt ? truncateLabel(pkt->getName(), 18) : "optical";
-                int64_t bytes = pkt ? pkt->getByteLength() : 0;
-                pushTicker(opp_stringf("%5.1fs OPT %-10s %s (%lld B)",
-                    simTime().dbl(), truncateLabel(shortNodeName(txHost), 10).c_str(), pktName.c_str(), (long long)bytes));
-            }
-            return;
         }
-        double speed = transmission->getMedium()->getPropagation()->getPropagationSpeed().get();
-        waves.push_back({transmission->getStartTime(), transmission->getEndTime(), speed, localPos});
+        else {
+            double speed = transmission->getMedium()->getPropagation()->getPropagationSpeed().get();
+            waves.push_back({transmission->getStartTime(), transmission->getEndTime(), speed, localPos});
+        }
         if (displayTicker) {
             auto txRadio = dynamic_cast<const cModule *>(transmission->getTransmitterRadio());
             auto txHost = txRadio ? findContainingNode(txRadio) : nullptr;
             auto pkt = transmission->getPacket();
-            std::string pktName = pkt ? truncateLabel(pkt->getName(), 20) : "signal";
+            std::string pktName = pkt ? truncateLabel(pkt->getName(), optical ? 18 : 20) : (optical ? "optical" : "signal");
             int64_t bytes = pkt ? pkt->getByteLength() : 0;
-            pushTicker(opp_stringf("%5.1fs TX  %-10s %s (%lld B)",
-                simTime().dbl(), truncateLabel(shortNodeName(txHost), 10).c_str(), pktName.c_str(), (long long)bytes));
+            pushTicker(opp_stringf("%5.1fs %-3s %-10s %s (%lld B)",
+                simTime().dbl(), optical ? "OPT" : "TX", truncateLabel(shortNodeName(txHost), 10).c_str(), pktName.c_str(), (long long)bytes));
         }
         return;
     }
@@ -999,12 +922,14 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
         auto txMedium = transmission ? dynamic_cast<const cModule *>(transmission->getMedium()) : nullptr;
         if (!txMedium || txMedium->getId() != mediumId)
             return;
-        Coord pos = reception->getStartPosition() - origin;
-        Vec3 localPos(pos.x - extent.x / 2, pos.y - extent.y / 2, pos.z);
+        Vec3 localPos = localPosition(reception->getStartPosition());
         if (signal == receptionStartedSignal) {
             if (displayReceptions) {
                 auto& halo = receptions[rxHost->getId()];
                 halo.start = simTime();
+                // Radio aborts can omit receptionEnded. Expire an unfinished
+                // halo at the expected end without showing a successful RX.
+                halo.end = reception->getEndTime();
                 halo.active = true;
                 halo.errored = false;
                 halo.center = localPos;
@@ -1034,26 +959,18 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
         return;
     }
 #endif
-    if (displayDtnTransfers && (signal == dtnHandoffSig || signal == bundleSubmittedSig || signal == bundleReceivedSig)) {
+    if (displayDtnTransfers && (signal == bundleSubmittedSig || signal == bundleReceivedSig)) {
         Enter_Method_Silent();
         auto srcMod = dynamic_cast<cModule *>(source);
         auto host = srcMod ? findContainingNode(srcMod) : nullptr;
         if (!host)
             return;
         Vec3 pos = hostLocalPosition(host);
-        if (signal == dtnHandoffSig) {
-            auto& beacon = dtnCustodians[host->getId()];
-            beacon.updated = simTime();
-            beacon.holding = true;
-            beacon.center = pos;
-            if (displayTicker)
-                pushTicker(opp_stringf("%5.1fs DTN %-10s custody buffered",
-                    simTime().dbl(), truncateLabel(shortNodeName(host), 10).c_str()));
-        }
-        else if (signal == bundleSubmittedSig) {
-            lastDtnSenderHostId = host->getId();
-            lastDtnSenderPos = pos;
-            lastDtnSubmitTime = simTime();
+        auto packet = check_and_cast<Packet *>(object);
+        while (!dtnSubmissions.empty() && simTime() - dtnSubmissions.front().submitted > dtnTransferPersistence)
+            dtnSubmissions.pop_front();
+        if (signal == bundleSubmittedSig) {
+            dtnSubmissions.push_back({packet->getTreeId(), simTime(), host->getId(), pos});
             auto it = dtnCustodians.find(host->getId());
             if (it != dtnCustodians.end()) {
                 it->second.holding = false;
@@ -1068,12 +985,14 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
             beacon.updated = simTime();
             beacon.holding = false;
             beacon.center = pos;
-            if (lastDtnSenderHostId != -1 && lastDtnSenderHostId != host->getId() &&
-                (simTime() - lastDtnSubmitTime) <= dtnTransferPersistence)
-            {
-                dtnTransfers.push_back({simTime(), lastDtnSenderHostId, host->getId(), lastDtnSenderPos, pos});
+            // BundleUdpCla creates a fresh packet per datagram. Its UDP copies
+            // share the tree ID, including the scheduled submission observation.
+            auto sender = std::find_if(dtnSubmissions.begin(), dtnSubmissions.end(),
+                    [packet](const auto& item) { return item.treeId == packet->getTreeId(); });
+            if (sender != dtnSubmissions.end() && sender->senderId != host->getId()) {
+                dtnTransfers.push_back({simTime(), sender->senderId, host->getId(), sender->senderPos, pos});
                 if (displayTicker) {
-                    auto senderHost = getSimulation()->getModule(lastDtnSenderHostId);
+                    auto senderHost = getSimulation()->getModule(sender->senderId);
                     pushTicker(opp_stringf("%5.1fs XFR %-8s-> %-8s bundle",
                         simTime().dbl(), truncateLabel(shortNodeName(senderHost), 8).c_str(),
                         truncateLabel(shortNodeName(host), 8).c_str()));
@@ -1096,6 +1015,9 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
             beacon.updated = simTime();
             beacon.holding = true;
             beacon.center = hostLocalPosition(host);
+            if (displayTicker)
+                pushTicker(opp_stringf("%5.1fs DTN %-10s custody buffered",
+                    simTime().dbl(), truncateLabel(shortNodeName(host), 10).c_str()));
         }
         return;
     }
@@ -1108,7 +1030,7 @@ void MaritimeOsgVisualizer::receiveSignal(cComponent *source, simsignal_t signal
             const auto res = estimator->getResult();
             if (res.status == RuntimeRangePositionEstimator::Status::VALID && res.position) {
                 const Coord estCoord((*res.position)[0], (*res.position)[1], (*res.position)[2]);
-                const Vec3 estLocal = position(estCoord);
+                const Vec3 estLocal = localPosition(estCoord);
                 const Vec3 trueLocal = hostLocalPosition(host);
                 auto& fix = rangingFixes[host->getId()];
                 fix.updated = simTime();
@@ -1156,13 +1078,18 @@ Vec3 MaritimeOsgVisualizer::contactPosition(int hostId, const Vec3& fallback) co
     return fallback;
 }
 
+Vec3 MaritimeOsgVisualizer::localPosition(const Coord& point) const
+{
+    // Mobility, radio events and ranging estimates already use metres.
+    Coord delta = point - origin;
+    return Vec3(delta.x - extent.x / 2, delta.y - extent.y / 2, delta.z);
+}
+
 Vec3 MaritimeOsgVisualizer::hostLocalPosition(const cModule *host) const
 {
     if (host) {
-        if (auto mob = dynamic_cast<IMobility *>(host->getSubmodule("mobility"))) {
-            Coord c = mob->getCurrentPosition() - origin;
-            return Vec3(c.x - extent.x / 2, c.y - extent.y / 2, c.z);
-        }
+        if (auto mob = dynamic_cast<IMobility *>(host->getSubmodule("mobility")))
+            return localPosition(mob->getCurrentPosition());
     }
     return Vec3();
 }
@@ -1269,7 +1196,7 @@ void MaritimeOsgVisualizer::updateReceptions() const
 {
     for (auto it = receptions.begin(); it != receptions.end(); ) {
         auto& halo = it->second;
-        if (!halo.active && (simTime() - halo.end) >= receptionPersistence) {
+        if (halo.active ? simTime() >= halo.end : simTime() - halo.end >= receptionPersistence) {
             if (halo.ring)
                 world->removeChild(halo.ring);
             it = receptions.erase(it);

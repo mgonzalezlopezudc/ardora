@@ -89,7 +89,8 @@ def main():
                     stream.write(json.dumps(result) + "\n")
     (output / "results.json").write_text(json.dumps(results, indent=2))
     failures = sum(bool(row["status"] or "error" in row) for row in results)
-    changed = digest(Path(provenance["binary"])) != provenance["binary_sha256"]
+    changed = any(digest(Path(provenance[key])) != provenance[key + "_sha256"]
+                  for key in ("binary", "inet_binary"))
     inputs_changed = input_hashes(ROOT, {str(Path(entry["ini"]).parent) for entry in entries}) != provenance["inputs"]
     (output / "summary.json").write_text(json.dumps(dict(list_only=args.list, requested=len(entries),
         enumerated=len(tasks), results=len(results), failures=failures, library_changed=changed, inputs_changed=inputs_changed,

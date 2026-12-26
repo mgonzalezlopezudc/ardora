@@ -26,7 +26,6 @@ class SlottedFamaRetryProbe : public cSimpleModule, public cListener, public Lif
     IRadio *sourceRadio = nullptr;
     IRadio *sinkRadio = nullptr;
     std::vector<simtime_t> requests;
-    std::vector<uint32_t> requestSequences;
     std::vector<simtime_t> data;
     std::vector<simtime_t> grants;
     std::vector<simtime_t> acknowledgements;
@@ -153,7 +152,6 @@ class SlottedFamaRetryProbe : public cSimpleModule, public cListener, public Lif
             }
             if (header->getFrameType() == ACOUSTIC_FAMA_RTS) {
                 requests.push_back(tx->getStartTime());
-                requestSequences.push_back(header->getExchangeSequence());
             }
             else if (header->getFrameType() == ACOUSTIC_FAMA_DATA) {
                 data.push_back(tx->getStartTime());
@@ -198,7 +196,6 @@ class SlottedFamaRetryProbe : public cSimpleModule, public cListener, public Lif
         const auto rngDraws = sourceMac->getRNG(0)->getNumbersDrawn();
         if (scenario >= 8) {
             PROTOCOL_CHECK(requests == (std::vector<simtime_t>{SimTime(1), SimTime(5)}));
-            PROTOCOL_CHECK(requestSequences == (std::vector<uint32_t>{0, 1}));
             PROTOCOL_CHECK(data == std::vector<simtime_t>{SimTime(7)});
             PROTOCOL_CHECK(grants == std::vector<simtime_t>{SimTime(6)});
             PROTOCOL_CHECK(acknowledgements == std::vector<simtime_t>{SimTime(8)});

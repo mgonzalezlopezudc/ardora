@@ -92,6 +92,22 @@ const auto replaceCrc = [](std::vector<uint8_t>& full) {
     for (int i = 0; i < 4; ++i)
         full[full.size() - 4 + i] = crc >> (24 - 8 * i);
 };
+// Link ID 11 belongs to VDE, even for a payload that fits its frame.
+{
+    auto message = makeShared<AsmMitdmaMessage>();
+    message->setSourceId(0x12345678);
+    message->setSessionId(3);
+    message->setBlockCounter(1);
+    bool rejected = false;
+    try {
+        encodeAsmMitdmaFrame(11, message);
+    }
+    catch (const cRuntimeError& error) {
+        rejected = std::string(error.what()).find("Invalid ASM Link ID") != std::string::npos;
+    }
+    if (!rejected)
+        throw cRuntimeError("Expected the ASM encoder to reject Link ID 11");
+}
 // Full-capacity Table 27 blocks in all six terrestrial modes, and a
 // one-bit overclaim in the Data count field with an independently valid CRC.
 for (const auto& [link, capacity, bytes] : std::array<std::tuple<int, int, int>, 6>{{

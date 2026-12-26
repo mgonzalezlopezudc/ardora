@@ -67,8 +67,10 @@ class ImportedAcousticMediumProbe : public cSimpleModule, public cListener
             PROTOCOL_CHECK(cached == 0);
             PROTOCOL_CHECK(arrivalsVerified == (scenario == 1 ? 2 : 1));
             PROTOCOL_CHECK(packets == (scenario == 3 ? 0 : scenario == 1 ? 2 : 1));
-            if (savedLoss)
+            if (scenario == 0) {
+                PROTOCOL_CHECK(savedLoss != nullptr);
                 PROTOCOL_CHECK(std::abs(savedLoss->computePathLoss(Hz(11520)) - 9e-5) < 1e-14);
+            }
             EV_INFO << "Imported medium scenario " << scenario << " verified\n";
         }
         else {

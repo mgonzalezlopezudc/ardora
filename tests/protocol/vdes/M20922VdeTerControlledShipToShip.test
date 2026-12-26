@@ -3,11 +3,8 @@ Check separate link results and original identities. Lose the second-hop allocat
 
 %extraargs: -r 0..2
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

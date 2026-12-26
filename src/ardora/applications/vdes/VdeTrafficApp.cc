@@ -56,10 +56,11 @@ class VdeTrafficApp : public ApplicationBase, public VdeSocket::Callback
         const auto size = par("payloadBytes").intValue();
         if (size < -1 || size > UINT16_MAX)
             throw cRuntimeError("VDE payloadBytes must be -1 or a 16-bit byte count");
+        const bool paging = par("paging");
         std::vector<uint8_t> payload;
-        if (size < 0)
+        if (size < 0 && !paging)
             payload.assign(text.begin(), text.end());
-        else {
+        else if (!paging) {
             payload.resize(size);
             if (!text.empty())
                 for (size_t i = 0; i < payload.size(); i++)
@@ -68,7 +69,7 @@ class VdeTrafficApp : public ApplicationBase, public VdeSocket::Callback
         const auto source = par("sourceId").intValue();
         if (source < 0 || static_cast<uint64_t>(source) > UINT32_MAX)
             throw cRuntimeError("VDE sourceId must fit the 32-bit wire identifier");
-        const auto request = par("paging").boolValue() ? socket.page(destination, par("expiry")) :
+        const auto request = paging ? socket.page(destination, par("expiry")) :
             par("allocated").boolValue() ? socket.sendSegment(destination, payload, par("expiry"), source) :
             socket.sendShortData(destination, payload, mode, par("expiry"), source);
         EV_INFO << "Submitted VDE request " << request << " to " << destination << ", " << payload.size() << " bytes" << endl;

@@ -1,19 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <algorithm>
-#include <cmath>
-
-#include "inet/common/ModuleAccess.h"
-#include "inet/mobility/contract/IMobility.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerMedium.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerRadio.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
-#include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
-#include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmitter.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
-#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
-#include "inet/physicallayer/wireless/common/radio/packetlevel/ReceptionResult.h"
-#include "inet/physicallayer/wireless/generic/GenericPhyHeader_m.h"
 
 namespace inet::physicallayer {
 

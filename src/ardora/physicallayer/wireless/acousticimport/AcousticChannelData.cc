@@ -306,15 +306,19 @@ AcousticChannelData::Dataset readDatasetVersion(const std::string& directory,
                 throw cRuntimeError("Duplicate JSON member '%s'", value.get<std::string>().c_str());
             return true;
         };
-        Json manifest;
+        std::string bytes;
         if (files)
-            manifest = Json::parse(files->read(files->resolve("manifest.json")), callback);
+            bytes = files->read(files->resolve("manifest.json"));
         else {
             std::ifstream manifestFile(directory + "/manifest.json", std::ios::binary);
             if (!manifestFile)
                 throw cRuntimeError("Cannot open manifest.json");
-            manifest = Json::parse(manifestFile, callback);
+            bytes.assign(std::istreambuf_iterator<char>(manifestFile), {});
         }
+        // The JSON lexer treats a raw zero byte as end of input.
+        if (bytes.find('\0') != std::string::npos)
+            throw cRuntimeError("Unexpected NUL byte in manifest.json");
+        auto manifest = Json::parse(bytes, callback);
         std::set<std::string> keys {"schemaVersion", "datasetId", "sources", "coordinateFrame", "validTimeS",
             "endpoints", "positionToleranceM", "linksSha256", "timeReference", "simulationTimeScaleExponent",
             "referenceDistanceM", "gainConvention", "pathAggregation", "antennaGainConvention",
@@ -331,7 +335,8 @@ AcousticChannelData::Dataset readDatasetVersion(const std::string& directory,
         AcousticChannelData::Dataset result;
         result.id = identifier(manifest["datasetId"]);
         const auto& scale = manifest["simulationTimeScaleExponent"];
-        if (!scale.is_number_integer() || scale < -18 || scale > 0)
+        if (!scale.is_number_integer() || (scale.is_number_unsigned() && scale.get<uint64_t>() != 0) ||
+                scale < -18 || scale > 0)
             throw cRuntimeError("Unsupported time exponent");
         int exponent = scale.get<int>();
         if (limits != nullptr && (exponent != -9 || SimTime::getScaleExp() != -9))
@@ -429,7 +434,6 @@ AcousticChannelData::Dataset readDatasetVersion(const std::string& directory,
             result.referenceFrequencyHz < result.lowFrequencyHz || result.referenceFrequencyHz > result.highFrequencyHz)
             throw cRuntimeError("Invalid frequency range");
 
-        std::string bytes;
         if (files) {
             bytes = files->read(files->resolve("links.csv"));
             if (channelimport::sha256(bytes) != manifest["linksSha256"].get<std::string>())

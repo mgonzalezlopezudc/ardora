@@ -141,7 +141,6 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
     struct FrameEvent
     {
         simtime_t time;
-        uint8_t type;
         uint8_t flags;
         uint64_t length;
         int session;
@@ -156,7 +155,6 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
     std::vector<FrameEvent> acknowledgements;
     std::vector<FrameEvent> terminationsSent;
     std::vector<FrameEvent> terminationsReceived;
-    std::vector<FrameEvent> rejectsSent;
     std::vector<uint8_t> wireSession1;
     std::vector<uint8_t> wireSession2;
     std::vector<simtime_t> deletionTimes;
@@ -282,6 +280,8 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
         if (length == b(0))
             return;
         if (localPort != activeSrcPort) {
+            if (!sent.unread.empty() || !received.unread.empty())
+                throw cRuntimeError("Incomplete TCPCL frame before session change");
             activeSrcPort = localPort;
             ++currentSession;
             sent = Stream{};
@@ -312,29 +312,29 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
                 const auto segLen = readUnsigned(frame, dataOffset - 8, 8);
                 if (dataOffset + segLen != frame.size())
                     throw cRuntimeError("Inconsistent observed segment length");
-                segments.push_back({simTime(), 1, frame[1], segLen, currentSession});
+                segments.push_back({simTime(), frame[1], segLen, currentSession});
                 auto& wire = currentSession == 1 ? wireSession1 : wireSession2;
                 wire.insert(wire.end(), frame.begin() + dataOffset, frame.end());
             }
             else if (!outbound && frame.front() == 2) {
                 if (readUnsigned(frame, 2, 8) != 0)
                     throw cRuntimeError("Wrong acknowledged transfer ID");
-                acknowledgements.push_back({simTime(), 2, frame[1], readUnsigned(frame, 10, 8), currentSession});
+                acknowledgements.push_back({simTime(), frame[1], readUnsigned(frame, 10, 8), currentSession});
             }
             else if (outbound && frame.front() == 5)
-                terminationsSent.push_back({simTime(), 5, frame[1], frame[2], currentSession});
+                terminationsSent.push_back({simTime(), frame[1], frame[2], currentSession});
             else if (!outbound && frame.front() == 5)
-                terminationsReceived.push_back({simTime(), 5, frame[1], frame[2], currentSession});
+                terminationsReceived.push_back({simTime(), frame[1], frame[2], currentSession});
             else if (outbound && frame.front() == 6)
-                rejectsSent.push_back({simTime(), 6, frame[1], frame[2], currentSession});
+                throw cRuntimeError("Unexpected MSG_REJECT sent on TCPCL session");
         }
     }
 
     using cListener::finish;
     void finish() override
     {
-        if (!rejectsSent.empty())
-            throw cRuntimeError("Unexpected MSG_REJECT sent on TCPCL session");
+        if (!sent.unread.empty() || !received.unread.empty())
+            throw cRuntimeError("Incomplete TCPCL frame at the end of the last session");
         if (caseNumber == 0 || caseNumber == 1 || caseNumber == 3) {
             if (admittedCount != 1 || segments.size() != 2 || acknowledgements.size() != 2 ||
                 segments[0].flags != 2 || segments[1].flags != 1 || segments[0].length != 48 ||
@@ -401,9 +401,6 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected reports across restart and recovery");
         }
     }
-
-  public:
-    ~TcpResidenceObserver() override { unsubscribeAll(); }
 };
 
 Define_Module(TcpResidenceObserver);

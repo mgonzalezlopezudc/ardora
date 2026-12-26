@@ -2,7 +2,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.vdes.VdesShoreStation;
 import ardora.node.vdes.VdesVessel;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple VdeTerShoreSharingProbe
@@ -66,14 +65,7 @@ network VdeTerShoreSharingFixture
             initialY = 0m;
             initialZ = 0m;
         }
-        scriptedRadio: VdesRadio if handoffCase != 0 {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.analogModel.defaultCenterFrequency = 157.2375MHz;
-            receiver.analogModel.defaultBandwidth = 100kHz;
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scriptedRadio: ScriptedVdeTerRadio if handoffCase != 0;
     connections allowunconnected:
         probe.scriptedOut --> scriptedRadio.upperLayerIn if handoffCase != 0;
 }

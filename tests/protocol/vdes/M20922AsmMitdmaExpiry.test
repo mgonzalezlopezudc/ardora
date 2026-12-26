@@ -1,11 +1,8 @@
 %description:
 Lose a chain continuation, check the announced span and reuse the same session ID in the next UTC frame.
 
-%includes:
+%file: test.cc
 #include "AsmMitdmaTestSupport.h"
-
-%activity:
-EV << "ASM MITDMA fixture compiled\n";
 
 %inifile: omnetpp.ini
 

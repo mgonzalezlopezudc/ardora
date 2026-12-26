@@ -64,6 +64,43 @@ void VdeTerMac::startReceiveSession(uint32_t peer, uint32_t originalSource, uint
     receiveSessions[peer] = std::move(session);
 }
 
+bool VdeTerReceiveSession::storeFragment(int ordinal, Fragment fragment)
+{
+    const auto previous = fragments.find(ordinal);
+    if (previous != fragments.end())
+        return previous->second.bytes == fragment.bytes;
+
+    const auto candidate = ordinal == 0 ? VdeTerUnsignedSegment::readHeader(fragment.bytes) : header;
+    if (ordinal == 0 && !candidate)
+        return false;
+    if (candidate) {
+        const size_t length = VdeTerUnsignedSegment::HEADER_BYTES + candidate->payloadBytes;
+        // A mode change requires a fully acknowledged prefix. All outstanding
+        // positions after the first gap therefore use the same capacity.
+        const auto fits = [&](int number, const Fragment& part) {
+            const size_t offset = contiguousBytes + (number - firstMissing) * fragment.capacity;
+            return offset < length && part.bytes.size() == std::min(length - offset, fragment.capacity);
+        };
+        if (!fits(ordinal, fragment))
+            return false;
+        if (ordinal == 0) {
+            if (broadcast && length > fragment.capacity * VdeTerDataFragmentSerializer::MAX_FRAME_FRAGMENTS)
+                return false;
+            // Do not contradict a positive acknowledgment for a buffered fragment.
+            for (const auto& entry : fragments)
+                if (entry.second.capacity != fragment.capacity || !fits(entry.first, entry.second))
+                    return false;
+            header = candidate;
+        }
+    }
+    fragments.emplace(ordinal, std::move(fragment));
+    for (auto next = fragments.find(firstMissing); next != fragments.end(); next = fragments.find(firstMissing)) {
+        contiguousBytes += next->second.bytes.size();
+        ++firstMissing;
+    }
+    return true;
+}
+
 void VdeTerMac::processFragment(const VdeTerDataFragment& fragment, int64_t slot, VdeTerMap map, uint8_t linkId, double meanSnir)
 {
     const auto peer = fragment.getSourceId();
@@ -114,39 +151,15 @@ void VdeTerMac::processFragment(const VdeTerDataFragment& fragment, int64_t slot
     std::vector<uint8_t> bytes;
     for (size_t i = 0; i < fragment.getPayloadArraySize(); i++)
         bytes.push_back(fragment.getPayload(i));
-    if (ordinal == 0) {
-        const auto header = VdeTerUnsignedSegment::readHeader(bytes);
-        if (!header || (session.header && session.header->sequence != header->sequence) ||
-            (session.broadcast && header->payloadBytes + VdeTerUnsignedSegment::HEADER_BYTES >
-                capacity * VdeTerDataFragmentSerializer::MAX_FRAME_FRAGMENTS)) {
-            scheduleDataSession();
-            return;
-        }
-        session.header = header;
-    }
-    if (session.header && ordinal == session.firstMissing) {
-        const auto length = size_t(VdeTerUnsignedSegment::HEADER_BYTES + session.header->payloadBytes);
-        if (session.contiguousBytes >= length ||
-            bytes.size() != std::min(length - session.contiguousBytes, size_t(capacity))) {
-            scheduleDataSession();
-            return;
-        }
-    }
-    const auto previous = session.fragments.find(ordinal);
-    if (previous != session.fragments.end() && previous->second.bytes != bytes) {
+    if (!session.storeFragment(ordinal, {std::move(bytes), static_cast<size_t>(capacity)})) {
         scheduleDataSession();
         return;
     }
-    session.fragments.try_emplace(ordinal, VdeTerReceiveSession::Fragment{std::move(bytes), static_cast<size_t>(capacity)});
     current.ordinals[position] = ordinal;
     current.received |= 1u << position;
     current.quality.add(meanSnir, linkId);
     if (position == count - 1)
         current.continuation = fragment.getContinueResource();
-    for (auto next = session.fragments.find(session.firstMissing); next != session.fragments.end(); next = session.fragments.find(session.firstMissing)) {
-        session.contiguousBytes += next->second.bytes.size();
-        session.firstMissing++;
-    }
     holdUsedAssignment(assignment, frame);
     tryDeliverSegment(session, reply);
     scheduleDataSession();
@@ -166,12 +179,8 @@ void VdeTerMac::tryDeliverSegment(VdeTerReceiveSession& session, int64_t replySl
     indication->setPayloadArraySize(session.header->payloadBytes);
     indication->setChunkLength(B(segmentBytes));
     size_t written = 0;
-    size_t read = 0;
     for (int ordinal = 0; ordinal < session.firstMissing; ordinal++) {
         const auto& fragment = session.fragments.at(ordinal);
-        if (fragment.bytes.size() != std::min(fragment.capacity, segmentBytes - read))
-            return;
-        read += fragment.bytes.size();
         for (size_t i = ordinal == 0 ? VdeTerUnsignedSegment::HEADER_BYTES : 0; i < fragment.bytes.size(); i++)
             indication->setPayload(written++, fragment.bytes[i]);
     }

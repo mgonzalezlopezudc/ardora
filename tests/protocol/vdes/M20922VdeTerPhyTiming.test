@@ -1,11 +1,8 @@
 %description:
 Verify the Link ID 11 and 17 RF intervals, capacities and independent wire vectors.
 
-%includes:
+%file: test.cc
 #include "VdeTerPhyTestSupport.h"
-
-%activity:
-EV << "VDE-TER PHY fixture compiled\n";
 
 %inifile: omnetpp.ini
 

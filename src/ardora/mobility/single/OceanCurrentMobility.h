@@ -33,7 +33,7 @@ class INET_API OceanCurrentMobility : public MovingMobilityBase
   protected:
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override;
-    virtual void initializePosition() override;
+    virtual void setInitialPosition() override;
     virtual void orient() override;
     virtual void move() override;
 

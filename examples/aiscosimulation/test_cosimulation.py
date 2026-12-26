@@ -16,6 +16,14 @@ from cosim_protocol import OPERATIONAL, WireSession, floating, read_transcript, 
 from run_cosimulation import EXAMPLE, ROOT, compare, import_analysis, launch
 
 
+def session_header():
+    digest = "f" * 64
+    return dict(type="session", transcript_version=1, wire_version=1, configuration=OPERATIONAL,
+                  seed=0, peer_version="1", peer_configuration={},
+                  build_sha256={"inet_executable": digest},
+                  fixture_sha256={"AisClosedLoop.ned": digest, "omnetpp.ini": digest})
+
+
 class WireTests(unittest.TestCase):
     hello = b"HELLO\t1\t-6\t1000000\t1\t43.375\t-8.375\t1\nSTATE\tv1\t0\t0\t0\t2\t0\t90\n"
     finish = b"FINISH\t1\t1000000\t1\t0\nSTATE\tv1\t0\t2\t0\t2\t0\t90\n"
@@ -37,11 +45,7 @@ class WireTests(unittest.TestCase):
             session.validate_response(b"FINISHED\t1\t999999\n")
 
     def test_record_requires_the_launcher_completion(self):
-        digest = "f" * 64
-        header = dict(type="session", transcript_version=1, wire_version=1, configuration=OPERATIONAL,
-                      seed=0, peer_version="1", peer_configuration={},
-                      build_sha256={"inet_executable": digest},
-                      fixture_sha256={"AisClosedLoop.ned": digest, "omnetpp.ini": digest})
+        header = session_header()
         with TemporaryDirectory() as temp:
             path = Path(temp) / "session.jsonl"
             with path.open("w") as stream:
@@ -129,11 +133,7 @@ class ComparisonTests(unittest.TestCase):
 
 class PublicationTests(unittest.TestCase):
     def test_refuses_to_publish_unaccepted_recording(self):
-        digest = "f" * 64
-        header = dict(type="session", transcript_version=1, wire_version=1, configuration=OPERATIONAL,
-                      seed=0, peer_version="1", peer_configuration={},
-                      build_sha256={"inet_executable": digest},
-                      fixture_sha256={"AisClosedLoop.ned": digest, "omnetpp.ini": digest})
+        header = session_header()
         for failure in ("missing marker", "wrong marker", "process exit", "bad footer",
                         "missing final exchange", "unfinished write", "export"):
             with self.subTest(failure=failure), TemporaryDirectory() as temp:
@@ -225,11 +225,7 @@ class ProcessTests(unittest.TestCase):
         with TemporaryDirectory() as temp:
             run = Path(temp) / "motion"
             self.command("--config", "MotionOnly", "--seed", 0, "--output-dir", run)
-            exchanges = [json.loads(line) for line in (run / "exchanges.jsonl").read_text().splitlines()]
-            session = WireSession(-6)
-            for exchange in exchanges:
-                session.begin_request(exchange["request"].encode())
-                session.validate_response(exchange["response"].encode())
+            for session in self.requests(run):
                 if session.index == 2:
                     state = session.states["v1"]
                     self.assertEqual((state.x, state.y, state.heading), (2, 1, 270))
@@ -292,6 +288,19 @@ network MismatchedReportingSystem extends AisClosedLoop
                 session.validate_response(exchange["response"].encode())
                 yield session
 
+    def assert_mobility_updates(self, run, expected):
+        vector_file = run / "mobility.csv"
+        subprocess.run(["opp_scavetool", "export", "-F", "CSV-R",
+                        "-f", 'name =~ "mobilityUpdates:vector"', "-o", str(vector_file),
+                        *map(str, run.glob("*.vec"))], timeout=20, check=True,
+                       capture_output=True)
+        with vector_file.open(newline="") as stream:
+            vectors = [row for row in csv.DictReader(stream) if row["type"] == "vector"]
+        self.assertEqual(len(vectors), 2)
+        for row in vectors:
+            times = list(map(float, row["vectime"].split()))
+            self.assertEqual([tick for tick in times if tick > 0], expected)
+
     def test_motion_and_periodic_variants(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
@@ -307,17 +316,7 @@ network MismatchedReportingSystem extends AisClosedLoop
                         self.assertEqual((v1.x, v1.y, v1.heading), (2, 1, 270))
                         self.assertEqual(session.states["v2"].x, 4)
                     if name == "MotionOnlyPeriodic":
-                        vector_file = run / "mobility.csv"
-                        subprocess.run(["opp_scavetool", "export", "-F", "CSV-R",
-                                        "-f", 'name =~ "mobilityUpdates:vector"', "-o", str(vector_file),
-                                        *map(str, run.glob("*.vec"))], timeout=20, check=True,
-                                       capture_output=True)
-                        with vector_file.open(newline="") as stream:
-                            vectors = [row for row in csv.DictReader(stream) if row["type"] == "vector"]
-                        self.assertEqual(len(vectors), 2)
-                        for row in vectors:
-                            times = list(map(float, row["vectime"].split()))
-                            self.assertEqual([tick for tick in times if tick > 0], [1, 2])
+                        self.assert_mobility_updates(run, [1, 2])
 
     def test_receiver_local_reports_and_final_boundary(self):
         _, read_run = import_analysis()
@@ -542,16 +541,7 @@ raise SystemExit(peer.main())
                     with self.assertRaisesRegex(ValueError, "exited"):
                         launch("MotionOnlyPeriodic", 0, run, peer_script=peer)
                     self.assertIn(diagnostic, (run / "simulator.stderr").read_text())
-                    output = run / "mobility.csv"
-                    subprocess.run(["opp_scavetool", "export", "-F", "CSV-R", "-f",
-                                    'name =~ "mobilityUpdates:vector"', "-o", str(output),
-                                    *map(str, run.glob("*.vec"))], check=True, capture_output=True, timeout=20)
-                    with output.open(newline="") as stream:
-                        vectors = [row for row in csv.DictReader(stream) if row["type"] == "vector"]
-                    self.assertEqual(len(vectors), 2)
-                    for row in vectors:
-                        times = list(map(float, row["vectime"].split()))
-                        self.assertEqual([tick for tick in times if tick > 0], [1])
+                    self.assert_mobility_updates(run, [1])
 
     def test_operational_record_replay(self):
         with TemporaryDirectory() as temp:

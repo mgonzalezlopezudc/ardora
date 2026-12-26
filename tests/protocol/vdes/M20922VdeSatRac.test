@@ -1,11 +1,8 @@
 %description:
 Check pair-A RAC opportunities and higher-priority equipment admission.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

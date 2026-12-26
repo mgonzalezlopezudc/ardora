@@ -1,11 +1,8 @@
 %description:
 Recover a repeat-enabled scheduled broadcast and count deliveries including a replay near the 20-minute deadline.
 
-%includes:
+%file: test.cc
 #include "AsmDeliveryTestSupport.h"
-
-%activity:
-EV << "ASM delivery fixture compiled\n";
 
 %inifile: omnetpp.ini
 

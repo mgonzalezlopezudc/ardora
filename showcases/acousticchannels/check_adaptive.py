@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Validate acoustic modem choices, completion times, decoding and emitted energy."""
-import json
 import math
 from pathlib import Path
 import re
 import sys
 
-from check_listening import read
+from check_listening import campaign, read
 
 
 # R and F identify robust and fast transmissions. A dash means no reception.
@@ -24,6 +23,13 @@ CASES = {
     "ModemGap": ("RFRFFF", "1-1111"),
     "ModemOverlap": ("RRRFFF", "111111"),
 }
+
+
+def check_forward_energy(scalar, name, energy):
+    actual = float(re.search(r"^scalar \S+\.transmitter\.transmitter radiatedEnergy (\S+)", scalar, re.M)[1]) * 1e9
+    if not math.isclose(energy, actual, rel_tol=1e-10):
+        raise ValueError(f"{name} expected {energy} nJ, got {actual}")
+    return actual
 
 
 def verify(directory, name, reference):
@@ -60,21 +66,12 @@ def verify(directory, name, reference):
                                            for (t, x), (u, y) in zip(observed, ratios)):
         raise ValueError(f"{name} unexpected measured SNIR")
     scalar = next(directory.glob("*.sca")).read_text()
-    actual = float(re.search(r"^scalar \S+\.transmitter\.transmitter radiatedEnergy (\S+)", scalar, re.M)[1]) * 1e9
-    if not math.isclose(energy, actual, rel_tol=1e-10):
-        raise ValueError(f"{name} expected {energy} nJ, got {actual}")
+    actual = check_forward_energy(scalar, name, energy)
     print(name, modes, outcomes, f"{actual:g} nJ")
 
 
 def main(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete adaptive modem comparison")
-    runs = {}
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        runs[result["config"]] = root / result["directory"]
+    runs = dict(campaign(root, CASES))
     reference = read(runs["ModemRobust"])["receiver", "minSnir:vector"][0][1]
     if not math.isfinite(reference) or reference <= 0:
         raise ValueError("Invalid reference SNIR")

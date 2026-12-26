@@ -1,11 +1,8 @@
 %description:
 Verify that satellite data authorization expires across a change in link context.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

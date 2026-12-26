@@ -10,8 +10,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-INK, TITLE, MUTED, BLUE, SEA, OCHRE = "#103550", "#0c2d48", "#4b6b82", "#2856a1", "#00776f", "#d98218"
-LIGHT, GRID = "#eef5f9", "#c9dbe7"
+INK, MUTED, BLUE, SEA, OCHRE = "#103550", "#4b6b82", "#2856a1", "#00776f", "#d98218"
+GRID = "#c9dbe7"
 FONT_STACK = "Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 plt.rcParams.update({"svg.fonttype": "none", "svg.hashsalt": "maritime",
                      "font.family": "sans-serif",
@@ -64,7 +64,6 @@ class Diagram:
         prefix = f"flt-{name}-{self.icon_counter}-"
         for gid in set(_re.findall(r'\bid="([^"]+)"', raw)):
             raw = raw.replace(f'id="{gid}"', f'id="{prefix}{gid}"').replace(f'url(#{gid})', f'url(#{prefix}{gid})')
-        ET.register_namespace("", "http://www.w3.org/2000/svg")
         icon = ET.fromstring(raw)
         icon.attrib.update(x=str(x-size/2), y=str(y-size/2), width=str(size), height=str(size),
                            preserveAspectRatio="xMidYMid meet")

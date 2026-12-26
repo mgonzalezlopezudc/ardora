@@ -85,6 +85,7 @@ class INET_API RuntimeRangePositionEstimator : public ApplicationBase
 
     std::array<double, 3> getDeadReckonedPosition(simtime_t at) const;
     void reevaluate();
+    bool discardExpiredSamples();
     void scheduleExpiry();
     void notifyResultChange(const Result& previous);
     void validateCaller(const cModule *caller, const cModule& producer) const;

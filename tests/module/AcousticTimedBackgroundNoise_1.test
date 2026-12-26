@@ -66,6 +66,12 @@ cmdenv-stop-batch-on-error = false
 %exitcode: 1
 %contains: stdout
 Timed acoustic noise verified
+%contains-regex: stderr
+(?:Acoustic noise schedule must start at zero and use increasing nonnegative times and scales[\s\S]*?){3}
+%contains: stderr
+Acoustic noise scale schedule requires at most 1024 time and multiplier pairs
+%contains: stderr
+Invalid acoustic noise value 'nan'
 %contains: stderr
 Acoustic noise schedule times must remain distinct at the configured simulation time resolution
 %contains: stdout

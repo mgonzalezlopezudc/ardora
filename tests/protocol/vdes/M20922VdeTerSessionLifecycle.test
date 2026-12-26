@@ -1,11 +1,8 @@
 %description:
 Stop or crash a vessel after actual data RF and before its acknowledgment. Restart and verify an independent transfer.
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

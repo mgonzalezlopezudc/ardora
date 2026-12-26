@@ -76,8 +76,7 @@ def check_ned_roles(app, doctree):
 
 
 @cache
-def svg_normalized_width(svg_path):
-    """Compute a display width (px) so SVG labels render consistently near 13.5px."""
+def _svg_metrics(svg_path):
     try:
         text = Path(svg_path).read_text(errors="ignore")
     except OSError:
@@ -89,6 +88,15 @@ def svg_normalized_width(svg_path):
     if vw <= 0 or vh <= 0:
         return None
     sizes = [float(x) for x in re.findall(r'font-size\s*[:=]\s*["\']?\s*([\d.]+)', text)]
+    return vw, vh, sizes, text.count("<text")
+
+
+def svg_normalized_width(svg_path):
+    """Compute a display width (px) so SVG labels render consistently near 13.5px."""
+    metrics = _svg_metrics(svg_path)
+    if not metrics:
+        return None
+    vw, vh, sizes, ntext = metrics
     if not sizes:
         # Path-outlined SVGs (no <text> font-size): keep near native width, capped.
         return f"{round(min(max(vw, 520), 820))}px"
@@ -96,7 +104,6 @@ def svg_normalized_width(svg_path):
     if median_fs <= 0:
         return None
     raw_width = vw * (13.5 / median_fs)
-    ntext = text.count("<text")
     if vh > vw * 1.15:
         max_width = 620
     elif ntext < 12:
@@ -165,15 +172,10 @@ def _is_pairable_figure(app, fig, docname):
     if "qtenv" in name or not name.endswith(".svg"):
         return False
     _, full_path = app.env.relfn2path(uri, docname)
-    try:
-        text = Path(full_path).read_text(errors="ignore")
-    except OSError:
+    metrics = _svg_metrics(full_path)
+    if not metrics:
         return False
-    vb = re.search(r'<svg[^>]*\bviewBox=["\']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)', text)
-    if not vb:
-        return False
-    vw = float(vb.group(1))
-    sizes = [float(x) for x in re.findall(r'font-size\s*[:=]\s*["\']?\s*([\d.]+)', text)]
+    vw, _, sizes, _ = metrics
     if not sizes:
         return False
     # At ~460px per column, keep median label size >= 10.5px.

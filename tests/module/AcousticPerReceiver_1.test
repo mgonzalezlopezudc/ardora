@@ -2,67 +2,6 @@
 Exercise paired PER production modules, decision timing, prediction metadata,
 profile mismatch and an aborted reception with deterministic RNG.
 
-%file: profile.txt
-schema=acoustic-per-v1
-profileId=synthetic-a
-conditioning=conditional-on-attempt
-snirUnits=dB
-statistic=mean
-centerFrequencyHz=11520
-bandwidthHz=4160
-bitrateBps=400
-payloadBits=40
-frameBits=136
-modulation=synthetic
-encoding=synthetic
-channel=stationary-awgn
-window=whole
-sensitivityConvention=synthetic-equivalent-power
-provenance=synthetic-fixture
-license=fixture
-toolVersion=fixture
-seed=42
-trials=1
-uncertainty=not-calibrated
-
-%file: profile-b.txt
-schema=acoustic-per-v1
-profileId=synthetic-b
-conditioning=conditional-on-attempt
-snirUnits=dB
-statistic=mean
-centerFrequencyHz=11520
-bandwidthHz=4160
-bitrateBps=400
-payloadBits=40
-frameBits=136
-modulation=synthetic
-encoding=synthetic
-channel=stationary-awgn
-window=whole
-sensitivityConvention=synthetic-equivalent-power
-provenance=synthetic-fixture
-license=fixture
-toolVersion=fixture
-seed=42
-trials=1
-uncertainty=not-calibrated
-
-%file: zero.csv
-snir_db,per
--100,0
-100,0
-
-%file: one.csv
-snir_db,per
--100,1
-100,1
-
-%file: half.csv
-snir_db,per
--100,0.5
-100,0.5
-
 %file: probe.cc
 #include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -128,7 +67,7 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
         PROTOCOL_CHECK(wanted != nullptr);
         bool rejected = false;
         try { medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE); }
-        catch (const cRuntimeError&) { rejected = true; }
+        catch (const cRuntimeError& error) { rejected = std::string(error.what()).find("outcome is unavailable before the eligible reception ends") != std::string::npos; }
         PROTOCOL_CHECK(rejected);
     }
 
@@ -136,7 +75,7 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
     {
         if (message == sendTimer) {
             auto packet = new Packet("wanted");
-            packet->insertAtBack(makeShared<BitCountChunk>(b(par("invalidLength").boolValue() ? 41 : 40)));
+            packet->insertAtBack(makeShared<BitCountChunk>(b(40)));
             packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
             send(packet, "sourceOut");
         }
@@ -182,7 +121,7 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
                     auto before = per->getRNG(0)->getNumbersDrawn();
                     bool rejected = false;
                     try { per->computeReceptionDecision(nullptr, nullptr, IRadioSignal::SIGNAL_PART_WHOLE, nullptr, nullptr); }
-                    catch (const cRuntimeError&) { rejected = true; }
+                    catch (const cRuntimeError& error) { rejected = std::string(error.what()).find("outcome must be queried from its paired medium") != std::string::npos; }
                     PROTOCOL_CHECK(rejected && before == per->getRNG(0)->getNumbersDrawn());
                 }
             }
@@ -222,7 +161,6 @@ simple AcousticPerReceiverProbe
         bool aborting;
         bool mismatch;
         bool ineligible;
-        bool invalidLength = default(false);
         bool expectInfinite;
         bool expectZero;
         bool zeroPower;
@@ -273,10 +211,10 @@ num-rngs = 2
 *.receiver.payloadLength = 40b
 *.source.profileBitrate = 400bps
 *.receiver.profileBitrate = 400bps
-*.source.metadataFile = ${sourceMetadata="profile.txt","profile.txt","profile.txt","profile.txt","profile-b.txt","profile.txt","profile.txt","profile.txt","profile.txt" ! table}
-*.receiver.metadataFile = "profile.txt"
-*.source.tableFile = "half.csv"
-*.receiver.tableFile = ${table="zero.csv","one.csv","half.csv","half.csv","half.csv","half.csv","half.csv","half.csv","half.csv"}
+*.source.metadataFile = "../../data/acoustic-per/" + ${sourceMetadata="profile.txt","profile.txt","profile.txt","profile.txt","profile-b.txt","profile.txt","profile.txt","profile.txt","profile.txt" ! table}
+*.receiver.metadataFile = "../../data/acoustic-per/profile.txt"
+*.source.tableFile = "../../data/acoustic-per/half.csv"
+*.receiver.tableFile = "../../data/acoustic-per/" + ${table="zero.csv","one.csv","half.csv","half.csv","half.csv","half.csv","half.csv","half.csv","half.csv"}
 *.probe.expectedPer = ${prob=0,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5 ! table}
 *.probe.expectedError = ${error=false,true,false,false,false,false,false,false,false ! table}
 *.probe.aborting = ${abort=false,false,false,true,false,false,false,false,false ! table}

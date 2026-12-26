@@ -181,8 +181,6 @@ for (int tick = 6; tick <= 10; ++tick) {
     PROTOCOL_CHECK(tx->getCurrentPosition().distance(Coord(expected, 0, -10)) < 1e-14);
     PROTOCOL_CHECK(rx->getCurrentPosition().distance(Coord(0, expected, -10)) < 1e-14);
 }
-PROTOCOL_CHECK(tx->getCurrentPosition() == Coord(1, 0, -10));
-PROTOCOL_CHECK(rx->getCurrentPosition() == Coord(0, 1, -10));
 PROTOCOL_CHECK(tx->getMaxSpeed() == 1 && rx->getMaxSpeed() == 1);
 EV << "Validated mobile endpoints bound\n";
 

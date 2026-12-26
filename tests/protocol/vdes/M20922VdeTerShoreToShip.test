@@ -3,11 +3,8 @@ Check addressed downlink announcement, advance grant order, selective recovery, 
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -215,7 +215,7 @@ void BundleUdpCla::loadConfiguration()
     for (size_t i = 0; i < routeFields.size(); i += 2) {
         const auto peerIndex = parseUnsigned(routeFields[i + 1], "route peer index");
         auto destination = BundleEncoding::normalizeEndpoint(routeFields[i], false);
-        if (!destination && !spray)
+        if (!destination)
             destination = BundleEncoding::normalizeAdministrativeEndpoint(routeFields[i]);
         if (peerIndex >= peers.size() || !destination || !routes.emplace(*destination, peerIndex).second)
             throw cRuntimeError("Invalid or duplicate bundle route");
@@ -454,6 +454,14 @@ void BundleUdpCla::scheduleContact()
         cancelEvent(contactTimer);
 }
 
+void BundleUdpCla::advancePacing()
+{
+    if (pacing > SimTime::getMaxTime() - simTime())
+        nextAllowed.reset();
+    else
+        nextAllowed = simTime() + pacing;
+}
+
 void BundleUdpCla::serviceContact()
 {
     if (scheduledRouting) {
@@ -496,10 +504,7 @@ void BundleUdpCla::serviceContact()
         }
         ++submitted;
         agent->recordUdpDisposition(true);
-        if (pacing > SimTime::getMaxTime() - simTime())
-            nextAllowed.reset();
-        else
-            nextAllowed = simTime() + pacing;
+        advancePacing();
         break;
     }
     scheduleContact();
@@ -524,10 +529,7 @@ void BundleUdpCla::serviceScheduledContact()
     socket->sendTo(packet, peer.address, peer.port);
     agent->markUdpAttempt(candidate->identity);
     scheduledCursors[candidate->route.firstContactId] = candidate->route.finish;
-    if (pacing > SimTime::getMaxTime() - simTime())
-        nextAllowed.reset();
-    else
-        nextAllowed = simTime() + pacing;
+    advancePacing();
     ++submitted;
     submittedBytes += candidate->wireBytes;
     agent->recordUdpDisposition(true);

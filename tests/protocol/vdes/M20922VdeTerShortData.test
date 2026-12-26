@@ -1,11 +1,8 @@
 %description:
 Exercise the application binding, acknowledged and unacknowledged short data, and payload limits.
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -323,15 +323,7 @@ void MarineObservationGateway::socketDataArrived(UdpSocket *socket, Packet *pack
         simtime_t creationTime;
         auto now = simTime();
         auto header = socket == &inputSocket ? MarineObservationCodec::readHeader(*packet, maxPayloadBytes, now, creationTime) : nullptr;
-        Ptr<const BytesChunk> data;
-        if (header != nullptr) {
-            try {
-                data = packet->peekDataAsBytes();
-            }
-            catch (const cRuntimeError&) {
-                // The data could not be represented as an observation wire record.
-            }
-        }
+        const auto data = header ? MarineObservationCodec::readBytes(*packet) : nullptr;
         bool expiryEnabled = maxRecordAge > SIMTIME_ZERO;
         if (data == nullptr || (expiryEnabled && maxRecordAge > SimTime::getMaxTime() - creationTime))
             recordEvent(MALFORMED);

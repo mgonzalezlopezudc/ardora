@@ -88,10 +88,7 @@ class ForwardingRequest : public cSimpleModule, public cListener
         if (acknowledged != par("expectAck").boolValue() || !unread.empty() ||
             reports != par("expectReport").boolValue())
             throw cRuntimeError("Unexpected forwarding subject or report count");
-    }
-  public:
-    ~ForwardingRequest() override { unsubscribeAll(); }
-};
+    }};
 
 Define_Module(ForwardingRequest);
 
@@ -174,9 +171,6 @@ class ReconnectProbe : public cSimpleModule, public cListener
             EV << "TCPCL attempt interval " << attempts[i] - attempts[i - 1] << endl;
         EV << "TCPCL active opens " << attempts.size() << ", refusals " << refusals << endl;
     }
-
-  public:
-    ~ReconnectProbe() override { unsubscribeAll(); }
 };
 
 Define_Module(ReconnectProbe);

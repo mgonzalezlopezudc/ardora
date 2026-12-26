@@ -54,7 +54,7 @@ void RuntimeRoutingRecorder::addRadios(const char *paths, const char *kind)
     while (tokens.hasMoreTokens()) {
         const char *path = tokens.nextToken();
         auto module = getModuleByPath(path);
-        if (!module || !radios.emplace(module->getId(), kind).second)
+        if (!radios.emplace(module->getId(), kind).second)
             throw cRuntimeError("Invalid or repeated recorder radio '%s'", path);
         module->subscribe(transmissionStartedSignal, this);
         module->subscribe(transmissionEndedSignal, this);
@@ -76,7 +76,7 @@ void RuntimeRoutingRecorder::initialize(int stage)
     output << "event,tick,node,origin,sequence,created_tick,status,x,y,z,oldest_tick,expiry_tick,tx_id,bytes\n";
     for (auto parameter : {"sourceModule", "relayModule", "sinkModule"}) {
         auto module = getModuleByPath(par(parameter).stringValue());
-        if (!module || !forwarders.emplace(module->getId(), parameter).second)
+        if (!forwarders.emplace(module->getId(), parameter).second)
             throw cRuntimeError("Invalid or repeated recorder forwarder '%s'", parameter);
         module->subscribe(packetSentSignal, this);
         module->subscribe(packetReceivedSignal, this);

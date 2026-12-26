@@ -3,6 +3,7 @@
 #include "ardora/linklayer/ais/AisMac.h"
 
 #include "ardora/applications/ais/AisReporting.h"
+#include "ardora/linklayer/ais/AisUtc.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -139,11 +140,6 @@ bool AisMac::isModuleStopStage(int stage) const
     return stage == ModuleStopOperation::STAGE_LINK_LAYER;
 }
 
-void AisMac::handleStartOperation(LifecycleOperation *operation)
-{
-    start();
-}
-
 void AisMac::handleStopOperation(LifecycleOperation *operation)
 {
     stop();
@@ -173,12 +169,14 @@ int64_t AisMac::slotAt(simtime_t time) const
     return slot;
 }
 
-void AisMac::start()
+void AisMac::handleStartOperation(LifecycleOperation *operation)
 {
     synchronization = directUtc ? 0 : 3;
     synchronizationPeer = 0;
     synchronizationSource = SynchronizationSource::NONE;
     const auto epochOffset = directUtc ? std::fmod(par("utcEpoch").doubleValue(), 60.0) : 0;
+    if (!std::isfinite(epochOffset))
+        throw cRuntimeError("Invalid AIS utcEpoch");
     clockAnchor = directUtc ? SimTime(-epochOffset) :
         SimTime(par("initialPhase").doubleValue()) - aisBitTime(par("initialSlot").intValue() * AIS_BITS_PER_SLOT);
     internalClockAnchor = clockAnchor;
@@ -742,11 +740,7 @@ void AisMac::scheduleReport()
         for (auto slot = first; slot <= last; ++slot)
             if (isFree(pendingChannel, slot, span))
                 candidates.push_back(slot);
-        for (int i = 0; i < 10 && size_t(i) < candidates.size(); ++i)
-            std::swap(candidates[i], candidates[intuniform(i, candidates.size() - 1)]);
-        if (candidates.size() > 10)
-            candidates.resize(10);
-        std::sort(candidates.begin(), candidates.end());
+        sampleCarrierSenseSlots(candidates);
         candidateIndex = 0;
         scheduleCandidate();
         return;
@@ -777,8 +771,8 @@ void AisMac::scheduleReport()
         if (pendingMessage == 24 && pendingPart == 1 && partBPending && !pendingUpdate)
             randomAccessEnd = std::min(randomAccessEnd, slotAt(partBDeadline));
         auto eligible = getRandomAccessSlots(pendingChannel, first, randomAccessEnd, span, protectPosition);
-        pendingSlot = eligible.empty() ? -1 : eligible.front();
-        if (pendingSlot >= 0) {
+        pendingSlot = -1;
+        if (!eligible.empty()) {
             ratdma.start(std::move(eligible), randomAccessEnd);
             scheduleRandomAccess();
             return;
@@ -809,12 +803,6 @@ void AisMac::scheduleReport()
             // With deterministic entry the selected first slot anchors both channels.
             const bool initial = profile == CLASS_A && !assigned && now < entryUntil && ownSlots[pendingChannel].empty();
             pendingNominalSlot = initial ? pendingSlot : first;
-        }
-        if (pendingMessage == 24 && pendingPart == 1 && profile != CLASS_A && !pendingUpdate &&
-            pendingSlot >= 0 && atSlot(pendingSlot) > partBDeadline) {
-            partBPending = false;
-            schedulePlan(simTime());
-            return;
         }
     }
     if (pendingSlot < 0) {
@@ -923,8 +911,10 @@ bool AisMac::refreshRandomAccess(bool reception)
 
 void AisMac::scheduleRandomAccess()
 {
+    // Equipment queries must see the same slot as the timer, including after a rejection.
+    pendingSlot = ratdma.getCandidates().front();
     scheduler->setKind(RANDOM_ACCESS);
-    scheduleAt(atSlot(ratdma.getCandidates().front()), scheduler);
+    scheduleAt(atSlot(pendingSlot), scheduler);
 }
 
 void AisMac::commitReuse(const std::vector<std::pair<uint32_t, int64_t>>& reusedPeers)
@@ -935,6 +925,15 @@ void AisMac::commitReuse(const std::vector<std::pair<uint32_t, int64_t>>& reused
         if (entry == reusedUntil.end() || entry->second < expiry)
             reusedUntil.insert_or_assign(mmsi, expiry);
     }
+}
+
+void AisMac::sampleCarrierSenseSlots(std::vector<int64_t>& slots)
+{
+    for (int i = 0; i < 10 && size_t(i) < slots.size(); ++i)
+        std::swap(slots[i], slots[intuniform(i, slots.size() - 1)]);
+    if (slots.size() > 10)
+        slots.resize(10);
+    std::sort(slots.begin(), slots.end());
 }
 
 void AisMac::scheduleCandidate()
@@ -1432,11 +1431,7 @@ void AisMac::selectServiceCandidates(ServiceTransmission& job, int64_t first)
         for (auto slot = std::max(first, nominal - halfInterval); slot <= std::min(job.deadline, nominal + halfInterval); ++slot)
             if (!slots.hasShoreReservation(frequencies[job.channel], slot, job.span))
                 job.candidates.push_back(slot);
-        for (int i = 0; i < 10 && size_t(i) < job.candidates.size(); ++i)
-            std::swap(job.candidates[i], job.candidates[intuniform(i, job.candidates.size() - 1)]);
-        if (job.candidates.size() > 10)
-            job.candidates.resize(10);
-        std::sort(job.candidates.begin(), job.candidates.end());
+        sampleCarrierSenseSlots(job.candidates);
     }
     else {
         job.deadline = first + 149;
@@ -1493,7 +1488,6 @@ void AisMac::shiftServiceSlots(int64_t delta)
         for (auto& candidate : job.candidates)
             candidate += delta;
     }
-    scheduleService();
 }
 
 void AisMac::transmitService()
@@ -1593,6 +1587,7 @@ void AisMac::handleServiceMessage(const Ptr<const AisMessage>& message, int chan
     if (const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message)) {
         if (addressed->getDestination() != own || (isCarrierSense() && message->getMessageId() == 6))
             return;
+        // M.1371-6 A7-3.5 acknowledges VHF link reception independently of socket delivery.
         auto ack = makeShared<AisAcknowledgement>();
         ack->setMessageId(message->getMessageId() == 6 ? 7 : 13);
         ack->setMmsi(own);
@@ -2211,7 +2206,8 @@ void AisMac::receiveFrame(Packet *packet)
     report->addTag<SignalTimeInd>()->setStartTime(timing->getStartTime());
     report->getTagForUpdate<SignalTimeInd>()->setEndTime(timing->getEndTime());
     const auto id = message->getMessageId();
-    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21) && profile != SCRIPTED) {
+    const bool serviceMessage = id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21;
+    if (serviceMessage && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
         // Messages 8, 14 and 21 have no allocation field. Count only the span needed by this received burst.
         int span = 1;
@@ -2232,7 +2228,7 @@ void AisMac::receiveFrame(Packet *packet)
             }
         }
     }
-    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 18 || id == 20 || id == 21;
+    const bool affectsAllocations = id <= 4 || serviceMessage || id == 18 || id == 20;
     if (affectsAllocations && scheduler->isScheduled() && scheduler->getKind() == RANDOM_ACCESS) {
         if (!refreshRandomAccess(true)) {
             cancelEvent(scheduler);
@@ -2993,8 +2989,8 @@ uint32_t AisMac::encodeSotdmaState(int64_t slot, int countdown) const
     else if (countdown >= 3)
         submessage = getReceivedStationCount();
     else if (directUtc) {
-        const auto utc = int64_t(par("utcEpoch").doubleValue() + simTime().dbl());
-        submessage = ((utc / 3600 % 24) << 9) | ((utc / 60 % 60) << 2);
+        const auto utc = aisUtc(par("utcEpoch").doubleValue() + simTime().dbl());
+        submessage = (utc.tm_hour << 9) | (utc.tm_min << 2);
     }
     return (uint32_t(synchronization) << 17) | (countdown << 14) | submessage;
 }
@@ -3123,10 +3119,12 @@ void AisMac::applyAssignment(const AisAssignment& assignment, int channel, int64
 {
     const auto mmsi = reporting->getMmsi();
     static constexpr int increments[] = {0, 1125, 375, 225, 125, 75, 45};
+    bool matched = false;
     for (size_t i = 0; i < assignment.getAssignmentsArraySize(); ++i) {
         const auto& group = assignment.getAssignments(i);
         if (group.destination != mmsi || group.increment >= std::size(increments))
             continue;
+        matched = true;
         clearPositionMigration();
         txMode = 0;
         assigned = true;
@@ -3164,7 +3162,7 @@ void AisMac::applyAssignment(const AisAssignment& assignment, int channel, int64
             assignedSlotFrames = intuniform(3, 7);
         }
     }
-    if (assigned && scheduler->isScheduled()) {
+    if (matched && scheduler->isScheduled()) {
         cancelEvent(scheduler);
         schedulePlan(simTime());
     }

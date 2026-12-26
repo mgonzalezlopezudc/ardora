@@ -5,11 +5,8 @@ bulletins by payload before comparing aligned and staggered overlap.
 Run 3 also rotates the leading radio in four staggered overlaps at 100 ms spacing.
 For each low-threshold code assignment, repeat with each radio absent in turn.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite training fixture compiled\n";
 
 %extraargs: -r 0..14
 

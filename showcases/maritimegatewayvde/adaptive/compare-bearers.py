@@ -56,7 +56,7 @@ class Handoff:
     time: Fraction
     bearer: str
     request: int | None
-    ready_mask: int | None
+    ready_mask: int
 
 
 @dataclass
@@ -153,9 +153,9 @@ def read_trace(stream):
                 require(identity in trace.admissions and identity not in trace.handoffs and
                         bearer in GATEWAY_BEARERS and not result, f"Invalid or duplicate gateway handoff {identity}")
                 request_id = natural(request) if bearer in ACKNOWLEDGED else None
-                mask = natural(ready) if ready else None
-                require(mask is None or 0 <= mask <= 7, "Invalid gateway readiness mask")
-                require(mask in (None, 0) or mask & GATEWAY_MASKS[bearer], "Selected gateway bearer is outside the readiness mask")
+                mask = natural(ready)
+                require(1 <= mask <= 7 and mask & GATEWAY_MASKS[bearer],
+                        "Selected gateway bearer is outside the readiness mask")
                 require(bearer in ACKNOWLEDGED or not request, "Unexpected UDP request ID")
                 if request_id is not None:
                     request_key = (bearer, request_id)
@@ -338,9 +338,9 @@ def check_control(trace, prefix, policy):
         require(handoff.ready_mask == 7, f"{prefix}{policy} lacks a simultaneous gateway choice")
         require(handoff.bearer == order["gateway"][0], f"{prefix}{policy} selected the wrong gateway bearer")
     if prefix == "Source":
-        require(handoff.bearer == "udp", f"{prefix}{policy} violated the pinned UDP backhaul")
+        require(handoff.bearer == "udp" and handoff.ready_mask == 1, f"{prefix}{policy} violated the pinned UDP backhaul")
     if prefix == "Gateway":
-        require(offer.bearer == "acoustic", f"{prefix}{policy} violated the pinned acoustic source path")
+        require(offer.bearer == "acoustic" and offer.ready_mask == 1, f"{prefix}{policy} violated the pinned acoustic source path")
     return {
         "sourceBearer": offer.bearer,
         "sourceReadyMask": offer.ready_mask,
@@ -381,7 +381,7 @@ def check_scalar_summary(data, config, seed, trace):
         elif len(parts) == 4 and parts[0] == "scalar" and tuple(parts[1:3]) in expected:
             key = tuple(parts[1:3])
             require(key not in counters, f"Duplicate scalar counter {key}")
-            counters[key] = Fraction(parts[3])
+            counters[key] = natural(parts[3])
     require(len(run_ids) == 1 and attrs == checked_attrs, f"Unmatched scalar run metadata {attrs}")
     for key, count in expected.items():
         require(counters.get(key) == count, f"Scalar counter {key} disagrees with capture")
@@ -418,7 +418,7 @@ def compare(directory, horizon, deadlines, *, seed=None):
             config = prefix + policy
             controls[config] = check_control(traces[config], prefix, policy)
     gateway_arrivals = [tuple(traces["Gateway" + policy].admissions.values()) for policy in POLICIES]
-    require(len(set(gateway_arrivals)) == 1 and len(gateway_arrivals[0]) == 1,
+    require(len(set(gateway_arrivals)) == 1,
             "Gateway discrimination controls do not have matched ingress")
     return {
         "status": "complete",

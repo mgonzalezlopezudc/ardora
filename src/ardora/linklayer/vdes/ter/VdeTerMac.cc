@@ -177,8 +177,6 @@ void VdeTerMac::initialize(int stage)
                 throw cRuntimeError("VDE-TER stationId must fit the nonzero 32-bit wire identifier");
             stationId = static_cast<uint32_t>(id);
             auto port = getModuleByPath(par("radioPortModule"));
-            if (port == nullptr)
-                throw cRuntimeError("VDE-TER requires a radio port");
             port->getSubmodule("transmitter")->subscribe("transmissionEnded", this);
             for (size_t i = 0; i < dataReceivers.size(); i++) {
                 auto radio = gate("radioIn", i)->getPathStartGate()->getOwnerModule();
@@ -434,7 +432,6 @@ void VdeTerMac::configureShore()
             throw cRuntimeError("Invalid VDE-TER parameter %s", name);
         return value;
     };
-    const auto id = field("stationId", 1, UINT32_MAX);
     const auto controller = field("controllerId", 0, UINT8_MAX);
     const auto version = field("bulletinVersion", 0, UINT16_MAX);
     broadcastIntervalFrames = field("bulletinIntervalFrames", 2, INT_MAX);
@@ -471,12 +468,12 @@ void VdeTerMac::configureShore()
     bulletin.north = field("bulletinNorth", -54000, 54000);
     bulletin.priority = field("bulletinPriority", 0, 3);
     const auto expiry = toSimulationTime(VdeTerBulletin::EPOCH + startSeconds + 60 * bulletin.lifetimeMinutes);
-    localBoard = Board{{id, controller, version}, bulletin, VdeTerSlot::fromAbsoluteSlot(bulletin.getStartSlot()).frame, expiry, simTime()};
+    localBoard = Board{{stationId, controller, version}, bulletin, VdeTerSlot::fromAbsoluteSlot(bulletin.getStartSlot()).frame, expiry, simTime()};
 
     const auto bytes = bulletin.encode();
     advertisedFragments.clear();
     auto first = makeShared<VdeTerTbbStart>();
-    first->setSourceId(id);
+    first->setSourceId(stationId);
     first->setControllerId(controller);
     first->setVersion(version);
     first->setFragmentCount(fragmentCount);
@@ -485,7 +482,7 @@ void VdeTerMac::configureShore()
     for (int i = 1; i < fragmentCount; i++) {
         auto fragment = makeShared<VdeTerTbbContinuation>();
         fragment->setMessageType(i == fragmentCount - 1 ? 22 : 21);
-        fragment->setSourceId(id);
+        fragment->setSourceId(stationId);
         fragment->setControllerId(controller);
         fragment->setVersion(version);
         fragment->setFragmentNumber(i);

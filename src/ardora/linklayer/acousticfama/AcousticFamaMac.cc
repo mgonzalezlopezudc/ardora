@@ -170,8 +170,8 @@ void AcousticFamaMac::handleUpperPacket(Packet *packet)
     const auto etherType = protocol ? ProtocolGroup::getEthertypeProtocolGroup()->findProtocolNumber(protocol->getProtocol()) : -1;
     const auto length = packet->getDataLength();
     const bool oversized = length > B(mtu);
-    const bool destAllowed = validUnicast(mac->getDestAddress()) || (allowBroadcast && mac->getDestAddress().isBroadcast());
-    if (currentTxFrame || !mac || !destAllowed || mac->getDestAddress() == address ||
+    if (currentTxFrame || !mac || mac->getDestAddress() == address ||
+        (!validUnicast(mac->getDestAddress()) && !(allowBroadcast && mac->getDestAddress().isBroadcast())) ||
         (!mac->getSrcAddress().isUnspecified() && mac->getSrcAddress() != address) ||
         etherType <= 0 || etherType > UINT16_MAX || oversized || length.get<b>() % 8 != 0 ||
         packet->hasBitError()) {
@@ -422,6 +422,20 @@ bool AcousticFamaMac::admitData(Packet& packet, const AcousticFamaHeader& header
     if (header.getVersion() == 2)
         packet.popAtFront<AcousticFamaTrailer>(TRAILER_LENGTH);
     packet.popAtBack<AcousticFamaTrailer>(TRAILER_LENGTH);
+    if (!header.getDestinationAddress().isBroadcast() && !admitUnicast(packet, header))
+        return false;
+    auto addresses = packet.addTagIfAbsent<MacAddressInd>();
+    addresses->setSrcAddress(header.getSourceAddress());
+    addresses->setDestAddress(header.getDestinationAddress());
+    packet.addTagIfAbsent<InterfaceInd>()->setInterfaceId(networkInterface->getInterfaceId());
+    auto protocol = ProtocolGroup::getEthertypeProtocolGroup()->getProtocol(header.getEtherType());
+    packet.addTagIfAbsent<DispatchProtocolReq>()->setProtocol(protocol);
+    packet.addTagIfAbsent<PacketProtocolTag>()->setProtocol(protocol);
+    return true;
+}
+
+bool AcousticFamaMac::admitUnicast(Packet& packet, const AcousticFamaHeader& header)
+{
     const auto payload = packet.peekDataAsBytes();
     const auto identity = std::make_pair(header.getSourceAddress(), header.getExchangeSequence());
     for (auto it = history.begin(); it != history.end();) {
@@ -445,13 +459,6 @@ bool AcousticFamaMac::admitData(Packet& packet, const AcousticFamaHeader& header
     history.emplace(identity, ReceivedData{payload, header.getEtherType(), simTime() + maxExchangeAge + maxPropagation + maxDataDuration});
     grant->dataOpen = false;
     grant->responseSlot = ceilSlot(simTime());
-    auto addresses = packet.addTagIfAbsent<MacAddressInd>();
-    addresses->setSrcAddress(header.getSourceAddress());
-    addresses->setDestAddress(header.getDestinationAddress());
-    packet.addTagIfAbsent<InterfaceInd>()->setInterfaceId(networkInterface->getInterfaceId());
-    auto protocol = ProtocolGroup::getEthertypeProtocolGroup()->getProtocol(header.getEtherType());
-    packet.addTagIfAbsent<DispatchProtocolReq>()->setProtocol(protocol);
-    packet.addTagIfAbsent<PacketProtocolTag>()->setProtocol(protocol);
     return true;
 }
 
@@ -496,20 +503,8 @@ void AcousticFamaMac::handleLowerPacket(Packet *incoming)
         decodedEpisode = true;
     const auto slot = arrivalSlot(time->getStartTime());
     if (header->getDestinationAddress().isBroadcast()) {
-        if (allowBroadcast && header->getFrameType() == ACOUSTIC_FAMA_DATA) {
-            packet->popAtFront<AcousticFamaHeader>(HEADER_LENGTH);
-            if (header->getVersion() == 2)
-                packet->popAtFront<AcousticFamaTrailer>(TRAILER_LENGTH);
-            packet->popAtBack<AcousticFamaTrailer>(TRAILER_LENGTH);
-            auto addresses = packet->addTagIfAbsent<MacAddressInd>();
-            addresses->setSrcAddress(header->getSourceAddress());
-            addresses->setDestAddress(header->getDestinationAddress());
-            packet->addTagIfAbsent<InterfaceInd>()->setInterfaceId(networkInterface->getInterfaceId());
-            auto proto = ProtocolGroup::getEthertypeProtocolGroup()->getProtocol(header->getEtherType());
-            packet->addTagIfAbsent<DispatchProtocolReq>()->setProtocol(proto);
-            packet->addTagIfAbsent<PacketProtocolTag>()->setProtocol(proto);
+        if (allowBroadcast && header->getFrameType() == ACOUSTIC_FAMA_DATA && admitData(*packet, *header))
             sendUp(packet.release());
-        }
         deferForForeignFrame(*header, slot);
     }
     else if (header->getDestinationAddress() != address)

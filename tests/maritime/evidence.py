@@ -93,7 +93,8 @@ def validate_context(left, right, kind):
                 or left["binary_sha256"] == right["binary_sha256"]):
             raise ValueError("Expected distinct debug and release builds at one revision")
     elif kind == "standalone":
-        if any(left[k] != right[k] for k in ("revision", "mode", "binary_sha256")):
+        # Older bundles can lack both INET digests. A one-sided omission cannot match.
+        if any(left.get(k) != right.get(k) for k in ("revision", "mode", "binary_sha256", "inet_binary_sha256")):
             raise ValueError("Standalone and integrated builds differ")
     elif kind == "parent":
         if left["mode"] != "release" or right["mode"] != "release":

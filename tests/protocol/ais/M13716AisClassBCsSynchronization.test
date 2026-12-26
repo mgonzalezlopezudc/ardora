@@ -8,8 +8,7 @@ Check Class B CS acquisition, hold, fallback and peer correction. Exercise the r
 #include <cmath>
 
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -20,8 +19,8 @@ class Observer : public inet::aistest::ObservationProbe
 {
     cMessage *stimulus = nullptr;
 
-    // These times differ by whole slot counts. Sources straddle the
-    // common 7 ms phase by 300 us in opposite directions.
+    // The first seven sources straddle a common 7 ms phase by 300 us.
+    // The last three use a 16 ms offset. At 85 s the grid also shifts half a slot.
     simtime_t sampleTime(int index) const
     {
         const int seconds[] = {8, 12, 16, 20, 44, 72, 80, 85, 100, 140};
@@ -69,11 +68,7 @@ class Observer : public inet::aistest::ObservationProbe
             report = position;
         }
         auto packet = new Packet("Scripted AIS phase source", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(2));
+        aistest::setFrameTags(packet, Hz(161975000), W(2));
         sendDirect(packet, getParentModule()->getSubmodule("sourceRadio")->gate("transmitIn"));
     }
 

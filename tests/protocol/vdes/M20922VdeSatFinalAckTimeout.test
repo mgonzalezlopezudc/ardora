@@ -1,11 +1,8 @@
 %description:
 Lose the final ACK with no continuing grant in either direction and verify timeout followed by fresh access.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite final ACK fixture compiled\n";
 
 %inifile: omnetpp.ini
 

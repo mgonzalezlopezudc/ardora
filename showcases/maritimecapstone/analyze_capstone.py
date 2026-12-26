@@ -21,6 +21,20 @@ def parse_scalars(sca_path: Path) -> dict[tuple[str, str], float]:
     return values
 
 
+def routing_counts(path, network, sources):
+    scalars = parse_scalars(path)
+
+    def counter(node, name):
+        key = (f"{network}.{node}.app[0]", name)
+        value = scalars.get(key)
+        if value is None or not value.is_integer() or value < 0:
+            sys.exit(f"{path}: missing or invalid counter {key}")
+        return int(value)
+
+    return (sum(counter(source, "sourceSubmitted") for source in sources),
+            counter("relay", "relaySubmitted"), counter("buoy", "sinkUnique"))
+
+
 def emit_charts(
     plot_dir: Path,
     energy_rows: dict[str, tuple[float, float, float]],
@@ -84,43 +98,18 @@ def emit_charts(
         fig.savefig(plot_dir / "energy_comparison.svg")
         plt.close(fig)
 
-    if mh_rows:
-        fig, ax = plt.subplots(figsize=(7.6, 3.7))
-        names = [r[0] for r in mh_rows]
-        sent = [r[1] for r in mh_rows]
-        sink = [r[3] for r in mh_rows]
+    def delivery_chart(rows, height, bar_height, color, label, title, filename):
+        if not rows:
+            return
+        fig, ax = plt.subplots(figsize=(7.6, height))
+        names, sent, _, sink = zip(*rows)
         y = np.arange(len(names))
-        colors = [BLUE if d == s and s > 0 else CORAL for s, d in zip(sent, sink)]
-
-        bars = ax.barh(y, sink, color=colors, height=0.56)
+        colors = [color if d == s and s > 0 else CORAL for s, d in zip(sent, sink)]
+        bars = ax.barh(y, sink, color=colors, height=bar_height)
         ax.set_yticks(y, names)
         ax.invert_yaxis()
-        ax.set_xlabel("Unique Deep-AUV Observations Delivered to Surface Buoy")
-        fig.suptitle("Multi-Hop Underwater Routing & Live 3D Localization Delivery", fontweight="bold", fontsize=11.2, y=0.97)
-        ax.set_xlim(0, max(1, *sent) * 1.24)
-        ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
-        for bar, s, d in zip(bars, sent, sink):
-            label = f"{d} / {s}"
-            ax.annotate(label, xy=(d, bar.get_y() + bar.get_height() / 2),
-                        xytext=(6, 0), textcoords="offset points", va="center",
-                        fontsize=9, fontweight="bold", color=NAVY)
-        fig.tight_layout(rect=(0, 0, 1, 0.92))
-        fig.savefig(plot_dir / "multihop_comparison.svg")
-        plt.close(fig)
-
-    if cont_rows:
-        fig, ax = plt.subplots(figsize=(7.6, 3.5))
-        names = [r[0] for r in cont_rows]
-        sent = [r[1] for r in cont_rows]
-        sink = [r[3] for r in cont_rows]
-        y = np.arange(len(names))
-        colors = [TEAL if d == s and s > 0 else CORAL for s, d in zip(sent, sink)]
-
-        bars = ax.barh(y, sink, color=colors, height=0.52)
-        ax.set_yticks(y, names)
-        ax.invert_yaxis()
-        ax.set_xlabel("Unique observations delivered to the buoy")
-        fig.suptitle("3-Source Simultaneous Underwater Contention: MAC Comparison", fontweight="bold", fontsize=11.2, y=0.97)
+        ax.set_xlabel(label)
+        fig.suptitle(title, fontweight="bold", fontsize=11.2, y=0.97)
         ax.set_xlim(0, max(1, *sent) * 1.24)
         ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
         for bar, s, d in zip(bars, sent, sink):
@@ -128,8 +117,13 @@ def emit_charts(
                         xytext=(6, 0), textcoords="offset points", va="center",
                         fontsize=9, fontweight="bold", color=NAVY)
         fig.tight_layout(rect=(0, 0, 1, 0.92))
-        fig.savefig(plot_dir / "contention_comparison.svg")
+        fig.savefig(plot_dir / filename)
         plt.close(fig)
+
+    delivery_chart(mh_rows, 3.7, 0.56, BLUE, "Unique Deep-AUV Observations Delivered to Surface Buoy",
+                   "Multi-Hop Underwater Routing & Live 3D Localization Delivery", "multihop_comparison.svg")
+    delivery_chart(cont_rows, 3.5, 0.52, TEAL, "Unique observations delivered to the buoy",
+                   "3-Source Simultaneous Underwater Contention: MAC Comparison", "contention_comparison.svg")
 
 
 def main() -> int:
@@ -180,11 +174,7 @@ def main() -> int:
         if not sca.exists():
             continue
         found += 1
-        s = parse_scalars(sca)
-        sent = int(s.get((f"{net}.deepAuv.app[0]", "sourceSubmitted"), 0))
-        relayed = int(s.get((f"{net}.relay.app[0]", "relaySubmitted"), 0))
-        sink = int(s.get((f"{net}.buoy.app[0]", "sinkUnique"), 0))
-        mh_rows.append((cfg, sent, relayed, sink))
+        mh_rows.append((cfg, *routing_counts(sca, net, ("deepAuv",))))
     if mh_rows:
         print("\n| Multi-Hop Config | Deep AUV Sent | Relay Forwarded | Buoy Sink Unique |")
         print("|---|---:|---:|---:|")
@@ -198,11 +188,7 @@ def main() -> int:
         if not sca.exists():
             continue
         found += 1
-        s = parse_scalars(sca)
-        sent = sum(int(s.get((f"MaritimeCapstoneContention.{src}.app[0]", "sourceSubmitted"), 0)) for src in ("srcA", "srcB", "srcC"))
-        relayed = int(s.get(("MaritimeCapstoneContention.relay.app[0]", "relaySubmitted"), 0))
-        sink = int(s.get(("MaritimeCapstoneContention.buoy.app[0]", "sinkUnique"), 0))
-        cont_rows.append((cfg, sent, relayed, sink))
+        cont_rows.append((cfg, *routing_counts(sca, "MaritimeCapstoneContention", ("srcA", "srcB", "srcC"))))
     if cont_rows:
         print("\n| 3-Source Contention Config | Total Sent | Relay Forwarded | Buoy Sink Unique |")
         print("|---|---:|---:|---:|")

@@ -4,7 +4,7 @@ Follow Class A reservations and paired shore receipts for 24 hours at a fixed po
 %includes:
 #include "../protocol/ais/ClassAReportingProbe.h"
 
-%global:
+%module: Observer
 class Observer : public inet::aistest::ClassAReportingProbe
 {
     void verify() const override
@@ -16,9 +16,6 @@ class Observer : public inet::aistest::ClassAReportingProbe
 };
 
 Define_Module(Observer);
-
-%activity:
-EV << "Observer compiled\n";
 
 %file: test.ned
 

@@ -79,8 +79,6 @@ void BundleProtocolAgent::initialize(int stage)
             throw cRuntimeError("Simulation resolution cannot represent one millisecond");
         epochOffsetMs = offset;
         ticksPerMs = SimTime(1, SIMTIME_MS).raw();
-        if (epochOffsetMs > std::numeric_limits<uint64_t>::max() - SimTime::getMaxTime().raw() / ticksPerMs)
-            throw cRuntimeError("DTN epoch exceeds the time domain");
         store.emplace(maxRecords, maxTombstones, maxStoredBytes);
         persistentStore = par("persistentStore");
         bool exporting = *par("exportQueueFile").stringValue();
@@ -761,11 +759,9 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
                              BundleStatusReason::BLOCK_UNINTELLIGIBLE);
     if (enableReceptionReports && decoded.primary.reportTo != "dtn:none" &&
         (decoded.status == BundleDecodeStatus::ACCEPTED || decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK)) {
-        std::optional<BundleFragmentExtent> extent;
-        if (decoded.fragment)
-            extent = BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength};
+        // Opaque extension blocks are supported only on whole data bundles.
         for (size_t i = 0; i < decoded.unsupportedBlockReportRequests; ++i)
-            generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, extent, BundleStatusReason::BLOCK_UNSUPPORTED);
+            generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, std::nullopt, BundleStatusReason::BLOCK_UNSUPPORTED);
     }
     if (decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK) {
         ++refused;
@@ -825,7 +821,7 @@ BundleStore::Admission BundleProtocolAgent::storeIncomingBundle(std::vector<uint
     }
     const auto result = maxDataBundleResidenceMs && !decoded.primary.administrative ?
         admitWithResidenceLimit(std::move(wire), decoded, nowMs) :
-        store->admit(std::move(wire), nowMs, std::nullopt, forwardFragments);
+        store->admitDecoded(std::move(wire), decoded, nowMs, std::nullopt);
     if (result.outcome == BundleStore::Admission::DUPLICATE)
         ++duplicates;
     else if (result.outcome == BundleStore::Admission::ROUTING_DELETED)
@@ -947,7 +943,7 @@ BundleStore::Admission BundleProtocolAgent::acceptFragment(const std::vector<uin
 {
     const auto& primary = decoded.primary;
     const auto [offset, total] = *decoded.fragment;
-    if (!maxReassemblyBytes || !services.count(primary.destination)) {
+    if (!maxReassemblyBytes) {
         ++refused;
         return BundleStore::Admission::INVALID;
     }
@@ -1076,10 +1072,8 @@ std::optional<simtime_t> BundleProtocolAgent::admitCreditOffer(const std::vector
         isUnknownLocalService(decoded.primary.destination) || (services.count(decoded.primary.destination) && credits != 1))
         return std::nullopt;
     const auto effectiveExpiry = std::min(decoded.expiryMs, epochOffsetMs + expires.raw() / ticksPerMs);
-    if (!isRepresentableExpiry(effectiveExpiry))
-        return std::nullopt;
     purgeExpired(nowMs);
-    const auto result = store->admit(std::vector<uint8_t>(wire), nowMs, effectiveExpiry);
+    const auto result = store->admitDecoded(std::vector<uint8_t>(wire), decoded, nowMs, effectiveExpiry);
     if (!result.acceptedIdentity) {
         scheduleExpiry();
         return std::nullopt;
@@ -1217,21 +1211,29 @@ void BundleProtocolAgent::receiveStatusReport(const BundleIdentity& identity, ui
 
 void BundleProtocolAgent::handleStatusAssertion(const BundleDecodeResult& decoded, const BundleStatusReport& report, uint64_t nowMs)
 {
+    auto setSubject = [&](auto *indication) {
+        indication->setReporter(decoded.primary.source.c_str());
+        indication->setSubjectSource(report.subjectSource.c_str());
+        indication->setSubjectCreationMs(report.subjectCreationMs);
+        indication->setSubjectSequence(report.subjectSequence);
+    };
+    auto setFragmentSubject = [&](auto *indication) {
+        setSubject(indication);
+        if (report.fragmentExtent) {
+            indication->setSubjectIsFragment(true);
+            indication->setSubjectFragmentOffset(report.fragmentExtent->first);
+            indication->setSubjectFragmentLength(report.fragmentExtent->second);
+        }
+    };
     if (report.assertion == BundleStatusAssertion::FORWARDING || report.assertion == BundleStatusAssertion::DELETION) {
         const bool deleted = report.assertion == BundleStatusAssertion::DELETION;
         ++(deleted ? deletionReportsReceived : forwardingReportsReceived);
         if (gate("dispositionReportOut")->getPathEndGate() == gate("dispositionReportOut"))
             return;
         auto indication = new BundleDispositionReportIndication("bundle disposition status report");
-        indication->setReporter(decoded.primary.source.c_str());
-        indication->setSubjectSource(report.subjectSource.c_str());
-        indication->setSubjectCreationMs(report.subjectCreationMs);
-        indication->setSubjectSequence(report.subjectSequence);
-        if (report.fragmentExtent) {
-            indication->setSubjectIsFragment(true);
-            indication->setSubjectFragmentOffset(report.fragmentExtent->first);
-            indication->setSubjectFragmentLength(report.fragmentExtent->second);
-        }
+        // A single record can assert forwarding and deletion with the same reason.
+        indication->setKind(static_cast<short>(report.assertion));
+        setFragmentSubject(indication);
         indication->setLifetimeExpired(report.reason == BundleStatusReason::LIFETIME_EXPIRED);
         indication->setReasonCode(static_cast<uint8_t>(report.reason.value()));
         indication->setHasStatusTime(report.statusTimeMs.has_value());
@@ -1245,15 +1247,7 @@ void BundleProtocolAgent::handleStatusAssertion(const BundleDecodeResult& decode
             return;
         auto indication = new BundleReceptionReportIndication("bundle reception status report");
         indication->setReasonCode(static_cast<uint8_t>(report.reason.value_or(BundleStatusReason::NO_ADDITIONAL_INFORMATION)));
-        indication->setReporter(decoded.primary.source.c_str());
-        indication->setSubjectSource(report.subjectSource.c_str());
-        indication->setSubjectCreationMs(report.subjectCreationMs);
-        indication->setSubjectSequence(report.subjectSequence);
-        if (report.fragmentExtent) {
-            indication->setSubjectIsFragment(true);
-            indication->setSubjectFragmentOffset(report.fragmentExtent->first);
-            indication->setSubjectFragmentLength(report.fragmentExtent->second);
-        }
+        setFragmentSubject(indication);
         indication->setHasReceptionTime(report.statusTimeMs.has_value());
         indication->setReceptionTimeMs(report.statusTimeMs.value_or(0));
         send(indication, "receptionReportOut");
@@ -1289,10 +1283,7 @@ void BundleProtocolAgent::handleStatusAssertion(const BundleDecodeResult& decode
     }
     if (gate("deliveryReportOut")->getPathEndGate() != gate("deliveryReportOut")) {
         auto indication = new BundleDeliveryReportIndication("bundle delivery status report");
-        indication->setReporter(decoded.primary.source.c_str());
-        indication->setSubjectSource(report.subjectSource.c_str());
-        indication->setSubjectCreationMs(report.subjectCreationMs);
-        indication->setSubjectSequence(report.subjectSequence);
+        setSubject(indication);
         indication->setHasDeliveryTime(report.statusTimeMs.has_value());
         indication->setDeliveryTimeMs(report.statusTimeMs.value_or(0));
         send(indication, "deliveryReportOut");

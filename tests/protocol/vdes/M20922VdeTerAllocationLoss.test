@@ -1,11 +1,8 @@
 %description:
 Lose actual grants on air, reject an unsolicited matching grant and complete an independent fresh request.
 
-%includes:
+%file: test.cc
 #include "VdeTerAllocationTestSupport.h"
-
-%activity:
-EV << "VDE-TER allocation fixture compiled\n";
 
 %inifile: omnetpp.ini
 

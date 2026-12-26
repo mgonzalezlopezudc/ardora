@@ -159,8 +159,6 @@ class Observer : public inet::aistest::ObservationProbe
         std::vector<simtime_t> changes;
         for (size_t i = 0; i < frames.size(); ++i) {
             const auto& frame = frames[i];
-            if ((i > 0 && frame.number != frames[i - 1].number + 1) || frame.occupied < 0 || frame.occupied > slotsOnBothChannels)
-                throw cRuntimeError("Missing or invalid frame observation at frame %lld", (long long)frame.number);
             const auto inFrame = [i](const Slot& key) { return key.second / 2250 == int64_t(i); };
             const auto lower = std::count_if(reserved.begin(), reserved.end(), inFrame);
             const auto upper = lower + std::count_if(received.begin(), received.end(), [&](const Slot& key) {

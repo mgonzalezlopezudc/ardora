@@ -6,7 +6,7 @@ import math
 import subprocess
 import tempfile
 
-from check import read_events
+from check_receipts import checked_receipts
 
 HERE = Path(__file__).resolve().parent
 CASES = {
@@ -18,14 +18,8 @@ CASES = {
 
 
 def verify(directory, name):
-    records = read_events(directory / (name + ".csv"))
-    bundles = read_events(directory / (name + "-dtn.csv"))
-    selected = [r for r in records if r["event"] == "handoff"]
-    received = [r for r in records + bundles if r["event"] == "receipt"]
     paths, timely = CASES[name]
-    if [r["bearer"] for r in selected] != paths or sorted(r["wire_hex"] for r in received) != sorted(
-            r["wire_hex"] for r in selected):
-        raise ValueError(f"{name} changed path or receipt identity")
+    _, received = checked_receipts(directory, name, paths)
     print(name, paths, "first receipt", min(int(r["time_ticks"]) * 10**int(r["scale_exp"]) for r in received))
     if timely is None:
         return

@@ -3,7 +3,6 @@ import inet.common.scenario.ScenarioManager;
 import ardora.linklayer.vdes.asm.AsmMac;
 import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.vdes.AsmRadioPort;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple AccessProbe
@@ -68,14 +67,7 @@ network AsmAccessFixture
         scriptedMobility: StationaryMobility {
             subjectModule = "";
         }
-        scripted: VdesRadio {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-            receiver.analogModel.defaultBandwidth = 16kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scripted: ScriptedAsmRadio;
         probe: AccessProbe;
         scenarioManager: ScenarioManager;
     connections allowunconnected:

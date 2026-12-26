@@ -6,7 +6,7 @@ Class A vessel acquires a replacement base after losing that qualification.
 
 %includes:
 #include "AisCheck.h"
-#include "AisTestSupport.h"
+#include "AisSynchronizationProbe.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -15,7 +15,7 @@ Class A vessel acquires a replacement base after losing that qualification.
 using namespace inet;
 using namespace inet::ais;
 
-class Observer : public inet::aistest::ObservationProbe
+class Observer : public inet::aistest::SynchronizationProbe
 {
     struct ClockReport {
         int slot;
@@ -83,24 +83,7 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto clocks = select("ship", false, 4, 4);
         AIS_CHECK(clocks.size() == stimuli.size());
-        const auto reports = select("ship", true, 1, 3);
-        unsigned checked = 0;
-        for (const auto& event : reports) {
-            if (event.time <= start || event.time >= end)
-                continue;
-            const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
-            AIS_CHECK(payload && (payload->getCommunicationState() >> 17) == unsigned(state));
-            if (source != 0) {
-                const auto clock = std::find_if(clocks.rbegin(), clocks.rend(), [&](const auto& observation) {
-                    return observation.time < event.time && observation.report->getMmsi() == source;
-                });
-                AIS_CHECK(clock != clocks.rend());
-                const auto elapsedSlots = (event.time - clock->frameStart).dbl() * 37.5;
-                AIS_CHECK(std::abs(elapsedSlots - std::round(elapsedSlots)) < 0.0001);
-            }
-            checked++;
-        }
-        AIS_CHECK(checked > 0);
+        verifyClock(clocks, start, end, state, source);
     }
 
   public:
@@ -209,13 +192,10 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer
 {
@@ -223,45 +203,6 @@ simple Observer
         int variant = default(0);
 }
 
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            parameters:
-                mmsi = 1234500;
-                mobilityModule = "^.mobility";
-                geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
-network AisFatdmaReservationTiming
-{
-    submodules:
-        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
-            parameters:
-                sceneLatitude = 52deg;
-                sceneLongitude = 4.5deg;
-        }
-        radioMedium: AisRadioMedium;
-        peer: ScriptedStation;
-        ship: AisVessel {
-            mmsi = 244001001;
-        }
-        observer: Observer;
-}
 network AisTestNet
 {
     submodules:
@@ -271,7 +212,7 @@ network AisTestNet
                 sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        peer: ScriptedStation;
+        peer: ScriptedAisStation { mmsi = 1234500; }
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
         observer: Observer;
 }
@@ -279,6 +220,7 @@ network AisTestNet
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 seed-set = 0
 cmdenv-event-banners = false

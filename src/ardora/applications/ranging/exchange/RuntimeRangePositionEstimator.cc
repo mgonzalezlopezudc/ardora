@@ -138,27 +138,27 @@ void RuntimeRangePositionEstimator::acceptObservationGroup(const cModule& produc
             throw cRuntimeError("Invalid runtime ranging observation");
     }
     const auto previous = result;
-    for (auto it = samples.begin(); it != samples.end(); ) {
-        if (it->second.expiry <= simTime())
-            it = samples.erase(it);
-        else
-            ++it;
-    }
+    bool usableChanged = discardExpiredSamples();
     if (expiry > simTime()) {
         const auto drAtStamp = (motionCompensation || deadReckoningFusion) ?
             getDeadReckonedPosition(stamp) : std::array<double, 3>{0, 0, 0};
         for (const auto& item : group.getObservations()) {
             auto it = samples.find(item.referenceId);
-            if (it == samples.end() || it->second.timestamp < stamp)
+            if (it == samples.end() || it->second.timestamp < stamp) {
+                usableChanged |= item.valid || (it != samples.end() && it->second.valid);
                 samples[item.referenceId] = {stamp, expiry, item.valueM, item.valid, false, drAtStamp};
+            }
             else if (it->second.timestamp == stamp && !it->second.conflict &&
                      (it->second.valid != item.valid || (item.valid && it->second.range != item.valueM))) {
+                usableChanged |= it->second.valid;
                 it->second.valid = false;
                 it->second.conflict = true;
             }
         }
     }
-    reevaluate();
+    // A duplicate or stale observation must not apply the fusion weight a second time.
+    if (usableChanged)
+        reevaluate();
     scheduleExpiry();
     notifyResultChange(previous);
 }
@@ -380,10 +380,6 @@ RuntimeRangePositionEstimator::Result RuntimeRangePositionEstimator::solveRanges
         squared += difference * difference;
     }
     const double residual = std::sqrt(squared / usable.size());
-    if (!std::isfinite(residual)) {
-        result.status = Status::INVALID_SOLUTION;
-        return result;
-    }
     result.residual = residual;
     if (residual > maxResidual) {
         result.status = Status::RESIDUAL_EXCEEDED;
@@ -392,6 +388,20 @@ RuntimeRangePositionEstimator::Result RuntimeRangePositionEstimator::solveRanges
     result.status = Status::VALID;
     result.position = position;
     return result;
+}
+
+bool RuntimeRangePositionEstimator::discardExpiredSamples()
+{
+    bool usableChanged = false;
+    for (auto it = samples.begin(); it != samples.end(); ) {
+        if (it->second.expiry <= simTime()) {
+            usableChanged |= it->second.valid;
+            it = samples.erase(it);
+        }
+        else
+            ++it;
+    }
+    return usableChanged;
 }
 
 void RuntimeRangePositionEstimator::scheduleExpiry()
@@ -436,13 +446,8 @@ void RuntimeRangePositionEstimator::handleMessageWhenUp(cMessage *message)
     if (message != expiryTimer)
         throw cRuntimeError("Unexpected runtime ranging estimator message");
     const auto previous = result;
-    for (auto it = samples.begin(); it != samples.end(); ) {
-        if (it->second.expiry <= simTime())
-            it = samples.erase(it);
-        else
-            ++it;
-    }
-    reevaluate();
+    if (discardExpiredSamples())
+        reevaluate();
     scheduleExpiry();
     notifyResultChange(previous);
 }
@@ -473,15 +478,9 @@ void RuntimeRangePositionEstimator::handleStopOperation(LifecycleOperation *)
     notifyResultChange(previous);
 }
 
-void RuntimeRangePositionEstimator::handleCrashOperation(LifecycleOperation *)
+void RuntimeRangePositionEstimator::handleCrashOperation(LifecycleOperation *operation)
 {
-    const auto previous = result;
-    cancelEvent(expiryTimer);
-    samples.clear();
-    fusedFix.reset();
-    reevaluate();
-    result.status = Status::DOWN;
-    notifyResultChange(previous);
+    RuntimeRangePositionEstimator::handleStopOperation(operation);
 }
 
 } // namespace inet

@@ -99,7 +99,7 @@ class Observer : public GmskObservationProbe
             const auto observed = receiver("sink", 0);
             AIS_CHECK(observed->getRNG(0)->getNumbersDrawn() == 0);
             // Populating the cache is part of the stimulus in both build modes.
-            if (!toWarm || !medium()->getSNIR(radio("sink", 0), toWarm))
+            if (!medium()->getSNIR(radio("sink", 0), toWarm))
                 throw cRuntimeError("Could not warm the wanted reception's SNIR cache");
             AIS_CHECK(observed->getRNG(0)->getNumbersDrawn() == 0);
             warmed = true;
@@ -253,7 +253,7 @@ class Observer : public GmskObservationProbe
         else if (testCase == 5 || testCase == 6) {
             AIS_CHECK(warmed && decisions.front().transmission == wanted.id);
             const bool interfered = testCase == 6;
-            if (!warmed || !(std::abs(d->per - (interfered ? 0.9995959 : 0.0483203)) < 1e-6))
+            if (!(std::abs(d->per - (interfered ? 0.9995959 : 0.0483203)) < 1e-6))
                 throw cRuntimeError("Wrong packet error probability after cache warm-up: %g", d->per);
             AIS_CHECK(std::abs(d->acquisition - (interfered ? 0.107194 : 1)) < 1e-6);
             AIS_CHECK(d->success != interfered && reports.size() == 1);
@@ -267,7 +267,6 @@ class Observer : public GmskObservationProbe
             // 44 bits with each interferer alone, 190 with both and 154 after both end.
             if (!checkedNoiseFloor || !(std::abs(d->per - 0.055856001) < 1e-6) || !d->success)
                 throw cRuntimeError("Missing silence check or incorrect GMSK overlap result (PER %g)", d->per);
-            AIS_CHECK(std::abs(d->per - 0.055856001) < 1e-6 && d->success);
         }
     }
 
@@ -282,18 +281,7 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import ardora.physicallayer.wireless.ais.AisReceiver;
-
-module ObservedAisReceiver extends AisReceiver
-{
-    parameters:
-        @class(::inet::aistest::ObservedAisReceiver);
-}
 
 simple Observer
 {
@@ -301,43 +289,22 @@ simple Observer
         int testCase;
 }
 
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 1234500;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
 network AisGmskInterferenceTest
 {
     submodules:
         radioMedium: AisRadioMedium;
-        near: ScriptedStation;
-        far: ScriptedStation;
-        other: ScriptedStation;
-        extra: ScriptedStation;
-        sink: ScriptedStation;
+        near: ScriptedAisStation { mmsi = 1234500; }
+        far: ScriptedAisStation { mmsi = 1234500; }
+        other: ScriptedAisStation { mmsi = 1234500; }
+        extra: ScriptedAisStation { mmsi = 1234500; }
+        sink: ScriptedAisStation { mmsi = 1234500; }
         observer: Observer;
 }
 
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisGmskInterferenceTest
 sim-time-limit = 0.4s
 cmdenv-event-banners = false

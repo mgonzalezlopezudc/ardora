@@ -2,6 +2,7 @@
 Compare mode-32 BBSC and ASC blocks with independently packed fields and CRCs.
 
 %includes:
+#include "VdeSatTestBlock.h"
 #include "VdeSatBulletinTestSupport.h"
 
 %activity:
@@ -15,22 +16,8 @@ const std::vector<uint8_t> channels{
 std::vector<uint8_t> control{0x0a, 0, 11, 1, 2, 3, 2, 13, 4, 0, 0x30, 0, 1, 0};
 control.resize(35, 0x23);
 control.insert(control.end(), {0x9b, 0xff, 0x95, 0xa0});
-requireBulletin(encodeVdeSatFrame(32, fragments[1])->getBytes() == channels &&
-    encodeVdeSatFrame(32, makeMacControl(1, 2))->getBytes() == control, "Satellite wire vectors differed");
-// Independently pack Tables 66-71, including four complete frequency pairs
-// beyond the already checked A/B fragment and the two opaque signature parts.
-const auto crcBlock = [](std::vector<uint8_t> bytes) {
-    bytes.resize(35, 0x23);
-    uint32_t crc = 0xffffffff;
-    for (const auto byte : bytes) {
-        crc ^= uint32_t(byte) << 24;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
-    }
-    for (int shift = 24; shift >= 0; shift -= 8)
-        bytes.push_back(crc >> shift);
-    return bytes;
-};
+requireBulletin(encodeVdeSatFrame(32, makeMacControl(1, 2))->getBytes() == control, "Satellite control vector differed");
+// Independently pack Tables 66-71, including the two opaque signature parts.
 std::vector<uint8_t> start{1, 1, 2, 3, 0x12, 0x34, 1, 2, 3, 4, 1, 2, 0x20, 0x08, 0xb2, 0, 0, 0, 0, 0xc5};
 start.resize(26, 0);
 const std::vector<uint8_t> cd{3, 0x08, 0xec, 0x04, 0xc9, 0x21, 0x66, 0x26, 0x66, 0x62, 0x2c, 0,
@@ -44,7 +31,8 @@ for (int byte = 1; byte <= 32; ++byte) {
     sig1.push_back(byte);
     sig2.push_back(byte + 32);
 }
-const std::array<std::vector<uint8_t>, 6> expected{crcBlock(start), channels, crcBlock(cd), crcBlock(ef), crcBlock(sig1), crcBlock(sig2)};
+const std::array<std::vector<uint8_t>, 6> expected{paddedBlock(start, 39), channels, paddedBlock(cd, 39),
+    paddedBlock(ef, 39), paddedBlock(sig1, 39), paddedBlock(sig2, 39)};
 auto received = fragments;
 for (size_t i = 0; i < expected.size(); ++i) {
     if (encodeVdeSatFrame(32, fragments[i])->getBytes() != expected[i])

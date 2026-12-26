@@ -56,7 +56,7 @@ def seconds(value):
     return number.scaleb(exponent)
 
 
-def read_records(path, age):
+def read_records(path, age, expected_sources=None):
     records, totals = {}, {}
     sources = set()
     age = seconds(age)
@@ -118,6 +118,8 @@ def read_records(path, age):
                         records[key]["received"] = float(time)
             records[key]["events"].append([kind, float(time)])
     require(horizon is not None and totals and sink_total is not None, "Incomplete trace")
+    if expected_sources is not None:
+        require(Counter(sources) == Counter(expected_sources), "Source declarations disagree with configuration")
     require(Counter(source for source, _ in records) == Counter(totals), "Missing source events")
     for record in records.values():
         del record["wire"]
@@ -145,13 +147,22 @@ def run_id(stream, config, network=None):
     return identifier
 
 
+def single_run_lines(stream):
+    seen = False
+    for line in stream:
+        if line.startswith("run "):
+            require(not seen, f"Multiple runs in {stream.name}")
+            seen = True
+        yield line
+
+
 def read_results(directory, config, *, reconstruct_positions=False, network=None):
     stem = directory / (config_name(config) + "-#0")
     prefix = network.rsplit(".", 1)[-1] + "." if network else PREFIX
     parameters, scalars = {}, {}
     with stem.with_suffix(".sca").open() as stream:
         identifier = run_id(stream, config, network)
-        for line in stream:
+        for line in single_run_lines(stream):
             if line.startswith(("par " + prefix, "scalar " + prefix)):
                 kind, module, key, value = line.rstrip().split(maxsplit=3)
                 name = module[len(prefix):] + "." + key
@@ -161,7 +172,9 @@ def read_results(directory, config, *, reconstruct_positions=False, network=None
                 elif " " not in value:
                     require(name not in scalars, f"Duplicate scalar {name}")
                     scalars[name] = float(value)
-    records, horizon = read_records(directory / f"{config}-0.csv", parameters["shore.app[1].maxRecordAge"])
+    sources = {node: int(parameters[node + ".sourceId"]) for node in ("source.app[0]", "auv.app[0]")}
+    records, horizon = read_records(directory / f"{config}-0.csv", parameters["shore.app[1].maxRecordAge"],
+                                    sources.values())
     if config in CASES or config == "Feedback":
         require(horizon == 240, "Expected the full 240 s observatory run")
     raw = json.loads(json.loads(parameters["groundRelay.app[0].contacts"])).split()
@@ -186,7 +199,7 @@ def read_results(directory, config, *, reconstruct_positions=False, network=None
     vectors = {}
     with stem.with_suffix(".vec").open() as stream:
         require(run_id(stream, config, network) == identifier, "Scalar and vector run identifiers differ")
-        for line in stream:
+        for line in single_run_lines(stream):
             fields = line.split()
             if line.startswith("vector "):
                 key = " ".join(fields[2:4])
@@ -212,8 +225,8 @@ def read_results(directory, config, *, reconstruct_positions=False, network=None
             "Capture and shore delay vector disagree")
     counts = Counter(kind for record in records for kind, _ in record["events"])
     generated = Counter(record["source"] for record in records)
-    for source in ("source.app[0]", "auv.app[0]"):
-        require(generated[int(parameters[source + ".sourceId"])] == scalars[source + ".generated"],
+    for source, identity in sources.items():
+        require(generated[identity] == scalars[source + ".generated"],
                 f"Source total disagrees with {source}")
     unique = sum(r["received"] is not None for r in records)
     metrics = (len(records), counts["ingress0"], unique, counts["received"] - unique)
@@ -234,6 +247,7 @@ def read_results(directory, config, *, reconstruct_positions=False, network=None
     if config == "Feedback":
         require(metrics == (6, 6, 6, 0) and counts["ingress2"] == 6 and
                 scalars["gateway.app[0].satSubmitted"] == 0, "Expected learned preference for UDP")
+    # Each battery contributes through its last sample, which can precede the horizon.
     used = sum(float(parameters[node + ".energyStorage.initialCapacity"].removesuffix("J"))
                - values[-1][1] for node, values in energy.items())
     # Reconstruct the configured constant-depth transect and sinusoidal heave.

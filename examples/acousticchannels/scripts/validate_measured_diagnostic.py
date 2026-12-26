@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Independently check a Watermark diagnostic using scalar raw moments."""
+"""Independently check a Watermark diagnostic using shifted scalar moments."""
 
 import argparse
 import csv
@@ -46,8 +46,10 @@ def validate(source, output):
         total = math.fsum(power for _, power in selected)
         if not math.isfinite(total) or total <= 0:
             raise ValueError(f"invalid relative power at row {index}")
-        mean = math.fsum(delay * power for delay, power in selected) / total
-        second = math.fsum(delay * delay * power for delay, power in selected) / total
+        # Shift the origin to avoid cancellation for late, narrow responses.
+        origin = selected[0][0]
+        mean = math.fsum((delay - origin) * power for delay, power in selected) / total
+        second = math.fsum((delay - origin) ** 2 * power for delay, power in selected) / total
         spread = math.sqrt(max(0.0, second - mean * mean))
         error = abs(float(row["rms_delay_spread_s"]) - spread)
         first_delay = float(row["first_delay_s"])

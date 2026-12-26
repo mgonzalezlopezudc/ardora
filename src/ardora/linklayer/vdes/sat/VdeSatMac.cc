@@ -42,12 +42,6 @@ const VdeSatSlotMap& defaultMap()
     return map;
 }
 
-template<typename T>
-VdeSatMac::BoardKey keyOf(const T& message)
-{
-    return {message.getSatelliteId(), message.getPrimaryNetworkId(), message.getRoamingNetworkId(), message.getVersion()};
-}
-
 uint32_t attribute(const cXMLElement& element, const char *name, uint32_t minimum, uint32_t maximum)
 {
     const auto text = element.getAttribute(name);
@@ -158,8 +152,6 @@ void VdeSatMac::initialize(int stage)
         serviceTimer->setSchedulingPriority(VdesTransmissionCoordinator::SAT_SERVICE_PRIORITY);
         defaults = makeShared<VdeSatMacControl>();
         auto port = getModuleByPath(par("radioPortModule"));
-        if (port == nullptr)
-            throw cRuntimeError("VDE-SAT requires a radio port");
         receiver = check_and_cast<physicallayer::IRadio *>(port->getSubmodule("receiver"));
         if (enableSharing)
             sharedReceiver = check_and_cast<physicallayer::IRadio *>(port->getSubmodule("sharedReceiver"));
@@ -420,7 +412,7 @@ void VdeSatMac::receivePacket(Packet *packet)
         if (const auto snir = packet->findTag<SnirInd>())
             ascQuality.add(snir->getAverageSnir(), downlinkMode);
         if (const auto control = dynamicPtrCast<const VdeSatMacControl>(message)) {
-            const auto key = keyOf(*control);
+            const auto key = boardKey(*control);
             if (boards.count(key)) {
                 settings.insert_or_assign(key, control);
                 serviceChanged();
@@ -454,7 +446,7 @@ void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const V
                 if (pair.downlinkChannel == 2226 && pair.uplinkChannel == 1226 &&
                     pair.downlinkBandwidth == 1 && pair.uplinkBandwidth == 1 &&
                     pair.functions.front() == Function::BBSC && pair.lengths.front() * slotsPerFragment == sbbSlots)
-                    boards.insert_or_assign(keyOf(start), Board{*value, *VdeSatSlotMap::expand(pair), utcTime(start.getStartSeconds()), expiry,
+                    boards.insert_or_assign(boardKey(start), Board{*value, *VdeSatSlotMap::expand(pair), utcTime(start.getStartSeconds()), expiry,
                         VdeSatSlotMap::expand(value->pairs[2])});
             }
         }
@@ -523,8 +515,8 @@ const VdeSatMac::Board *VdeSatMac::getActiveBoard() const
         for (const auto& entry : advertisements) {
             const auto& board = entry.board;
             if (entry.transmitted && board.start <= simTime() && board.expiry > simTime() &&
-                (!selected || std::make_tuple(board.start, keyOf(*board.value.start)) >
-                              std::make_tuple(selected->start, keyOf(*selected->value.start))))
+                (!selected || std::make_tuple(board.start, boardKey(*board.value.start)) >
+                              std::make_tuple(selected->start, boardKey(*selected->value.start))))
                 selected = &board;
         }
         return selected;
@@ -534,7 +526,7 @@ const VdeSatMac::Board *VdeSatMac::getActiveBoard() const
         const auto& board = entry.second;
         if (board.start <= simTime() && board.expiry > simTime() &&
             (!selected || std::make_tuple(board.start, entry.first) >
-                          std::make_tuple(selected->start, keyOf(*selected->value.start))))
+                          std::make_tuple(selected->start, boardKey(*selected->value.start))))
             selected = &board;
     }
     return selected;
@@ -573,7 +565,7 @@ std::optional<VdeSatOpportunity> VdeSatMac::dataResource(int64_t subframe, int l
 const VdeSatMacControl& VdeSatMac::getAccessSettings() const
 {
     if (const auto board = getActiveBoard()) {
-        const auto entry = settings.find(keyOf(*board->value.start));
+        const auto entry = settings.find(boardKey(*board->value.start));
         if (entry != settings.end())
             return *entry->second;
     }

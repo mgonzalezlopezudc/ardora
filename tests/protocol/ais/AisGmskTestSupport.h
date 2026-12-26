@@ -4,9 +4,8 @@
 #define __INET_AISGMSKTESTSUPPORT_H
 
 #include "AisTestSupport.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/physicallayer/wireless/ais/AisReceiver.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -87,11 +86,7 @@ class GmskObservationProbe : public ObservationProbe
     {
         using namespace physicallayer;
         auto packet = new Packet("AIS test burst", frame);
-        packet->addTag<PacketProtocolTag>()->setProtocol(&ais::aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(frequency));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(frequency));
         sendDirect(packet, station(stationName)->getSubmodule("radio")->gate("transmitIn"));
     }
 };

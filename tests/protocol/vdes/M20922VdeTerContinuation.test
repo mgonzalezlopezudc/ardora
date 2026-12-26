@@ -7,11 +7,8 @@ Run 7 repeats that denial and sends a fresh distinct payload after the competito
 
 %extraargs: -r 0..7
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

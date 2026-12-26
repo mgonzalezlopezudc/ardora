@@ -101,7 +101,7 @@ void ScheduledObservationRecorder::initialize(int stage)
     for (const char *name : {"sourceModule", "relayModule", "surfaceModule", "gatewayModule",
                              "surfaceClaModule", "relayClaModule", "shoreClaModule", "shoreSinkModule"}) {
         auto module = getModuleByPath(par(name).stringValue());
-        if (!module || !components.emplace(module->getId(), name).second)
+        if (!components.emplace(module->getId(), name).second)
             throw cRuntimeError("Invalid or repeated scheduled observation recorder module '%s'", name);
         if (std::string(name) == "sourceModule" || std::string(name) == "relayModule")
             module->subscribe(packetSentSignal, this);

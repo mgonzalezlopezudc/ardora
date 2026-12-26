@@ -35,6 +35,13 @@ class StudyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             position_from_ranges([(0, 0, 1), (1, 0, 1), (2, 0, 1)])
 
+    def test_nonfinite_range_inputs(self):
+        for index in range(6):
+            args = [0, 0, 1, 2, 1, 1500]
+            args[index] = float("nan")
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                range_from_exchange(args[:4], *args[4:])
+
     def test_clock_rate_from_exchanged_durations(self):
         samples = [timestamp_exchange(i, 100, 1500, 7, 1.01, delay)
                    for i, delay in enumerate((.05, .1, .2))]
@@ -64,8 +71,9 @@ class StudyTest(unittest.TestCase):
         self.assertEqual([(e["relay"], e["success"]) for e in events], [("a", False), ("b", True)])
         self.assertEqual(delivered, {(42, 0)})
         self.assertEqual([r["energy"] for r in relays], [0, 0])
+        relays[0]["energy"] = 1.3
         self.assertEqual(forward((42, 0), 1, table, relays, {"a": True, "b": True}, delivered, True), [])
-        self.assertEqual(forward((42, 1), 1, table, relays, {"a": True, "b": True}, delivered, True), [])
+        self.assertEqual(relays[0]["energy"], 1.3)
         relays[0]["energy"] = 1.1
         self.assertEqual(forward((42, 1), 1, table, relays, {"a": True, "b": True}, delivered, True), [])
 
@@ -82,7 +90,9 @@ class StudyTest(unittest.TestCase):
         self.assertEqual(adaptive["offered"], fixed["offered"])
         self.assertTrue(any(event["mode"] == "reserved" for event in adaptive["events"]))
         self.assertTrue(all(event["mode"] == "aloha" for event in fixed["events"]))
-        self.assertTrue(all(abs(event.get("clock_error_s", 0)) < 1e-10 for event in adaptive["events"]))
+        attempts = [e for e in adaptive["events"] if e["event"] in ("failed", "delivered")]
+        self.assertTrue(attempts)
+        self.assertTrue(all(abs(event["clock_error_s"]) < 1e-10 for event in attempts))
         self.assertTrue(all(event.get("relay") != "east" for event in adaptive["events"]
                             if 50 <= event["time"] < 90))
         with self.assertRaises(ValueError):

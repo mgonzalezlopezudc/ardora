@@ -1,4 +1,3 @@
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.lifecycle.NodeStatus;
@@ -79,14 +78,7 @@ network VdesAsmDeliveryFixture
         scriptedMobility: StationaryMobility if lateReplay {
             subjectModule = "";
         }
-        scripted: VdesRadio if lateReplay {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-            receiver.analogModel.defaultBandwidth = 16kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scripted: ScriptedAsmRadio if lateReplay;
         probe: AsmDeliveryProbe;
     connections allowunconnected:
         probe.scriptedOut --> scripted.upperLayerIn if lateReplay;

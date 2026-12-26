@@ -37,6 +37,8 @@ class AsmTrafficApp : public ApplicationBase, public AsmSocket::Callback
             const std::vector<uint8_t> bytes(payload.begin(), payload.end());
             const auto identifier = par("applicationId").intValue();
             const auto priority = par("priority").intValue();
+            if (identifier < 0 || identifier > UINT16_MAX || priority < 0 || priority > UINT8_MAX)
+                throw cRuntimeError("ASM applicationId must fit 16 bits and priority must fit 8 bits");
             const auto id = par("scheduled").boolValue() ?
                 socket.scheduledBroadcast(identifier, bytes, priority, SIMTIME_ZERO, par("coded").boolValue()) :
                 socket.broadcast(identifier, bytes, priority, SIMTIME_ZERO, 2, 8, par("requireDesignatedAccess").boolValue());
@@ -64,8 +66,10 @@ class AsmTrafficApp : public ApplicationBase, public AsmSocket::Callback
 
     virtual void socketBound(AsmServiceResult result) override
     {
+        if (result != ASM_SUCCESS)
+            throw cRuntimeError("Could not bind the ASM traffic socket (result %d)", static_cast<int>(result));
         const simtime_t sendTime = par("sendTime");
-        if (result == ASM_SUCCESS && sendTime >= simTime())
+        if (sendTime >= simTime())
             scheduleAt(sendTime, transmit);
     }
 

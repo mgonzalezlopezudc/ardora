@@ -81,7 +81,7 @@ def verify(mode, results):
         run, summary = joint[name]
         require(summary["unique"] == delivered, f"{name} co-site delivery")
         require(summary["offered"] == (12 if name.startswith("Hidden") else 6), f"{name} load")
-        require(any(s.receiver for s in run.records["STATION"]), f"{name} VDES observer")
+        require(any(s.receiver and s.path == "VdesAisReception.ship[0]" for s in run.records["STATION"]), f"{name} VDES observer")
 
     def schedule(name):
         enriched, _ = associate(joint[name][0])

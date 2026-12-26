@@ -33,7 +33,7 @@ svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);
 <header><div><div class="eyebrow">ARDORA · Offline mission explorer</div><h1>Ocean mission dashboard</h1><p class="muted">Choose two runs of a mission. Find the first reading that takes a different route, then compare arrival at shore and battery use.</p></div><button id="open" class="primary">Open run JSON</button><input id="file" type="file" accept=".json,application/json" hidden></header>
 <div id="drop" class="drop">Drop a mission JSON file here. Files stay in your browser.</div><p id="error" role="alert"></p>
 <article style="margin-top:14px"><div class="selects"><label>Run A<select id="a"></select></label><label>Run B<select id="b"></select></label></div>
-<div class="controls"><button id="play">Play</button><label>Speed <select id="speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select></label><input id="time" type="range" min="0" max="240" step=".1" value="0" aria-label="Simulation time"><strong id="clock">0.0 s</strong><button id="end">End</button></div>
+<div class="controls"><button id="play">Play</button><label>Speed <select id="speed"><option value="0.01">0.01×</option><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select></label><input id="time" type="range" min="0" max="240" step="0.001" value="0" aria-label="Simulation time"><strong id="clock">0.0 s</strong><button id="end">End</button></div>
 <div class="controls"><button id="nextSend">Next AUV send</button><button id="nextEvent">Next observation event</button><button id="reset">Start</button><span id="temperature" class="muted"></span></div>
 <p id="divergence" class="muted" style="margin-top:8px"></p></article>
 <div class="layout"><div class="stack">
@@ -48,7 +48,7 @@ svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);
 <article><h2>Connectivity</h2><div class="scroll"><table><thead><tr><th>Service</th><th>Run A</th><th>Run B</th></tr></thead><tbody id="links"></tbody></table></div><p class="muted">Windows describe configured availability. Radio reception and queue service are separate events.</p></article>
 <details><summary>🧭 Scenario designer</summary><p class="muted">Drag nodes on the plan or edit their coordinates. Download both files into this missions directory.</p><svg id="designMap" viewBox="0 0 400 220" role="img" aria-label="Drag the sensor, gateway and AUV in the local horizontal plane"></svg><form id="designer"><div class="fields">
 <label>Sensor east (m)<input id="sourceX" type="number" step="any" value="0" required></label><label>Sensor north (m)<input id="sourceY" type="number" step="any" value="0" required></label><label>Gateway east (m)<input id="gatewayX" type="number" step="any" value="10" required></label><label>Gateway north (m)<input id="gatewayY" type="number" step="any" value="0" required></label><label>AUV east (m)<input id="auvX" type="number" step="any" value="-40" required></label><label>AUV north (m)<input id="auvY" type="number" step="any" value="12" required></label>
-<label>Contact start (s)<input id="start" type="number" min="0" step="any" value="110" required></label><label>Contact end (s)<input id="stop" type="number" min="0.001" step="any" value="160" required></label><label>Heave (m)<input id="heave" type="number" min="0" step="any" value="0"></label><label>Pitch (degrees)<input id="pitch" type="number" min="0" max="89" step="any" value="0"></label><label>Wave period (s)<input id="period" type="number" min="0.001" step="any" value="6"></label><label>AUV speed (m/s)<input id="velocity" type="number" min="0" step="any" value="0.6"></label></div><div class="controls"><button type="button" id="downloadNed">Download NED</button><button class="primary">Download INI</button></div></form><p class="muted">The two files define CustomOcean in ardora.showcases.maritimecapstone.missions. Analyze its results using analyze_design.py. The layout is a local scene and does not change satellite geography.</p></details>
+<label>Contact start (s)<input id="start" type="number" min="0" step="any" value="110" required></label><label>Contact end (s)<input id="stop" type="number" min="0.001" step="any" value="160" required></label><label>Heave (m)<input id="heave" type="number" min="0" step="any" value="0"></label><label>Pitch (degrees)<input id="pitch" type="number" min="0" max="89" step="any" value="0"></label><label>Wave period (s)<input id="period" required type="number" min="0.001" step="any" value="6"></label><label>AUV speed (m/s)<input id="velocity" type="number" min="0" step="any" value="0.6"></label></div><div class="controls"><button type="button" id="downloadNed">Download NED</button><button class="primary">Download INI</button></div></form><p class="muted">The two files define CustomOcean in ardora.showcases.maritimecapstone.missions. Analyze its results using analyze_design.py. The layout is a local scene and does not change satellite geography.</p></details>
 <details><summary>🌍 Local geographic coordinates</summary><p class="muted">Treat local x as east and y as north from this reference. The WGS84 tangent-plane conversion is approximate and is intended for small scenes.</p><div class="fields"><label>Origin latitude (degrees)<input id="lat" type="number" min="-89" max="89" step="any" value="0"></label><label>Origin longitude (degrees)<input id="lon" type="number" min="-180" max="180" step="any" value="0"></label></div><div id="geo" class="muted"></div></details>
 </div></div></main>
 <script id="demo" type="application/json">null</script>
@@ -89,7 +89,20 @@ function validate(d){
  if(!Array.isArray(d)||!d.length)throw Error("Expected an array containing at least one mission run.");
  for(const r of d){
   if(typeof r.config!=="string"||!Number.isFinite(r.horizon)||r.horizon<=0||!Array.isArray(r.records)||!Array.isArray(r.contacts)||!r.energy||!Array.isArray(r.satellite))throw Error("A run is missing its configuration, horizon, records, contacts, energy or satellite samples.");
-  for(const record of r.records)if(!Number.isFinite(record.created)||!Array.isArray(record.events)||!record.events.every(e=>Array.isArray(e)&&typeof e[0]==="string"&&Number.isFinite(e[1])))throw Error("An observation has invalid events.");
+  const identities=new Set();
+  for(const record of r.records){
+   if(!Number.isInteger(record.source)||!Number.isInteger(record.sequence))throw Error("Invalid observation identity.");
+   const identity=record.source+"/"+record.sequence;
+   if(identities.has(identity))throw Error("Duplicate observation identity.");
+   identities.add(identity);
+   if(!Number.isFinite(record.created)||!Array.isArray(record.events)||!record.events.every((e,i)=>
+      Array.isArray(e)&&typeof e[0]==="string"&&Number.isFinite(e[1])&&e[1]>=record.created&&
+      (!i||e[1]>=record.events[i-1][1])))throw Error("An observation has invalid events.");
+   const receipt=record.events.find(e=>e[0]==="received");
+   if((record.received??null)!==(receipt?.[1]??null))throw Error("First receipt does not match the event history.");
+  }
+  if(r.temperature!==undefined&&(!Array.isArray(r.temperature)||r.temperature.some(s=>
+      !Number.isFinite(s?.time)||!Number.isFinite(s?.celsius))))throw Error("Invalid temperature samples.");
   const rows=(series,n)=>Array.isArray(series)&&series.every((v,i)=>Array.isArray(v)&&v.length>=n&&v.slice(0,n).every(Number.isFinite)&&v[0]>=0&&(!i||v[0]>=series[i-1][0]));
   for(const key of Object.keys(names)){if(!rows(r.energy[key],2))throw Error("A run has invalid battery samples.");if(r.positions?.[key]&&!rows(r.positions[key],4))throw Error("A run has invalid position samples.")}
   if(!rows(r.satellite,2)||!rows(r.contacts,2)||r.contacts.some(([a,b])=>b<=a))throw Error("Invalid satellite or contact intervals.");
@@ -129,7 +142,7 @@ function drawScene(r,t){
    [s,g].every(([x,y])=>Math.abs(x-v[0])>170 || h>y+19 || h<y-54));
  for (const [k,p] of Object.entries(pos)) {
    const [x,y]=project(...p);
-   const onLeft = k==="source" ? s[0]<=g[0] : k==="gateway" ? g[0]<s[0] : x>650;
+   const onLeft = k==="source" ? s[0]<=g[0] : k==="gateway" ? g[0]<s[0] : false;
    const side = onLeft ? -1 : 1, h = k==="auv" ? (vehicleLabel ?? y+22) : y-22;
    if (Math.abs(y-h)>23) out+=line([x,y],[x,h],"#ba592d");
    out+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[k]+'"/>';
@@ -150,7 +163,7 @@ function paint(){
  $("countA").textContent=count(a);$("countB").textContent=count(b);const id=sample(a.satellite,now)?.[1];$("sat").textContent=id>0?"ID "+id:"—";$("contact").textContent=active(a.contacts,now)?"Open":"Closed";
  drawScene(a,now);drawEnergy(a,now);drawGeo(a,now);
  const env=environmentAt(a,now),est=acousticEstimate(a,now),send=lastAuvSend(a,now),atSend=send&&acousticEstimate(a,send.time);
- const found=send?.record.events.find(e=>e[0]==="ingress0"&&e[1]>=send.time);
+ const found=send?.record.events.find(e=>e[0]==="ingress0"&&send.time<=e[1]&&e[1]<=now);
  $("acoustic").innerHTML=[
    ["Instantaneous path length",est?est.distance.toFixed(2)+" m":"—"],
    ["Sound speed",est?est.speed.toFixed(1)+" m/s":"—"],
@@ -159,7 +172,6 @@ function paint(){
    ["Estimated wave arrival",atSend?(send.time+atSend.delay).toFixed(3)+" s":"—"],
    ["Recorded buoy acceptance",found?found[1].toFixed(3)+" s":send?"Not observed by this time":"—"]
  ].map(([label,value])=>'<tr><td>'+label+'</td><td>'+value+'</td></tr>').join("");
- if(found&&found[1]>now)$("acoustic").querySelector("tr:last-child td:last-child").textContent="Not observed by this time";
  $("acousticNote").textContent="Arrival estimate uses straight-line distance at send time. Buoy acceptance includes packet transmission and protocol effects. Source 202 is the AUV in these scenarios. The expanding ring is drawn only during the estimated propagation interval.";
  const fields=[["Acoustic noise","noiseDbm","dBm"],["Optical extinction","extinctionPerM","m⁻¹"],["Sound speed","soundSpeed","m/s"],["Buoy heave","heaveM","m"],["Buoy pitch","pitchDeg","°"],["AUV depth","depthM","m"],["AUV → buoy received power","rxDbm","dBm"],["AUV → buoy margin","marginDb","dB"]];
  $("environment").innerHTML=fields.map(([name,key,unit])=>'<tr><td>'+name+'</td><td>'+(Number.isFinite(env?.[key])?env[key].toFixed(2)+" "+unit:"—")+'</td></tr>').join("");
@@ -168,8 +180,6 @@ function paint(){
  const record=a.records[Number($("record").value)];$("journey").innerHTML=(record?.events||[]).filter(e=>e[1]<=now).map(([stage,time])=>'<tr><td>'+time.toFixed(3)+' s</td><td>'+escapeText(stages[stage]||stage)+'</td><td>'+(time-record.created).toFixed(3)+' s</td></tr>').join("")||'<tr><td colspan="3">No events yet.</td></tr>';
 }
 async function load(file){try{setRuns(JSON.parse(await file.text()))}catch(e){$("error").textContent=e.message}}
-$("time").step="0.001";
-$("speed").add(new Option("0.01×","0.01"),0);
 function jumpTo(t){if(timer)$("play").click();now=t;paint()}
 $("reset").onclick=()=>jumpTo(0);
 $("nextSend").onclick=()=>{

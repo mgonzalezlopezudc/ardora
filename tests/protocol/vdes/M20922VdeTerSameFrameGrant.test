@@ -1,11 +1,8 @@
 %description:
 Transmit a CRC-correct same-frame grant, forbid early data, and verify recovery following a fresh valid grant.
 
-%includes:
+%file: test.cc
 #include "VdeTerAllocationTestSupport.h"
-
-%activity:
-EV << "VDE-TER allocation fixture compiled\n";
 
 %inifile: omnetpp.ini
 

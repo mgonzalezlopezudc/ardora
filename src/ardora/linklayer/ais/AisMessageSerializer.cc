@@ -659,6 +659,21 @@ void readBody(MemoryInputStream& stream, AisRelayPayload& message)
 }
 
 template<typename T>
+bool writeMessage(MemoryOutputStream& stream, const AisMessage& message, int expectedId, int expectedLength = 0)
+{
+    const auto *typed = dynamic_cast<const T *>(&message);
+    if (!typed)
+        return false;
+    if (message.getMessageId() != expectedId || (expectedLength && message.getChunkLength() != b(expectedLength))) {
+        if (expectedLength || expectedId == 16 || expectedId == 20)
+            throw cRuntimeError("Invalid AIS payload type or length");
+        throw cRuntimeError("Invalid AIS payload type");
+    }
+    writeBody(stream, *typed);
+    return true;
+}
+
+template<typename T>
 Ptr<Chunk> readMessage(MemoryInputStream& stream, int expectedId, int expectedLength)
 {
     const auto length = stream.getRemainingLength();
@@ -666,7 +681,8 @@ Ptr<Chunk> readMessage(MemoryInputStream& stream, int expectedId, int expectedLe
         throw cRuntimeError("Invalid AIS payload length");
     auto message = makeShared<T>();
     const auto id = stream.readNBitsToUint64Be(6);
-    if (expectedId == 1 ? id < 1 || id > 3 : expectedId == 7 ? id != 7 && id != 13 : id != expectedId)
+    // Relay IDs are validated together with their envelope by checkRelayPayload.
+    if (expectedId && (expectedId == 1 ? id < 1 || id > 3 : expectedId == 7 ? id != 7 && id != 13 : id != expectedId))
         throw cRuntimeError("Unexpected AIS message identifier");
     message->setMessageId(id);
     message->setRepeatIndicator(stream.readNBitsToUint64Be(2));
@@ -692,44 +708,8 @@ void AisMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
         writeBody(stream, *typed);
         return;
     }
-    if (const auto *typed = dynamic_cast<const AisBaseStationReport *>(&message)) {
-        if (id != 4 || message.getChunkLength() != b(168))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisStaticVoyageReport *>(&message)) {
-        if (id != 5 || message.getChunkLength() != b(424))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisBinaryAddressed *>(&message)) {
-        if (id != 6)
-            throw cRuntimeError("Invalid AIS payload type");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisSafetyBroadcast *>(&message)) {
-        if (id != 14)
-            throw cRuntimeError("Invalid AIS payload type");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisSafetyAddressed *>(&message)) {
-        if (id != 12)
-            throw cRuntimeError("Invalid AIS payload type");
-        writeBody(stream, *typed);
-        return;
-    }
     if (const auto *typed = dynamic_cast<const AisAcknowledgement *>(&message)) {
         if (id != 7 && id != 13)
-            throw cRuntimeError("Invalid AIS payload type");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisInterrogation *>(&message)) {
-        if (id != 15)
             throw cRuntimeError("Invalid AIS payload type");
         writeBody(stream, *typed);
         return;
@@ -742,60 +722,22 @@ void AisMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
             stream.writeBit(typed->getBody(i));
         return;
     }
-    if (const auto *typed = dynamic_cast<const AisBinaryBroadcast *>(&message)) {
-        if (id != 8)
-            throw cRuntimeError("Invalid AIS payload type");
-        writeBody(stream, *typed);
+    if (writeMessage<AisBaseStationReport>(stream, message, 4, 168) ||
+        writeMessage<AisStaticVoyageReport>(stream, message, 5, 424) ||
+        writeMessage<AisBinaryAddressed>(stream, message, 6) ||
+        writeMessage<AisSafetyBroadcast>(stream, message, 14) ||
+        writeMessage<AisSafetyAddressed>(stream, message, 12) ||
+        writeMessage<AisInterrogation>(stream, message, 15) ||
+        writeMessage<AisBinaryBroadcast>(stream, message, 8) ||
+        writeMessage<AisAssignment>(stream, message, 16) ||
+        writeMessage<AisClassBPositionReport>(stream, message, 18, 168) ||
+        writeMessage<AisDataLinkManagement>(stream, message, 20) ||
+        writeMessage<AisRegionalChannelManagement>(stream, message, 22, 168) ||
+        writeMessage<AisAddressedChannelManagement>(stream, message, 22, 168) ||
+        writeMessage<AisGroupAssignment>(stream, message, 23, 160) ||
+        writeMessage<AisStaticDataReportA>(stream, message, 24, 160) ||
+        writeMessage<AisStaticDataReportB>(stream, message, 24, 168))
         return;
-    }
-    if (const auto *typed = dynamic_cast<const AisAssignment *>(&message)) {
-        if (id != 16)
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisClassBPositionReport *>(&message)) {
-        if (id != 18 || message.getChunkLength() != b(168))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisDataLinkManagement *>(&message)) {
-        if (id != 20)
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisRegionalChannelManagement *>(&message)) {
-        if (id != 22 || message.getChunkLength() != b(168))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisAddressedChannelManagement *>(&message)) {
-        if (id != 22 || message.getChunkLength() != b(168))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisGroupAssignment *>(&message)) {
-        if (id != 23 || message.getChunkLength() != b(160))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisStaticDataReportA *>(&message)) {
-        if (id != 24 || message.getChunkLength() != b(160))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
-    if (const auto *typed = dynamic_cast<const AisStaticDataReportB *>(&message)) {
-        if (id != 24 || message.getChunkLength() != b(168))
-            throw cRuntimeError("Invalid AIS payload type or length");
-        writeBody(stream, *typed);
-        return;
-    }
     throw cRuntimeError("Unsupported AIS payload type");
 }
 
@@ -817,10 +759,8 @@ const Ptr<Chunk> AisMessageSerializer::deserializeFields(MemoryInputStream& stre
         return readMessage<AisAcknowledgement>(stream, 7, 0);
     if (typeInfo == typeid(AisInterrogation))
         return readMessage<AisInterrogation>(stream, 15, 0);
-    if (typeInfo == typeid(AisRelayPayload)) {
-        auto header = stream;
-        return readMessage<AisRelayPayload>(stream, header.readNBitsToUint64Be(6), 0);
-    }
+    if (typeInfo == typeid(AisRelayPayload))
+        return readMessage<AisRelayPayload>(stream, 0, 0);
     if (typeInfo == typeid(AisBinaryBroadcast))
         return readMessage<AisBinaryBroadcast>(stream, 8, 0);
     if (typeInfo == typeid(AisAssignment))

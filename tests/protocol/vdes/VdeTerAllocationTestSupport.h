@@ -60,7 +60,6 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
     static constexpr uint32_t firstVessel = 244001001;
     VdesSlotClock relative;
     VdesSlotClock utc{VdeTerBulletin::EPOCH};
-    IRadioMedium *medium = nullptr;
     std::array<VdeTerSocketProbe *, 2> apps{};
     std::array<VdeTerMac *, 2> macs{};
     cMessage *step = nullptr;
@@ -75,12 +74,6 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
     int malformedGrants = 0;
     std::array<int, 2> dataBursts{};
     std::array<int, 2> dataReplies{};
-
-    static void require(bool test, const char *description)
-    {
-        if (!test)
-            throw cRuntimeError("%s", description);
-    }
 
     void add(simtime_t time, std::function<void()> callback)
     {
@@ -154,7 +147,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             macs[i] = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
         }
         auto radioMedium = network->getSubmodule("radioMedium");
-        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
         step = new cMessage("VDE-TER allocation fixture action");
         if (scenario == "sameFrame") {

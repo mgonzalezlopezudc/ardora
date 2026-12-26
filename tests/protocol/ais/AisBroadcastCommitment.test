@@ -1,0 +1,175 @@
+%description:
+After a five-second assignment, submit a safety broadcast at 130 s.
+Check the pending slot before and after the first two access draws.
+Repeat with a simultaneous Message 16 addressed to another station,
+then with a matching command that should interrupt the request.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Probe : public inet::aistest::ObservationProbe, public AisSocket::Callback
+{
+    AisSocket socket;
+    cMessage *timer = nullptr;
+    int variant = 0;
+    int outcomes = 0;
+    int checks = 0;
+    uint64_t requestId = 0;
+
+    void initialize() override
+    {
+        variant = par("variant");
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        timer = new cMessage("assignment or request");
+        scheduleAt(SimTime(110), timer);
+        if (getParentModule()->isName("ship")) {
+            transmitted = registerSignal("reportTransmitted");
+            received = registerSignal("reportReceived");
+            getParentModule()->subscribe(transmitted, this);
+            getParentModule()->subscribe(received, this);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != timer)
+            socket.processMessage(message);
+        else if (simTime() == SimTime(110)) {
+            if (getParentModule()->isName("peer"))
+                inject(244001001);
+            scheduleAt(SimTime(130), timer);
+        }
+        else if (simTime() == SimTime(130)) {
+            if (getParentModule()->isName("ship"))
+                socket.bind();
+            else if (variant != 0)
+                inject(variant == 1 ? 244001009 : 244001001);
+        }
+        else {
+            const auto mac = check_and_cast<AisMac *>(getParentModule()->getSubmodule("mac"));
+            const auto start = aisBitTime((checks == 0 ? 4876 : 4878) * AIS_BITS_PER_SLOT);
+            const auto tick = SimTime::fromRaw(1);
+            AIS_CHECK(!mac->hasEquipmentCommitment(start - tick, start));
+            AIS_CHECK(mac->hasEquipmentCommitment(start, start + tick));
+            ++checks;
+            if (checks == 1 && variant != 2)
+                scheduleAt(SimTime(130070, SIMTIME_MS), timer);
+        }
+    }
+
+    void inject(uint32_t destination)
+    {
+        auto command = makeShared<AisAssignment>();
+        command->setMmsi(1234500);
+        command->setChunkLength(b(96));
+        command->setAssignmentsArraySize(1);
+        auto assignment = command->getAssignments(0);
+        assignment.destination = destination;
+        assignment.offset = 120;
+        assignment.increment = 0;
+        command->setAssignments(0, assignment);
+        auto packet = new Packet("assignment", command);
+        packet->setKind(0);
+        sendDirect(packet, getParentModule()->getSubmodule("mac")->gate("scriptedIn"));
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        requestId = socket.broadcastSafety("AB");
+        scheduleAfter(SimTime(1, SIMTIME_MS), timer);
+    }
+
+    void socketClosed() override {}
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(id == requestId && result == (variant == 2 ? AIS_INTERRUPTED : AIS_SUCCESS));
+        ++outcomes;
+    }
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+
+    void verify() const override
+    {
+        if (getParentModule()->isName("peer"))
+            return;
+        const auto commands = select("ship", false, 16, 16);
+        AIS_CHECK(commands.size() == (variant == 0 ? 1 : 2));
+        if (variant != 0) {
+            const auto command = staticPtrCast<const AisAssignment>(commands.back().report);
+            AIS_CHECK(command->getAssignments(0).destination == (variant == 1 ? 244001009 : 244001001));
+            AIS_CHECK(commands.back().time > SimTime(130) && commands.back().time < SimTime(130070, SIMTIME_MS));
+        }
+        AIS_CHECK(checks == (variant == 2 ? 1 : 2) && outcomes == 1);
+        const auto broadcasts = select("ship", true, 14, 14);
+        AIS_CHECK(broadcasts.size() == (variant == 2 ? 0 : 1));
+        if (variant != 2)
+            AIS_CHECK(broadcasts.front().time == SimTime(130080, SIMTIME_MS));
+    }
+
+  public:
+    ~Probe() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Probe);
+
+%activity:
+EV << "Commitment probe compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisStationBase;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Probe like IApp
+{
+    parameters:
+        int variant;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; hasApp = true; }
+        peer: AisStationBase { mmsi = 244001002; hasApp = true; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 190s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 0m
+*.peer.mobility.initialX = 0m
+*.peer.mobility.initialY = 1200m
+*.ship.reporting.navigationStatus = 0
+*.ship.profile = "classA"
+*.peer.mac.profile = "scripted"
+**.app.typename = "Probe"
+**.app.variant = ${case=0..2}
+
+%contains: stdout
+Run statistics: total 3, successful 3

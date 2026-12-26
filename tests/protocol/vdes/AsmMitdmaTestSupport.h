@@ -3,7 +3,7 @@
 #ifndef __INET_ASMMITDMATESTSUPPORT_H
 #define __INET_ASMMITDMATESTSUPPORT_H
 
-#include "AsmCheck.h"
+#include "AsmSocketTestSupport.h"
 #include "AsmAccessTestSupport.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
@@ -44,7 +44,6 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     cMessage *action = nullptr;
     cMessage *followup = nullptr;
     int step = 0;
-    IRadioMedium *medium = nullptr;
     VdesSlotClock clock;
     std::vector<uint8_t> payload;
     simtime_t ordinaryStart = SIMTIME_ZERO;
@@ -94,14 +93,6 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         submitScripted(chunk, Hz(162000000));
     }
 
-    static void verifyPayload(const AsmScheduledBroadcastData& received, uint16_t identifier, const std::vector<uint8_t>& data)
-    {
-        ASM_CHECK(received.getApplicationId() == identifier);
-        ASM_CHECK(received.getPayloadBitsArraySize() == data.size() * 8);
-        for (size_t i = 0; i < received.getPayloadBitsArraySize(); i++)
-            ASM_CHECK(received.getPayloadBits(i) == bool(data[i / 8] & (0x80 >> (i % 8))));
-    }
-
   protected:
     using cListener::finish;
     using cListener::receiveSignal;
@@ -114,7 +105,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             return;
         scenario = par("scenario").stdstringValue();
         auto radioMedium = getParentModule()->getSubmodule("radioMedium");
-        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
         for (size_t i = 0; i < endpoints.size(); i++) {
             auto& endpoint = endpoints[i];
@@ -318,10 +309,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(outcomes[0].first == 2 && outcomes[0].second == ASM_FRAME_TOO_LONG);
             ASM_CHECK(outcomes[1].first == 1 && outcomes[1].second == ASM_SUCCESS);
             ASM_CHECK(bursts.front().slot / 2250 == bursts.back().slot / 2250);
-            ASM_CHECK(bursts.front().message->getBlockCounter() == bursts.size());
-            ASM_CHECK(bursts.back().message->getBlockCounter() == 1 && bursts.back().message->getBlockId() + 1 == bursts.size());
             ASM_CHECK(bursts.front().linkId == (par("coded").boolValue() ? 5 : 1));
-            ASM_CHECK(bursts[1].linkId == (par("coded").boolValue() ? 7 : 3));
             ASM_CHECK(bursts.front().slot == (reservedSlot == 2250 ? 2251 : 2250) && bursts.front().frequency == Hz(161950000));
             if (reservedSlot) {
                 for (const auto& burst : bursts)

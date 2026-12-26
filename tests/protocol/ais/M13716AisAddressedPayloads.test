@@ -4,7 +4,7 @@ Check the payload decoder before exercising addressed transfers and interrogatio
 %includes:
 #include "AisCheck.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "ardora/linklayer/ais/AisMessageSerializer.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %activity:
 using namespace inet;
@@ -71,6 +71,25 @@ for (const auto& vector : vectors) {
     copy->setRepeatIndicator(decoded->getRepeatIndicator());
     Packet rebuilt("rebuilt AIS payload", copy);
     AIS_CHECK(rebuilt.peekDataAsBytes()->getBytes() == bytes);
+}
+// A 68-character text crosses the two-slot threshold. The modeled
+// addressed service supports up to three slots including access overhead.
+for (int count : {60, 64, 68, 100, 104}) {
+    auto message = makeShared<AisSafetyAddressed>();
+    message->setMmsi(244001001);
+    message->setDestination(244001002);
+    const std::string text(count, 'A');
+    message->setText(text.c_str());
+    message->setChunkLength(b(72 + 6 * count));
+    Packet frame("Message 12", encodeAisFrame(message));
+    AIS_CHECK((frame.getDataLength() > b(512)) == (count >= 68));
+    const auto decoded = dynamicPtrCast<const AisSafetyAddressed>(decodeAisFrame(frame));
+    if (count < 104)
+        AIS_CHECK(decoded && decoded->getText() == text);
+    else {
+        AIS_CHECK(!fitsAisSlots(frame.getDataLength(), 3, false));
+        AIS_CHECK(!decoded);
+    }
 }
 EV << "Addressed AIS payloads decoded\n";
 

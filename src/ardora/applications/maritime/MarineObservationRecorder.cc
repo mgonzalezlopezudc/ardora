@@ -85,7 +85,7 @@ void MarineObservationRecorder::initialize(int stage)
     while (intermediates.hasMoreTokens()) {
         const char *path = intermediates.nextToken();
         auto relay = getModuleByPath(path);
-        if (!relay || sources.count(relay->getId()) || relay == sink ||
+        if (sources.count(relay->getId()) || relay == sink ||
             !relays.emplace(relay->getId(), relays.size()).second)
             throw cRuntimeError("Expected a distinct intermediate application at '%s'", path);
         dtnHandoff = registerSignal("dtnHandoff");

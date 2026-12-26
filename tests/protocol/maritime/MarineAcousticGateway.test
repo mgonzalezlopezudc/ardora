@@ -4,16 +4,12 @@ IPv4 link and an independent wired IPv4 link. Check the full payload boundary,
 propagation, queue overflow, acoustic loss, and surface loss.
 
 %file: observer.cc
-#include "../ProtocolCheck.h"
+#include "GatewayTags.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
-#include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/networklayer/common/L3AddressResolver.h"
-#include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/networklayer/common/NetworkInterface.h"
 #include "inet/networklayer/contract/IInterfaceTable.h"
-#include "inet/transportlayer/common/L4PortTag_m.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
 
 using namespace inet;
@@ -201,11 +197,7 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
             else if (component == gateway && signal == receivedSignal) {
                 verifyRecord(packet, accepted++);
                 ingressTimes.push_back(simTime());
-                auto addresses = packet->getTag<L3AddressInd>();
-                auto ports = packet->getTag<L4PortInd>();
-                PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.1.0.1"));
-                PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.1.0.2"));
-                PROTOCOL_CHECK(ports->getSrcPort() == 1000 && ports->getDestPort() == 2000);
+                checkGatewayTags(packet, "10.1.0.1", 1000, "10.1.0.2", 2000);
             }
             else if (component == gateway && signal == sentSignal) {
                 verifyRecord(packet, forwarded++);
@@ -214,11 +206,7 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
             else if (component == sink && signal == receivedSignal) {
                 verifyRecord(packet, delivered++);
                 deliveryTimes.push_back(simTime());
-                auto addresses = packet->getTag<L3AddressInd>();
-                auto ports = packet->getTag<L4PortInd>();
-                PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.2.0.1"));
-                PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.2.0.2"));
-                PROTOCOL_CHECK(ports->getSrcPort() == 2001 && ports->getDestPort() == 3000);
+                checkGatewayTags(packet, "10.2.0.1", 2001, "10.2.0.2", 3000);
             }
             else
                 throw cRuntimeError("Unexpected packet signal");
@@ -274,7 +262,7 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
         EV << "Acoustic observation gateway verified\n";
     }
   public:
-    ~AcousticGatewayObserver() { cancelAndDelete(surfaceLossTimer); unsubscribeAll(); }
+    ~AcousticGatewayObserver() { cancelAndDelete(surfaceLossTimer); }
 };
 
 Define_Module(AcousticGatewayObserver);

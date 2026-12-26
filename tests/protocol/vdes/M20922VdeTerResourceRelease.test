@@ -1,11 +1,8 @@
 %description:
 Verify the delayed observer hold and reuse its logical resource after expiry.
 
-%includes:
+%file: test.cc
 #include "VdeTerAllocationTestSupport.h"
-
-%activity:
-EV << "VDE-TER allocation fixture compiled\n";
 
 %inifile: omnetpp.ini
 

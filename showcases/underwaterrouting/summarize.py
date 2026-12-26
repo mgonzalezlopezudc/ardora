@@ -206,7 +206,7 @@ def summarize_runtime(configuration, directory):
                 if identity not in active:
                     raise ValueError(f"{path} has an unmatched transmission end {identity}")
                 start, initial_size = active.pop(identity)
-                if tick < start or size != initial_size:
+                if size != initial_size:
                     raise ValueError(f"{path} has an inconsistent transmission {identity}")
                 airtime[node][2] += tick - start
     for (node, _), (start, _) in active.items():
@@ -240,7 +240,7 @@ def summarize_runtime(configuration, directory):
     for i, (start, status, expiry, error) in enumerate(states):
         end = states[i + 1][0] if i + 1 < len(states) else RUNTIME_TICKS
         if status == 5:
-            duration = max(0, min(end, expiry, RUNTIME_TICKS) - start)
+            duration = min(end, expiry) - start
             valid_ticks += duration
             weighted_error += duration * error
     delays = [(tick - offers[key][0]) / 1e9 for key, (tick, _) in receipts.items()]

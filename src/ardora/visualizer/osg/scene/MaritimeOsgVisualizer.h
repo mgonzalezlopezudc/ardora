@@ -68,6 +68,13 @@ class INET_API MaritimeOsgVisualizer : public MaritimeVisualizerBase
         ::osg::Uniform *alpha = nullptr;
     };
 
+    struct DtnSubmission {
+        msgid_t treeId;
+        simtime_t submitted;
+        int senderId;
+        ::osg::Vec3 senderPos;
+    };
+
     struct DtnTransfer {
         simtime_t start;
         int fromHostId = -1;
@@ -102,9 +109,7 @@ class INET_API MaritimeOsgVisualizer : public MaritimeVisualizerBase
     mutable std::map<int, DtnCustodyBeacon> dtnCustodians;
     mutable std::vector<DtnTransfer> dtnTransfers;
     mutable std::map<int, RangingFix> rangingFixes;
-    mutable int lastDtnSenderHostId = -1;
-    mutable ::osg::Vec3 lastDtnSenderPos;
-    mutable simtime_t lastDtnSubmitTime;
+    std::deque<DtnSubmission> dtnSubmissions;
     mutable std::deque<std::string> tickerLines;
     mutable std::vector<osgText::Text *> tickerTexts;
     mutable bool tickerChanged = false;
@@ -118,7 +123,6 @@ class INET_API MaritimeOsgVisualizer : public MaritimeVisualizerBase
     simtime_t dtnTransferPersistence;
     bool displayRanging = false;
     simtime_t rangingPersistence;
-    simsignal_t dtnHandoffSig = -1;
     simsignal_t dtnAdmittedSig = -1;
     simsignal_t bundleSubmittedSig = -1;
     simsignal_t bundleReceivedSig = -1;
@@ -137,6 +141,7 @@ class INET_API MaritimeOsgVisualizer : public MaritimeVisualizerBase
 
     ::osg::Vec3 position(const Coord& sample) const;
     ::osg::Vec3 contactPosition(int hostId, const ::osg::Vec3& fallback) const;
+    ::osg::Vec3 localPosition(const Coord& point) const;
     ::osg::Vec3 hostLocalPosition(const cModule *host) const;
     virtual void buildModel(::osg::Group *model, Role role) const;
     virtual void updateLabel(osgText::Text *label, cModule *module, Role role, const ::osg::Vec3& p) const;

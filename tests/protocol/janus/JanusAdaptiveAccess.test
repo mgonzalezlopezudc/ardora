@@ -207,7 +207,7 @@ class JanusAdaptiveObserver : public cSimpleModule, public cListener
     }
 
   public:
-    ~JanusAdaptiveObserver() { unsubscribeAll(); cancelAndDelete(interrupt); cancelAndDelete(resume); cancelAndDelete(interference); cancelAndDelete(secondInterference); cancelAndDelete(reservation); }
+    ~JanusAdaptiveObserver() { cancelAndDelete(interrupt); cancelAndDelete(resume); cancelAndDelete(interference); cancelAndDelete(secondInterference); cancelAndDelete(reservation); }
 };
 
 Define_Module(JanusAdaptiveObserver);

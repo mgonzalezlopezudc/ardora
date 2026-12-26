@@ -44,8 +44,6 @@ void OceanCurrentMobility::initialize(int stage)
         if (!std::isfinite(tidalPeriod) || tidalPeriod <= 0.0)
             throw cRuntimeError("tidalPeriod must be finite and positive");
 
-        const double depth = std::max(0.0, surfaceZ - lastPosition.z);
-        lastVelocity = commandedVelocity + computeCurrentVelocity(depth, simTime().dbl());
         stationary = getMaxSpeed() == 0 && pitchAmplitude == 0;
     }
 }
@@ -67,13 +65,15 @@ double OceanCurrentMobility::getMaxSpeed() const
     return std::abs(speed) + std::hypot(maxCurrX, maxCurrY) + heaveAmplitude * waveRate;
 }
 
-void OceanCurrentMobility::initializePosition()
+void OceanCurrentMobility::setInitialPosition()
 {
+    MovingMobilityBase::setInitialPosition();
+    // MobilityBase publishes the first state as soon as this hook returns.
+    lastVelocity = commandedVelocity + computeCurrentVelocity(surfaceZ - lastPosition.z, simTime().dbl());
     restingOrientation = lastOrientation;
     lastVelocity.z += heaveAmplitude * waveRate;
     if (pitchAmplitude > 0)
         orient();
-    MovingMobilityBase::initializePosition();
 }
 
 void OceanCurrentMobility::orient()
@@ -92,8 +92,7 @@ void OceanCurrentMobility::orient()
 void OceanCurrentMobility::move()
 {
     const double elapsedTime = (simTime() - lastUpdate).dbl();
-    const double depth = std::max(0.0, surfaceZ - lastPosition.z);
-    lastVelocity = commandedVelocity + computeCurrentVelocity(depth, simTime().dbl());
+    lastVelocity = commandedVelocity + computeCurrentVelocity(surfaceZ - lastPosition.z, simTime().dbl());
     lastPosition += lastVelocity * elapsedTime;
     if (heaveAmplitude > 0) {
         // Use the exact displacement, independent of how often the radio samples position.

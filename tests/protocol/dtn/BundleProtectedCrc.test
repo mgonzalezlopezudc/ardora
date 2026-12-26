@@ -9,6 +9,7 @@ Pair a CRC-32C primary with a CRC-16 payload and mismatch the canonical
 array length and checksum type in two additional negative controls.
 
 %file: ProtectedCrcProbe.cc
+#include "BundleTestBytes.h"
 #include "BundleDeliveryProbe.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -45,10 +46,7 @@ std::vector<uint8_t> bytesFor(int scenario)
         };
         hex.replace(hex.find("860101000241aa446c831d64ff"), std::string::npos, payloads[scenario - 7]);
     }
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < hex.size(); i += 2)
-        bytes.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-    return bytes;
+    return fromHex(hex);
 }
 
 class Sender : public cSimpleModule
@@ -103,9 +101,6 @@ class Arrival : public cSimpleModule, public cListener
         if (count != 1)
             throw cRuntimeError("Missing observed ingress before accept/refuse check");
     }
-
-  public:
-    ~Arrival() override { unsubscribeAll(); }
 };
 
 Define_Module(Arrival);

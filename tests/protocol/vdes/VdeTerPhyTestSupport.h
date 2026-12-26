@@ -21,7 +21,6 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
   private:
     struct Transmission
     {
-        std::string name;
         simtime_t start;
         simtime_t end;
         Hz frequency;
@@ -174,7 +173,7 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
     {
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-        sent.push_back({tx->getPacket()->getName(), tx->getStartTime(), tx->getEndTime(),
+        sent.push_back({tx->getStartTime(), tx->getEndTime(),
             analog->getCenterFrequency(), analog->getBandwidth(), tx->getPacket()->peekDataAsBytes()->getBytes()});
     }
 

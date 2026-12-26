@@ -4,11 +4,8 @@ Queue both requests before access in runs 3 and 4, with and without coding.
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "AsmMitdmaTestSupport.h"
-
-%activity:
-EV << "ASM MITDMA fixture compiled\n";
 
 %inifile: omnetpp.ini
 

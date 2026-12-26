@@ -56,17 +56,21 @@ void AcousticSspPropagation::initialize(int stage)
         reflectionPower = par("reflectionPower");
         if (!std::isfinite(reflectionPower) || reflectionPower < 0 || reflectionPower > 1 || (!hasReflection() && reflectionPower != 1))
             throw cRuntimeError("reflectionPower must be in [0,1] and requires a selected boundary when different from one");
+        if (!std::isfinite(propagationSpeed.get()) || propagationSpeed.get() <= 0)
+            throw cRuntimeError("propagationSpeed must be finite and positive");
         if (hasReflection() && (profile != Profile::CONSTANT || !std::isfinite(surfaceZ) || !std::isfinite(bottomDepth) ||
-                                bottomDepth <= 0 || !std::isfinite(propagationSpeed.get()) || propagationSpeed.get() <= 0))
+                                bottomDepth <= 0))
             throw cRuntimeError("Reflection requires constant sound speed and a finite water column with positive bottomDepth");
         if (refract && (profile != Profile::LINEAR || !std::isfinite(surfaceZ) || !std::isfinite(soundSpeedGradient) ||
-                        !std::isfinite(bottomDepth) || bottomDepth <= 0 || !std::isfinite(propagationSpeed.get()) || propagationSpeed.get() <= 0))
+                        !std::isfinite(bottomDepth) || bottomDepth <= 0))
             throw cRuntimeError("Refraction requires a finite linear profile, positive surface speed and positive bottomDepth");
         munkAxisDepth = par("munkAxisDepth").doubleValueInUnit("m");
         munkAxisSpeed = par("munkAxisSpeed").doubleValueInUnit("mps");
         munkScaleDepth = par("munkScaleDepth").doubleValueInUnit("m");
         munkEpsilon = par("munkEpsilon").doubleValue();
 
+        if (profile == Profile::MUNK && (!std::isfinite(munkAxisDepth) || !std::isfinite(munkEpsilon)))
+            throw cRuntimeError("Munk axis depth and epsilon must be finite");
         if (!std::isfinite(minSoundSpeed) || minSoundSpeed <= 0)
             throw cRuntimeError("minSoundSpeed must be finite and positive");
         if (!std::isfinite(munkAxisSpeed) || munkAxisSpeed <= 0 || !std::isfinite(munkScaleDepth) || munkScaleDepth <= 0)

@@ -61,7 +61,9 @@ class Observer : public inet::aistest::ObservationProbe
                 continue;
             AIS_CHECK(!report->getCarrierSense() && !report->getAssigned());
             AIS_CHECK(report->getSpeedOverGround() == encodedSpeed);
-            if (count) {
+            if (!count)
+                AIS_CHECK(time - start <= SimTime(nominal * 1.2 + 0.027));
+            else {
                 const auto gap = (time - previous).dbl();
                 if (std::abs(gap - nominal) > nominal * 0.2 + 0.027)
                     throw cRuntimeError("Expected %g s, actual %g s at %s", nominal, gap, time.str().c_str());

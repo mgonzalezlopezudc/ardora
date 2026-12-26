@@ -8,6 +8,7 @@ import math
 import sqlite3
 import struct
 import zlib
+from fractions import Fraction
 from pathlib import Path
 
 HEADER = struct.Struct(">BIQQH")
@@ -87,6 +88,26 @@ def draw(seed, contact, slot):
     return int.from_bytes(digest[:8], "big") / 2**64
 
 
+def validate_batches(db, policy, original):
+    """Check all persisted state before resuming, even after the last contact."""
+    batches = db.execute("SELECT batch,members,payload,deadline,delivered FROM batches WHERE policy=?", (policy,))
+    assigned = set()
+    for batch, members, payload, deadline, delivered in batches:
+        ids = [tuple(x) for x in json.loads(members)]
+        if not ids or len(ids) != len(set(ids)) or any(i not in original or i in assigned for i in ids):
+            raise ValueError("Malformed stored batch membership")
+        assigned.update(ids)
+        if decode_batch(payload) != [original[i][4] for i in ids] or deadline != min(original[i][3] for i in ids):
+            raise ValueError("Malformed stored batch payload or deadline")
+        parts = dict(db.execute("SELECT part,data FROM pieces WHERE policy=? AND batch=?", (policy, batch)))
+        for part, data in parts.items():
+            if part not in (0, 1, 2) or data != fragments(payload)[part]:
+                raise ValueError("Malformed stored coding piece")
+        if delivered != (recover(parts, len(payload)) is not None):
+            raise ValueError("Stored delivery flag disagrees with coding pieces")
+    return assigned
+
+
 def simulate(db, seed, policy, loss, contact_probability, duration, rate, lifetime, anomaly_source,
              frame_bytes=96, batch_size=3, stop_after=None):
     if not all(math.isfinite(v) for v in (loss, contact_probability, duration, rate)) or not 0 <= loss <= 1 or not 0 <= contact_probability <= 1 or duration <= 0 or rate <= 0:
@@ -101,6 +122,10 @@ def simulate(db, seed, policy, loss, contact_probability, duration, rate, lifeti
     db.execute("INSERT OR IGNORE INTO configurations VALUES (?,?)", (policy, settings))
     observations = db.execute("SELECT source, sequence, created, deadline, wire FROM observations").fetchall()
     original = {(r[0], r[1]): r for r in observations}
+    assigned = validate_batches(db, policy, original)
+    # Count whole frames in the decimal contact window, including an exact fit.
+    slots = Fraction(str(duration)) * Fraction(str(rate)) // (8 * frame_bytes)
+    slot_duration = frame_bytes * 8 / rate
     # Each opening is an independent Bernoulli event with a known probability.
     contacts = [80, 110, 140, 170, 200]
     sent = 0
@@ -116,17 +141,6 @@ def simulate(db, seed, policy, loss, contact_probability, duration, rate, lifeti
             db.commit()
             continue
         batches = db.execute("SELECT batch,members,payload,deadline,attempts,delivered FROM batches WHERE policy=? ORDER BY batch", (policy,)).fetchall()
-        assigned = set()
-        for batch, members, payload, deadline, attempts, delivered in batches:
-            ids = [tuple(x) for x in json.loads(members)]
-            if not ids or any(i not in original or i in assigned for i in ids):
-                raise ValueError("Malformed stored batch membership")
-            assigned.update(ids)
-            if decode_batch(payload) != [original[i][4] for i in ids] or deadline != min(original[i][3] for i in ids):
-                raise ValueError("Malformed stored batch payload or deadline")
-            for part, data in db.execute("SELECT part,data FROM pieces WHERE policy=? AND batch=?", (policy, batch)):
-                if part not in (0, 1, 2) or data != fragments(payload)[part]:
-                    raise ValueError("Malformed stored coding piece")
         eligible = [r for r in observations if r[2] <= start < r[3] and (r[0], r[1]) not in assigned]
         # Anomaly, urgency and generation time are explicit utility inputs.
         eligible.sort(key=lambda r: (-(r[0] == anomaly_source), r[3] - start, -r[2], r[0], r[1]))
@@ -140,6 +154,7 @@ def simulate(db, seed, policy, loss, contact_probability, duration, rate, lifeti
                         raise ValueError("An observation exceeds frame capacity")
                     break
                 group.append(eligible.pop(0))
+            assigned.update((r[0], r[1]) for r in group)
             members = json.dumps([[r[0], r[1]] for r in group])
             payload = encode_batch([r[4] for r in group])
             deadline = min(r[3] for r in group)
@@ -147,8 +162,6 @@ def simulate(db, seed, policy, loss, contact_probability, duration, rate, lifeti
                        (policy, next_id, members, payload, deadline, 0))
             batches.append((next_id, members, payload, deadline, 0, 0))
             next_id += 1
-        slot_duration = frame_bytes * 8 / rate
-        slots = int(duration / slot_duration)
         slot = 0
         for batch_id, members, batch, deadline, attempts, delivered in batches:
             if delivered or start >= deadline:

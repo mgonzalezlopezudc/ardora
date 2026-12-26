@@ -68,7 +68,7 @@ for file in "$@"; do (
                 make MODE="$mode" O=.build "OBJS=.build/${sources[0]%.cc}.o"
             else
                 opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
-                    -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto
+                    -DINET_IMPORT -lssl -lcrypto
                 if [[ -n $template ]]; then
                     # Publish atomically even if this fixture is on another file system.
                     cp Makefile "$template.$BASHPID"

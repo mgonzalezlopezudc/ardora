@@ -47,6 +47,11 @@ def verify(root, cases):
         values = {(node, metric): int(value) for node, metric, value in re.findall(
             r"^scalar DtnCollection\.(\w+)\.app\[0\]\.(?:endpoint|agent) (\w+) (\d+)$", scalar, re.M)}
         planned, admitted, peak, seen, decoded = cases[name]
+        request = re.findall(
+            r"^scalar DtnCollection\.sensor\.app\[0\]\.endpoint (requestId|requestedAtNs) (\S+)$", scalar, re.M)
+        expected_request = [("requestId", 1), ("requestedAtNs", 1e9)] if planned else []
+        if sorted((key, float(value)) for key, value in request) != expected_request:
+            raise ValueError(f"{name} unexpected request metrics for {planned} symbols: {request}")
         forwarded = sum(int(mask).bit_count() for mask in seen)
         total = sum(size for size, mask in zip((17, 8, 11), decoded) if mask != "0")
         expected = {

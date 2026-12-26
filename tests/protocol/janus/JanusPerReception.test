@@ -319,7 +319,6 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
   public:
     ~JanusPerProtocolProbe()
     {
-        unsubscribeAll();
         cancelAndDelete(enqueue);
         cancelAndDelete(stimulus);
         cancelAndDelete(inside);

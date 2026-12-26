@@ -1,0 +1,33 @@
+%description:
+Check reservation range and exact tick alignment at fine and coarse resolutions.
+
+%includes:
+#include "ardora/linklayer/janus/JanusIntervals.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet::janus;
+JanusHeader header;
+header.setVersion(4);
+header.setScheduleFlag(true);
+header.setApplicationData(0);
+JANUS_CHECK(decodeJanusSchedule(header).has_value() == (SimTime::getScaleExp() != -1));
+header.setApplicationData(127ULL << 26);
+JANUS_CHECK(decodeJanusSchedule(header).has_value() == (SimTime::getScaleExp() == -2));
+EV << "JANUS reservation range verified at " << SimTime::getScaleExp() << endl;
+
+%inifile: omnetpp.ini
+[General]
+network = Test
+simtime-resolution = as
+
+%contains: stdout
+JANUS reservation range verified at -18
+
+%postrun-command: ardora -u Cmdenv -n . -l ../probe -r 0 --simtime-resolution=10ms omnetpp.ini _defaults.ini > coarse.out
+%contains: coarse.out
+JANUS reservation range verified at -2
+
+%postrun-command: ardora -u Cmdenv -n . -l ../probe -r 0 --simtime-resolution=100ms omnetpp.ini _defaults.ini > rounded.out
+%contains: rounded.out
+JANUS reservation range verified at -1

@@ -208,7 +208,6 @@ rejects(load, "uncovered interior departure");
 write("dataset/links.csv", links);
 write("dataset/manifest.json", "{\"schemaVersion\":2," + manifest.substr(1));
 rejects(load, "Duplicate JSON member");
-write("dataset/manifest.json", manifest);
 const std::string interval = R"({"txId":"a","rxId":"b","leftTimeSeconds":"5","rightTimeSeconds":"10"})";
 const auto withIntervals = [&](const std::string& list) {
     write("dataset/manifest.json", "{\"interpolationIntervals\":[" + list + "]," + manifest.substr(1));

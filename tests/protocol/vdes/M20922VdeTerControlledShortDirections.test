@@ -1,11 +1,8 @@
 %description:
 Check a shore addressed burst, its ship RAC reply, ship-to-ship short exchange, shore broadcast, and independent SI-relative reply windows.
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

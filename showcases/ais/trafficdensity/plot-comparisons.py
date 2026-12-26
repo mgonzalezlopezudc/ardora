@@ -57,7 +57,7 @@ def plot_packet_flow(data, output):
     axis.axis('off')
     positions = (.27, .49, .71, .91)
     axis.set_title('Position reports from the common 100 Class A vessels at seed 0')
-    icons = Path(__file__).resolve().parents[3] / 'images' / 'maritime'
+    icons = Path(__file__).resolve().parents[3] / 'images/ardora/detailed'
     for x, name in zip(positions[:2], ('cargo', 'coaststation')):
         image = plt.imread(icons / f'{name}_l.png')
         axis.add_artist(AnnotationBbox(OffsetImage(image, zoom=40 / image.shape[1]), (x, .88), frameon=False))

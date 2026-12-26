@@ -5,29 +5,12 @@ and duplicate completion and both stop/completion orders at the deadline.
 Repeat the scenarios with fake GUI position reads.
 
 %includes:
-#include "../protocol/ProtocolCheck.h"
-#include "inet/common/lifecycle/LifecycleController.h"
-#include "inet/common/lifecycle/ModuleOperations.h"
+#include "MissionLifecycleController.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "ardora/mobility/single/UnderwaterSampleCompletion_m.h"
 
 %global:
 using namespace inet;
-
-class MissionLifecycleController : public cSimpleModule, public LifecycleController
-{
-  public:
-    void perform(cModule *module, LifecycleOperation *operation)
-    {
-        Enter_Method("perform");
-        LifecycleOperation::StringMap parameters;
-        operation->initialize(module, parameters);
-        const bool finished = initiateOperation(operation);
-        PROTOCOL_CHECK(finished);
-    }
-};
-
-Define_Module(MissionLifecycleController);
 
 class UnderwaterMissionProbe : public cListener
 {
@@ -54,7 +37,7 @@ import ardora.mobility.single.UnderwaterMissionMobility;
 simple MissionLifecycleController
 {
     parameters:
-        @class(MissionLifecycleController);
+        @class(::MissionLifecycleController);
 }
 
 module MissionDisplay
@@ -106,9 +89,6 @@ UnderwaterMissionProbe probe;
 module->subscribe("sampleRequested", &probe);
 module->subscribe(IMobility::mobilityStateChangedSignal, &probe);
 const auto lifecycle = check_and_cast<MissionLifecycleController *>(getParentModule()->getSubmodule("lifecycle"));
-const auto lifecycleOperation = [&](LifecycleOperation *operation) {
-    lifecycle->perform(module, operation);
-};
 const auto sampleAt = [&](double x, double y) {
     PROTOCOL_CHECK(mobility->getCurrentPosition().distance(Coord(x, y, -10)) < 1e-12);
 };
@@ -122,11 +102,11 @@ sampleAt(0, 0);
 wait(5);
 sampleAt(10, 0);
 if (scenario == 0) {
-    lifecycleOperation(new ModuleStopOperation());
+    lifecycle->perform(module, new ModuleStopOperation());
     sampleAt(10, 0);
     PROTOCOL_CHECK(mobility->getCurrentVelocity() == Coord::ZERO);
     wait(2);
-    lifecycleOperation(new ModuleStartOperation());
+    lifecycle->perform(module, new ModuleStartOperation());
     sampleAt(10, 0);
     wait(2);
     sampleAt(10, 0);
@@ -157,7 +137,7 @@ else {
             wait(SIMTIME_ZERO); // Deliver the normal-priority completion first.
         }
         if (scenario == 4 || scenario == 5)
-            lifecycleOperation(new ModuleStopOperation());
+            lifecycle->perform(module, new ModuleStopOperation());
         if (scenario == 5)
             completeSample(probe.requestId); // Same-tick stop already delivered.
         wait(SimTime::fromRaw(1));

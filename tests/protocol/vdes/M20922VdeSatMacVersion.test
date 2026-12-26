@@ -2,11 +2,8 @@
 Reject a wrong network and foreign satellite controls for both active and future boards.
 Also enable Link ID 21 alongside the default and verify version-scoped quota and signaling.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -50,7 +50,7 @@ def calibrate(path):
 
 def audit(run):
     offered = {}
-    received = set()
+    received = {}
     for t, key, action, _ in run["events"]:
         if action == "queued":
             if key in offered:
@@ -59,8 +59,8 @@ def audit(run):
         if key not in offered or t < offered[key]:
             raise ValueError("Event preceding creation")
         if action == "received":
-            received.add(key)
-        if action == "ack" and key not in received:
+            received.setdefault(key, t)
+        if action == "ack" and (key not in received or t < received[key]):
             raise ValueError("Confirmation without prior arrival")
     if len(received) != run["delivered"] or len(offered) != run["offered"]:
         raise ValueError("Inconsistent totals")

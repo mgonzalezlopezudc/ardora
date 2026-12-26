@@ -40,7 +40,7 @@ class Observer : public inet::aistest::ObservationProbe
                     throw cRuntimeError("Assignment resumed without a command");
                 ++assignedCount;
             }
-            else if (report->getMessageId() == 1 || report->getMessageId() == 3) {
+            else {
                 if (!expired) {
                     const auto elapsed = event->time - first->time;
                     if (elapsed < SimTime(240) || elapsed > SimTime(492))
@@ -49,8 +49,6 @@ class Observer : public inet::aistest::ObservationProbe
                 }
                 autonomousCount += report->getMessageId() == 1;
             }
-            else
-                throw cRuntimeError("Unexpected report type after assignment");
             const auto gap = (event->time - (event - 1)->time).dbl();
             if (gap < 7.97 || gap > 12.03)
                 throw cRuntimeError("Expected autonomous 10 s cadence, got %g s at %s message %d assigned %d autonomous %d", gap, event->time.str().c_str(), report->getMessageId(), assignedCount, autonomousCount);

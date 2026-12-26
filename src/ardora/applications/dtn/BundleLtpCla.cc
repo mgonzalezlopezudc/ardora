@@ -198,7 +198,6 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
     }
 
   protected:
-    int numInitStages() const override { return NUM_INIT_STAGES; }
     void initialize(int stage) override
     {
         ApplicationBase::initialize(stage);

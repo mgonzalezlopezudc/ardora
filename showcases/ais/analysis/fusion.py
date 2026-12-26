@@ -77,7 +77,7 @@ def fuse(run, start_s=0, freshness_s=30, initial_error_m=0, speed_bound_mps=0,
         if not deliveries:
             continue
         first = deliveries[0]
-        if first.time < tx.start or deliveries[-1].time > run.end:
+        if first.time < tx.start:
             raise ValueError(f"invalid delivery time for transmission {tx.id}")
         if any((d.latitude, d.longitude, d.speed, d.course) !=
                (first.latitude, first.longitude, first.speed, first.course) for d in deliveries):

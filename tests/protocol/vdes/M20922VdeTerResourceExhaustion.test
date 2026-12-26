@@ -1,11 +1,8 @@
 %description:
 Share one exclusive lane between two vessels without overlapping pending or active grants.
 
-%includes:
+%file: test.cc
 #include "VdeTerAllocationTestSupport.h"
-
-%activity:
-EV << "VDE-TER allocation fixture compiled\n";
 
 %inifile: omnetpp.ini
 

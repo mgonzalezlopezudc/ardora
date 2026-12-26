@@ -16,7 +16,7 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
     simsignal_t energyBusy = registerSignal("energyBusy");
     simsignal_t baselineReceived = registerSignal("baselineReceived");
     int observed = 0;
-    int busy = 0;
+    int busyNotifications = 0;
     int deliveries = 0;
 
   protected:
@@ -43,7 +43,7 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
     virtual void receiveSignal(cComponent *, simsignal_t id, bool value, cObject *) override
     {
         JANUS_CHECK(id == energyBusy && value == par("analytical").boolValue());
-        busy += value;
+        busyNotifications++;
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
@@ -55,10 +55,11 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
     using cListener::finish;
     virtual void finish() override
     {
+        JANUS_CHECK(busyNotifications == observed);
         if (par("analytical").boolValue())
-            JANUS_CHECK(observed >= 22 && busy == observed && deliveries == 0);
+            JANUS_CHECK(observed >= 22 && deliveries == 0);
         else
-            JANUS_CHECK(observed == 22 && busy == 0 && deliveries == 1);
+            JANUS_CHECK(observed == 22 && deliveries == 1);
         EV << "JANUS acoustic background observation verified\n";
     }
 

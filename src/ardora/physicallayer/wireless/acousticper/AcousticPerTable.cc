@@ -3,10 +3,8 @@
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerTable.h"
 
 #include <algorithm>
-#include <climits>
 #include <cmath>
 #include <fstream>
-#include <map>
 #include <sstream>
 
 namespace inet::physicallayer {

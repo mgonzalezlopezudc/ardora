@@ -41,7 +41,7 @@ def choose_path(paths, start, deadline, energy, reserve, propulsion_w, hotel_w,
                 continue
             along = sum(flow * (y-x)/distance for flow, x, y in zip(current, a, b))
             cross2 = max(0.0, sum(flow*flow for flow in current) - along*along)
-            if cross2 >= through_water_speed ** 2:
+            if cross2 > through_water_speed ** 2:
                 feasible = False
                 break
             ground_speed = math.sqrt(through_water_speed ** 2 - cross2) + along

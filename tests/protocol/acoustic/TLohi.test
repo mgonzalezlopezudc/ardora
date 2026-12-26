@@ -84,6 +84,8 @@ class ToneAccessProbe : public cSimpleModule, public cListener
         if (contender.data.size() != count ||
             contender.outcomes.size() != count + contender.backoffs.size())
             throw cRuntimeError("Data, quiet rounds and deferrals disagree");
+        if ((!count || testCase == 0 || testCase == 2) && !contender.backoffs.empty())
+            throw cRuntimeError("Unexpected deferral without contention");
         if (!count)
             return;
         auto time = SimTime(testCase == 3 ? 6105 : 2105, SIMTIME_MS);

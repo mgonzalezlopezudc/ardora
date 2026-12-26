@@ -1,11 +1,8 @@
 %description:
 Verify actual RF bulletin reassembly, future activation, incomplete update rejection, and expiry fallback.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

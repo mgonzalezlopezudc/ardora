@@ -8,14 +8,14 @@ Class A semaphore reporting cadence, release and announced slot alignment.
 %includes:
 #include "AisCheck.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
-#include "AisTestSupport.h"
+#include "AisSynchronizationProbe.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
 
-class Observer : public inet::aistest::ObservationProbe
+class Observer : public inet::aistest::SynchronizationProbe
 {
     enum ReportType { BASE, CLASS_A, CLASS_B_SO };
 
@@ -92,27 +92,7 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto clocks = select("ship", false, 1, 18);
         AIS_CHECK(clocks.size() == stimuli.size());
-        const auto reports = select("ship", true, 1, 3);
-        unsigned checked = 0;
-        for (const auto& event : reports) {
-            if (event.time <= start || event.time >= end)
-                continue;
-            const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
-            if (!payload || (payload->getCommunicationState() >> 17) != unsigned(state))
-                throw cRuntimeError("Expected sync state %d at %s, actual %u", state, event.time.str().c_str(),
-                    payload ? payload->getCommunicationState() >> 17 : 99);
-            if (source != 0) {
-                const auto clock = std::find_if(clocks.rbegin(), clocks.rend(), [&](const auto& observation) {
-                    return observation.time < event.time && observation.report->getMmsi() == source;
-                });
-                AIS_CHECK(clock != clocks.rend());
-                const auto elapsedSlots = (event.time - clock->frameStart).dbl() * 37.5;
-                AIS_CHECK(std::abs(elapsedSlots - std::round(elapsedSlots)) < 0.0001);
-            }
-            checked++;
-        }
-        if (!checked)
-            throw cRuntimeError("No report between %s and %s", start.str().c_str(), end.str().c_str());
+        verifyClock(clocks, start, end, state, source);
     }
 
     void verifyCadence(simtime_t start, simtime_t end, simtime_t minimum, simtime_t maximum,
@@ -298,8 +278,6 @@ class Observer : public inet::aistest::ObservationProbe
         else if (variant == 19)
             verifyState(SimTime(101), SimTime(158), 0);
         else if (variant == 9) {
-            const auto clocks = select("ship", false, 1, 18);
-            AIS_CHECK(clocks.size() == stimuli.size());
             verifyState(SimTime(71), SimTime(89), 3);
             verifyState(SimTime(91), SimTime(109), 3, 244001003);
             verifyState(SimTime(111), SimTime(139), 3, 244001003);
@@ -340,13 +318,9 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer
 {
@@ -354,45 +328,6 @@ simple Observer
         int variant = default(0);
 }
 
-module ScriptedStation
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            parameters:
-                mmsi = 1234500;
-                mobilityModule = "^.mobility";
-                geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
-network AisFatdmaReservationTiming
-{
-    submodules:
-        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
-            parameters:
-                sceneLatitude = 52deg;
-                sceneLongitude = 4.5deg;
-        }
-        radioMedium: AisRadioMedium;
-        peer: ScriptedStation;
-        ship: AisVessel {
-            mmsi = 244001001;
-        }
-        observer: Observer;
-}
 network AisTestNet
 {
     submodules:
@@ -402,7 +337,7 @@ network AisTestNet
                 sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        peer: ScriptedStation;
+        peer: ScriptedAisStation { mmsi = 1234500; }
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
         observer: Observer;
 }
@@ -410,6 +345,7 @@ network AisTestNet
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 seed-set = 0
 cmdenv-event-banners = false

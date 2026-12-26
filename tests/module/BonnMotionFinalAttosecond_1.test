@@ -9,18 +9,15 @@ terminal sentinel must not participate in SimTime subtraction.
 
 using namespace inet;
 
-class FinalPlayback : public MarineTraceMobility {};
-Define_Module(FinalPlayback);
-
 class FinalChecks : public cSimpleModule
 {
-    FinalPlayback *mobility = nullptr;
+    MarineTraceMobility *mobility = nullptr;
   protected:
     int numInitStages() const override { return NUM_INIT_STAGES; }
     void initialize(int stage) override
     {
         if (stage == INITSTAGE_LAST) {
-            mobility = check_and_cast<FinalPlayback *>(getParentModule()->getSubmodule("mobility"));
+            mobility = check_and_cast<MarineTraceMobility *>(getParentModule()->getSubmodule("mobility"));
             auto event = new cMessage("sample final point");
             event->setSchedulingPriority(1);
             scheduleAt(SimTime::fromRaw(9000000000000000001LL), event);
@@ -38,11 +35,6 @@ Define_Module(FinalChecks);
 
 %file: test.ned
 import ardora.mobility.single.MarineTraceMobility;
-simple FinalPlayback extends MarineTraceMobility
-{
-    parameters:
-        @class(::FinalPlayback);
-}
 simple FinalChecks
 {
     parameters:
@@ -51,7 +43,7 @@ simple FinalChecks
 network BonnMotionFinalAttosecondFixture
 {
     submodules:
-        mobility: FinalPlayback;
+        mobility: MarineTraceMobility;
         checks: FinalChecks;
 }
 

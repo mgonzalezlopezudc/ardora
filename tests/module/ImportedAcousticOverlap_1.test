@@ -100,15 +100,12 @@ class ImportedOverlapProbe : public cSimpleModule, public cListener
         }
         else if (message == checkPurge) {
             PROTOCOL_CHECK(medium->getCommunicationCache()->getNumTransmissions() == 0);
-            PROTOCOL_CHECK(wantedPackets == (scenario == 2 ? 0 : 1));
-            PROTOCOL_CHECK(otherPackets == (scenario == 2 ? 1 : 0));
             std::vector<std::string> expected = scenario == 0 ? std::vector<std::string>{"primary"} :
                 scenario == 1 ? std::vector<std::string>{"primary", "secondary"} :
                 std::vector<std::string>{"secondary", "primary"};
             if (arrivalOrder != expected || wantedPackets != (scenario == 2 ? 0 : 1) ||
                 otherPackets != (scenario == 2 ? 1 : 0))
                 throw cRuntimeError("Incorrect arrival order or packet delivery in overlap scenario %d", scenario);
-            PROTOCOL_CHECK(arrivalOrder == expected);
             if (scenario == 2) {
                 PROTOCOL_CHECK(arrivalStarts.at(0) == SimTime::parse("1.2"));
                 PROTOCOL_CHECK(arrivalStarts.at(1) == SimTime::parse("1.4"));

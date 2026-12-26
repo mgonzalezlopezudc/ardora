@@ -17,10 +17,10 @@ class EvaluateTest(unittest.TestCase):
         outcome = csv.writer(out, lineterminator="\n")
         outcome.writerow("group,source,receiver,offer,decoded".split(","))
         for i in range(groups):
-            db = (-4.9, 5, 14.9)[i % 3]
+            db = (-4, 6, 14)[i % 3]
             row = (f"g{i}", "tx", "rx", f"o{i}")
             writer.writerow([*row, "profile", "yes", 10 ** (db / 10), ""])
-            outcome.writerow([*row, "0" if i % 2 else "1"])
+            outcome.writerow([*row, "0" if i % 3 == 1 else "1"])
         data = inv.getvalue().encode()
         design = dict(kind="synthetic", collection="test", profile="profile", license="fixture",
                       groupDefinition="one cycle", eligibilityRule="always", decoderVersion="v1",
@@ -33,7 +33,12 @@ class EvaluateTest(unittest.TestCase):
         design, inventory, outcomes = self.inputs()
         result = evaluate(design, inventory, outcomes)
         self.assertGreater(result["holdoutGroups"], 500)
-        self.assertLess(result["holdoutBrier"], 0.3)
+        # The three test levels lie 1 dB from knots separated by 10 dB.
+        # Linear interpolation misses each binary outcome by exactly 0.1.
+        self.assertEqual(result["calibrationPacketError"], [0, 1, 0])
+        self.assertAlmostEqual(result["holdoutBrier"], .01)
+        with self.assertRaisesRegex(ValueError, "five outcome fields"):
+            evaluate(design, inventory, outcomes.replace(b"o0,1", b"o0,1,0", 1))
         with self.assertRaisesRegex(ValueError, "match every"):
             evaluate(design, inventory, outcomes.rsplit(b"\n", 2)[0] + b"\n")
 

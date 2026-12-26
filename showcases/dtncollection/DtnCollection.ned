@@ -73,8 +73,8 @@ network DtnCollection
         @figure[coastline](type=line; points=430,0,430,300; lineColor=#7f98ab; lineWidth=2; zIndex=-2);
         @figure[seaLabel](type=text; pos=18,16; text="Offshore / Disconnected Sea"; color=#103550; zIndex=-1);
         @figure[shoreLabel](type=text; pos=448,272; text="Shore Station"; color=#103550; zIndex=-1);
-        @figure[c1Label](type=text; pos=210,142; anchor=s; text="Contact 1 (5–10 s)"; color=#0e455f; zIndex=-1);
-        @figure[c2Label](type=text; pos=425,142; anchor=s; text="Contact 2 (25–30 s)"; color=#0e455f; zIndex=-1);
+        @figure[c1Label](type=text; pos=210,142; anchor=s; text="Contact 1"; color=#0e455f; zIndex=-1);
+        @figure[c2Label](type=text; pos=425,142; anchor=s; text="Contact 2"; color=#0e455f; zIndex=-1);
     types:
         // Wired path between bundle nodes with 1 Mbps capacity and 1 ms propagation delay.
         channel Wire extends ned.DatarateChannel

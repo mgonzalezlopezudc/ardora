@@ -19,6 +19,9 @@ namespace inet::ais {
 class INET_API AisNmeaEncoder
 {
   public:
+    /** Return the star and two uppercase hexadecimal digits for a sentence or tag body. */
+    static std::string checksum(const std::string& body);
+
     /**
      * Encode 1 to 3240 bits as AIVDO for own traffic or AIVDM for received traffic. Channel must be
      * A or B and sequenceId must be 0 to 9. Each returned sentence includes its checksum and CRLF.

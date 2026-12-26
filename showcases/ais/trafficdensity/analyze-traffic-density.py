@@ -89,7 +89,7 @@ def main():
             print(f'  Selected tracker sources: {len({sample.source for sample in samples})} of {len(receiver_sources)}')
             print(f'  Observer freshness: {float(reception_freshness):.3%}')
             print(f'  Tracker awareness among selected sources: {float(awareness):.3%}')
-        for frequency in sorted({tx.frequency for tx in transmitters}):
+        for frequency in sorted({tx.frequency for tx in run.records['TX']}):
             arrival = arrival_occupancy(index, receiver.station, frequency, start, end)
             airtime = sum(max(0, min(tx.end, end) - max(tx.start, start)) for tx in run.records['TX']
                           if tx.frequency == frequency)

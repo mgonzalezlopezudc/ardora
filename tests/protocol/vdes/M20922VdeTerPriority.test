@@ -1,11 +1,8 @@
 %description:
 Exercise local AIS, designated ASM and terrestrial RAC without overlapping equipment RF.
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

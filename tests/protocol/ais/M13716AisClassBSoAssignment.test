@@ -61,7 +61,7 @@ class Observer : public inet::aistest::ObservationProbe
             if (time != airReports[i].start || positions[i].frequency != airReports[i].frequency)
                 throw cRuntimeError("Expected RF burst at reported time and frequency");
             const bool turned = time >= SimTime(220);
-            if (!report || report->getCarrierSense() || report->getMmsi() != 244001001 ||
+            if (report->getCarrierSense() || report->getMmsi() != 244001001 ||
                 report->getCourseOverGround() != (turned ? 1800 : 900) ||
                 report->getSpeedOverGround() != (turned ? 175 : 97))
                 throw cRuntimeError("Unexpected Class B SO track at %s", time.str().c_str());

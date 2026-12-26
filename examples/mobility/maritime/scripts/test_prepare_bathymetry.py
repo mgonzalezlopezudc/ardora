@@ -70,6 +70,13 @@ class BathymetryGridTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             BathymetryGrid(manifest, ROWS)
 
+    def test_normalized_depth_conflicts_with_nodata(self):
+        grid = BathymetryGrid(dict(sample_manifest(), nodata="20.0", nx=2, ny=1), [["20", "20.0"]])
+        with tempfile.TemporaryDirectory() as output:
+            with self.assertRaisesRegex(ValueError, "collides"):
+                grid.write(output)
+            self.assertEqual(list(Path(output).iterdir()), [])
+
     def test_publication_and_rejected_replacement(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

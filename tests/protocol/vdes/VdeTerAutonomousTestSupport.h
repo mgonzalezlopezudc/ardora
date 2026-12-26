@@ -18,6 +18,8 @@ class VdeTerModeControlChannel : public cIdealChannel
     bool changed = false;
 
   public:
+    bool changedRenewal() const { return changed; }
+
     virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
     {
         Result result;
@@ -93,7 +95,6 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         int64_t frame;
         int channel;
         bool upper;
-        simtime_t end;
     };
 
     VdesSlotClock clock{VdeTerBulletin::EPOCH};
@@ -139,12 +140,13 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     int duplexDownlinkFragments = 0;
     int duplexUplinkAcks = 0;
     int duplexDownlinkAcks = 0;
-    int duplexShortReplies = 0;
     simtime_t validShortAckEnd = SIMTIME_ZERO;
     simtime_t wrongShortAckEnd = SIMTIME_ZERO;
     simtime_t upperBurstEnd;
-    int lostFrame = -1;
-    int interferenceCount = 0;
+    int64_t lostFrame = -1;
+    simtime_t renewalEnd;
+    bool sawRenewalInterference = false;
+    VdeTerModeControlChannel *modeControlChannel = nullptr;
     std::map<int64_t, uint8_t> adaptiveGrants;
     std::map<int64_t, uint8_t> adaptiveData;
     std::map<int64_t, uint8_t> adaptiveReplies;
@@ -161,12 +163,6 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     std::optional<Grant> firstGrant;
     std::map<std::pair<uint32_t, int64_t>, Grant> grants;
     std::map<uint32_t, std::vector<int64_t>> shortFrames;
-
-    static void require(bool test, const char *description)
-    {
-        if (!test)
-            throw cRuntimeError("%s", description);
-    }
 
     static std::vector<uint8_t> payload(size_t size)
     {
@@ -332,7 +328,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             auto source = network->getSubmodule("ship", 0)->getSubmodule("terRadio")->gate("receiveOut", 2);
             auto destination = source->getNextGate();
             source->disconnect();
-            source->connectTo(destination, cChannelType::get("VdeTerModeControlLoss")->create("inconsistentRenewal"));
+            modeControlChannel = check_and_cast<VdeTerModeControlChannel *>(cChannelType::get("VdeTerModeControlLoss")->create("inconsistentRenewal"));
+            source->connectTo(destination, modeControlChannel);
         }
         if (scenario == "transition" && variant == 1) {
             macs[0]->gate("decodedOut")->connectTo(gate("decodedIn"));
@@ -610,6 +607,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             const auto mode = packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
             const auto current = adaptiveData.size();
             for (const auto& message : messages) {
+                if (scenario == "adaptive" && variant == 1 && message->getMessageType() == 93 && message->getSourceId() == absent)
+                    sawRenewalInterference |= frame == lostFrame && tx->getStartTime() < renewalEnd &&
+                        analog->getCenterFrequency() == getVdeTerDataFrequency(VdeTerLeg::LOWER);
                 if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message))
                     adaptiveGrants[frame + grant->getFrameDelay()] = grant->getLinkId();
                 if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(message)) {
@@ -637,9 +637,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                         mode17Bytes = std::max(mode17Bytes, fragment->getPayloadArraySize());
                     else
                         mode19Bytes = std::max(mode19Bytes, fragment->getPayloadArraySize());
-                    if (scenario == "adaptive" && variant == 3 && current == 0 && interferenceCount == 0) {
+                    if (scenario == "adaptive" && variant == 3 && current == 0 && lostFrame == -1) {
                         lostFrame = frame;
-                        interferenceCount++;
                         scheduleAt(simTime() + SimTime::fromRaw(1), script);
                     }
                 }
@@ -650,9 +649,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     adaptiveQuality[frame] = ack->getChannelQuality();
                     recommendations[frame] = ack->getAdaptation();
                     adaptiveNacks[frame] = ack->getNackMask(0) | ack->getNackMask(1) | ack->getNackMask(2);
-                    if (scenario == "adaptive" && variant == 1 && interferenceCount == 0 && ack->getAdaptation() == 1) {
+                    if (scenario == "adaptive" && variant == 1 && lostFrame == -1 && ack->getAdaptation() == 1) {
                         lostFrame = frame;
-                        interferenceCount++;
+                        renewalEnd = tx->getEndTime();
                         scheduleAt(simTime() + SimTime::fromRaw(1), script);
                     }
                     if (scenario == "adaptive" && variant == 5 && ack->getAdaptation() == 1)
@@ -702,7 +701,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 const auto channel = grant->getTransmitChannel();
                 const auto txUpper = duplex ? channel >= 15 : upper;
                 const auto lane = (channel - (txUpper ? 15 : duplex ? 2 : 3)) / 2 + 1;
-                const Grant observed{lane, activation, channel, txUpper, tx->getEndTime()};
+                const Grant observed{lane, activation, channel, txUpper};
                 grants[{grant->getDestinationId(), activation}] = observed;
                 if (duplex) {
                     if (variant == 2 && !txUpper && grant->getDestinationId() == first && aisPrioritySlot < 0) {
@@ -774,7 +773,6 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                                 "Queued reply did not follow its announcement");
                             replyEnds.push_back(tx->getEndTime());
                         }
-                        duplexShortReplies++;
                     }
                 }
             }
@@ -876,6 +874,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             require(!adaptiveData.empty(), "No adaptive data transmission observed");
             const auto firstFrame = adaptiveData.begin()->first;
             if (variant == 1 || variant == 2) {
+                require(adaptiveGrants.at(firstFrame + 1) == 19, "Missing mode-19 renewal on the air");
+                if (variant == 1)
+                    require(lostFrame == firstFrame && sawRenewalInterference, "Scripted RF did not overlap the renewal");
+                else
+                    require(modeControlChannel && modeControlChannel->changedRenewal(), "The ship did not receive a rewritten renewal");
                 require(outcomes.at(1).first == VDE_NO_ACK && outcomes.at(2).first == VDE_SUCCESS &&
                     !adaptiveData.count(firstFrame + 1), "An incomplete or inconsistent mode control activated RF");
                 verify(shoreApp->segments, first, controller, 500);
@@ -920,7 +923,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
             if (variant == 3) {
                 require(shoreApp->outcomes.size() == 7 && apps[0]->received.size() == 7 &&
-                    apps[1]->received.empty() && apps[2]->received.empty() && duplexShortReplies == 7 &&
+                    apps[1]->received.empty() && apps[2]->received.empty() && shortAcks == 7 &&
                     shortFrames.at(controller).size() == 7 && shortFrames.at(controller).front() < shortFrames.at(controller).back(),
                     "Queued announcement traffic did not complete across frames");
                 std::set<size_t> seen;
@@ -940,15 +943,16 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 return;
             }
             require(sawDuplexBoard && lowerFragments > 14 && duplexDownlinkFragments > 14 &&
-                duplexUplinkAcks >= 2 && duplexDownlinkAcks >= 2 && duplexShortReplies == 2,
+                duplexUplinkAcks >= 2 && duplexDownlinkAcks >= 2 && shortAcks == 2,
                 "The decoded duplex arrangement did not carry both link directions");
             require(outcomes.at(1).first == VDE_SUCCESS && outcomes.at(2).first == VDE_SUCCESS &&
                 shoreApp->outcomes.at(1).first == VDE_SUCCESS && shoreApp->outcomes.at(2).first == VDE_SUCCESS,
                 "A duplex sender failed to receive the mapped acknowledgment");
             verify(shoreApp->segments, first, controller, 5000);
             verify(apps[1]->segments, controller, second, 4900);
-            require(apps[0]->received.size() == 1 && apps[1]->received.size() == 1 && apps[2]->received.empty(),
-                "Duplex short data was delivered outside its intended peer");
+            apps[0]->verifyShortData({{controller, first, 17}});
+            apps[1]->verifyShortData({{first, second, 19}});
+            require(apps[2]->received.empty() && shoreApp->received.empty(), "Duplex short data was delivered outside its intended peer");
             if (variant == 1)
                 require(wrongBandAcks == 1 && wrongShortAckEnd < validShortAckEnd &&
                     shoreApp->outcomes.at(2).second >= validShortAckEnd,
@@ -1007,8 +1011,10 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         else if (scenario == "short") {
             if (variant == 0) {
                 const auto& frames = shortFrames.at(first);
+                apps[1]->verifyShortData({{first, second, 17}, {first, second, 19}});
+                require(apps[0]->received.empty() && apps[2]->received.empty(), "Autonomous short data reached the wrong peer");
                 require(outcomes.at(1).first == VDE_SUCCESS && outcomes.at(2).first == VDE_SUCCESS &&
-                    apps[1]->received.size() == 2 && shortAcks == 2 && frames.size() == 2 && frames[0] < frames[1],
+                    shortAcks == 2 && frames.size() == 2 && frames[0] < frames[1],
                     "Autonomous short-data quota or RAC reply disagreed");
             }
             else

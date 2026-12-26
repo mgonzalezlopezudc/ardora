@@ -5,12 +5,12 @@
 import hashlib
 import json
 import math
-import re
 import tempfile
 from bisect import bisect_right
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
 
+from validate_mobile_channel_dataset import parse_bonnmotion_track
 from convert_bellhop import PROFILE, PRODUCER_REVISION
 from validate_channel_dataset import DatasetError, MAX_TICKS, _constant, _decimal, _hash, _identifier, _keys, _number, _object, _ticks
 
@@ -72,35 +72,11 @@ def _read_track(root, name, digest, end, used_paths, remaining):
         text = raw.decode("ascii")
     except (OSError, UnicodeError) as error:
         raise DatasetError(f"cannot read track: {error}") from error
-    if not re.fullmatch(r"[\x20-\x7e\t]+\n?", text, re.ASCII):
-        raise DatasetError("track must have one line")
-    fields = text.split()
-    if not fields or len(fields) % 4:
-        raise DatasetError("track requires complete time/x/y/z quadruples")
-    track = []
-    loaded_max_speed = runtime_max_speed = 0.0
-    previous_seconds = 0.0
-    for offset in range(0, len(fields), 4):
-        tick = _ticks(fields[offset], -9, "track time")
-        values = tuple(_decimal(item, "track coordinate") for item in fields[offset + 1:offset + 4])
-        if any(abs(value) > 100000 for value in values):
-            raise DatasetError("track coordinate outside the supported bound")
-        seconds = float(fields[offset])
-        if math.floor(seconds * 1e9 + 0.5) != tick:
-            raise DatasetError("track tick changes when read by BonnMotion")
-        if (not track and tick != 0) or (track and (tick <= track[-1][0] or seconds <= previous_seconds)):
-            raise DatasetError("track must start at zero and increase")
-        if track:
-            previous_tick, previous_position = track[-1]
-            distance = math.sqrt(sum((float(a) - float(b)) ** 2 for a, b in zip(values, previous_position)))
-            loaded_max_speed = max(loaded_max_speed, distance / (seconds - previous_seconds))
-            runtime_max_speed = max(runtime_max_speed, distance / ((tick - previous_tick) * 1e-9))
-        track.append((tick, values))
-        previous_seconds = seconds
+    track = parse_bonnmotion_track(text)
+    if any(abs(value) > 100000 for _, position in track for value in position):
+        raise DatasetError("track coordinate outside the supported bound")
     if track[-1][0] < end:
         raise DatasetError("track ends before the dataset")
-    if not math.isfinite(loaded_max_speed) or loaded_max_speed < runtime_max_speed:
-        raise DatasetError("BonnMotion maximum speed does not bound playback")
     return raw, track
 
 
@@ -184,8 +160,6 @@ def prepare(request_path):
             raw, track = _read_track(Path(request_path).parent, endpoint["trackFile"], endpoint["sha256"], end,
                                      used_paths, 64 * 1024**2 - total_track_bytes)
             total_track_bytes += len(raw)
-            if total_track_bytes > 64 * 1024**2:
-                raise DatasetError("tracks exceed the input byte limit")
             tracks[name] = (raw, track)
             position = track[0][1]
         else:
@@ -225,7 +199,7 @@ def prepare(request_path):
                 times.append(times[-1] + max_age + 1)
         request["_tracks"] = tracks
     count = len(endpoints) * (len(endpoints) - 1) * len(times) * 3
-    if count > limits["maxJobs"] or count > 1000000:
+    if count > limits["maxJobs"]:
         raise DatasetError("generator job or row limit exceeded")
     jobs = []
     template = (Path(__file__).resolve().parents[1] / "data/bellhop/surface.env").read_text(encoding="ascii").splitlines()

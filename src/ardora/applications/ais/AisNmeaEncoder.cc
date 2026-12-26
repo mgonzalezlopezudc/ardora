@@ -2,10 +2,19 @@
 
 #include "ardora/applications/ais/AisNmeaEncoder.h"
 
-#include <algorithm>
 #include <cstdio>
 
 namespace inet::ais {
+
+std::string AisNmeaEncoder::checksum(const std::string& body)
+{
+    unsigned value = 0;
+    for (unsigned char ch : body)
+        value ^= ch;
+    char result[4];
+    std::snprintf(result, sizeof(result), "*%02X", value);
+    return result;
+}
 
 std::vector<std::string> AisNmeaEncoder::encode(const std::vector<bool>& bits, bool own, char channel, int sequenceId)
 {
@@ -27,12 +36,7 @@ std::vector<std::string> AisNmeaEncoder::encode(const std::vector<bool>& bits, b
         std::string body = std::string("AI") + (own ? "VDO," : "VDM,") + std::to_string(count) + "," +
             std::to_string(index + 1) + "," + (count > 1 ? std::to_string(sequenceId) : "") + "," + channel + "," +
             fragment + "," + std::to_string(index + 1 == count ? fill : 0);
-        unsigned checksum = 0;
-        for (unsigned char character : body)
-            checksum ^= character;
-        char suffix[6];
-        std::snprintf(suffix, sizeof(suffix), "*%02X\r\n", checksum);
-        sentences.push_back("!" + body + suffix);
+        sentences.push_back("!" + body + checksum(body) + "\r\n");
     }
     return sentences;
 }

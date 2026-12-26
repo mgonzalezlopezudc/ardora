@@ -5,7 +5,7 @@ Check insertion order for equal priorities and late conflict reporting without p
 %includes:
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 
-%global:
+%module: EquipmentSchedulingProbe
 using namespace inet;
 
 class EquipmentSchedulingProbe : public cSimpleModule, public cListener
@@ -65,10 +65,7 @@ class EquipmentSchedulingProbe : public cSimpleModule, public cListener
 
 Define_Module(EquipmentSchedulingProbe);
 
-%activity:
-EV << "Equipment scheduling probe compiled\n";
-
-%file: scheduling.ned
+%file: test.ned
 import ardora.linklayer.vdes.VdesTransmissionCoordinator;
 
 simple EquipmentSchedulingProbe {}

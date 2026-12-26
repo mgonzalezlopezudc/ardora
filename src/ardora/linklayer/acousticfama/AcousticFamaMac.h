@@ -107,6 +107,7 @@ class INET_API AcousticFamaMac : public MacProtocolBase, public queueing::IActiv
     void serviceGrant();
     void serviceSender();
     void deferForForeignFrame(const AcousticFamaHeader& header, std::optional<int64_t> slot);
+    bool admitUnicast(Packet& packet, const AcousticFamaHeader& header);
     bool admitData(Packet& packet, const AcousticFamaHeader& header);
     void clearAccessState();
 

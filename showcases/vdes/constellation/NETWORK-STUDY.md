@@ -52,7 +52,9 @@ compete for its capacity. Increasing that capacity models additional parallel
 resources with ideal isolation. Different resources can transmit at the same
 time. Give links a common resource to represent shared equipment.
 Finite packet queues, per-packet deadlines and
-priority ordering expose congestion. This model does not resolve a waveform,
+priority ordering expose congestion. At the start of each slot, packets
+at their deadline expire and release their queue positions before arrivals
+compete for admission. This model does not resolve a waveform,
 radio acquisition or standards-defined
 AIS, ASM, VDES, Wi-Fi or cellular scheduling.
 

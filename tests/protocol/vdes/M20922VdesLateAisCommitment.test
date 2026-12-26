@@ -3,11 +3,8 @@ Check late AIS and ASM conflicts and the recheck of an already advertised MITDMA
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -1,11 +1,8 @@
 %description:
 Check Message 90 and Message 4 through the two MACs with three activation delays and a competing assignment.
 
-%includes:
+%file: test.cc
 #include "VdeTerAllocationTestSupport.h"
-
-%activity:
-EV << "VDE-TER allocation fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -3,11 +3,8 @@ Verify that a queued transmission waits for quiet time after the preceding actua
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "AsmAccessTestSupport.h"
-
-%activity:
-EV << "ASM access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

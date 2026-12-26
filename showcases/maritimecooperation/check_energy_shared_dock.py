@@ -61,11 +61,21 @@ def steps(samples, initial=0):
     return values
 
 
-def energy_balance(data, host, initial, hotel, propulsion, trajectory, charge, end, crash=None):
+def mission_samples(data, module, start):
+    # The controller reassesses the survey on COMPLETE (7), never on a queue cancellation.
+    decisions = [start] + [t for t, state in vector(data, module, "dockState") if state == 7]
+    required = vector(data, module, "missionEnergyRequired")
+    available = vector(data, module, "missionEnergyAvailable")
+    assert [t for t, _ in required] == decisions, (module, required, decisions)
+    assert [t for t, _ in available] == decisions, (module, available, decisions)
+    return required, available
+
+
+def energy_balance(data, host, initial, capacity, hotel, propulsion, trajectory, charge, end,
+                   shutdown=(), extra_times=()):
     """Integrate independent motion plus recorded radio consumption and confirmed charge."""
     storage = host + ".energyStorage"
     module = host + ".app[0]"
-    capacity = 100 if initial != 25 else 50
     radio = steps(data.get((host + ".wlan[0].radio.energyConsumer", "powerConsumption:vector"), []))
     vehicle = steps(vector(data, module, "vehiclePower"), hotel)
     expected_vehicle = {0: hotel}
@@ -74,14 +84,14 @@ def energy_balance(data, host, initial, hotel, propulsion, trajectory, charge, e
             finish = min(start + length, trajectory.segments[i + 1][0] if i + 1 < len(trajectory.segments) else end)
             expected_vehicle[start] = hotel + propulsion
             expected_vehicle[finish] = hotel
-    if crash is not None:
-        expected_vehicle[crash] = 0
+    for time in shutdown:
+        expected_vehicle[time] = 0
     generation = steps(charge)
     actual_total = steps(vector(data, storage, "powerConsumption"))
     actual_generation = steps(vector(data, storage, "powerGeneration"))
     battery = vector(data, storage, "residualEnergyCapacity")
     timestamps = sorted(set(radio) | set(vehicle) | set(expected_vehicle) | set(generation) |
-                        set(actual_total) | set(actual_generation) | {t for t, _ in battery} | {end})
+                        set(actual_total) | set(actual_generation) | {t for t, _ in battery} | set(extra_times) | {end})
     def at(series, time):
         keys = sorted(series)
         return series[keys[bisect_right(keys, time) - 1]]
@@ -96,24 +106,19 @@ def energy_balance(data, host, initial, hotel, propulsion, trajectory, charge, e
         radio_used += span * at(radio, previous)
         produced += span * generated
         trace[t] = energy
-        assert math.isclose(at(vehicle, t), at(expected_vehicle, t), abs_tol=1e-8), (host, t, vehicle, expected_vehicle)
-        assert math.isclose(at(actual_total, t), at(expected_vehicle, t) + at(radio, t), abs_tol=1e-8)
-        assert math.isclose(at(actual_generation, t), at(generation, t), abs_tol=1e-8)
+        assert math.isclose(at(vehicle, t), at(expected_vehicle, t), rel_tol=0, abs_tol=1e-8), (host, t, vehicle, expected_vehicle)
+        assert math.isclose(at(actual_total, t), at(expected_vehicle, t) + at(radio, t), rel_tol=0, abs_tol=1e-8)
+        assert math.isclose(at(actual_generation, t), at(generation, t), rel_tol=0, abs_tol=1e-8)
         previous = t
     for t, value in battery:
         assert abs(value - trace[t]) < 2e-6, (host, t, value, trace[t])
+    for time in shutdown:
+        assert abs(trace[time]) <= 2e-6, (host, time, trace[time])
     return trace, used, radio_used, produced
 
 
 def trajectory_check(data, host, probe, path, end, station):
-    pair = {}
-    for label, node in (("first", station), ("second", host)):
-        for axis in "XY":
-            key = f"{label}{axis}:vector"
-            pair["probe", key] = data[probe, key]
-        pair[f"{label}.mobility", "waypointReached:vector"] = data.get((node + ".mobility", "waypointReached:vector"), [])
-    pair["probe", "separation:vector"] = data[probe, "separation:vector"]
-    check_samples(pair, [Trajectory(BERTH, 2, [], end), path], end)
+    check_samples(data, [Trajectory(BERTH, 2, [], end), path], end, probe, (station, host))
 
 
 def energy_case(name, data):
@@ -156,12 +161,14 @@ def energy_case(name, data):
     equal_timed(data["first.app[0]", "packetSent:vector(packetBytes)"],
                 [(t, 65) for t, state in station_states if state in (1, 2)])
     equal_timed(data["first.app[0]", "packetReceived:vector(packetBytes)"], [(t, 65) for t, _ in station_states])
-    equal_timed(vector(data, module, "missionEnergyRequired"), required)
+    measured, available = mission_samples(data, module, start)
+    equal_timed(measured, required)
     path = Trajectory(origin, 2, commands, end)
     trajectory_check(data, host, "probe", path, end, "first")
-    trace, used, radio_used, produced = energy_balance(data, host, initial, 0.2, 2, path, charge, end, crash)
-    for t, available in vector(data, module, "missionEnergyAvailable"):
-        assert abs(available - trace[t]) < 2e-6
+    trace, used, radio_used, produced = energy_balance(data, host, initial, 100, 0.2, 2, path, charge, end,
+                                                      shutdown=() if crash is None else (crash,))
+    for t, value in available:
+        assert abs(value - trace[t]) < 2e-6
     if complete is not None:
         assert trace[complete] >= 8
     print(name, "complete (s)", complete / NANO if complete else None, "consumed (J)", round(used, 6),
@@ -270,14 +277,15 @@ def shared_case(name, data):
         equal_timed(data[module, "packetReceived:vector(packetBytes)"], receives)
         path = Trajectory(origin, 2, commands, end)
         trajectory_check(data, host, f"probe[{i}]", path, end, "dock")
-        trace, used, radio, produced = energy_balance(data, host, 30 if integrated else 25,
+        trace, used, radio, produced = energy_balance(data, host, 30 if integrated else 25, 100 if integrated else 50,
                                                        0.2 if integrated else 0.1, 2 if integrated else 0.5,
                                                        path, charge, end)
         if integrated:
             assert trace[end] > 0
             required = [(starts[i], 55)] + ([(cleared, 46.775)] if cleared else [])
-            equal_timed(vector(data, module, "missionEnergyRequired"), required)
-            for t, value in vector(data, module, "missionEnergyAvailable"):
+            measured, available = mission_samples(data, module, starts[i])
+            equal_timed(measured, required)
+            for t, value in available:
                 assert abs(value - trace[t]) < 2e-6
             if i in pending_cancel:
                 assert trace[pending_cancel[i]] < (math.dist(origin, APPROACH) + 3) / 2 * 2.35 + 8

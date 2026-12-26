@@ -7,7 +7,7 @@ import sys
 
 from maritime import Results, interval
 from evidence import validate_campaign, validate_context, validate_workload, validate_inputs, compare_observations
-from maritime import ROOT, SUITES, STUDIES, validate_study_groups
+from maritime import ROOT, SUITES, STUDIES, load_study_bundle, validate_study_groups
 
 
 class CampaignEvidenceTest(unittest.TestCase):
@@ -62,7 +62,9 @@ class CampaignEvidenceTest(unittest.TestCase):
                 compare_observations(a, b)
     def test_membership_and_metadata(self):
         with tempfile.TemporaryDirectory() as work:
-            root = Path(work)
+            suite = Path(work)
+            root = suite / "campaign"
+            root.mkdir()
             plan = [dict(ini="study.ini", config="Case", run=i) for i in range(2)]
             rows = []
             for entry in plan:
@@ -74,7 +76,8 @@ class CampaignEvidenceTest(unittest.TestCase):
                 (directory / "simulation.log").write_text("Simulation time limit reached -- at t=40s, event #1\n")
                 rows.append(dict(entry, directory=directory.name, status=0, command=["ardora", "--release"]))
             (root / "plan.json").write_text(json.dumps(plan))
-            (root / "environment.json").write_text(json.dumps(dict(mode="release", binary_sha256="hash")))
+            env = dict(mode="release", revision="rev", binary_sha256="hash", inet_binary_sha256="inet", inputs={})
+            (root / "environment.json").write_text(json.dumps(env))
             for candidate in (rows, rows[:1], [rows[0], rows[0]], [rows[0], dict(rows[1], status=1)],
                               [rows[0], dict(rows[1], directory="0")]):
                 (root / "results.json").write_text(json.dumps(candidate))
@@ -84,6 +87,13 @@ class CampaignEvidenceTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         validate_campaign(root, "release")
             (root / "results.json").write_text(json.dumps(rows))
+            (suite / "studies.json").write_text(json.dumps(dict(study=dict(status="passed", campaigns=["campaign"]))))
+            context = dict(mode="release", revision="rev", sha256="hash", inet_sha256="inet")
+            (suite / "environment.json").write_text(json.dumps(context))
+            load_study_bundle(suite, "study", ["study.ini"], "release")
+            (suite / "environment.json").write_text(json.dumps(dict(context, inet_sha256="changed")))
+            with self.assertRaisesRegex(ValueError, "build metadata differ"):
+                load_study_bundle(suite, "study", ["study.ini"], "release")
             with self.assertRaises(ValueError):
                 validate_campaign(root, "debug")
             (root / "1/extra.vec").touch()
@@ -95,6 +105,12 @@ class CampaignEvidenceTest(unittest.TestCase):
         debug = dict(release, mode="debug", binary_sha256="d")
         validate_context(release, debug, "modes")
         validate_context(release, release, "standalone")
+        current = dict(release, inet_binary_sha256="inet")
+        validate_context(current, current, "standalone")
+        validate_context(current, dict(debug, inet_binary_sha256="inet-debug"), "modes")
+        for other in (release, dict(current, inet_binary_sha256="changed")):
+            with self.assertRaises(ValueError):
+                validate_context(current, other, "standalone")
         for invalid in (release, dict(debug, binary_sha256="r"), dict(debug, revision="other"),
                         dict(debug, feature_state_sha256="other"), dict(debug, binary_sha256=None)):
             with self.assertRaises(ValueError):

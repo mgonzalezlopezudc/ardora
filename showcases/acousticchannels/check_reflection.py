@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Check reflection times from two physical legs and power relative to the direct route."""
-import json
 import math
 from pathlib import Path
 import sys
+
+from check_listening import campaign, read as capture
 
 
 def bounce(horizontal, first, second):
@@ -29,28 +30,8 @@ CASES = {
 }
 
 
-def capture(directory):
-    vectors = {}
-    for line in next(directory.glob("*.vec")).read_text().splitlines():
-        fields = line.split()
-        if not fields:
-            continue
-        if fields[0] == "vector":
-            vectors[fields[1]] = (fields[2].split(".")[-1], fields[3], [])
-        elif fields[0] in vectors:
-            vectors[fields[0]][2].append((round(float(fields[2]) * 1e9), float(fields[3])))
-    return {(node, metric): rows for node, metric, rows in vectors.values()}
-
-
 def verify(root):
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete reflection campaign")
-    runs = {}
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        runs[result["config"]] = capture(root / result["directory"])
+    runs = {name: capture(directory) for name, directory in campaign(root, CASES)}
     snir = ("receiver", "minSnir:vector")
     reference = runs["DirectControl"][snir][0][1]
     if not math.isfinite(reference) or reference <= 0:
@@ -68,7 +49,7 @@ def verify(root):
         if data["sink", "packetLengths:vector"] != [(t + 300_000_000, 204) for t in expected]:
             raise ValueError(f"{name} unexpected delivery time, length or count")
         ratio = retained * (DIRECT / length)**1.5 * 10**(-absorption * (length - DIRECT) / 10000)
-        if len(data[snir]) != len(expected) or any(
+        if [t for t, _ in data[snir]] != [t + 300_000_000 for t in expected] or any(
                 not math.isclose(value / reference, ratio, rel_tol=1e-10) for _, value in data[snir]):
             raise ValueError(f"{name} unexpected minimum SNIR, expected ratio {ratio}")
         print(name, delay, "ns", len(starts), f"{ratio:.6f}")

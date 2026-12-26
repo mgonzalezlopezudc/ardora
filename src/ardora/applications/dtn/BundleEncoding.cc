@@ -444,7 +444,7 @@ class BundleReader
         for (const auto& [kind, time] : earlier)
             if (time.has_value() != statusTime.has_value() || (fragmentExtent && kind == BundleStatusAssertion::DELIVERY))
                 throw BundleDecodeStatus::UNSUPPORTED;
-        if (!assertion || (fragmentExtent && *assertion == static_cast<size_t>(BundleStatusAssertion::DELIVERY)) ||
+        if (unsupported || !assertion || (fragmentExtent && *assertion == static_cast<size_t>(BundleStatusAssertion::DELIVERY)) ||
             !validStatusReason(static_cast<BundleStatusAssertion>(*assertion), reason, fragmentExtent.has_value()) ||
             !BundleEncoding::isSupportedSource(source))
             throw BundleDecodeStatus::UNSUPPORTED;
@@ -1016,15 +1016,19 @@ std::optional<std::vector<uint8_t>> BundleEncoding::advanceForwardingExtensions(
     return updated;
 }
 
+enum class DecodeMode { STANDARD, OPTIONAL_PAYLOAD_CRC, PROTECTED_WAYPOINT };
+
 static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
-                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr, bool optionalPayloadCrc = false)
+                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr, DecodeMode mode = DecodeMode::STANDARD)
 {
     BundleDecodeResult result;
     if (wire.size() > std::min(maxBytes, BundleEncoding::MAX_BUNDLE_BYTES))
         result.status = BundleDecodeStatus::OVERSIZE;
     else {
         try {
-            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr, false, false, optionalPayloadCrc);
+            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr,
+                                                       mode == DecodeMode::PROTECTED_WAYPOINT, false,
+                                                       mode == DecodeMode::OPTIONAL_PAYLOAD_CRC);
         }
         catch (BundleDecodeStatus error) {
             result.status = error;
@@ -1040,7 +1044,7 @@ BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint
 
 BundleDecodeResult BundleEncoding::decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs)
 {
-    return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, false, nullptr, true);
+    return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, false, nullptr, DecodeMode::OPTIONAL_PAYLOAD_CRC);
 }
 
 BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)
@@ -1067,18 +1071,7 @@ BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, ui
 
 BundleDecodeResult BundleEncoding::decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs)
 {
-    BundleDecodeResult result;
-    if (wire.size() > MAX_BUNDLE_BYTES)
-        result.status = BundleDecodeStatus::OVERSIZE;
-    else {
-        try {
-            return BundleReader(wire).decode(nowMs, false, nullptr, nullptr, true);
-        }
-        catch (BundleDecodeStatus error) {
-            result.status = error;
-        }
-    }
-    return result;
+    return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, false, nullptr, DecodeMode::PROTECTED_WAYPOINT);
 }
 
 std::optional<std::vector<uint8_t>> BundleEncoding::openProtected(const std::vector<uint8_t>& wire, uint64_t nowMs,

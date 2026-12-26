@@ -8,6 +8,7 @@ on a clear channel, after brief interference and with all ten candidates busy.
 %extraargs: -r 0..28
 
 %includes:
+#include "AisFrameTags.h"
 #include "AisCheck.h"
 #include <fstream>
 #include "AisGmskTestSupport.h"
@@ -27,8 +28,6 @@ class Observer : public GmskObservationProbe
     int period = 2250;
     int stop = 2663;
     cMessage *update = nullptr;
-    simtime_t lastBusy;
-    int busy = 0;
     std::vector<std::pair<int64_t, intval_t>> busySlots;
     int attempted = 0;
     simsignal_t busySignal;
@@ -84,11 +83,9 @@ class Observer : public GmskObservationProbe
         if (signal == busySignal && (scenario == SCHEDULED ? simTime() < SimTime(71) : simTime() >= SimTime(132))) {
             if (scenario != SCHEDULED && simTime() >= aisBitTime(stop * AIS_BITS_PER_SLOT))
                 throw cRuntimeError("Carrier busy after interference stopped");
-            lastBusy = simTime();
             const auto slot = static_cast<int64_t>(std::floor(simTime().dbl() * 37.5));
             AIS_CHECK(busySlots.empty() || slot > busySlots.back().first);
             busySlots.emplace_back(slot, value);
-            ++busy;
         }
     }
 
@@ -115,22 +112,14 @@ class Observer : public GmskObservationProbe
             entry.timeoutMinutes = 1;
             report->setReservations(0, entry);
             auto packet = new Packet("Silent reservation", encodeAisFrame(report));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-            auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(Hz(AIS1));
-            band->setBandwidth(Hz(25000));
-            packet->addTag<SignalPowerReq>()->setPower(W(2));
+            aistest::setFrameTags(packet, Hz(AIS1), W(2));
             sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
             return;
         }
-        if (prefix >= 0 && busy >= prefix)
+        if (prefix >= 0 && int(busySlots.size()) >= prefix)
             return;
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
+        aistest::setFrameTags(packet, Hz(161975000), W(0.0001));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
         if (++period < stop)
             scheduleAt(pulseTime(), message);
@@ -138,6 +127,7 @@ class Observer : public GmskObservationProbe
 
     void verifyUpdate() const
     {
+        const int busy = busySlots.size();
         const auto tx = select("ship", true, 24, 24);
         const auto rx = select("monitor", false, 24, 24);
         if (select("monitor", false, 18, 18).size() != 1 ||
@@ -160,12 +150,13 @@ class Observer : public GmskObservationProbe
         const auto phase = std::fmod(sent.time.dbl() * 9600, 256);
         const auto requestTime = SimTime(par("updateTime").intValue());
         if (sent.time < requestTime || sent.time > requestTime + SimTime(25) || std::abs(phase - 20) > 0.001 ||
-            (scenario == BRIEF_INTERFERENCE && (sent.time <= lastBusy || sent.time < aisBitTime(stop * AIS_BITS_PER_SLOT))))
+            (scenario == BRIEF_INTERFERENCE && sent.time < aisBitTime(stop * AIS_BITS_PER_SLOT)))
             throw cRuntimeError("Unexpected unscheduled transmission time %s", sent.time.str().c_str());
     }
 
     virtual void verify() const override
     {
+        const int busy = busySlots.size();
         if (scenario != SCHEDULED)
             return verifyUpdate();
         const auto tx = select("ship", true, 18, 18);
@@ -225,7 +216,7 @@ class Observer : public GmskObservationProbe
         AIS_CHECK(busySlots.size() == 10);
         for (const auto& [slot, channel] : busySlots)
             AIS_CHECK(slot >= 2250 && slot < 2625 && channel == 0);
-        if (busy != 10 || tx.size() != 1 || tx.front().time < SimTime(240))
+        if (tx.size() != 1 || tx.front().time < SimTime(240))
             throw cRuntimeError("Expected ten busy candidates and the next scheduled position");
         const auto phase = std::fmod(tx.front().time.dbl() * 9600, 256);
         if (std::abs(phase - 20) >= 0.001)
@@ -261,13 +252,8 @@ EV << "Observer compiled\n";
 %file: test.ned
 
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import ardora.applications.ais.AisReporting;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import ardora.physicallayer.wireless.ais.AisReceiver;
 
 simple Observer
 {
@@ -276,46 +262,6 @@ simple Observer
         int pulseOffset;
         int busyPrefix;
         int updateTime;
-}
-
-module ObservedAisReceiver extends AisReceiver
-{
-    parameters:
-        @class(::inet::aistest::ObservedAisReceiver);
-}
-
-module Monitor
-{
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            mobilityModule = "^.^.^.mobility";
-            radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            mmsi = 1234500;
-            mobilityModule = "^.mobility";
-            geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
-}
-
-module EnergyEmitter
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
 }
 
 network AisSensingTest
@@ -327,9 +273,9 @@ network AisSensingTest
                 sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        emitter: EnergyEmitter;
+        emitter: AisTestEmitter;
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
-        monitor: Monitor;
+        monitor: ScriptedAisStation { mmsi = 1234500; }
         observer: Observer;
 }
 

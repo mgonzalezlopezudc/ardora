@@ -141,9 +141,6 @@ class AdaptiveOpticalProbe : public cSimpleModule, public cListener
             throw cRuntimeError("Unexpected batch sample identities or generation times");
         std::cout << "Adaptive optical case " << testCase << " verified" << std::endl;
     }
-
-  public:
-    ~AdaptiveOpticalProbe() override { unsubscribeAll(); }
 };
 
 Define_Module(AdaptiveOpticalProbe);
@@ -174,18 +171,6 @@ network AdaptiveOpticalFixture
         sink: StandardHost;
 }
 
-%file: interfaces.xml
-<config>
-    <interface hosts="source" names="wlan0" address="10.0.0.1" netmask="255.255.255.0"/>
-    <interface hosts="sink" names="wlan0" address="10.0.0.2" netmask="255.255.255.0"/>
-    <interface hosts="source" names="wlan1" address="10.0.1.1" netmask="255.255.255.0"/>
-    <interface hosts="sink" names="wlan1" address="10.0.1.2" netmask="255.255.255.0"/>
-    <wireless id="optical" hosts="source sink" interfaces="wlan0"/>
-    <wireless id="acoustic" hosts="source sink" interfaces="wlan1"/>
-    <route hosts="source" destination="10.0.0.2" netmask="255.255.255.255" gateway="*" interface="wlan0"/>
-    <route hosts="source" destination="10.0.1.2" netmask="255.255.255.255" gateway="*" interface="wlan1"/>
-</config>
-
 %file: samples.csv
 timeNs,valueC
 1000000000,10
@@ -197,6 +182,8 @@ timeNs,valueC
 </scenario>
 
 %inifile: omnetpp.ini
+include ../../fixture/Optical.ini
+
 [General]
 network = AdaptiveOpticalFixture
 sim-time-limit = 5s
@@ -205,53 +192,13 @@ cmdenv-stop-batch-on-error = false
 output-scalar-file = "${test}.sca"
 simtime-resolution = ns
 *.observer.testCase = ${case=0..15 ! test}
-*.configurator.config = xmldoc("interfaces.xml")
-*.configurator.addStaticRoutes = false
-**.arp.typename = "GlobalArp"
-**.checksumMode = "computed"
-**.numWlanInterfaces = 2
-**.wlan[0].typename = "OpticalInterface"
 **.wlan[0].mac.mtu = ${case} >= 5 && ${case} <= 7 ? 80B : 256B
-**.wlan[0].radio.radioMediumModule = "opticalMedium"
-**.wlan[0].emittedPower = 1W
-**.wlan[0].sensitivity = 10uW
-**.wlan[1].typename = "AcousticInterface"
 **.wlan[1].mac.mtu = ${case} >= 5 && ${case} <= 7 ? 81B : 256B
-**.wlan[1].bitrate = 10kbps
-**.wlan[1].radio.radioMediumModule = "acousticMedium"
-**.wlan[1].radio.receiver.analogModel.defaultSensitivity = -130dBm
-*.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s
-*.acousticMedium.backgroundNoise.power = -100dBm
-*.opticalMedium.propagation.refractiveIndex = 1.33
-*.opticalMedium.pathLoss.wavelength = 520nm
-*.opticalMedium.pathLoss.beamHalfAngle = 20deg
-*.opticalMedium.pathLoss.fieldOfViewHalfAngle = 20deg
-*.opticalMedium.pathLoss.apertureArea = 0.01m2
-*.opticalMedium.pathLoss.extinctionCoefficient = 0.1per_m
-*.opticalMedium.pathLoss.minimumDistance = 5m
 *.opticalMedium.mediumLimitCache.maxTransmissionDuration = 2ms
-*.source.mobility.typename = "StationaryMobility"
-*.sink.mobility.typename = "StationaryMobility"
-*.sink.mobility.initialX = 10m
 *.sink.mobility.initialHeading = ${case} == 4 ? 0deg : 180deg
-**.mobility.initFromDisplayString = false
-**.mobility.updateFromDisplayString = false
-**.mobility.initialX = 0m
-**.mobility.initialY = 0m
-**.mobility.initialZ = -5m
-**.mobility.constraintAreaMinZ = -100m
-**.mobility.constraintAreaMaxZ = 0m
 *.source.hasStatus = true
 *.source.numApps = 1
 *.source.app[0].typename = ${sourceType="MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineObservationSource","MarineBulkObservationSource" ! test}
-*.source.app[0].sourceId = 42
-*.source.app[0].localAddress = "10.0.1.1"
-*.source.app[0].localPort = 1000
-*.source.app[0].destAddress = "10.0.1.2"
-*.source.app[0].destPort = 3000
-*.source.app[0].acousticInterface = "wlan1"
-*.source.app[0].opticalInterface = "wlan0"
-*.source.app[0].opticalDestAddress = "10.0.0.2"
 *.source.app[0].opticalAvailability = ${case} == 13 || ${case} == 14 ? "2s 4s" : "1s 4s"
 *.source.app[0].payload = substring("1234567890123456789012345678901", 0, ${case} >= 5 && ${case} <= 7 ? ${case} + 24 : (${case} == 8 || ${case} == 9 || ${case} >= 12 && ${case} != 13 && ${case} != 14 ? 0 : 10))
 *.source.app[0].startTime = ${case} == 3 ? 4s : (${case} == 13 || ${case} == 14 ? 1s : 2s)

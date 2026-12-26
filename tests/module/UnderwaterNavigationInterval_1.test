@@ -1,0 +1,23 @@
+%description:
+A positive sensor interval below half a simulation tick must fail before
+the first sample. A CPU limit bounds the run if the timer regresses.
+
+%file: test.ned
+import ardora.applications.ranging.exchange.UnderwaterNavigationSensor;
+
+network NavigationInterval
+{
+    submodules:
+        sensor: UnderwaterNavigationSensor;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = NavigationInterval
+simtime-resolution = ns
+*.sensor.interval = 0.1ns
+cpu-time-limit = 1s
+
+%exitcode: 1
+%contains: stderr
+Navigation interval rounds to zero at the configured time resolution

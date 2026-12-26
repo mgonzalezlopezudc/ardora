@@ -1,11 +1,8 @@
 %description:
 Verify that zero configured retries prevents retransmission after first-fragment loss in either direction.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

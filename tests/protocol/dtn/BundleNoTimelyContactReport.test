@@ -156,7 +156,7 @@ class ContactFailureProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~ContactFailureProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(storageCheck); }
+    ~ContactFailureProbe() override { cancelAndDelete(action); cancelAndDelete(storageCheck); }
 };
 
 Define_Module(ContactFailureProbe);

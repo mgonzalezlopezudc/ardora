@@ -6,7 +6,7 @@ check that the terrestrial bulletin no longer permits mobile transmission.
 #include "ardora/linklayer/ais/IAisMotionProvider.h"
 #include "VdeTerBulletinTestSupport.h"
 
-%global:
+%module: IntermittentFix
 class IntermittentFix : public cSimpleModule, public inet::ais::IAisMotionProvider
 {
   public:
@@ -23,10 +23,7 @@ class IntermittentFix : public cSimpleModule, public inet::ais::IAisMotionProvid
 
 Define_Module(IntermittentFix);
 
-%activity:
-EV << "VDE-TER independent motion provider compiled\n";
-
-%file: IntermittentFix.ned
+%file: test.ned
 simple IntermittentFix
 {
 }

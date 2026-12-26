@@ -37,7 +37,7 @@ void MarineVdeUdpIngress::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
         auto target = getModuleByPath(par("terGatewayModule"));
-        if (!target || !target->hasGate("localIn"))
+        if (!target->hasGate("localIn"))
             throw cRuntimeError("Invalid UDP ingress TER gateway module");
         terGateway = target->gate("localIn");
     }

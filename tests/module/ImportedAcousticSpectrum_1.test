@@ -252,8 +252,8 @@ cmdenv-stop-batch-on-error = false
 **.transmitter.analogModel.power = 1uW
 **.transmitter.analogModel.centerFrequency = ${center=11520,11520.5,11520,11520.5,11520.5}Hz
 **.transmitter.analogModel.bandwidth = ${width=4160,4159,4160,4159,4161 ! center}Hz
-**.receiver.analogModel.defaultCenterFrequency = ${receiveCenter=11520,11520.5,11520,11520.5,11520.5 ! center}Hz
-**.receiver.analogModel.defaultBandwidth = ${receiveWidth=4160,4159,4160,4159,4161 ! center}Hz
+**.receiver.analogModel.defaultCenterFrequency = ${center}Hz
+**.receiver.analogModel.defaultBandwidth = ${width}Hz
 **.receiver.analogModel.defaultSensitivity = -140dBm
 *.probe.departureTime = ${departure=1,1,3,5,1 ! center}s
 *.probe.expectedMeanGain = ${gain=0.2,0.20002403846153846,0.10961538461538461,0.098918009136811744,0 ! center}

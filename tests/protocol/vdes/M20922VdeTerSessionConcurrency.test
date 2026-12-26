@@ -1,11 +1,8 @@
 %description:
 Two vessels exchange allocated data and acknowledgments with one shore station on independent lanes.
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

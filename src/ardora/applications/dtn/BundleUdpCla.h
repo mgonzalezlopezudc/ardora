@@ -147,6 +147,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     void serviceScheduledContact();
     void scheduleContact();
     void serviceContact();
+    void advancePacing();
     void submitCreditOffer(const Candidate& candidate, const Ptr<const BytesChunk>& data);
     void receiveCreditDatagram(size_t peer, const std::vector<uint8_t>& wire);
     void sendDatagram(Packet *packet, const Peer& peer, bool submittedBundle = false);

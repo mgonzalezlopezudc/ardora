@@ -316,12 +316,12 @@ class INET_API AisMac : public OperationalBase, public cListener
     int64_t slotAt(simtime_t time) const;
     bool isMobile() const { return profile == CLASS_A || profile == CLASS_B_SO || profile == CLASS_B_CS; }
     bool isCarrierSense() const { return profile == CLASS_B_CS; }
-    void start();
     void stop();
     void schedulePlan(simtime_t time);
     void scheduleReport();
     ReportPlan getReportPlan(simtime_t now, std::optional<simtime_t> position = std::nullopt,
                              std::optional<simtime_t> supplemental = std::nullopt) const;
+    void sampleCarrierSenseSlots(std::vector<int64_t>& slots);
     void scheduleCandidate();
     void attemptRandomAccess();
     bool refreshRandomAccess(bool reception = false);

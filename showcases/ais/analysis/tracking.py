@@ -117,6 +117,8 @@ def position_availability(receptions, start, end, expiry):
 def geographic_error(first, second):
     latitude1, longitude1 = map(math.radians, first)
     latitude2, longitude2 = map(math.radians, second)
+    if not all(map(math.isfinite, (latitude1, longitude1, latitude2, longitude2))):
+        raise ValueError('coordinates must be finite')
     haversine = (math.sin((latitude2 - latitude1) / 2)**2
                  + math.cos(latitude1) * math.cos(latitude2) * math.sin((longitude2 - longitude1) / 2)**2)
     return 2 * 6371008.7714 * math.asin(math.sqrt(min(1, haversine)))

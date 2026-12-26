@@ -3,11 +3,8 @@ Exercise uplink on the production satellite VDES transmit and receive paths.
 
 %extraargs: -r 0..4
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

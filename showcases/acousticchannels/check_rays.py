@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Check native radio timing by integrating slowness along a sampled arc."""
-import json
 import math
 from pathlib import Path
 import sys
+
+from check_listening import campaign, read
 
 
 # Horizontal range, transmitter depth, receiver depth (m), speed gradient (1/s).
@@ -37,32 +38,17 @@ def reference(name):
 
 
 def verify(directory, name):
-    lines = next(directory.glob("*.vec")).read_text().splitlines()
-    ids = {fields[2] + "." + fields[3]: fields[1] for line in lines
-           if line.startswith("vector ") for fields in [line.split()]}
-
-    def times(key, value):
-        vector = ids["AcousticChannelComparison." + key + ":vector"]
-        return [round(float(fields[2]) * 1e9) for line in lines if line.startswith(vector + "\t")
-                for fields in [line.split()] if int(fields[3]) == value]
-
-    sent = times("transmitter.transmissionState", 2)
-    received = times("receiver.receptionState", 3)
-    delivered = times("sink.packetLengths", 204)
+    data = read(directory)
+    sent = [t for t, state in data["transmitter", "transmissionState:vector"] if state == 2]
+    received = [t for t, state in data["receiver", "receptionState:vector"] if state == 3]
     delay = round(reference(name) * 1e9)
     if sent != [10**9, 6 * 10**9, 11 * 10**9] or received != [t + delay for t in sent]:
         raise ValueError(f"{name} expected {delay} ns, observed {sent} -> {received}")
-    if delivered != [t + 300_000_000 for t in received]:
+    if data["sink", "packetLengths:vector"] != [(t + 300_000_000, 204) for t in received]:
         raise ValueError(f"{name} changed payload count or reception duration")
     print(name, delay, "ns")
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1])
-    results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete acoustic comparison")
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        verify(root / result["directory"], result["config"])
+    for name, directory in campaign(Path(sys.argv[1]), CASES):
+        verify(directory, name)

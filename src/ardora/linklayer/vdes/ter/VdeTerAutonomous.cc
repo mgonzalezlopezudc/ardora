@@ -135,7 +135,7 @@ std::optional<VdeTerAssignment> VdeTerMac::selectAutonomousAssignment(uint32_t p
         autonomousMode, lane, activation, activation + holdFrames, broadcast, broadcast, true, dataMap(), dataMap()};
 }
 
-Ptr<VdeTerResourceAllocation> VdeTerMac::makeAutonomousGrant(const VdeTerAssignment& assignment) const
+Ptr<VdeTerResourceAllocation> VdeTerMac::makeGrant(const VdeTerAssignment& assignment, unsigned delay) const
 {
     auto grant = makeShared<VdeTerResourceAllocation>();
     grant->setSourceId(assignment.controller);
@@ -143,6 +143,7 @@ Ptr<VdeTerResourceAllocation> VdeTerMac::makeAutonomousGrant(const VdeTerAssignm
     grant->setTransmitChannel(assignment.transmitChannel);
     grant->setReceiveChannel(assignment.receiveChannel);
     grant->setLinkId(assignment.linkId);
+    grant->setFrameDelay(delay);
     return grant;
 }
 
@@ -161,7 +162,7 @@ void VdeTerMac::processAutonomousRequest(const VdeTerResourceRequest& request, i
     resourceReplies.erase(std::remove_if(resourceReplies.begin(), resourceReplies.end(), [peer](const ResourceReply& value) {
         return value.vessel == peer;
     }), resourceReplies.end());
-    resourceReplies.push_back({peer, peer, stationId, arrived, resourceArrivalSequence++, target, end});
+    resourceReplies.push_back({peer, peer, stationId, arrived, target, end});
     scheduleShortAccess();
 }
 
@@ -181,7 +182,7 @@ void VdeTerMac::processAutonomousGrantReply(int64_t slot)
         if (canReceive && !awaitingGrant && transmitSessions.empty() &&
             isRacOpportunity(slot, dataMap()) && getRacCandidateTier(slot, false, dataMap()) != 0) {
             const auto assignment = selectAutonomousAssignment(it->vessel, slot, false);
-            if (assignment && sendFrame(makeAutonomousGrant(*assignment), autonomousMode, dataFrequency(), "VDE-TER autonomous Message 4")) {
+            if (assignment && sendFrame(makeGrant(*assignment), autonomousMode, dataFrequency(), "VDE-TER autonomous Message 4")) {
                 observeAssignment(*assignment, VdeTerSlot::fromAbsoluteSlot(slot).frame);
                 startReceiveSession(it->vessel, it->originalSource, it->originalDestination, assignment->activation);
                 auto& session = receiveSessions.at(it->vessel);

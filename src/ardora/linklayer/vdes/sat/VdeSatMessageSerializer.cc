@@ -152,6 +152,8 @@ void VdeSatMessageSerializer::serializeFields(MemoryOutputStream& stream, const 
             stream.writeUint16Be(31);
         stream.writeByte(ack->getSatelliteId());
         for (int i = 0; i < (type == 34 ? 6 : 1); i++) {
+            if (ack->getShips(i) == 0 && ack->getNack(i))
+                throw cRuntimeError("VDE-SAT NACK requires a ship identifier");
             stream.writeUint32Be(ack->getShips(i));
             stream.writeByte(ack->getNack(i));
         }

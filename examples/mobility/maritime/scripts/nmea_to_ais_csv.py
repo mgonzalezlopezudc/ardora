@@ -9,7 +9,6 @@ import csv
 import os
 from pathlib import Path
 import re
-import sys
 import tempfile
 
 from pyais import decode

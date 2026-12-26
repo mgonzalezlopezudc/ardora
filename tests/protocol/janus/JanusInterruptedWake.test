@@ -89,7 +89,7 @@ class InterruptedWakeProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~InterruptedWakeProbe() override { cancelAndDelete(power); unsubscribeAll(); }
+    ~InterruptedWakeProbe() override { cancelAndDelete(power); }
 };
 
 Define_Module(InterruptedWakeProbe);

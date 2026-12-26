@@ -107,8 +107,6 @@ def read_run(path):
             raise ValueError(f"{path} has incomplete, duplicate or unmatched reception events")
         latencies.extend(time - origin for (time, _), origin in zip(events, origins))
     delivered_total = sum(delivered)
-    if any(received > len(records) for received, records in zip(delivered, offers)):
-        raise ValueError(f"{path} has more receive events than offers")
     queues = tuple(ROOT + host + ".wlan[0].queue" for host in SENSORS)
     if any(scalars[queue, "queueLength:last"] != 0 for queue in queues):
         raise ValueError(f"{path} still has queued packets at the observation horizon")

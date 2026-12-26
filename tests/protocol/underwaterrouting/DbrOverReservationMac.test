@@ -1,7 +1,8 @@
 %description:
 Verify U8 UnderwaterDbr broadcast routing operating over reservation MACs:
 case 0 over AcousticFamaInterface (allowBroadcast = true) and case 1 over
-AcousticToneAccessInterface (T-Lohi with pilot bank).
+AcousticToneAccessInterface (T-Lohi with pilot bank). The sink must receive
+the relay copy with a 40 m depth and zero remaining hops.
 
 %file: observer.cc
 #include <algorithm>
@@ -28,12 +29,12 @@ class DbrReservationMacObserver : public cSimpleModule, public cListener
     void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override
     {
         const auto bytes = check_and_cast<const Packet *>(object)->peekDataAsBytes()->getBytes();
-        // Origin 42 and sequence zero occupy bytes 4–15. Depth and budget can change in transit.
-        const std::vector<uint8_t> identity{0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0};
-        const std::vector<uint8_t> body{0, 5, 'w', 'a', 't', 'e', 'r'};
-        if (bytes.size() != 35 || !std::equal(identity.begin(), identity.end(), bytes.begin() + 4) ||
-            !std::equal(body.begin(), body.end(), bytes.begin() + 28))
-            throw cRuntimeError("Wrong DBR identity or payload at %s", signal == packetSentSignal ? "relay" : "sink");
+        // A direct copy would still have one hop left and advertise the source depth (90 m).
+        const std::vector<uint8_t> hopsAndIdentity{0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0};
+        const std::vector<uint8_t> depthAndBody{0, 0, 0x9c, 0x40, 0, 5, 'w', 'a', 't', 'e', 'r'}; // 40000 mm
+        if (bytes.size() != 35 || !std::equal(hopsAndIdentity.begin(), hopsAndIdentity.end(), bytes.begin() + 2) ||
+            !std::equal(depthAndBody.begin(), depthAndBody.end(), bytes.begin() + 24))
+            throw cRuntimeError("Unexpected forwarded DBR record at %s", signal == packetSentSignal ? "relay" : "sink");
         if (signal == packetSentSignal)
             relaySent++;
         else if (signal == packetReceivedSignal)
@@ -137,13 +138,17 @@ seed-set = 0
 *.sink.app[0].depth = 0m
 *.sink.app[0].sink = true
 
+# At both carrier frequencies the 64 m relay link reaches about -58 dBm
+# at the sink, while the 135 m direct path falls below -62 dBm.
+*.sink.wlan[0].radio.receiver.analogModel.defaultSensitivity = -60dBm
+**.wlan[0].radio.receiver.analogModel.defaultSensitivity = -140dBm
+
 [Config FamaBroadcast]
 *.scenario = 0
 **.wlan[0].typename = "AcousticFamaInterface"
 **.wlan[0].mac.allowBroadcast = true
 **.wlan[0].radio.radioMediumModule = "radioMedium"
 **.wlan[0].radio.transmitter.analogModel.power = 1uW
-**.wlan[0].radio.receiver.analogModel.defaultSensitivity = -140dBm
 
 [Config TLohiBroadcast]
 *.scenario = 1
@@ -154,7 +159,6 @@ seed-set = 0
 **.wlan[0].mac.guard = 250ms
 **.wlan[0].radio.radioMediumModule = "radioMedium"
 **.wlan[0].radio.transmitter.analogModel.power = 1uW
-**.wlan[0].radio.receiver.analogModel.defaultSensitivity = -140dBm
 **.wlan[0].tone.pilotCount = 4
 **.wlan[0].tone.pilotBaseFrequency = 10000Hz
 **.wlan[0].tone.pilotSpacing = 400Hz

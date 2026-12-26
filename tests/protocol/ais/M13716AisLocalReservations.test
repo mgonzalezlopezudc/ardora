@@ -10,8 +10,7 @@ then distinguish simultaneous loss at shore from local deferral.
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -74,11 +73,7 @@ class Observer : public inet::aistest::ObservationProbe
         report->setMmsi(250000001 + sent);
         report->setCommunicationState((target(sent) - (2100 + 3 * sent)) << 4);
         auto packet = new Packet("ITDMA announcement", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(strong(sent) ? 12.5 : 1e-8));
+        aistest::setFrameTags(packet, Hz(161975000), W(strong(sent) ? 12.5 : 1e-8));
         auto emitter = getParentModule()->getSubmodule("peer", sent == 8 ? 1 : 0);
         sendDirect(packet, emitter->getSubmodule("radio")->gate("transmitIn"));
         if (++sent < 9)
@@ -166,7 +161,6 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.node.ais.AisStationBase;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
@@ -177,18 +171,6 @@ simple Observer
         int scenario;
 }
 
-module Announcer
-{
-    submodules:
-        mobility: StationaryMobility;
-        radio: ScriptedAisRadio {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-    connections allowunconnected:
-}
-
 network LocalReservations
 {
     submodules:
@@ -197,7 +179,7 @@ network LocalReservations
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        peer[2]: Announcer;
+        peer[2]: AisTestEmitter;
         ship[2]: AisVessel { mmsi = 244001001 + index; }
         shore: AisStationBase { mmsi = 1234500; mac.profile = "scripted"; }
         observer: Observer;

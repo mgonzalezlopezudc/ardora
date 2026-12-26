@@ -1,0 +1,76 @@
+%description:
+A one-watt load exhausts the battery at the first fleet round. Give the
+application the first event at that instant. Its battery query must crash
+the node before the storage timer runs, leaving no task or UDP timers armed.
+
+%file: fixture.cc
+#include "inet/power/storage/SimpleEpEnergyStorage.h"
+
+using namespace inet;
+using namespace inet::power;
+
+class TiedBattery : public power::SimpleEpEnergyStorage
+{
+  protected:
+    virtual W computeTotalPowerConsumption() const override { return W(1); }
+
+    virtual void scheduleTimer() override
+    {
+        if (!timer->isScheduled())
+            timer->setSchedulingPriority(1);
+        SimpleEpEnergyStorage::scheduleTimer();
+    }
+
+    virtual void handleMessage(cMessage *message) override
+    {
+        if (simTime() != SimTime(1) || nodeStatus->getState() != NodeStatus::DOWN)
+            throw cRuntimeError("The fleet battery read did not crash the node at depletion");
+        const auto app = networkNode->getSubmodule("app", 0);
+        const auto events = getSimulation()->getFES();
+        for (int i = 0; i < events->getLength(); ++i) {
+            auto event = dynamic_cast<const cMessage *>(events->get(i));
+            if (event && event->isSelfMessage() && event->getArrivalModuleId() == app->getId())
+                throw cRuntimeError("Fleet app rearmed %s after depletion", event->getName());
+        }
+        SimpleEpEnergyStorage::handleMessage(message);
+        EV << "Fleet timers cleared at depletion" << endl;
+    }
+};
+Define_Module(TiedBattery);
+
+%file: test.ned
+import inet.node.inet.StandardHost;
+import inet.power.storage.SimpleEpEnergyStorage;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+
+simple TiedBattery extends SimpleEpEnergyStorage { @class(::TiedBattery); }
+
+network FleetDepletion
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        vehicle: StandardHost;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = FleetDepletion
+sim-time-limit = 2s
+*.vehicle.numTunInterfaces = 1
+*.vehicle.hasStatus = true
+*.vehicle.energyStorage.typename = "TiedBattery"
+*.vehicle.energyStorage.nominalCapacity = 1J
+*.vehicle.energyStorage.printCapacityStep = 1J
+*.vehicle.mobility.typename = "CooperativeWaypointMobility"
+*.vehicle.mobility.speed = 2mps
+*.vehicle.mobility.startPosition = [0,0,-10]
+*.vehicle.numApps = 1
+*.vehicle.app[0].typename = "CooperativeFleetTaskApp"
+*.vehicle.app[0].localPort = 5000
+*.vehicle.app[0].destPort = 5000
+*.vehicle.app[0].roster = "10.10.0.1 vehicle 10.10.0.2"
+*.vehicle.app[0].epoch = 1s
+*.vehicle.app[0].energyStorageModule = "^.energyStorage"
+
+%contains: stdout
+Fleet timers cleared at depletion

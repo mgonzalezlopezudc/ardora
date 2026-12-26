@@ -20,6 +20,7 @@ class BundleContactsProbe : public cSimpleModule, public cListener
     int scenario = 0;
     int replies = 0;
     int deliveries = 0;
+    int registrations = 0;
     std::vector<simtime_t> submissions;
     std::vector<simtime_t> receptions;
     std::vector<uint8_t> receivedWire;
@@ -92,8 +93,10 @@ class BundleContactsProbe : public cSimpleModule, public cListener
                 PROTOCOL_CHECK(result->getCreationMs() == 2000 && result->getSequence() == static_cast<uint64_t>(replies));
                 ++replies;
             }
-            else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg))
+            else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
                 PROTOCOL_CHECK(role == 2 && result->getAccepted());
+                ++registrations;
+            }
             else {
                 auto delivery = check_and_cast<BundleDelivery *>(msg);
                 if (scenario >= 11) {
@@ -188,7 +191,10 @@ class BundleContactsProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (registrations != (role == 2))
+            throw cRuntimeError("Missing or repeated local registration reply");
         if (scenario >= 11) {
+            PROTOCOL_CHECK(replies == (role == 0 ? 1 : 0));
             const size_t forwarded = scenario == 12 ? 1 : 5;
             if (submissions.size() != (role == 0 ? 6 : role == 1 ? forwarded : 0) ||
                 receptions.size() != (role == 0 ? 0 : role == 1 ? 6 : forwarded) ||

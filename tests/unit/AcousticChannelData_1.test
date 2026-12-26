@@ -66,9 +66,6 @@ simtime-resolution = ns
 %includes:
 #include "../protocol/ProtocolCheck.h"
 #include <cmath>
-#include <openssl/sha.h>
-#include <iomanip>
-#include <sstream>
 #include <fstream>
 #include <functional>
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
@@ -148,14 +145,6 @@ const std::pair<std::string, const char *> invalidRows[] = {
     {replaceOnce(links, "sensor-a,buoy-b,10,9440", "sensor-a,buoy-b,10.0000000001,9440"), "not exactly representable"},
     {replaceOnce(links, "sensor-a,listener-c", "sensor-a,unknown"), "Unknown or identical link endpoints"}
 };
-auto sha256Hex = [](const std::string& bytes) {
-    unsigned char digest[SHA256_DIGEST_LENGTH];
-    SHA256(reinterpret_cast<const unsigned char *>(bytes.data()), bytes.size(), digest);
-    std::ostringstream hex;
-    for (auto byte : digest)
-        hex << std::hex << std::setfill('0') << std::setw(2) << unsigned(byte);
-    return hex.str();
-};
 auto expectFailure = [](const char *diagnostic) {
     try {
         Data::readDataset(".");
@@ -168,17 +157,18 @@ auto expectFailure = [](const char *diagnostic) {
     throw cRuntimeError("Accepted bad link data, expected '%s'", diagnostic);
 };
 // The v1 runtime checks syntax. The offline validator checks file identity.
-const auto originalDigest = sha256Hex(links);
-writeText("manifest.json", replaceOnce(manifest, originalDigest, "invalid"));
+writeText("manifest.json", replaceOnce(manifest, "52aca335", "invalid"));
 expectFailure("Expected a lowercase SHA-256 digest");
+writeText("manifest.json", manifest + '\0' + "{}");
+expectFailure("Unexpected NUL byte");
+writeText("manifest.json", replaceOnce(manifest, "-9,", "18446744073709551607,"));
+expectFailure("Unsupported time exponent");
+writeText("manifest.json", manifest);
 for (const auto& [invalid, diagnostic] : invalidRows) {
-    // Update the manifest so the intended row validation can run.
     writeText("links.csv", invalid);
-    writeText("manifest.json", replaceOnce(manifest, originalDigest, sha256Hex(invalid)));
     expectFailure(diagnostic);
 }
 writeText("links.csv", links);
-writeText("manifest.json", manifest);
 EV << "Acoustic channel dataset verified\n";
 
 %contains: stdout

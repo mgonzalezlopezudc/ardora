@@ -64,7 +64,8 @@ class ExportDbrDepthTest(unittest.TestCase):
         )
         export(self.source, self.output, "static-lab", "5", 10, 12)
         root = ElementTree.parse(self.output).getroot()
-        self.assertTrue(all(row.tag == "withdraw" for row in root))
+        self.assertEqual([(row.tag, row.attrib["timeNs"]) for row in root],
+                         [("withdraw", "0"), ("withdraw", "11")])
 
     def test_out_of_order_delivery_does_not_replace_newer_sample(self):
         self.source.write_text(
@@ -77,8 +78,8 @@ class ExportDbrDepthTest(unittest.TestCase):
         )
         export(self.source, self.output, "static-lab", "5", 10, 10)
         root = ElementTree.parse(self.output).getroot()
-        self.assertEqual(root[-1].tag, "estimate")
-        self.assertEqual(root[-1].attrib["validUntilNs"], "16")
+        self.assertEqual([(row.attrib["timeNs"], row.attrib["validUntilNs"])
+                          for row in root if row.tag == "estimate"], [("6", "16"), ("8", "16")])
 
     def test_simultaneous_replacement_precedes_expiry(self):
         with self.source.open("a") as source:

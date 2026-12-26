@@ -8,6 +8,15 @@
 
 namespace inet::ais {
 
+static void setBinaryPayload(AisServiceRequest& request, uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data)
+{
+    request.setDac(dac);
+    request.setFi(fi);
+    request.setApplicationDataArraySize(data.size());
+    for (size_t i = 0; i < data.size(); ++i)
+        request.setApplicationData(i, data[i]);
+}
+
 void AisSocket::sendRequest(AisServiceRequest *request)
 {
     request->addTag<PacketProtocolTag>()->setProtocol(&aisProtocol);
@@ -31,11 +40,7 @@ uint64_t AisSocket::broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8
     const auto id = ++nextRequestId;
     request->setOperation(AIS_BROADCAST);
     request->setRequestId(id);
-    request->setDac(dac);
-    request->setFi(fi);
-    request->setApplicationDataArraySize(data.size());
-    for (size_t i = 0; i < data.size(); ++i)
-        request->setApplicationData(i, data[i]);
+    setBinaryPayload(*request, dac, fi, data);
     sendRequest(request);
     return id;
 }
@@ -86,11 +91,7 @@ AisServiceRequest *AisSocket::makeAddressedRequest(AisServiceOperation operation
 uint64_t AisSocket::addressedBinary(uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data)
 {
     auto request = makeAddressedRequest(AIS_ADDRESSED_BINARY, destination, sequence);
-    request->setDac(dac);
-    request->setFi(fi);
-    request->setApplicationDataArraySize(data.size());
-    for (size_t i = 0; i < data.size(); ++i)
-        request->setApplicationData(i, data[i]);
+    setBinaryPayload(*request, dac, fi, data);
     const auto id = request->getRequestId();
     sendRequest(request);
     return id;
@@ -98,6 +99,8 @@ uint64_t AisSocket::addressedBinary(uint32_t destination, uint32_t sequence, uin
 
 uint64_t AisSocket::addressedSafety(uint32_t destination, uint32_t sequence, const std::string& text)
 {
+    if (text.find(char(0)) != std::string::npos)
+        throw cRuntimeError("Embedded NUL in AIS addressed safety message");
     auto request = makeAddressedRequest(AIS_ADDRESSED_SAFETY, destination, sequence);
     request->setText(text.c_str());
     const auto id = request->getRequestId();

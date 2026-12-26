@@ -8,7 +8,7 @@ import sys
 import struct
 import csv
 
-from research import (catalogue, compare_runs, factorial_effects, manifest, maturity, sequential_interval,
+from research import (catalogue, collection_controls, compare_runs, factorial_effects, manifest, maturity, sequential_interval,
                       verify_manifest, paired_differences, mission_outcomes, range_outcomes, ROOT)
 from maritime import interval
 
@@ -128,7 +128,7 @@ class ResearchTest(unittest.TestCase):
         result = compare_runs(reference, external)
         self.assertEqual(result[0]["received_difference"], -1)
         self.assertAlmostEqual(result[0]["delay_difference_s"], 0.1)
-        for modification in ("workload", "cell", "count", "invalid delay"):
+        for modification in ("workload", "cell", "count", "invalid delay", "boolean delay"):
             bad = copy.deepcopy(external)
             if modification == "workload":
                 bad["workload"]["factors"]["range_m"].append(3000)
@@ -136,10 +136,43 @@ class ResearchTest(unittest.TestCase):
                 bad["rows"][0]["range_m"] = 1000
             elif modification == "count":
                 bad["rows"][0]["received"] = 4
+            elif modification == "boolean delay":
+                bad["rows"][0]["delay_s"] = True
             else:
                 bad["rows"][0]["delay_s"] = float("nan")
             with self.assertRaises(ValueError):
                 compare_runs(reference, bad)
+
+    def test_collection_evidence(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for config in ("NoCharge", "RadioOnly", "Cooperative"):
+                rows = [f"attr configname {config}", "attr seedset 0"]
+                for index, (node, duration) in enumerate((("dataMule", 10), ("eastMule", 14))):
+                    storage = f"CooperativeCollection.{node}.energyStorage"
+                    energy = 1000 - 3 * duration if config == "NoCharge" else 1000
+                    rows += [f"par {storage} initialCapacity 1000J",
+                             f"scalar {storage} residualEnergyCapacity:last {energy}",
+                             f'par CooperativeCollection.drive[{index}] phases "[{{power: 3W, start: 0s}}, '
+                             f'{{power: 0W, start: {duration}s}}]"']
+                scalar = root / f"{config}-#0.sca"
+                scalar.write_text("\n".join(rows))
+            vector = root / "NoCharge-#0.vec"
+            samples = ["vector 0 CooperativeCollection.dataMule.mobility positionX:vector ETV",
+                       "vector 1 CooperativeCollection.eastMule.mobility positionX:vector ETV",
+                       "0 1 1 8", "1 2 1 12", "0 3 5 0", "0 4 6 2", "1 5 7 24", "1 6 8 22",
+                       "0 7 10 10", "1 8 14 10"]
+            vector.write_text("\n".join(samples))
+            self.assertEqual(len(collection_controls(root)), 2)
+            for omitted in range(2, len(samples)):
+                vector.write_text("\n".join(samples[:omitted] + samples[omitted+1:]))
+                with self.assertRaisesRegex(ValueError, "trajectory"):
+                    collection_controls(root)
+            vector.write_text("\n".join(samples))
+            for omitted in (0, 1):
+                scalar.write_text("\n".join(rows[:omitted] + rows[omitted+1:]))
+                with self.assertRaisesRegex(ValueError, "collection"):
+                    collection_controls(root)
 
     def test_manifest(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,11 +1,8 @@
 %description:
 Preserve occupied RF through a restart and discard pending ASM work across shutdown.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -35,6 +35,16 @@ class NetworkStudyTest(unittest.TestCase):
         transmissions = [e for e in result["events"] if e["event"] == "transmitted"]
         self.assertEqual(len([e for e in transmissions if e["time_s"] == 2]), 1)
 
+    def test_expiry_releases_capacity_before_same_slot_arrivals(self):
+        self.config["nodes"]["vessel"]["queue_packets"] = 1
+        self.config["packets"] = self.config["packets"][1:3]
+        self.config["packets"][0]["deadline_s"] = 1
+        self.config["packets"][1]["created_s"] = 1
+        self.config["links"][4]["windows"] = [[1, 2]]
+        result = simulate(self.config)
+        self.assertEqual(result["discarded"], {"ais": "expired"})
+        self.assertEqual(result["delivered"], {"asm": 2})
+
     def test_forecast_reuses_contacts_without_reserving_slots(self):
         # Both packets see the same first window. Only one can use its first slot.
         self.config["packets"] = self.config["packets"][1:3]

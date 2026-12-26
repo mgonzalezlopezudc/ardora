@@ -26,7 +26,7 @@ def simulate(scenario, events):
     plan(state)
     pending = set(jobs)
     active = {}
-    available = {name: 0.0 for name in mules}
+    recharge_complete = {}
     disabled = set()
     last_heartbeat = {name: 0.0 for name in mules}
     seen = set()
@@ -42,6 +42,10 @@ def simulate(scenario, events):
                 pending.discard(job)
                 del active[job]
                 log.append({"time": trip["arrival"], "event": "collected", "job": job, "mule": trip["mule"]})
+        for mule, ready_at in list(recharge_complete.items()):
+            if ready_at <= now:
+                mules[mule]["energy"] = mules[mule]["capacity"]
+                del recharge_complete[mule]
         previous = now
         kind = event["type"]
         if kind in ("heartbeat", "heartbeatCheck"):
@@ -55,7 +59,10 @@ def simulate(scenario, events):
             timeout = event["timeout"]
             if not math.isfinite(timeout) or timeout <= 0:
                 raise ValueError("heartbeat timeout must be positive")
-            if now - last_heartbeat[mule] < timeout or mule in disabled:
+            if mule in disabled:
+                log.append({"time": now, "event": "disabled", "mule": mule})
+                continue
+            if now - last_heartbeat[mule] < timeout:
                 log.append({"time": now, "event": "heartbeatOk", "mule": mule})
                 continue
             log.append({"time": now, "event": "heartbeatLost", "mule": mule})
@@ -66,14 +73,15 @@ def simulate(scenario, events):
                 raise ValueError("unknown mule")
             if kind == "failure":
                 disabled.add(mule)
+                recharge_complete.pop(mule, None)
                 for job, trip in list(active.items()):
                     if trip["mule"] == mule:
-                        mules[mule]["energy"] = max(0, mules[mule]["energy"] - trip["energy_used"])
                         del active[job]
                         log.append({"time": now, "event": "interrupted", "job": job, "mule": mule})
             else:
-                disabled.discard(mule)
-                available[mule] = now
+                if mule not in disabled:
+                    raise ValueError("cannot repair a healthy mule")
+                disabled.remove(mule)
                 last_heartbeat[mule] = now
             log.append({"time": now, "event": kind, "mule": mule})
         elif kind == "command":
@@ -88,11 +96,11 @@ def simulate(scenario, events):
                 log.append({"time": now, "event": "expired", "command": identity})
                 continue
             job = event["job"]
-            if job not in jobs or job not in pending or job in active:
+            if job not in pending or job in active:
                 log.append({"time": now, "event": "refused", "command": identity})
                 continue
             deadline = event["deadline"]
-            if not math.isfinite(deadline) or deadline < now:
+            if not math.isfinite(deadline) or deadline < max(now, jobs[job]["release"]):
                 log.append({"time": now, "event": "refused", "command": identity})
                 continue
             jobs[job]["deadline"] = deadline
@@ -101,8 +109,7 @@ def simulate(scenario, events):
             raise ValueError("unknown event type")
 
         free = [dict(m) for name, m in mules.items()
-                if name not in disabled and available[name] <= now
-                and all(t["mule"] != name for t in active.values())]
+                if name not in disabled and name not in recharge_complete]
         ready = [dict(jobs[j], release=max(now, jobs[j]["release"])) for j in sorted(pending)
                  if j not in active and jobs[j]["deadline"] >= max(now, jobs[j]["release"])]
         if free and ready:
@@ -116,7 +123,9 @@ def simulate(scenario, events):
                     continue
                 dispatched.add(mule)
                 active[trip["job"]] = trip
-                available[mule] = trip["ready"]
+                # Failure cancels the recharge but still costs the full round trip.
+                mules[mule]["energy"] -= trip["energy_used"]
+                recharge_complete[mule] = trip["ready"]
                 log.append({"time": now, "event": "assigned", **trip})
     return {"events": log, "pending": sorted(pending), "active": sorted(active),
             "disabled": sorted(disabled), "horizon": previous}

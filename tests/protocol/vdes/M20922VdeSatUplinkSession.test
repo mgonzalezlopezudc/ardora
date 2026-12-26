@@ -1,11 +1,8 @@
 %description:
 Transfer an unsigned segment across an assigned satellite data channel.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

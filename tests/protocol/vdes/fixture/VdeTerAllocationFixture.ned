@@ -2,7 +2,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.vdes.VdesShoreStation;
 import ardora.node.vdes.VdesVessel;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 channel VdeTerInvalidGrant extends ned.IdealChannel
@@ -45,14 +44,7 @@ network VdeTerAllocationFixture
         scriptedMobility: StationaryMobility {
             subjectModule = "";
         }
-        scriptedRadio: VdesRadio {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 157.2375MHz;
-            receiver.analogModel.defaultBandwidth = 100kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scriptedRadio: ScriptedVdeTerRadio;
         probe: VdeTerAllocationProbe;
     connections allowunconnected:
         probe.scriptedOut --> scriptedRadio.upperLayerIn;

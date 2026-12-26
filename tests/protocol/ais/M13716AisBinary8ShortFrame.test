@@ -34,6 +34,7 @@ AIS_CHECK(!decodeAisFrame(input));
 bits[96] = !bits[96];
 Packet damaged("Corrupt VHF Message 8", makeShared<BitsChunk>(bits));
 AIS_CHECK(!decodeAisFrame(damaged));
+bits[96] = !bits[96];
 bits.pop_back();
 Packet truncated("Truncated VHF Message 8", makeShared<BitsChunk>(bits));
 AIS_CHECK(!decodeAisFrame(truncated));

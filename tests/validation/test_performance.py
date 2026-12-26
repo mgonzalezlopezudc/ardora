@@ -258,8 +258,18 @@ class PerformanceTest(unittest.TestCase):
         oldest["native"]["compiler"]["hits"] = 94
         self.assertNotIn("Review gradual native slowdown", self.report())
 
+    def test_turnaround_counts_selection(self):
+        timings = runpy.run_path(str(SCRIPT.parents[1] / "_scripts/ci-turnaround"))["timings"]
+        start, end = "2026-01-01T10:00:00Z", "2026-01-01T10:00:07Z"
+        checks = ["simulation (debug)", "simulation (release)", "python", "documentation"]
+        for selection in ([], ["selection"]):
+            names = selection + checks + ["performance"]
+            jobs = [dict(name=name, startedAt=start, completedAt=end, steps=[]) for name in names]
+            run = dict(attempt=1, conclusion="success", jobs=jobs, createdAt=start, updatedAt=end)
+            with redirect_stdout(StringIO()):
+                self.assertEqual(dict(timings(run))["workflow"]["runner_seconds"], 7 * len(names))
+
     def test_read_maritime_medians_and_environment(self):
-        import json
         samples = runpy.run_path(str(SCRIPT))["script_samples"]
         workload = dict(input_sha256="in", stdout_sha256="out",
                         median=dict(elapsed_s=2, cpu_s=1, peak_rss_kib=1024))

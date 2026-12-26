@@ -24,6 +24,8 @@ def evaluate(design_bytes, inventory_bytes, outcomes_bytes):
         raise ValueError("unexpected outcome columns")
     outcomes = {}
     for row in rows:
+        if None in row or None in row.values():
+            raise ValueError("expected five outcome fields")
         key = tuple(row[k] for k in ("group", "source", "receiver", "offer"))
         if key in outcomes or row["decoded"] not in ("0", "1"):
             raise ValueError("duplicate or invalid outcome")
@@ -36,6 +38,7 @@ def evaluate(design_bytes, inventory_bytes, outcomes_bytes):
     knots = support["knotsDb"]
     bins = [[] for _ in knots]
     holdout = []
+    holdout_groups = set()
     for row in inventory:
         if row["eligible"] != "yes":
             continue
@@ -44,6 +47,7 @@ def evaluate(design_bytes, inventory_bytes, outcomes_bytes):
         if support["splits"][row["group"]] == "calibration" and edges[0] <= db <= edges[-1]:
             bins[min(bisect.bisect_right(edges, db) - 1, len(knots) - 1)].append(1 - outcomes[key])
         elif support["splits"][row["group"]] == "holdout" and knots[0] <= db <= knots[-1]:
+            holdout_groups.add(row["group"])
             holdout.append((db, 1 - outcomes[key]))
     estimates = [sum(b) / len(b) for b in bins]
     def prediction(db):
@@ -57,9 +61,7 @@ def evaluate(design_bytes, inventory_bytes, outcomes_bytes):
             "outcomesSha256": hashlib.sha256(outcomes_bytes).hexdigest(),
             "knotsDb": knots, "calibrationPacketError": estimates,
             "calibrationAttempts": [len(b) for b in bins], "holdoutAttempts": len(holdout),
-            "holdoutGroups": len({row["group"] for row in inventory if row["eligible"] == "yes"
-                                  and support["splits"][row["group"]] == "holdout"
-                                  and knots[0] <= 10 * math.log10(float(row["linearSnir"])) <= knots[-1]}),
+            "holdoutGroups": len(holdout_groups),
             "holdoutBrier": sum(squared) / len(squared)}
 
 

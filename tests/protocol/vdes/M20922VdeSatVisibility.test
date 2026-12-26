@@ -1,11 +1,8 @@
 %description:
 Exercise visibility on the pair A satellite VDES packet-level radio path.
 
-%includes:
+%file: test.cc
 #include "VdeSatPhyTestSupport.h"
-
-%activity:
-EV << "VDE-SAT PHY fixture compiled\n";
 
 %inifile: omnetpp.ini
 

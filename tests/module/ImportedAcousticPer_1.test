@@ -2,88 +2,6 @@
 Exercise the reusable imported PER medium with paired acoustic PER radios.
 Check hold-last and interpolated departures and commit each eligible outcome once.
 
-%file: dataset/a.trace
-0 0 0 -10 12 12 0 -10
-%file: dataset/b.trace
-0 150 0 -10 12 162 0 -10
-%file: dataset/source.txt
-Synthetic moving radio timing fixture. Asymmetric effective links.
-%file: dataset/links.csv
-tx_id,rx_id,time_s,frequency_hz,power_gain,delay_s,delay_spread_s
-a,b,0,9440,.0001,.10,0
-a,b,0,13600,.0001,.10,0
-a,b,5,9440,.00004,.12,0
-a,b,5,13600,.00004,.12,0
-a,b,10,9440,.00008,.08,0
-a,b,10,13600,.00008,.08,0
-b,a,0,9440,.00005,.11,0
-b,a,0,13600,.00005,.11,0
-b,a,5,9440,0,.11,
-b,a,5,13600,0,.11,
-b,a,10,9440,.00005,.11,0
-b,a,10,13600,.00005,.11,0
-%file: dataset/manifest.json
-{
-  "schemaVersion": 2,
-  "datasetId": "synthetic-reversed-arrival",
-  "sources": [
-    {
-      "name": "source.txt",
-      "sha256": "82214221c2a057484d34e0ce5a86352e9be40e5077955124a69aecb34f7f05db",
-      "license": "LGPL-3.0-or-later"
-    }
-  ],
-  "coordinateFrame": {
-    "type": "scene-local-m",
-    "frameId": "synthetic-v1",
-    "axes": [
-      "east",
-      "south",
-      "up"
-    ],
-    "units": "m",
-    "surfaceZ": 0
-  },
-  "validTimeS": [
-    "0",
-    "12"
-  ],
-  "endpoints": [
-    {
-      "id": "a",
-      "relativeTrackPath": "a.trace",
-      "sha256": "8267fdd5ce1a6cf2dc9aefed516a3f73886948861719f7936552e9c06ee58de2"
-    },
-    {
-      "id": "b",
-      "relativeTrackPath": "b.trace",
-      "sha256": "369b5f7d28e7199e4e48f881ee3aab8dc5b933315fb465418275ff90313ecc74"
-    }
-  ],
-  "positionToleranceM": 0,
-  "linksSha256": "caa6cef4a30edf1077b2362c643679627dc981b116fc971abd373e31e4b24015",
-  "timeReference": "simulation-seconds",
-  "simulationTimeScaleExponent": -9,
-  "referenceDistanceM": 1,
-  "gainConvention": "power-ratio-relative-to-1m-source-level",
-  "pathAggregation": "effective-incoherent-power",
-  "antennaGainConvention": "environment-only-unity-transducers",
-  "frequencyInterpolation": "linear-power",
-  "frequencyRangeHz": [
-    9440,
-    13600
-  ],
-  "referenceFrequencyHz": 11520,
-  "timeSelection": "hold-last",
-  "missingLinkPolicy": "error",
-  "maxDelayS": "0.12",
-  "maxPacketDurationSeconds": "0.02",
-  "maxSnapshotAgeSeconds": "5",
-  "interpolationIntervals": [
-    {"txId": "a", "rxId": "b", "leftTimeSeconds": "5", "rightTimeSeconds": "10"}
-  ]
-}
-
 %file: profile.txt
 schema=acoustic-per-v1
 profileId=synthetic-replay
@@ -130,21 +48,6 @@ seed=42
 trials=1
 uncertainty=not-calibrated
 
-%file: zero.csv
-snir_db,per
--100,0
-100,0
-
-%file: one.csv
-snir_db,per
--100,1
-100,1
-
-%file: half.csv
-snir_db,per
--100,0.5
-100,0.5
-
 %file: probe.cc
 #include <cmath>
 #include <memory>
@@ -176,6 +79,7 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
     int wantedArrivals = 0;
     int lateArrivals = 0;
     int packetCount = 0;
+    bool receptionSuccessful = false;
 
     simtime_t wantedStart() const
     {
@@ -258,7 +162,7 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
             if (!shouldCommit() || std::string(packet->getName()) != "wanted" ||
                 time->getStartTime() != wantedStart() || time->getEndTime() != wantedEnd() || simTime() != wantedEnd() ||
                 per->getPacketErrorRate() != expected || packet->getDataLength() != b(40) ||
-                (scenario != LATE_INTERFERENCE && packet->hasBitError() != (scenario == ONE_PER)))
+                packet->hasBitError() == receptionSuccessful)
                 throw cRuntimeError("Unexpected imported PER packet result");
             const double snir = packet->getTag<SnirInd>()->getAverageSnir();
             const double expectedSnir = scenario == LATE_INTERFERENCE ? 0.2 * 40 + 0.8 * (40.0 / 81) : wantedPowerPicowatts();
@@ -298,10 +202,10 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
                 expectUnavailable();
             else {
                 const auto before = draws();
-                const bool success = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
+                receptionSuccessful = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
                 const bool reread = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
-                if (success != reread || draws() != before ||
-                    (scenario != LATE_INTERFERENCE && success != (scenario != ONE_PER)))
+                if (receptionSuccessful != reread || draws() != before ||
+                    (scenario != LATE_INTERFERENCE && receptionSuccessful != (scenario != ONE_PER)))
                     throw cRuntimeError("Imported PER completion was not cached");
             }
         }
@@ -371,8 +275,8 @@ num-rngs = 2
 *.scenario = ${case=0..5}
 *.sourcePosition.endpointId = "a"
 *.receiverPosition.endpointId = "b"
-*.sourcePosition.traceFile = "dataset/a.trace"
-*.receiverPosition.traceFile = "dataset/b.trace"
+*.sourcePosition.traceFile = "../../data/reversed-arrival/a.trace"
+*.receiverPosition.traceFile = "../../data/reversed-arrival/b.trace"
 *.*Position.channelDataModule = "^.radioMedium.channelData"
 *.*Position.subjectModule = ""
 *.*Position.constraintAreaMinZ = -100m
@@ -386,8 +290,8 @@ num-rngs = 2
 *.source.metadataFile = ${sourceMetadata="profile.txt","profile.txt","profile.txt","profile-b.txt","profile.txt","profile.txt" ! case}
 *.source.profileId = ${sourceProfile="synthetic-replay","synthetic-replay","synthetic-replay","synthetic-mismatch","synthetic-replay","synthetic-replay" ! case}
 *.receiver.metadataFile = "profile.txt"
-*.source.tableFile = "half.csv"
-*.receiver.tableFile = ${table="zero.csv","one.csv","half.csv","half.csv","half.csv","zero.csv" ! case}
+*.source.tableFile = "../../data/acoustic-per/half.csv"
+*.receiver.tableFile = "../../data/acoustic-per/" + ${table="zero.csv","one.csv","half.csv","half.csv","half.csv","zero.csv" ! case}
 **.transmitter.bitrate = 13600bps
 **.transmitter.analogModel.power = 1uW
 **.transmitter.analogModel.centerFrequency = 11520Hz
@@ -397,7 +301,7 @@ num-rngs = 2
 **.receiver.analogModel.defaultSensitivity = -140dBm
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 30ms
 *.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
-*.radioMedium.datasetDirectory = "dataset"
+*.radioMedium.datasetDirectory = "../../data/reversed-arrival"
 *.radioMedium.endpointBindings = "a=^.^.source b=^.^.receiver"
 *.radioMedium.interpolateSnapshots = ${interpolate=false,false,false,false,false,true ! case}
 
@@ -416,15 +320,15 @@ Imported acoustic PER case 3 verified
 Imported acoustic PER case 4 verified
 %contains: stdout
 Imported acoustic PER case 5 verified
-%contains: results/run-0.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 1
-%contains: results/run-1.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 1
-%contains: results/run-2.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 0
-%contains: results/run-3.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 0
-%contains: results/run-4.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 1
-%contains: results/run-5.sca
-scalar ImportedAcousticPerFixture.receiver.receiver "PER attempts" 1
+%contains-regex: results/run-0.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+1(?:\s|$)
+%contains-regex: results/run-1.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+1(?:\s|$)
+%contains-regex: results/run-2.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+0(?:\s|$)
+%contains-regex: results/run-3.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+0(?:\s|$)
+%contains-regex: results/run-4.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+1(?:\s|$)
+%contains-regex: results/run-5.sca
+scalar\s+ImportedAcousticPerFixture\.receiver\.receiver\s+"PER attempts"\s+1(?:\s|$)

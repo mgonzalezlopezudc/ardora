@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstdio>
 #include <set>
 
+#include "ardora/applications/ais/AisNmeaEncoder.h"
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/TimeTag_m.h"
 #include "inet/common/packet/Packet.h"
@@ -13,19 +13,9 @@ namespace inet {
 
 namespace {
 
-std::string checksum(const std::string& body)
-{
-    unsigned value = 0;
-    for (unsigned char ch : body)
-        value ^= ch;
-    char result[4];
-    std::snprintf(result, sizeof(result), "*%02X", value);
-    return result;
-}
-
 // One source in the exercise. Terminate the five-character header with NUL.
 const std::string source = "s:AI0001";
-const std::string prefix = std::string("UdPbC", 6) + "\\" + source + checksum(source) + "\\";
+const std::string prefix = std::string("UdPbC", 6) + "\\" + source + ais::AisNmeaEncoder::checksum(source) + "\\";
 
 bool validDatagram(const std::string& data)
 {
@@ -33,7 +23,7 @@ bool validDatagram(const std::string& data)
     if (data.size() < start + 12 || data.compare(0, start, prefix) || data.compare(start, 7, "!AIVDM,"))
         return false;
     auto body = data.substr(start + 1, data.size() - start - 6);
-    return data.substr(data.size() - 5) == checksum(body) + "\r\n";
+    return data.substr(data.size() - 5) == ais::AisNmeaEncoder::checksum(body) + "\r\n";
 }
 
 } // namespace
@@ -90,8 +80,6 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
             socket.setMulticastLoop(false);
             socket.setTimeToLive(1);
             auto recorder = getModuleByPath(par("recorderModule"));
-            if (!recorder)
-                throw cRuntimeError("AIS recorder not found");
             recorder->subscribe(sentence, this);
             recorderId = recorder->getId();
         }

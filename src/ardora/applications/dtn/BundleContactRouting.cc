@@ -39,27 +39,18 @@ bool canonicalNumber(std::string_view text, bool fractional)
 
 std::optional<std::string> BundleContactRouting::nodeForEndpoint(const std::string& endpoint)
 {
-    const auto normalized = BundleEncoding::normalizeEndpoint(endpoint, true);
-    auto eid = normalized ? normalized : BundleEncoding::normalizeEndpoint(endpoint, false);
+    auto eid = BundleEncoding::normalizeEndpoint(endpoint, true);
     if (!eid)
-        eid = BundleEncoding::normalizeAdministrativeEndpoint(endpoint);
+        eid = BundleEncoding::normalizeEndpoint(endpoint, false);
     if (!eid)
         return std::nullopt;
     if (eid->compare(0, 4, "ipn:") == 0) {
         const auto dot = eid->find('.', 4);
-        if (dot == std::string::npos || eid->find('.', dot + 1) != std::string::npos)
+        if (eid->find('.', dot + 1) != std::string::npos)
             return std::nullopt;
-        const auto node = eid->substr(0, dot) + ".0";
-        return isCanonicalNode(node) ? std::optional(node) : std::nullopt;
+        return eid->substr(0, dot) + ".0";
     }
-    if (eid->compare(0, 6, "dtn://") == 0) {
-        const auto slash = eid->find('/', 6);
-        if (slash != std::string::npos) {
-            const auto node = eid->substr(0, slash + 1);
-            return isCanonicalNode(node) ? std::optional(node) : std::nullopt;
-        }
-    }
-    return std::nullopt;
+    return eid->substr(0, eid->find('/', 6) + 1);
 }
 
 bool BundleContactRouting::isCanonicalNode(const std::string& node)
@@ -78,13 +69,7 @@ bool BundleContactRouting::isCanonicalNode(const std::string& node)
             return false;
         }
     }
-    if (node.compare(0, 6, "dtn://") == 0 && node.size() >= 8 && node.back() == '/') {
-        const auto host = std::string_view(node).substr(6, node.size() - 7);
-        return !host.empty() && std::all_of(host.begin(), host.end(), [](char c) {
-            return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
-        }) && BundleEncoding::normalizeEndpoint(node, true) == node;
-    }
-    return false;
+    return node.compare(0, 6, "dtn://") == 0 && BundleEncoding::normalizeEndpoint(node, true) == node;
 }
 
 std::vector<BundleContactRouting::Contact> BundleContactRouting::parsePlan(const std::string& text)

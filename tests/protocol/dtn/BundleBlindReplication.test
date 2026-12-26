@@ -17,6 +17,7 @@ class BundleReplicationProbe : public cSimpleModule, public cListener
     int role = 0;
     int scenario = 0;
     int deliveries = 0;
+    int registrations = 0;
     int accepted = 0;
     std::vector<simtime_t> submissions;
 
@@ -60,8 +61,10 @@ class BundleReplicationProbe : public cSimpleModule, public cListener
                 PROTOCOL_CHECK(result->getOutcome() == BUNDLE_ACCEPTED && result->getCreationMs() == 1000 && result->getSequence() == 0);
                 ++accepted;
             }
-            else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg))
+            else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
                 PROTOCOL_CHECK(result->getAccepted());
+                ++registrations;
+            }
             else {
                 const auto delivery = check_and_cast<BundleDelivery *>(msg);
                 const auto expectedTime = scenario == 2 ? SimTime(1301752, SIMTIME_US) : SimTime(1001752, SIMTIME_US);
@@ -91,6 +94,8 @@ class BundleReplicationProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (registrations != (role == 3))
+            throw cRuntimeError("Missing or repeated local registration reply");
         PROTOCOL_CHECK(accepted == (role == 0 || (role == 1 && scenario == 2) ? 1 : 0));
         if (deliveries != (role == 3 ? 1 : 0))
             throw cRuntimeError("Unexpected delivery count at role %d in scenario %d", role, scenario);

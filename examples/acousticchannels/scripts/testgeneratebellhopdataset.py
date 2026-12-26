@@ -3,6 +3,8 @@
 import importlib.util
 import json
 import os
+import signal
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,8 +35,25 @@ class BellhopProcessTest(unittest.TestCase):
 
     def test_timeout_and_process_cleanup(self):
         self.write_solver("import time\ntime.sleep(10)\n")
-        with self.assertRaisesRegex(DatasetError, "timed out"):
-            generator.run_solver(self.solver, self.root, "link", 1024, 0.1)
+        popen = subprocess.Popen
+        children = []
+
+        def start_child(*args, **kwargs):
+            child = popen(*args, **kwargs)
+            children.append(child)
+            return child
+
+        try:
+            with patch.object(subprocess, "Popen", start_child), self.assertRaisesRegex(DatasetError, "timed out"):
+                generator.run_solver(self.solver, self.root, "link", 1024, 0.1)
+            child, = children
+            # Inspect the cached return code before polling could reap the child.
+            self.assertEqual(child.returncode, -signal.SIGKILL)
+        finally:
+            for child in children:
+                if child.returncode is None:
+                    child.kill()
+                    child.wait()
 
     def test_output_file_limit(self):
         self.write_solver("open('link.arr','wb').write(b'x'*100000)\n")
@@ -65,12 +84,7 @@ class BellhopProcessTest(unittest.TestCase):
         generator.reserve_playback(current, current + needed, arrival_bytes, 0, rows)
 
 
-class BellhopGenerationIntegration(testgeneratebellhopinputs.BellhopInputTest):
-    test_order_and_environment = None
-    test_validation = None
-    test_geometry_and_duplicate = None
-    test_duplicate_members_and_excess_bytes = None
-
+class BellhopGenerationIntegration(testgeneratebellhopinputs.BellhopFixture):
     def test_refuses_unqualified_executable_and_cleans_output(self):
         self.prepare()
         destination = self.root / "output"

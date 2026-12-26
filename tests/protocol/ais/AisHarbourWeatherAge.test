@@ -1,0 +1,115 @@
+%description:
+A DAC 001 FI 31 timestamp includes UTC day, hour and minute, with no month.
+On March 1 a day-1 observation later than now can refer to February 1.
+Check a long and a short age window and a sample rounded down to Unix zero.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "AisCheck.h"
+#include "AisFrameTags.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    unsigned accepted = 0;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("app")->subscribe("weatherAge", this);
+        timer = new cMessage("weather report");
+        scheduleAt(SimTime(1), timer);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        auto report = makeShared<AisBinaryBroadcast>();
+        report->setMmsi(1234500);
+        report->setDac(1);
+        report->setFi(31);
+        report->setChunkLength(b(360));
+        report->setApplicationDataArraySize(38);
+        // After 50 position bits, encode day 1 and either 23:59 or 00:00.
+        const bool epoch = par("variant").intValue() == 2;
+        report->setApplicationData(6, epoch ? 0x02 : 0x03);
+        report->setApplicationData(7, epoch ? 0x00 : 0x7e);
+        report->setApplicationData(8, epoch ? 0x00 : 0xc0);
+        auto packet = new Packet("FI 31", encodeAisFrame(report));
+        aistest::setFrameTags(packet, Hz(161975000));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
+    }
+
+    using ObservationProbe::receiveSignal;
+
+    void receiveSignal(cComponent *, simsignal_t, const SimTime& age, cObject *) override
+    {
+        // At time zero it is 2026-03-01 00:01, or 1970-01-01 00:00:01.
+        const auto initialAge = par("variant").intValue() == 2 ? 1 : 27 * 86400 + 120;
+        AIS_CHECK(age == SimTime(initialAge) + simTime());
+        ++accepted;
+    }
+
+    void verify() const override
+    {
+        const auto received = select("ship", false, 8, 8);
+        AIS_CHECK(received.size() == 1 && received.front().report->getMmsi() == 1234500);
+        AIS_CHECK(accepted == (par("variant").intValue() == 1 ? 0 : 1));
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Weather age probe compiled\n";
+
+%file: test.ned
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int variant;
+}
+
+network WeatherAge
+{
+    submodules:
+        radioMedium: AisRadioMedium;
+        emitter: AisTestEmitter;
+        ship: AisVessel {
+            mmsi = 244001001;
+            hasApp = true;
+            geographicCoordinateSystemModule = "";
+        }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+ned-path = ../../fixture
+network = WeatherAge
+sim-time-limit = 2s
+*.observer.variant = ${case=0..2}
+*.ship.app.typename = "HarbourReports"
+*.ship.app.epochSeconds = ${case} == 2 ? 1 : 1772323260
+*.ship.app.maxWeatherAge = ${case} == 1 ? 30min : 2376000s
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.emitter.mobility.initialX = 1200m
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 3, successful 3

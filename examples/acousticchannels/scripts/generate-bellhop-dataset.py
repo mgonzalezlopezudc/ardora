@@ -11,7 +11,6 @@ import math
 import os
 import platform
 import resource
-import shutil
 import signal
 import subprocess
 import tempfile
@@ -65,9 +64,6 @@ def verify_bundle(root):
             raise DatasetError("provenance and input tracks disagree")
         if provenance["producerRevision"] != PRODUCER_REVISION or provenance["profile"] != PROFILE or provenance["solverSha256"] != SOLVER_SHA256:
             raise DatasetError("bundle producer provenance mismatch")
-        names = set()
-        if not provenance["files"]:
-            raise DatasetError("bundle provenance has no arrivals")
         for job, item in zip(jobs, provenance["files"]):
             number = f'{job["ordinal"]:06d}'
             if (item["raw"] != f"jobs/{number}/link.arr" or
@@ -76,9 +72,6 @@ def verify_bundle(root):
                     item["environmentSha256"] != hashlib.sha256(job["env"]).hexdigest()):
                 raise DatasetError("provenance does not match the ordered job grid")
             for kind in ("raw", "staging", "playback"):
-                if item[kind] in names:
-                    raise DatasetError("bundle provenance reuses an arrival path")
-                names.add(item[kind])
                 verify(item[kind], item["sha256"])
             verify(str(Path(item["raw"]).with_suffix(".env")), item["environmentSha256"])
         for name in ("manifest.json", "links.csv"):
@@ -291,13 +284,13 @@ def generate(request_path, output, solver):
         track_bytes = sum(len(raw) for raw, _ in request.get("_tracks", {}).values())
         reserve_playback(size(root), limits["maxOutputBytes"], input_bytes, track_bytes, len(entries))
         playback = root / "playback"
+        provenance_path = playback / "bellhop-provenance.json"
         if "_tracks" in request:
             write_moving(playback, staging, entries, request)
-            (playback / "bellhop-provenance.json").write_text("{}\n", encoding="ascii")
+            provenance = {}
         else:
             convert(mapping_path, playback, grid_tolerance=Decimal("0.0001"))
-        provenance_path = playback / "bellhop-provenance.json"
-        provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+            provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
         provenance.update(producerRevision=PRODUCER_REVISION, profile=PROFILE, requestFile="inputs/request.json",
                           requestSha256=digest, solverSha256=SOLVER_SHA256, compiler="GNU Fortran 15.2.0",
                           compilerFlags="-O2 -static-libgfortran", platform=platform.platform(),

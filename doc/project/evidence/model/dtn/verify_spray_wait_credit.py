@@ -50,24 +50,19 @@ def check_admission_and_restart():
     offer = Offer(1, 2, 7, "observation-42", 2, 10)
     retained = ReceivingLedger(maximum_entries=1, store_capacity=1)
 
-    def session(peer, message, now):
-        return retained.receive(peer, message, now)
-
-    assert session(3, offer, 1) == "wrong peer"
-    assert session(1, offer, 2) == "acknowledged"
-    assert session(1, replace(offer, credits=3), 3) == "conflict"
-    assert session(3, replace(offer, sender=3), 4) == "already stored"
-    assert session(1, replace(offer, sequence=8, bundle="observation-43"), 5) == "capacity"
+    assert retained.receive(3, offer, 1) == "wrong peer"
+    assert retained.receive(1, offer, 2) == "acknowledged"
+    assert retained.receive(1, replace(offer, credits=3), 3) == "conflict"
+    assert retained.receive(3, replace(offer, sender=3), 4) == "already stored"
+    assert retained.receive(1, replace(offer, sequence=8, bundle="observation-43"), 5) == "capacity"
     assert retained.stored.pop(offer.bundle) == 2  # Forwarded or spent before restart.
 
-    def restarted_session(peer, message, now):
-        return retained.receive(peer, message, now)
-
-    assert restarted_session(1, offer, 9) == "acknowledged" and not retained.stored
-    assert restarted_session(3, replace(offer, sender=3), 9) == "already stored"
-    assert restarted_session(1, replace(offer, sequence=8, bundle="observation-43"), 9) == "capacity"
-    assert restarted_session(1, offer, 10) == "expired"
-    assert restarted_session(1, replace(offer, sequence=8, bundle="observation-43", expires=20), 10) == "acknowledged"
+    # Replay with the same ledger after the transfer.
+    assert retained.receive(1, offer, 9) == "acknowledged" and not retained.stored
+    assert retained.receive(3, replace(offer, sender=3), 9) == "already stored"
+    assert retained.receive(1, replace(offer, sequence=8, bundle="observation-43"), 9) == "capacity"
+    assert retained.receive(1, offer, 10) == "expired"
+    assert retained.receive(1, replace(offer, sequence=8, bundle="observation-43", expires=20), 10) == "acknowledged"
     volatile = ReceivingLedger(maximum_entries=1, store_capacity=1)
     assert volatile.receive(1, offer, 9) == "acknowledged" and volatile.stored[offer.bundle] == 2
     print("Peer, conflict, capacity, replay after onward transfer and retained restart controls passed")
@@ -133,4 +128,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O so the evidence checks are enabled")
     main()

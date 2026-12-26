@@ -3,11 +3,8 @@ Exercise a one-frame broadcast with real allocation, data RF, and more than one 
 
 %extraargs: -r 0..3
 
-%includes:
+%file: test.cc
 #include "VdeTerSessionTestSupport.h"
-
-%activity:
-EV << "VDE-TER session fixture compiled\n";
 
 %inifile: omnetpp.ini
 

@@ -7,10 +7,9 @@ import math
 from pathlib import Path
 import sys
 
-from check_cooperation import NANO, Trajectory
-from check_energy_shared_dock import duration, steps, energy_case, shared_case
+from check_cooperation import NANO, Trajectory, check_samples, read
+from check_energy_shared_dock import duration, energy_balance, energy_case, mission_samples, shared_case
 from check_fleet import signal
-from check_cooperation import read
 
 
 REQUEST, GRANT, ARRIVAL, CONFIRMATION, RELEASE, CANCEL, QUEUED, GRANT_ACK, RELEASE_ACK, CANCEL_ACK = range(1, 11)
@@ -75,62 +74,15 @@ def build_path(data, host, origin, berth, approach, departure, mission, home, en
 
 
 def check_path(data, host, station, probe, path, berth, end):
-    expected_time = list(range(0, end+1, 50_000_000))
-    for prefix, trajectory in (("first", Trajectory(berth, 2, [], end)), ("second", path)):
-        for axis, coordinate in enumerate("XY"):
-            actual = signal(data, probe, prefix + coordinate)
-            assert [t for t, _ in actual] == expected_time, (host, coordinate)
-            for time, value in actual:
-                near(value, trajectory.state(time)[0][axis])
-    actual = signal(data, probe, "separation")
-    assert [t for t, _ in actual] == expected_time
-    for time, value in actual:
-        near(value, math.dist(berth, path.state(time)[0]))
-    actual = signal(data, host + ".mobility", "waypointReached")
-    assert len(actual) == len(path.reached), (host, actual, path.reached)
-    assert all(abs(t-u) <= 1 and value == 1 for (t, value), u in zip(actual, path.reached))
+    check_samples(data, [Trajectory(berth, 2, [], end), path], end, probe, (station, host))
 
 
 def integrate_energy(data, host, path, initial, capacity, hotel, propulsion, end, extra_times):
-    module, storage = host + ".app[0]", host + ".energyStorage"
+    module = host + ".app[0]"
     charge = signal(data, module, "chargingPower")
-    generated = steps(charge)
-    radio = steps(signal(data, host + ".wlan[0].radio.energyConsumer", "powerConsumption"))
-    expected_vehicle = {0: hotel}
-    for i, (start, _, _, length) in enumerate(path.segments):
-        if length:
-            finish = min(start + length, path.segments[i+1][0] if i+1 < len(path.segments) else end)
-            expected_vehicle[start] = hotel + propulsion
-            expected_vehicle[finish] = hotel
     shutdown = state_times(signal(data, module, "dockState"), IDLE)
-    for time in shutdown:
-        expected_vehicle[time] = 0
-    vehicle = steps(signal(data, module, "vehiclePower"), hotel)
-    total = steps(signal(data, storage, "powerConsumption"))
-    actual_generated = steps(signal(data, storage, "powerGeneration"))
-    battery = signal(data, storage, "residualEnergyCapacity")
-    times = sorted(set(radio) | set(generated) | set(expected_vehicle) | set(vehicle) | set(total) |
-                   set(actual_generated) | {t for t, _ in battery} | set(extra_times) | {end})
-    def at(series, time):
-        return series[max(t for t in series if t <= time)]
-    trace = {}
-    energy, consumed, produced, previous = initial, 0, 0, 0
-    for t in times:
-        span = (t-previous)/NANO
-        used = (at(radio, previous) + at(expected_vehicle, previous))*span
-        added = at(generated, previous)*span
-        energy = min(capacity, max(0, energy + added - used))
-        trace[t] = energy
-        consumed += used
-        produced += added
-        near(at(vehicle, t), at(expected_vehicle, t), 1e-8)
-        near(at(total, t), at(expected_vehicle, t) + at(radio, t), 1e-8)
-        near(at(actual_generated, t), at(generated, t), 1e-8)
-        previous = t
-    for t, value in battery:
-        near(value, trace[t], 2e-6)
-    for time in shutdown:
-        near(trace[time], 0, 2e-6)
+    trace, consumed, _, produced = energy_balance(data, host, initial, capacity, hotel, propulsion, path, charge,
+                                                end, shutdown, extra_times)
     return trace, consumed, produced
 
 
@@ -187,13 +139,11 @@ def adaptive_measure(data, host, station, probe, origin, berth, approach, depart
     target = signal(data, module, "chargeTargetEnergy")
     chosen = signal(data, module, "selectedChargeDuration")
     limits = signal(data, module, "chargeTimeLimit")
-    mission_available = signal(data, module, "missionEnergyAvailable")
+    required_samples, mission_available = mission_samples(data, module, start)
     trace, consumed, produced = integrate_energy(data, host, path, initial, capacity, 0.2, 2, end,
                                                 [t for t, _ in available + mission_available])
     for time, value in mission_available:
         near(value, trace[time], 2e-6)
-    required_samples = signal(data, module, "missionEnergyRequired")
-    assert [t for t, _ in required_samples] == [t for t, _ in mission_available]
     for (time, required), (_, remaining) in zip(required_samples, mission_available):
         position = path.state(time)[0]
         travel_time = duration(position, mission) + duration(mission, home)
@@ -301,20 +251,25 @@ def rounded_guard_case(name, data):
     module = "second.app[0]"
     start, leg = 500_000_000, 334_000_000
     successful = initial > 0.668
-    assert signal(data, module, "missionEnergyRequired") == [(start, 0.668)]
-    near(signal(data, module, "missionEnergyAvailable")[0][1], initial)
+    required, available = mission_samples(data, module, start)
+    assert required == [(start, 0.668)]
+    near(available[0][1], initial)
     assert not packets(data, "second", "Sent") and not packets(data, "first", "Sent")
     assert not signal(data, module, "chargingPower")
     states = [(start, MISSION_OUTBOUND), (start+leg, MISSION_RETURN), (start+2*leg, MISSION_COMPLETE)] if successful else [(start, MISSION_REFUSED)]
     assert signal(data, module, "dockState") == states
     actual = signal(data, "second.mobility", "waypointReached")
     assert actual == ([(start+leg, 1), (start+2*leg, 1)] if successful else [])
+    for axis in ("secondX", "secondY"):
+        assert [t for t, _ in signal(data, "probe", axis)] == list(range(0, 2*NANO + 1, 50_000_000))
     for t, position in signal(data, "probe", "secondX"):
         expected = max(0, 1-abs(t-start-leg)/leg) if successful else 0
         near(position, expected)
     for _, position in signal(data, "probe", "secondY"):
         near(position, 0)
-    for t, energy in signal(data, "second.energyStorage", "residualEnergyCapacity"):
+    battery = signal(data, "second.energyStorage", "residualEnergyCapacity")
+    assert battery and battery[0][0] == 0 and battery[-1][0] >= states[-1][0]
+    for t, energy in battery:
         spent = max(0, min(t-start, 2*leg))/NANO if successful else 0
         near(energy, initial-spent, 1e-8)
     print(name, "required (J)", 0.668, "initial (J)", initial, "mission completed", successful,
@@ -349,10 +304,27 @@ def verify_station(data, station, hosts, sent, received, sources, lease):
             owner = None
         previous = state
     assert previous == 0, states
+    # Repeated requests and retry timers can resend a grant within a reservation.
+    starts = state_times(states, 1)
+    releases = state_times(states, 0)
+    for time, kind, _ in sent[station]:
+        if kind == GRANT:
+            assert any(start <= time < end for start, end in zip(starts, releases)), (station, time, states)
     queue = signal(data, station + ".app[0]", "queueLength")
-    assert all(0 <= length <= len(hosts)-1 for _, length in queue)
-    if queue:
-        assert queue[-1][1] == 0
+    # Each client makes one request in these runs, possibly retransmitted.
+    arrivals = {}
+    for time, kind, size in received[station]:
+        if kind == REQUEST:
+            arrivals.setdefault(sources[station, time, kind, size], time)
+    waiting = [time for time in arrivals.values() if time not in starts]
+    enqueued = []
+    length = 0
+    for time, next_length in queue:
+        assert 0 <= next_length < len(hosts) and abs(next_length - length) == 1, (station, time, queue)
+        if next_length > length:
+            enqueued.append(time)
+        length = next_length
+    assert enqueued == waiting and length == 0, (station, queue, waiting)
     for time, kind, size in sent[station]:
         if kind == CONFIRMATION and size == 73:
             assert next((length for t, length in reversed(queue) if t <= time), 0) > 0, (time, queue)
@@ -382,7 +354,9 @@ def reliable_case(name, data):
         else:
             power = signal(data, host + ".app[0]", "chargingPower")
             battery = signal(data, host + ".energyStorage", "residualEnergyCapacity")
-            assert len(power) in (0, 2), power
+            starts = state_times(states, CHARGING)
+            ends = [crash] if crash else state_times(states, DEPARTING)
+            assert power == ([(starts[0], 3), (ends[0], 0)] if starts else []), power
             for time, value in battery:
                 charged = 3*max(0, min(time, power[1][0])-power[0][0])/NANO if power else 0
                 near(value, min(50, 25+charged), 1e-6)
@@ -405,6 +379,10 @@ def reliable_case(name, data):
         if name.endswith("Off"):
             assert not retries
             if name != "ReliableReleaseOff":
+                granted = name == "ReliableConfirmationOff"
+                assert any(kind == GRANT for _, kind, _ in received["second"]) == granted
+                assert any(kind == ARRIVAL for _, kind, _ in received[station]) == granted
+                assert not any(kind == CONFIRMATION for _, kind, _ in received["second"])
                 assert not charge and not complete and state_times(states, TIMED_OUT) == [20_500_000_000]
             else:
                 assert complete and release == [20_500_000_000]
@@ -437,6 +415,10 @@ def reliable_case(name, data):
         assert len(grants) == len(releases) == 3 and grants[1] > releases[0] > 10*NANO
         assert all(state_times(states, COMPLETE) for states in states_by_host.values())
     elif name == "ReliablePrioritySynchronizedRetries":
+        for host, kind in (("vehicle[1]", CANCEL), ("vehicle[2]", RELEASE)):
+            retries = signal(data, host + ".app[0]", "dockRetry")
+            departures = {t for t, packet, _ in sent[host] if packet == kind}
+            assert len(retries) == 2 and all(t in departures for t, _ in retries)
         assert any(kind == CANCEL for _, kind, _ in received[station]), (name, received[station])
         assert any(kind == CANCEL_ACK for _, kind, _ in sent[station]), (name, sent[station])
         assert not any(kind == CANCEL_ACK for _, kind, _ in received["vehicle[1]"])

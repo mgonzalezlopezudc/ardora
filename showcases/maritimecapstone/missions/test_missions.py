@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 import json
 from pathlib import Path
+import re
 import struct
 import tempfile
 import unittest
@@ -40,4 +41,7 @@ class MissionTest(unittest.TestCase):
             example = [{"config": "</script><script>unexpected()"}]
             export(example, location)
             self.assertEqual(json.loads((location/"missions.json").read_text()), example)
-            self.assertNotIn("</script><script>unexpected()", (location/"compare.html").read_text())
+            html = (location/"compare.html").read_text()
+            self.assertNotIn("</script><script>unexpected()", html)
+            demo = re.search(r'<script id="demo" type="application/json">(.*?)</script>', html)
+            self.assertEqual(json.loads(demo[1]), example)

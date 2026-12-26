@@ -1,11 +1,8 @@
 %description:
 Exercise shore Message 7 production RF, fixed data RF, mobile reservation bounds, refresh, expiry and distance gating.
 
-%includes:
+%file: test.cc
 #include "FixedAccessTestSupport.h"
-
-%activity:
-EV << "ASM fixed access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

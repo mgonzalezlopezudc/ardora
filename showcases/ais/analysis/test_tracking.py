@@ -2,11 +2,16 @@ from fractions import Fraction
 import unittest
 
 from measurements import Admission, Delivery, Reception, Run, Track, Transmission
-from tracking import (age_integral, aggregate_age_metrics, aggregate_aoi, delivered_age_metrics,
+from tracking import (age_integral, aggregate_age_metrics, aggregate_aoi, delivered_age_metrics, geographic_error,
                       position_availability, sampled_freshness, summarize_samples)
 
 
 class TrackingAnalysisTest(unittest.TestCase):
+    def test_nonfinite_coordinates(self):
+        for point in [(float("nan"), 0), (0, float("inf"))]:
+            with self.assertRaisesRegex(ValueError, "finite"):
+                geographic_error((0, 0), point)
+
     def test_exact_fresh_time_peak_and_undefined_time(self):
         metrics = aggregate_age_metrics([[(1, 0), (11, 10), (21, 20)]], 1, 21, 6)
         self.assertEqual(metrics, (6, 1, 11, Fraction(1, 2)))

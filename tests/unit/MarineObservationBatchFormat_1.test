@@ -45,7 +45,9 @@ std::vector<MarineObservationBatch::Item> items{item};
 for (uint64_t i = 2; i <= 5; ++i)
     items.push_back(makeItem(i));
 auto five = MarineObservationBatch::encode(items, 1000000000, 6, 194);
-PROTOCOL_CHECK(five && five->size() == 183 && parse(*five)->size() == 5);
+PROTOCOL_CHECK(five && five->size() == 183);
+const auto parsedFive = parse(*five);
+PROTOCOL_CHECK(parsedFive && parsedFive->size() == 5);
 items.push_back(makeItem(6));
 PROTOCOL_CHECK(!MarineObservationBatch::encode(items, 1000000000, 6, 194));
 auto six = MarineObservationBatch::encode(items, 1000000000, 6, 219);

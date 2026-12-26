@@ -6,8 +6,13 @@ Deliver a valid AIS frame without a physical band indication to the MAC.
 %file: check.py
 from pathlib import Path
 
-assert Path("fallback.nmea").read_bytes() == b""
-assert 'scalar AisFallbackTest.recorder unsupportedBandReports 1' in Path("fallback.sca").read_text()
+if Path("fallback.nmea").read_bytes():
+    raise RuntimeError("Unexpected NMEA output for an unsupported band")
+fields = [line.split() for line in Path("fallback.sca").read_text().splitlines()]
+key = ["scalar", "AisFallbackTest.recorder", "unsupportedBandReports"]
+reports = [row[3:] for row in fields if row[:3] == key]
+if reports != [["1"]]:
+    raise RuntimeError(f"Expected exactly one unsupported band report, got {reports}")
 
 %includes:
 #include "AisCheck.h"

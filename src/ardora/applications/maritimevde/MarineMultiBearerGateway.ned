@@ -12,6 +12,7 @@ import ardora.applications.maritime.MarineObservationGateway;
 simple MarineMultiBearerGateway extends MarineObservationGateway
 {
     parameters:
+        // Exact selection counts UDP submissions, TER and SAT handoffs, and DTN requests before admission.
         udpOldestFirstInterval = default(0);
         bool exactRecordSelection = default(false); // Select one queue record before scoring its bearers.
         string bearerSelectionMode = default("legacy"); // legacy or adaptive

@@ -1,15 +1,33 @@
 import copy
 import csv
 import json
-import math
 from pathlib import Path
 import tempfile
 import unittest
 
 import prepare
+from link_study import evaluate
 
 
 class PreparationTest(unittest.TestCase):
+    def test_invalid_environment_rejected_by_both_consumers(self):
+        for field, value, reason in [('currentMps', [], 'three finite'),
+                                     ('absorptionPerM', -1, 'negative attenuation'),
+                                     ('absorptionPerM', 100, 'total ray gain'),
+                                     ('noiseSourcesW', [1e308, 1e308], 'total noise'),
+                                     ('apertureM2', 0, 'optical parameters')]:
+            data = json.loads(Path(__file__).with_name('example.json').read_text())
+            target = next(item for item in (data['ocean'], data['ocean']['layers'][0],
+                                            data['samples'][0], data['optical']) if field in item)
+            target[field] = value
+            with self.subTest(field=field, value=value), tempfile.TemporaryDirectory() as directory:
+                source = Path(directory)/'input.json'
+                source.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, reason):
+                    prepare.prepare(source, Path(directory)/'replay')
+                with self.assertRaisesRegex(ValueError, reason):
+                    evaluate(data, 10, 1500, 1, 1, 5)
+
     def test_example_and_boundaries(self):
         source = Path(__file__).with_name('example.json')
         data = json.loads(source.read_text())

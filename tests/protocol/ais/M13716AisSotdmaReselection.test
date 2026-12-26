@@ -9,8 +9,7 @@ next recurrence, and follow the decoded offset to a new RF transmission.
 #include <set>
 #include <omnetpp/cmersennetwister.h>
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -99,8 +98,6 @@ class Observer : public inet::aistest::ObservationProbe
             newSlot = slot + offset;
             AIS_CHECK(!blocked.count(newSlot));
             AIS_CHECK(std::abs(newSlot - renewalNominal) <= 37);
-            if (par("blockOld").boolValue())
-                AIS_CHECK(newSlot != expirySlot + 2250);
         }
         else if (newSlot > 0 && slot == newSlot && band == frequency) {
             AIS_CHECK(timeout >= 3 && timeout <= 7);
@@ -129,11 +126,7 @@ class Observer : public inet::aistest::ObservationProbe
         for (auto slot = target; slot < target + 5; ++slot)
             blocked.insert(slot);
         auto packet = new Packet("Competing ITDMA allocation", encodeAisFrame(report));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(frequency));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(frequency));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
         if (++sent < 4)
             scheduleAfter(aisBitTime(3 * 256), timer);

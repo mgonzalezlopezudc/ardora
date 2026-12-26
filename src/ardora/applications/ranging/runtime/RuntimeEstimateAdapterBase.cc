@@ -4,6 +4,7 @@
 
 #include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "ardora/applications/underwaterrouting/UnderwaterForwarder.h"
+#include "inet/common/ModuleAccess.h"
 
 namespace inet {
 
@@ -12,6 +13,19 @@ const simsignal_t RuntimeEstimateAdapterBase::positionEstimateChangedSignal = re
 RuntimeEstimateAdapterBase::~RuntimeEstimateAdapterBase()
 {
     unsubscribeAll();
+}
+
+void RuntimeEstimateAdapterBase::bindForwarder(const char *adapterPath, const char *liveMode, const char *frame, const char *quantity)
+{
+    auto estimator = check_and_cast<RuntimeRangePositionEstimator *>(getModuleByPath(par("estimatorModule").stringValue()));
+    auto forwarder = check_and_cast<UnderwaterForwarder *>(getModuleByPath(par("forwarderModule").stringValue()));
+    const auto reversePath = forwarder->par(adapterPath).stdstringValue();
+    if (getContainingNode(estimator) != getContainingNode(this) || getContainingNode(forwarder) != getContainingNode(this) ||
+        !forwarder->par(liveMode).boolValue() || reversePath.empty() ||
+        forwarder->getModuleByPath(reversePath.c_str()) != this ||
+        estimator->getFrameId() != forwarder->par(frame).stdstringValue())
+        throw cRuntimeError("Invalid runtime %s adapter association or frame", quantity);
+    setModules(estimator, forwarder);
 }
 
 void RuntimeEstimateAdapterBase::setModules(RuntimeRangePositionEstimator *estimator, UnderwaterForwarder *forwarder)

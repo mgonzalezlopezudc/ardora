@@ -1,11 +1,8 @@
 %description:
 Verify assigned satellite access and ARQ using actual RF.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite segment fixture compiled\n";
 
 %inifile: omnetpp.ini
 

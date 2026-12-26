@@ -162,6 +162,16 @@ def preflight(waypoints, exponent, runtime_exponent):
         raise ValueError("the BonnMotion maximum speed underreports the runtime segment speed")
 
 
+def load_track_inputs(args):
+    if bool(args.bathymetry_manifest) != bool(args.bathymetry_csv):
+        raise ValueError("both bathymetry manifest and CSV are required")
+    with args.metadata.open(encoding="utf-8") as source:
+        metadata = json.load(source)
+    grid = (BathymetryGrid.load(args.bathymetry_manifest, args.bathymetry_csv)
+            if args.bathymetry_manifest else None)
+    return metadata, grid
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
@@ -173,19 +183,14 @@ def main(argv=None):
     parser.add_argument("--clearance", type=float, default=0)
     args = parser.parse_args(argv)
     try:
-        if bool(args.bathymetry_manifest) != bool(args.bathymetry_csv):
-            raise ValueError("both bathymetry manifest and CSV are required")
-        with args.metadata.open(encoding="utf-8") as source:
-            metadata = json.load(source)
-        grid = (BathymetryGrid.load(args.bathymetry_manifest, args.bathymetry_csv)
-                if args.bathymetry_manifest else None)
+        metadata, grid = load_track_inputs(args)
         trace = prepare(args.input, metadata, args.runtime_scale_exponent, grid, args.clearance)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=args.output.parent) as directory:
             staged = Path(directory) / "track.trace"
             staged.write_text(trace, encoding="utf-8")
             os.replace(staged, args.output)
-    except (OSError, ValueError, json.JSONDecodeError, OverflowError) as error:
+    except (OSError, ValueError, OverflowError) as error:
         parser.exit(2, f"prepare_underwater_track: {error}\n")
 
 

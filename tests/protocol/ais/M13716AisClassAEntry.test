@@ -25,11 +25,9 @@ class Observer : public inet::aistest::ClassAReportingProbe
         }
         int surrounded = 0;
         for (auto it = occupied.begin(); it != occupied.end(); ++it) {
-            for (int delta : {-1, 1}) {
-                const auto neighbor = occupied.find(it->first + delta);
-                if (neighbor != occupied.end() && neighbor->second != it->second)
-                    throw cRuntimeError("Adjacent ship transmissions on opposite channels");
-            }
+            const auto next = std::next(it);
+            if (next != occupied.end() && next->first == it->first + 1 && next->second != it->second)
+                throw cRuntimeError("Adjacent ship transmissions on opposite channels");
             if (it != occupied.begin() && std::next(it) != occupied.end() &&
                 std::prev(it)->second != it->second && std::next(it)->second != it->second)
                 ++surrounded;

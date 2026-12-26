@@ -47,6 +47,12 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     };
 
   private:
+    template<typename T>
+    static BoardKey boardKey(const T& message)
+    {
+        return {message.getSatelliteId(), message.getPrimaryNetworkId(), message.getRoamingNetworkId(), message.getVersion()};
+    }
+
     struct AdvertisedBoard
     {
         Board board;
@@ -100,6 +106,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
         simtime_t expiry;
         int priority;
         bool application;
+        int segmentSocket = -1;
     };
 
     struct ConfiguredControl

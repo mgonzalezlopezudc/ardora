@@ -64,8 +64,6 @@ class JanusWakeProbe : public cSimpleModule, public cListener
         JANUS_CHECK(count == (par("scenario").intValue() == 0 ? 4 : 1));
     }
 
-  public:
-    ~JanusWakeProbe() { unsubscribeAll(); }
 };
 
 Define_Module(JanusWakeProbe);

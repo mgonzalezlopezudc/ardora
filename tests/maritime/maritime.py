@@ -145,7 +145,6 @@ class Suite:
             study = self.output / name
             study.mkdir()
             paths = []
-            campaigns = []
             report = dict(campaigns=[], checker=checker, status="incomplete")
             self.study_results[name] = report
             try:
@@ -162,9 +161,7 @@ class Suite:
                     rows = validate_campaign(path, self.mode)
                     require({Path(row["ini"]).name for row in rows} == set(names),
                             f"{path}: missing required INI group")
-                    campaigns.append(rows)
                     paths.append(path)
-                validate_study_groups(inis, campaigns)
                 command = [sys.executable, str(ROOT / "showcases" / folder / checker), *options, *map(str, paths)]
                 report["checker_command"] = command
                 start = time.monotonic()
@@ -447,6 +444,9 @@ class Suite:
         print(f"Python tests: {total - skipped} run, {skipped} skipped")
 
     def benchmark(self, repetitions, sizes, precision=None, minimum_pairs=5):
+        if precision is not None:
+            from research import sequential_interval
+            require(2 <= minimum_pairs <= repetitions, "invalid precision stopping design")
         summary = []
         for size in sizes:
             pairs = []
@@ -467,20 +467,16 @@ class Suite:
                 require(outcomes["Aloha"][0] == outcomes["Csma"][0], f"different offers in pair {size}/{seed}")
                 pairs.append(dict(seed=seed, aloha=outcomes["Aloha"][1], csma=outcomes["Csma"][1]))
                 if precision is not None and len(pairs) >= minimum_pairs:
-                    from research import sequential_interval
                     estimate = sequential_interval([p["csma"] - p["aloha"] for p in pairs],
                                                    minimum_pairs, repetitions, groups=len(sizes))
                     if estimate["half_width"] <= precision:
                         break
-            differences = [pair["csma"] - pair["aloha"] for pair in pairs]
             entry = dict(sensors=size, delivery_fractions=pairs)
             if precision is None:
-                entry["csma_minus_aloha"] = interval(differences)
+                entry["csma_minus_aloha"] = interval([p["csma"] - p["aloha"] for p in pairs])
             else:
-                from research import sequential_interval
-                entry["sequential_interval"] = sequential_interval(differences, minimum_pairs, repetitions,
-                                                                  groups=len(sizes))
-                entry["precision_reached"] = entry["sequential_interval"]["half_width"] <= precision
+                entry["sequential_interval"] = estimate
+                entry["precision_reached"] = estimate["half_width"] <= precision
             summary.append(entry)
         (self.output / "paired.json").write_text(json.dumps(summary, indent=2))
 
@@ -548,7 +544,8 @@ def load_study_bundle(root, name, groups, mode):
             inputs.update(campaign_env["inputs"])
             if (root / "studies.json").exists():
                 require(env["revision"] == campaign_env["revision"] and env["mode"] == campaign_env["mode"]
-                        and env["sha256"] == campaign_env["binary_sha256"],
+                        and env["sha256"] == campaign_env["binary_sha256"]
+                        and env.get("inet_sha256") == campaign_env.get("inet_binary_sha256"),
                         f"{directory}: suite and campaign build metadata differ")
         environments.append(campaign_env)
         for row in rows:
@@ -682,8 +679,7 @@ def main():
     metadata = dict(argv=sys.argv, revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     status=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
                     library=str(library), mode=args.mode)
-    with library.open("rb") as stream:
-        metadata["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+    metadata["sha256"] = digest(library)
     inet_library = Path(os.environ["INET_ROOT"]) / "src" / library.name.replace("ARDORA", "INET")
     metadata.update(inet_library=str(inet_library), inet_sha256=digest(inet_library))
     (output / "environment.json").write_text(json.dumps(metadata, indent=2))

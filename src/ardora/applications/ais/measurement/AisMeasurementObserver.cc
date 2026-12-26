@@ -52,7 +52,6 @@ void writePosition(std::ostream& output, const T& report)
 
 AisMeasurementObserver::~AisMeasurementObserver()
 {
-    unsubscribeAll();
     cancelAndDelete(sampleTimer);
 }
 

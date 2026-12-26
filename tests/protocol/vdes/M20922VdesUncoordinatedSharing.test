@@ -4,11 +4,8 @@ Compare unreserved default-map deliveries under matched satellite downlink polic
 %extraargs: -r 0..127
 %postrun-command: python3 ../../check-uncoordinated-sharing.py test.out
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Uncoordinated sharing fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]

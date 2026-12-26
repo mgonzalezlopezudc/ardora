@@ -3,11 +3,8 @@ Follow finite MITDMA reservations over the actual ASM radio and verify the reass
 
 %extraargs: -r 0..13
 
-%includes:
+%file: test.cc
 #include "AsmMitdmaTestSupport.h"
-
-%activity:
-EV << "ASM MITDMA fixture compiled\n";
 
 %inifile: omnetpp.ini
 

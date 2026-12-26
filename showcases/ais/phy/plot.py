@@ -41,8 +41,13 @@ def main():
     counts = {}
     for (case, mode), runs in scalars.groupby(["configname", "mode"]):
         decoded = runs[runs["name"] == "reportsReceived:count"]
-        sent = runs[runs["name"] == "reportsTransmitted:count"]["value"].sum()
-        if len(decoded) != 1 or sent == 0:
+        transmitted = runs[runs["name"] == "reportsTransmitted:count"]
+        expected = ["AisPhyShowcase.source.mac"]
+        if case != "WeakLink":
+            expected.insert(0, "AisPhyShowcase.interferer.mac")
+        sent = transmitted["value"].sum()
+        if (runs["runID"].nunique() != 1 or len(decoded) != 1 or sent == 0
+                or sorted(transmitted["module"]) != expected):
             parser.error(f"expected one complete {mode} run of {case}")
         counts[case, mode.strip('"')] = int(decoded["value"].iloc[0]), int(sent)
 

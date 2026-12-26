@@ -21,7 +21,7 @@ module AcousticSspPropagation extends PropagationBase
         string reflection @enum("none","surface","bottom") = default("none"); // Select one reflected path in place of the direct path. Requires constant speed and AcousticPathLoss.
         double reflectionPower = default(1); // Fraction of incident power retained at the selected boundary.
         double soundSpeedGradient = default(-0.05); // Linear profile dc/d(depth) in (m/s)/m (negative = downward-refracting thermocline)
-        double minSoundSpeed @unit(mps) = default(1400mps); // Lower physical clamp for linear sound-speed profiles
+        double minSoundSpeed @unit(mps) = default(1400mps); // Lower physical clamp for linear and Munk sound-speed profiles
         double munkAxisDepth @unit(m) = default(1300m); // SOFAR channel axis depth for Munk profile
         double munkAxisSpeed @unit(mps) = default(1492mps); // Sound speed at SOFAR axis for Munk profile
         double munkScaleDepth @unit(m) = default(1300m); // Vertical scale depth B for Munk profile

@@ -32,6 +32,31 @@ class StudyTest(unittest.TestCase):
                 self.assertEqual(fail["delivered"], 0)
                 self.assertEqual(fail["transmissions"], 2)
 
+    def test_contact_capacity_at_frame_boundary(self):
+        for duration, capacity in ((.2999999999, 2), (.3, 3), (.3000000001, 3)):
+            with self.subTest(duration=duration), sqlite3.connect(":memory:") as db:
+                put_records(db, [(42, i, 64, bytes([i])) for i in range(3)], 150)
+                result = simulate(db, 0, "fixed", 0, 1, duration, 7680, 150, 42,
+                                  frame_bytes=96, batch_size=1, stop_after=1)
+                self.assertEqual(result["transmissions"], capacity)
+
+    def test_invalid_stored_batch_even_without_more_contacts(self):
+        with sqlite3.connect(":memory:") as db:
+            put_records(db, [(42, 0, 64, b"a")], 150)
+            settings = (db, 0, "fixed", 0, 1, 3, 1000, 150, 42)
+            simulate(*settings, stop_after=1)
+            db.execute("UPDATE batches SET delivered=1")
+            with self.assertRaisesRegex(ValueError, "delivery flag"):
+                simulate(*settings)
+            db.execute("UPDATE batches SET delivered=0")
+            simulate(*settings)
+            db.execute("UPDATE batches SET delivered=0")
+            with self.assertRaisesRegex(ValueError, "delivery flag"):
+                simulate(*settings)
+            db.execute("UPDATE batches SET members=?, payload=?", ("[[42,0],[42,0]]", encode_batch([b"a", b"a"])))
+            with self.assertRaisesRegex(ValueError, "membership"):
+                simulate(*settings)
+
     def test_batch_and_restart(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "restart.db"

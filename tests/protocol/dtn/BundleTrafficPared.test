@@ -10,6 +10,7 @@ Cases 15 and 18 hold both fragments until a contact opens at 500 ms. Only the
 longer contact fits the second paced submission before both fragments expire.
 
 %file: TrafficParedProbe.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
@@ -28,10 +29,7 @@ static std::vector<uint8_t> offeredBundle(int scenario, bool prefix = false)
         const std::string hex = prefix ?
             "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0000544e558780786010100024341425a44109e2e7cff" :
             "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0020544355e219786010100024343444544d1439cffff";
-        std::vector<uint8_t> wire;
-        for (size_t i = 0; i < hex.size(); i += 2)
-            wire.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-        return wire;
+        return fromHex(hex);
     }
     BundlePrimaryBlock primary{"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000};
     std::vector<uint8_t> payload{0xaa};
@@ -54,10 +52,7 @@ static std::vector<uint8_t> offeredBundle(int scenario, bool prefix = false)
              scenario == 13 ? "8607020002431907d144c24b8f5e" : scenario == 14 ? "8607020002431907cf440b3830cb" :
              "86070200024319076b442031a6e7") +
             "860101000241aa446c831d64ff";
-        std::vector<uint8_t> wire;
-        for (size_t i = 0; i < hex.size(); i += 2)
-            wire.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-        return wire;
+        return fromHex(hex);
     }
     return BundleEncoding::encode(primary, payload);
 }
@@ -121,6 +116,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     int dataSubmissions = 0;
     int ingress = 0;
     int deliveries = 0;
+    int registrations = 0;
 
     bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario <= 14 && scenario != 13); }
     bool ordinaryExpiry() const { return scenario == 1 || scenario == 2 || scenario == 8 || scenario == 9 || scenario >= 11; }
@@ -222,6 +218,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         }
         const std::unique_ptr<cMessage> owner(msg);
         if (const auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            ++registrations;
             if (!result->getAccepted())
                 throw cRuntimeError("Service registration failed");
         }
@@ -332,6 +329,8 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (registrations != (role != 0 && action != nullptr))
+            throw cRuntimeError("Missing or repeated local registration reply");
         if (scenario >= 15) {
             const bool complete = scenario == 15;
             const int expectedSubmissions = role != 1 ? 0 : complete ? 2 : scenario == 18 ? 1 : 0;
@@ -357,7 +356,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~TrafficParedProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(postDeletion); cancelAndDelete(retention); }
+    ~TrafficParedProbe() override { cancelAndDelete(action); cancelAndDelete(postDeletion); cancelAndDelete(retention); }
 };
 
 Define_Module(TrafficParedSender);

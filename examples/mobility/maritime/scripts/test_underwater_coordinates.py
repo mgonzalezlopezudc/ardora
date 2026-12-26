@@ -50,14 +50,12 @@ class UnderwaterCoordinateTest(unittest.TestCase):
         (39.99, -8.01),
     ]
 
-    def test_axes_and_depth_sign(self):
+    def test_axes(self):
         self.assertEqual(local_coordinates(*self.anchor, self.anchor), (0.0, 0.0, 0.0))
         east = local_coordinates(40, -7.999, 20, self.anchor)
         south = local_coordinates(39.999, -8, 20, self.anchor)
         self.assertAlmostEqual(east[0], 85.394124354212, places=7)
         self.assertAlmostEqual(south[1], 111.034972028316, places=7)
-        surface_z, depth = 2.0, 150.0
-        self.assertEqual(surface_z - depth, -148.0)
 
     @unittest.skipUnless(shutil.which("cct"), "PROJ cct is unavailable")
     def test_against_proj_topocentric_pipeline(self):

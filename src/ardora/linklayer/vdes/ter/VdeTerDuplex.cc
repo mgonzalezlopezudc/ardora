@@ -32,9 +32,7 @@ VdeTerMap VdeTerMac::sessionDataMap(bool downlink) const
 
 VdeTerMap VdeTerMac::sessionReplyMap(bool downlink) const
 {
-    if (usesDuplexAccess())
-        return downlink ? VdeTerMap::DEFAULT_LOWER : VdeTerMap::DEFAULT_UPPER;
-    return dataMap();
+    return sessionDataMap(!downlink);
 }
 
 units::values::Hz VdeTerMac::frequencyOf(VdeTerMap map)

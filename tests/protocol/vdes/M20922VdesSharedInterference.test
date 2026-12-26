@@ -3,11 +3,8 @@ Verify actual satellite pair C resources, reception and terrestrial sharing.
 
 %extraargs: -r 0..65
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite sharing fixture compiled\n";
 
 %inifile: omnetpp.ini
 

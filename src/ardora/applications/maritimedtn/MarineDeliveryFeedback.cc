@@ -14,9 +14,7 @@ class MarineDeliveryFeedback : public cSimpleModule, public cListener
     using cListener::receiveSignal;
 
     std::string role;
-    int sourceId = 0;
-    int firstSourceId = 0;
-    int secondSourceId = 0;
+    uint32_t sourceId = 0, firstSourceId = 0, secondSourceId = 0;
     simtime_t maxAge;
     std::map<std::pair<uint32_t, uint64_t>, simtime_t> seen;
     int64_t accepted = 0, duplicates = 0, expired = 0, rejected = 0;
@@ -24,20 +22,24 @@ class MarineDeliveryFeedback : public cSimpleModule, public cListener
     virtual void initialize() override
     {
         role = par("role").stdstringValue();
-        sourceId = par("sourceId");
-        firstSourceId = par("firstSourceId");
-        secondSourceId = par("secondSourceId");
+        auto readId = [this](const char *name) {
+            const auto value = par(name).intValue();
+            if (value <= 0 || value > UINT32_MAX)
+                throw cRuntimeError("Invalid delivery feedback %s", name);
+            return static_cast<uint32_t>(value);
+        };
+        if (role == "endpoint")
+            sourceId = readId("sourceId");
+        else if (role == "relay") {
+            firstSourceId = readId("firstSourceId");
+            secondSourceId = readId("secondSourceId");
+        }
         maxAge = par("maxAge");
         if (maxAge <= SIMTIME_ZERO || (role != "origin" && role != "relay" && role != "endpoint") ||
-            (role == "endpoint" && sourceId <= 0) ||
-            (role == "relay" && (firstSourceId <= 0 || secondSourceId <= 0 || firstSourceId == secondSourceId)))
+            (role == "relay" && firstSourceId == secondSourceId))
             throw cRuntimeError("Invalid delivery feedback configuration");
-        if (role == "origin") {
-            auto agent = getModuleByPath(par("agentModule"));
-            if (!agent)
-                throw cRuntimeError("Delivery feedback agent not found");
-            agent->subscribe("deliveredBundle", this);
-        }
+        if (role == "origin")
+            getModuleByPath(par("agentModule"))->subscribe("deliveredBundle", this);
     }
 
     void accept(Packet *packet)
@@ -46,7 +48,9 @@ class MarineDeliveryFeedback : public cSimpleModule, public cListener
         simtime_t creation;
         auto header = MarineObservationCodec::readHeader(*packet, MarineObservationCodec::MAX_IPV4_PAYLOAD_BYTES,
                                                          simTime(), creation);
-        if (!header || (role == "endpoint" && header->getSourceId() != static_cast<uint32_t>(sourceId))) {
+        if (!header || maxAge > SimTime::getMaxTime() - creation ||
+            (role == "endpoint" && header->getSourceId() != sourceId) ||
+            (role == "relay" && header->getSourceId() != firstSourceId && header->getSourceId() != secondSourceId)) {
             ++rejected;
             return;
         }
@@ -64,21 +68,11 @@ class MarineDeliveryFeedback : public cSimpleModule, public cListener
             ++duplicates;
             return;
         }
-        if (role == "relay") {
-            const auto id = header->getSourceId();
-            if (id != static_cast<uint32_t>(firstSourceId) && id != static_cast<uint32_t>(secondSourceId)) {
-                ++rejected;
-                return;
-            }
-            ++accepted;
-            send(owner.release(), "out", id == static_cast<uint32_t>(firstSourceId) ? 0 : 1);
-        }
-        else if (role == "origin") {
-            ++accepted;
+        ++accepted;
+        if (role == "relay")
+            send(owner.release(), "out", header->getSourceId() == firstSourceId ? 0 : 1);
+        else if (role == "origin")
             send(owner.release(), "out", 0);
-        }
-        else
-            ++accepted;
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
@@ -94,8 +88,6 @@ class MarineDeliveryFeedback : public cSimpleModule, public cListener
         recordScalar("expired", expired);
         recordScalar("rejected", rejected);
     }
-  public:
-    virtual ~MarineDeliveryFeedback() override { unsubscribeAll(); }
 };
 
 Define_Module(MarineDeliveryFeedback);

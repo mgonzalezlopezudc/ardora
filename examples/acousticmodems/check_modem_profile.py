@@ -65,7 +65,7 @@ def check_descriptor(descriptor_path, source_path, time_scale_exponent, service_
     if type(time_scale_exponent) is not int or not -18 <= time_scale_exponent <= 0:
         raise ValueError("time scale exponent must be an integer from -18 to 0")
     ticks = Fraction(descriptor["packetDurationSeconds"]) * 10 ** -time_scale_exponent
-    if ticks.denominator != 1 or ticks > 2**63 - 1:
+    if ticks.denominator != 1:
         raise ValueError("packet duration is outside the runtime tick representation")
     return ticks.numerator
 

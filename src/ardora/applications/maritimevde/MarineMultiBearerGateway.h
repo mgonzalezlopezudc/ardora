@@ -112,6 +112,7 @@ class INET_API MarineMultiBearerGateway : public MarineObservationGateway, publi
     int64_t getTerAccountedRecords() const;
     void countStaleIndication();
     void closeTerWhenBound();
+    void submitTerRecord(const QueuedRecord& record, uint8_t readyMask);
 
   protected:
     using cListener::finish;

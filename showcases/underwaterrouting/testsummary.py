@@ -63,9 +63,9 @@ class RuntimeSummaryTest(unittest.TestCase):
         self.assertEqual(row[7:9], (0, ""))
 
     def test_unmatched_record_rejected(self):
-        self.write([dict(event="received", tick=6_000_000_000, node="sinkModule",
+        self.write([dict(event="received", tick=7_000_000_000, node="sinkModule",
                          origin=42, sequence=2, created_tick=6_430_000_000)])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "unmatched relay or sink identity"):
             summarize_runtime("DbrLive", self.directory)
 
     def test_unmatched_transmission_end_rejected(self):

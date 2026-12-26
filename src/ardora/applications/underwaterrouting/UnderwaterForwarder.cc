@@ -354,10 +354,7 @@ void UnderwaterForwarder::updateLiveDepth(uint32_t newDepthMm, simtime_t exclusi
     if (exclusiveExpiry <= simTime())
         throw cRuntimeError("Live DBR depth expiry must be in the future");
     expire();
-    if (!activeDepthEstimate || activeDepthEstimate->depthMm != newDepthMm ||
-        activeDepthEstimate->expiry != exclusiveExpiry) {
-        activeDepthEstimate = DepthEstimate{newDepthMm, exclusiveExpiry};
-    }
+    activeDepthEstimate = DepthEstimate{newDepthMm, exclusiveExpiry};
     estimateDelivered = simTime();
     resumeNoFixPackets();
     scheduleNext();
@@ -389,13 +386,10 @@ void UnderwaterForwarder::updateLivePosition(const std::array<int64_t, 3>& newPo
     if (exclusiveExpiry <= simTime())
         throw cRuntimeError("Live VBF position expiry must be in the future");
     for (auto coordinate : newPositionMm)
-        if (std::abs(coordinate) > MAX_VBF_COORDINATE_MM)
+        if (coordinate < -MAX_VBF_COORDINATE_MM || coordinate > MAX_VBF_COORDINATE_MM)
             throw cRuntimeError("Live VBF position must be within 100 km of the local origin");
     expire();
-    if (!activePositionEstimate || activePositionEstimate->positionMm != newPositionMm ||
-        activePositionEstimate->expiry != exclusiveExpiry) {
-        activePositionEstimate = PositionEstimate{newPositionMm, exclusiveExpiry};
-    }
+    activePositionEstimate = PositionEstimate{newPositionMm, exclusiveExpiry};
     estimateDelivered = simTime();
     resumeNoFixPackets();
     scheduleNext();

@@ -5,11 +5,8 @@ or a different identity. Only the matching response can complete paging.
 
 %extraargs: -r 0..8
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Satellite access fixture compiled\n";
 
 %file: PagingQuality.ned
 channel PagingQuality extends ned.IdealChannel

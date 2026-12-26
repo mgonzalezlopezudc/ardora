@@ -30,6 +30,8 @@ void VdesTransmissionCoordinator::initialize(int stage)
         if (!satPath.empty())
             satMac = check_and_cast<sat::VdeSatMac *>(getModuleByPath(satPath.c_str()));
         historyRetention = par("historyRetention");
+        if (historyRetention < SIMTIME_ZERO)
+            throw cRuntimeError("historyRetention must be nonnegative");
         idealCrossServiceIsolation = par("idealCrossServiceIsolation");
         latePriorityConflict = registerSignal("latePriorityConflict");
     }

@@ -40,7 +40,7 @@ std::optional<VdeSatSlotMap> VdeSatSlotMap::expand(const VdeSatChannelPair& pair
 {
     const auto first = int(pair.lengths.front()) * lengthUnit;
     const auto repeat = std::accumulate(std::next(pair.lengths.begin()), pair.lengths.end(), 0) * lengthUnit;
-    if (first < 1 || repeat < 1 || first >= slotsPerMinute || (slotsPerMinute - first) % repeat != 0 ||
+    if (pair.lengths.front() > 15 || first < 1 || repeat < 1 || first >= slotsPerMinute || (slotsPerMinute - first) % repeat != 0 ||
         (pair.functions.front() != Function::BBSC && pair.functions.front() != Function::EMPTY))
         return std::nullopt;
     VdeSatSlotMap map;
@@ -139,7 +139,9 @@ std::optional<VdeSatOpportunity> VdeSatSlotMap::inSubframe(VdeSatSlotFunction fu
 std::vector<int64_t> VdeSatSlotMap::racStarts(int64_t first, int intervals) const
 {
     constexpr int stride = 5;
-    const auto count = 1u + 3u * intervals;
+    if (intervals < 0)
+        return {};
+    const auto count = 1 + 3 * static_cast<size_t>(intervals);
     std::vector<int64_t> starts;
     auto block = next(Function::RAC, first);
     if (!block)

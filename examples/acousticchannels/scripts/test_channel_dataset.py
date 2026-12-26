@@ -109,6 +109,8 @@ class ChannelDatasetTest(unittest.TestCase):
             "comment": False, "line-comment": False, "trailing": False,
             "duplicate": False, "escaped": False, "escaped-valid": True,
         }
+        self.assertCountEqual([section.splitlines()[0] for section in sections],
+                              [name + ".json" for name in expected])
         for section in sections:
             name, contents = section.split("\n", 1)
             name = name.removesuffix(".json")

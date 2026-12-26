@@ -10,6 +10,7 @@ Cases 25–29 repeat after successful delivery with one or two entries,
 8 or 10 bytes and a second ADU before or after the first expires.
 
 %file: probe.cc
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
@@ -54,9 +55,7 @@ class BundleReassemblyProbe : public cSimpleModule
 
     void submit(std::string_view hex, simtime_t delay, size_t corruptByte = 0)
     {
-        std::vector<uint8_t> bytes;
-        for (size_t i = 0; i < hex.size(); i += 2)
-            bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
+        auto bytes = fromHex(hex);
         if (corruptByte) {
             bytes.at(corruptByte) ^= 0x80;
             const auto decoded = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
@@ -190,8 +189,8 @@ class BundleReassemblyProbe : public cSimpleModule
 
     virtual void finish() override
     {
-        if (testCase == 21 && (registrations != 3 || disconnectedOutput))
-            throw cRuntimeError("Missing registration recovery");
+        if (registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
+            throw cRuntimeError("Missing or repeated registration reply or incomplete recovery");
         const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22;
         const bool both = testCase == 26 || testCase == 28 || testCase == 29;
         if (deliveries != (blocked ? 0 : both ? 2 : 1))

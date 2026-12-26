@@ -1,5 +1,4 @@
 import inet.mobility.static.StationaryMobility;
-import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple AsmMitdmaProbe
@@ -26,14 +25,7 @@ network AsmMitdmaFixture
         scriptedMobility: StationaryMobility {
             subjectModule = "";
         }
-        scripted: VdesRadio {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-            receiver.analogModel.defaultBandwidth = 16kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scripted: ScriptedAsmRadio;
         probe: AsmMitdmaProbe;
     connections allowunconnected:
         for i=0..1 {

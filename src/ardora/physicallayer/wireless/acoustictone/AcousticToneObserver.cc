@@ -124,8 +124,7 @@ class AcousticToneObserver : public cSimpleModule
                     auto result = new AcousticToneRoundResult("acoustic tone result");
                     result->setStartTime(startedAt);
                     result->setOutcome(busy ? ACOUSTIC_TONE_BUSY : incomplete ? ACOUSTIC_TONE_INCOMPLETE : ACOUSTIC_TONE_QUIET);
-                    const int contenders = pilotCount > 0 ?
-                        static_cast<int>(std::count(detectedPilots.begin(), detectedPilots.end(), true)) : 0;
+                    const int contenders = std::count(detectedPilots.begin(), detectedPilots.end(), true);
                     result->setContenderCount(contenders);
                     if (resultGate)
                         sendDirect(result, resultGate);

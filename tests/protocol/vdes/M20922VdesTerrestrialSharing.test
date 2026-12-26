@@ -1,11 +1,8 @@
 %description:
 Verify shore selection and disjoint actual terrestrial allocations in an overlapping service area.
 
-%includes:
+%file: test.cc
 #include "VdeTerShoreSharingTestSupport.h"
-
-%activity:
-EV << "Terrestrial shore sharing fixture compiled\n";
 
 %inifile: omnetpp.ini
 

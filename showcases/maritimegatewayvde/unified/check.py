@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import json
 import subprocess
 from pathlib import Path
 
@@ -68,10 +69,20 @@ def check(directory, name):
     print(f"{name} passed")
 
 
+def check_campaign(root, cases, verify):
+    results = json.loads((root / "results.json").read_text())
+    if sorted(r["config"] for r in results) != sorted(cases):
+        raise ValueError(f"{root}: incomplete configuration set")
+    for result in results:
+        if result["status"] or "error" in result:
+            raise ValueError(result)
+        verify(root / result["directory"], result["config"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="result directory")
-    parser.add_argument("--run", choices=("debug", "release"), help="run INET before checking")
+    parser.add_argument("--run", choices=("debug", "release"), help="run ARDORA before checking")
     args = parser.parse_args()
     directory = args.directory.resolve()
     if args.run:

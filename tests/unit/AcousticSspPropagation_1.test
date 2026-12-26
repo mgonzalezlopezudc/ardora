@@ -101,8 +101,11 @@ class AcousticSspTestDriver : public cSimpleModule
 
         // 3. Munk profile: minimum exactly at SOFAR axis (1300 m -> 1492 m/s), faster at surface & abyss
         checkClose(mProp->computeSoundSpeedAtDepth(1300), 1492.0, 1e-9, "munk axis speed");
-        if (mProp->computeSoundSpeedAtDepth(0) <= 1492.0 || mProp->computeSoundSpeedAtDepth(3000) <= 1492.0)
-            throw cRuntimeError("Munk profile must have sound-speed minimum at SOFAR axis");
+        for (double depth : {0.0, 3000.0}) {
+            double speed = mProp->computeSoundSpeedAtDepth(depth);
+            if (!std::isfinite(speed) || speed <= 1492.0)
+                throw cRuntimeError("Munk profile must have sound-speed minimum at SOFAR axis");
+        }
 
         // Horizontal 1500 m path at SOFAR axis (1300 m) is slower than at 3000 m depth
         double tAxis = mProp->computeTravelTimeSeconds(Coord(0, 0, -1300), Coord(1500, 0, -1300));

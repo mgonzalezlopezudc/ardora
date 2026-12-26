@@ -8,8 +8,7 @@ Verify that neither an assignment nor an interrogation changes behavior until th
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
-#include "inet/common/ProtocolTag_m.h"
+#include "AisFrameTags.h"
 
 %global:
 using namespace inet;
@@ -55,11 +54,7 @@ class Observer : public inet::aistest::ObservationProbe
         injected.push_back(bits);
         auto packet = new Packet("Scripted command", makeShared<BitsChunk>(bits));
         AIS_CHECK(bool(decodeAisFrame(*packet)) == (sent == 1));
-        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
-        auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
-        band->setBandwidth(Hz(25000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        aistest::setFrameTags(packet, Hz(161975000));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
         if (++sent == 1)
             scheduleAt(SimTime(180), timer);

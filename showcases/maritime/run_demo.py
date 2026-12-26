@@ -36,7 +36,15 @@ def radio_case(output, run):
     senders = ("ship[0].satApp", "satellite.satApp", "ship[0].terApp")
     transfers = sum(int(scalars[f"VdesSatelliteHarbor.{sender}", "requestsSucceeded"])
                     for sender in senders)
-    print(f"{directory.name}: AIS transmissions per ship {reports}, successful VDE requests {transfers}")
+    # The application offers the ASM at 153 s. Wait for the actual radio departure.
+    vectors = next(directory.glob("*.vec")).read_text().splitlines()
+    transmitter = "VdesSatelliteHarbor.ship[2].asmRadio.transmitter"
+    vector, = [line.split()[1] for line in vectors if line.endswith(f"{transmitter} transmissionState:vector ETV")]
+    starts = [float(fields[2]) for line in vectors if line.startswith(vector + "\t")
+              for fields in [line.split()] if fields[3] == "2"]
+    assert len(starts) == 1 and starts[0] >= 153, starts
+    print(f"{directory.name}: AIS transmissions per ship {reports}, ASM departure {starts[0]} s, "
+          f"successful VDE requests {transfers}")
     assert reports == [18, 18, 18] and transfers == (3 if run == 0 else 0)
 
 

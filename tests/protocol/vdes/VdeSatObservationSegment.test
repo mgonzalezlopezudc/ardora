@@ -4,11 +4,8 @@ observation bytes in both directions. Check service completion and receiver
 delivery separately, along with an on-air assignment and data fragment.
 Repeat both directions with a 30 s maximum observation age.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Allocated satellite observation fixture compiled\n";
 
 %inifile: omnetpp.ini
 [General]

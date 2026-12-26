@@ -1,11 +1,8 @@
 %description:
 Apply a matching MAC override with board SI fallback, ignore a foreign override and restore the board quota after expiry.
 
-%includes:
+%file: test.cc
 #include "VdeTerShortTestSupport.h"
-
-%activity:
-EV << "VDE-TER short access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

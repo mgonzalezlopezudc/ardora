@@ -13,11 +13,12 @@ def scenario(satellites, stations, horizon=240):
     nodes = {
         "shore": dict(type="ground", latitude_deg=0, longitude_deg=0),
     }
-    for i, longitude in enumerate((0, 10, 25, 85)):
+    longitudes = (0, 10, 25, 85)
+    for i, longitude in enumerate(longitudes):
         nodes[f"ship{i}"] = dict(type="surface", latitude_deg=0, longitude_deg=longitude)
     resources, links = {}, []
     def link(source, destination, name, frequency, gain, resource):
-        return dict(from_=source, to=destination, technology=name, windows=[[0, horizon]],
+        return dict({"from": source}, to=destination, technology=name, windows=[[0, horizon]],
                     frequency_hz=frequency, power_dbm=40, antenna_gain_db=gain,
                     sensitivity_dbm=-130, min_elevation_deg=10, bytes_per_slot=256,
                     resources=[resource])
@@ -26,9 +27,8 @@ def scenario(satellites, stations, horizon=240):
         nodes[name] = dict(type="satellite", altitude_km=600, inclination_deg=0,
                            raan_deg=0, phase_deg=i * 360 / satellites)
         resources[beam] = 1
-        for ship, longitude in enumerate((0, 10, 25, 85)):
+        for ship, longitude in enumerate(longitudes):
             edge = link(f"ship{ship}", name, "VDE-SAT", 157e6, 10, beam)
-            edge["from"] = edge.pop("from_")
             edge["beam"] = dict(latitude_deg=0, longitude_deg=longitude, half_angle_deg=25,
                                 interference_radius_deg=5, channel=f"uplink{i % 2}")
             links.append(edge)
@@ -37,16 +37,14 @@ def scenario(satellites, stations, horizon=240):
         nodes[station] = dict(type="ground", latitude_deg=0, longitude_deg=i * 85)
         resources[resource] = 1
         edge = link(station, "shore", "ground-backhaul", 2.4e9, 40, resource)
-        edge["from"] = edge.pop("from_")
         links.append(edge)
         for j in range(satellites):
             beam = f"beam{j}"
             edge = link(f"sat{j}", station, "satellite-ground", 2.2e9, 40, beam)
-            edge["from"] = edge.pop("from_")
             edge["resources"].append(resource)
             links.append(edge)
     packets = []
-    for ship in range(4):
+    for ship in range(len(longitudes)):
         routes = [[f"ship{ship}", f"sat{i}", f"ground{j}", "shore"]
                   for i in range(satellites) for j in range(stations)]
         for sequence in range(3):

@@ -2,11 +2,8 @@
 Check M.2092-2 A5-3.11 on a six-fragment downlink. Lose the first one or two
 ACKs with N=2, then two, three or two separated pairs with N=3. Check immediate loss with N=1 and three versus four losses with N=4.
 
-%includes:
+%file: test.cc
 #include "VdeSatBulletinTestSupport.h"
-
-%activity:
-EV << "Downlink ACK limit fixture compiled\n";
 
 %inifile: omnetpp.ini
 

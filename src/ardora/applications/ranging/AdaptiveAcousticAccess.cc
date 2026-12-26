@@ -36,7 +36,7 @@ class AdaptiveAcousticAccess : public SimpleModule, public cListener
                 throw cRuntimeError("Invalid acoustic access controller configuration");
             source = getModuleByPath(par("sourceModule"));
             sink = getModuleByPath(par("sinkModule"));
-            if (!source || !sink || source == sink)
+            if (source == sink)
                 throw cRuntimeError("Acoustic controller requires distinct source and sink modules");
             source->subscribe(sentSignal, this);
             sink->subscribe(receivedSignal, this);

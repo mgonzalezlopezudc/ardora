@@ -66,14 +66,14 @@ def rays(a, b, layers, bottom, reflection, absorption):
         gain = factor * math.exp(-absorption*length)/(length*length)
         result.append((delay, gain))
     total = sum(g for _, g in result)
+    if not math.isfinite(total) or total <= 0:
+        raise ValueError('total ray gain must be finite and positive')
     mean = sum(t*g for t, g in result)/total
     spread = math.sqrt(sum(g*(t-mean)**2 for t, g in result)/total)
     return min(t for t, g in result if g > 0), total, spread
 
 
-def prepare(source, output):
-    raw = source.read_bytes()
-    data = json.loads(raw)
+def validate_environment(data):
     def check_finite(value):
         if isinstance(value, float) and not math.isfinite(value):
             raise ValueError('input contains a nonfinite number')
@@ -83,19 +83,18 @@ def prepare(source, output):
             for item in value: check_finite(item)
     check_finite(data)
     samples, cfg, ocean = data['samples'], data['optical'], data['ocean']
-    frequencies = data['frequenciesHz']
-    if len(frequencies) < 2 or any(f <= 0 for f in frequencies) or any(a >= b for a,b in zip(frequencies, frequencies[1:])):
-        raise ValueError('frequencies must be positive and strictly increasing')
     if any(not isinstance(s['occluded'], bool) or any(p < 0 for p in s['noiseSourcesW']) for s in samples):
         raise ValueError('occlusion must be Boolean and noise powers nonnegative')
-    if len(samples) < 2 or samples[0]['timeS'] != 0 or any(a['timeS'] >= b['timeS'] for a,b in zip(samples, samples[1:])):
-        raise ValueError('samples must start at zero and have strictly increasing times')
     bottom = ocean['bottomDepthM']
     if bottom <= 0:
         raise ValueError('bottom depth must be positive')
     for profile in [ocean] + [s.get('ocean', ocean) for s in samples]:
         layers = profile['layers']
         reflection = profile['reflectionPower']
+        for layer in layers:
+            current = layer['currentMps']
+            if len(current) != 3 or not all(map(math.isfinite, current)):
+                raise ValueError('current must have three finite components')
         if not layers or layers[-1]['bottomDepthM'] < bottom or any(a['bottomDepthM'] >= b['bottomDepthM'] for a,b in zip(layers,layers[1:])):
             raise ValueError('layers must increase and cover the bottom')
         if any(l['soundSpeedMps'] <= 0 for l in layers) or len(reflection) != 2 or not all(0 <= x <= 1 for x in reflection):
@@ -104,10 +103,27 @@ def prepare(source, output):
             raise ValueError('negative attenuation')
     if cfg['beamHalfAngleDeg'] <= 0 or cfg['beamHalfAngleDeg'] > 90 or cfg['fieldOfViewHalfAngleDeg'] <= 0 or cfg['fieldOfViewHalfAngleDeg'] > 90 or min(cfg['apertureM2'], cfg['minimumDistanceM'], cfg['transmitPowerW'], cfg['sensitivityW']) <= 0:
         raise ValueError('invalid optical parameters')
-    if ocean['absorptionPerM'] < 0 or any(s['extinctionPerM'] < 0 for s in samples):
+    if any(s['extinctionPerM'] < 0 for s in samples):
         raise ValueError('negative attenuation')
+    if any(len(s[k]['position']) != 3 for s in samples for k in ('a', 'b')):
+        raise ValueError('positions must have three coordinates')
+    if any(not math.isfinite(sum(s['noiseSourcesW'])) for s in samples):
+        raise ValueError('total noise power must be finite')
     if any(not (0 <= -s[k]['position'][2] <= bottom) for s in samples for k in ('a','b')):
         raise ValueError('endpoint outside water column')
+    return samples, cfg, ocean
+
+
+def prepare(source, output):
+    raw = source.read_bytes()
+    data = json.loads(raw)
+    samples, cfg, ocean = validate_environment(data)
+    bottom = ocean['bottomDepthM']
+    frequencies = data['frequenciesHz']
+    if len(frequencies) < 2 or any(f <= 0 for f in frequencies) or any(a >= b for a,b in zip(frequencies, frequencies[1:])):
+        raise ValueError('frequencies must be positive and strictly increasing')
+    if len(samples) < 2 or samples[0]['timeS'] != 0 or any(a['timeS'] >= b['timeS'] for a,b in zip(samples, samples[1:])):
+        raise ValueError('samples must start at zero and have strictly increasing times')
     output.mkdir()
     def write(name, text):
         raw = text.encode('utf-8'); (output/name).write_bytes(raw)
@@ -142,10 +158,7 @@ def prepare(source, output):
     with (output/'noise.csv').open('w', newline='') as f:
         writer = csv.writer(f); writer.writerow(['time_s','noise_power_w'])
         for s in samples[:-1]:
-            powers = s['noiseSourcesW']
-            if any(not math.isfinite(p) or p < 0 for p in powers):
-                raise ValueError('noise powers must be finite and nonnegative')
-            writer.writerow([s['timeS'], sum(powers)])
+            writer.writerow([s['timeS'], sum(s['noiseSourcesW'])])
     MobileChannelDataset(output)
 
 

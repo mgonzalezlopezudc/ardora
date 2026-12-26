@@ -42,8 +42,8 @@ class MissionPlannerTest(unittest.TestCase):
         scenario = dict(power_w=2, load_w=1, charge_w=1,
                         mules=[dict(id="a", depot=[0, 0], speed=1, energy=5, capacity=20)],
                         jobs=[dict(id="energy", position=[1, 0], release=0, deadline=2),
-                              dict(id="deadline", position=[1, 0], release=0, deadline=0.5)])
-        self.assertTrue(all(r["mule"] is None for r in plan(scenario)))
+                              dict(id="deadline", position=[.75, 0], release=0, deadline=0.5)])
+        self.assertEqual(plan(scenario), [dict(job="deadline", mule=None), dict(job="energy", mule=None)])
 
 
 if __name__ == "__main__":

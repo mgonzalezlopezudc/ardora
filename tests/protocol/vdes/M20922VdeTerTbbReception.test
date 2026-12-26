@@ -15,11 +15,8 @@ MAoGCCqGSM49BAMCA0cAMEQCIHxMeUw7SD+PXCeHNNnlL9eAK/YR/q7nDQkSeokx
 2R27AiBWjVLoUJ4tf4wu46EYUS+hoIxjM3yddPkkiYiT6OY5Qg==
 -----END CERTIFICATE-----
 
-%includes:
+%file: test.cc
 #include "VdeTerBulletinTestSupport.h"
-
-%activity:
-EV << "VDE-TER bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

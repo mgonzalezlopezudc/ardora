@@ -5,6 +5,7 @@ reception and delivery, with and without the status time flag. Case 22
 compares timed reception reports for every fragment against literal CBOR/CRC vectors.
 
 %file: observer.cc
+#include "BundleTestBytes.h"
 #include <set>
 
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -20,6 +21,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     cMessage *action = nullptr;
     int testCase = 0;
     bool producer = false;
+    int replies = 0;
     bool paired = false;
     bool timedFragments = false;
     int reports = 0;
@@ -132,10 +134,12 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             ++reports;
         }
         else if (auto result = dynamic_cast<BundleRequestResult *>(msg)) {
+            ++replies;
             if (!producer || result->getOutcome() != BUNDLE_ACCEPTED || result->getCreationMs() != 2000)
                 throw cRuntimeError("Subject bundle was not accepted");
         }
         else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            ++replies;
             if (producer || !result->getAccepted())
                 throw cRuntimeError("Service registration failed");
         }
@@ -171,9 +175,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             if (reportSubmissions >= 3 || simTime() != SimTime(9 + reportSubmissions))
                 throw cRuntimeError("Unexpected timed fragment report submission");
             const std::string hex = vectors[reportSubmissions];
-            std::vector<uint8_t> expected;
-            for (size_t i = 0; i < hex.size(); i += 2)
-                expected.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+            const auto expected = fromHex(hex);
             if (data->getBytes() != expected)
                 throw cRuntimeError("Timed fragment report bytes differ for fragment %d", reportSubmissions);
             ++reportSubmissions;
@@ -201,9 +203,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             "9f890706028202820a008202820b008201008219109a0019ea604494c9ac448601010002581a8201848481f481f482f519109a81f4008202820a00821907d0004477897240ff" : wireCase == 0 ?
             "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f8201008219109a0019ea6044227ac407860101000258218201848481f481f482f519109a81f4008201692f2f73656e736f722f821907d0004457dace4bff" :
             "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f8201008219109a0019ea6044227ac4078601010002581e8201848481f481f481f581f4008201692f2f73656e736f722f821907d0004401a97793ff";
-        std::vector<uint8_t> expected;
-        for (size_t i = 0; i < hex.size(); i += 2)
-            expected.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+        const auto expected = fromHex(hex);
         if ((wireCase != 0 && wireCase != 2 && wireCase != 7 && wireCase != 8 && wireCase != 9 && wireCase != 12) ||
             simTime() != expectedTime || data->getBytes() != expected)
             throw cRuntimeError("Incorrect administrative bundle layout or transmission time");
@@ -213,6 +213,8 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     using cListener::finish;
     virtual void finish() override
     {
+        if (replies != 1)
+            throw cRuntimeError("Expected one reply to the local request or registration");
         if (testCase == 13) {
             const std::set<BundleFragmentExtent> expected{{0, 2}, {2, 2}, {4, 1}};
             if (producer ? reportedFragments != expected : reportSubmissions != expected.size() || deliveries != 1)
@@ -249,7 +251,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~DeliveryReportProbe() override { unsubscribeAll(); cancelAndDelete(action); }
+    ~DeliveryReportProbe() override { cancelAndDelete(action); }
 };
 
 Define_Module(DeliveryReportProbe);

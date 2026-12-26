@@ -271,17 +271,18 @@ class AcousticTestObserver : public cSimpleModule, public cListener
         else if (scenario == 1) {
             PROTOCOL_CHECK(sensorTx == 1 && sensorData == 1 && buoyDelivery == 1);
             PROTOCOL_CHECK(buoySnir > 1.995262);
+            PROTOCOL_CHECK(!sensorStart.empty() && !buoyStart.empty());
             PROTOCOL_CHECK(sensorStart[0] == SimTime(1) && buoyStart[0] == SimTime(1100, SIMTIME_MS));
             PROTOCOL_CHECK(jammerRx == 1 && jammerDelivery == 0 && filtered == 1);
         }
         else if (scenario == 2) {
             PROTOCOL_CHECK(sensorTx == 1 && jammerTx == 1 && buoyRx >= 1 && buoyDelivery == 0 && incorrect == 1);
-            PROTOCOL_CHECK(buoySnir <= 1);
+            PROTOCOL_CHECK(buoySnir >= 0 && buoySnir <= 1);
         }
         else if (scenario == 3) {
             PROTOCOL_CHECK(sensorArp == 3 && sensorData == 1 && buoyDelivery == 1);
             PROTOCOL_CHECK(interruptedReception && !endedInterruptedReception);
-            PROTOCOL_CHECK(sensorStart[1] == SimTime(2));
+            PROTOCOL_CHECK(sensorStart.size() > 1 && sensorStart[1] == SimTime(2));
         }
         else if (scenario == 4) {
             PROTOCOL_CHECK(sensorData == 2 && buoyDelivery == 1);

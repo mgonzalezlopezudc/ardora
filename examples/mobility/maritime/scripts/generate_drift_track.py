@@ -7,14 +7,12 @@
 
 import argparse
 import csv
-import json
 import math
 import os
 import tempfile
 from pathlib import Path
 
-from prepare_bathymetry import BathymetryGrid
-from prepare_underwater_track import decimal_value, prepare
+from prepare_underwater_track import decimal_value, load_track_inputs, prepare
 
 
 CURRENT_FIELDS = ["vx_mps", "vy_mps", "vz_mps"]
@@ -78,12 +76,7 @@ def main(argv=None):
     parser.add_argument("--clearance", type=float, default=0)
     args = parser.parse_args(argv)
     try:
-        if bool(args.bathymetry_manifest) != bool(args.bathymetry_csv):
-            raise ValueError("both bathymetry manifest and CSV are required")
-        with args.metadata.open(encoding="utf-8") as source:
-            metadata = json.load(source)
-        grid = (BathymetryGrid.load(args.bathymetry_manifest, args.bathymetry_csv)
-                if args.bathymetry_manifest else None)
+        metadata, grid = load_track_inputs(args)
         points = generate(args.currents, args.initial)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=args.output.parent) as directory:
@@ -94,7 +87,7 @@ def main(argv=None):
                 writer.writerows(points)
             prepare(staged, metadata, args.runtime_scale_exponent, grid, args.clearance)
             os.replace(staged, args.output)
-    except (OSError, ValueError, json.JSONDecodeError, OverflowError) as error:
+    except (OSError, ValueError, OverflowError) as error:
         parser.exit(2, f"generate_drift_track: {error}\n")
 
 

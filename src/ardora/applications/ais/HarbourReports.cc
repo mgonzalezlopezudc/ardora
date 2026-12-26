@@ -239,8 +239,6 @@ class HarbourReports : public ApplicationBase, public AisSocket::Callback
 
     void aidReceived(const AisRelayPayload& message, int) override
     {
-        if (message.getBodyArraySize() < 234)
-            return;
         size_t pos = 0;
         auto get = [&](int width) {
             int value = 0;
@@ -311,7 +309,6 @@ class HarbourReports : public ApplicationBase, public AisSocket::Callback
     }
 
   protected:
-    int numInitStages() const override { return NUM_INIT_STAGES; }
     void initialize(int stage) override
     {
         ApplicationBase::initialize(stage);

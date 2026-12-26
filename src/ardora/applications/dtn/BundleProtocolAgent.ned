@@ -37,13 +37,13 @@ simple BundleProtocolAgent extends SimpleModule
         bool enableDeliveryReports = default(false); // Generate and receive whole-bundle delivery status reports.
         bool retireDeliveredBundles = default(false); // Request delivery reports for local bundles and retire matching stored copies. Requests requiring source fragmentation are refused as unsupported.
         @signal[deliveredBundle](type=inet::Packet); // Borrowed payload emitted after retirement and forwarding-state updates.
-        bool enableReceptionReports = default(false); // Report committed whole-bundle ingress.
+        bool enableReceptionReports = default(false); // Report accepted bundles and fragments, and requested unsupported-block receptions.
         bool enableForwardingReports = default(false); // Report the first confirmed TCPCL transfer.
         bool enableDeletionReports = default(false); // Enable deletion reports for supported reasons.
         int maxDataBundleResidence @unit(ms) = default(0ms); // Optional exclusive residence cap for unprotected whole data bundles. Zero disables it.
         bool deleteOnNoKnownRoute = default(false); // Delete whole data bundles with no route in the owning static UDP layer.
         bool deleteOnNoTimelyContact = default(false); // Delete whole data bundles when the configured next hop has no submission window before expiry.
-        int deliveryReportLifetimeMs = default(60000); // Lifetime in milliseconds assigned to generated delivery reports.
+        int deliveryReportLifetimeMs = default(60000); // Lifetime in milliseconds assigned to all generated status reports.
         string securityModule = default(""); // Optional configured end-to-end whole-bundle protection.
         bool bpsecWaypoint = default(false); // Dedicated keyless UDP relay for primary-and-payload BIB with Hop Count.
         string bpsecWaypointSource = default(""); // Expected source node ID for the keyless waypoint.
@@ -61,5 +61,5 @@ simple BundleProtocolAgent extends SimpleModule
         input bundleIn @loose; // Complete serialized bundle, after convergence layer validation.
         output deliveryReportOut @loose; // Validated administrative reports for the local node.
         output receptionReportOut @loose; // Reception status reports for locally originated bundles.
-        output dispositionReportOut @loose; // Forwarding and deletion status reports.
+        output dispositionReportOut @loose; // The message kind is BundleStatusAssertion::FORWARDING or DELETION. Both can carry the same status reason.
 }

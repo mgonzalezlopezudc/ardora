@@ -1,11 +1,8 @@
 %description:
 Deny the first production AIS transmission through the admission interface and observe later real RF.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

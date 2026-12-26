@@ -6,7 +6,6 @@
 
 #include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "ardora/applications/underwaterrouting/UnderwaterForwarder.h"
-#include "inet/common/ModuleAccess.h"
 
 namespace inet {
 
@@ -24,17 +23,8 @@ void RuntimePositionAdapter::initialize(int stage)
             par("forwarderModule").stdstringValue().empty())
             throw cRuntimeError("Invalid runtime position adapter configuration");
     }
-    else if (stage == INITSTAGE_TRANSPORT_LAYER) {
-        auto estimator = check_and_cast<RuntimeRangePositionEstimator *>(getModuleByPath(par("estimatorModule").stringValue()));
-        auto forwarder = check_and_cast<UnderwaterForwarder *>(getModuleByPath(par("forwarderModule").stringValue()));
-        const auto reversePath = forwarder->par("positionAdapterModule").stdstringValue();
-        if (getContainingNode(estimator) != getContainingNode(this) || getContainingNode(forwarder) != getContainingNode(this) ||
-            !forwarder->par("useLivePosition").boolValue() || reversePath.empty() ||
-            forwarder->getModuleByPath(reversePath.c_str()) != this ||
-            estimator->getFrameId() != forwarder->par("vbfEstimateFrame").stdstringValue())
-            throw cRuntimeError("Invalid runtime position adapter association or frame");
-        setModules(estimator, forwarder);
-    }
+    else if (stage == INITSTAGE_TRANSPORT_LAYER)
+        bindForwarder("positionAdapterModule", "useLivePosition", "vbfEstimateFrame", "position");
 }
 
 std::optional<std::array<int64_t, 3>> RuntimePositionAdapter::convertPosition(const std::array<double, 3>& estimateMeters)
@@ -44,10 +34,7 @@ std::optional<std::array<int64_t, 3>> RuntimePositionAdapter::convertPosition(co
         const double meters = estimateMeters[i];
         if (!std::isfinite(meters) || std::abs(meters) > MAX_VBF_COORDINATE_MM / 1000.0)
             return std::nullopt;
-        const int64_t mm = std::llround(meters * 1000.0);
-        if (std::abs(mm) > MAX_VBF_COORDINATE_MM)
-            return std::nullopt;
-        result[i] = mm;
+        result[i] = std::llround(meters * 1000.0);
     }
     return result;
 }

@@ -3,11 +3,8 @@ Cross an active bulletin boundary, deny a real shore burst with AIS and protect 
 
 %extraargs: -r 0..3
 
-%includes:
+%file: test.cc
 #include "VdeTerBulletinTestSupport.h"
-
-%activity:
-EV << "VDE-TER bulletin fixture compiled\n";
 
 %inifile: omnetpp.ini
 

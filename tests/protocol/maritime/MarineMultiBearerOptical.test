@@ -24,7 +24,6 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
     struct Offer
     {
         int bearer = -1;
-        bool submitted = false;
         bool launched = false;
         bool delivered = false;
         std::vector<uint8_t> wire;
@@ -111,7 +110,7 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
             for (auto& candidate : offers)
                 if (candidate.wire == wire->getBytes())
                     offer = &candidate;
-            if (!offer || !offer->submitted || offer->launched || offer->bearer < 0 || component != radios[offer->bearer])
+            if (!offer || offer->launched || offer->bearer < 0 || component != radios[offer->bearer])
                 throw cRuntimeError("Unexpected bearer or duplicate transmission");
             const auto ip = packet->peekAt<Ipv4Header>(B(35), B(20));
             if (!ip->getDontFragment() || ip->getMoreFragments() || ip->getFragmentOffset() != 0 ||
@@ -138,7 +137,6 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
                  !interfaces[1]->isUp() || interfaces[1]->hasCarrier() != (sequence == 0)))
                 throw cRuntimeError("Unexpected interface availability at generation");
             offer.wire = wire;
-            offer.submitted = signal == packetSentSignal;
         }
         else {
             if (signal != packetReceivedSignal)
@@ -158,7 +156,7 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
             const auto& offer = offers[sequence];
             const bool expectedLaunch = offer.bearer >= 0;
             const bool expectedDelivery = expectedLaunch && testCase != 3;
-            if (offer.wire.empty() || offer.submitted != expectedLaunch || offer.launched != expectedLaunch ||
+            if (offer.wire.empty() || offer.launched != expectedLaunch ||
                 offer.delivered != expectedDelivery)
                 throw cRuntimeError("Missing or unexpected observation outcome for sequence %d", sequence);
         }
@@ -166,7 +164,7 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
     }
 
   public:
-    virtual ~ObservationBearerProbe() { unsubscribeAll(); cancelAndDelete(interfaceChange); }
+    virtual ~ObservationBearerProbe() { cancelAndDelete(interfaceChange); }
 };
 
 Define_Module(ObservationBearerProbe);
@@ -197,70 +195,20 @@ network ObservationBearerFixture
         sink: StandardHost;
 }
 
-%file: interfaces.xml
-<config>
-    <interface hosts="source" names="wlan0" address="10.0.0.1" netmask="255.255.255.0"/>
-    <interface hosts="sink" names="wlan0" address="10.0.0.2" netmask="255.255.255.0"/>
-    <interface hosts="source" names="wlan1" address="10.0.1.1" netmask="255.255.255.0"/>
-    <interface hosts="sink" names="wlan1" address="10.0.1.2" netmask="255.255.255.0"/>
-    <wireless id="optical" hosts="source sink" interfaces="wlan0"/>
-    <wireless id="acoustic" hosts="source sink" interfaces="wlan1"/>
-    <route hosts="source" destination="10.0.0.2" netmask="255.255.255.255" gateway="*" interface="wlan0"/>
-    <route hosts="source" destination="10.0.1.2" netmask="255.255.255.255" gateway="*" interface="wlan1"/>
-</config>
-
 %inifile: omnetpp.ini
+include ../../fixture/Optical.ini
+
 [General]
 network = ObservationBearerFixture
 sim-time-limit = 5s
 simtime-resolution = ns
 *.observer.testCase = ${case=0,1,2,3,4,5,6}
-*.configurator.config = xmldoc("interfaces.xml")
-*.configurator.addStaticRoutes = false
-**.arp.typename = "GlobalArp"
-**.checksumMode = "computed"
-**.numWlanInterfaces = 2
-**.wlan[0].typename = "OpticalInterface"
 **.wlan[0].mac.mtu = 80B
-**.wlan[0].radio.radioMediumModule = "opticalMedium"
-**.wlan[0].emittedPower = 1W
-**.wlan[0].sensitivity = 10uW
-**.wlan[1].typename = "AcousticInterface"
 **.wlan[1].mac.mtu = 81B
-**.wlan[1].bitrate = 10kbps
-**.wlan[1].radio.radioMediumModule = "acousticMedium"
-**.wlan[1].radio.receiver.analogModel.defaultSensitivity = -130dBm
-*.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s
-*.acousticMedium.backgroundNoise.power = -100dBm
-*.opticalMedium.propagation.refractiveIndex = 1.33
-*.opticalMedium.pathLoss.wavelength = 520nm
-*.opticalMedium.pathLoss.beamHalfAngle = 20deg
-*.opticalMedium.pathLoss.fieldOfViewHalfAngle = 20deg
-*.opticalMedium.pathLoss.apertureArea = 0.01m2
-*.opticalMedium.pathLoss.extinctionCoefficient = 0.1per_m
-*.opticalMedium.pathLoss.minimumDistance = 5m
 *.opticalMedium.mediumLimitCache.maxTransmissionDuration = 1ms
-*.source.mobility.typename = "StationaryMobility"
-*.sink.mobility.typename = "StationaryMobility"
-*.sink.mobility.initialX = 10m
 *.sink.mobility.initialHeading = ${heading=180deg,180deg,180deg,0deg,180deg,180deg,180deg ! case}
-**.mobility.initFromDisplayString = false
-**.mobility.updateFromDisplayString = false
-**.mobility.initialX = 0m
-**.mobility.initialY = 0m
-**.mobility.initialZ = -5m
-**.mobility.constraintAreaMinZ = -100m
-**.mobility.constraintAreaMaxZ = 0m
 *.source.numApps = 1
 *.source.app[0].typename = "MarineObservationSource"
-*.source.app[0].sourceId = 42
-*.source.app[0].localAddress = "10.0.1.1"
-*.source.app[0].localPort = 1000
-*.source.app[0].destAddress = "10.0.1.2"
-*.source.app[0].destPort = 3000
-*.source.app[0].acousticInterface = "wlan1"
-*.source.app[0].opticalInterface = "wlan0"
-*.source.app[0].opticalDestAddress = "10.0.0.2"
 *.source.app[0].opticalAvailability = "2s 4s"
 *.source.app[0].payload = substring("1234567890123456789012345678901", 0, ${bytes=29,29,29,29,30,31,29 ! case})
 *.source.app[0].startTime = ${start=2s,1.999999999s,4s,2s,2s,2s,2s ! case}

@@ -47,7 +47,7 @@ void MarineVdeTerReceiver::initialize(int stage)
         source = maritimevde::readStationId(par("shipStationId"));
         station = maritimevde::readStationId(getParentModule()->par("mmsi"));
         auto target = getModuleByPath(par("udpEgressModule"));
-        if (!target || !target->hasGate("localIn"))
+        if (!target->hasGate("localIn"))
             throw cRuntimeError("Invalid TER receiver UDP egress module");
         udpEgress = target->gate("localIn");
     }

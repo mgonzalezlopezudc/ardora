@@ -55,14 +55,7 @@ network VdeTerShortFixture
         scriptedMobility: StationaryMobility {
             subjectModule = "";
         }
-        scriptedRadio: VdesRadio {
-            initialRadioMode = "transmitter";
-            antenna.mobilityModule = "^.^.scriptedMobility";
-            receiver.energyDetection = -109dBm;
-            receiver.analogModel.defaultCenterFrequency = 157.2375MHz;
-            receiver.analogModel.defaultBandwidth = 100kHz;
-            receiver.analogModel.defaultSensitivity = -109dBm;
-        }
+        scriptedRadio: ScriptedVdeTerRadio;
         scriptedAis[2]: VdesVessel if racTierStimulus {
             mmsi = 244001099 + index;
             aisProfile = "scripted";

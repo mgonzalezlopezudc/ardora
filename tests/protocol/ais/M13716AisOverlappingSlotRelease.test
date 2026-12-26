@@ -4,7 +4,7 @@ Keep a slot unavailable when one of two stations releases its reservation but th
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
-#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisMac.h"
 
 %global:
 using namespace inet;
@@ -19,15 +19,28 @@ class Observer : public inet::aistest::ObservationProbe
     cMessage *stimulus = nullptr;
     int64_t firstSlot = -1;
     int sent = 0;
+    bool checkedOverlap = false;
 
     virtual void initialize() override
     {
         ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
         stimulus = new cMessage("scripted SOTDMA reservations");
     }
 
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            const auto& evaluation = *check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            const auto reserved = firstSlot + 3 * AIS_SLOTS_PER_FRAME + releasedOffset;
+            if (sent == reservedSlots + 2 && evaluation.purpose == AisMac::SelectionPurpose::CURRENT_REPORT &&
+                evaluation.frequency == 162025000 && evaluation.first <= reserved && evaluation.last >= reserved) {
+                // A fully occupied window can defer selection to a later attempt.
+                AIS_CHECK(!evaluation.priorities.count(reserved));
+                checkedOverlap = true;
+            }
+            return;
+        }
         ObservationProbe::receiveSignal(source, signal, value, details);
         if (firstSlot < 0 && signal == transmitted && source->getParentModule()->isName("ship")) {
             firstSlot = std::llround(simTime().dbl() * 37.5);
@@ -64,14 +77,18 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto received = select("ship", false, 1, 1);
         AIS_CHECK(received.size() == reservedSlots + 2 && received.front().report->getMmsi() == firstOwner);
-        AIS_CHECK(received.back().report->getMmsi() == releasingOwner);
+        for (int frame = 0; frame < 3; ++frame) {
+            const auto& event = received[frame == 0 ? 0 : frame == 1 ? releasedOffset + 1 : reservedSlots + 1];
+            AIS_CHECK(event.frequency == 162025000 && event.report->getMmsi() == (frame == 0 ? firstOwner : releasingOwner));
+            AIS_CHECK(std::llround(event.frameStart.dbl() * 37.5) == firstSlot + frame * AIS_SLOTS_PER_FRAME + releasedOffset);
+        }
         AIS_CHECK(dynamicPtrCast<const AisClassAPositionReport>(received.back().report)->getCommunicationState() == 0);
         const auto reports = select("ship", true, 1, 3);
         AIS_CHECK(reports.size() >= 2 && reports[1].frequency == 162025000);
         const auto reserved = firstSlot + 3 * AIS_SLOTS_PER_FRAME + releasedOffset;
         const auto selected = std::llround(reports[1].time.dbl() * 37.5);
         std::cout << "Still-reserved slot " << reserved << ", selected slot " << selected << std::endl;
-        AIS_CHECK(selected != reserved);
+        AIS_CHECK(checkedOverlap && selected != reserved);
     }
 
   public:
@@ -85,49 +102,19 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import ardora.applications.ais.AisReporting;
-import ardora.linklayer.ais.AisMac;
-import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer
 {
-}
-
-module ScriptedStation
-{
-    parameters:
-        int mmsi;
-    submodules:
-        mobility: StationaryMobility;
-        mac: AisMac { profile = "scripted"; }
-        radio: AisRadioPort {
-            parameters:
-                mobilityModule = "^.^.^.mobility";
-                radioMediumModule = "^.^.^.radioMedium";
-        }
-        reporting: AisReporting {
-            parameters:
-                mmsi = parent.mmsi;
-                mobilityModule = "^.mobility";
-                geographicCoordinateSystemModule = "";
-        }
-    connections allowunconnected:
-        mac.radioOut --> radio.transmitIn;
-        mac.reportOut --> reporting.receiveIn;
-        for i=0..1 {
-            radio.receiveOut[i] --> mac.receiveIn[i];
-        }
 }
 
 network AisSlotReleaseTest
 {
     submodules:
         radioMedium: AisRadioMedium;
-        peer: ScriptedStation { mmsi = 244001002; }
-        other: ScriptedStation { mmsi = 244001003; }
+        peer: ScriptedAisStation { mmsi = 244001002; }
+        other: ScriptedAisStation { mmsi = 244001003; }
         ship: AisVessel {
             mmsi = 244001001;
             geographicCoordinateSystemModule = "";
@@ -138,6 +125,7 @@ network AisSlotReleaseTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisSlotReleaseTest
 sim-time-limit = 250s
 seed-set = 0

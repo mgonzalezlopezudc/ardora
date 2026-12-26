@@ -136,6 +136,11 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                 for (int i = 0; i < 2; i++) {
                     if (shoreApps[i]->segments.size() != 1 || allocations[i] == 0 || firstFragments[i] == 0 || acknowledgments[i] == 0)
                         throw cRuntimeError("Shore %d did not use its disjoint allocation", i);
+                    const auto& segment = shoreApps[i]->segments.front();
+                    require(segment->getSourceId() == 244001001u + i && segment->getDestinationId() == 244000001u + i &&
+                        segment->getPayloadArraySize() == 300, "Shore received a segment with the wrong endpoints or length");
+                    for (size_t j = 0; j < segment->getPayloadArraySize(); ++j)
+                        require(segment->getPayload(j) == 17 + i, "Shore received the wrong segment payload");
                     expectShore(i, 244000001 + i);
                 }
                 if (handoffCase == 4) {

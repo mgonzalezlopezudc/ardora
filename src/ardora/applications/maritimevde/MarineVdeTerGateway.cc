@@ -124,16 +124,7 @@ void MarineVdeTerGateway::admit(Packet *packet)
     simtime_t creationTime;
     auto now = simTime();
     auto header = MarineObservationCodec::readHeader(*packet, maritimevde::MAX_TER_PAYLOAD_BYTES, now, creationTime);
-    Ptr<const BytesChunk> data;
-    if (header != nullptr) {
-        try {
-            data = packet->peekDataAsBytes();
-        }
-        catch (const cRuntimeError&) {
-            // The input cannot be represented as observation wire bytes.
-        }
-    }
-
+    const auto data = header ? MarineObservationCodec::readBytes(*packet) : nullptr;
     auto expiryEnabled = maxRecordAge > SIMTIME_ZERO;
     if (data == nullptr || (expiryEnabled && maxRecordAge > SimTime::getMaxTime() - creationTime))
         count(malformedSignal, malformed);

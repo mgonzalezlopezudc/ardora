@@ -82,12 +82,16 @@ def verify(directory, name):
     print(name, len(delivered), f"{actual_mj:.3f} mJ")
 
 
-if __name__ == "__main__":
-    root = Path(sys.argv[1])
+def campaign(root, cases):
     results = json.loads((root / "results.json").read_text())
-    if sorted(r["config"] for r in results) != sorted(CASES):
-        raise ValueError("Incomplete listening campaign")
+    if sorted(r["config"] for r in results) != sorted(cases):
+        raise ValueError(f"{root}: incomplete configuration set")
     for result in results:
         if result["status"] or "error" in result:
             raise ValueError(result)
-        verify(root / result["directory"], result["config"])
+        yield result["config"], root / result["directory"]
+
+
+if __name__ == "__main__":
+    for name, directory in campaign(Path(sys.argv[1]), CASES):
+        verify(directory, name)

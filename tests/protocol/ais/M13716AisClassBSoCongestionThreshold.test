@@ -44,87 +44,59 @@ class Observer : public inet::aistest::ObservationProbe
 
     void handleMessage(cMessage *) override
     {
-        if (par("brokenStreak").boolValue()) {
-            Ptr<AisMessage> report;
-            const int channel = step == 2 || step == 3 ? 1 : 0;
-            if (step == 0) {
-                auto base = makeShared<AisBaseStationReport>();
-                base->setLatitude(31200000);
-                base->setLongitude(2700000);
-                base->setChunkLength(b(168));
-                report = base;
-            }
-            else {
-                const bool single = step == 2 || step == 3;
-                auto management = makeShared<AisDataLinkManagement>();
-                management->setChunkLength(b(single ? 72 : 104));
-                management->setReservationsArraySize(single ? 1 : 2);
-                AisReservation block;
-                block.offset = step == 1 ? 50 : step == 2 ? 47 : step == 3 ? 1 : 10;
-                block.slotCount = single ? 1 : 5;
-                block.timeoutMinutes = step == 1 ? 7 : step == 2 ? 3 : 5;
-                block.increment = single ? 0 : 10;
-                management->setReservations(0, block);
-                if (!single) {
-                    block.offset += 5;
-                    management->setReservations(1, block);
-                }
-                report = management;
-            }
-            report->setMmsi(250000009);
-            auto packet = new Packet("Scripted interrupted congestion streak", report);
-            packet->setKind(channel);
-            sendDirect(packet, getParentModule()->getSubmodule("shore")->getSubmodule("mac")->gate("scriptedIn"));
-            const int times[] = {2200, 2203, 11250, 15740};
-            if (++step <= 4)
-                scheduleAt(atSlot(times[step - 1]), timer);
-            return;
-        }
+        struct Transmission {
+            int slot;
+            int channel;
+            int offset;
+            int lifetime;
+            int firstCount;
+            int secondCount;
+        };
+        // One block occupies a single slot. Two blocks repeat every ten
+        // slots on AIS 1. Slot 375 carries the initial base report.
+        const Transmission broken[] = {
+            {375, 0}, {2200, 0, 50, 7, 5, 5}, {2203, 1, 47, 3, 1}, {11250, 1, 1, 5, 1}, {15740, 0, 10, 5, 5, 5},
+        };
+        const Transmission uninterrupted[] = {
+            {375, 0}, {2200, 0, 50, 5, 5, 5}, {2203, 1, 47, 5, 1}, {13490, 0, 10, 5, 5, 2}, {13493, 1, 7, 5, 1},
+        };
+        const bool interrupted = par("brokenStreak").boolValue();
+        const auto *sequence = interrupted ? broken : uninterrupted;
+        const auto& tx = sequence[step];
         Ptr<AisMessage> report;
-        const auto channel = step == 2 || step == 4 ? 1 : 0;
         if (step == 0) {
-            auto position = makeShared<AisBaseStationReport>();
-            position->setLatitude(31200000);
-            position->setLongitude(2700000);
-            position->setChunkLength(b(168));
-            report = position;
-            scheduleAt(atSlot(2200), timer);
+            auto base = makeShared<AisBaseStationReport>();
+            base->setLatitude(31200000);
+            base->setLongitude(2700000);
+            base->setChunkLength(b(168));
+            report = base;
         }
         else {
             auto management = makeShared<AisDataLinkManagement>();
-            const auto oneSlot = step == 2 || step == 4;
-            management->setChunkLength(b(oneSlot ? 72 : 104));
-            management->setReservationsArraySize(oneSlot ? 1 : 2);
+            management->setChunkLength(b(tx.secondCount ? 104 : 72));
+            management->setReservationsArraySize(tx.secondCount ? 2 : 1);
             AisReservation block;
-            block.timeoutMinutes = 5;
-            block.increment = oneSlot ? 0 : 10;
-            block.offset = step == 4 ? 7 : step == 3 ? 10 : step == 2 ? 47 : 50;
-            block.slotCount = oneSlot ? 1 : 5;
+            block.timeoutMinutes = tx.lifetime;
+            block.increment = tx.secondCount ? 10 : 0;
+            block.offset = tx.offset;
+            block.slotCount = tx.firstCount;
             management->setReservations(0, block);
-            if (!oneSlot) {
+            if (tx.secondCount) {
                 block.offset += 5;
-                block.slotCount = step == 3 ? 2 : 5;
+                block.slotCount = tx.secondCount;
                 management->setReservations(1, block);
             }
-            if (step == 1) {
-                if (par("busy").boolValue())
-                    scheduleAt(atSlot(2203), timer);
-                else {
-                    scheduleAt(atSlot(13490), timer);
-                    ++step; // Skip the single additional AIS 2 slot.
-                }
-            }
-            else if (step == 2)
-                scheduleAt(atSlot(13490), timer);
-            else if (step == 3 && par("belowRecovery").boolValue())
-                scheduleAt(atSlot(13493), timer);
             report = management;
         }
         report->setMmsi(250000009);
         auto packet = new Packet("Scripted shore occupancy", report);
-        packet->setKind(channel);
+        packet->setKind(tx.channel);
         sendDirect(packet, getParentModule()->getSubmodule("shore")->getSubmodule("mac")->gate("scriptedIn"));
         ++step;
+        if (!interrupted && step == 2 && !par("busy").boolValue())
+            ++step;
+        if (step < 4 || (step == 4 && (interrupted || par("belowRecovery").boolValue())))
+            scheduleAt(atSlot(sequence[step].slot), timer);
     }
 
     void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override

@@ -97,6 +97,9 @@ void VdeSatMac::interruptData(bool notify, int socket)
         pendingUplink.reset();
         racQueue.erase(std::remove_if(racQueue.begin(), racQueue.end(), [](const auto& job) { return job.segment; }), racQueue.end());
     }
+    if (socket >= 0)
+        ascQueue.erase(std::remove_if(ascQueue.begin(), ascQueue.end(),
+            [socket](const AscJob& job) { return job.segmentSocket == socket; }), ascQueue.end());
     for (auto it = dataSessions.begin(); it != dataSessions.end();) {
         const auto& session = it->second;
         if (socket < 0 || (session.request && session.request->socket == socket)) {
@@ -233,7 +236,8 @@ bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
         grant->setSessions(0, session.id());
         for (size_t i = 1; i < grant->getChannelsArraySize(); i++)
             grant->setChannels(i, 255);
-        ascQueue.push_back({grant, subframe, subframe, deadline(Function::ASC, subframe), 1, false});
+        ascQueue.push_back({grant, subframe, subframe, deadline(Function::ASC, subframe), 1, false,
+            session.request ? session.request->socket : -1});
         installDataRow(session, *block, mode, false);
         return true;
     }
@@ -244,7 +248,7 @@ void VdeSatMac::queueDataPage(VdeSatDataSession& session, int64_t first)
 {
     auto page = makeShared<VdeSatPage>();
     page->setShips(0, session.ship());
-    ascQueue.push_back({page, first, std::numeric_limits<int64_t>::max(), session.request->expiry, 2, false});
+    ascQueue.push_back({page, first, std::numeric_limits<int64_t>::max(), session.request->expiry, 2, false, session.request->socket});
 }
 
 void VdeSatMac::installDataRow(VdeSatDataSession& session, const VdeSatOpportunity& opportunity, uint8_t mode, bool advertised)

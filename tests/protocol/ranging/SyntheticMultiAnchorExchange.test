@@ -34,7 +34,7 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
             }
             else if (observations == 2) {
                 if (!item.valid || item.referenceId != "a" || group->getObservationTime() != SimTime(1532, SIMTIME_MS) || simTime() != SimTime(1904, SIMTIME_MS))
-                    throw cRuntimeError("Unexpected timeout observation");
+                    throw cRuntimeError("Unexpected first observation after restart");
             }
             else
                 throw cRuntimeError("Unexpected extra observation");
@@ -96,35 +96,8 @@ network = MultiAnchorFixture
 simtime-resolution = ns
 sim-time-limit = 1905ms
 *.scenarioManager.script = xml("<scenario><shutdown t='1s' module='requester'/><startup t='1.25s' module='requester'/></scenario>")
-*.requester.requesterId = 1
-*.requester.responderId = 1
-*.requester.referenceId = ""
-*.requester.acquisitionMode = "sequential"
 *.requester.anchorList = "2,a,1\n3,b,1\n4,c,1"
-*.requester.acquisitionStartTime = 100ms
-*.responder.requesterId = 1
-*.responder.responderId = 2
-**.oscillator.nominalTickLength = 1ms
-**.initFromDisplayString = false
-**.subjectModule = ""
-*.secondPosition.initialX = 30m
-**.initialX = 0m
-**.initialY = 0m
-**.initialZ = 0m
-**.initialRadioMode = "transceiver"
-**.signalAnalogRepresentation = "dimensional"
-**.transmitter.bitrate = 1000bps
-**.transmitter.headerLength = 96b
-**.transmitter.analogModel.power = 1uW
-**.transmitter.analogModel.centerFrequency = 11520Hz
-**.transmitter.analogModel.bandwidth = 4160Hz
-**.receiver.typename = "AcousticReceiver"
-**.receiver.analogModel.defaultCenterFrequency = 11520Hz
-**.receiver.analogModel.defaultBandwidth = 4160Hz
-**.receiver.analogModel.defaultSensitivity = -140dBm
-*.radioMedium.propagation.propagationSpeed = 1500mps
-*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1s
-*.radioMedium.backgroundNoise.power = -120dBm
+include ../../SyntheticMultiAnchorFixture.ini
 
 %contains: stdout
 Sequential ranging restart verified

@@ -10,6 +10,7 @@ and after four minutes of sustained application overload.
 #include <climits>
 #include <map>
 #include <set>
+#include <tuple>
 
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -20,7 +21,7 @@ and after four minutes of sustained application overload.
 #include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
-%global:
+%module: FleetApp
 using namespace inet;
 using namespace inet::ais;
 using namespace inet::vdes::ter;
@@ -330,12 +331,15 @@ class FleetApp : public cSimpleModule, public cListener, public AisSocket::Callb
                 }
                 else {
                     PROTOCOL_CHECK(offeredCount == 3 && received == transmitted);
-                    // In both joint-load seeds, ship 0 misses only its third
-                    // VDE request after the load drops. It expires at 457 s.
-                    const bool missed = terrestrial && i == 0 && minute == 420 && load == 3;
-                    PROTOCOL_CHECK(transmitted == (missed ? 2 : 3));
-                    if (missed)
-                        PROTOCOL_CHECK(!app->completed.at(453));
+                    // With AIS commitments visible to the VDE scheduler, these
+                    // sparse requests expire before a usable slot opens.
+                    static const std::set<std::tuple<int, int, int>> expired = {
+                        {0, 2, 369}, {1, 1, 381}, {2, 0, 513}, {3, 0, 483}, {3, 2, 309}, {7, 2, 429}
+                    };
+                    const int run = getEnvir()->getConfigEx()->getActiveRunNumber();
+                    for (int second = minute; second < minute + 60; ++second)
+                        if (app->offered(second))
+                            PROTOCOL_CHECK(app->completed.at(second) == !(terrestrial && expired.count({run, i, second})));
                 }
                 EV_INFO << "Fleet " << getName() << " ship " << i << " minute " << minute / 60
                    << " offered " << offeredCount << " sent " << transmitted << " received " << received
@@ -355,9 +359,6 @@ class FleetApp : public cSimpleModule, public cListener, public AisSocket::Callb
 };
 
 Define_Module(FleetApp);
-
-%activity:
-EV_INFO << "Fleet application compiled\n";
 
 %file: test.ned
 import inet.applications.contract.IApp;

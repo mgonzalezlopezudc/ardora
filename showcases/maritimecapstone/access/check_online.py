@@ -13,6 +13,7 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--mode", choices=("release", "debug"), default="release")
     args = parser.parse_args()
+    args.directory = args.directory.resolve()
     args.directory.mkdir(parents=True, exist_ok=False)
     for config, delivered, changes in (("OnlineAccess", 4, 4), ("FixedPrimary", 0, 0),
                                        ("FixedSecondary", 8, 0), ("OnlineHoldDown", 6, 2),

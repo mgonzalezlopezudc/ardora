@@ -1,11 +1,8 @@
 %description:
 Compare an autonomous Class A reservation migration with and without a late ASM RF conflict.
 
-%includes:
+%file: test.cc
 #include "EquipmentTestSupport.h"
-
-%activity:
-EV << "Equipment probe compiled\n";
 
 %inifile: omnetpp.ini
 

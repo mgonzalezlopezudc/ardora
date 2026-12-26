@@ -1,0 +1,30 @@
+# Shared ranging link and temporary outage of the first anchor.
+**.oscillator.nominalTickLength = 1ns
+*.relay.rangingRadio.radioMediumModule = "^.^.rangingMedium"
+*.anchor[*].radio.radioMediumModule = "^.^.rangingMedium"
+*.relay.rangingRadio.initialRadioMode = "transceiver"
+*.anchor[*].radio.initialRadioMode = "transceiver"
+*.relay.rangingRadio.signalAnalogRepresentation = "dimensional"
+*.anchor[*].radio.signalAnalogRepresentation = "dimensional"
+*.relay.rangingRadio.transmitter.bitrate = 1000bps
+*.anchor[*].radio.transmitter.bitrate = 1000bps
+*.relay.rangingRadio.transmitter.headerLength = 96b
+*.anchor[*].radio.transmitter.headerLength = 96b
+*.relay.rangingRadio.transmitter.analogModel.power = 1uW
+*.anchor[*].radio.transmitter.analogModel.power = 1uW
+*.relay.rangingRadio.transmitter.analogModel.centerFrequency = 11520Hz
+*.anchor[*].radio.transmitter.analogModel.centerFrequency = 11520Hz
+*.relay.rangingRadio.transmitter.analogModel.bandwidth = 4160Hz
+*.anchor[*].radio.transmitter.analogModel.bandwidth = 4160Hz
+*.relay.rangingRadio.receiver.typename = "AcousticReceiver"
+*.anchor[*].radio.receiver.typename = "AcousticReceiver"
+*.relay.rangingRadio.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.anchor[*].radio.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.relay.rangingRadio.receiver.analogModel.defaultBandwidth = 4160Hz
+*.anchor[*].radio.receiver.analogModel.defaultBandwidth = 4160Hz
+*.relay.rangingRadio.receiver.analogModel.defaultSensitivity = -140dBm
+*.anchor[*].radio.receiver.analogModel.defaultSensitivity = -140dBm
+*.rangingMedium.propagation.propagationSpeed = 1500mps
+*.rangingMedium.mediumLimitCache.maxTransmissionDuration = 1s
+*.rangingMedium.backgroundNoise.power = -120dBm
+*.scenarioManager.script = xml("<scenario><shutdown t='3.471575900s' module='anchor[0].endpoint'/><startup t='6.471575900s' module='anchor[0].endpoint'/></scenario>")

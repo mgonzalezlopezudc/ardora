@@ -34,19 +34,6 @@
     }
 }
 
-/* Furo puts the sidebar behind a menu on small screens. */
-@media (max-width: 67em) {
-    #ardora-documentation::before {
-        content: "";
-        display: block;
-        width: min(45%, 11rem);
-        aspect-ratio: 1310 / 1201;
-        background: white url("ARDORA-emblem.svg") center / contain no-repeat;
-        border-radius: .65rem;
-        margin: 0 auto 1rem;
-    }
-}
-
 /* NED's default fixed drawer leaves little room for a phone-sized diagram.
    Restore the Material layout's menu button and slide-out tree. */
 @media (max-width: 760px) {

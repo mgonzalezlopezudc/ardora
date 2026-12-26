@@ -4,7 +4,8 @@ between UDP and DTN under delay utility, energy utility, deadline filtering, and
 static exact fallback.
 
 %file: observer.cc
-#define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
+#include "../ProtocolCheck.h"
+#include "DtnObservation.h"
 
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
@@ -34,14 +35,8 @@ class AdaptiveDtnObserver : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *component, simsignal_t signal, cObject *object, cObject *) override
     {
-        // Source 42, sequence zero, sampled at 1 s, 11 UTF-8 bytes.
-        const std::vector<uint8_t> expected = {
-            1, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0x3b, 0x9a, 0xca, 0, 0, 11,
-            't', 'e', 'm', 'p', 'e', 'r', 'a', 't', 'u', 'r', 'e'
-        };
-        REQUIRE(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes() == expected);
-        REQUIRE(simTime() > SimTime(1) && simTime() <= SimTime(4.5));
+        PROTOCOL_CHECK(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes() == temperatureObservation);
+        PROTOCOL_CHECK(simTime() > SimTime(1) && simTime() <= SimTime(4.5));
         if (signal == registerSignal("dtnHandoff"))
             dtnHandoffs++;
         else if (component->getParentModule()->getName() == std::string("shore"))
@@ -56,18 +51,15 @@ class AdaptiveDtnObserver : public cSimpleModule, public cListener
         if (scenario == 0 || scenario == 2) {
             // Case 0: delay utility prefers UDP over DTN.
             // Case 2: energy utility prefers DTN, but DTN estimated delay exceeds deadline -> falls back to UDP.
-            REQUIRE(dtnHandoffs == 0 && dtnDelivered == 0 && udpDelivered == 1);
+            PROTOCOL_CHECK(dtnHandoffs == 0 && dtnDelivered == 0 && udpDelivered == 1);
         }
         else {
             // Case 1: energy utility prefers DTN over UDP.
             // Case 3: exact-record fallback to DTN when UDP is closed.
-            REQUIRE(dtnHandoffs == 1 && dtnDelivered == 1 && udpDelivered == 0);
+            PROTOCOL_CHECK(dtnHandoffs == 1 && dtnDelivered == 1 && udpDelivered == 0);
         }
         EV << "Adaptive DTN selection case " << scenario << " passed\n";
     }
-
-  public:
-    virtual ~AdaptiveDtnObserver() override { unsubscribeAll(); }
 };
 Define_Module(AdaptiveDtnObserver);
 

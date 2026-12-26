@@ -116,6 +116,8 @@ class BundleExampleEndpoint : public SimpleModule
         for (size_t i = 0; i < data.size(); i++)
             request->setAdu(i, data[i]);
         send(request, "requestOut");
+        if (!requestedAt)
+            requestedAt = simTime();
     }
 
   protected:
@@ -175,7 +177,6 @@ class BundleExampleEndpoint : public SimpleModule
     {
         if (msg == action) {
             if (role == "produce") {
-                requestedAt = simTime();
                 if (!batch.empty())
                     submitBatch();
                 else if (payload.empty())

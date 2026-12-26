@@ -1,6 +1,5 @@
 """Exercise the showcase configurations with an already built release library."""
 
-import os
 from pathlib import Path
 import re
 import shutil
@@ -50,7 +49,21 @@ class ConstellationIntegrationTest(unittest.TestCase):
         runner = shutil.which("ardora")
         library = ROOT / "src/libARDORA.so"
         if not runner or not library.exists():
-            self.skipTest("activate OMNeT++ and build the INET release library")
+            self.skipTest("activate OMNeT++ and INET, build ARDORA release and put ardora on PATH")
+
+        def run_case(config, result_dir, ini="omnetpp.ini"):
+            subprocess.run([runner, "-u", "Cmdenv", "-c", config, f"--result-dir={result_dir}", str(ini)],
+                           cwd=HERE, check=True, stdout=subprocess.DEVNULL)
+            scalars = next(result_dir.glob("*.sca")).read_text()
+
+            def scalar(module, name):
+                pattern = rf"^scalar VdesConstellationDtn\.{re.escape(module)} {re.escape(name)} (\d+)$"
+                values = re.findall(pattern, scalars, re.M)
+                self.assertEqual(len(values), 1, (module, name))
+                return int(values[0])
+
+            return scalar
+
         cases = {
             # Number of observations generated and number expected at shore.
             "ConstellationObservation": (1, 1),
@@ -64,15 +77,7 @@ class ConstellationIntegrationTest(unittest.TestCase):
             for config, (generated, expected) in cases.items():
                 with self.subTest(config=config):
                     result_dir = Path(output) / config
-                    subprocess.run([runner, "-u", "Cmdenv", "-c", config,
-                                    f"--result-dir={result_dir}", "omnetpp.ini"],
-                                   cwd=HERE, check=True, stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.PIPE, env=os.environ.copy())
-                    scalars = next(result_dir.glob("*.sca")).read_text()
-                    def scalar(module, name):
-                        match = re.search(rf"^scalar VdesConstellationDtn\.{re.escape(module)} {re.escape(name)} (\d+)$", scalars, re.M)
-                        self.assertIsNotNone(match, (module, name))
-                        return int(match.group(1))
+                    scalar = run_case(config, result_dir)
                     self.assertEqual(scalar("source.app[0]", "generated"), generated)
                     self.assertEqual(scalar("sat[0].satApp", "groundHandoffs"), 1)
                     self.assertEqual(scalar("groundRelay.app[1]", "dtnAdmitted"), generated)
@@ -84,14 +89,9 @@ class ConstellationIntegrationTest(unittest.TestCase):
 
             for config in ("ConstellationHandover", "Constellation3d"):
                 with self.subTest(config=config):
-                    result_dir = Path(output) / config
-                    subprocess.run([runner, "-u", "Cmdenv", "-c", config,
-                                    f"--result-dir={result_dir}", "omnetpp.ini"],
-                                   cwd=HERE, check=True, stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.PIPE, env=os.environ.copy())
-                    scalars = next(result_dir.glob("*.sca")).read_text()
+                    scalar = run_case(config, Path(output) / config)
                     for ship in range(2):
-                        self.assertIn(f"scalar VdesConstellationDtn.ship[{ship}].satMac satelliteHandovers:last 2", scalars)
+                        self.assertEqual(scalar(f"ship[{ship}].satMac", "satelliteHandovers:last"), 2)
 
             for empty, expected in ((False, 1), (True, 0)):
                 with self.subTest(generated_empty_contact=empty):
@@ -103,14 +103,10 @@ class ConstellationIntegrationTest(unittest.TestCase):
                     config = Path(output) / ("empty.ini" if empty else "passes.ini")
                     config.write_text(f'include {HERE / "omnetpp.ini"}\n\n'
                                       '[Config GeneratedPasses]\nextends = ConstellationObservation\n' + generated)
-                    result_dir = Path(output) / config.stem
-                    subprocess.run([runner, "-u", "Cmdenv", "-c", "GeneratedPasses",
-                                    f"--result-dir={result_dir}", str(config)], cwd=HERE,
-                                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-                    scalars = next(result_dir.glob("*.sca")).read_text()
-                    self.assertIn("scalar VdesConstellationDtn.sat[0].satApp groundHandoffs 1", scalars)
-                    self.assertIn("scalar VdesConstellationDtn.groundRelay.app[1] dtnAdmitted 1", scalars)
-                    self.assertIn(f"scalar VdesConstellationDtn.shore.app[1] unique {expected}", scalars)
+                    scalar = run_case("GeneratedPasses", Path(output) / config.stem, config)
+                    self.assertEqual(scalar("sat[0].satApp", "groundHandoffs"), 1)
+                    self.assertEqual(scalar("groundRelay.app[1]", "dtnAdmitted"), 1)
+                    self.assertEqual(scalar("shore.app[1]", "unique"), expected)
 
             generated = subprocess.check_output(
                 [sys.executable, str(HERE / "generate_leo_pass.py"), "--num-sats", "4",
@@ -119,13 +115,9 @@ class ConstellationIntegrationTest(unittest.TestCase):
             config = Path(output) / "no-passes.ini"
             config.write_text(f'include {HERE / "omnetpp.ini"}\n\n'
                               '[Config GeneratedPasses]\nextends = ConstellationObservation\n' + generated)
-            result_dir = Path(output) / "no-passes"
-            subprocess.run([runner, "-u", "Cmdenv", "-c", "GeneratedPasses",
-                            f"--result-dir={result_dir}", str(config)], cwd=HERE,
-                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            scalars = next(result_dir.glob("*.sca")).read_text()
-            self.assertIn("scalar VdesConstellationDtn.sat[0].satApp groundHandoffs 0", scalars)
-            self.assertIn("scalar VdesConstellationDtn.shore.app[1] unique 0", scalars)
+            scalar = run_case("GeneratedPasses", Path(output) / config.stem, config)
+            self.assertEqual(scalar("sat[0].satApp", "groundHandoffs"), 0)
+            self.assertEqual(scalar("shore.app[1]", "unique"), 0)
 
 
 if __name__ == "__main__":

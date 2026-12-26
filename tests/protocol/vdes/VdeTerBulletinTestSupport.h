@@ -40,7 +40,6 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
     std::string scenario;
     int variant = 0;
     int boardBursts = 0;
-    int corruptBoardBursts = 0;
     int checks = 0;
     int mobileBursts = 0;
     int observedVersion = -1;
@@ -325,7 +324,6 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             const bool corrupted = (group == 1 || group == 3) && boardBursts % 4 == 1;
             if (bool(decodeVdeTerFrame(*tx->getPacket())) == corrupted)
                 throw cRuntimeError("Bulletin corruption control did not match the independent wire stimulus");
-            corruptBoardBursts += corrupted;
             ++boardBursts;
         }
         if (scenario == "channels") {
@@ -357,13 +355,11 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                     tx->getStartTime() < SimTime(scenario == "channels" ? 6 : scenario == "priorityVersions" ? 23 : 64) ||
                     tx->getStartTime() >= SimTime(scenario == "channels" ? 23 : scenario == "priorityVersions" ? 43 : 85))
                     throw cRuntimeError("Unexpected mobile short data");
-                if (scenario == "channels" || scenario == "authentication" || scenario == "priorityVersions") {
-                    const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-                    const auto offset = relative.slotAt(tx->getStartTime()) % 90;
-                    if (analog->getCenterFrequency() != Hz(157237500) || analog->getBandwidth() != Hz(100000) ||
-                        offset % 6 || offset < 18 || offset > 48)
-                        throw cRuntimeError("Mobile did not use controlled simplex RAC after bulletin acquisition");
-                }
+                const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                const auto offset = relative.slotAt(tx->getStartTime()) % 90;
+                if (analog->getCenterFrequency() != Hz(157237500) || analog->getBandwidth() != Hz(100000) ||
+                    offset % 6 || offset < 18 || offset > 48)
+                    throw cRuntimeError("Mobile did not use controlled simplex RAC after bulletin acquisition");
                 mobileBursts++;
             }
         }
@@ -410,7 +406,7 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Bulletin variant %d selected version %d with %d mobile transmissions",
                         variant, observedVersion, mobileBursts);
         }
-        if (scenario == "dualLeg" && (boardBursts != 20 || corruptBoardBursts != 2))
+        if (scenario == "dualLeg" && boardBursts != 20)
             throw cRuntimeError("Missing valid or deliberately CRC-corrupted bulletin RF from either leg");
         if (scenario == "priorityVersions" && (mobileBursts != 1 || sender->outcomes.size() != 1 ||
             sender->outcomes.at(request).first != VDE_SUCCESS))

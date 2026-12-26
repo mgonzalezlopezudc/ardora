@@ -13,8 +13,7 @@ esac
 folders=()
 while read -r dir; do folders+=("$root/$dir"); done < "$root/.nedfolders"
 export OMNETPP_IMAGE_PATH="$root/images:$INET_ROOT/images:${OMNETPP_IMAGE_PATH:-}"
-# Resolve libARDORA's INET dependency to the same checkout loaded by bin/inet.
-export LD_LIBRARY_PATH="$INET_ROOT/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+library_path="$INET_ROOT/src"
 # Keep MIoT's protocol registrations and NED imports out of ordinary runs.
 extra=()
 if [[ ${1:-} == --miot ]]; then
@@ -28,9 +27,11 @@ if [[ ${1:-} == --miot ]]; then
     fi
     folders+=("$miot/src" "$root/integrations/miot")
     extra+=(-l "$miot/src/MIoT")
-    export LD_LIBRARY_PATH="$INET_ROOT/src:$miot/src:$LD_LIBRARY_PATH"
+    library_path+=":$miot/src"
     export OMNETPP_IMAGE_PATH="$miot/images:$OMNETPP_IMAGE_PATH"
 fi
+# Resolve libARDORA's INET dependency to the same checkout loaded by bin/inet.
+export LD_LIBRARY_PATH="$library_path${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 IFS=:
 # OMNeT++ adds the mode suffix to each -l base name, including test probes.
 command=("$INET_ROOT/bin/inet" "--$mode")

@@ -11,6 +11,11 @@ import ardora.visualizer.base.MaritimeVisualizerBase;
 // and approaches the configured offset only when following a contact.
 // Use one scene owner per OSG canvas.
 //
+// With displayDtnTransfers, a positive dtnAdmitted signal lights the host's
+// custody beacon. A transfer arc requires bundleSubmitted and bundleReceived
+// for the same packet tree within dtnTransferPersistence. A forwarding layer
+// that creates a new packet tree breaks this association.
+//
 simple MaritimeOsgVisualizer extends MaritimeVisualizerBase
 {
     parameters:

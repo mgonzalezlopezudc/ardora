@@ -1,11 +1,8 @@
 %description:
 Send an explicit designated broadcast at its configured slot and reject an expired designation.
 
-%includes:
+%file: test.cc
 #include "FixedAccessTestSupport.h"
-
-%activity:
-EV << "ASM fixed access fixture compiled\n";
 
 %inifile: omnetpp.ini
 

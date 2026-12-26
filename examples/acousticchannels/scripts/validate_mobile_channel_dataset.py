@@ -19,6 +19,42 @@ from validate_channel_dataset import (
 )
 
 
+def parse_bonnmotion_track(contents):
+    """Read one 3D track and verify playback timestamps and the speed bound."""
+    if not re.fullmatch(r"[\x20-\x7e\t]+\n?", contents, re.ASCII):
+        raise DatasetError("track must be one line with ordinary ASCII separators")
+    fields = contents.split()
+    if not fields or len(fields) % 4:
+        raise DatasetError("expected one complete line of time/x/y/z quadruples")
+
+    track = []
+    runtime_max_speed = loaded_max_speed = 0
+    previous_double = 0
+    for index in range(0, len(fields), 4):
+        time = _ticks(fields[index], -9, "track time")
+        seconds = float(fields[index])
+        scaled = seconds * 1e9
+        if scaled > 9.22337203685e18 or math.floor(scaled + 0.5) != time:
+            raise DatasetError("BonnMotion changes or collapses a timestamp")
+        position = tuple(_decimal(value, "coordinate") for value in fields[index+1:index+4])
+        if track:
+            previous_time, previous_position = track[-1]
+            if time <= previous_time or seconds <= previous_double:
+                raise DatasetError("BonnMotion timestamps must increase strictly")
+            differences = (float(a) - float(b) for a, b in zip(position, previous_position))
+            squared_distance = sum(value * value for value in differences)
+            distance = math.sqrt(squared_distance)
+            loaded_max_speed = max(loaded_max_speed, distance / (seconds - previous_double))
+            runtime_max_speed = max(runtime_max_speed, distance / ((time - previous_time) * 1e-9))
+        elif time != 0:
+            raise DatasetError("BonnMotion track must start at tick zero")
+        track.append((time, position))
+        previous_double = seconds
+    if not math.isfinite(loaded_max_speed) or loaded_max_speed < runtime_max_speed:
+        raise DatasetError("BonnMotion maximum speed does not bound playback")
+    return track
+
+
 class MobileChannelDataset(ChannelDataset):
     def __init__(self, directory, byte_limit=64 * 1024**2, row_limit=1_000_000,
                  endpoint_limit=128, link_limit=16_384):
@@ -148,37 +184,7 @@ class MobileChannelDataset(ChannelDataset):
             contents = raw.decode("ascii")
         except UnicodeError as error:
             raise DatasetError("track must contain ASCII text") from error
-        if not re.fullmatch(r"[\x20-\x7e\t]+\n?", contents, re.ASCII):
-            raise DatasetError("track must be one line with ordinary ASCII separators")
-        fields = contents.split()
-        if not fields or len(fields) % 4:
-            raise DatasetError("expected one complete line of time/x/y/z quadruples")
-
-        track = []
-        runtime_max_speed = loaded_max_speed = 0
-        previous_double = 0
-        for index in range(0, len(fields), 4):
-            time = _ticks(fields[index], -9, "track time")
-            seconds = float(fields[index])
-            scaled = seconds * 1e9
-            if scaled > 9.22337203685e18 or math.floor(scaled + 0.5) != time:
-                raise DatasetError("BonnMotion changes or collapses a timestamp")
-            position = tuple(_decimal(value, "coordinate") for value in fields[index+1:index+4])
-            if track:
-                previous_time, previous_position = track[-1]
-                if time <= previous_time or seconds <= previous_double:
-                    raise DatasetError("BonnMotion timestamps must increase strictly")
-                differences = (float(a) - float(b) for a, b in zip(position, previous_position))
-                squared_distance = sum(value * value for value in differences)
-                distance = math.sqrt(squared_distance)
-                loaded_max_speed = max(loaded_max_speed, distance / (seconds - previous_double))
-                runtime_max_speed = max(runtime_max_speed, distance / ((time - previous_time) * 1e-9))
-            elif time != 0:
-                raise DatasetError("BonnMotion track must start at tick zero")
-            track.append((time, position))
-            previous_double = seconds
-        if not math.isfinite(loaded_max_speed) or loaded_max_speed < runtime_max_speed:
-            raise DatasetError("BonnMotion maximum speed does not bound playback")
+        track = parse_bonnmotion_track(contents)
         self.tracks[endpoint_id] = tuple(track)
         self.track_paths.add(path.resolve())
         return endpoint_id, list(track[0][1])

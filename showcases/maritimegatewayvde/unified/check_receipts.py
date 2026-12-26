@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Cross-check gateway learning against both independent shore captures."""
-import json
 import math
 from pathlib import Path
 import re
 import sys
 
-from check import read_events
+from check import check_campaign, read_events
 
 
 SEQUENCE = ["udp", "ter", "sat", "dtn"]
@@ -26,20 +25,26 @@ CASES = {
 }
 
 
-def verify(directory, name):
-    paths, sent, timely, ignored = CASES[name]
+def checked_receipts(directory, name, paths):
     direct = read_events(directory / f"{name}.csv")
     bundles = read_events(directory / f"{name}-dtn.csv")
     handoffs = [r for r in direct if r["event"] == "handoff"]
     if [r["bearer"] for r in handoffs] != paths:
         raise ValueError(f"{name} unexpected path sequence")
-    receipts = {}
+    receipts = []
     for rows, dtn in ((direct, False), (bundles, True)):
         received = [r for r in rows if r["event"] == "receipt"]
         expected = [r["wire_hex"] for r in handoffs if (r["bearer"] == "dtn") == dtn]
         if sorted(r["wire_hex"] for r in received) != sorted(expected):
             raise ValueError(f"{name} incomplete or altered forward delivery")
-        receipts.update({r["wire_hex"]: int(r["time_ticks"]) for r in received})
+        receipts.extend(received)
+    return handoffs, receipts
+
+
+def verify(directory, name):
+    paths, sent, timely, ignored = CASES[name]
+    handoffs, received = checked_receipts(directory, name, paths)
+    receipts = {r["wire_hex"]: int(r["time_ticks"]) for r in received}
     scalars = dict(re.findall(r"^scalar UnifiedObservation\.(?:gateway\.app\[0\]|shore\.app\[3\]) (\w+) (\S+)",
                               (directory / f"{name}.sca").read_text(), re.M))
     checks = dict(timelyReceipts=timely, confirmationTimeouts=len(paths) - timely, ambiguousHandoffs=0)
@@ -63,13 +68,7 @@ def verify(directory, name):
 
 
 def main(root):
-    results = json.loads((root / "results.json").read_text())
-    if len(results) != len(CASES) or {r["config"] for r in results} != set(CASES):
-        raise ValueError("Incomplete receipt campaign")
-    for result in results:
-        if result["status"] or "error" in result:
-            raise ValueError(result)
-        verify(root / result["directory"], result["config"])
+    check_campaign(root, CASES, verify)
 
 
 if __name__ == "__main__":

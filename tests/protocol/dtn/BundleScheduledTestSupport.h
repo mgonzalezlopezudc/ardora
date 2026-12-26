@@ -5,6 +5,7 @@
 #ifndef __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 #define __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 
+#include "BundleTestBytes.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/dtn/BundleUdpCla.h"
@@ -21,15 +22,7 @@ using namespace inet::dtn;
 
 namespace BundleScheduledTest {
 
-inline std::vector<uint8_t> hex(std::string_view text)
-{
-    std::vector<uint8_t> bytes;
-    for (size_t i = 0; i < text.size(); i += 2)
-        bytes.push_back(std::stoul(std::string(text.substr(i, 2)), nullptr, 16));
-    return bytes;
-}
-
-inline const auto initialWire = hex("9f8907040282028203018202820100820100821903e800192ee044d35b4d2"
+inline const auto initialWire = fromHex("9f8907040282028203018202820100820100821903e800192ee044d35b4d2"
                                     "2860101000250000102030405060708090a0b0c0d0e0f44cb6b0867ff");
 
 struct Offer
@@ -160,11 +153,9 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
         role = par("role");
         plan = makeNodePlan(scenario, role);
         auto app = getParentModule();
-        auto cla = app->getSubmodule("cla");
-        if (cla != nullptr) {
-            cla->subscribe("bundleSubmitted", this);
-            cla->subscribe("bundleReceived", this);
-        }
+        auto cla = getModuleByPath("^.cla");
+        cla->subscribe("bundleSubmitted", this);
+        cla->subscribe("bundleReceived", this);
         auto host = app->getParentModule();
         for (int i = 0; i < host->getSubmoduleVectorSize("ppp"); ++i)
             host->getSubmodule("ppp", i)->getSubmodule("ppp")->subscribe(packetSentToLowerSignal, this);
@@ -303,7 +294,6 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
   public:
     ~BundleScheduledFixtureProbe() override
     {
-        unsubscribeAll();
         cancelAndDelete(action);
     }
 };

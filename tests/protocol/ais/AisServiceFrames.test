@@ -1,0 +1,187 @@
+%description:
+Deliver short Message 14 texts and two- and three-slot Message 6 payloads over
+the radio. Class B CS acknowledges Message 12 at the VHF link (M.1371-6 A7-3.5)
+and delivers only the single-slot text to its application.
+
+%extraargs: -r 0..5
+
+%includes:
+#include "AisCheck.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
+{
+    AisSocket socket;
+    cMessage *timer = nullptr;
+    int variant = 0;
+    int deliveries = 0;
+    int completions = 0;
+    int transmissions = 0;
+    bool sender = false;
+    bool bound = false;
+    uint64_t requestId = 0;
+
+    void initialize() override
+    {
+        variant = par("variant");
+        sender = getParentModule()->isName("ship");
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        timer = new cMessage("bind");
+        scheduleAt(SimTime(130), timer);
+        getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == timer)
+            socket.bind();
+        else
+            socket.processMessage(message);
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(!bound && result == AIS_SUCCESS);
+        bound = true;
+        if (!sender)
+            return;
+        if (variant < 2)
+            requestId = socket.broadcastSafety(variant == 0 ? "A" : "AB");
+        else if (variant < 4)
+            requestId = socket.addressedBinary(244001002, 0, 0, 0, std::vector<uint8_t>(variant == 2 ? 50 : 40));
+        else {
+            bool rejected = false;
+            try {
+                socket.addressedSafety(244001002, 0, std::string("A\0B", 3));
+            }
+            catch (const cRuntimeError& error) {
+                rejected = std::string(error.what()).find("Embedded NUL") != std::string::npos;
+            }
+            AIS_CHECK(rejected);
+            requestId = socket.addressedSafety(244001002, 0, std::string(variant == 4 ? 20 : 10, 'A'));
+            AIS_CHECK(requestId == 1);
+        }
+    }
+
+    void socketClosed() override {}
+    void addressedCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(sender && variant >= 2 && id == requestId && result == AIS_SUCCESS);
+        ++completions;
+    }
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(sender && variant < 2 && id == requestId && result == AIS_SUCCESS);
+        ++completions;
+    }
+    void addressedReceived(const AisAddressedMessage& message, int) override
+    {
+        AIS_CHECK(!sender && variant >= 2 && message.getMmsi() == 244001001 && message.getDestination() == 244001002);
+        if (variant < 4) {
+            const auto& binary = dynamic_cast<const AisBinaryAddressed&>(message);
+            AIS_CHECK(binary.getApplicationDataArraySize() == (variant == 2 ? 50 : 40));
+            for (size_t i = 0; i < binary.getApplicationDataArraySize(); ++i)
+                AIS_CHECK(binary.getApplicationData(i) == 0);
+        }
+        else
+            AIS_CHECK(std::string(dynamic_cast<const AisSafetyAddressed&>(message).getText()) == "AAAAAAAAAA");
+        ++deliveries;
+    }
+    void broadcastReceived(const AisBinaryBroadcast&, int) override { throw cRuntimeError("Unexpected binary broadcast"); }
+    void safetyBroadcastReceived(const AisSafetyBroadcast& message, int) override
+    {
+        AIS_CHECK(!sender && variant < 2 && message.getMmsi() == 244001001);
+        AIS_CHECK(std::string(message.getText()) == (variant == 0 ? "A" : "AB"));
+        ++deliveries;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    {
+        const auto frame = check_and_cast<const physicallayer::ITransmission *>(object)->getPacket();
+        const auto message = decodeAisFrame(*frame);
+        AIS_CHECK(message);
+        const auto id = message->getMessageId();
+        if (id == 6 || id == 12 || id == 14) {
+            static const int bits[] = {105, 112, 544, 464, 248, 192};
+            AIS_CHECK(sender && id == (variant < 2 ? 14 : variant < 4 ? 6 : 12));
+            AIS_CHECK(frame->getDataLength() == b(bits[variant]));
+            ++transmissions;
+        }
+        else if (id == 7 || id == 13) {
+            AIS_CHECK(!sender && variant >= 2 && id == (variant < 4 ? 7 : 13));
+            ++transmissions;
+        }
+    }
+
+    using cListener::finish;
+
+    void finish() override
+    {
+        AIS_CHECK(bound && completions == int(sender));
+        AIS_CHECK(transmissions == int(sender || variant >= 2));
+        AIS_CHECK(deliveries == int(!sender && variant != 4));
+    }
+
+  public:
+    ~Probe() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Probe);
+
+%activity:
+EV << "Service frame probe compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Probe like IApp
+{
+    parameters:
+        int variant;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; hasApp = true; }
+        peer: AisVessel { mmsi = 244001002; hasApp = true; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 190s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 0m
+*.peer.mobility.initialX = 0m
+*.peer.mobility.initialY = 1200m
+*.ship.reporting.navigationStatus = 0
+*.ship.profile = "classA"
+*.peer.profile = ${case} >= 4 ? "classBCs" : "classA"
+**.app.typename = "Probe"
+**.app.variant = ${case=0..5}
+
+%contains: stdout
+Run statistics: total 6, successful 6

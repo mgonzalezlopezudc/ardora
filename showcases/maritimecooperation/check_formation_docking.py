@@ -63,16 +63,7 @@ def formation(name, data):
             distance = math.dist(leader.state(sent)[0], follower.state(sent)[0])
             assert abs(received - sent - 176000000 - round(distance / 1500 * NANO)) <= 1
         # Reuse the two-vehicle trajectory checker with the matching probe.
-        pair = {}
-        for axis in "XY":
-            for vehicle in ("first", "second"):
-                signal = f"{vehicle}{axis}:vector"
-                pair["probe", signal] = data[f"probe[{i}]", signal]
-        pair["probe", "separation:vector"] = data[f"probe[{i}]", "separation:vector"]
-        for role, name_in_network in (("first", "leader"), ("second", host)):
-            pair[f"{role}.mobility", "waypointReached:vector"] = data.get(
-                (f"{name_in_network}.mobility", "waypointReached:vector"), [])
-        check_samples(pair, [leader, follower], end)
+        check_samples(data, [leader, follower], end, f"probe[{i}]", ("leader", host))
         for t, _ in data[f"probe[{i}]", "secondX:vector"]:
             leader_position, _ = leader.state(t)
             position, _ = follower.state(t)

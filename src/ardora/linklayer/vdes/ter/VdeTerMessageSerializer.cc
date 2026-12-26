@@ -168,6 +168,10 @@ const Ptr<Chunk> VdeTerMessageSerializer::deserializeFields(MemoryInputStream& s
         const auto position = stream.getPosition();
         const auto type = stream.readByte();
         stream.seek(position);
+        if (type != 92 && type != 93) {
+            data->markIncorrect();
+            return data;
+        }
         data->setMessageType(type);
         const auto acknowledged = type == 92;
         const auto size = readHeader(stream, *data, acknowledged ? ACKNOWLEDGED_SHORT_HEADER_BYTES : SHORT_DATA_HEADER_BYTES);

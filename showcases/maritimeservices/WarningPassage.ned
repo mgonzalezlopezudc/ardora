@@ -29,7 +29,7 @@ network WarningPassage
             terMac.firstAscPosition = index == 0 ? 9 : 12;
             terMac.lastAscPosition = index == 0 ? 11 : 14;
             terMac.firstAllocationLane = index == 0 ? 1 : 3;
-            terMac.uplinkLanes = index == 0 ? 2 : 5;
+            terMac.uplinkLanes = default(index == 0 ? 2 : 5);
             mobility.initialX = index == 0 ? -800m : 800m;
             mobility.initialY = 0m;
             mobility.initialZ = 0m;

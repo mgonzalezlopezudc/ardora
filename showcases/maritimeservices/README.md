@@ -47,9 +47,12 @@ it, schedules bursts and checks acknowledgements.
 | `Earlier` | West submits the cancellation at 385 s | 388.213 s | 108.213 s |
 | `Passage` | West submits it at 386 s | Still missing at 720 s | 440 s through the end of the run |
 | `Recovery` | The ship also queries east at 470 s | 479.466 s | 199.466 s |
+| `AutoRecovery` | The ship queries on the change of controller | 397.866 s | 117.866 s |
+| `AutoNoFile` | East acknowledges the automatic query but has no file | Still missing at 720 s | 440 s through the end of the run |
+| `AutoEarlier` | West submits at 385 s with automatic queries enabled | 388.213 s | 108.213 s |
 | `Replay` | East repeats the cancellation and then the original issue | 479.466 s | 199.466 s |
 
-These are seed-set 0, run 0 observations. All four ships accept the issue
+These are seed-set 0, run 0 observations. All seven runs deliver the issue
 at 123.893 s. In the first two runs, the one-second change moves the
 transfer to a later radio opportunity. Enable `**.terMac.cmdenv-log-level =
 info` to see fragment attempts. In `Passage`, west gets `VDE_NO_ACK` for
@@ -72,6 +75,30 @@ checks that delayed delivery of the original cannot reinstate it. In
 `Outside` the ship accepts a different named area and therefore excludes
 all four received datasets. This is a general-area name comparison.
 The model does not evaluate polygons along a route.
+
+### Ask the next controller automatically
+
+`AutoRecovery` extends `Passage` with `*.ship.terApp.queryOnHandover = true`.
+At 388.8 s the ship changes controller from 2240001 to 2240002.
+Its MAC signals the new station identity to the warning application.
+The application has an active warning and submits one query. The ship
+transmits it at 394.08 s, while west is still retrying its transfer.
+East acknowledges the query, obtains its own allocation and sends the
+cancellation. Compare the ship's `queryCount`, `requestsSucceeded`,
+`lastProvider` and `warningsActive` in the three automatic runs.
+
+The [handover probe](../../tests/protocol/vdes/vde-ter-warning-handover.md)
+checks which bulletin applies. The [crossing probe](../../tests/protocol/vdes/vde-ter-downlink.md#follow-the-cancellation-across-stations)
+checks the actual transmissions. The service checker also starts the
+final leg 24 s earlier. The query advances to 364.8 s and the ship
+accepts the cancellation at 373.866 s. The shore schedules stay fixed.
+
+This policy is off by default. It ignores first acquisition, refreshes
+from the same controller and acquisition after an interval without a
+selected controller. Explicitly scheduled requests remain independent.
+The query and single-file reply are exercise conventions. A station
+cannot supply a complete list of outstanding warnings through this
+exchange.
 
 ### Which warning survives a cancellation?
 

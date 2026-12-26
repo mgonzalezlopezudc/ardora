@@ -16,3 +16,72 @@ sequenceDiagram
 In the controlled simplex map, ASC slot 84 precedes DSCH slots 85–89. For an expected continuation, shore transmits the new assignment before it knows the acknowledgment's bitmap. It computes the next fragment positions after the acknowledgment opportunity. If shore expected the segment to end and receives a NACK, the next legal ASC announces a later granted retry frame. The same timing applies when the final acknowledgment is lost. A ship retains its completed reassembly history through this recovery interval so it can acknowledge the repeated fragments with one application delivery.
 
 `M20922VdeTerShoreToShip.test` checks five variants. Loss in an intermediate row exercises the advance ASC renewal and selective DSCH acknowledgment. Final-row fragment loss, final acknowledgment loss, and two lost final acknowledgments exercise delayed retry, duplicate suppression, deadline failure, and fresh access. The fifth variant removes the announcement from the received initial composite and checks that the assignment cannot open a receive association on its own. The second vessel does not deliver addressed traffic in any variant.
+
+## Trace an S-124 warning
+
+A ship can display a warning even when the sender times out. To see the
+difference, run [the session test](M20922VdeTerWarningSession.test) from
+the repository root after building the matching ARDORA and INET libraries.
+
+```bash
+source ./setenv
+MODE=release tests/run-test tests/protocol/vdes/M20922VdeTerWarningSession.test
+MODE=debug tests/run-test tests/protocol/vdes/M20922VdeTerWarningSession.test
+```
+
+The test runs the first 140 s of the [Passage scenario](../../../showcases/maritimeservices/README.md).
+At 120 s the western station sends [issue.gml](../../../showcases/maritimeservices/issue.gml).
+A probe observes each transmission at the radio medium and checks the same
+bytes at the other radio's output. Only then can it discard a selected
+packet before the receiving medium access control (MAC) module processes it.
+The probe compares delivery at the ship's socket, activation by the warning
+application and the result returned to the shore socket.
+
+| Run | Packet discarded | Expected transfer and result |
+|---|---|---|
+| 0 | None | Ten fragments, one delivery and a positive acknowledgement (ACK). Shore reports success on receiving the ACK. |
+| 1 | Tenth fragment | The newest negative acknowledgement (NACK) mask is `0x0200`. Only fragment number 9 returns, as a new start at position 1. The ship activates the warning and sends masks `0x0200, 0, 0` from oldest to newest. Shore reports success. |
+| 2 | First ACK | Shore repeats all ten fragments. The ship has already delivered the warning. It sends another ACK without delivering a duplicate. Shore reports success on the second ACK. |
+| 3 | Both ACKs | The ship still activates the warning once. Shore reports `VDE_NO_ACK` at 129.601 s, the start of frame 54 plus the model's 1 ms allowance. |
+
+### How the test derives the expected bytes and times
+
+The following references are to [ITU-R M.2092-2](https://www.itu.int/rec/R-REC-M.2092-2-202602-I/en).
+The probe reads byte offsets directly and computes slot boundaries from
+2/75 s per slot, independently of ARDORA's codecs and slot map.
+
+* Annex 4 §4.28.4, Figure 35 and Tables 37 and 39 describe the paired
+  announcement and grant. The 24-byte Message 90 carries both original and
+  immediate endpoints, priority zero and terminal capabilities 2. Message 4
+  assigns logical channels 3 and 4, Link ID 17 and a one-frame delay.
+* Annex 4 §4.8 distinguishes announcement (ASC), data (DC) and reply (DSCH)
+  slots. In this controlled simplex scenario the western station uses ASC
+  slot 54 in frame 50. Data follows in frame 51 at slots 1, 7, …, 55 and
+  the reply at slot 85. Frames and slots here count from zero at simulation
+  start, with 90 slots per frame. Recovery uses the same assignment slot in
+  frame 52 and lane in frame 53. These are scenario choices.
+* Annex 4 Table 54 gives the unsigned segment header. Transaction zero and
+  a 2,054-byte payload give `00 00 08 06`. Annex 2 Table 8 gives 1,872
+  information bits for [Link ID 17](vde-ter-phy-resources.md). This leaves
+  215 bytes after the 15-byte fragment header and four CRC bytes.
+  The probe compares nine 215-byte ranges and one 123-byte range against
+  the header and original file, with Messages 74, 75 and 76 and padding 81
+  as applicable (Annex 4 §§4.9.10–13).
+* The probe checks the 157.2375 MHz centre frequency, 100 kHz bandwidth
+  and duration of 1,984 symbols at 76,800 symbols/s. For each session burst
+  the 234-byte block including padding and CRC must give zero remainder
+  under Annex 4 §4.10 and Annex 2 §1.2.5. The model's Link ID prefix is
+  outside the block.
+* Annex 4 Table 38 gives the exact ten-fragment loss example in run 1.
+  The three masks refer to consecutive frames. Two frames later the same
+  bit has moved to the oldest mask. A check of just the latest mask would
+  miss a receiver that cleared the history too soon.
+
+Annex 4 §4.18 describes continuing as if acknowledged after missing a
+reply and stopping after three frames without an ACK. Section 4.28.4
+retains the allocation pending confirmation or the retry limit. The
+specific replay of a final group, retry slot and deadline allowance
+exercise ARDORA's policy. The probe checks both MACs' active bulletin
+identity and expiry and the ship's simplex permissions. It does not
+independently decode bulletin fragments, evaluate channel quality,
+simulate fading or follow the later cell crossing and cancellation.

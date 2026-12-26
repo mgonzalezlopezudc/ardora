@@ -82,6 +82,19 @@ uv run --with lxml python showcases/maritimeservices/check.py --schema /path/to/
 Schema validity cannot establish
 the legal effect of a cancellation or the correctness of a radio transfer.
 
+### W2 follow-up after the review
+
+The [S-124 session test](../../tests/protocol/vdes/vde-ter-downlink.md#trace-an-s-124-warning)
+adds direct evidence for the first western issue. It checks the active
+bulletin, transmitted grant and slots, fragment bytes at both radios,
+three acknowledgement masks, ship delivery and shore completion.
+Dropping the tenth fragment requires selective recovery. Dropping both
+final replies leaves one active warning while shore times out. A release
+run with the receiver's oldest mask forced to zero failed on the retry
+reply even though the ship had activated the warning. The original W2
+assessment above still applies to the later cancellation, eastern recovery
+and maximum-size exercise.
+
 ## Delay-tolerant and underwater links
 
 [U](../../tests/maritime/acoustic_services.py) compares independent runs

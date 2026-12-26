@@ -107,6 +107,10 @@ The checker pads an issue with XML whitespace to exactly 65,535 bytes,
 allows 180 s for the transfer, and checks delivery. It rejects a
 65,536-byte segment and a broken cancellation link.
 
+To see how a warning can reach the ship while shore reports a timeout,
+[trace the first issue through the radio and both sockets](../../tests/protocol/vdes/vde-ter-downlink.md#trace-an-s-124-warning).
+The four runs isolate a missing fragment and lost acknowledgements.
+
 ## Has the route been opened?
 
 Run `Routes` and `NoReceipt` on the same VDE network. West uploads a

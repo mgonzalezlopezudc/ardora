@@ -1,0 +1,348 @@
+%description:
+Follow the first S-124 issue in WarningPassage from its on-air announcement
+through the ship's socket and the shore confirmation. Omit a data fragment,
+one final reply, or both replies at the receiving MAC boundary.
+
+%file: fixture.ned
+import ardora.showcases.maritimeservices.WarningPassage;
+
+channel WarningPassageTap extends ned.IdealChannel
+{
+    @class(::WarningPassageTap);
+}
+
+simple WarningSessionProbe
+{
+    parameters:
+        int loss;
+        @class(::WarningSessionProbe);
+}
+
+network WarningSessionFixture extends WarningPassage
+{
+    submodules:
+        probe: WarningSessionProbe;
+}
+
+%inifile: omnetpp.ini
+include ../../../../../showcases/maritimeservices/omnetpp.ini
+
+[Config Session]
+extends = Passage
+network = WarningSessionFixture
+sim-time-limit = 140s
+*.probe.loss = ${case=0,1,2,3}
+
+%extraargs: -c Session -r 0..3
+
+%file: observer.cc
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <iterator>
+#include <utility>
+#include <vector>
+
+#include "inet/common/packet/Packet.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerDataFragment_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+using namespace inet::vdes::ter;
+
+class WarningPassageTap : public cIdealChannel
+{
+  public:
+    std::function<bool(cMessage *)> discard;
+
+    Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        Result result;
+        result.discard = discard(message);
+        return result;
+    }
+};
+
+Define_Channel(WarningPassageTap);
+
+class WarningSessionProbe : public cSimpleModule, public cListener
+{
+    using Bytes = std::vector<uint8_t>;
+    static constexpr uint32_t west = 2240001;
+    static constexpr uint32_t vessel = 224990081;
+    // The scenario starts on a UTC minute boundary. The issue is submitted at
+    // 120 s in frame 50. West uses lane 1, data LC 3 and signalling LC 4.
+    static constexpr int initialFrame = 51;
+    static constexpr int capacity = 215; // 234 minus 4 CRC and 15 header bytes
+    enum Loss { NONE, TENTH, FIRST_REPLY, BOTH_REPLIES };
+    int loss = NONE;
+    Bytes segment;
+    const IRadio *shoreRadio = nullptr;
+    const IRadio *shipRadio = nullptr;
+    const VdeTerMac *shoreMac = nullptr;
+    const VdeTerMac *shipMac = nullptr;
+    int grants = 0, fragments = 0, replies = 0, losses = 0;
+    int deliveries = 0, changes = 0, completions = 0;
+    Bytes inFlight;
+    bool toShip = false;
+    simtime_t burstEnd;
+    simtime_t deliveryTime;
+    simtime_t finalReply;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    static void require(bool condition, const char *why)
+    {
+        if (!condition)
+            throw cRuntimeError("S-124 session at %s: %s", simTime().str().c_str(), why);
+    }
+
+    static simtime_t boundary(int slot)
+    {
+        // Round the absolute boundary just once. Each slot spans 2/75 s.
+        return SimTime(slot * 2 / 75) + SimTime::fromRaw((int64_t(slot * 2 % 75) * SimTime::getScale() + 37) / 75);
+    }
+
+    static uint32_t number(const Bytes& bytes, size_t index, size_t count)
+    {
+        uint32_t value = 0;
+        while (count--)
+            value = (value << 8) | bytes.at(index++);
+        return value;
+    }
+
+    static void checkCrc(const Bytes& b)
+    {
+        // Annex 2 §1.2.5. Include the received CRC but omit the Link ID.
+        uint32_t remainder = 0xffffffffu;
+        for (size_t i = 1; i < b.size(); ++i) {
+            remainder ^= uint32_t(b[i]) << 24;
+            for (int bit = 0; bit < 8; ++bit)
+                remainder = (remainder << 1) ^ (remainder & 0x80000000u ? 0x04c11db7u : 0u);
+        }
+        require(remainder == 0, "invalid block CRC");
+    }
+
+    static void checkPadding(const Bytes& b, size_t first)
+    {
+        require(std::all_of(b.begin() + first, b.end() - 4, [](auto byte) { return byte == 81; }),
+                "expected type-81 padding before the block CRC");
+    }
+
+    // Offsets include the Link ID byte at index 0. Read on-air bytes without
+    // calling the ARDORA segment, message, slot-map or frame codecs.
+    void checkGrant(const Bytes& b, int slot)
+    {
+        const bool initial = grants == 0;
+        require(toShip && grants == replies && grants < (loss == NONE ? 1 : 2), "unexpected assignment");
+        require(slot == (initialFrame - 1 + 2 * grants) * 90 + 54, "assignment outside expected ASC");
+        if (initial)
+            require(b[1] == 90 && number(b, 2, 2) == 24 && number(b, 4, 4) == west &&
+                    number(b, 8, 4) == west && number(b, 12, 4) == vessel && number(b, 16, 4) == vessel &&
+                    b[20] == 0 && number(b, 21, 4) == 2,
+                    "wrong announcement length, endpoints, priority or capability");
+        const size_t start = initial ? 25 : 1;
+        require(b[start] == 4 && number(b, start + 1, 2) == 17 && number(b, start + 3, 4) == west &&
+                number(b, start + 7, 4) == vessel && b[start + 11] == 3 && b[start + 12] == 4 &&
+                b[start + 13] == 17 && b[start + 14] == 1 && b[start + 15] == 0,
+                "assignment does not identify this session, lane, mode and activation");
+        checkPadding(b, start + 17);
+        ++grants;
+        fragments = 0;
+    }
+
+    int expectedFragments() const { return grants == 2 && loss == TENTH ? 1 : 10; }
+
+    void checkFragment(const Bytes& b, int slot)
+    {
+        require(toShip && grants == replies + 1 && fragments < expectedFragments(), "fragment without a grant");
+        require(slot == (initialFrame + 2 * replies) * 90 + 1 + 6 * fragments, "wrong DC slot");
+        // A selective retry resets the position within this frame. Its
+        // fragment number still identifies the same bytes in the segment.
+        const int position = ++fragments;
+        const int ordinal = expectedFragments() == 1 ? 9 : position - 1;
+        const auto offset = ordinal * capacity;
+        const auto length = std::min<size_t>(capacity, segment.size() - offset);
+        const auto type = position == 1 ? 74 : position == expectedFragments() ? 76 : 75;
+        require(b[1] == type && number(b, 2, 2) == 15 + length && number(b, 4, 4) == west &&
+                b[8] == 0 && number(b, 9, 4) == vessel && b[13] == expectedFragments(), "wrong data envelope");
+        require(b[14] == (type == 75 ? position : ordinal) && b[15] == (type == 75 ? ordinal : 0),
+                "wrong position, fragment number or continuation");
+        require(std::equal(segment.begin() + offset, segment.begin() + offset + length, b.begin() + 16),
+                "fragment does not carry the expected range of the original segment");
+        checkPadding(b, 16 + length);
+    }
+
+    void checkReply(const Bytes& b, int slot)
+    {
+        require(!toShip && grants == replies + 1 && fragments == expectedFragments(), "reply with missing data transmissions");
+        require(slot == (initialFrame + 2 * replies) * 90 + 85, "wrong DSCH slot");
+        require(b[1] == 13 && number(b, 2, 2) == 21 && number(b, 4, 4) == vessel &&
+                number(b, 8, 4) == west && b[12] == 0, "wrong reply addressing");
+        // Table 38 puts the latest mask last. The retry occurs two frames later.
+        const bool missing = loss == TENTH && replies == 0;
+        require(number(b, 13, 2) == (loss == TENTH && replies == 1 ? 0x0200 : 0) &&
+                number(b, 15, 2) == 0 && number(b, 17, 2) == (missing ? 0x0200 : 0),
+                "wrong current or historical NACK mask");
+        require(b[20] == 0 && b[21] == 0, "unexpected link or power change");
+        checkPadding(b, 22);
+        require(deliveries == (missing ? 0 : 1) && changes == deliveries, "wrong ship state before reply");
+        ++replies;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = tx->getTransmitterRadio();
+        if (radio != shoreRadio && radio != shipRadio)
+            return;
+        const auto b = tx->getPacket()->peekDataAsBytes()->getBytes();
+        if (b.at(0) == 11) // bulletin
+            return;
+        require(inFlight.empty() && b.size() == 235 && b[0] == 17, "overlap or unexpected link mode");
+        checkCrc(b);
+        const auto advertised = shoreMac->getActiveBoard();
+        const auto selected = shipMac->getActiveBoard();
+        require(advertised && selected && advertised->identity == VdeTerMac::BoardKey{west, 1, 1} &&
+                selected->identity == advertised->identity && selected->received < simTime() &&
+                selected->expiry == advertised->expiry && selected->expiry > simTime() &&
+                selected->value.mobileTransmit && !selected->value.duplex && !selected->value.sharingSimplex,
+                "ship and shore must share the active west simplex bulletin");
+        const auto band = check_and_cast<const INarrowbandSignalAnalogModel *>(tx->getAnalogModel());
+        require(band->getCenterFrequency().get() == 157237500 && band->getBandwidth().get() == 100000,
+                "wrong physical band for the controlled simplex issue");
+        toShip = radio == shoreRadio;
+        const int slot = std::lround(tx->getStartTime().dbl() * 37.5);
+        burstEnd = tx->getEndTime();
+        require(tx->getStartTime() == boundary(slot) && burstEnd - tx->getStartTime() == SimTime(1984) / 76800,
+                "off-grid RF burst");
+        if (b[1] == 90 || b[1] == 4)
+            checkGrant(b, slot);
+        else if (b[1] >= 74 && b[1] <= 76)
+            checkFragment(b, slot);
+        else
+            checkReply(b, slot);
+        inFlight = b;
+    }
+
+    bool atReceiver(cMessage *message, bool ship)
+    {
+        const auto packet = check_and_cast<Packet *>(message);
+        require(!packet->hasBitError(), "unexpected error before introducing the controlled loss");
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        require(!inFlight.empty() && ship == toShip && inFlight == bytes &&
+                simTime() >= burstEnd && simTime() < burstEnd + SimTime(1, SIMTIME_MS),
+                "RF burst did not match the receiving radio output");
+        inFlight.clear();
+        // Erase only the selected radio output. The corresponding RF burst
+        // and all observations at the other station are left intact.
+        const bool drop = ship ? loss == TENTH && grants == 1 && bytes[1] == 76 :
+                          loss == BOTH_REPLIES || (loss == FIRST_REPLY && replies == 1);
+        if (drop)
+            ++losses;
+        else if (!ship && number(bytes, 17, 2) == 0)
+            finalReply = simTime();
+        return drop;
+    }
+
+    bool atSocket(cMessage *message, bool ship)
+    {
+        if (auto indication = dynamic_cast<VdeServiceIndication *>(message)) {
+            if (indication->getOperation() == VDE_SEND) {
+                ++completions;
+                require(!ship && indication->getRequestId() == 1 && completions == 1, "wrong sender request");
+                if (loss == BOTH_REPLIES)
+                    require(indication->getResult() == VDE_NO_ACK &&
+                            simTime() == boundary((initialFrame + 3) * 90) + SimTime(1, SIMTIME_MS),
+                            "missing acknowledgement must end at the history deadline");
+                else
+                    require(indication->getResult() == VDE_SUCCESS && simTime() == finalReply,
+                            "confirmation without receiving the final ACK");
+            }
+            return false;
+        }
+        auto data = check_and_cast<Packet *>(message)->peekAtFront<VdeTerSegmentData>();
+        ++deliveries;
+        require(ship && deliveries == 1 && data->getSourceId() == west && data->getDestinationId() == vessel &&
+                data->getTransactionSequence() == 0 && data->getPayloadArraySize() == segment.size() - 4,
+                "wrong or repeated delivery");
+        require(inFlight.empty() && simTime() >= burstEnd && simTime() < burstEnd + SimTime(1, SIMTIME_MS) &&
+                fragments == expectedFragments() && grants == (loss == TENTH ? 2 : 1),
+                "delivery before gap recovery or after retransmitting a complete segment");
+        for (size_t i = 0; i < data->getPayloadArraySize(); ++i)
+            require(data->getPayload(i) == segment[4 + i], "reassembled warning changed");
+        deliveryTime = simTime();
+        return false;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t active, cObject *) override
+    {
+        require(active == 1 && deliveries == 1 && simTime() == deliveryTime, "warning was not activated on delivery");
+        ++changes;
+    }
+
+    static void tap(cGate *output, std::function<bool(cMessage *)> observe)
+    {
+        auto destination = output->getNextGate();
+        output->disconnect();
+        auto channel = check_and_cast<WarningPassageTap *>(cChannelType::get("WarningPassageTap")->create("observe"));
+        channel->discard = std::move(observe);
+        output->connectTo(destination, channel);
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        std::ifstream file("../../../../../showcases/maritimeservices/issue.gml", std::ios::binary);
+        // Table 54. First unsigned transaction, then the 2,054-byte payload length.
+        segment = {0, 0, 0x08, 0x06};
+        segment.insert(segment.end(), std::istreambuf_iterator<char>(file), {});
+        require(segment.size() == 2058, "expected the 2,054-byte issue dataset");
+        loss = par("loss");
+        auto network = getParentModule();
+        for (bool ship : {false, true}) {
+            auto node = ship ? network->getSubmodule("ship") : network->getSubmodule("shore", 0);
+            auto radio = node->getSubmodule("terRadio");
+            (ship ? shipRadio : shoreRadio) = check_and_cast<IRadio *>(radio->getSubmodule("transmitter"));
+            tap(radio->gate("receiveOut", 2), [this, ship](auto m) { return atReceiver(m, ship); });
+            auto mac = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
+            (ship ? shipMac : shoreMac) = mac;
+            tap(mac->gate("appOut"), [this, ship](auto m) { return atSocket(m, ship); });
+        }
+        network->getSubmodule("ship")->getSubmodule("terApp")->subscribe("activeWarnings", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+    }
+
+    void finish() override
+    {
+        require(grants == (loss == NONE ? 1 : 2) && replies == grants && inFlight.empty() &&
+                losses == (loss == BOTH_REPLIES ? 2 : loss == NONE ? 0 : 1), "unexercised transfer or loss");
+        require(deliveries == 1 && changes == 1 && completions == 1, "missing or repeated application events");
+        std::cout << "S-124 radio and socket observations passed" << std::endl;
+    }
+
+  public:
+    ~WarningSessionProbe() override { unsubscribeAll(); }
+};
+
+Define_Module(WarningSessionProbe);
+
+%contains: stdout
+S-124 radio and socket observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

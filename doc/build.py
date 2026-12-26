@@ -68,18 +68,32 @@ def style_ned(generated):
         page.write_text(html)
 
 
-def build_manual(source, check=False):
-    source.mkdir()
-    (source / "index.rst").symlink_to(ROOT / "doc/index.rst")
+def link_to(path, target):
+    # A moved worktree must not keep reading sources from its previous path.
+    if path.is_symlink() and path.readlink() != target:
+        path.unlink()
+    if not path.is_symlink():
+        path.symlink_to(target, target_is_directory=target.is_dir())
+
+
+def write_if_changed(path, text):
+    # Sphinx uses modification times to decide which sources to read again.
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+
+
+def build_manual(source, check=False, output=OUT):
+    source.mkdir(exist_ok=True)
+    link_to(source / "index.rst", ROOT / "doc/index.rst")
     for path in ("doc/src", "doc/project", "tutorials", "showcases", "images"):
         target = source / path
         target.parent.mkdir(exist_ok=True)
-        target.symlink_to(ROOT / path)
+        link_to(target, ROOT / path)
 
     # Reuse the tested installation steps and the compatibility matrix.
     readme = (ROOT / "README.md").read_text()
     install = readme[readme.index("## Build and run on Linux"):readme.index("### Reproduce the three replays")]
-    (source / "install.md").write_text(install.replace("## ", "# ", 1).replace("### ", "## "))
+    write_if_changed(source / "install.md", install.replace("## ", "# ", 1).replace("### ", "## "))
     compatibility = (ROOT / "COMPATIBILITY.md").read_text()
     compatibility = compatibility.replace("README.md#build-and-run-on-linux", "install.md")
     compatibility = compatibility.replace('href="README.md"', 'href="index.html"')
@@ -88,14 +102,42 @@ def build_manual(source, check=False):
     # pages when building the standalone manual.
     compatibility = re.sub(r"\[(\w+)\]\(https://mgonzalezlopezudc\.github\.io/ardora/ned/ardora\.[\w.]+\.\1\.html\)",
                            r"{ned}`\1`", compatibility)
-    (source / "COMPATIBILITY.md").write_text(compatibility)
+    write_if_changed(source / "COMPATIBILITY.md", compatibility)
     builder = "dummy" if check else "html"
-    output = source.parent / "check" if check else OUT
+    if check:
+        output = source.parent / "check"
     subprocess.run(["sphinx-build", "-W", "-q", "-b", builder, "-c", "doc",
                     "-d", source.parent / "doctrees", source, output], check=True)
 
 
+def preview_manual():
+    work = ROOT / "out/preview"
+    html = work / "html"
+    html.mkdir(parents=True, exist_ok=True)
+    for folder, page in (("ned", "index.html"), ("cpp", "annotated.html")):
+        if not (OUT / folder / page).is_file():
+            raise SystemExit("Run make docs first to generate the NED and C++ references.")
+        link_to(html / folder, OUT / folder)
+
+    # NED roles resolve against generated filenames at read time. Read them
+    # again after regenerating the reference or changing our Sphinx hooks.
+    cache = work / "doctrees/environment.pickle"
+    inputs = (OUT / "ned/index.html", ROOT / "doc/conf.py", Path(__file__))
+    if cache.exists() and any(path.stat().st_mtime_ns > cache.stat().st_mtime_ns for path in inputs):
+        cache.unlink()
+    try:
+        build_manual(work / "manual", output=html)
+    except subprocess.CalledProcessError:
+        # A failed read can leave a cached page whose warning would disappear.
+        cache.unlink(missing_ok=True)
+        raise
+    print(f"Open {html / 'index.html'}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--preview"]:
+        preview_manual()
+        sys.exit(0)
     if sys.argv[1:] == ["--check"]:
         with TemporaryDirectory() as directory:
             build_manual(Path(directory) / "manual", check=True)

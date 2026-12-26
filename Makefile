@@ -25,9 +25,12 @@ clean:
 check: all
 	INET_ROOT="$(INET_ROOT)" python3 showcases/maritime/run_demo.py
 
-.PHONY: docs publish-docs
+.PHONY: docs preview-manual publish-docs
 docs:
 	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py
+
+preview-manual:
+	uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py --preview
 
 publish-docs:
 	bash doc/publish.sh

@@ -5,7 +5,7 @@ reports in 180 s. Add a synthetic 150 m ridge halfway along the same
 path. In `Headland`, shore decodes none. The transmitting vessel and its
 schedule are unchanged.
 
-Run the four propagation cases and the hydrographic scenarios from
+Run the fixed and moving radio cases and the hydrographic scenarios from
 the ARDORA root after a release build.
 
 ```bash
@@ -52,6 +52,89 @@ library stay outside ARDORA. With `PYTHONPATH` including the library's
 pinned implementation passed its 63 reference cases in the development
 environment. From this directory run `python3 paths.py` to regenerate
 `paths.inc`. The shipped inputs require no external propagation package.
+
+## Follow a ship through the shadow
+
+Shore goes **99.813 s between decoded reports** in `TrackRidge`. The
+ship keeps transmitting during this gap. It sends nine reports whose
+signals reach shore below the chosen receiver sensitivity.
+
+![The open-water run delivers 26 reports. Nine consecutive signals fall below the receiver threshold behind the ridge.](crossing.svg)
+
+Run the command at the top of this page to get `crossing.csv` in the
+printed results directory. To run just the ridge case from the ARDORA
+root, use
+
+```bash
+ardora --release -u Cmdenv -f showcases/maritimecoast/crossing.ini -c TrackRidge -r 0
+```
+
+All four runs in [crossing.ini](crossing.ini) use seed 1 and last
+320 s. The ship travels east at 5 m/s, from x = −800 to +800 m. Its
+antenna is at y = 0 m, z = 10 m. Shore stays at (0, −10000, 20) m
+in local scene coordinates. The first transmission starts at 60.400 s.
+The checker compares the actual radio start and end times and the
+channel at shore across all four runs.
+
+| Run | Propagation | Shore sensitivity | Decoded | Longest interval between reports |
+| --- | --- | ---: | ---: | ---: |
+| TrackOpen | Open water profile | −80 dBm | 26/26 | 10.400 s |
+| TrackRidge | Ridge profile | −80 dBm | 17/26 | 99.813 s |
+| TrackSensitive | Same ridge | −90 dBm | 26/26 | 10.400 s |
+| TrackTwoRay | INET flat-sea reflection | −80 dBm | 26/26 | 10.400 s |
+
+Read the `TrackRidge` row for 120.400 s. The vessel is at x = −198 m.
+The loss on AIS 1 is 121.716 dB. With 12.5 W (40.969 dBm) transmitted
+and unit antenna gains, the expected received power is −80.747 dBm.
+Shore detects energy but does not attempt to decode. In `TrackSensitive`
+the same burst clears the lower threshold. The 99.813 s interval runs
+from the last decoded report at 111.038 s to the next at 210.851 s.
+It includes the wait for the next scheduled transmission.
+
+### Use a different track profile
+
+`CoastalTrackPathLoss` accepts a reciprocal link between one fixed
+antenna and a straight track parallel to the local X axis. In
+[track-ridge.xml](track-ridge.xml), the root fixes both geometries and
+the two bounding frequencies in Hz. Each sample gives the ship's x in
+metres and total basic transmission loss in dB at each frequency.
+Supply at least two samples in increasing x order. Keep the medium's
+range filter and neighbour cache disabled because equal distances can
+give different losses.
+
+At each reception the model uses the transmitter's start position
+and the receiver's arrival position. It linearly interpolates dB
+between neighbouring samples, then across the frequency band, and
+converts the result to a power ratio. It rejects positions outside the
+profile (allowing 1 µm roundoff) and frequencies outside the band.
+Radios sharing the same mobility module have unit local gain. This
+profile supports neither ship-to-ship paths nor arbitrary turns.
+
+[tracks.py](tracks.py) computes median losses at 161.975 and 162.025 MHz
+with the same antenna heights and polarization as the fixed example.
+The invented ridge peaks at 150 m, 5 km north of the track. Its height
+falls linearly to zero 200 m east or west and 500 m north or south of
+the peak. Each path samples that surface at 100 m intervals of northing.
+Approximate endpoint coordinates near A Coruña supply climate inputs.
+No field data were used to set the threshold or terrain.
+
+With the Py1812 setup above, run these commands from this directory.
+Replace the last argument with the path from your run.
+
+```bash
+python3 tracks.py
+python3 check_paths.py --crossing /path/to/crossing.csv
+```
+
+The open-water table uses 25 m spacing. The ridge table refines this
+to 5 m and then 1 m near its edges. Across both carriers and both
+tables, 1,440 direct predictions at quarter, half and three-quarter
+positions differed from interpolation by at most 0.026 dB. Direct
+predictions at the actual transmission positions also gave the same
+78 receive decisions in the three profile runs. These comparisons
+test replay against the pinned predictor. The [Irish Sea field
+comparison](MEASUREMENTS.md) covers a different frequency and a fixed
+path. Neither experiment gives a coverage guarantee for this coastline.
 
 ## A drifting buoy and a delayed water level
 

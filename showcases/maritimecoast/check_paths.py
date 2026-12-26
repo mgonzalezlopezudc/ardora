@@ -1,14 +1,17 @@
-"""Reproduce the fixed links, optionally comparing one archived VHF path."""
+"""Reproduce fixed and moving profiles and optionally compare an archived VHF path."""
 import argparse
 import csv
+import math
 from hashlib import sha256
 from pathlib import Path
+import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 import numpy as np
 from Py1812 import P1812
 
 from paths import coastal_zones, generate, transect
+from tracks import crossing, generate_track
 
 
 def check_synthetic():
@@ -21,6 +24,46 @@ def check_synthetic():
     if generate() != Path(__file__).with_name("paths.inc").read_text():
         raise ValueError("Fixed-link predictions differ from paths.inc")
     print("Zone boundaries and both fixed-link predictions passed")
+
+
+def check_tracks():
+    # Compare interpolation with new path predictions between the stored nodes.
+    for name, height in (("open", 0), ("ridge", 150)):
+        path = Path(__file__).with_name(f"track-{name}.xml")
+        if generate_track(height) != path.read_text():
+            raise ValueError(f"Predictions differ from {path}")
+        samples = ET.parse(path).getroot()
+        x = np.array([float(row.get("x")) for row in samples])
+        np.testing.assert_array_equal(x[[0, -1]], [-800, 800])
+        if not np.all(np.diff(x) > 0):
+            raise ValueError("Unordered track")
+        probes = np.concatenate([x[:-1] + f * np.diff(x) for f in (.25, .5, .75)])
+        for key, hz in (("lowDb", 161975000), ("highDb", 162025000)):
+            db = [float(row.get(key)) for row in samples]
+            reference = [crossing(pos, height, hz) for pos in probes]
+            errors = np.abs(np.interp(probes, x, db) - reference)
+            print(f"{name}, {hz} Hz, {len(probes)} probes, max difference {errors.max():.6f} dB")
+            np.testing.assert_allclose(errors, 0, atol=.03, rtol=0)
+
+
+def check_crossing(path):
+    # Recompute each path directly at the transmission position, without
+    # looking up any XML samples. TrackTwoRay has no P.1812 profile.
+    with path.open(newline="") as stream:
+        runs = list(csv.DictReader(stream))
+    for name, height, threshold in (("TrackOpen", 0, -80), ("TrackRidge", 150, -80), ("TrackSensitive", 150, -90)):
+        rows = [row for row in runs if row["config"] == name]
+        if len(rows) != 26 or len({row["tx_s"] for row in rows}) != 26:
+            raise ValueError(f"{name} requires 26 distinct transmissions")
+        errors = []
+        for row in rows:
+            hz = {"1": 161975000, "2": 162025000}[row["ais_channel"]]
+            loss = crossing(-800 + 5 * float(row["tx_s"]), height, hz)
+            errors.append(abs(loss - float(row["profile_loss_db"])))
+            if int(row["decoded"]) != (10 * math.log10(12500) - loss >= threshold):
+                raise ValueError(f"{name} direct prediction disagrees at {row['tx_s']} s")
+        np.testing.assert_allclose(errors, 0, atol=.03, rtol=0)
+        print(f"{name}, 26 matching decisions, max difference {max(errors):.6f} dB")
 
 
 def verify_digest(path, expected):
@@ -77,7 +120,11 @@ def compare(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, help="Local ITU-R VHF/UHF databank ZIP")
+    parser.add_argument("--crossing", type=Path, help="crossing.csv from harbour_services.py")
     args = parser.parse_args()
     check_synthetic()
+    check_tracks()
+    if args.crossing:
+        check_crossing(args.crossing)
     if args.archive:
         compare(args.archive)

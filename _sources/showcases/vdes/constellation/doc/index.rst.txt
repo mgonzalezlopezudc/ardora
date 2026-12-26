@@ -1,10 +1,10 @@
 From one satellite pass to the next
 ===================================
 
-Two ships see two successive low-Earth-orbit (LEO) satellites.
-Does each ship have a usable schedule throughout the handover?
-Even when the answer is yes for a particular transmission, when
-will the operator see the reading?
+Two ships pass from the coverage of one low-Earth-orbit (LEO) satellite to
+the next. You check the ship’s log and find a usable slot for a reading.
+The operator on land is still waiting. Which part of the trip can a better
+handover actually shorten?
 
 The satellite schedule governs the first hop. A separate contact
 controls forwarding from the ground station. Follow the same

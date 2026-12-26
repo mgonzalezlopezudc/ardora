@@ -1,14 +1,15 @@
 When does reserving an acoustic channel help?
 =============================================
 
-Two sensors have long readings ready for a buoy. Each can hear the
-buoy, but sound takes time to reach the other sensor. If both send
-at once, how much airtime will a collision waste?
+Two sensors start sending long readings to a buoy at the same instant. By
+the time either can hear the other, both have already spent energy on a
+transmission the buoy may never decode.
 
-A short request can also collide. Its advantage is the time left
-to try again. This experiment measures what that opportunity costs
-when the channel is quiet and what it buys when several sensors
-compete.
+Suppose the first thing they risk is a short request. It can collide too.
+The difference is how much time they have left to try again.
+
+Measure the price of asking permission on a quiet channel. Then give both
+sensors something to send and see what that price buys.
 
 In Slotted Floor Acquisition Multiple Access (Slotted FAMA), the
 sensors risk a short request before committing to a long transmission.
@@ -108,13 +109,11 @@ learns from the other.
    :language: ini
    :lines: 57-71
 
-The first sensor starts at 1 s, while the second starts at 1.35, 2, or 2.5 s.
-Each starting phase is paired with a fixed seed and evaluated identically under
-both access methods. Combining the three relative phases with two ranges and two
-offer intervals produces twelve runs per protocol—three paired observations per
-plotted condition. Interpret these results as a controlled comparison across
-selected starting phases rather than a random sample of all possible arrival
-processes.
+The first sensor starts at 1 s. The second starts at 1.35, 2 or 2.5 s. For
+each start time, use the same seed with both access methods. Three starting
+phases, two ranges and two offer intervals give twelve runs per protocol and
+three pairs per plotted condition. The comparison covers these chosen
+phases. It cannot tell you how often each phase occurs in other traffic.
 
 What happens after a failed request?
 ------------------------------------

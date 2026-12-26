@@ -1,10 +1,11 @@
 # Can a timely pose report prevent a crossing?
 
-Two vehicles approach the same point at 1 m/s. One will cross it 0.4 s
-before the other. At the midpoint between those two instants, each is 0.2 m
-from the crossing on a different axis. Their separation is only √(0.2² +
-0.2²) ≈ 0.283 m. Follow the first report that gives one of them time to
-yield.
+Two vehicles miss each other at the crossing by 0.4 s. That sounds like a
+time margin. What does it buy in metres?
+
+At 1 m/s, halfway between the crossing times each vehicle is 0.2 m from the
+intersection on a different axis. Their separation is just √(0.2² + 0.2²) ≈
+0.283 m. Find the first report that gives one of them time to yield.
 
 When the yielding vehicle acted on its first usable report of the other
 vehicle’s position and velocity, the smallest measured gap grew from **0.283 m

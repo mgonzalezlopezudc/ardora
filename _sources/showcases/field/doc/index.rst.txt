@@ -1,10 +1,13 @@
 Four places at sea
 ==================
 
-What counts as delivery? In Monterey Canyon a modem hears a packet
-intended for its neighbour. At Axial Seamount a satellite receives a
-reading that may never reach shore. Pick a place, watch the exchange
-and check which application actually received the message.
+At Monterey Canyon the modem hears a packet and the camera does nothing. At
+Axial Seamount a reading can reach a satellite and still miss its trip to
+shore. What would you count as a delivery?
+
+Choose a place and pause at the first reception. Name the application that
+needs the message. Keep watching until it can act, or until its opportunity
+passes.
 
 Download the :download:`illustrated guide (PDF, 25 MB) <../Four-places-at-sea.pdf>`
 to follow the exchanges offline. Print pages 3–6 for one comparison per

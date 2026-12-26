@@ -1,9 +1,9 @@
 Why can two periodic senders lose every reading?
 ================================================
 
-Two sensors use less than half the available airtime. The buoy
-can still miss **all 36 readings**. How can such a lightly loaded
-channel lose every packet?
+The channel sits idle more than half the time. The buoy misses **all 36
+readings**. Before blaming the load, look at how much of the run you could
+have predicted from the first two packets.
 
 Follow the first two arrivals, then advance both clocks by five
 seconds. If the sensors repeat the same timing, the next pair

@@ -580,14 +580,14 @@
 <h1>Contributor’s guide<a class="headerlink" href="#contributors-guide" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/where-did-the-readings-go.svg"><img alt="The ship records three confirmations while the shore application sees no receipts. What should the test observe?" class="chapter-art" src="../../../_images/where-did-the-readings-go.svg" style="width: 100%;" />
 </a>
-<p>A ship reports three successful transfers. The shore application
-receives nothing. Which part of the simulator should you change?
-In the <a class="reference internal" href="../../project/guide/experiments.html"><span class="doc">gateway experiment</span></a>
-you can produce this result just by changing a UDP destination port.</p>
-<p>This guide shows how to turn a proposed behaviour into a check,
-locate the module that owns it and report what the evidence supports.
-Use the <a class="reference internal" href="../developers-guide/ch-maritime.html"><span class="doc">developer guide</span></a>
-for the NED and C++ paths.</p>
+<p>The ship reports three successful transfers. The shore application has an
+empty log. You could spend the afternoon stepping through the radio and see
+it work perfectly every time.</p>
+<p>In the <a class="reference internal" href="../../project/guide/experiments.html"><span class="doc">gateway experiment</span></a>, changing
+a single UDP destination port produces exactly that result. Which end of
+the link does your test believe?</p>
+<p>Before changing a module, identify which event it controls and decide how
+a test would detect a mistake. Use the <a class="reference internal" href="../developers-guide/ch-maritime.html"><span class="doc">developer guide</span></a> to find the NED and C++ paths.</p>
 <section id="what-would-expose-a-faulty-test">
 <h2>What would expose a faulty test?<a class="headerlink" href="#what-would-expose-a-faulty-test" title="Link to this heading">¶</a></h2>
 <p>Keep the sender, readings and radio settings fixed. First use the port where

@@ -1,8 +1,8 @@
 # Coastal observatory surface bearers
 
-A buoy holds three salinity readings until its surface link opens at 8 s. If
-the buoy hands all three to the coastal radio service, how many arrive at
-the shore application?
+At 8 s the surface link opens. Two salinity readings are already waiting.
+The third is still three seconds away from being sampled. Which one spends
+longest in the system?
 
 Send the same acoustic workload twice. The wired configuration forwards the
 records over IPv4 UDP. In the VDE-TER configuration a terrestrial radio link

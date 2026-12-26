@@ -2,9 +2,11 @@
 
 ![For a vertical axis pointing up, a depth of 150 m corresponds to a height of minus 150 m relative to sea level.](../../src/chapter-art/photorealistic/two-signs-one-location.svg)
 
-A sensor is 150 m below a buoy. If the surface is at zero and the
-vertical axis points up, the sensor has depth 150 m and local
-height −150 m. That height alone cannot locate it on Earth.
+A sensor sits 150 m below a buoy. One file gives its position as 150 m,
+another as −150 m. Both can describe the same installation. At a surface
+height of zero with the vertical axis pointing up, the first number is
+depth and the second is local height. Neither tells you where on Earth to
+put the buoy.
 
 For every track, record where the coordinates start, which way the axes point,
 what counts as sea level and when the clock starts. Convert one known position

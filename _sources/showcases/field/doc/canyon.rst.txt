@@ -1,9 +1,11 @@
 The race down Monterey Canyon
 =============================
 
-The modem at MS2 hears a burst **less than five seconds** after MS1
-reports a sediment flow. The camera still misses the flow by four and
-a half minutes. Why does the first packet leave the camera waiting?
+The modem at MS2 hears a burst **less than five seconds** after MS1 reports
+the sediment flow. The camera at MS2 misses the flow by four and a half
+minutes.
+
+Pause on that first burst. Who was supposed to receive it?
 
 .. video:: field-canyon.mp4
    :width: 100%

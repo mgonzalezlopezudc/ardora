@@ -578,21 +578,20 @@
         <article role="main" id="furo-main-content">
           <section id="how-long-can-shore-predict-a-silent-ship-s-position">
 <h1>How long can shore predict a silent ship’s position?<a class="headerlink" href="#how-long-can-shore-predict-a-silent-ship-s-position" title="Link to this heading">¶</a></h1>
-<p>A ship stops transmitting for 90 s. Why does the coast station
-spend <strong>140 consecutive seconds</strong> without a predicted position?</p>
-<p>The tracker can extrapolate a recent fix while the ship is silent.
-When the transmitter restarts it still needs a reporting opportunity.
-Follow the last usable prediction and the first new report in
-ARDORA. The gap between those events is the outage on the chart.</p>
-<p>At 150 s the ship shuts down. At 240 s it restarts. On shore the
-tracker has its own clock. Each time it decodes a position report,
-it keeps the fix and starts counting how long it has been since
-that update. Follow the three rows from left to right.</p>
+<p>At 150 s the ship shuts down its transmitter. At 240 s it restarts. That’s
+90 s of radio silence. The operator ashore spends <strong>140 consecutive
+seconds</strong> without a predicted position.</p>
+<p><strong>Time the gap on the chart.</strong> A recent fix can carry the prediction past
+shutdown. Restarting the radio still leaves the ship waiting for a chance
+to report. Look for the last usable prediction and the first fresh report.</p>
+<p>On the shore tracker’s clock, each decoded position report starts a new
+interval. Read across all three rows. Where do the extra 50 seconds come
+from?</p>
 <p>A <strong>fix</strong> is a measured position. At <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a>,
-<a class="reference external" href="../../../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a> passes decoded reports to <a class="reference external" href="../../../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a>. The
-tracker can keep the last fix on display after it has stopped projecting the
-ship’s motion. Read the two rows of the timeline separately. A stationary
-marker may simply be an old fix.</p>
+<a class="reference external" href="../../../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a> passes decoded reports to <a class="reference external" href="../../../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a>. Read
+the bottom two rows separately. The tracker can keep the last fix on
+display after it stops projecting the ship’s motion. A stationary marker
+may simply be an old fix.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/outage.svg"><img alt="The ship is offline from 150 to 240 seconds. The prediction disappears at the 161 second sample and the fix at 166. Both return at 301 seconds." src="../../../../_images/outage.svg" style="width: 720px;" />
 </a>
@@ -620,9 +619,8 @@ reckoning advances that fix forward along the reported velocity
 <div class="math notranslate nohighlight">
 \[\hat{\mathbf{p}}(t) = \mathbf{p}_0 + \mathbf{v}_0 (t - t_0).\]</div>
 </div>
-<p>At v = 5 m/s, a ship covers 100 m in
-20 s—so on a steady straight leg, dead reckoning removes
-nearly all of the reporting lag.</p>
+<p>At v = 5 m/s, a ship covers 100 m in 20 s. On a straight leg at constant
+speed, dead reckoning removes nearly all of that lag.</p>
 <p>Now suppose the vessel executes a 90° turn immediately after transmitting its
 report while maintaining the same speed. After Δt = 20 s,
 the extrapolated point lies vΔt = 100 m along the old

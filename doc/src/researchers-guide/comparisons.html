@@ -580,12 +580,12 @@
 <h1>A paired comparison of underwater access protocols<a class="headerlink" href="#a-paired-comparison-of-underwater-access-protocols" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/a-matched-pair.svg"><img alt="With the same 40 packets in the first pair of runs, sending immediately delivers 20 and listening before sending delivers 40." class="chapter-art" src="../../../_images/a-matched-pair.svg" style="width: 100%;" />
 </a>
-<p>A change in channel access improves reception by ten percentage
-points. Would that justify the energy spent listening? Use ten
-points as an illustrative target. This chapter estimates the
-delivery gain from five pairs of ARDORA runs and shows how to
-choose a larger sample. A battery budget also needs a separate
-measurement of listening energy.</p>
+<p>In the first pair of runs, the buoy receives 20 packets with immediate
+access and 40 when the sensors listen first. Try the next pair and the
+advantage disappears. Both protocols deliver all 40.</p>
+<p>Would you change the fleet for a gain of ten percentage points? Use that as
+a target. Estimate the gain across five pairs and decide how many more you
+need. The battery decision also needs a measurement of listening energy.</p>
 <section id="why-pair-the-runs">
 <h2>Why pair the runs?<a class="headerlink" href="#why-pair-the-runs" title="Link to this heading">¶</a></h2>
 <p>Recall the <a class="reference internal" href="../users-guide/sharing.html"><span class="doc">blind interval</span></a>.
@@ -682,8 +682,9 @@ and aims for an interval extending at most 30 percentage points either side of
 the estimate. It accounts for repeated checks and both fleet sizes. Look at
 <code class="docutils literal notranslate"><span class="pre">precision_reached</span></code> for each size. The run can reach 200 pairs before it
 meets the target.</p>
-<p>Next, verify that the physical-layer equations and stochastic receivers match
-independent references in <a class="reference internal" href="validation.html"><span class="doc">Checking a packet receiver against independent references</span></a>.</p>
+<p>Before adding another seed, check that the two runs offered the same
+packets at the same times. Then use <a class="reference internal" href="validation.html"><span class="doc">Checking a packet receiver against independent references</span></a> to check the receiver
+assumptions behind the gain.</p>
 </section>
 </section>
 

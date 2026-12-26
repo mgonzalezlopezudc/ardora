@@ -578,13 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="how-long-does-a-janus-signal-spend-in-the-water">
 <h1>How long does a JANUS signal spend in the water?<a class="headerlink" href="#how-long-does-a-janus-signal-spend-in-the-water" title="Link to this heading">¶</a></h1>
-<p>A buoy receives the first complete JANUS report at 3.4 s. How
-much of that time did the sound spend in the water?</p>
-<p>The sensor is 150 m directly below the buoy. At 1,500 m/s the
-flight accounts for only 100 ms. Follow the listening interval,
-the ANEP-87 baseline frame and its propagation separately. Then
-change only the sound speed in ARDORA. Predict which timestamps
-will move and which will stay fixed.</p>
+<p>At 3.4 s the buoy has its first complete JANUS report. At 1,500 m/s a sound
+pulse could have travelled more than five kilometres in that time. The
+sensor is directly beneath the buoy, just 150 m away. Where did the time
+go?</p>
+<p>Only 100 ms went into the crossing. Mark the listening interval and the
+ANEP-87 baseline frame on the same timeline. Now change only the sound
+speed in ARDORA. Which timestamps should move?</p>
 <p>A JANUS frame is a short acoustic message that different underwater devices
 can exchange. In <a class="reference external" href="../../../ned/ardora.examples.janus.JanusNetwork.html">JanusNetwork</a> the sender’s <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> listens
 before <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> starts sending. At the buoy <a class="reference external" href="../../../ned/ardora.applications.janus.JanusApplication.html">JanusApplication</a>
@@ -616,9 +616,9 @@ propagation delay:</p>
 <div class="math notranslate nohighlight">
 \[\tau = t_{\text{rx,start}} - t_{\text{tx,start}} = t_{\text{rx,end}} - t_{\text{tx,end}} = \frac{d}{c}.\]</div>
 </div>
-<p>Both differences yield the exact same travel time. By contrast, subtracting the
-start of transmission from the <em>end</em> of reception adds the entire 1.1 s frame
-duration—an error that at 1,500 m/s would inflate a range estimate by 1,650 m.</p>
+<p>Both differences give the same travel time. Timing from the start of
+transmission to the <em>end</em> of reception includes the 1.1 s frame duration. At
+1,500 m/s that would add 1,650 m to the range estimate.</p>
 <p>Now reduce the sound speed. Both ends of the reception interval should move
 later by the extra travel time <span class="math notranslate nohighlight">\(\Delta \tau\)</span>. The interval stays 1.1 s
 wide because the modem sends the same signal.</p>
@@ -645,12 +645,10 @@ much power arrives.</p>
 <span class="na">*.node[1].app.startTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">31s</span>
 </pre></div>
 </div>
-<p>The buoy’s application start time is set to 31 s—past the 30 s simulation
-horizon—so the buoy remains a pure listener throughout the run. Both nodes
-share identical horizontal coordinates and differ only in height, forming a
-strictly vertical path; the showcase projects height onto the Qtenv canvas so
-the two icons appear separated even though their physical <span class="math notranslate nohighlight">\(y\)</span> coordinates
-are identical.</p>
+<p>The buoy listens for the entire 30 s run because its application is set to
+start at 31 s. The two nodes sit directly above one another. Qtenv projects
+height onto the canvas so you can see both icons even though their physical
+<span class="math notranslate nohighlight">\(y\)</span> coordinates coincide.</p>
 </section>
 <section id="where-the-first-3-4-seconds-go">
 <h2>Where the first 3.4 seconds go<a class="headerlink" href="#where-the-first-3-4-seconds-go" title="Link to this heading">¶</a></h2>
@@ -668,11 +666,11 @@ complete delivery time of the first packet decomposes cleanly as</p>
 0 and match it to the reception start and end on node 1 using the transmission
 identifier carried by the reception object. Avoid matching by local application
 event numbers, because the two nodes maintain independent counters.</p>
-<p>As a quick check of your intuition, imagine doubling the range to 300 m in the
-1,500 m/s scenario while keeping the channel idle. Provided the buoy can still
-decode the weaker signal, the first packet finishes at 3.5 s—not 6.8 s—because
-only the 100 ms propagation leg doubles while <span class="math notranslate nohighlight">\(T_{\text{listen}}\)</span> and
-<span class="math notranslate nohighlight">\(T_{\text{tx}}\)</span> stay unchanged.</p>
+<p>Double the range to 300 m at 1,500 m/s and keep the channel idle. Only the
+100 ms travel time doubles. Both <span class="math notranslate nohighlight">\(T_{\text{listen}}\)</span> and
+<span class="math notranslate nohighlight">\(T_{\text{tx}}\)</span> stay the same. If the buoy can still decode the weaker
+signal, the first frame finishes arriving at 3.5 s. Doubling the entire
+delivery time to 6.8 s would count listening and transmission twice.</p>
 <p>Run the following commands from
 <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> using run 0 for the comparison.</p>
 </section>
@@ -711,10 +709,10 @@ delivers the packet when the last bit arrives.</p>
 </tbody>
 </table>
 </div>
-<p>Dividing 150 m by 1,500 m/s and 1,450 m/s yields propagation delays of 100 ms
-and approximately 103.448 ms, respectively—a shift of about 3.448 ms. Both the
-first transmission timestamp and the 1.1 s frame duration remain invariant, and
-the buoy application delivers six packets in each 30 s run.</p>
+<p>Over 150 m, sound takes 100 ms at 1,500 m/s and about 103.448 ms at 1,450
+m/s. The 3.448 ms shift comes entirely from travel time. The first
+transmission starts at the same time in both runs, each frame lasts 1.1 s
+and the buoy application receives six packets in each 30 s run.</p>
 <figure class="align-default" id="id2">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/propagation.svg"><img alt="The first-packet propagation delay is 100 milliseconds at 1500 metres per second and 103.448 milliseconds at 1450 metres per second." class="ardora-svg-light-surface" src="../../../_images/propagation.svg" style="width: 531px;" />
 </a>

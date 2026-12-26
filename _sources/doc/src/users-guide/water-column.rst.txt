@@ -12,10 +12,13 @@ are 150 m apart. Send one short pulse. At 1,500 m/s it should arrive after 100
 ms. A second peak appears less than a millisecond later. Did the transmitter
 fire twice?
 
-This chapter uses one surface reflection to explain two observations
-at a hydrophone, a second arrival in time and alternating peaks and
-dips in frequency. We then let sound speed vary with depth and work
-out which of these effects to preserve in an ARDORA channel model.
+Before checking the transmitter, look up. The flat surface of the water
+gives the pulse another way to reach the hydrophone. The extra path is
+barely longer than a metre.
+
+Calculate that detour. The same number explains the second peak in time and
+a series of dips in the frequency response. Then let sound speed vary with
+depth and decide which effects your ARDORA channel needs.
 
 One pulse, two paths
 --------------------

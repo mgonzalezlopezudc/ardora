@@ -580,16 +580,14 @@
 <span id="ug-cha-acoustic"></span><h1>Acoustic and optical links<a class="headerlink" href="#acoustic-and-optical-links" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-acoustic.webp"><img alt="A seabed instrument sends sound through the water and aims a narrow beam of green light at a nearby underwater vehicle." class="chapter-art" src="../../../_images/ch-acoustic.webp" style="width: 100%;" />
 </a>
-<p>A seabed sensor has 72 bytes to send to a buoy 150 m above it.
-Sound crosses that distance in a tenth of a second. Why does the
-buoy wait more than a second for the reading? Would an optical
-modem save time and battery power?</p>
-<p>This chapter separates transmission time from propagation delay.
-We will calculate the energy cost of a second frame, find the range
-at which a quieter acoustic band loses its advantage and work out
-how accurately an optical transmitter must point. Then we will
-assemble the links in ARDORA and choose a channel and receiver for
-each experiment.</p>
+<p>At 1 s the sensor starts sending a 72-byte reading. At 1.100 s the buoy,
+150 m overhead, begins to hear it. At 2 s the buoy still can’t read it. The
+sound got there on time. Most of the message was still leaving the sensor
+when the first bit arrived.</p>
+<p><strong>Time the last bit.</strong> Then split the reading in two and count what the
+modem has to send twice. How much energy does that extra time cost the
+battery? Try the same job with light and check how long you can keep a
+narrow beam pointed at the buoy.</p>
 <section id="transmission-time-and-propagation-delay">
 <h2>Transmission time and propagation delay<a class="headerlink" href="#transmission-time-and-propagation-delay" title="Link to this heading">¶</a></h2>
 <p>The sensor starts at 1 s. The leading edge travels 150 m at
@@ -971,14 +969,13 @@ as <code class="docutils literal notranslate"><span class="pre">&quot;surface&qu
 This replaces the direct path. The <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-echo"><span class="std std-ref">echo calculator</span></a> superposes two arrivals. This setting
 produces only the selected one.</p>
 <p><strong>Imported stationary channels.</strong> To replay a changing channel between
-fixed nodes, run <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code> in
-<code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>. An imported channel file maps ordered endpoint
-pairs to complex gain and propagation delay across specified timestamps and
-frequencies. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to bind dataset IDs to INET radio
-modules—making sure to bind <em>every</em> endpoint, including silent receivers. In
-<code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6, and 11 s experience delays of 100,
-100, and 120 ms respectively; always check which time snapshot was selected
-before tuning transmit power.</p>
+fixed nodes, run <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>.
+The file gives complex gain and propagation delay for each ordered pair of
+endpoints at specific times and frequencies. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to
+match every endpoint ID to an INET radio module, including silent
+receivers. In <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6 and 11 s have
+delays of 100, 100 and 120 ms respectively. Check which snapshot the model
+used before tuning transmit power.</p>
 <p><strong>Moving endpoints.</strong> Compare <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> with <code class="docutils literal notranslate"><span class="pre">Imported</span></code> in
 <code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. A channel snapshot gives the delay and
 gain at one instant. The replay holds them constant until the next snapshot,
@@ -1019,13 +1016,13 @@ imported channels with table-driven PER sampling. Always verify that frame
 length, center frequency, bandwidth, profile ID, and the chosen SNIR
 statistic (frame-mean vs. frame-minimum SNIR) match the table’s definition.</p></li>
 </ul>
-<p>Follow the <a class="reference internal" href="../researchers-guide/validation.html"><span class="doc">receiver validation guide</span></a> or run
-<code class="docutils literal notranslate"><span class="pre">SyntheticPer01</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/validation/acoustic</span></code>. Dividing <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">failures</span></code>
-by <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">attempts</span></code> on <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code> in run 0 (seed 42) yields 1,022
-failures out of 10,000 attempts—note that signals rejected earlier (for
-instance, below sensitivity) increment neither counter. Review the <a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html"><span class="doc">three
-synthetic profiles</span></a> before
-plugging in your own sea-trial table.</p>
+<p>Follow the <a class="reference internal" href="../researchers-guide/validation.html"><span class="doc">receiver validation guide</span></a> or run <code class="docutils literal notranslate"><span class="pre">SyntheticPer01</span></code> in
+<code class="docutils literal notranslate"><span class="pre">tests/validation/acoustic</span></code>. Read <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">failures</span></code> and <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">attempts</span></code>
+on <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code>. Run 0 (seed 42) gives 1,022 failures in 10,000
+attempts. Signals rejected before an attempt, for example below
+sensitivity, increment neither counter. Compare the <a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html"><span class="doc">three synthetic
+profiles</span></a> before using your
+own sea-trial table.</p>
 </section>
 <section id="optical-links-in-ardora">
 <h2>Optical links in ARDORA<a class="headerlink" href="#optical-links-in-ardora" title="Link to this heading">¶</a></h2>
@@ -1043,10 +1040,9 @@ in <code class="docutils literal notranslate"><span class="pre">examples/underwa
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwateroptical-dark.png"><img alt="Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup." class="only-dark" src="../../../_images/qtenv-underwateroptical-dark.png" style="width: 78%;" />
 </a>
 <figcaption>
-<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code> opened in Qtenv. When a
-node carries both acoustic and optical interfaces, always attach them to
-separate radio media and inspect the routing table—otherwise a successful
-UDP packet might have silently crossed the other bearer.</span><a class="headerlink" href="#id9" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Qtenv shows <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code>.
+Attach acoustic and optical interfaces to separate radio media. Check
+the routing table to see which link carried the UDP packet.</span><a class="headerlink" href="#id9" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -1100,9 +1096,9 @@ zero instantaneous radial shift but can carry a vehicle out of
 an optical beam. The Doppler penalty approximates a power loss.
 It does not resample a waveform.</p>
 </div>
-<p>You can now predict how long one transmission occupies the modem
-and how long its last bit travels. Add a second sender in
-<a class="reference internal" href="sharing.html"><span class="doc">Sharing an underwater acoustic channel</span></a>. Can its frame arrive first even if it leaves later?</p>
+<p>Put a second sender on the same link in <a class="reference internal" href="sharing.html"><span class="doc">Sharing an underwater acoustic channel</span></a>. Mark the first and
+last bits at the receiver for each frame. Can the second sender get there
+first?</p>
 </section>
 </section>
 

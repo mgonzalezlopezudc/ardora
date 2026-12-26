@@ -578,10 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="build-and-run-on-linux">
 <h1>Build and run on Linux<a class="headerlink" href="#build-and-run-on-linux" title="Link to this heading">¶</a></h1>
-<p>The first run sends three datagrams across 25 m of water. You can check
-the result from a terminal with a 2D build. If you also want to see
-the underwater scene in Step 5, enable the 3D visualizer when building
-INET. ARDORA uses that same INET library for every step.</p>
+<p>The sensor is 25 m from the buoy. A sound pulse makes that trip in about 17
+ms. The first datagram takes more than 200 ms. Build the simulator and look
+for the three deliveries that let you check the difference.</p>
+<p>A 2D build is enough for the terminal run. If you want the underwater scene
+in Step 5, enable the 3D visualizer when building INET. ARDORA uses that
+same library for every step.</p>
 <p>Build <a class="reference external" href="https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.5.0">OMNeT++ 6.5.0</a>
 and <a class="reference external" href="https://github.com/inet-framework/inet/releases/tag/v4.8.0">INET 4.8.0</a>
 once and share them across ARDORA checkouts. If you already have this
@@ -656,11 +658,12 @@ unchanged and prints the path to the saved results.</p>
 <span class="o">)</span>
 </pre></div>
 </div>
-<p>Look for <strong>3</strong> at the end of the line. In <code class="docutils literal notranslate"><span class="pre">Step1</span></code>, the sensor sends
-three 48-byte payloads. The counter belongs to the application at
-the buoy, so it tells you how many made it through the complete link.
-For the time each packet spent in the water, follow the
-<a class="reference internal" href="tutorials/maritime/doc/labs.html"><span class="std std-doc">acoustic link exercise</span></a>.</p>
+<p>Look for <strong>3</strong> at the end of the line. In <code class="docutils literal notranslate"><span class="pre">Step1</span></code> the sensor sends three
+48-byte payloads. You just counted them at the buoy’s application, after
+reception and decoding.</p>
+<p>Now account for the delay. The crossing takes about 17 ms. What was the
+modem doing for the other 189 ms? Use the <a class="reference internal" href="tutorials/maritime/doc/labs.html"><span class="std std-doc">acoustic link
+exercise</span></a> to check your answer.</p>
 </section>
 </section>
 

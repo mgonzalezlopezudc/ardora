@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="three-ships-at-north-light">
 <h1>Three ships at North Light<a class="headerlink" href="#three-ships-at-north-light" title="Link to this heading">¶</a></h1>
-<p><strong>Aurora</strong>, <strong>Meridian</strong> and <strong>Vega</strong> pass the lighthouse at
-<strong>North Light</strong>. Three radios can hear a berth plan addressed
-to one vessel. How many applications should receive it?</p>
+<p>As <strong>Aurora</strong>, <strong>Meridian</strong> and <strong>Vega</strong> pass <strong>North Light</strong>, the shore
+station tells Meridian where to moor. Three radios can hear the berth plan.
+Which ship’s application should act on it?</p>
 <p>Use the five filtered 3D views of the same two minutes of VHF
 Data Exchange System (VDES) traffic. Start with a broadcast,
 then compare the addressed message. Follow the receiver at each
@@ -672,9 +672,10 @@ visual—they do not encode range, received power, or latency.</p></li>
 </tbody>
 </table>
 </div>
-<p><strong>General</strong> displays all three VDES services from a fixed harbor viewpoint. In
-the single-service views, notice that the greyed-out counters still advance—the
-filter hides visual arcs without silencing the underlying radios.</p>
+<p><strong>General</strong> shows all three VDES services from a fixed harbour viewpoint.
+Switch to a single service and watch the greyed-out counters. They keep
+advancing because the filter hides the arcs while the radios keep
+transmitting.</p>
 </section>
 <section id="one-broadcast-three-deliveries">
 <h2>One broadcast, three deliveries<a class="headerlink" href="#one-broadcast-three-deliveries" title="Link to this heading">¶</a></h2>
@@ -687,10 +688,9 @@ Advance to 61 s and count the gold arcs radiating outward.</p>
 <a class="reference internal image-reference" href="../../../_images/broadcast.png"><img alt="A gold ring surrounds Vega. Three gold arcs lead to Aurora, Meridian and North Light." src="../../../_images/broadcast.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The gold counter reads one while three arcs connect Vega to Aurora,
-Meridian, and North Light. Each receiving ASM application delivers Message 2
-at about 60.506 s—confirming that a single transmission yielded three
-distinct application deliveries.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The gold counter reads one. Three arcs link Vega to Aurora, Meridian and
+North Light. Check the ASM application at each receiver. All three
+deliver Message 2 at about 60.506 s from that one transmission.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Next, run <strong>Positions</strong> and pause near 72 s. Locate an active cyan ring around
@@ -709,11 +709,10 @@ background.</span><a class="headerlink" href="#id3" title="Link to this image">�
 </section>
 <section id="who-received-the-berth-plan">
 <h2>Who received the berth plan?<a class="headerlink" href="#who-received-the-berth-plan" title="Link to this heading">¶</a></h2>
-<p>Switch to <strong>Bridge</strong> to ride along with Aurora’s wake and watch the violet
-VDE-TER traffic after 35 s. Aurora submits an 8,000-byte voyage report upload
-to shore: North Light assembles the complete segment at 46.773 s, and Aurora
-learns that its request succeeded at 47.893 s—two separate events on opposite
-ends of the link.</p>
+<p>Switch to <strong>Bridge</strong> and follow Aurora’s violet VDE-TER traffic after 35 s.
+Aurora uploads an 8,000-byte voyage report. North Light assembles the
+complete segment at 46.773 s. Aurora learns that the request succeeded at
+47.893 s. Which time would you use for delivery to shore?</p>
 <figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/aurora.png"><img alt="Close view of Aurora, its wake and the violet transmission ring, with North Light across the harbor." src="../../../_images/aurora.png" style="width: 100%;" />
 </a>
@@ -752,13 +751,11 @@ order and timestamp. In run 0 with seed set 1, count 37 AIS, one ASM and 93
 VDE-TER transmissions. At the applications look for <strong>five deliveries</strong>. One
 ASM broadcast accounts for three copies, and two VDE-TER segments account for
 the rest. Each station’s <code class="docutils literal notranslate"><span class="pre">reporting</span></code> module counts AIS reports separately.</p>
-<p>The lighthouse, ships, harbor buildings, turbines, and wakes are generated
-procedurally and enlarged by a factor of 1.7 for readability, while radio
-propagation always uses true station coordinates. This scene focuses on
-terrestrial VDES services—for beyond-the-horizon links, see the
-<a class="reference internal" href="../../vdes/satellite/doc/index.html"><span class="doc">satellite study</span></a>, and to experience a
-much slower acoustic wavefront, visit the
-<a class="reference internal" href="../../maritime-osg-underwater/doc/index.html"><span class="doc">underwater survey</span></a>.</p>
+<p>The scene generates the lighthouse, ships, harbour buildings, turbines and
+wakes at 1.7 times their size to make them easier to see. Radio
+propagation uses the actual station coordinates. For links beyond the
+horizon, see the <a class="reference internal" href="../../vdes/satellite/doc/index.html"><span class="doc">satellite study</span></a>.
+To follow a slower acoustic wavefront, try the <a class="reference internal" href="../../maritime-osg-underwater/doc/index.html"><span class="doc">underwater survey</span></a>.</p>
 <p>For scene parameters, see <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a>. The <a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime-visualization.html"><span class="doc">developer walkthrough</span></a> traces a frame all the way from
 the radio signal to the OpenSceneGraph scene graph.</p>
 </section>

@@ -1,10 +1,12 @@
 Through the Golden Gate
 =======================
 
-An inbound ship asks shore for a ferry update. The crew gets a radio
-acknowledgement in just over a second. **The answer arrives more than
-seven minutes later.** Both travel from shore to ship. Which field
-distinguishes them?
+The crew asks shore for a ferry update. A message comes back in just over a
+second. If you stop the replay there, you’ll miss the answer by **more than
+seven minutes**.
+
+Both messages travel from shore to ship. Find the field that tells the crew
+which one is just a radio acknowledgement.
 
 .. video:: field-gate.mp4
    :width: 100%

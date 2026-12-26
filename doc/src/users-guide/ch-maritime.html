@@ -580,15 +580,16 @@
 <span id="ug-cha-maritime"></span><h1>Maritime networks<a class="headerlink" href="#maritime-networks" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-maritime.webp"><img alt="A seabed instrument sends a reading by sound to a buoy. The buoy forwards it by radio to a station across the bay." class="chapter-art" src="../../../_images/ch-maritime.webp" style="width: 100%;" />
 </a>
-<p>A buoy collects a reading by sound and sends it to shore by radio. How much
-time would a cable from the buoy to shore save? Follow the packet through the
-water first. Even an instantaneous surface link would leave that part of the
-delay unchanged.</p>
-<p>This chapter introduces the two networks you will meet throughout the
-guide. First we will calculate the delay of a packet and the age of
-the information it carries. Then we will run the same sensor with two
-different surface links in ARDORA and account for the difference
-down to the last millisecond.</p>
+<p>The buoy has two ways to send the temperature reading to shore. One uses
+radio. The other gives it an Ethernet cable. You run the experiment twice.
+After more than two seconds of waiting, the cable saves less than a
+millisecond.</p>
+<p>Most of the wait is over before the buoy has anything to send. The seabed
+instrument has to ask a question, wait for an answer and only then send the
+temperature.</p>
+<p><strong>Follow the first three frames.</strong> Keep the underwater link fixed while you
+change the surface link. Measure the delivery delay, then leave the clock
+running to see how old the reading gets.</p>
 <p>If the sea is new to you, start with <a class="reference internal" href="at-sea.html"><span class="doc">Communication above and below the waterline</span></a>. To build the
 network one link at a time, use the
 <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">seabed-to-shore tutorial</span></a>.</p>
@@ -849,9 +850,9 @@ node icons live between <strong>Detailed 3D</strong> (<code class="docutils lite
 remembers the choice across runs. Internal module blocks
 (<code class="docutils literal notranslate"><span class="pre">ardora/block/</span></code>) stay in the dark-tile block style.</p>
 </div>
-<p>Return to the first experiment. Imagine the buoy detects the start of
-a frame but never passes the reading to its application. Before blaming
-the gateway, ask <a class="reference internal" href="reception.html"><span class="doc">what reached the receiver</span></a>.</p>
+<p>Go back to the first experiment. The buoy detects the start of a frame.
+Which event would prove it had the entire reading? Check <a class="reference internal" href="reception.html"><span class="doc">what reached
+the receiver</span></a> before you start debugging the gateway.</p>
 </section>
 </section>
 

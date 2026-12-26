@@ -12,10 +12,10 @@ another seven seconds waiting for a radio slot.
    :playsinline:
    :alt: Watch the temperature travel by sound to the ship, by VHF to the port and by Ethernet to shore. Compare the time waiting for a radio slot with the time sound spends in the water.
 
-The 76-second video slows down each packet exchange. At **0:24** the
-ship passes the sensor. Compare the long wait that follows with the
-next reading at **0:44**. At **1:06** watch what happens to the three
-counters when the last packet goes to an unused port.
+Pause the 76-second video at **0:24**, as the ship passes the sensor. Time
+the wait for a slot. Do the same for the next reading at **0:44**. At
+**1:06** the last packet goes to an unused port. Which of the three
+counters can still advance?
 
 Open the :download:`interactive replay <../replay.html>` in a browser
 to pause on any event. The clock starts at 08:00 UTC. The buttons give

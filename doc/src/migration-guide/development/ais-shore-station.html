@@ -575,11 +575,12 @@
 <h1>Renaming an AIS shore station<a class="headerlink" href="#renaming-an-ais-shore-station" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/ais-at-the-coast.svg"><img alt="Replace the AIS station type name and keep the existing connections." class="chapter-art" src="../../../../_images/ais-at-the-coast.svg" style="width: 100%;" />
 </a>
-<p>Find the station on land in your Automatic Identification System (AIS)
-network. Its type used to be <code class="docutils literal notranslate"><span class="pre">AisBaseStation</span></code>. Replace that type with
-<a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a> in imports, submodule declarations, derived types and
-INI strings. An instance named <code class="docutils literal notranslate"><span class="pre">shore</span></code> can keep its name, gate paths and
-parameter assignments.</p>
+<p>The station on land has a new type. A wholesale rename can also change the
+instance name and quietly break the settings that point to it.</p>
+<p>In your Automatic Identification System (AIS) network, replace
+<code class="docutils literal notranslate"><span class="pre">AisBaseStation</span></code> with <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a> in imports, submodule
+declarations, derived types and INI strings. An instance named <code class="docutils literal notranslate"><span class="pre">shore</span></code>
+can keep its name, gate paths and parameter assignments.</p>
 <p>For example, the old import <code class="docutils literal notranslate"><span class="pre">inet.node.ais.AisBaseStation</span></code>
 becomes the following declaration.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>import ardora.node.ais.AisShoreStation;

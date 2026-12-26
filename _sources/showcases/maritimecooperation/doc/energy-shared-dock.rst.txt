@@ -1,22 +1,17 @@
 Can the vehicle afford to return?
 =================================
 
-A survey vehicle has 30 J. It can start work immediately, but
-will it have enough energy to return? First account for travel,
-waiting and communication. Then include the cost of reaching a
-charging berth.
+The survey vehicle with 30 J to spend takes a detour and makes it home at
+**32.855 s**. Send it straight to work and it runs out of energy.
 
-In the ARDORA comparison the direct route drains the battery.
-The detour allows the vehicle to return at **32.855 s**. Measure
-its reserve again at 40 s. Even a stationary vehicle can continue
-to draw power.
+The detour takes it to a charging berth. Work out what it costs to get
+there, including the time spent waiting and communicating. Check the
+reserve again at 40 s. A vehicle can draw power long after it stops moving.
 
-A berth gives one vehicle access to the charger. :ned:`CooperativeDockApp`
-decides whose turn it is. :ned:`CooperativeDockingVehicleApp` must still
-request the berth, travel there and obtain permission to charge. Follow one
-vehicle through those messages and compare its energy on **return** with the
-energy at the end of the run. A vehicle that has stopped moving can still
-drain its battery.
+At a shared dock, :ned:`CooperativeDockApp` decides who gets the berth.
+Follow :ned:`CooperativeDockingVehicleApp` through the request, the trip to
+the dock and the confirmation. At which event can you start adding energy
+to the battery?
 
 .. figure:: dock-scenario.svg
    :width: 100%

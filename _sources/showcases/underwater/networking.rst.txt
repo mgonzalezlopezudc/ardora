@@ -6,10 +6,10 @@ Two sensors sit on opposite sides of a buoy, each 150 m away. Sound at
 the other sensor. During the second 100 ms the buoy can already
 hear a packet while the other sensor still hears silence.
 
-How should a sender use those 200 ms? Start with a shared clock,
-then change who can use a slot. The five ARDORA studies follow
-the consequences for access, forwarding and the cost of extra
-transmissions.
+If you were the second sensor, would you send during that silence? Try it
+with both clocks synchronized. Then give each sender a turn. In these five
+ARDORA studies, track how the timing affects access, forwarding and the
+cost of extra transmissions.
 
 Two decisions determine how many times the channel carries a reading.
 :ned:`AcousticFamaMac` can ask the buoy for permission before sending a long

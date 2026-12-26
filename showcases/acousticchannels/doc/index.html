@@ -578,9 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="when-does-a-channel-snapshot-change-an-arrival">
 <h1>When does a channel snapshot change an arrival?<a class="headerlink" href="#when-does-a-channel-snapshot-change-an-arrival" title="Link to this heading">¶</a></h1>
-<p>A sensor and buoy stay 150 m apart. Can the third packet take
-longer to cross the water than the first? With a constant sound
-speed of 1,500 m/s, the direct path predicts 100 ms every time.</p>
+<p>The first packet takes 100 ms to cross 150 m of water. So does the second.
+The third takes 120 ms. Neither the sensor nor the buoy has moved. At a
+constant 1,500 m/s the direct path would take 100 ms every time.</p>
+<p>Before you move either endpoint, look up the departure of packet three.</p>
 <p>In ARDORA an imported channel can assign a different travel time
 and power gain to each departure. Send the same three packets
 through the analytical model and a table of synthetic snapshots.

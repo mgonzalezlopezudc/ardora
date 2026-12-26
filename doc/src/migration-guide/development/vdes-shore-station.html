@@ -575,11 +575,13 @@
 <h1>Renaming a VDES shore station<a class="headerlink" href="#renaming-a-vdes-shore-station" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/vdes-at-the-coast.svg"><img alt="Replace the VDES shore station type name and keep its connections." class="chapter-art" src="../../../../_images/vdes-at-the-coast.svg" style="width: 100%;" />
 </a>
-<p>Find the station on land in your VHF Data Exchange System (VDES) network. Its
-type used to be <code class="docutils literal notranslate"><span class="pre">VdesBaseStation</span></code>. Replace that type with
-<a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> in imports, submodule declarations, derived types and
-INI strings. An instance named <code class="docutils literal notranslate"><span class="pre">shore</span></code> can keep its name, gate paths and
-parameter assignments.</p>
+<p>An old harbour scenario can point every parameter at the right station and
+still fail to load. Check the type in your VHF Data Exchange System (VDES)
+network first.</p>
+<p>Replace <code class="docutils literal notranslate"><span class="pre">VdesBaseStation</span></code> with <a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> in imports,
+submodule declarations, derived types and INI strings. Leave the instance
+named <code class="docutils literal notranslate"><span class="pre">shore</span></code> in place so its gate paths and parameter assignments still
+work.</p>
 <p>For example, the old import <code class="docutils literal notranslate"><span class="pre">inet.node.vdes.VdesBaseStation</span></code>
 becomes the following declaration.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>import ardora.node.vdes.VdesShoreStation;

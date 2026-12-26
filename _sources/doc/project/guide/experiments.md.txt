@@ -2,10 +2,13 @@
 
 ![Three ship confirmations occur in both runs. The listening port delivers all three records to the application. An unbound port delivers none.](../../src/chapter-art/photorealistic/one-port-apart.svg)
 
-The ship reports three successful terrestrial VHF data exchanges
-(VDE-TER). How many readings can you prove reached the shore
-application? This experiment changes one UDP destination port and
-follows the same three 11-byte observations to 36 s.
+The ship reports three successful terrestrial VHF data exchanges (VDE-TER).
+The shore application has 33 bytes. Change one digit in the destination
+port and run it again. The ship still reports three successes. Shore has
+zero bytes.
+
+Follow the same three 11-byte observations for 36 s. Find the first event
+that differs between the two runs.
 
 ## Where the paths separate
 

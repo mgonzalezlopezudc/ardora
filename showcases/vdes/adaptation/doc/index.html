@@ -578,13 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="how-much-time-does-terrestrial-vde-feedback-save">
 <h1>How much time does terrestrial VDE feedback save?<a class="headerlink" href="#how-much-time-does-terrestrial-vde-feedback-save" title="Link to this heading">¶</a></h1>
-<p>A new radio format triples the information bytes in one slot.
-Will the coast station receive the file in a third of the time?</p>
-<p>A transfer can spend time waiting for a grant before sending
-any data. A faster format can shorten only the part that still
-has to be sent. An acknowledgement needs its own opportunity.
-In ARDORA we can measure all three intervals at the ship and
-coast station.</p>
+<p>A ship gets its file four seconds sooner. At the coast station that sent
+it, the log shows a saving of just 2.4 seconds. Both clocks are right.
+Where did the other 1.6 seconds go?</p>
+<p>The new radio format triples the information bytes in one slot. Time the
+wait for a grant, the data transfer and the acknowledgement separately.
+Only the bytes still waiting to go out can benefit from the switch.</p>
 <p>Follow the same upload twice over terrestrial VHF Data Exchange
 (VDE-TER). First keep the format fixed. Then let the receiver tell
 the scheduler how good the signal is. Look for the first burst
@@ -679,16 +678,14 @@ receives the complete segment at 54.613 s; with adaptation enabled, reception
 moves forward to 45.013 s, saving 9.6 s at the receiving application. In both
 runs, sender confirmation follows roughly 480 ms later (dropping from 20.093 s
 to 10.493 s elapsed).</p>
-<p>On the downlink, the coast station submits 15,000 bytes to ship 1 at 82 s.
-Adaptation advances delivery from 95.733 s to 91.733 s—a 4 s improvement—yet
-sender confirmation moves only from 95.893 s to 93.493 s, a saving of 2.4 s
-(13.893 s down to 11.493 s elapsed). Because the final acknowledgment rides on
-its own scheduled return opportunity, finishing the data bursts earlier can
-leave a longer wait before that acknowledgment slot arrives.</p>
-<p>As a follow-up experiment, repeat both runs with a much shorter upload and
-inspect how many bytes remain by the time the first CQI recommendation takes
-effect. You will see directly why closed-loop rate adaptation delivers dramatic
-gains on bulk transfers while having little impact on short messages.</p>
+<p>The coast station submits 15,000 bytes to ship 1 at 82 s. With adaptation,
+delivery moves from 95.733 s to 91.733 s, a gain of 4 s. Confirmation at
+the sender moves from 95.893 s to 93.493 s, a gain of only 2.4 s (13.893 s
+down to 11.493 s elapsed). The final acknowledgment needs its own slot.
+Finishing the data sooner can leave the ship waiting longer for that slot.</p>
+<p>Shorten the upload and repeat both runs. Count the bytes left when the
+first CQI recommendation takes effect. If the last byte has already gone
+out, even a perfect recommendation comes too late to help.</p>
 </section>
 </section>
 

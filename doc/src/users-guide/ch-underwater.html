@@ -580,17 +580,16 @@
 <span id="ug-cha-underwater"></span><h1>Underwater vehicle motion, access and routing<a class="headerlink" href="#underwater-vehicle-motion-access-and-routing" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-underwater.webp"><img alt="A yellow glider climbs past an acoustic beacon while two other vehicles survey the underwater canyon." class="chapter-art" src="../../../_images/ch-underwater.webp" style="width: 100%;" />
 </a>
-<p>A vehicle rises toward the surface while waiting to relay a packet.
-Which depth explains its forwarding decision?</p>
+<p>The relay is climbing. It hears a neighbour’s packet, waits its turn and
+sends nothing. You pause the simulation. The relay is clearly shallower
+than the sender. Why did it pass up the chance to forward?</p>
 <p>A pressure reading tells the vehicle how deep it was when it took
 the measurement. The sound from a neighbour reaches the vehicle
 where it is now. These two positions can lead to different answers
 about whether the vehicle should relay the packet.</p>
-<p>This chapter develops the geometry and timing behind acoustic
-access, forwarding and position estimation. We will apply them
-to an ARDORA survey, trace a range measurement through a relay
-decision and see how vehicles steer, agree on tasks and share a
-charging berth when messages go missing.</p>
+<p>Trace a range measurement through a relay decision in an ARDORA survey.
+When vehicles steer, agree on tasks or share a charging berth, check which
+updates each vehicle has received and which are still missing.</p>
 <p>The <strong>mobility model</strong> supplies the position used by the acoustic
 medium. The vehicle can work with an earlier estimate or have no
 usable estimate at all. Record both positions and the age of the
@@ -751,14 +750,13 @@ these runs from <code class="docutils literal notranslate"><span class="pre">sho
 <span class="k">done</span>
 </pre></div>
 </div>
-<p>Here <a class="reference external" href="../../../ned/ardora.mobility.single.UnderwaterMissionMobility.html">UnderwaterMissionMobility</a> guides the vehicle to the sampling site,
-waits for either completion or timeout, and then follows the corresponding
-departure leg. <a class="reference external" href="../../../ned/ardora.power.consumer.SurveyPropulsionEnergyConsumer.html">SurveyPropulsionEnergyConsumer</a> meters mechanical
-propulsion separately from radio electronics. Both runs spend 15 s cruising at
-4 W (60 J), followed by either 3 s or 2 s of
-sampling dwell at 1 W. Total propulsion energy therefore comes
-out to <strong>63 J</strong> (<code class="docutils literal notranslate"><span class="pre">Timeout</span></code>) and <strong>62 J</strong> (<code class="docutils literal notranslate"><span class="pre">EarlyCompletion</span></code>)—the exact 1 J
-difference isolates the cost of one extra second of station-keeping.</p>
+<p>At the sampling site, <a class="reference external" href="../../../ned/ardora.mobility.single.UnderwaterMissionMobility.html">UnderwaterMissionMobility</a> waits for
+completion or timeout before taking the corresponding departure leg.
+<a class="reference external" href="../../../ned/ardora.power.consumer.SurveyPropulsionEnergyConsumer.html">SurveyPropulsionEnergyConsumer</a> measures propulsion separately from
+radio electronics. Both runs spend 15 s cruising at 4 W (60 J). Holding
+position costs 1 W for 3 s in <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> and 2 s in <code class="docutils literal notranslate"><span class="pre">EarlyCompletion</span></code>.
+That extra second accounts for the 1 J difference between <strong>63 J</strong> and
+<strong>62 J</strong>.</p>
 </section>
 </section>
 <section id="choose-an-underwater-access-method">
@@ -1044,9 +1042,9 @@ pipeline that feeds live ranging estimates into <a class="reference external" hr
 </tbody>
 </table>
 </div>
-<p>The apparent advantage of the biased estimate comes from the source’s
-deliberately inconsistent depth. Always measure position error and delivery
-separately—a delivery count alone would favor the wrong survey.</p>
+<p>The biased estimate helps only because the source advertises the wrong
+depth in this experiment. Report position error alongside delivery counts
+so the extra deliveries don’t look like evidence of better navigation.</p>
 <p>To connect the live estimate, use the relay settings from <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.relay.liveDepth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.relay.app[0].dbrEstimateFrame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"tank"</span>

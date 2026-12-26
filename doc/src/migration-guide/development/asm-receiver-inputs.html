@@ -575,10 +575,10 @@
 <h1>Mapping ASM channel occupancy to receiving radios<a class="headerlink" href="#mapping-asm-channel-occupancy-to-receiving-radios" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/which-channel-is-busy.svg"><img alt="Channel occupancy follows the input connection. An ASM 2 packet on input 1 marks ASM 2 busy." class="chapter-art" src="../../../../_images/which-channel-is-busy.svg" style="width: 100%;" />
 </a>
-<p>Suppose an application-specific message (ASM) arrives on ASM 2.
-Which channel should the MAC mark busy? In older stations the
-receiver’s index inside the port decided the answer. <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.asm.AsmMac.html">AsmMac</a>
-now follows the input connection.</p>
+<p>A ship hears an application-specific message (ASM) on ASM 2. If you swap
+two receivers inside a custom port, should that suddenly make ASM 1 busy?</p>
+<p>Older stations used the receiver’s index inside the port. <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.asm.AsmMac.html">AsmMac</a> now
+follows the input connection.</p>
 <p>Start at each radio in a custom port. Follow ASM 1 through any compound gates
 to <code class="docutils literal notranslate"><span class="pre">receiveIn[0]</span></code>. Follow ASM 2 to <code class="docutils literal notranslate"><span class="pre">receiveIn[1]</span></code>. Compare your two paths
 with <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.vdes.AsmRadioPort.html">AsmRadioPort</a>, which already uses this order. Keep the existing

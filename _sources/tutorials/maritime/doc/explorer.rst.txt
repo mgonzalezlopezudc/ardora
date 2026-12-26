@@ -4,10 +4,13 @@ Interactive maritime physics explorer
 .. image:: ../../../doc/src/chapter-art/photorealistic/double-the-range.svg
    :alt: Follow one pulse across two distances. How much power remains when the range doubles?
 
-Double the range of an acoustic link. Will the receiver lose
-6 dB? A spherical wave spreads over four times the area, giving
-that loss from spreading alone. The result changes if the water
-also absorbs energy or a second wave reaches the receiver.
+Move a hydrophone twice as far from a transmitter. You predict a loss of 6
+dB. Someone else gets a different answer using exactly the same distance.
+Before comparing calculators, ask what happened to the sound on the way.
+
+A spherical wave spreads over four times the area. That accounts for the 6
+dB. Absorption can take more energy out of the wave, and a reflection can
+bring a second copy to the hydrophone.
 
 Use the seven calculators to predict a travel time, a power level
 or a transmission opportunity before running ARDORA. Start with

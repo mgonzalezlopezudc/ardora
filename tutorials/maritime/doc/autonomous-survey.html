@@ -580,13 +580,14 @@
 <h1>Can an autonomous vehicle finish a survey?<a class="headerlink" href="#can-an-autonomous-vehicle-finish-a-survey" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/beyond-the-planned-route.svg"><img alt="The four planned sampling sites lie along the dashed route. How close did the vehicle actually get?" class="chapter-art" src="../../../_images/beyond-the-planned-route.svg" style="width: 100%;" />
 </a>
-<p>A vehicle declares four waypoints reached. Did it sample the four
-sites? A controller can make a perfectly consistent decision from
-a position estimate that has drifted away from the vehicle.</p>
-<p>This tutorial follows four decisions in ARDORA. First estimate
-position, then steer to a waypoint, divide the work among vehicles
-and decide whether to stop for a charge. For each decision, compare
-what the controller knew with what the evaluator can measure.</p>
+<p>The survey log says the vehicle reached all four waypoints. In the first
+run, three of those declarations came while the vehicle was still outside
+the sampling radius. The controller acted on the position it had. The
+evaluator knew where the vehicle really was.</p>
+<p><strong>Keep both tracks.</strong> Compare them when the controller estimates its
+position, steers to a site, shares work with other vehicles and decides
+whether to stop for a charge. What information did it have at each
+decision?</p>
 <section id="how-a-small-speed-error-moves-a-sampling-site">
 <h2>How a small speed error moves a sampling site<a class="headerlink" href="#how-a-small-speed-error-moves-a-sampling-site" title="Link to this heading">¶</a></h2>
 <p>An autonomous underwater vehicle (AUV) must act on what it can
@@ -872,11 +873,12 @@ Check access to the charger before attributing a failed return to battery size.<
 <section id="where-to-go-next">
 <h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p>Dive into the underlying mobility, ranging, guidance, and cooperation models
-in <a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html"><span class="doc">Underwater vehicle motion, access and routing</span></a>.</p></li>
-<li><p>Design multi-seed paired campaigns and confidence intervals in the
+<li><p>Trace a missed waypoint back to a range measurement in
+<a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html"><span class="doc">Underwater vehicle motion, access and routing</span></a>.</p></li>
+<li><p>Check whether the difference survives a change of seed. Use paired
+runs and confidence intervals from the
 <a class="reference internal" href="../../../doc/src/researchers-guide/index.html"><span class="doc">Researcher’s guide</span></a>.</p></li>
-<li><p>Practice structured one-hour assignments in the
+<li><p>Try the one-hour exercises in the
 <a class="reference internal" href="labs.html"><span class="doc">classroom and self-study labs</span></a>.</p></li>
 </ul>
 </section>

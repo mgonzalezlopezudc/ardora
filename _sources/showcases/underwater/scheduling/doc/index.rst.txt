@@ -1,9 +1,9 @@
 Can a common clock prevent an underwater collision?
 ===================================================
 
-Two synchronized sensors are ready before the first slot opens.
-What happens if both wait for exactly the same boundary? Their
-signals can overlap for longer than if they had sent immediately.
+Two sensors have packets ready to send. Give them perfectly synchronized
+clocks and tell them to wait for the next slot. You may have just arranged
+a longer collision than they would have managed on their own.
 
 A clock tells a sender when a slot starts. An assignment tells
 it whose turn it is. Compare immediate access, carrier sensing,

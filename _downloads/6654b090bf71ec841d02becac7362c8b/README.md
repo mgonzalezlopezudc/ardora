@@ -1,8 +1,8 @@
 # Imported and analytical acoustic channels
 
-The sensor and buoy stay still while the third packet takes longer to
-arrive. Which input changed? Begin with the stationary replay below. Then
-choose a study that changes one part of the path, the receiver or the
+Packet three takes longer to arrive. Neither the sensor nor the buoy has
+moved. Start with the stationary replay and find the table row in force at
+departure. Then change one thing on the path, at the receiver or at the
 transmitter.
 
 The [refraction experiment](RAYS.md) compares straight and curved

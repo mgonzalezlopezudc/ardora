@@ -580,13 +580,13 @@
 <h1>Finding a module and its C++ implementation<a class="headerlink" href="#finding-a-module-and-its-c-implementation" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../_images/beyond-the-last-fix.svg"><img alt="As a vessel moves beyond its last report the tracker extrapolates only up to the configured horizon." class="chapter-art" src="../../_images/beyond-the-last-fix.svg" style="width: 100%;" />
 </a>
-<p>A ship stops reporting. The shore station keeps drawing its track
-for a while. Which setting controls that behaviour, and where does
-the simulation decide to stop predicting the position?</p>
-<p>Use the network description (NED) to find parameters, gates, signals
-and statistics. Follow a class into C++ to see which event changes
-its state. The two references describe the same model from different
-sides.</p>
+<p>A ship falls silent. Seventeen seconds later its position on the chart is
+already marked stale, yet the symbol keeps moving. At 20 seconds the
+prediction stops advancing. The position survives another five seconds.</p>
+<p><strong>Find the three clocks.</strong> In the ferry example each has its own setting.
+Look up parameters, gates, signals and statistics in the network
+description (NED). Follow the class into C++ to find the event that acts on
+each setting.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="../../ned/index.html">NED modules, networks and messages</a> include
 optional models even if your local INET build excludes them.</p></li>

@@ -6,20 +6,17 @@ Relay timers in depth-based routing
    :width: 100%
    :alt: A shallow relay forwards a packet. Its acoustic signal spreads toward a deeper relay that has yet to transmit.
 
-A seabed instrument sends the same measurement to two relays. One
-copy at the buoy would be enough. How can the relays agree which
-one should send it without exchanging any extra messages?
+Two relays pick up the same reading from the seabed. The shallower relay
+has less water left to cross. The deeper one has an advantage of its own.
+It heard the reading first.
 
-One solution is to let both prepare to send. Give the better placed
-relay a head start. If the other hears the forwarded packet in time,
-it can cancel its own copy. This is **suppression**. The interesting
-question underwater is how much of a head start is enough.
+Both start a timer. If one hears the other forward the packet before its
+own turn, it can cancel its copy. That’s **suppression**. How much of a
+head start does the shallower relay need when its clock starts late?
 
-This chapter derives the time available for one relay to cancel
-its copy. You will use a pair of arrival diagrams to predict when
-both relays transmit and when those two copies collide. ARDORA's
-``DbrDense`` experiment tests both predictions by changing one
-parameter.
+Draw both arrival intervals. Predict when the relays will both transmit and
+when the two copies will collide at the buoy. Change one parameter in
+ARDORA’s ``DbrDense`` experiment to test both predictions.
 
 Two listeners start different clocks
 -------------------------------------

@@ -1,9 +1,8 @@
 # JANUS observations to shore
 
-Follow a single observation across the buoy. Underwater it arrives as a
-JANUS transmission. On the way to shore it travels as a UDP payload. The
-mapper at the buoy gives the observation an identity you can follow through
-the queue.
+A JANUS transmission reaches the buoy. Search for the frame on the cable to
+shore and you’ll come up empty. Inspect the mapper at the buoy. It creates
+an observation you can follow through the queue and into a UDP payload.
 
 In `JanusObservation` a sensor 150 m below the surface sends a short JANUS
 acoustic message. The receiver sits at the buoy alongside its IP host. When

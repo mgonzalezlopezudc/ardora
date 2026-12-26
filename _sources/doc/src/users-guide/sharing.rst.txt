@@ -6,14 +6,16 @@ Sharing an underwater acoustic channel
    :width: 100%
    :alt: Two seabed sensors send acoustic pulses toward the same receiver beneath a buoy.
 
-A sensor listens, hears silence and starts sending. At the buoy
-its packet overlaps another sensor's transmission. How can both
-senders have heard a clear channel?
+Sensor A has been transmitting for 150 ms when sensor B checks the channel.
+B hears silence and starts sending. At the buoy the two packets overlap for
+a quarter of a second.
 
-This chapter follows the sound to three listeners. Move the buoy
-in the timing diagram, calculate the gap two senders need between
-frames and compare a random access rule with an assigned schedule
-in ARDORA.
+Both senders listened. Both got the right answer for the water around them.
+Neither was listening at the buoy.
+
+**Draw the arrivals at all three places.** Then move just the buoy. Use the
+timing diagram to work out how much space the senders need between frames
+and compare random access with an assigned schedule in ARDORA.
 
 How long does silence last?
 ----------------------------

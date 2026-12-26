@@ -1,18 +1,21 @@
 How does bandwidth change an acoustic link budget?
 ==================================================
 
-A receiver reports a higher average signal-to-noise ratio (SNR), yet the
-weakest part of the band has become harder to decode. How can both be true?
+The average signal-to-noise ratio (SNR) goes up by 3.14 dB. The weakest
+part of the very same packet loses 8.42 dB. If all you saved was the
+delivery count, you’d have no idea anything had changed.
+
+Compare the two edges of the band. Which frequencies lose the most power to
+absorption?
 
 A hydrophone is an underwater microphone. Its passband determines which sounds
 reach the receiver. A wider band can admit more noise, and the water itself
 absorbs some frequencies more strongly than others.
 
-In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then keep
-the noise fixed on a separate 10 km link at 45 kHz and change how
-:ned:`AcousticPathLoss` accounts for absorption across the band. Compare the
-**mean and minimum** ratios for the same packet. Counting successful packets
-alone would hide the difference.
+In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then hold
+noise fixed on a separate 10 km link at 45 kHz and change how
+:ned:`AcousticPathLoss` accounts for absorption across the band. Record the
+**mean and minimum** ratios for the same packet.
 
 .. video:: acoustic-packets.mp4
    :width: 100%
@@ -47,12 +50,12 @@ receiver with passband :math:`[f_1, f_2]` is therefore the spectral integral
 
    N = \int_{f_1}^{f_2} S_N(f)\,df.
 
-For a flat (white) spectrum, doubling the passband width simply doubles
-:math:`N`, which costs roughly 3 dB of SNIR if the signal already fits inside
-the narrower band. Under a realistic, frequency-sloping Wenz ambient noise
-spectrum—shaped by surface wind and shipping activity—each narrow frequency
-strip contributes differently according to its local spectral density. A single
-noise value quoted at one frequency therefore cannot describe every receiver.
+For a flat (white) spectrum, doubling the passband width doubles
+:math:`N`. That costs about 3 dB of SNIR if the signal already fits inside
+the narrower band. In the Wenz model, surface wind and shipping activity
+shape the spectrum. Each slice of the band can contribute a different
+amount of noise, so a value at one frequency cannot describe every
+receiver.
 
 The signal power undergoes an analogous spectral weighting. As sound propagates
 over distance :math:`d`, geometric spreading distributes energy over an
@@ -80,10 +83,10 @@ sub-bands,
 preserves the stronger contribution from the lower-frequency edge of the band,
 whereas collapsing the entire passband onto the center-frequency loss hides it.
 
-**Before running**, predict which measurement will expose this difference if
-both packets still clear the decoding threshold. In the attenuation pair below,
-the two means differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
-packet-success counter would report the exact same result in both runs.
+Which measurement would reveal a change if both packets still cleared the
+decoding threshold? In the attenuation experiment the mean SNIR changes by
+3.14 dB, a factor of about 2.06 in linear units. The delivery count stays
+the same.
 
 Configuring the hydrophone and channel in ARDORA
 ------------------------------------------------
@@ -97,8 +100,7 @@ Open ``AcousticComparison.ned`` to inspect the topology. An active packet source
 feeds a transmitting `GenericRadio <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__, while a second radio feeds a passive
 sink. Two stationary mobility modules fix the antenna positions, and
 :ned:`AcousticRadioMedium` models the intervening water. The source emits a single
-14-bit abstract packet—small enough to keep attention squarely on signal physics
-rather than protocol framing.
+14-bit abstract packet. Its size stays fixed throughout the comparison.
 
 Because INET's dimensional signal representation models power as a function of
 both time and frequency, the receiver admits only the energy falling within its
@@ -120,23 +122,21 @@ of wind, passband or reference could reverse that comparison.
 Checking path loss without a receiver
 -------------------------------------
 
-The second pair of configurations moves the receiver to 10 km and drives a 1 W
-source across a 4.16 kHz band centered at 45 kHz (spanning 42.92 to 47.08 kHz).
-Because absorption increases steeply with frequency in this range, the lower
-edge of the passband experiences noticeably less attenuation than the upper edge
-and therefore contributes disproportionately to the total received power.
-Averaging the decibel losses first before converting to linear power would
-underestimate that contribution.
+For the second pair, move the receiver to 10 km and use a 1 W source with
+a 4.16 kHz band centred at 45 kHz (42.92 to 47.08 kHz). Absorption rises
+steeply across this band. More power reaches the receiver at the lower
+edge than at the upper edge. Averaging the losses in decibels before
+converting to linear power would underestimate the contribution from the
+lower frequencies.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
    :lines: 49-52
 
-Enabling frequency-resolved attenuation instructs the medium to evaluate
-transmission loss across ten frequency intervals rather than only at the center
-frequency. When interpreting the results, compare mean SNIR *within* each pair:
-comparing the first and last bars directly would conflate simultaneous changes
-in range, transmit power, center frequency, bandwidth, and background noise.
+With frequency-resolved attenuation, the medium evaluates loss across ten
+frequency intervals. The control uses only the centre frequency. Compare
+mean SNIR *within* each pair. The first and last bars differ in range,
+transmit power, centre frequency, bandwidth and background noise.
 
 If you open the simulation in Qtenv, expand both radios and trace the first
 transmission. At the configured sound speed, the leading edges of transmission

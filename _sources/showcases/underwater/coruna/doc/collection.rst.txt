@@ -14,10 +14,10 @@ both readings. Over the whole voyage, the shore application receives
    :playsinline:
    :alt: Compare the two arrival intervals at the ship, the breakwater control and the VDE queue as Mar de Lúa passes E4CO and EPCO.
 
-The 81-second video opens with the two bursts overlapping at the ship.
-At **0:09** it replays the same measurements with the delay. At
-**0:31** it returns to the start of the voyage to show why two readings
-still go missing. At **0:52** follow the records into the ship’s queue.
+Watch the bursts meet at the ship. At **0:09** the 81-second video replays
+the same measurements with the delay. Pause at **0:31** and pick the two
+readings you think will still go missing. At **0:52** check your answer
+against the ship’s queue.
 
 Open the :download:`interactive replay <../collection.html>` in a browser.
 It starts during the overlap. Select **EPCO +2 s** to switch runs at

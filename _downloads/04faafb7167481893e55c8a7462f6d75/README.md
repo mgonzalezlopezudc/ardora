@@ -1,9 +1,9 @@
 # Charted underwater monitoring
 
-Two underwater sensors send timestamped records to a surface buoy. The buoy
-forwards them over Ethernet. When an observation is missing ashore, look
-first for its sequence number at the buoy. A collision on the acoustic link
-and a wait for a wired contact leave different traces there.
+A reading is missing from the shore log. Search for its sequence number at
+the buoy. If you find it, you can stop looking for a collision between the
+two underwater sensors. Follow the timestamped record through the queue to
+the next Ethernet contact.
 
 At `MarineObservationGateway` compare receipt and submission times for one
 source and sequence. A long interval there points to the queue. If there is no

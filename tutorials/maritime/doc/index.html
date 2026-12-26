@@ -580,14 +580,13 @@
 <h1>Follow a reading from seabed to shore<a class="headerlink" href="#follow-a-reading-from-seabed-to-shore" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/the-missing-reading.svg"><img alt="The buoy receives three readings. Just two appear at shore. Where did the other one go?" class="chapter-art" src="../../../_images/the-missing-reading.svg" style="width: 100%;" />
 </a>
-<p>The buoy receives all three readings from a seabed sensor. The
-operator ashore sees only two. How can you find the missing reading
-without guessing which link failed?</p>
-<p>In this tutorial you will build the path one step at a time.
-First calculate when a frame should arrive. Then follow a reading
-through a queue, compare the cost of light and sound, and give the
-buoy an intermittent connection to shore. Finally check whether
-the animation tells the same story as the application counters.</p>
+<p>The buoy has received all three readings. At shore the first and third
+appear in the log. The middle one is missing. If the link failed, how did
+the third reading get through?</p>
+<p>In Step 2 you’ll slow the gateway down and give each reading a two-second
+lifetime. The middle reading misses its turn by less than a quarter of a
+second. Find that interval in the log. Start with one hop and add a place
+for the reading to wait.</p>
 <ol class="arabic simple">
 <li><p><strong>Send three packets to a buoy.</strong> Predict when the last bit of each
 packet will arrive.</p></li>
@@ -1134,13 +1133,15 @@ Look for the request, reply and data in the next experiment.</p>
 report and a seabed measurement. If you want more practice first, try
 one of these exercises.</p>
 <ul class="simple">
-<li><p>Apply the same control-versus-variant workflow to moving AUVs and fleets in
-the <a class="reference internal" href="autonomous-survey.html"><span class="doc">autonomous survey tutorial</span></a>.</p></li>
-<li><p>Browse the <a class="reference internal" href="learning-map.html"><span class="doc">learning paths, model choices and glossary</span></a>
-to choose the right MAC, routing, channel, and backhaul models for your own
-scenario.</p></li>
-<li><p>Experiment with live link-budget and DBR formulas in the
-<a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>.</p></li>
+<li><p>Find out how a vehicle can report arrival and miss its sampling
+site in the <a class="reference internal" href="autonomous-survey.html"><span class="doc">autonomous survey tutorial</span></a>.</p></li>
+<li><p>Pick a channel, access rule, route and surface link for your own
+scenario using the
+<a class="reference internal" href="learning-map.html"><span class="doc">learning paths, model choices and glossary</span></a>.</p></li>
+<li><p>In the
+<a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>,
+vary the range in the link budget. Then change the relay’s depth
+advantage and predict how long it will wait before forwarding.</p></li>
 </ul>
 </section>
 </section>

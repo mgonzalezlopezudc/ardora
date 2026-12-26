@@ -578,14 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="where-does-a-coastal-observatory-lose-time">
 <h1>Where does a coastal observatory lose time?<a class="headerlink" href="#where-does-a-coastal-observatory-lose-time" title="Link to this heading">¶</a></h1>
-<p>Two sensors send temperature readings through the water. A buoy
-receives them and forwards them over Ethernet. When the shore
-display stops changing, where should you look first?</p>
-<p>A collision can prevent a reading from entering the buoy. A closed
-service window can keep a received reading in the queue. Follow
-the same identifiers in four ARDORA configurations, then let one
-sensor move along a charted route and check how the first hop
-changes.</p>
+<p>The shore display shows all eight temperature readings. You repeat the
+experiment and get all eight again. This time the average reading takes
+<strong>13 seconds</strong> to arrive. In the first run it took less than one.</p>
+<p>Check the buoy at 20 s, just as its Ethernet service window opens. How many
+readings are already waiting? Follow the same identifiers through four
+ARDORA configurations to separate time spent waiting from losses on the
+acoustic link. Then let one sensor move along a charted route.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/qtenv-maritimegateway1.png"><img alt="Survey track, fixed sensor and buoy with an Ethernet link to shore." src="../../../_images/qtenv-maritimegateway1.png" style="width: 82%;" />
 </a>
@@ -607,17 +606,14 @@ surface service. A reading missing on arrival there calls for a look
 underwater.</p>
 <section id="keeping-a-ledger-at-the-buoy">
 <h2>Keeping a ledger at the buoy<a class="headerlink" href="#keeping-a-ledger-at-the-buoy" title="Link to this heading">¶</a></h2>
-<p>The surface buoy bridges two links with very different service schedules. An
-underwater hydrophone may finish receiving an acoustic frame while the shore
-uplink is closed; by buffering the observation in local storage, the buoy
-decouples acoustic reception from surface forwarding. The cost of that
-decoupling is latency—an observation can grow stale while waiting for the
-surface window to open.</p>
-<p>To attribute end-to-end delay accurately for each observation identity, record
-four timestamps—generation (<span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span>), buoy receipt
-(<span class="math notranslate nohighlight">\(t_{\text{buoy}}\)</span>), gateway submission (<span class="math notranslate nohighlight">\(t_{\text{sub}}\)</span>), and
-shore receipt (<span class="math notranslate nohighlight">\(t_{\text{shore}}\)</span>)—and decompose the total age at shore
-into three additive intervals:</p>
+<p>The buoy can finish receiving an acoustic frame while the link to shore is
+closed. It stores the observation until the link opens. How old will the
+reading be by then?</p>
+<p>For each reading, record when the sensor took it (<span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span>),
+when the buoy received it (<span class="math notranslate nohighlight">\(t_{\text{buoy}}\)</span>), when the gateway sent
+it on (<span class="math notranslate nohighlight">\(t_{\text{sub}}\)</span>) and when shore received it
+(<span class="math notranslate nohighlight">\(t_{\text{shore}}\)</span>). The three intervals add up to its age at
+shore.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[D_{\text{e2e}} =
@@ -625,38 +621,33 @@ into three additive intervals:</p>
 \underbrace{(t_{\text{sub}} - t_{\text{buoy}})}_{\text{gateway queueing}} +
 \underbrace{(t_{\text{shore}} - t_{\text{sub}})}_{\text{shore hop}}\]</div>
 </div>
-<p><strong>Verify counts before computing averages.</strong> Starting from an empty queue,
-buffer conservation requires that admitted observations equal served records
-plus queue drops plus remaining backlog:</p>
+<p><strong>Check the counts before averaging delays.</strong> If the queue starts empty,
+every observation it admits must have left for shore, been dropped or
+still be waiting.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[Q(t) = N_{\text{admit}}(t) - N_{\text{served}}(t) - N_{\text{drop}}(t)\]</div>
 </div>
-<p>If no acoustic frames reach the buoy in the first place, opening the surface
-service window earlier cannot recover them. Likewise, in the contention run
-there are zero delivered records to average—reporting a zero delay would
-falsely make total packet loss resemble instantaneous delivery. Across the
-successful runs below, the paired means differ by roughly 12 s; inspecting the
-records file confirms that nearly all of that increase lives in the gateway
-queueing term.</p>
+<p>In the contention run no readings reach the buoy. Opening the surface link
+earlier cannot help. Leave the mean delay undefined because a zero would
+imply instant delivery. In the successful runs, the records file shows
+that the readings spent nearly all of the extra 12 s in the gateway queue.</p>
 </section>
 <section id="setting-up-the-observatory">
 <h2>Setting up the observatory<a class="headerlink" href="#setting-up-the-observatory" title="Link to this heading">¶</a></h2>
-<p>The network contains five hosts, though only <code class="docutils literal notranslate"><span class="pre">survey</span></code> (source 42) and
-<code class="docutils literal notranslate"><span class="pre">sensor</span></code> (source 43) generate measurements in the comparison; the surface
-vessel serves as a chart landmark. The buoy carries an acoustic interface
-facing the seabed instruments and an Ethernet interface facing shore, with an
-IP configurator assigning addresses on both subnets.</p>
-<p>Each instrument sends four temperature observations at five-second intervals.
-Because both sources transmit identical payload bytes, every measurement is
-uniquely identified by its <em>(source ID, sequence number)</em> pair—sequence 0 from
-source 42 and sequence 0 from source 43 are independent observations.</p>
-<p>At the buoy, <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> terminates the incoming underwater
-UDP transfer, validates the observation, and admits it into a FIFO queue when
-both entry and byte budgets permit. A separate outbound socket later submits
-queued records on the shore subnet. Terminating and re-originating UDP at the
-gateway gives the buoy explicit control over service windows—behavior an
-ordinary IP router forwarding datagrams immediately could not replicate.</p>
+<p>Of the five hosts, only <code class="docutils literal notranslate"><span class="pre">survey</span></code> (source 42) and <code class="docutils literal notranslate"><span class="pre">sensor</span></code> (source 43)
+take measurements. The surface vessel marks a position on the chart. The
+buoy has an acoustic interface for the instruments and an Ethernet
+interface for shore. An IP configurator assigns addresses on both subnets.</p>
+<p>Each instrument sends four temperature readings five seconds apart. The
+payload bytes are identical, so track each reading by its <em>(source ID,
+sequence number)</em> pair. Sequence 0 from source 42 and sequence 0 from
+source 43 are separate observations.</p>
+<p>At the buoy, <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> receives the UDP datagram and
+checks the observation. If there is room for both the entry and its bytes,
+the gateway adds it to a first-in, first-out queue. A separate socket
+sends a new datagram on the shore subnet when the service window opens. An
+ordinary IP router would forward the datagram immediately.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config DirectPathUdp]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Separated acoustic arrivals and continuous shore service"</span>
 <span class="na">*.sensor.app[0].startTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4s</span>
@@ -686,8 +677,8 @@ underway.</p>
 <p><code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code> restores the 2 s spacing but holds the surface service
 window closed until 20 s. Because the final reports leave at 17 s and 19 s and
 take just under 1 s to reach the buoy, all eight observations arrive before the
-window opens. The gateway queue enforces two simultaneous limits—8 entries and
-2,048 bytes—so larger payloads can trigger the byte cap before the entry cap.</p>
+window opens. The queue holds up to 8 entries and 2,048 bytes. Larger payloads
+can fill the queue before the eighth entry arrives.</p>
 <p>With one submission per second starting at 20 s, the eight observations depart
 at <span class="math notranslate nohighlight">\(t_{\text{sub}} \in \{20, 21, \dots, 27\}\text{ s}\)</span> (mean
 <span class="math notranslate nohighlight">\(\bar{t}_{\text{sub}} = 23.5\text{ s}\)</span>), while their generation times
@@ -698,9 +689,9 @@ rate alone therefore predict the mean end-to-end delay at shore:</p>
 \[\bar{D}_{\text{e2e}} \approx \bar{t}_{\text{sub}} - \bar{t}_{\text{gen}}
 = 23.5\text{ s} - 10.5\text{ s} = 13.0\text{ s}\]</div>
 </div>
-<p>As a quick diagnostic experiment, reduce the queue capacity to four entries:
-always inspect admission losses before interpreting any apparent drop in mean
-age among the surviving records.</p>
+<p>Reduce the queue to four entries. If the mean age falls, check how many
+readings the buoy turned away. Only the surviving readings contribute to
+that mean.</p>
 </section>
 <section id="inspecting-an-observation-packet-in-qtenv">
 <h2>Inspecting an observation packet in Qtenv<a class="headerlink" href="#inspecting-an-observation-packet-in-qtenv" title="Link to this heading">¶</a></h2>
@@ -719,13 +710,12 @@ observation crossing the charted bay from <code class="docutils literal notransl
 to <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Inspecting <code class="docutils literal notranslate"><span class="pre">observation</span></code> in Qtenv reveals the 23-byte Version 1 marine
-observation header carried inside the UDP payload—including <code class="docutils literal notranslate"><span class="pre">sourceId</span></code>
-(<code class="docutils literal notranslate"><span class="pre">42</span></code> for <code class="docutils literal notranslate"><span class="pre">survey</span></code>, <code class="docutils literal notranslate"><span class="pre">43</span></code> for <code class="docutils literal notranslate"><span class="pre">sensor</span></code>), <code class="docutils literal notranslate"><span class="pre">sequence</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code>), original
-creation timestamp (<code class="docutils literal notranslate"><span class="pre">2.000</span> <span class="pre">s</span></code>), and payload length. Once <code class="docutils literal notranslate"><span class="pre">buoy</span></code> admits the
-record, watch for a <em>second</em>, separate Ethernet/UDP packet departing <code class="docutils literal notranslate"><span class="pre">buoy</span></code>
-for <code class="docutils literal notranslate"><span class="pre">shore</span></code> carrying the exact same <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and original
-creation timestamp.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">observation</span></code> in Qtenv and find the 23-byte Version 1 marine
+observation header inside the UDP payload. Check <code class="docutils literal notranslate"><span class="pre">sourceId</span></code> (<code class="docutils literal notranslate"><span class="pre">42</span></code> for
+<code class="docutils literal notranslate"><span class="pre">survey</span></code>, <code class="docutils literal notranslate"><span class="pre">43</span></code> for <code class="docutils literal notranslate"><span class="pre">sensor</span></code>), <code class="docutils literal notranslate"><span class="pre">sequence</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code>), creation time
+(<code class="docutils literal notranslate"><span class="pre">2.000</span> <span class="pre">s</span></code>) and payload length. After <code class="docutils literal notranslate"><span class="pre">buoy</span></code> accepts the record, look
+for a new Ethernet/UDP packet from <code class="docutils literal notranslate"><span class="pre">buoy</span></code> to <code class="docutils literal notranslate"><span class="pre">shore</span></code>. It should carry
+the same <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and creation time.</p>
 </section>
 <section id="running-the-showcase">
 <h2>Running the showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
@@ -756,11 +746,10 @@ breakdown; at this scale the wired Ethernet hop is too brief to resolve.</span><
 <p><code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>, <code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code>, and <code class="docutils literal notranslate"><span class="pre">ChartedMobility</span></code> each deliver
 all eight offered observations. In <code class="docutils literal notranslate"><span class="pre">ContendedAcoustic</span></code>, equal-power acoustic
 frames overlap at the buoy and zero observations reach shore. In
-<code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code>, the buoy successfully holds all eight acoustic receptions
-until the 20 s service window opens, raising the mean end-to-end delay from
-0.971 s to 13.000 s—matching the analytical prediction above.</p>
-<p>The README details the configuration overrides and recorded metrics:
-<a class="reference download internal" download="" href="../../../_downloads/04faafb7167481893e55c8a7462f6d75/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.
+<code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code>, the buoy holds all eight readings until the window opens
+at 20 s. Mean end-to-end delay rises from 0.971 s to 13.000 s, as predicted.</p>
+<p>See the <a class="reference download internal" download="" href="../../../_downloads/04faafb7167481893e55c8a7462f6d75/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> for configuration overrides
+and recorded metrics.
 The <a class="reference download internal" download="" href="../../../_downloads/5a3dacdd4da06c75e850d0c5ae977e50/SurfaceObservatory.md"><code class="xref download docutils literal notranslate"><span class="pre">coastal</span> <span class="pre">observatory</span></code></a> comparison
 evaluates the same workloads over separate wired UDP and VDE-TER shore paths.</p>
 </section>

@@ -580,13 +580,13 @@
 <h1>Underwater radio and navigation architecture<a class="headerlink" href="#underwater-radio-and-navigation-architecture" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/before-the-relay-acts.svg"><img alt="Departure selects channel conditions. After decoding the packet, the moving relay must still decide whether to send it on." class="chapter-art" src="../../../_images/before-the-relay-acts.svg" style="width: 100%;" />
 </a>
-<p>A moving relay decodes a packet and stays silent. The forwarding
-timer, the depth estimate and the radio each have their own view
-of when the packet matters. Which state should you inspect?</p>
-<p>This chapter traces an acoustic arrival through channel lookup,
-reception and access control. We then follow a position update
-into a forwarding or steering decision and examine lost replies
-during docking. For the geometry see <a class="reference internal" href="../users-guide/ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a>
+<p>At 9.95 s a packet leaves a transmitter. At 10 s the channel table changes.
+At 10.05 s the packet reaches a moving relay. You stop the debugger at
+reception and inspect the latest row. In a replay that selects the row at
+departure, you’re already one row too late.</p>
+<p>The same trap turns up after the relay decodes the packet. Its depth
+estimate can expire while it waits to forward. <strong>Record when each decision
+used its inputs.</strong> For the geometry see <a class="reference internal" href="../users-guide/ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a>
 and <a class="reference internal" href="../users-guide/ch-underwater.html"><span class="doc">Underwater vehicle motion, access and routing</span></a>.</p>
 <section id="three-times-in-a-relay-trace">
 <h2>Three times in a relay trace<a class="headerlink" href="#three-times-in-a-relay-trace" title="Link to this heading">¶</a></h2>
@@ -897,9 +897,10 @@ interval, including the final parked state. For a prepared three-dimensional
 BonnMotion track, verify the very first position and velocity before
 inspecting later mobility notifications. The initial Z coordinate determines
 which links can exist at simulation time zero.</p>
-<p>Continue with <a class="reference internal" href="ch-maritime-visualization.html"><span class="doc">Maritime visualization in 2D and 3D</span></a> to see how 2D canvas and 3D
-OpenSceneGraph visualizers render underwater tracks and wavefronts without
-perturbing simulation state.</p>
+<p>Repeat the run with the display enabled. Compare the times of the channel
+lookup, reception and forwarding decision. Use
+<a class="reference internal" href="ch-maritime-visualization.html"><span class="doc">Maritime visualization in 2D and 3D</span></a> to trace any difference back to the 2D
+canvas or 3D OpenSceneGraph callbacks.</p>
 </section>
 </section>
 

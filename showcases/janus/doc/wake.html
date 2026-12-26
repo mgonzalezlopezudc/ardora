@@ -578,8 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="how-long-must-a-janus-decoder-stay-awake">
 <h1>How long must a JANUS decoder stay awake?<a class="headerlink" href="#how-long-must-a-janus-decoder-stay-awake" title="Link to this heading">¶</a></h1>
-<p>A receiver detects a wake marker at 3.4 s. How long should it
-keep its decoder powered to receive two application bytes?</p>
+<p>At 3.4 s a marker wakes the decoder. At 6.7 s the announcement arrives. At
+7.4 s the decoder goes back to sleep, still waiting for two bytes of data.
+Why weren’t four seconds enough?</p>
+<p>Work backwards from the last bit the decoder needs.</p>
 <p>On this 150 m link the marker, announcement and follow-up
 <code class="docutils literal notranslate"><span class="pre">0x1234</span></code> each occupy a complete JANUS baseline frame. The
 announcement finishes at 6.7 s and the data at 10.0 s. A seven-second
@@ -605,10 +607,11 @@ environment loaded:</p>
 python3<span class="w"> </span>check-wake.py<span class="w"> </span>--mode<span class="w"> </span>release
 </pre></div>
 </div>
-<p>Inspect the receiver’s <code class="docutils literal notranslate"><span class="pre">experimentWake</span></code>, <code class="docutils literal notranslate"><span class="pre">experimentAnnouncement</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">experimentDelivery</span></code> vectors. Without competing traffic, each baseline packet
-spends <strong>2.2 s</strong> listening before transmission, <strong>1.1 s</strong> on the channel, and
-<strong>0.1 s</strong> crossing 150 m of water—placing frame completions 3.3 s apart.</p>
+<p>Inspect the receiver’s <code class="docutils literal notranslate"><span class="pre">experimentWake</span></code>, <code class="docutils literal notranslate"><span class="pre">experimentAnnouncement</span></code> and
+<code class="docutils literal notranslate"><span class="pre">experimentDelivery</span></code> vectors. Without competing traffic, the sender
+listens for <strong>2.2 s</strong> and transmits for <strong>1.1 s</strong> per packet. Each frame
+takes another <strong>0.1 s</strong> to cross 150 m of water. That travel time shifts
+every arrival equally, so frames finish arriving 3.3 s apart.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/janus-wake-timeline.svg"><img alt="Timeline of three JANUS frames completing at 3.4 s (marker), 6.7 s (announcement), and 10.0 s (0x1234), comparing the 3.36 s reservation window, 7 s WakeExchange hold, 4 s ShortWake cutoff, and 2.3 s BatteryLate startup delay." src="../../../_images/janus-wake-timeline.svg" style="width: 940px;" />
 </a>

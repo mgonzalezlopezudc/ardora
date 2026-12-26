@@ -4,16 +4,16 @@ AIS and VDES station architecture
 .. image:: ../chapter-art/photorealistic/waiting-for-a-slot.svg
    :alt: The shore application waits about 653 ms for a slot. The frame occupies the transmitter for another 96 ms.
 
-A shore application has a 100-byte notice ready. Where should
-you put a breakpoint to find out why a ship receives it nearly
-three quarters of a second later?
+The ship is still waiting for a 100-byte notice when the coast station
+reports success. In this run the notice spends about 653 ms at shore before
+the radio starts. The ship needs almost another 96 ms to receive it.
 
-This chapter follows a binary broadcast through the Automatic
-Identification System (AIS) application, socket, scheduler and radio.
-You will add a producer, observe a receiver and trace how several
-VHF Data Exchange System (VDES) services share equipment. For the
-access rules see :doc:`../users-guide/ch-ais` and
-:doc:`../users-guide/ch-vdes`.
+Put your first breakpoint where the application gets its result. Then find
+the event that lets the ship read the notice. Trace the Automatic
+Identification System (AIS) broadcast through the socket, scheduler and
+radio before adding another producer. Other VHF Data Exchange System (VDES)
+services may need that same transmitter. The access rules are in
+:doc:`../users-guide/ch-ais` and :doc:`../users-guide/ch-vdes`.
 
 Why the callback precedes reception
 ------------------------------------
@@ -274,5 +274,7 @@ downlink receipt, the skipped uplink opportunity and the eventual
 acknowledgment independently. An unchanged receipt time can coexist with a
 much later sender completion.
 
-Continue with :doc:`ch-maritime-underwater` for underwater channel imports,
-PER invariance, ranging/fusion loops, and cooperative docking handlers.
+Repeat the trace with a second service competing for the transmitter. If
+the burst starts late, find the reservation that held it up. For a relay
+that receives a packet and never sends it on, turn to
+:doc:`ch-maritime-underwater`.

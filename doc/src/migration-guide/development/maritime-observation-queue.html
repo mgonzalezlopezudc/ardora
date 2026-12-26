@@ -575,11 +575,12 @@
 <h1>Updating a gateway queue subclass<a class="headerlink" href="#updating-a-gateway-queue-subclass" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/removing-a-record.svg"><img alt="Removing a record from a full queue releases one slot and the corresponding number of bytes." class="chapter-art" src="../../../../_images/removing-a-record.svg" style="width: 100%;" />
 </a>
-<p>A gateway queue has two limits. It can run out of places for records or out of
-bytes. Removing one reading frees a place and the bytes in that reading.
-<a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> now keeps those counts together in a private
-queue. Rebuild C++ subclasses and replace access to the former protected
-members. Existing NED configurations can stay as they are.</p>
+<p>Remove a reading from a full queue. Then offer another reading of exactly
+the same size. If there’s a free slot and the second reading won’t fit,
+check what happened to the byte count.</p>
+<p><a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> now keeps both counts in a private queue.
+Rebuild C++ subclasses and replace access to the former protected members.
+Existing NED configurations can stay as they are.</p>
 <ul class="simple">
 <li><p>Read records through <code class="docutils literal notranslate"><span class="pre">getQueuedRecords()</span></code> and their combined serialized
 size through <code class="docutils literal notranslate"><span class="pre">getQueuedBytes()</span></code>. The capacity parameters remain

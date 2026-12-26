@@ -580,18 +580,15 @@
 <h1>Relay timers in depth-based routing<a class="headerlink" href="#relay-timers-in-depth-based-routing" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/relay-timing.webp"><img alt="A shallow relay forwards a packet. Its acoustic signal spreads toward a deeper relay that has yet to transmit." class="chapter-art" src="../../../_images/relay-timing.webp" style="width: 100%;" />
 </a>
-<p>A seabed instrument sends the same measurement to two relays. One
-copy at the buoy would be enough. How can the relays agree which
-one should send it without exchanging any extra messages?</p>
-<p>One solution is to let both prepare to send. Give the better placed
-relay a head start. If the other hears the forwarded packet in time,
-it can cancel its own copy. This is <strong>suppression</strong>. The interesting
-question underwater is how much of a head start is enough.</p>
-<p>This chapter derives the time available for one relay to cancel
-its copy. You will use a pair of arrival diagrams to predict when
-both relays transmit and when those two copies collide. ARDORA’s
-<code class="docutils literal notranslate"><span class="pre">DbrDense</span></code> experiment tests both predictions by changing one
-parameter.</p>
+<p>Two relays pick up the same reading from the seabed. The shallower relay
+has less water left to cross. The deeper one has an advantage of its own.
+It heard the reading first.</p>
+<p>Both start a timer. If one hears the other forward the packet before its
+own turn, it can cancel its copy. That’s <strong>suppression</strong>. How much of a
+head start does the shallower relay need when its clock starts late?</p>
+<p>Draw both arrival intervals. Predict when the relays will both transmit and
+when the two copies will collide at the buoy. Change one parameter in
+ARDORA’s <code class="docutils literal notranslate"><span class="pre">DbrDense</span></code> experiment to test both predictions.</p>
 <section id="two-listeners-start-different-clocks">
 <h2>Two listeners start different clocks<a class="headerlink" href="#two-listeners-start-different-clocks" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">

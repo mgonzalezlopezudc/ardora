@@ -578,8 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="light-and-sound-on-the-same-survey-route">
 <h1>Light and sound on the same survey route<a class="headerlink" href="#light-and-sound-on-the-same-survey-route" title="Link to this heading">¶</a></h1>
-<p>An optical modem can finish a report much sooner than an acoustic
-modem. Can it deliver fewer bytes over the same survey?</p>
+<p>The optical modem delivers 32 bytes in an eight-second survey. The much
+slower acoustic modem delivers 48. Before you change the bitrate, pause the
+run at 4 s and look down the axis of the optical beam.</p>
 <p>A short burst helps only while the logger is inside the beam
 and the transmitter is in view. Check the vehicle’s position
 and orientation at 1, 4 and 7 s. In each ARDORA run a static
@@ -610,11 +611,10 @@ distance <span class="math notranslate nohighlight">\(d\)</span> yields a circul
 <div class="math notranslate nohighlight">
 \[r = d \tan\theta.\]</div>
 </div>
-<p>At d = 10 m with θ = 20°, the beam radius is
-only <span class="math notranslate nohighlight">\(r = 10 \tan(20^\circ) \approx 3.64\text{ m}\)</span>. Reaching a logger
-displaced 10 m laterally at that same axial distance would require a
-45° half-angle—meaning vehicle heading matters just as much as
-range.</p>
+<p>At d = 10 m and θ = 20°, the beam radius is <span class="math notranslate nohighlight">\(r = 10 \tan(20^\circ)
+\approx 3.64\text{ m}\)</span>. If the logger moves 10 m sideways at the same axial
+distance, the transmitter needs a 45° half-angle to reach it without
+turning.</p>
 <p>Geometric alignment is only the first gate. Inside the illuminated cone, water
 absorption and scattering attenuate optical power exponentially according to the
 Beer–Lambert law alongside geometric spreading,</p>
@@ -626,13 +626,11 @@ Beer–Lambert law alongside geometric spreading,</p>
 however, this line-of-sight model delivers no direct beam to decode at all:
 cranking up transmit power cannot recover a misaligned logger, whereas steering
 the vehicle back onto axis restores the link immediately.</p>
-<p><strong>Choose the denominator before comparing rates.</strong> During the two pre-declared
-optical contact windows (5 s combined), both links deliver 32 bytes—an identical
-6.4 B/s. Evaluated across the full 8 s survey, however, the optical bearer still
-delivers only 32 bytes (4 B/s), while the slower acoustic bearer captures the
-middle 16-byte record as well, reaching 6 B/s. For monitoring missions that
-value completeness alongside latency, inspect missing sequence numbers together
-with per-packet delay.</p>
+<p>During the two planned optical contacts (5 s combined), each link delivers
+32 bytes, or 6.4 B/s. Over the full 8 s survey the optical link still
+delivers just 32 bytes (4 B/s). The slower acoustic link also delivers the
+middle 16-byte record, bringing its rate to 6 B/s. Check which sequence
+numbers are missing before comparing packet delays.</p>
 </section>
 <section id="two-interfaces-on-the-same-pair-of-hosts">
 <h2>Two interfaces on the same pair of hosts<a class="headerlink" href="#two-interfaces-on-the-same-pair-of-hosts" title="Link to this heading">¶</a></h2>
@@ -679,16 +677,12 @@ horizontal origin while the logger sits 10 m east looking back along the
 <span class="math notranslate nohighlight">\(x\)</span> axis. The mobility trace holds the surveyor stationary, translates it
 10 m south, and returns it to the origin; setting <code class="docutils literal notranslate"><span class="pre">faceForward</span> <span class="pre">=</span> <span class="pre">false</span></code> keeps
 the optical beam pointing strictly east throughout the lateral excursion.</p>
-<p>At 4 s, the separation vector from surveyor to logger is
-(10, -10, 0) m, giving a slant range of
-<span class="math notranslate nohighlight">\(d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}\)</span> and an off-axis angle
-of 45°. Because both the transmitter’s beam and the receiver’s
-field of view have 20° half-angles, the 45° offset
-violates both angular constraints simultaneously—rotating only the transmitter
-toward the logger would still leave the receiver looking away. To test the two
-cones independently, widen one half-angle first and then both, and recheck
-received power since angular alignment alone does not guarantee sufficient
-optical link margin.</p>
+<p>At 4 s the vector from surveyor to logger is (10, -10, 0) m. The slant range
+is <span class="math notranslate nohighlight">\(d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}\)</span>. The 45° offset
+exceeds both the transmitter’s 20° beam half-angle and the receiver’s 20°
+field-of-view half-angle. Turning the transmitter alone leaves the receiver
+looking away. Widen one half-angle, then both. Check received power after
+each change. Even an aligned signal may be too weak to decode.</p>
 <p>The extra 4.14 m adds only 2.76 ms of travel at 1,500 m/s. Most of the roughly
 170 ms application delay comes from putting the bits on the acoustic channel
 at 10 kbit/s. A few meters of lateral motion barely perturbs acoustic timing,
@@ -756,8 +750,8 @@ any row’s encapsulation stack to verify whether <a class="reference external" 
 <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> carried the UDP datagram.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The <a class="reference download internal" download="" href="../../../_downloads/c2ae4f145f564df0c62e90837fd2b571/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> explains how contact-window goodput is
-calculated.</p>
+<p>Calculate bytes per second twice, once for the intervals in view and once
+for the whole survey. Use the contact times in the <a class="reference download internal" download="" href="../../../_downloads/c2ae4f145f564df0c62e90837fd2b571/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> to check your denominators.</p>
 </section>
 </section>
 

@@ -578,13 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="fleet-allocation-and-leader-recovery">
 <h1>Fleet allocation and leader recovery<a class="headerlink" href="#fleet-allocation-and-leader-recovery" title="Link to this heading">¶</a></h1>
-<p>Three vehicles broadcast bids. Each one needs the other two
-bids to reconstruct the fleet’s costs. What happens when an
-entire round passes without a usable reply?</p>
-<p>Check each vehicle’s decision at 3 s and again at 18 s. In the
-recovery run all three wait at the first decision. At the second
-they select three different tasks. Compare the task identifiers
-as well as the number of commitments.</p>
+<p>At 3 s all three vehicles have sent bids. Nobody takes a job. By 18 s each
+has picked a different one. What did they learn between those two
+decisions?</p>
+<p>In the recovery run, list the bids each vehicle could read at each
+deadline. It knows its own costs and needs the other two bids to
+reconstruct the fleet’s costs. Check the task identifiers before counting
+three commitments as a successful assignment.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><img alt="Three vehicles exchange bids over pairwise acoustic links." src="../../../_images/fleet-scenario.svg" style="width: 756px;" />
 </a>

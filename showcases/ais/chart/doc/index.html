@@ -578,9 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="from-chart-positions-to-a-vessel-track">
 <h1>From chart positions to a vessel track<a class="headerlink" href="#from-chart-positions-to-a-vessel-track" title="Link to this heading">¶</a></h1>
-<p>A chart shows two points off A Coruña. How fast must a ship move
-between them? The positions give you a distance. The timestamps
-in the waypoint file turn that distance into a speed.</p>
+<p>The cargo ship and the tanker off A Coruña both stop at 540 s. For the last
+180 s their tracks on the chart don’t grow by a millimetre. That’s a
+quarter of the trip you can miss if you look only at the lines.</p>
+<p>Pick two points while a ship is moving. Their separation gives you a
+distance. How fast does the ship have to travel to make the second point on
+time?</p>
 <p>This experiment builds a scene from two short tracks. Calculate
 one leg first. Then compare the chart projection, the velocity
 arrows in Qtenv and the three coordinates ARDORA records as the
@@ -639,17 +642,15 @@ indicators:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-i<span class="w"> </span>images<span class="w"> </span>-c<span class="w"> </span>SyntheticTraffic<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
 </div>
-<p>Zoom out first to locate the shore station and buoy, then zoom in on the two
-vessels northwest of A Coruña—the container-carrying cargo ship and the tanker
-with its two circular deck tanks. Each vessel displays three distinct cues:
-its trail records past positions, its bow shows body orientation, and its
-velocity arrow projects instantaneous motion forward. Pause the simulation
-shortly before 540 s and predict where each velocity arrow will vanish.</p>
-<p>Because the last two cargo fixes repeat identical coordinates—and the tanker
-shares the same dwell window—both vessels remain stationary for 180 s. Keep
-this dwell in mind when summarizing trajectories: a stopped ship accumulates
-many identical time samples at its endpoint, pulling a time-averaged position
-away from the geometric midpoint of its route.</p>
+<p>Zoom out to find the shore station and buoy. Northwest of A Coruña, zoom in
+on the cargo ship carrying containers and the tanker with two circular deck
+tanks. The trail shows where each ship has been, the bow shows where it
+points and the arrow shows its current velocity. Pause just before 540 s.
+Where do you expect each arrow to disappear?</p>
+<p>The last two cargo fixes have the same coordinates. The tanker stops for the
+same 180 s. If you average positions sampled at regular intervals, those
+repeated fixes pull the average towards the endpoint of each route, away
+from its geometric midpoint.</p>
 </section>
 <section id="check-the-underlying-coordinates">
 <h2>Check the underlying coordinates<a class="headerlink" href="#check-the-underlying-coordinates" title="Link to this heading">¶</a></h2>
@@ -659,11 +660,9 @@ headlessly with vector recording enabled:</p>
 <span class="w">    </span><span class="s1">'--**.position*.result-recording-modes=default,+vector'</span>
 </pre></div>
 </div>
-<p>Plot <code class="docutils literal notranslate"><span class="pre">positionX</span></code>, <code class="docutils literal notranslate"><span class="pre">positionY</span></code>, and <code class="docutils literal notranslate"><span class="pre">positionZ</span></code> (all in meters) for
-either vessel. Because the simulator tracks positions in ECEF rather than a
-flat map plane, <code class="docutils literal notranslate"><span class="pre">positionZ</span></code> changes as a ship moves north even at constant
-altitude—and all three coordinates flatten into horizontal lines during the
-180 s dwell.</p>
+<p>Plot <code class="docutils literal notranslate"><span class="pre">positionX</span></code>, <code class="docutils literal notranslate"><span class="pre">positionY</span></code> and <code class="docutils literal notranslate"><span class="pre">positionZ</span></code> in metres for either
+ship. In ECEF coordinates, <code class="docutils literal notranslate"><span class="pre">positionZ</span></code> changes as the ship moves north
+even at constant altitude. All three traces flatten during the 180 s stop.</p>
 <p>For recorded tracks, follow <code class="docutils literal notranslate"><span class="pre">examples/ais/imported-fleet.md</span></code>. Use the same
 UTC time window for every vessel. Keep the position fixes on either side of
 the window so you can interpolate at its edges. Check the preparation manifest

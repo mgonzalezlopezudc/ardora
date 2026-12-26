@@ -1,10 +1,9 @@
 An announced JANUS repeat
 =========================
 
-The first JANUS report reaches the buoy at 3.4 s. How soon
-should the buoy listen for another? A periodic source and a
-sender announcing a repeat can produce identical first arrival
-times while giving the receiver different information.
+Hand someone at the buoy the first JANUS report from each run. Both arrive
+at 3.4 s. In one case they can tell you when to listen for a repeat. In the
+other you’d have to let them read the sender’s configuration.
 
 In ``PointToPoint`` a five-second period belongs to the source
 configuration. The buoy cannot read it from the packet. In

@@ -578,10 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="can-a-vessel-carry-a-bundle-between-disconnected-contacts">
 <h1>Can a vessel carry a bundle between disconnected contacts?<a class="headerlink" href="#can-a-vessel-carry-a-bundle-between-disconnected-contacts" title="Link to this heading">¶</a></h1>
-<p>A ship reaches a sensor at 5 s and comes within reach of shore
-at 25 s. At which instant is there a route all the way to shore?
-There need never be one. A <strong>delay-tolerant network</strong> (DTN) uses
-storage on the ship to join the two encounters in time.</p>
+<p>Freeze the simulation at 5 s. The ship is beside the sensor and out of
+reach of shore. Try again at 25 s. Now the ship can reach shore and the
+sensor is behind it. You can deliver a reading on this trip even though
+neither picture shows a complete route.</p>
+<p>Look inside the ship between those two snapshots. Storage is what joins the
+two encounters in a <strong>delay-tolerant network</strong> (DTN).</p>
 <p>Follow the observation created at 1 s. The first Bundle Protocol
 agent can send it to the relay over UDP at 5 s. The relay stores
 the bundle until its own contact opens at 25 s. In ARDORA the
@@ -643,9 +645,9 @@ propagation delay, the hop latency is:</p>
 \[\Delta t_{\text{hop}} = \frac{8 \times 94\text{ B}}{10^6\text{ bit/s}} + 1\text{ ms}
 = 0.752\text{ ms} + 1\text{ ms} = 1.752\text{ ms}\]</div>
 </div>
-<p>Consequently, the sink receives the bundle at 25.001752 s—1.752 ms after the
-25 s submission. Accounting only for the single application payload byte would
-miss almost the entire serialization overhead.</p>
+<p>The sink receives the bundle at 25.001752 s, just 1.752 ms after submission
+at 25 s. Counting only the single byte of application data would miss almost
+all the time spent sending the frame.</p>
 </section>
 <section id="what-the-bundle-agent-stores">
 <h2>What the bundle agent stores<a class="headerlink" href="#what-the-bundle-agent-stores" title="Link to this heading">¶</a></h2>
@@ -678,16 +680,15 @@ eligible bundle from one that has no data to send.</p>
 <span class="na">*.sensor.app[0].lifetimeMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">15000</span>
 </pre></div>
 </div>
-<p>Because the expiry check always evaluates the bundle’s original creation
-timestamp and lifetime, even a freshly received copy at the relay inherits the
-same deadline. If both the source and the relay retain a copy of the same
-bundle, those two copies can expire independently—meaning two expiry events in
-the logs do not imply two distinct lost application records.</p>
+<p>Every copy keeps the bundle’s original creation time and lifetime. If the
+source and relay each retain a copy, each can log its own expiry at the same
+deadline. Two expiry events can therefore refer to one lost application
+record.</p>
 </section>
 <section id="inspecting-a-store-and-forward-bundle-in-qtenv">
 <h2>Inspecting a store-and-forward bundle in Qtenv<a class="headerlink" href="#inspecting-a-store-and-forward-bundle-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">Delivered</span></code> in Qtenv until <code class="docutils literal notranslate"><span class="pre">5.002</span> <span class="pre">s</span></code>—the instant Contact 1 opens—to
-watch the convergence layer hand the serialized bundle across the first hop:</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">Delivered</span></code> in Qtenv until <code class="docutils literal notranslate"><span class="pre">5.002</span> <span class="pre">s</span></code>. When Contact 1 opens, watch
+the convergence layer hand the serialized bundle across the first hop.</p>
 <figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-dtn-bundle.png"><img alt="Live Qtenv capture of Delivered at 5.002 s showing event #13 transmitting bundle from sensor (10.0.0.1:9010) to relay (10.0.0.2:9020) when Contact 1 opens." class="only-light" src="../../../_images/qtenv-dtn-bundle.png" style="width: 92%;" />
 </a>
@@ -765,13 +766,11 @@ contact duration rather than packet transmission time.</span><a class="headerlin
 <p>The source creates the bundle at 1 s with a 40 s lifetime. Because the model
 evaluates bundle age in whole milliseconds and expires a bundle once its age
 strictly exceeds the lifetime, the first expired tick is 41.001 s.</p>
-<p>All four policies deliver the on-time offer, and all four miss the late one.
-The decisive difference appears in the <strong>source submission count</strong>: static
-routing, blind replication, and Spray each transmit once in the late run,
-expending contact capacity on a doomed bundle. Scheduled routing inspects both
-contacts, determines that no feasible path exists before 41.001 s, and submits
-zero times—conserving link and relay storage resources even though the final
-delivery count is identical.</p>
+<p>All four policies deliver the on-time offer and miss the late one. Compare
+<strong>source submission counts</strong> for the late offer. Static routing, blind
+replication and Spray each send once. Scheduled routing checks both contacts
+and finds no path that can deliver before 41.001 s. It submits nothing,
+saving link capacity and storage at the relay.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>policy<span class="w"> </span><span class="k">in</span><span class="w"> </span>Static<span class="w"> </span>Blind<span class="w"> </span>Spray<span class="w"> </span>Scheduled<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span><span class="k">for</span><span class="w"> </span>suffix<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">""</span><span class="w"> </span>Late<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">        </span><span class="nv">c</span><span class="o">=</span><span class="s2">"Collection</span><span class="nv">$policy$suffix</span><span class="s2">"</span>

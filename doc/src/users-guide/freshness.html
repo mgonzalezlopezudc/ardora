@@ -580,14 +580,13 @@
 <h1>Age of information at the shore station<a class="headerlink" href="#age-of-information-at-the-shore-station" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/freshness.webp"><img alt="At a shore station overlooking a buoy, an operator watches a clock and a graph that stops at the last reading received." class="chapter-art" src="../../../_images/freshness.webp" style="width: 100%;" />
 </a>
-<p>The operator at a coastal observatory wants a salinity reading at
-most ten seconds old. A colleague studying the tide wants the complete
-record at the end of the day. They buy the same instrument. Do they
-need the same service?</p>
-<p>This chapter compares three measures of service. Count how many
-readings arrive, how many arrive before their deadlines and how
-long the display stays useful. You will reconstruct all three from
-the same ARDORA trace.</p>
+<p>At the end of a 36 s watch, two displays show the same salinity reading.
+Both say it’s 25 s old. The archive has all three samples from each run.
+But the operator needs a reading no more than ten seconds old. Which
+display stayed useful longer?</p>
+<p><strong>Replay the watch.</strong> Count the readings that arrive, mark the ones that
+meet the deadline and shade every second the operator has a usable reading.
+You can recover all three measures from the same ARDORA trace.</p>
 <section id="how-long-does-a-sample-remain-useful">
 <h2>How long does a sample remain useful?<a class="headerlink" href="#how-long-does-a-sample-remain-useful" title="Link to this heading">¶</a></h2>
 <p>Take a measurement at 6 s. With a ten-second age limit the last

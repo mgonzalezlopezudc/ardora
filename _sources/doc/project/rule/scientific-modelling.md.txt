@@ -2,10 +2,11 @@
 
 ![The packet format comes from a standard and the error rate is assumed. The simulated result still needs a check at sea.](../../src/chapter-art/photorealistic/evidence-at-sea.svg)
 
-Suppose a vehicle reacts to an acoustic alert. Its packet layout
-comes from a standard, its error probability comes from a synthetic
-table and its controller knows its exact position. What does a
-successful mission establish about the modem?
+An acoustic alert gets through and the vehicle completes its mission. The
+packet layout came from a standard. The receiver drew its error probability
+from a synthetic table. The controller knew its exact position.
+
+Which part of that result would you use to choose a modem for a sea trial?
 
 Classify each part of the result separately. Use the table to name
 the basis of each claim, then check the inputs and an independent

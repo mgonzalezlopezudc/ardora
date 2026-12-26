@@ -1,8 +1,9 @@
 # Cooperative formations and autonomous docking
 
-Two followers receive the same broadcast from a leader. How do they steer to
-different places? At a dock the problem changes. Two vehicles can know the
-location of a berth, yet only one should approach it.
+Two followers hear the same coordinates from the leader and steer to
+different places. At the dock, two vehicles know the same berth position
+and only one should approach. Find the information each vehicle uses in
+addition to the coordinates.
 
 First use the [position beacons](OBSERVATIONS.md) to give each follower a
 separate offset. Then follow the reservation and arrival messages that allow

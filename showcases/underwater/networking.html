@@ -582,10 +582,10 @@
 1,500 m/s takes 100 ms to reach the buoy and <strong>200 ms</strong> to reach
 the other sensor. During the second 100 ms the buoy can already
 hear a packet while the other sensor still hears silence.</p>
-<p>How should a sender use those 200 ms? Start with a shared clock,
-then change who can use a slot. The five ARDORA studies follow
-the consequences for access, forwarding and the cost of extra
-transmissions.</p>
+<p>If you were the second sensor, would you send during that silence? Try it
+with both clocks synchronized. Then give each sender a turn. In these five
+ARDORA studies, track how the timing affects access, forwarding and the
+cost of extra transmissions.</p>
 <p>Two decisions determine how many times the channel carries a reading.
 <a class="reference external" href="../../ned/ardora.linklayer.acousticfama.AcousticFamaMac.html">AcousticFamaMac</a> can ask the buoy for permission before sending a long
 frame. At a relay <a class="reference external" href="../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> can cancel a planned transmission if it

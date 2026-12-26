@@ -579,10 +579,10 @@
           <section id="gateway-admission-and-delivery">
 <h1>Gateway admission and delivery<a class="headerlink" href="#gateway-admission-and-delivery" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/what-fits-in-the-queue.svg"><img alt="A record with 90 bytes of data and a 23-byte header exceeds the 100 free bytes by 13." class="chapter-art" src="../../../_images/what-fits-in-the-queue.svg" style="width: 100%;" /></a></p>
-<p>A gateway has one slot free and 100 bytes of spare storage. Can it
-admit a 90-byte payload? The version 1 observation header adds 23
-bytes, bringing the serialized record to 113 bytes. The byte limit
-alone can reject it.</p>
+<p>The queue has a free slot. It has 100 bytes to spare. The gateway turns
+away a 90-byte payload.</p>
+<p>Count the bytes that actually go into storage. The version 1 header adds
+23. The serialized record needs 113 bytes, so it misses by 13.</p>
 <p>Give the queue one owner. Observe rejection, overflow, admission,
 expiry, submission and service outcome separately. Use a receiver
 at shore to count distinct deliveries.</p>

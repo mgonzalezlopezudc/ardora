@@ -580,15 +580,14 @@
 <h1>Observation and bundle delivery architecture<a class="headerlink" href="#observation-and-bundle-delivery-architecture" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/one-reading-many-wrappers.svg"><img alt="Follow reading 1 from source 42. A new packet, a stay in the queue or a retry changes neither identifier." class="chapter-art" src="../../../_images/one-reading-many-wrappers.svg" style="width: 100%;" />
 </a>
-<p>Source 42 sends reading 1. By the time the reading reaches shore, a gateway
-has replaced the packet. A bundle agent may have stored a copy. If the gateway
-tries again, which request does the next callback complete? Which reading
-should the application count?</p>
-<p>This chapter follows the observation through a header check, a
-queue, a choice of link and a Bundle Protocol transfer. It explains
-what each module can retain and how to correlate asynchronous
-results. For the service policies see <a class="reference internal" href="../users-guide/ch-observations.html"><span class="doc">Marine observations and gateways</span></a>
-and <a class="reference internal" href="../users-guide/ch-bundles.html"><span class="doc">Delay-tolerant networking and the Bundle Protocol</span></a>.</p>
+<p>Source 42 sends reading 1. The gateway replaces the packet, a bundle agent
+may store a copy and a retry can leave two attempts in the log. By the time
+the callback arrives, the packet you started with may be gone. The reading
+is still very much alive.</p>
+<p><strong>Give the reading and the attempt separate identities.</strong> At each handoff,
+check what the next module owns and what it can still look up when the
+reply arrives. For the policies behind those decisions see
+<a class="reference internal" href="../users-guide/ch-observations.html"><span class="doc">Marine observations and gateways</span></a> and <a class="reference internal" href="../users-guide/ch-bundles.html"><span class="doc">Delay-tolerant networking and the Bundle Protocol</span></a>.</p>
 <section id="what-survives-a-handoff">
 <h2>What survives a handoff?<a class="headerlink" href="#what-survives-a-handoff" title="Link to this heading">¶</a></h2>
 <p>Track <strong>source 42, sequence 1</strong> throughout the exchange. At each
@@ -701,8 +700,8 @@ both networks.</p>
 <p>Suppose the service timer fires with a record due to expire in 2 s.
 The satellite link is ready, but its predicted transfer takes 3 s.
 The link passes the readiness check and fails the deadline check.
-If the gateway popped the record the moment the link looked ready, no faster
-link could rescue it—the record would be lost prematurely.</p>
+Removing the record from the queue as soon as the link looked ready
+would cost the gateway its chance to send it over a faster link.</p>
 <figure class="align-center" id="id3">
 <a class="reference internal image-reference" href="../../../_images/bearer-preview-commit.svg"><img alt="Top panel shows the four-step preview-then-commit pipeline in MarineMultiBearerGateway. Bottom panel contrasts observation expiry at 10.000 s against a 4,999 ms BPv7 bundle lifetime." src="../../../_images/bearer-preview-commit.svg" style="width: 940px;" />
 </a>
@@ -795,9 +794,10 @@ regression tests start with <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">tests/protocol/dtn</span></code>. Use <code class="docutils literal notranslate"><span class="pre">MarineAdaptiveBackhaul.test</span></code> and
 <code class="docutils literal notranslate"><span class="pre">MarineDtnGateway.test</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/protocol/maritime</span></code> to check the
 application boundary.</p>
-<p>When you are ready to package a model change with spec-derived tests and
-evidence records, continue with the
-<a class="reference internal" href="../contributors-guide/index.html"><span class="doc">Contributor’s guide</span></a>.</p>
+<p>Before submitting a change, delay a callback until a second request is
+pending. Check which request it completes and how many samples shore
+counts. Use the <a class="reference internal" href="../contributors-guide/index.html"><span class="doc">Contributor’s guide</span></a> to
+turn that case into a test and record the evidence.</p>
 </section>
 </section>
 

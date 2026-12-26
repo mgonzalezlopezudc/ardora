@@ -579,10 +579,12 @@
           <section id="engineering-requirements-for-a-model-change">
 <h1>Engineering requirements for a model change<a class="headerlink" href="#engineering-requirements-for-a-model-change" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/when-the-clock-starts.svg"><img alt="A sample taken at 4 s reaches the gateway at 5.9 s. With a two-second age limit it expires at 6 s." class="chapter-art" src="../../../_images/when-the-clock-starts.svg" style="width: 100%;" /></a></p>
-<p>A gateway receives a reading at 5.9 s. Its two-second age limit
-expires at 6 s because the sensor sampled at 4 s. A timer started
-from arrival would give the same reading until 7.9 s. The parameter
-needs a unit, a time origin and an event that enforces the limit.</p>
+<p>The gateway receives a reading at 5.9 s. You give it a two-second timer. By
+the time the timer fires at 7.9 s, the reading has been too old to use for
+almost two seconds.</p>
+<p>The sensor took the sample at 4 s, so its two seconds run out at 6 s.
+<strong>Specify where the clock starts.</strong> Give the parameter a unit, a time
+origin and an event that enforces the limit.</p>
 <section id="define-the-public-contract">
 <h2>Define the public contract<a class="headerlink" href="#define-the-public-contract" title="Link to this heading">¶</a></h2>
 <p>Declare physical units, defaults, supported ranges, invalid combinations

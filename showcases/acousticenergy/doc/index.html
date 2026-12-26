@@ -578,10 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="what-does-one-acoustic-report-cost">
 <h1>What does one acoustic report cost?<a class="headerlink" href="#what-does-one-acoustic-report-cost" title="Link to this heading">¶</a></h1>
-<p>Sending 72 bytes once or 36 bytes twice gives the buoy the same
-amount of useful data. Which costs the sensor more energy? The
-modem pays for a preamble and headers every time it starts a frame.
-It also draws power between frames.</p>
+<p>The buoy gets its 72 bytes either way. Ask the sensor about the difference
+between sending them all at once and sending 36 bytes twice. Its battery is
+down an extra 0.5436 J in the second run.</p>
+<p>The preamble and headers go out twice. The modem also draws power between
+frames. How much of that battery bill would you have paid if you’d sent
+nothing?</p>
 <p>Compare the two packet sizes on the same 150 m link in ARDORA.
 First let both modems listen for five seconds. Then measure each
 workload over those same five seconds. Subtract the listening
@@ -740,11 +742,10 @@ periods when the radio changes state often.</p>
 </tbody>
 </table>
 </div>
-<p>Splitting the 72-byte report costs the sensor an additional 0.5436 J—about 35%
-of its entire one-report budget—and adds 0.0604 J at the buoy. Subtracting the
-1.0000 J silent control from the pair energy and dividing by 72 delivered bytes
-yields roughly 16.4 mJ/byte for a single packet versus 24.8 mJ/byte when split
-in two.</p>
+<p>Splitting the 72-byte report costs the sensor an extra 0.5436 J, about 35%
+of its energy for one report. The buoy spends another 0.0604 J. Subtract the
+1.0000 J silent control from the pair’s energy and divide by 72 delivered
+bytes. One packet costs about 16.4 mJ/byte and two cost 24.8 mJ/byte.</p>
 <p><strong>Try changing the observation period.</strong> Extend the simulation to 10 s without
 changing the application stop times: each node will spend an extra 0.5 J
 listening, causing its time-averaged power to drop even as total energy rises.

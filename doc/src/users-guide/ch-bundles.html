@@ -580,14 +580,14 @@
 <span id="ug-cha-bundles"></span><h1>Delay-tolerant networking and the Bundle Protocol<a class="headerlink" href="#delay-tolerant-networking-and-the-bundle-protocol" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-bundles.webp"><img alt="A survey ship has rounded a headland since leaving the mooring. It can now forward the stored reading to shore." class="chapter-art" src="../../../_images/ch-bundles.webp" style="width: 100%;" />
 </a>
-<p>An instrument on a mooring takes a reading at 1 s. A survey vessel
-collects it at 5 s and reaches coastal radio coverage at 25 s. By then
-the vessel has left the mooring behind. Can it still deliver the reading?</p>
-<p>This chapter explains how data can cross a network that never
-has a complete path at any one instant. We will calculate how the
-order, spacing and capacity of contacts affect a delivery, then
-configure Bundle Protocol agents in ARDORA. Follow one bundle
-through storage, forwarding and the limits imposed by each hop.</p>
+<p>At 5 s a survey vessel picks up a reading taken at 1 s. At 25 s the vessel
+comes within radio range of the coast. Draw the network at either instant
+and you’ll find a missing link. The reading can still get through.</p>
+<p>Would it still get through if the vessel made the same two visits in
+reverse order?</p>
+<p><strong>Put the encounters on a timeline.</strong> Check their order, the gaps between
+them and how much data each can carry. Then configure Bundle Protocol
+agents in ARDORA to see which node holds the reading during each gap.</p>
 <section id="a-route-through-time">
 <h2>A route through time<a class="headerlink" href="#a-route-through-time" title="Link to this heading">¶</a></h2>
 <p>The vessel stores the reading and carries it to the next <strong>contact</strong>,
@@ -595,12 +595,9 @@ a time interval when it can send data to another node. The vessel waits
 20 s, but the reading is already <strong>24 s old</strong> when that contact opens.
 If the operator needs a reading less than 15 s old, the vessel is too
 late before it sends a single bit.</p>
-<p>Draw the links available at 5 s. The vessel can hear the mooring but
-cannot reach shore. Draw them at 25 s and the reverse holds. Neither
-snapshot contains a complete route. Put the snapshots in time order
-and allow the vessel to store data between them. Now a route exists.
-Reverse the order of the contacts and the same two links are useless
-for this reading unless there is another visit.</p>
+<p>Test your route with one change. Move the shore contact to 5 s and the
+pickup to 25 s. Both links still work, but the vessel now needs another
+visit to shore. Check whether the reading can survive until then.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 907px;" />
 </a>
@@ -953,8 +950,9 @@ the encoded sizes at both sides of the relay.</p>
 cases</span></a> before combining
 security and fragmentation features, and always remember that a successful
 transport session alone does not prove end-to-end application delivery.</p>
-<p>Continue with <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a> to feed timestamped seabed readings into
-multi-bearer and DTN surface gateways and measure Age of Information ashore.</p>
+<p>Follow the same reading into <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a>. Keep its original
+sampling time through every change of packet format, then calculate its age
+when shore can finally use it.</p>
 </section>
 </section>
 

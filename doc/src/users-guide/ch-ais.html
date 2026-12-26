@@ -580,15 +580,17 @@
 <h1>Automatic Identification System (AIS)<a class="headerlink" href="#automatic-identification-system-ais" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-ais.webp"><img alt="A ferry broadcasts its position as it turns among other vessels between two coastal receiving stations." class="chapter-art" src="../../../_images/ch-ais.webp" style="width: 100%;" />
 </a>
-<p>A ferry broadcasts its position once. Two coast stations are within
-range, yet only one updates its track. Which part of the exchange
-could account for the difference?</p>
-<p>The <strong>Automatic Identification System (AIS)</strong> lets ships broadcast
-their identity and motion over very high frequency (VHF) radio.
-This chapter explains what a position report contains, how a ship
-chooses a transmission slot and how two ships can choose the same
-one. You will build a mixed fleet in ARDORA, trace its first reports
-and follow a decoded position all the way to a chart plotter.</p>
+<p>A ferry sends a single position report. Two coast stations have the ferry
+in range. One moves the symbol on its chart. The other leaves it where it
+was.</p>
+<p>The first station has already ruled out one explanation. The ferry did
+transmit. Find the slot it used and check what else each station heard in
+that slot.</p>
+<p>The <strong>Automatic Identification System (AIS)</strong> lets ships broadcast their
+identity and motion over very high frequency (VHF) radio. Two ships can
+choose the same transmission slot. Build a mixed fleet in ARDORA and trace
+a position report from the ship’s choice of slot to the receiving
+station’s chart plotter.</p>
 <section id="what-does-the-report-tell-you">
 <h2>What does the report tell you?<a class="headerlink" href="#what-does-the-report-tell-you" title="Link to this heading">¶</a></h2>
 <p>Recall the <a class="reference internal" href="chart.html"><span class="doc">ferry crossing a tidal stream</span></a>. Its bow
@@ -844,13 +846,14 @@ asks a station for information. Message 18 carries a Class B position
 report. Message 8 broadcasts application data to listeners. If your
 application needs an acknowledgment from a named vessel, start with
 an addressed message and trace the reply.</p>
-<p>A <strong>shore command</strong> is specified in XML with a simulation timestamp, channel
-selector, and an ITU-R M.1371 Annex 7 hexadecimal payload that the base
-station wraps in AIS link framing. When addressing a single vessel, the shore
-station automatically transmits on the channel (AIS 1 or AIS 2) where it most
-recently heard that target. For a dual-target command, shore uses that heard
-channel whenever both targets agree or only one has been heard; otherwise—and
-for all broadcasts or unheard vessels—it falls back to the configured channel.</p>
+<p>A <strong>shore command</strong> in XML gives the simulation time, channel selector
+and ITU-R M.1371 Annex 7 payload in hexadecimal. The base station wraps
+the payload in an AIS frame.</p>
+<p>For a single vessel, the station uses the channel (AIS 1 or AIS 2) on
+which it last heard that vessel. For two vessels, it uses their common
+channel or the channel of the only vessel it heard. The station falls back
+to the configured channel for broadcasts, for targets it has never heard
+and for pairs last heard on different channels.</p>
 <p>A shore station can send a Message 15 interrogation using the same XML
 interface. Payload <code class="docutils literal notranslate"><span class="pre">3c004b59103a2ca3a52028</span></code> asks vessel 244001001
 for Message 18 at an offset of 40 slots. The response uses the poll
@@ -898,13 +901,11 @@ and 146 s.</p></li>
 <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastItdma</span></code> for an ITDMA announcement embedded in a position
 report.</p></li>
 </ul>
-<p>In <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastItdma</span></code>, the position report announces an increment of 28
-slots. Multiplying by the slot duration gives
-28 × 60 / 2,250 ≈ 0.747 s, so the data burst
-follows roughly 0.747 s after the announcement. Remember that a local success
-status at the sender only confirms handoff to the radio—check for
-<code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> in the receiving application’s log to verify over-the-air
-delivery.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastItdma</span></code>, the position report announces an increment of
+28 slots. Multiply by the slot duration to predict the delay until the
+data burst, 28 × 60 / 2,250 ≈ 0.747 s. A local success confirms only that
+the sender handed the message to the radio. To verify delivery, look for
+<code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> in the receiving application’s log.</p>
 </section>
 <section id="choose-a-receiver-model-and-interpret-a-vessel-track">
 <h2>Choose a receiver model and interpret a vessel track<a class="headerlink" href="#choose-a-receiver-model-and-interpret-a-vessel-track" title="Link to this heading">¶</a></h2>
@@ -1079,10 +1080,10 @@ python3<span class="w"> </span>run_cosimulation.py<span class="w"> </span>--conf
 python3<span class="w"> </span>run_cosimulation.py<span class="w"> </span>--compare<span class="w"> </span>record-output<span class="w"> </span>replay-output
 </pre></div>
 </div>
-<p>Explore the <a class="reference internal" href="../../../showcases/ais/index.html"><span class="doc">AIS showcases</span></a> for interactive
-chart views, slot occupancy maps, physical-layer overlap traces, and a full
-record-and-replay walkthrough. When vessels also need to offload non-safety
-data onto coastal or satellite VHF channels, continue with <a class="reference internal" href="ch-vdes.html"><span class="doc">VHF Data Exchange System (VDES)</span></a>.</p>
+<p>Return to the two coast stations. In the <a class="reference internal" href="../../../showcases/ais/index.html"><span class="doc">AIS showcases</span></a>, line up the ship’s slot with the overlap trace at
+each receiver. Then replay the reports the controller actually saw. For a
+ship that also sends non-safety data over coastal or satellite VHF
+channels, continue with <a class="reference internal" href="ch-vdes.html"><span class="doc">VHF Data Exchange System (VDES)</span></a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>If a track looks stale, compare the ship’s slot log with the coast

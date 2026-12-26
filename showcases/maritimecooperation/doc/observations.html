@@ -578,15 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="from-acoustic-observations-to-target-tracking">
 <h1>From acoustic observations to target tracking<a class="headerlink" href="#from-acoustic-observations-to-target-tracking" title="Link to this heading">¶</a></h1>
-<p>A tracker receives a position while its target is moving. Should
-it aim for the reported point or project the target’s motion?
-The answer depends on the age of the report and how well the
-last velocity describes the next part of the track.</p>
-<p>Start with a stationary receiver to separate transmission time
-from range. Then follow a moving target. In that experiment
-projecting the position from successive reports reduces the mean
-separation from 2.076 to 1.159 m. Check how long the prediction
-remains useful when reports go missing.</p>
+<p>The tracker steers towards the last position it heard. By the time the
+report reaches it, the target has moved. Aim ahead using two successive
+reports and the mean separation in this run falls from 2.076 to 1.159 m.</p>
+<p>How long would you trust that prediction? Start with a stationary receiver
+to separate transmission time from range. Then follow the moving target and
+let a few reports go missing.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/track-scenario.svg"><img alt="A tracker projects the target beyond its reported position." src="../../../_images/track-scenario.svg" style="width: 756px;" />
 </a>

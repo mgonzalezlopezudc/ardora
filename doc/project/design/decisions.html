@@ -579,10 +579,12 @@
           <section id="design-decisions-and-their-limits">
 <h1>Design decisions and their limits<a class="headerlink" href="#design-decisions-and-their-limits" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/where-models-meet.svg"><img alt="The channel determines what reaches the receiver. Its decision controls what information the controller can use." class="chapter-art" src="../../../_images/where-models-meet.svg" style="width: 100%;" /></a></p>
-<p>Changing the channel model, the receiver or the controller can
-change a survey result. Which part can you replace while keeping
-the rest of the comparison intact? Three design decisions determine
-where ARDORA draws those boundaries.</p>
+<p>Suppose you swap the channel model and every packet still gets through.
+Then you look at received power. In the mobile replay example, one model
+predicts nearly thirteen times the gain of the other.</p>
+<p>To pin that difference on the channel, you need to keep the motion, radios
+and workload fixed. Three design decisions determine what you can replace
+independently in ARDORA.</p>
 <section id="why-build-a-separate-library">
 <h2>Why build a separate library?<a class="headerlink" href="#why-build-a-separate-library" title="Link to this heading">¶</a></h2>
 <p>ARDORA links against a separate build of INET. You can use the upstream

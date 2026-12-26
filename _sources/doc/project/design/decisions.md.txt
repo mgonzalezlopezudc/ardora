@@ -2,10 +2,13 @@
 
 ![The channel determines what reaches the receiver. Its decision controls what information the controller can use.](../../src/chapter-art/photorealistic/where-models-meet.svg)
 
-Changing the channel model, the receiver or the controller can
-change a survey result. Which part can you replace while keeping
-the rest of the comparison intact? Three design decisions determine
-where ARDORA draws those boundaries.
+Suppose you swap the channel model and every packet still gets through.
+Then you look at received power. In the mobile replay example, one model
+predicts nearly thirteen times the gain of the other.
+
+To pin that difference on the channel, you need to keep the motion, radios
+and workload fixed. Three design decisions determine what you can replace
+independently in ARDORA.
 
 ## Why build a separate library?
 

@@ -578,9 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="when-does-interference-disrupt-an-ais-report">
 <h1>When does interference disrupt an AIS report?<a class="headerlink" href="#when-does-interference-disrupt-an-ais-report" title="Link to this heading">¶</a></h1>
-<p>Two overlapping AIS transmissions give a monitor the same minimum
-signal-to-noise-and-interference ratio in two runs. Can they still
-produce different packet error probabilities?</p>
+<p>Two AIS bursts interfere with a report at the same minimum
+signal-to-noise-and-interference ratio in separate runs. One catches the
+receiver while it’s still learning the timing. The other arrives near the
+end. Would you give the report the same chance of surviving both?</p>
 <p>A receiver uses the training sequence near the start of the burst
 to acquire timing. Interference there and interference confined to
 the tail disturb different parts of its work. Vary the second
@@ -686,14 +687,13 @@ to its last:</p>
 <div class="math notranslate nohighlight">
 \[\Delta t_{\text{overlap}} = \max\bigl(0,\; \min(t_{\text{end},1}, t_{\text{end},2}) - \max(t_{\text{start},1}, t_{\text{start},2})\bigr).\]</div>
 </div>
-<p>Comparing that overlap span against the ramp-up and training region in the
-figure below reveals what a scalar minimum-SNIR metric conceals.</p>
-<p>When running comparisons, keep the configuration name fixed while toggling run
-0 (threshold receiver) and run 1 (GMSK receiver). To isolate overlap timing,
-compare <code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> against <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> at the <em>same</em> run number.
-Finally, <code class="docutils literal notranslate"><span class="pre">SeparateChannels</span></code> serves as a frequency-domain control, confirming
-that the dual-channel monitor decodes simultaneous bursts cleanly when they
-occupy AIS 1 and AIS 2 independently.</p>
+<p>Mark the overlap on the burst. Does it cover the ramp-up or training
+sequence? The minimum SNIR alone cannot tell you when interference began.</p>
+<p>To compare receivers, use run 0 (threshold) and run 1 (GMSK) of the same
+configuration. To compare overlap timing, use <code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> and
+<code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> with the <em>same</em> run number. In <code class="docutils literal notranslate"><span class="pre">SeparateChannels</span></code>, the
+dual-channel monitor decodes both simultaneous bursts because one occupies
+AIS 1 and the other AIS 2.</p>
 </section>
 <section id="run-the-showcase">
 <h2>Run the showcase<a class="headerlink" href="#run-the-showcase" title="Link to this heading">¶</a></h2>
@@ -721,12 +721,11 @@ environment with OMNeT++ result analysis and Matplotlib):</p>
 </section>
 <section id="weak-link">
 <h2>Weak link<a class="headerlink" href="#weak-link" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> runs a single transmitter whose added free-space system loss
-brings received power down to roughly −114 dBm—well below the threshold
-receiver’s −107 dBm eligibility cutoff. The threshold receiver therefore
-discards every burst (0 decoded). By contrast, the GMSK receiver attempts each
-burst with a predicted packet error probability of about 16% for the first
-base-station report, decoding 41 of 48 reports over the 300-second run.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code>, extra free-space system loss reduces the signal from the
+only transmitter to about −114 dBm. This is below the threshold receiver’s
+−107 dBm cutoff, so it decodes 0 reports. The GMSK receiver attempts every
+burst. It predicts about a 16% chance of error for the first base-station
+report and decodes 41 of 48 reports in the 300-second run.</p>
 </section>
 <section id="same-channel-overlap">
 <h2>Same-channel overlap<a class="headerlink" href="#same-channel-overlap" title="Link to this heading">¶</a></h2>
@@ -739,11 +738,11 @@ lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.<
 <span id="ais-phy-overlap"></span><a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/overlap.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." class="ardora-svg-light-surface" src="../../../../_images/overlap.svg" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Time is measured from the wanted burst’s arrival at the monitor. Blue marks
-the training sequence and orange marks the interfering overlap; the PER
-column gives the GMSK model’s error probability for the wanted report. Both
-runs share the same minimum SNIR—only the top run exposes the training
-sequence to interference.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Time starts when the wanted burst reaches the monitor. Blue marks
+training and orange marks interference. Both runs have the same minimum
+SNIR, but only the top burst suffers interference during training.
+Compare the GMSK error probabilities for the wanted report in the PER
+column.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="table-wrapper docutils container">

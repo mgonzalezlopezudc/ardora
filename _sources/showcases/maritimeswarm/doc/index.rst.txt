@@ -1,9 +1,9 @@
 When does a vehicle carry someone else's data?
 ==============================================
 
-A buoy receives three observations from a sensor and three from
-an autonomous underwater vehicle (AUV). Is the vehicle helping
-the sensor deliver its data?
+The buoy logs three observations from a sensor and three from an autonomous
+underwater vehicle (AUV). The vehicle has been past the sensor on its way
+to the buoy. Did it bring back any of the sensor’s data?
 
 Start with two independent sources. Then let the vehicle collect
 and store the sensor's records for a later encounter. A vehicle

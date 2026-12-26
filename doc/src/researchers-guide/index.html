@@ -580,15 +580,13 @@
 <h1>Researcher’s guide<a class="headerlink" href="#researchers-guide" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/the-cost-of-listening.svg"><img alt="Four sensors send to a single receiver. Does the gain from listening justify the energy spent?" class="chapter-art" src="../../../_images/the-cost-of-listening.svg" style="width: 100%;" />
 </a>
-<p>Would you spend battery power listening before each transmission?
-In an ARDORA experiment with four sensors, carrier sensing improved
-delivery by <strong>30 percentage points</strong> on average. Is that enough
-evidence to change the fleet?</p>
-<p>Each pair uses the same four sensors and the same times at which readings
-become ready. Only the access rule changes. We will measure the gain for each
-pair, estimate the uncertainty across pairs and check the receiver against
-independent references. Then we will write a result another researcher can
-reproduce.</p>
+<p>In five comparisons, listening before sending improved delivery by <strong>30
+percentage points</strong> on average. Look for the run that gained 30 points.
+There isn’t one.</p>
+<p>Four sensors sent the same readings at the same times within each pair.
+Only the access rule changed. Before spending battery power on listening,
+find out why a change that helped so much on one schedule did nothing on
+another.</p>
 <section id="why-the-starting-times-matter">
 <h2>Why the starting times matter<a class="headerlink" href="#why-the-starting-times-matter" title="Link to this heading">¶</a></h2>
 <p>If two sensors start together, neither can hear the other in time.
@@ -644,7 +642,7 @@ can decode and whether another researcher can replay those events.</span><a clas
 <p><strong>Prerequisites.</strong> Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> and keep the same release builds of
 INET and ARDORA throughout a campaign. Run the commands in this guide from the
 ARDORA root with OMNeT++, INET, and ARDORA loaded. The paired analysis also
-requires SciPy—record its version alongside your results.</p>
+requires SciPy. Record its version alongside your results.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="comparisons.html">A paired comparison of underwater access protocols</a></li>

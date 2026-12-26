@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="can-a-common-clock-prevent-an-underwater-collision">
 <h1>Can a common clock prevent an underwater collision?<a class="headerlink" href="#can-a-common-clock-prevent-an-underwater-collision" title="Link to this heading">¶</a></h1>
-<p>Two synchronized sensors are ready before the first slot opens.
-What happens if both wait for exactly the same boundary? Their
-signals can overlap for longer than if they had sent immediately.</p>
+<p>Two sensors have packets ready to send. Give them perfectly synchronized
+clocks and tell them to wait for the next slot. You may have just arranged
+a longer collision than they would have managed on their own.</p>
 <p>A clock tells a sender when a slot starts. An assignment tells
 it whose turn it is. Compare immediate access, carrier sensing,
 slotted ALOHA and assigned time slots in ARDORA. Then move just

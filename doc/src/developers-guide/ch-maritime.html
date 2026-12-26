@@ -580,14 +580,13 @@
 <span id="dg-cha-maritime"></span><h1>Maritime model architecture<a class="headerlink" href="#maritime-model-architecture" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/two-witnesses.svg"><img alt="A local callback at the coast records a broadcast starting. The receiving ship reports delivery later." class="chapter-art" src="../../../_images/two-witnesses.svg" style="width: 100%;" />
 </a>
-<p>A ship receives a broadcast almost 96 ms after the coast station
-has reported success. Which timestamp should a new statistic record?
-The answer depends on the event the statistic promises to measure.</p>
-<p>This guide follows an application request through ARDORA’s C++
-modules. You will locate the owner of a scheduling decision, see
-which information crosses a gate or a signal subscription and choose
-an observation point that survives a change of protocol. For network
-configuration start with <a class="reference internal" href="../users-guide/ch-maritime.html"><span class="doc">Maritime networks</span></a>.</p>
+<p>The coast station reports success. Almost 96 ms later, the ship receives
+the broadcast. Put your delivery counter in that first callback and you can
+record a delivery even when there’s no ship in range.</p>
+<p><strong>Decide whose observation you want.</strong> Follow the request through ARDORA’s
+C++ modules. At each gate or signal, ask what the module knows at that
+instant. Pick a measurement you can still defend if the protocol changes.
+For network configuration start with <a class="reference internal" href="../users-guide/ch-maritime.html"><span class="doc">Maritime networks</span></a>.</p>
 <section id="who-can-report-success">
 <h2>Who can report success?<a class="headerlink" href="#who-can-report-success" title="Link to this heading">¶</a></h2>
 <p>In the <a class="reference internal" href="ch-maritime-radio.html"><span class="doc">AIS Message 8 example</span></a>, a coast station

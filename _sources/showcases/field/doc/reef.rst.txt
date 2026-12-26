@@ -1,9 +1,12 @@
 Listening to the reef
 =====================
 
-Relay B hears the lagoon sensor 32 milliseconds before A. Yet A forwards
-the first two readings, and B stays silent. **When A fails, the same
-timer that kept B quiet lets it deliver the remaining four readings.**
+Relay B hears the lagoon sensor 32 milliseconds before A. It lets A forward
+the first reading. Then it lets A forward the second. If you removed B now,
+the delivery count would look just as good.
+
+**Leave B in place and switch off A.** The timer that kept B quiet now lets
+it deliver the remaining four readings.
 
 .. video:: field-reef.mp4
    :width: 100%

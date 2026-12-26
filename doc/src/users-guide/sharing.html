@@ -580,13 +580,14 @@
 <h1>Sharing an underwater acoustic channel<a class="headerlink" href="#sharing-an-underwater-acoustic-channel" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/sharing.webp"><img alt="Two seabed sensors send acoustic pulses toward the same receiver beneath a buoy." class="chapter-art" src="../../../_images/sharing.webp" style="width: 100%;" />
 </a>
-<p>A sensor listens, hears silence and starts sending. At the buoy
-its packet overlaps another sensor’s transmission. How can both
-senders have heard a clear channel?</p>
-<p>This chapter follows the sound to three listeners. Move the buoy
-in the timing diagram, calculate the gap two senders need between
-frames and compare a random access rule with an assigned schedule
-in ARDORA.</p>
+<p>Sensor A has been transmitting for 150 ms when sensor B checks the channel.
+B hears silence and starts sending. At the buoy the two packets overlap for
+a quarter of a second.</p>
+<p>Both senders listened. Both got the right answer for the water around them.
+Neither was listening at the buoy.</p>
+<p><strong>Draw the arrivals at all three places.</strong> Then move just the buoy. Use the
+timing diagram to work out how much space the senders need between frames
+and compare random access with an assigned schedule in ARDORA.</p>
 <section id="how-long-does-silence-last">
 <h2>How long does silence last?<a class="headerlink" href="#how-long-does-silence-last" title="Link to this heading">¶</a></h2>
 <p>Two sensors are 300 m apart. A radio wave would cover that distance in air in

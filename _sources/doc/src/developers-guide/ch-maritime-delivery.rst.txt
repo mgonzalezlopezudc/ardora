@@ -4,16 +4,15 @@ Observation and bundle delivery architecture
 .. image:: ../chapter-art/photorealistic/one-reading-many-wrappers.svg
    :alt: Follow reading 1 from source 42. A new packet, a stay in the queue or a retry changes neither identifier.
 
-Source 42 sends reading 1. By the time the reading reaches shore, a gateway
-has replaced the packet. A bundle agent may have stored a copy. If the gateway
-tries again, which request does the next callback complete? Which reading
-should the application count?
+Source 42 sends reading 1. The gateway replaces the packet, a bundle agent
+may store a copy and a retry can leave two attempts in the log. By the time
+the callback arrives, the packet you started with may be gone. The reading
+is still very much alive.
 
-This chapter follows the observation through a header check, a
-queue, a choice of link and a Bundle Protocol transfer. It explains
-what each module can retain and how to correlate asynchronous
-results. For the service policies see :doc:`../users-guide/ch-observations`
-and :doc:`../users-guide/ch-bundles`.
+**Give the reading and the attempt separate identities.** At each handoff,
+check what the next module owns and what it can still look up when the
+reply arrives. For the policies behind those decisions see
+:doc:`../users-guide/ch-observations` and :doc:`../users-guide/ch-bundles`.
 
 What survives a handoff?
 -------------------------
@@ -137,8 +136,8 @@ Preview a service decision before removing a record
 Suppose the service timer fires with a record due to expire in 2 s.
 The satellite link is ready, but its predicted transfer takes 3 s.
 The link passes the readiness check and fails the deadline check.
-If the gateway popped the record the moment the link looked ready, no faster
-link could rescue it—the record would be lost prematurely.
+Removing the record from the queue as soon as the link looked ready
+would cost the gateway its chance to send it over a faster link.
 
 .. figure:: maritime/bearer-preview-commit.svg
    :width: 100%
@@ -242,6 +241,7 @@ regression tests start with ``BundleScheduledRouting.test``,
 ``MarineDtnGateway.test`` in ``tests/protocol/maritime`` to check the
 application boundary.
 
-When you are ready to package a model change with spec-derived tests and
-evidence records, continue with the
-:doc:`Contributor’s guide <../contributors-guide/index>`.
+Before submitting a change, delay a callback until a second request is
+pending. Check which request it completes and how many samples shore
+counts. Use the :doc:`Contributor’s guide <../contributors-guide/index>` to
+turn that case into a test and record the evidence.

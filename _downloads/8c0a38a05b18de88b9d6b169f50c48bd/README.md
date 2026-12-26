@@ -1,9 +1,9 @@
 # Scheduled observation delivery
 
-A relay can hear a reading and still decline to forward it if its position
-estimate has expired. Even a forwarded reading may have to wait for two
-contacts. Trace the four sequence numbers to distinguish the gap in ranging
-from the wait for transport.
+The relay hears four readings. Only two make it to shore. Line up the
+sequence numbers with the times the relay had a valid position fix. Then
+follow the survivors through both contacts to account for the rest of the
+wait.
 
 `RuntimeRangePositionEstimator` supplies a position from timed replies.
 `UnderwaterDbr` needs its depth to decide whether to forward. At the buoy

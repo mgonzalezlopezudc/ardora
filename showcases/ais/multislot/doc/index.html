@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="when-one-ais-slot-is-too-small">
 <h1>When one AIS slot is too small<a class="headerlink" href="#when-one-ais-slot-is-too-small" title="Link to this heading">¶</a></h1>
-<p>A shore station needs to broadcast 100 bytes. Four free slots
-appear in its schedule, with one occupied slot between each pair.
-Can the station use those gaps?</p>
+<p>Shore has 100 bytes to broadcast and four free slots on the schedule. The
+arithmetic looks good until you notice one busy slot between each pair. The
+station can’t send the message in any of those gaps.</p>
 <p>An AIS binary broadcast (Message 8) occupies one continuous burst.
 Calculate a lower bound from the payload bits, then add the
 framing cost. In ARDORA, follow the application request to the
@@ -623,12 +623,11 @@ lower bound of</p>
 exact bit pattern also matters. HDLC inserts a zero after five consecutive
 ones. This <em>bit stuffing</em> can push a message close to a slot boundary into the
 next slot.</p>
-<p>Crucially, a multi-slot Message 8 is transmitted as one continuous radio burst
-and decoded as a single unit—unlike four separate single-slot messages that
-could each succeed or fail independently. In the alternating schedule at the
-bottom of the figure, 50% of the slots are idle, yet the longest contiguous
-run is a single slot, leaving zero capacity for either a two-slot or four-slot
-broadcast.</p>
+<p>The receiver decodes a multi-slot Message 8 as one continuous burst. Four
+separate single-slot messages could each succeed or fail independently. In
+the alternating schedule at the bottom of the figure, 50% of the slots are
+idle, but no two free slots are consecutive. Neither a two-slot nor a
+four-slot broadcast fits.</p>
 </section>
 <section id="begin-with-a-short-message">
 <h2>Begin with a short message<a class="headerlink" href="#begin-with-a-short-message" title="Link to this heading">¶</a></h2>
@@ -644,11 +643,10 @@ scheduled Class B position report.</p>
 <span class="k">done</span>
 </pre></div>
 </div>
-<p>In <code class="docutils literal notranslate"><span class="pre">BinaryBroadcast.log</span></code>, locate the three submissions at 132, 137, and
-146 s originating from two vessels and the shore base station. Because
-multiple listening stations log the same decoded payload, group unique
-broadcasts by sender and submission before comparing them against receiver
-counts—and remember that request number 1 is numbered locally at each sender.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">BinaryBroadcast.log</span></code>, find the submissions at 132, 137 and 146 s from
+two vessels and the shore base station. Each sender numbers its own requests
+starting at 1. Group broadcasts by sender and submission before comparing
+them with receiver counts, since several listeners can log the same payload.</p>
 </section>
 <section id="measure-a-single-burst">
 <h2>Measure a single burst<a class="headerlink" href="#measure-a-single-burst" title="Link to this heading">¶</a></h2>

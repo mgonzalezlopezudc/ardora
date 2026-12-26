@@ -579,11 +579,12 @@
           <section id="contribute-a-change">
 <h1>Contribute a change<a class="headerlink" href="#contribute-a-change" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/a-choice-at-the-sender.svg"><img alt="The sender chooses between an emergency and a repeat due at the same time. Which packet reaches the peer?" class="chapter-art" src="../../../_images/a-choice-at-the-sender.svg" style="width: 100%;" /></a></p>
-<p>Two underwater devices use JANUS, a common acoustic signalling format. The
-sender announces that it will repeat a measurement. An emergency message
-reaches the front of the queue just as the repeat is due. Which packet should
-leave? In the <a class="reference internal" href="derive-tests.html"><span class="std std-doc">sender test</span></a> the emergency replaces the
-repeat. A test that checks only departure time would accept either packet.</p>
+<p>An underwater transmitter has promised to repeat a measurement. Just as the
+repeat comes due, an emergency reaches the front of the queue. The
+transmitter sends a packet exactly on time. Did it keep its appointment?</p>
+<p>In the JANUS acoustic <a class="reference internal" href="derive-tests.html"><span class="std std-doc">sender test</span></a>, the emergency takes
+the repeat’s place. A test that watches the clock alone passes even if the
+wrong packet leaves.</p>
 <p>Start a contribution by naming a decision like this one. Write down
 the observation that would expose an error, then choose the module,
 the peer and the smallest test that can produce that observation.</p>

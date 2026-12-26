@@ -1,9 +1,10 @@
 Can one observation overtake another?
 =====================================
 
-The first reading leaves the sensor first. Will it also reach
-shore first? A later sample can overtake it when the two samples
-travel by different routes.
+In the energy-weighted run the shore log starts with reading 1. Then come 2
+and 3. Stop the run there and you’ll count reading 0 as lost. At **96.421
+s** it turns up by satellite. The next three readings had all taken the
+terrestrial route.
 
 The sensor chooses between light and sound. At the surface the
 gateway can use wired UDP, terrestrial VHF data exchange (VDE-TER)

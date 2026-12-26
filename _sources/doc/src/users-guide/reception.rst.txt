@@ -6,9 +6,10 @@ Received power and packet reception
    :width: 100%
    :alt: A tug’s radio signal reaches a buoy along two paths, one direct and one reflected off a wave.
 
-A ship and a buoy are a kilometre apart. The radio on the ship sends
-a report. At the same instant, an instrument a kilometre from the buoy
-sends an acoustic packet. Which arrives first? Which is easier to decode?
+A ship sends a radio report to a buoy. At the same instant a submerged
+instrument sends the buoy a reading by sound. Each signal has a kilometre
+to travel. You’d happily bet on which one gets there first. Would you make
+the same bet on which message the buoy can read?
 
 You can answer the first question if you compare the **leading edges**.
 The radio wave takes about 3.3 microseconds and the sound takes about

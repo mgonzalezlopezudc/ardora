@@ -4,14 +4,15 @@ Can an autonomous vehicle finish a survey?
 .. image:: ../../../doc/src/chapter-art/photorealistic/beyond-the-planned-route.svg
    :alt: The four planned sampling sites lie along the dashed route. How close did the vehicle actually get?
 
-A vehicle declares four waypoints reached. Did it sample the four
-sites? A controller can make a perfectly consistent decision from
-a position estimate that has drifted away from the vehicle.
+The survey log says the vehicle reached all four waypoints. In the first
+run, three of those declarations came while the vehicle was still outside
+the sampling radius. The controller acted on the position it had. The
+evaluator knew where the vehicle really was.
 
-This tutorial follows four decisions in ARDORA. First estimate
-position, then steer to a waypoint, divide the work among vehicles
-and decide whether to stop for a charge. For each decision, compare
-what the controller knew with what the evaluator can measure.
+**Keep both tracks.** Compare them when the controller estimates its
+position, steers to a site, shares work with other vehicles and decides
+whether to stop for a charge. What information did it have at each
+decision?
 
 How a small speed error moves a sampling site
 ---------------------------------------------
@@ -286,9 +287,10 @@ Check access to the charger before attributing a failed return to battery size.
 Where to go next
 ----------------
 
-- Dive into the underlying mobility, ranging, guidance, and cooperation models
-  in :doc:`/doc/src/users-guide/ch-underwater`.
-- Design multi-seed paired campaigns and confidence intervals in the
+- Trace a missed waypoint back to a range measurement in
+  :doc:`/doc/src/users-guide/ch-underwater`.
+- Check whether the difference survives a change of seed. Use paired
+  runs and confidence intervals from the
   :doc:`Researcher’s guide </doc/src/researchers-guide/index>`.
-- Practice structured one-hour assignments in the
+- Try the one-hour exercises in the
   :doc:`classroom and self-study labs <labs>`.

@@ -578,14 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="when-does-a-janus-message-become-an-observation">
 <h1>When does a JANUS message become an observation?<a class="headerlink" href="#when-does-a-janus-message-become-an-observation" title="Link to this heading">¶</a></h1>
-<p>A JANUS frame crosses 150 m of water in addition to the time
-the modem spends transmitting. Does the age recorded at shore
-include either interval?</p>
-<p>In this ARDORA network the buoy creates an observation when it
-validates a JANUS baseline packet. It timestamps the new record,
-passes it to the local gateway over UDP loopback and sends it
-over Ethernet. Follow both clocks, starting one at the sensor
-and one at the buoy.</p>
+<p>A JANUS alert crosses 150 m of water. The age recorded at shore leaves out
+every millisecond the sound spent travelling. It also leaves out the time
+the modem spent sending the frame. Where did the clock start?</p>
+<p>The buoy creates a new observation when it validates the JANUS baseline
+packet. It timestamps the record, passes it to the local gateway over UDP
+loopback and sends it over Ethernet. Start a second clock at the sensor and
+compare the two ages at shore.</p>
 <p>Follow one acoustic frame through <a class="reference external" href="../../../ned/ardora.node.maritimejanus.MarineJanusReceiver.html">MarineJanusReceiver</a>. After decoding,
 <a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusEventMapper.html">MarineJanusEventMapper</a> creates a record with source 77.
 <a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a> passes that record on over UDP. The first
@@ -617,12 +616,10 @@ buoy. The second can leave immediately. The local handoff separates the
 JANUS and Ethernet transmissions.</p>
 <section id="where-does-an-observation-begin">
 <h2>Where does an observation begin?<a class="headerlink" href="#where-does-an-observation-begin" title="Link to this heading">¶</a></h2>
-<p>In this architecture, the underwater acoustic frame and the shore-bound
-observation have distinct lifecycles. The buoy’s receiver must first decode and
-validate a JANUS baseline packet before the adapter constructs an observation
-record and stamps it with the buoy’s current time. A local UDP loopback datagram
-then delivers that record to the gateway queue on the same host—introducing no
-second acoustic traversal.</p>
+<p>The buoy first decodes and validates a JANUS baseline packet. Only then does
+the adapter create an observation and stamp it with the buoy’s current time.
+A UDP loopback datagram takes the record to the gateway queue on the same
+host, without another trip through the water.</p>
 <p>Because the wired shore service window opens at <span class="math notranslate nohighlight">\(t_{\text{open}} = 4\text{ s}\)</span>,
 any record arriving earlier incurs a deterministic gateway wait:</p>
 <div class="math-wrapper docutils container">
@@ -671,12 +668,11 @@ capture of the underwater acoustic frame does not contain them.</p>
 <span class="na">*.buoy.app[1].destPort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2000</span>
 </pre></div>
 </div>
-<p>The first UDP hop stays inside the buoy. <a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a> sends
-from loopback port 1000 to <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> on port 2000. For
-the second hop the gateway uses its Ethernet address 10.2.0.1. The sink
-listens at 10.2.0.2 on port 3000. Seeing two UDP transfers for the same
-sequence number is therefore normal and expected—count only the final shore
-receiver when tallying delivered reports.</p>
+<p>The first UDP hop stays inside the buoy. <a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a>
+sends from loopback port 1000 to <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> on port
+2000. For the second hop, the gateway sends from its Ethernet address
+10.2.0.1 to the sink at 10.2.0.2 on port 3000. Both transfers carry the same
+sequence number. Count the report only when the shore sink receives it.</p>
 </section>
 <section id="predicting-the-queue-trace">
 <h2>Predicting the queue trace<a class="headerlink" href="#predicting-the-queue-trace" title="Link to this heading">¶</a></h2>
@@ -696,11 +692,10 @@ with shore service open from 4 to 11 s. Sketching queue occupancy over time
 shows a single pulse: occupancy jumps to 1 at 3.4 s and drains back to 0 at
 4 s, after which the 9.4 s record passes straight through. A coarse periodic
 queue sampler could easily miss that second handoff entirely.</p>
-<p><strong>Try delaying the service opening to 10 s.</strong> Both acoustic receptions would
-then arrive before the first departure, causing the second observation to
-encounter a full queue. Always audit baseline receptions, gateway admissions,
-and shore deliveries in sequence—a clean underwater reception never guarantees
-that a record survived the surface buffer.</p>
+<p><strong>Try opening the service at 10 s.</strong> Both acoustic packets would arrive
+before the first departure. The second observation would find the queue
+full. Compare baseline receptions, gateway admissions and shore deliveries
+to locate the loss.</p>
 </section>
 <section id="running-the-showcase">
 <h2>Running the showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
@@ -747,14 +742,13 @@ receipt count increment together.</p>
 are absent from the shore delay metric. That convention is exact for evaluating
 gateway service time, but it would understate the latency of an end-to-end
 subsea sampling system.</p>
-<p><strong>Compare against a source-timestamped path.</strong> In
-<a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">Where does a reading wait on its way to shore?</span></a>, the seabed sensor creates the
-observation <em>before</em> acoustic transmission and the gateway preserves that
-original timestamp across format conversions. Always align timestamp
-definitions before plotting delays from two architectures on the same axis—the
-point at which a sample becomes an observation is an explicit modeling choice.</p>
-<p>The README documents the payload mapping and timestamp conventions:
-<a class="reference download internal" download="" href="../../../_downloads/b03028bc41f4bbd236521cdc966bfb9b/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
+<p>In <a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">Where does a reading wait on its way to shore?</span></a>, the seabed sensor creates
+the observation <em>before</em> acoustic transmission. The gateway preserves that
+timestamp. Here the clock starts at the buoy, so the reported delay excludes
+the acoustic hop. Use the same starting event before plotting the two delays
+together.</p>
+<p>For each field you copy into the observation, check its meaning and
+timestamp against the mapping in the <a class="reference download internal" download="" href="../../../_downloads/b03028bc41f4bbd236521cdc966bfb9b/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
 </section>
 </section>
 

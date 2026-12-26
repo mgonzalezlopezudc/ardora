@@ -4,15 +4,14 @@ Follow a reading from seabed to shore
 .. image:: ../../../doc/src/chapter-art/photorealistic/the-missing-reading.svg
    :alt: The buoy receives three readings. Just two appear at shore. Where did the other one go?
 
-The buoy receives all three readings from a seabed sensor. The
-operator ashore sees only two. How can you find the missing reading
-without guessing which link failed?
+The buoy has received all three readings. At shore the first and third
+appear in the log. The middle one is missing. If the link failed, how did
+the third reading get through?
 
-In this tutorial you will build the path one step at a time.
-First calculate when a frame should arrive. Then follow a reading
-through a queue, compare the cost of light and sound, and give the
-buoy an intermittent connection to shore. Finally check whether
-the animation tells the same story as the application counters.
+In Step 2 you’ll slow the gateway down and give each reading a two-second
+lifetime. The middle reading misses its turn by less than a quarter of a
+second. Find that interval in the log. Start with one hop and add a place
+for the reading to wait.
 
 1. **Send three packets to a buoy.** Predict when the last bit of each
    packet will arrive.
@@ -589,10 +588,12 @@ Continue with :doc:`/doc/src/users-guide/ch-maritime` to trace a ship's
 report and a seabed measurement. If you want more practice first, try
 one of these exercises.
 
-- Apply the same control-versus-variant workflow to moving AUVs and fleets in
-  the :doc:`autonomous survey tutorial <autonomous-survey>`.
-- Browse the :doc:`learning paths, model choices and glossary <learning-map>`
-  to choose the right MAC, routing, channel, and backhaul models for your own
-  scenario.
-- Experiment with live link-budget and DBR formulas in the
-  :doc:`Interactive Maritime Physics Explorer <explorer>`.
+- Find out how a vehicle can report arrival and miss its sampling
+  site in the :doc:`autonomous survey tutorial <autonomous-survey>`.
+- Pick a channel, access rule, route and surface link for your own
+  scenario using the
+  :doc:`learning paths, model choices and glossary <learning-map>`.
+- In the
+  :doc:`Interactive Maritime Physics Explorer <explorer>`,
+  vary the range in the link budget. Then change the relay’s depth
+  advantage and predict how long it will wait before forwarding.

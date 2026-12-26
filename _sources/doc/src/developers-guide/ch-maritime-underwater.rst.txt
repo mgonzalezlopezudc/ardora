@@ -4,14 +4,14 @@ Underwater radio and navigation architecture
 .. image:: ../chapter-art/photorealistic/before-the-relay-acts.svg
    :alt: Departure selects channel conditions. After decoding the packet, the moving relay must still decide whether to send it on.
 
-A moving relay decodes a packet and stays silent. The forwarding
-timer, the depth estimate and the radio each have their own view
-of when the packet matters. Which state should you inspect?
+At 9.95 s a packet leaves a transmitter. At 10 s the channel table changes.
+At 10.05 s the packet reaches a moving relay. You stop the debugger at
+reception and inspect the latest row. In a replay that selects the row at
+departure, you’re already one row too late.
 
-This chapter traces an acoustic arrival through channel lookup,
-reception and access control. We then follow a position update
-into a forwarding or steering decision and examine lost replies
-during docking. For the geometry see :doc:`../users-guide/ch-acoustic`
+The same trap turns up after the relay decodes the packet. Its depth
+estimate can expire while it waits to forward. **Record when each decision
+used its inputs.** For the geometry see :doc:`../users-guide/ch-acoustic`
 and :doc:`../users-guide/ch-underwater`.
 
 Three times in a relay trace
@@ -348,6 +348,7 @@ BonnMotion track, verify the very first position and velocity before
 inspecting later mobility notifications. The initial Z coordinate determines
 which links can exist at simulation time zero.
 
-Continue with :doc:`ch-maritime-visualization` to see how 2D canvas and 3D
-OpenSceneGraph visualizers render underwater tracks and wavefronts without
-perturbing simulation state.
+Repeat the run with the display enabled. Compare the times of the channel
+lookup, reception and forwarding decision. Use
+:doc:`ch-maritime-visualization` to trace any difference back to the 2D
+canvas or 3D OpenSceneGraph callbacks.

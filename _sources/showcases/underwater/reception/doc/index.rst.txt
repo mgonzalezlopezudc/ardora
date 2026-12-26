@@ -1,9 +1,9 @@
 Does the packet receiver reproduce its error table?
 ===================================================
 
-A receiver rejects some packets even though their power never
-changes. How can you tell whether it is sampling the intended
-packet error rate (PER)?
+You replay a packet at exactly the same power. The receiver accepts it. Try
+again and the receiver drops it. How many times would you have to repeat
+that experiment to spot a mistake in the packet error rate (PER)?
 
 A threshold receiver makes the same decision at a fixed signal
 quality. A table can instead give each eligible attempt a
@@ -36,10 +36,9 @@ the error rate of the full run.
 Starting at the correct denominator
 -----------------------------------
 
-Before a receiver can succeed or fail at decoding, it must first *attempt*
-reception—a decision governed by receiver sensitivity, frequency tuning, and
-radio operating state. Empirical PER profiles therefore specify a conditional
-failure probability given an active reception attempt:
+Sensitivity, tuning and radio state determine whether the receiver will
+*attempt* to decode a packet. The packet error rate (PER) profile gives the
+probability of failure among those attempts.
 
 .. math::
 
@@ -124,11 +123,10 @@ with debug libraries built, run
 
    tests/run-test tests/protocol/janus/JanusPerReception.test
 
-In ``tests/protocol/janus/JanusPerReception.test`` compare the receiver’s
+In ``tests/protocol/janus/JanusPerReception.test``, compare the receiver’s
 decision with the application result. Case 0 delivers without a random draw.
 Case 1 records a decoding error, one reply and no delivery. Case 2 makes one
-random draw and delivers the frame. The test tracks replies separately because
-decoding a JANUS reservation alters whether a station subsequently transmits.
-Notice also that the JANUS profile specifies a 64-bit frame and minimum-SNIR
-aggregation—reusing the 40-bit validation table without checking its metadata
-would silently invalidate the experiment.
+random draw and delivers the frame. The test counts replies separately
+because decoding a JANUS reservation can change whether a station transmits
+later. Check the table metadata before reuse. JANUS requires a 64-bit frame
+and minimum SNIR here. The 40-bit validation table does not match.

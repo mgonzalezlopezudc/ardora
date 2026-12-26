@@ -580,13 +580,13 @@
 <span id="ug-cha-observations"></span><h1>Marine observations and gateways<a class="headerlink" href="#marine-observations-and-gateways" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-observations.webp"><img alt="Among mussel rafts, a buoy receives a sensor reading through its submerged acoustic modem and radios it to a coastal laboratory." class="chapter-art" src="../../../_images/ch-observations.webp" style="width: 100%;" />
 </a>
-<p>The sensor sends three identical temperature readings. The buoy retries
-one of them, so four packets reach shore. How many samples should you
-count? Comparing payloads gives one. Counting packets gives four.</p>
-<p>This chapter follows a sample through a change of packet format.
-First we will decide which copy counts and what makes a reading
-fresh. Then we will configure ARDORA’s source, gateway and sink,
-size the queue and trace a choice between two links to shore.</p>
+<p>The sensor takes three temperature readings. The water stays at exactly the
+same temperature. The buoy retries one packet. Four identical values turn
+up at shore.</p>
+<p>Count distinct values and you get one. Count packets and you get four. The
+operator needs three entries in the archive.</p>
+<p><strong>Give each measurement an identity.</strong> Carry it and the sampling time
+through every change of packet format.</p>
 <section id="observation-identity-and-age">
 <h2>Observation identity and age<a class="headerlink" href="#observation-identity-and-age" title="Link to this heading">¶</a></h2>
 <p>Give each instrument a source identifier and number its readings in
@@ -766,10 +766,9 @@ shore application must still receive that datagram.</p></li>
 <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSource.html">MarineBulkObservationSource</a> splits a 320-byte object across two
 segments. <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a> needs both segments and a
 valid checksum before the deadline.</p>
-<p>Run each configuration with <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">bulk-observatory.ini</span></code> and run number 0.
-The ship reports <code class="docutils literal notranslate"><span class="pre">completedSuccess</span> <span class="pre">=</span> <span class="pre">2</span></code> in all three runs, yet shore
-outcomes diverge completely—showing why sender success cannot stand in
-for end-to-end delivery:</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">bulk-observatory.ini</span></code> and run number 0 for each configuration.
+The ship reports <code class="docutils literal notranslate"><span class="pre">completedSuccess</span> <span class="pre">=</span> <span class="pre">2</span></code> in all three runs. Check the
+shore application to see which run produced a complete object.</p>
 <div class="table-wrapper colwidths-given docutils container" id="id4">
 <table class="docutils align-default" id="id4">
 <caption><span class="caption-text">Same sender count, three different shore outcomes (<code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code>)</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
@@ -917,10 +916,10 @@ showing the multi-bearer coastal and satellite topology.</span><a class="headerl
 <a class="reference internal image-reference" href="../../../_images/sequence.svg"><img alt="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." src="../../../_images/sequence.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Timeline of the first two records in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0). Because
-the satellite request for record 42/0 remains pending from 64.000 s to 101.192 s, Record
-42/1 takes terrestrial VDE at 66.001 s and overtakes it ashore by 30.368 s—
-even though both sockets independently issue request ID 1.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
+<p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0), the satellite request for record 42/0
+stays open from 64.000 s to 101.192 s. Record 42/1 takes terrestrial
+VDE at 66.001 s and reaches shore 30.368 s ahead of 42/0. Each socket
+assigns request ID 1 independently.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Follow source 42 in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code>. The time scale is
@@ -975,9 +974,9 @@ for the next contact.</p>
 </div>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>, sequence <code class="docutils literal notranslate"><span class="pre">1</span></code> from source <code class="docutils literal notranslate"><span class="pre">42</span></code> is
 generated on the seabed at <code class="docutils literal notranslate"><span class="pre">4.430</span> <span class="pre">s</span></code>, arrives at the surface gateway around
-<code class="docutils literal notranslate"><span class="pre">5.685</span> <span class="pre">s</span></code>, and reaches shore via scheduled DTN at <code class="docutils literal notranslate"><span class="pre">14.002</span> <span class="pre">s</span></code>. Measuring
-only from gateway arrival would hide the first <code class="docutils literal notranslate"><span class="pre">1.255</span> <span class="pre">s</span></code> of underwater
-transit—always measure against creation time.</p>
+<code class="docutils literal notranslate"><span class="pre">5.685</span> <span class="pre">s</span></code>, and reaches shore via scheduled DTN at <code class="docutils literal notranslate"><span class="pre">14.002</span> <span class="pre">s</span></code>. Measure
+age from creation. Starting the clock at the gateway would leave out
+the <code class="docutils literal notranslate"><span class="pre">1.255</span> <span class="pre">s</span></code> the reading spent underwater.</p>
 <p>How long did the operator have a usable reading? In
 <a class="reference internal" href="freshness.html"><span class="doc">Age of information at the shore station</span></a>, take the log of one source, mark the seconds
 each reading can serve the operator and compare a cable with

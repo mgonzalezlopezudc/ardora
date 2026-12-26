@@ -578,8 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-navigation-and-packet-forwarding">
 <h1>Underwater navigation and packet forwarding<a class="headerlink" href="#underwater-navigation-and-packet-forwarding" title="Link to this heading">¶</a></h1>
-<p>A relay learns its depth more accurately and stops forwarding
-packets. Did the improved fix make the route worse?</p>
+<p>The relay gets a better estimate of its depth and stops forwarding packets.
+Put the bad estimate back and the readings start arriving again. Before you
+discard the better fix, check the depth the sender wrote into the packet.</p>
 <p>Depth-based routing compares the relay’s estimate with the depth
 in the received packet. A receiver can make the correct comparison
 using an incorrect starting depth. Check both numbers before

@@ -575,10 +575,12 @@
 <h1>Reporting which bundle blocks a provider protects<a class="headerlink" href="#reporting-which-bundle-blocks-a-provider-protects" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/check-both-blocks.svg"><img alt="Does protection cover just the payload, or also the primary block?" class="chapter-art" src="../../../../_images/check-both-blocks.svg" style="width: 100%;" />
 </a>
-<p>A bundle’s payload holds the reading. Its primary block identifies the bundle
-and sets its lifetime. A provider can protect the reading without covering
-that second block. Add <code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">protectsPrimary()</span> <span class="pre">const</span></code> to implementations of
-<code class="docutils literal notranslate"><span class="pre">IBundleSecurity</span></code> so callers can tell which guarantee they have.</p>
+<p>A reading can pass its integrity check while the block that gives it a
+lifetime sits outside the check. The bundle carries the reading in its
+payload and the identity and lifetime in its primary block.</p>
+<p>Make the coverage explicit. Add <code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">protectsPrimary()</span> <span class="pre">const</span></code> to
+implementations of <code class="docutils literal notranslate"><span class="pre">IBundleSecurity</span></code> so callers can tell which guarantee
+they have.</p>
 <ul class="simple">
 <li><p>For the existing payload-only integrity and confidentiality
 profiles, return <code class="docutils literal notranslate"><span class="pre">false</span></code>. Keep each profile’s existing

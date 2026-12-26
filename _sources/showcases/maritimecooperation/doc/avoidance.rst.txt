@@ -1,15 +1,13 @@
 When should a crossing vehicle yield?
 =====================================
 
-Two vehicles approach a crossing. How much warning does an
-acoustic position report give the vehicle that should yield?
-By the time a report arrives the other vehicle has already moved.
+At the closest sample, the two vehicles at the crossing are just 0.283 m
+apart. Let one yield and the smallest sampled gap grows to 4.201 m. The
+last vehicle arrives six seconds later.
 
-Compare the closest sampled positions and the last arrival time
-on the same pair of routes. Yielding increases the sampled minimum
-separation from 0.283 to 4.201 m here. The last vehicle arrives six
-seconds later. Check what happens when the message that lets it
-resume goes missing.
+Find the timer that sets the length of the stop. When it runs out, what
+does the waiting vehicle need to hear before it moves again? Repeat the
+crossing without that report.
 
 .. figure:: cross-scenario.svg
    :width: 100%

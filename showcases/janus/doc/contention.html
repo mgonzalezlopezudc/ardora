@@ -578,13 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="when-can-two-listening-janus-senders-collide">
 <h1>When can two listening JANUS senders collide?<a class="headerlink" href="#when-can-two-listening-janus-senders-collide" title="Link to this heading">¶</a></h1>
-<p>Two JANUS senders listen before transmitting. Both hear quiet
-water. How can they still lose both messages at a buoy?</p>
-<p>The buoy sits halfway between two senders 300 m apart. At
-1,500 m/s a signal reaches the buoy in 100 ms and the other
-sender in <strong>200 ms</strong>. Put the second start inside those 200 ms.
-In ARDORA, compare the power each sender has measured with the
-two intervals the buoy actually receives.</p>
+<p>Two JANUS senders listen before they transmit. Each hears silence. The buoy
+halfway between them hears both and can decode neither. Which of the three
+instruments got the timing wrong?</p>
+<p>All three can have perfect clocks. The senders are 300 m apart. At 1,500
+m/s a signal reaches the buoy in 100 ms and the other sender in <strong>200 ms</strong>.
+Try starting the second transmission anywhere in that gap. Compare the
+power the sender can measure with the two signals arriving at the buoy.</p>
 <p>JANUS is a common acoustic signalling format for underwater devices. At each
 sender, <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> uses the power observed by its local radio to decide
 when to send. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> delays each burst on its way to the
@@ -619,9 +619,9 @@ ratio is bounded by</p>
 <div class="math notranslate nohighlight">
 \[\text{SNIR} = \frac{S}{S + N} &lt; 1 \quad (0\text{ dB}).\]</div>
 </div>
-<p>Because the receiver requires a 3 dB SNIR margin (a linear ratio of
-approximately 2), neither packet can be decoded—and boosting both transmitters’
-power equally leaves <span class="math notranslate nohighlight">\(S/(S+N)\)</span> trapped below 0 dB.</p>
+<p>Neither packet meets the 3 dB SNIR requirement (a linear ratio of about 2).
+Raising both transmit powers equally still leaves <span class="math notranslate nohighlight">\(S/(S+N)\)</span> below 0
+dB.</p>
 <p>The staggered-start configuration provides a clean control: check when sender
 0’s wavefront reaches sender 1 relative to the end of sender 1’s 2.2 s initial
 observation, and then trace the extra deferral and contention delay that
@@ -734,11 +734,11 @@ when that packet leaves the MAC.</span><a class="headerlink" href="#id2" title="
 wavefronts from the two outer transmitters colliding at <code class="docutils literal notranslate"><span class="pre">node[2]</span></code>.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>In the recorded scalar and vector results, inspect <code class="docutils literal notranslate"><span class="pre">energyBusy:vector</span></code> on
-<code class="docutils literal notranslate"><span class="pre">JanusNetwork.node[1].mac</span></code>—each sample reflects the average-power decision
-for a 100 ms window timestamped at the window’s end—and compare it against both
-senders’ departure times. Pass <code class="docutils literal notranslate"><span class="pre">--cmdenv-log-level=debug</span></code> to inspect the
-receiver’s minimum-SNIR decoding decision directly.</p>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">energyBusy:vector</span></code> on <code class="docutils literal notranslate"><span class="pre">JanusNetwork.node[1].mac</span></code> with both
+senders’ departure times. Each sample records the decision based on average
+power over a 100 ms window. Its timestamp marks the end of that window. Use
+<code class="docutils literal notranslate"><span class="pre">--cmdenv-log-level=debug</span></code> to see how the receiver used minimum SNIR to
+decide whether to decode the packet.</p>
 </section>
 </section>
 

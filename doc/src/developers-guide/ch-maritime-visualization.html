@@ -580,14 +580,14 @@
 <h1>Maritime visualization in 2D and 3D<a class="headerlink" href="#maritime-visualization-in-2d-and-3d" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/one-recorded-turn.svg"><img alt="The same five position samples preserve two turns in both a top-down view and an oblique projection." class="chapter-art" src="../../../_images/one-recorded-turn.svg" style="width: 100%;" />
 </a>
-<p>Pause a survey in Qtenv and orbit the camera. Should the vehicle’s
-trail acquire another point? Now speed up the run until the vehicle
-can turn between two redraws. Should the turn disappear?</p>
-<p>This chapter explains how ARDORA records motion independently of
-the display refresh rate. We will follow a mobility notification
-into a track, connect a pair of send and receive events on the canvas
-and add a transmission to a three-dimensional OpenSceneGraph (OSG)
-scene.</p>
+<p>Pause a survey in Qtenv. Orbit the camera twice. If the vehicle’s trail
+gets any longer, you’ve found a bug you can reproduce without advancing the
+simulation clock.</p>
+<p>Now let the vehicle turn between two redraws. That turn belongs in the
+trail even though you never saw it happen.</p>
+<p>ARDORA records motion independently of the display refresh rate. Follow a
+mobility notification into a track, then compare how the canvas and the
+three-dimensional OpenSceneGraph (OSG) scene draw a transmission.</p>
 <section id="simulation-events-and-display-updates">
 <h2>Simulation events and display updates<a class="headerlink" href="#simulation-events-and-display-updates" title="Link to this heading">¶</a></h2>
 <p>Record a position when the mobility model emits a signal. Draw
@@ -770,10 +770,11 @@ service and the sending and receiving station IDs. A self-pair represents
 a ring. Further frames on a path replace its previous snapshot, and
 significant events are pushed to the three-row HUD ticker. No packet or
 transmission pointer is retained.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">refreshDisplay()</span></code> draws each active path—three glow-layered
-<code class="docutils literal notranslate"><span class="pre">GL_LINE_STRIP</span></code> strokes plus an oriented midpoint <code class="docutils literal notranslate"><span class="pre">osg::Cone</span></code>
-arrowhead on reception arcs—and updates ring transforms and arc vertices
-in place from <code class="docutils literal notranslate"><span class="pre">contactPosition()</span></code> as ships move. The screen-space legend
+<li><p><code class="docutils literal notranslate"><span class="pre">refreshDisplay()</span></code> draws each active path with three layers of
+<code class="docutils literal notranslate"><span class="pre">GL_LINE_STRIP</span></code> strokes for the glow. An <code class="docutils literal notranslate"><span class="pre">osg::Cone</span></code> arrowhead at the
+midpoint of each reception arc shows its direction. As ships move, the
+visualizer uses <code class="docutils literal notranslate"><span class="pre">contactPosition()</span></code> to update ring transforms and arc
+vertices in place. The screen-space legend
 and ticker stay fixed as the user orbits. <code class="docutils literal notranslate"><span class="pre">persistence</span></code> controls
 removal. Use <code class="docutils literal notranslate"><span class="pre">showcases/maritime-osg-vdes/check.py</span></code> to compare each view
 with the observer-free control, then inspect the geometry in Qtenv.</p></li>
@@ -803,12 +804,16 @@ reference for network behavior. Check the actual geometry in Qtenv.</p></li>
 </section>
 <section id="adding-an-overlay-to-the-3d-scene">
 <h2>Adding an overlay to the 3D scene<a class="headerlink" href="#adding-an-overlay-to-the-3d-scene" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> supports four independent opt-in 3D overlays—acoustic
-wavefronts (<code class="docutils literal notranslate"><span class="pre">radioMediumModule</span></code>), directional blue-green optical beam cones
-(<code class="docutils literal notranslate"><span class="pre">opticalMediumModule</span></code>), BPv7 storage beacons and transfer arcs
-(<code class="docutils literal notranslate"><span class="pre">displayDtnTransfers</span></code>), and live 3D ranging fix markers with estimated-to-true
-error vectors (<code class="docutils literal notranslate"><span class="pre">displayRanging</span></code>)—plus a color-coded lower-left HUD swatch bar
-(<code class="docutils literal notranslate"><span class="pre">displayLegend</span></code>) and three-line event ticker (<code class="docutils literal notranslate"><span class="pre">displayTicker</span></code>).</p>
+<p><a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> lets you switch on four 3D overlays independently.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">radioMediumModule</span></code> shows acoustic wavefronts.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">opticalMediumModule</span></code> shows directional blue-green beams as cones.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">displayDtnTransfers</span></code> shows BPv7 storage beacons and transfer arcs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">displayRanging</span></code> marks each live 3D position fix and draws a vector
+from the estimate to the true position.</p></li>
+</ul>
+<p>The heads-up display has a colour key in the lower left
+(<code class="docutils literal notranslate"><span class="pre">displayLegend</span></code>) and a three-line event ticker (<code class="docutils literal notranslate"><span class="pre">displayTicker</span></code>).</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">DTN</span> <span class="pre">CUSTODY</span></code> overlay updates the sender’s ring on handoff and
 submission. At reception it draws an arc from the most recent sender
 if that sender differs from the receiver and the submission is still
@@ -832,8 +837,10 @@ protocol state inside a visualizer callback. Subscribe strictly to read-only
 signals, record display state in lightweight structs, and update OSG nodes
 exclusively inside <code class="docutils literal notranslate"><span class="pre">refreshDisplay()</span></code>.</p>
 </div>
-<p>Continue with <a class="reference internal" href="ch-maritime-delivery.html"><span class="doc">Observation and bundle delivery architecture</span></a> for observation header serialization,
-multi-bearer gateway queues, and BPv7 bundle transport internals.</p>
+<p>Run the same exchange with the overlay off. Match each arc to a
+transmission or reception in the trace. To check whether the reading
+survived the next queue or bundle transfer, follow it into
+<a class="reference internal" href="ch-maritime-delivery.html"><span class="doc">Observation and bundle delivery architecture</span></a>.</p>
 </section>
 </section>
 

@@ -2,12 +2,13 @@
 
 ![Two requests reach one transmitter together. Check the actual departure and what the coast station heard.](../../src/chapter-art/photorealistic/who-gets-the-slot.svg)
 
-Two services on one ship request the same instant on different
-frequencies. A free channel can still coincide with a busy
-transmitter. Start with the reservation, find the actual radio
-start on the selected channel and check the receiving station's
-own log. These observations distinguish local contention from
-interference at the receiver.
+Two services aboard one ship find a clear frequency apiece and book the
+same instant. At shore you see just one burst. You could spend an entire
+run looking for interference and never find the missing signal.
+
+Check that it left the ship. Match the reservation to the radio start on
+the selected channel, then look for the arrival in the receiving station’s
+own log.
 
 ## Shared equipment
 

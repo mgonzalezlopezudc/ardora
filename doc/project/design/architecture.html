@@ -579,10 +579,12 @@
           <section id="who-owns-an-event">
 <h1>Who owns an event?<a class="headerlink" href="#who-owns-an-event" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/two-records-of-one-transfer.svg"><img alt="Follow two paths from the coastal radio. It confirms the transfer to the ship and forwards the reading to the shore application." class="chapter-art" src="../../../_images/two-records-of-one-transfer.svg" style="width: 100%;" /></a></p>
-<p>Which module knows whether a reading reached the operator? A ship
-can confirm a transfer even if the last link fails. This chapter
-follows one reading through the station and a second example through
-the channel to show where to measure each event.</p>
+<p>At 12.825853 s the shore application gets its first reading. On board the
+ship the request is still pending. It takes until 13.465834 s for the ship
+to learn that its radio transfer succeeded.</p>
+<p><strong>Who could have recorded each time?</strong> Trace one reading through the
+station, then trace one signal through the channel. The answer tells you
+where to put the recorder.</p>
 <p>Open the network description (NED) to find the station and its connections.
 Then read the INI file to see which implementation the run selected. Follow
 the event through a gate or signal to the C++ handler that changes the

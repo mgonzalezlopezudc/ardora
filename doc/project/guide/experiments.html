@@ -579,10 +579,12 @@
           <section id="diagnose-a-missing-shore-delivery">
 <h1>Diagnose a missing shore delivery<a class="headerlink" href="#diagnose-a-missing-shore-delivery" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/one-port-apart.svg"><img alt="Three ship confirmations occur in both runs. The listening port delivers all three records to the application. An unbound port delivers none." class="chapter-art" src="../../../_images/one-port-apart.svg" style="width: 100%;" /></a></p>
-<p>The ship reports three successful terrestrial VHF data exchanges
-(VDE-TER). How many readings can you prove reached the shore
-application? This experiment changes one UDP destination port and
-follows the same three 11-byte observations to 36 s.</p>
+<p>The ship reports three successful terrestrial VHF data exchanges (VDE-TER).
+The shore application has 33 bytes. Change one digit in the destination
+port and run it again. The ship still reports three successes. Shore has
+zero bytes.</p>
+<p>Follow the same three 11-byte observations for 36 s. Find the first event
+that differs between the two runs.</p>
 <section id="where-the-paths-separate">
 <h2>Where the paths separate<a class="headerlink" href="#where-the-paths-separate" title="Link to this heading">¶</a></h2>
 <p>At the base station two events become possible. A bridge sends the

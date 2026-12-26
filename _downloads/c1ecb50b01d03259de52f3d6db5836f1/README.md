@@ -1,9 +1,9 @@
 # Underwater forwarding at a coastal observatory
 
-Two relays hear the same packet. Will the second transmit after hearing the
-first, or can it cancel its copy? Count relay transmissions alongside unique
-arrivals at the sink. Then remove both relays to see whether the source can
-reach the sink directly.
+The sink counts one reading. How many times did the two relays send it?
+Compare their transmission counts with unique arrivals. Find out whether
+the second relay heard the first in time to cancel. Then remove both and
+check for a direct path.
 
 At each `MeasuredUnderwaterForwarder` check which copy arrived first and
 whether another copy cancelled the pending transmission. Then group the sink

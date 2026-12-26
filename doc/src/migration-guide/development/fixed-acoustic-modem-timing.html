@@ -575,11 +575,12 @@
 <h1>Receiving a fixed-duration acoustic packet<a class="headerlink" href="#receiving-a-fixed-duration-acoustic-packet" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/a-single-fixed-interval.svg"><img alt="Send one complete packet during the fixed 3.9 s interval and use a matching receiver." class="chapter-art" src="../../../../_images/a-single-fixed-interval.svg" style="width: 100%;" />
 </a>
-<p>A 32-byte report occupies this acoustic modem for 3.9 s.
-<a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a> sends the packet in a single interval.
-The receiver must use the same timing. If your network receives those packets
-with <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html">GenericRadio</a>,
-replace that receiver with <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a>.</p>
+<p>A 32-byte report takes 3.9 s to send. Change the receiver’s bitrate to make
+the arithmetic work and you still have a timing mismatch.</p>
+<p><a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a> sends the whole packet in one fixed interval. If
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html">GenericRadio</a>
+receives those packets in your network, replace that receiver with
+<a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a>.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>import ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio;
 </pre></div>
 </div>

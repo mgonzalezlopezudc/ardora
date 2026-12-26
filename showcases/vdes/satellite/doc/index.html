@@ -578,20 +578,18 @@
         <article role="main" id="furo-main-content">
           <section id="how-a-ship-discovers-a-satellite-and-receives-a-page">
 <h1>How a ship discovers a satellite and receives a page<a class="headerlink" href="#how-a-ship-discovers-a-satellite-and-receives-a-page" title="Link to this heading">¶</a></h1>
-<p>A ship has a report for a satellite. The satellite also has a
-message for the ship. How do the two stations find each other
-when the ship is beyond coastal coverage?</p>
+<p>Beyond the coast station’s reach, a ship has a report for a satellite. The
+satellite has a message for that very ship. Each needs to know when the
+other will be listening. Who speaks first?</p>
 <p>In satellite VHF Data Exchange (VDE-SAT, ITU-R M.2092) the two
 directions begin on <strong>pair A</strong>. A bulletin tells a ship how to
 request service. A page tells an individual ship that downlink
 data are waiting. Follow the two signals in ARDORA, then place
 Earth between the fleet and the satellite.</p>
-<p>In this showcase, three vessels listen for the satellite bulletin on pair A. In
-run 0, the prescribed low-Earth-orbit (LEO) satellite track has unobstructed
-line of sight to the fleet; in run 1, the track is placed on the opposite side
-of the Earth. Both runs submit the exact same 1,500-byte uplink from ship 0 and
-2,200-byte downlink to ship 1, revealing how orbital visibility governs both
-delivery and failure behavior.</p>
+<p>Three vessels listen for the bulletin on pair A. In run 0, the prescribed
+low-Earth-orbit (LEO) track gives the fleet a clear view of the satellite.
+In run 1, the satellite passes on the far side of the Earth. Both runs
+offer a 1,500-byte upload from ship 0 and a 2,200-byte download to ship 1.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/exchange1.svg"><img alt="Satellite to Ship 0, Bulletin on pair A. Ship 0 to Satellite, 1,500-byte upload. Satellite to Ship 1, 2,200-byte download." src="../../../../_images/exchange1.svg" style="width: 900px;" />
 </a>
@@ -611,38 +609,31 @@ asking for a link. A missed page means it never heard that a message was
 waiting for it.</p>
 <section id="why-a-blocked-path-produces-two-different-failures">
 <h2>Why a blocked path produces two different failures<a class="headerlink" href="#why-a-blocked-path-produces-two-different-failures" title="Link to this heading">¶</a></h2>
-<p>Uplink and downlink transfers begin differently, which is why Earth occultation
-produces asymmetric failures. On the <strong>uplink</strong>, discovery is a strict
-prerequisite: the vessel must first decode the satellite’s bulletin to learn
-where to send a resource request, receive a grant, and transmit data bursts. On
-the <strong>downlink</strong>, the satellite initiates the exchange by paging the target
-vessel and waiting for a paging response before transmitting payload bursts.</p>
-<p>Radio visibility is determined in three-dimensional WGS84 Earth-centered,
-Earth-fixed (ECEF) coordinates. A direct path exists only when the straight
-line segment between the ship and the satellite clears the Earth’s surface—for
-a 600 km satellite altitude, the geometric horizon extends to roughly 3,000 km
-of slant range. When the line of sight cuts through the Earth, the ship already
-knows at submission time that it holds no valid bulletin and can fail
-immediately. The satellite, by contrast, cannot tell whether a vessel is
-shadowed or merely silent without attempting to reach it, so it must wait
-through its scheduled paging opportunities before declaring a timeout.</p>
-<p><strong>Estimate the waiting time.</strong> Even with an unobstructed overhead pass,
-scheduled access dominates total latency. In the visible run, the uplink
-application submits at 64 s, yet the first data fragment does not start until
-94.400 s—a 30.4 s wait before any payload leaves the radio. Once granted, the
-payload transfer itself takes only about 0.55 s to reach complete delivery.</p>
+<p>On the <strong>uplink</strong>, the ship needs the bulletin to learn where to request
+resources. It then waits for a grant before sending data. On the
+<strong>downlink</strong>, the satellite sends a page and waits for the ship’s reply
+before sending data.</p>
+<p>ARDORA checks whether the line between the ship and satellite clears the
+Earth’s surface in WGS84 Earth-centred, Earth-fixed (ECEF) coordinates. At
+600 km altitude the geometric horizon is roughly 3,000 km away along that
+line. In the blocked run the ship has no valid bulletin and can reject the
+request immediately. The satellite cannot tell a ship below the horizon from
+a silent one. It waits for the scheduled paging attempts to finish before
+reporting a timeout.</p>
+<p><strong>Estimate the waiting time.</strong> In the visible run the application submits
+the uplink at 64 s. The first data fragment starts at 94.400 s. Even with
+the satellite overhead, the ship waits 30.4 s for access. From the first
+fragment to complete delivery takes only about 0.55 s.</p>
 </section>
 <section id="building-a-visible-pass-and-a-blocked-control">
 <h2>Building a visible pass and a blocked control<a class="headerlink" href="#building-a-visible-pass-and-a-blocked-control" title="Link to this heading">¶</a></h2>
-<p>Rather than simulating a full orbital propagator, the showcase defines two
-prescribed tracks in WGS84 ECEF coordinates (in meters) to isolate geometric
-visibility cleanly. Ship 0 sits near x = 6,378,137 m. On the
-visible track, the satellite starts directly overhead at
-x = 6,978,137 m; on the blocked track, the sign of the
-satellite’s x coordinate is negated so the satellite passes behind the
-Earth. Both tracks advance y by 20 km over 240 s. Note that the Qtenv
-satellite icon remains in the sky region of the schematic canvas in both runs,
-so inspect the trajectory parameter for the physical ECEF coordinates.</p>
+<p>The two prescribed tracks use WGS84 ECEF coordinates in metres. Ship 0
+sits near x = 6,378,137 m. On the visible track, the satellite starts
+directly overhead at x = 6,978,137 m. Reversing the sign of its x
+coordinate puts it behind the Earth. Both tracks advance y by 20 km over
+240 s. These tracks isolate visibility without a full orbit calculation.
+Check the trajectory parameter for the physical position. The Qtenv
+diagram shows the satellite in the sky in both runs.</p>
 <p>Directly overhead, the initial visible slant range is about 600 km. At the
 speed of light, one-way radio propagation takes only
 <span class="math notranslate nohighlight">\(\tau = d / c \approx 600\text{ km} / c \approx 2\text{ ms}\)</span>—three
@@ -702,14 +693,12 @@ issues a grant at 81.598 s. The first uplink fragment on Link ID 21 starts at
 downlink, paging starts at 122.398 s, ship 1 responds at 136.800 s, and four
 Link ID 25 bursts deliver all 2,200 bytes by 207.192 s, with the final
 acknowledgment confirming the transfer at 215.461 s.</p>
-<p>In the blocked run, ship 0 holds no usable bulletin when its application
-submits the uplink at 64 s and immediately reports no access. On the downlink,
-the satellite transmits two pages—at 122.398 s and 160.798 s—and, receiving no
-reply, terminates the request with a timeout at 201.469 s. Because the receive
-path evaluates ECEF line-of-sight visibility and one-way propagation
-independently of local transmit attempts, comparing the RF transmission log
-with the application delivery log separates what was sent from what could be
-heard.</p>
+<p>In the blocked run, ship 0 reports no access as soon as the application
+submits the uplink at 64 s. On the downlink, the satellite sends pages at
+122.398 s and 160.798 s. Neither gets a reply, so the request times out at
+201.469 s. Compare the RF transmission log with the application delivery
+log. The receiver checks ECEF visibility and one-way propagation
+independently of the sender’s attempts.</p>
 <figure class="align-default" id="id3">
 <img alt="Both visible transfers deliver, while the blocked uplink fails at submission and the blocked downlink times out after about 95 seconds." src="../../../../_images/request-latency.png" />
 <figcaption>

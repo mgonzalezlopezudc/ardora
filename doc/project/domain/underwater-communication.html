@@ -579,10 +579,11 @@
           <section id="underwater-communication">
 <h1>Underwater communication<a class="headerlink" href="#underwater-communication" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/the-later-start.svg"><img alt="A burst from 300 m away leaves first and reaches the buoy at 200 ms. The nearer sender starts 100 ms later yet reaches it at 150 ms." class="chapter-art" src="../../../_images/the-later-start.svg" style="width: 100%;" /></a></p>
-<p>Two sensors send to a buoy. The sensor 300 m away sends first. The sensor just
-75 m away waits 100 ms. At 1,500 m/s the longer path takes 200 ms. The shorter
-one takes 50 ms, so the second burst reaches the buoy at 150 ms, <strong>50 ms
-before the first</strong>.</p>
+<p>The buoy hears the second sender first. Check the transmit logs and the
+clocks agree. The first sensor is 300 m away. The second is only 75 m away
+and waits 100 ms before it sends.</p>
+<p>At 1,500 m/s the first signal takes 200 ms. The second takes 50 ms and
+reaches the buoy at 150 ms, <strong>50 ms before the first</strong>.</p>
 <p>Use reception intervals to decide whether frames overlap. Check
 the order with both centre-frequency and frequency-resolved
 attenuation. For an optical link, also establish whether the two

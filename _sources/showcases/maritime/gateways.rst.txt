@@ -1,9 +1,9 @@
 How gateways carry a reading to shore
 =====================================
 
-The buoy has decoded a message. Does the age of the observation
-start at the seabed or here at the surface? Follow the first
-timestamp assigned to the record.
+Stop the replay when the buoy decodes the underwater message. In one
+experiment the observation has already aged during the crossing. In another
+its clock starts right here. Find the module that gave it a timestamp.
 
 In the UDP example :ned:`MarineObservationSource` timestamps a measurement
 underwater. In the JANUS example the underwater signal is an acoustic message.

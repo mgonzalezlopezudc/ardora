@@ -578,9 +578,11 @@
         <article role="main" id="furo-main-content">
           <section id="listening-to-the-reef">
 <h1>Listening to the reef<a class="headerlink" href="#listening-to-the-reef" title="Link to this heading">¶</a></h1>
-<p>Relay B hears the lagoon sensor 32 milliseconds before A. Yet A forwards
-the first two readings, and B stays silent. <strong>When A fails, the same
-timer that kept B quiet lets it deliver the remaining four readings.</strong></p>
+<p>Relay B hears the lagoon sensor 32 milliseconds before A. It lets A forward
+the first reading. Then it lets A forward the second. If you removed B now,
+the delivery count would look just as good.</p>
+<p><strong>Leave B in place and switch off A.</strong> The timer that kept B quiet now lets
+it deliver the remaining four readings.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/field-reef.mp4" type="video/mp4">The first two readings pass through A. After A fails, compare delivery with and without forwarding at B.</video></div><p>Choose <strong>Heron Reef</strong> and <strong>A fails</strong> in the
 <a class="reference download internal" download="" href="../../../_downloads/641813482d962d110b2f0b8459231544/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">offline</span> <span class="pre">replay</span></code></a>. Both the replay and Qtenv
 look down on the lagoon. The sensor is east of the island receiver

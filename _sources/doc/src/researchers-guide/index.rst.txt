@@ -4,16 +4,14 @@ Researcher’s guide
 .. image:: ../chapter-art/photorealistic/the-cost-of-listening.svg
    :alt: Four sensors send to a single receiver. Does the gain from listening justify the energy spent?
 
-Would you spend battery power listening before each transmission?
-In an ARDORA experiment with four sensors, carrier sensing improved
-delivery by **30 percentage points** on average. Is that enough
-evidence to change the fleet?
+In five comparisons, listening before sending improved delivery by **30
+percentage points** on average. Look for the run that gained 30 points.
+There isn’t one.
 
-Each pair uses the same four sensors and the same times at which readings
-become ready. Only the access rule changes. We will measure the gain for each
-pair, estimate the uncertainty across pairs and check the receiver against
-independent references. Then we will write a result another researcher can
-reproduce.
+Four sensors sent the same readings at the same times within each pair.
+Only the access rule changed. Before spending battery power on listening,
+find out why a change that helped so much on one schedule did nothing on
+another.
 
 Why the starting times matter
 ------------------------------
@@ -59,7 +57,7 @@ From a comparison to a claim
 **Prerequisites.** Follow :doc:`/install` and keep the same release builds of
 INET and ARDORA throughout a campaign. Run the commands in this guide from the
 ARDORA root with OMNeT++, INET, and ARDORA loaded. The paired analysis also
-requires SciPy—record its version alongside your results.
+requires SciPy. Record its version alongside your results.
 
 .. toctree::
    :maxdepth: 1

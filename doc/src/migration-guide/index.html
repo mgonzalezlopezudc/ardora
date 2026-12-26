@@ -580,11 +580,13 @@
 <h1>Migration notes<a class="headerlink" href="#migration-notes" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/a-new-home-for-the-same-station.svg"><img alt="The same shore instance now uses an ARDORA station type and the shared services from INET." class="chapter-art" src="../../../_images/a-new-home-for-the-same-station.svg" style="width: 100%;" />
 </a>
-<p>An older harbour network imports <code class="docutils literal notranslate"><span class="pre">inet.node.ais.AisBaseStation</span></code>
-and asks you to enable <code class="docutils literal notranslate"><span class="pre">AisExamples</span></code>. Which names still belong to
-INET? This guide takes you from the former maritime branch to a
-standalone ARDORA scenario. It also covers changes to custom radio
-ports, gateway subclasses and bundle providers.</p>
+<p>You open a harbour network from the old maritime branch. It imports
+<code class="docutils literal notranslate"><span class="pre">inet.node.ais.AisBaseStation</span></code> and asks you to enable <code class="docutils literal notranslate"><span class="pre">AisExamples</span></code>. A
+global search and replace looks tempting until you reach the first host
+that still belongs to INET.</p>
+<p>Migrate one station first. Check the type, then its wiring. If you wrote a
+custom radio port, gateway subclass or bundle provider, check the
+corresponding migration note before rebuilding.</p>
 <section id="how-the-projects-fit-together">
 <h2>How the projects fit together<a class="headerlink" href="#how-the-projects-fit-together" title="Link to this heading">¶</a></h2>
 <p>The station type describes what the module does. The instance name identifies

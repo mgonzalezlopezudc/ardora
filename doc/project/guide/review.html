@@ -579,9 +579,12 @@
           <section id="review-a-change-or-audit-a-model">
 <h1>Review a change or audit a model<a class="headerlink" href="#review-a-change-or-audit-a-model" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/counting-copies.svg"><img alt="The lower vehicle can receive two copies from its peer and still count one unique observation." class="chapter-art" src="../../../_images/counting-copies.svg" style="width: 100%;" /></a></p>
-<p>The sink now receives all three readings. Did the relay send three packets or
-six? If the sink discards duplicates, both runs give the same delivery count.
-Compare the relay’s transmissions as well as the sink’s receipts.</p>
+<p>All three readings arrive after the patch. You’re about to approve it when
+you notice the relay sent six packets. How many did it send before the
+change?</p>
+<p>A sink that discards duplicates can hide the cost of a fix. Ask for the
+relay’s transmit count alongside the sink’s unique receipts before you
+decide what the patch changed.</p>
 <p>Record the base and proposed revisions, INET dependency, optional
 features and local edits. For an audit, state the supported profile
 and the behaviours the review leaves open.</p>

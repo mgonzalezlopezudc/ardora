@@ -580,14 +580,14 @@
 <h1>Reporting a reproducible experiment<a class="headerlink" href="#reporting-a-reproducible-experiment" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/what-the-interval-allows.svg"><img alt="The approximate 95% interval runs from minus 4 to 64 percentage points, including the 10-point target. The five-pair mean is 30." class="chapter-art" src="../../../_images/what-the-interval-allows.svg" style="width: 100%;" />
 </a>
-<p>A reader deciding whether to change the fleet’s access protocol
-needs the size of the gain, its uncertainty and the conditions
-that produced it. This chapter uses the <a class="reference internal" href="comparisons.html"><span class="doc">paired experiment</span></a> to write a result, distinguish calibration from
-validation and assemble the files needed to check the claim.</p>
+<p>A colleague reads the <a class="reference internal" href="comparisons.html"><span class="doc">paired experiment</span></a> and asks
+whether to change the fleet’s access protocol. You have a 30-point average
+gain, a 10-point target and an interval that includes zero. What do you
+tell them?</p>
+<p>Put the recommendation beside the numbers. Give the reader enough detail to
+decide whether those four sensors resemble their fleet.</p>
 <section id="what-can-the-five-pairs-establish">
 <h2>What can the five pairs establish?<a class="headerlink" href="#what-can-the-five-pairs-establish" title="Link to this heading">¶</a></h2>
-<p>One way to report the comparison is to put the decision next to
-the numbers.</p>
 <blockquote>
 <div><p>With four fixed sensors, listening before sending improved delivery
 by 30 percentage points on average. The five paired gains were 50,
@@ -596,8 +596,6 @@ includes gains below our 10-point target. We would collect more
 independent pairs and measure listening energy before switching.
 Moving vehicles would require a separate study.</p>
 </div></blockquote>
-<p>The reader can see the effect, the decision and what could change it.
-Give the same care to the evidence behind the receiver model.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/evidence-pipeline.svg"><img alt="Top panel lists five evidence tiers from Synthetic to Field-validated. Bottom panel contrasts leaky random packet splits against session-grouped holdouts." src="../../../_images/evidence-pipeline.svg" style="width: 940px;" />
 </a>
@@ -621,10 +619,10 @@ the frozen choice on the third. This tests transfer to one particular
 unseen session. To judge performance across many sea states, collect
 more independent sessions.</p>
 <ul class="simple">
-<li><p>Compare every candidate on the exact same held-out sessions, keeping the
-previous model as a control.</p></li>
-<li><p>Report residuals stratified by range, packet size, and signal quality—and
-flag any regime with too few observations.</p></li>
+<li><p>Compare all candidates on the same held-out sessions. Keep the previous
+model as a control.</p></li>
+<li><p>Report residuals by range, packet size and signal quality. Flag groups
+with too few observations.</p></li>
 <li><p>Apply the <a class="reference internal" href="../../project/rule/scientific-modelling.html"><span class="doc">five evidence categories</span></a>
 to each sub-claim individually. Record unsupported parameter regions in your
 qualification note even when the simulator accepts them without error.</p></li>
@@ -661,7 +659,7 @@ time window, sample count, and interval method in the caption.</p></li>
 <a class="reference internal" href="comparisons.html"><span class="doc">A paired comparison of underwater access protocols</span></a>), and keep identical axis limits across comparable panels.</p></li>
 <li><p>For a sensitivity grid, display every tested level and explicitly label
 missing or cutoff cells (as in <a class="reference internal" href="validation.html"><span class="doc">Checking a packet receiver against independent references</span></a>).</p></li>
-<li><p>Drive figures and tables from the exact same reduced dataset. Any update to a
+<li><p>Use the same reduced dataset for figures and tables. Any update to a
 published expectation follows the
 <a class="reference internal" href="../../project/guide/change-a-baseline.html"><span class="doc">reference review process</span></a>.</p></li>
 </ul>

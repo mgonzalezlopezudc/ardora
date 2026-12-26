@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="how-does-a-bundle-cross-a-short-tcp-connection">
 <h1>How does a bundle cross a short TCP connection?<a class="headerlink" href="#how-does-a-bundle-cross-a-short-tcp-connection" title="Link to this heading">¶</a></h1>
-<p>A passing vessel opens a TCP connection to a buoy. How much
-of the stored reading can the vessel now accept? A connection
-can be open even when the bundle exceeds a negotiated limit.</p>
+<p>A buoy has a 59-byte bundle ready when a passing vessel opens a TCP
+connection. The vessel can accept it 19 bytes at a time. Change one other
+limit to 58 bytes and the buoy won’t send a single segment.</p>
 <p>Follow a 59-byte bundle through the TCP convergence layer (TCPCLv4)
 in ARDORA. Limit each segment to 19 bytes and the transfer can
 finish in four pieces. Limit the whole transfer to 58 bytes and
@@ -652,20 +652,18 @@ MRU <span class="math notranslate nohighlight">\(M_{\text{seg}}\)</span>, the se
 </div>
 <p>segments, provided the bundle satisfies the whole-transfer admissibility bound
 <span class="math notranslate nohighlight">\(S \le M_{\text{xfer}}\)</span>.</p>
-<p>In case 0, the receiver permits a 59-byte segment (<span class="math notranslate nohighlight">\(M_{\text{seg}} = 59\)</span>),
-so the 59-byte bundle travels in one segment. In case 1, the receiver restricts
-<span class="math notranslate nohighlight">\(M_{\text{seg}} = 19\text{ B}\)</span>, yielding
-<span class="math notranslate nohighlight">\(N_{\text{seg}} = \lceil 59 / 19 \rceil = 4\)</span> segments—three full 19-byte
-segments (57 bytes) followed by a final 2-byte segment—and recording
-<code class="docutils literal notranslate"><span class="pre">receivedSegments</span> <span class="pre">4</span></code>. Although the receiver’s TCP socket reads only 7 bytes
-at a time, TCPCLv4 framing cleanly reconstructs the 19-byte segments regardless
-of how the stream reads align.</p>
-<p>By contrast, <strong>case 5</strong> restricts the <strong>Transfer MRU</strong> to
-<span class="math notranslate nohighlight">\(M_{\text{xfer}} = 58\text{ B}\)</span>. Because S = 59 &gt; 58, no amount of
-segmentation can make the bundle eligible; the sender records zero sent
-segments. In <strong>case 2</strong>, the transfer is permitted on the wire, but the
-receiving bundle agent has only 1 byte of storage—causing a rejected transfer
-at the bundle layer with no acknowledgment.</p>
+<p>In case 0 the 59-byte bundle fits in one segment (<span class="math notranslate nohighlight">\(M_{\text{seg}} =
+59\)</span>). In case 1 the receiver sets <span class="math notranslate nohighlight">\(M_{\text{seg}} = 19\text{ B}\)</span>, so
+<span class="math notranslate nohighlight">\(N_{\text{seg}} = \lceil 59 / 19 \rceil = 4\)</span>. Three full 19-byte
+segments carry 57 bytes and the last carries 2 bytes. Look for
+<code class="docutils literal notranslate"><span class="pre">receivedSegments</span> <span class="pre">4</span></code>. The TCP socket reads only 7 bytes at a time. TCPCLv4
+uses its own framing to recover each segment across those reads.</p>
+<p>In <strong>case 5</strong> the <strong>Transfer MRU</strong> limits the whole transfer to
+<span class="math notranslate nohighlight">\(M_{\text{xfer}} = 58\text{ B}\)</span>. The 59-byte bundle exceeds that
+limit even if split into smaller segments. The sender records zero
+segments sent. In <strong>case 2</strong> the transfer fits on the wire, but the
+receiving bundle agent has only 1 byte of storage. It rejects the transfer
+without acknowledging it.</p>
 </section>
 <section id="putting-a-clock-on-the-transfer">
 <h2>Putting a clock on the transfer<a class="headerlink" href="#putting-a-clock-on-the-transfer" title="Link to this heading">¶</a></h2>
@@ -678,12 +676,11 @@ sends zero segments.</p></li>
 <li><p>In <strong>case 4</strong>, a 1 ms session timeout aborts session establishment, producing
 a transport-level failure with no delivery.</p></li>
 </ul>
-<p>Similarly, <strong>cases 7 and 9</strong> hold the keepalive parameters fixed while doubling
-the one-way link delay from 600 ms to 1,200 ms. Case 7 completes and
-acknowledges the transfer, whereas case 9 triggers a receiver idle timeout and
-delivers nothing. To a coarse inactivity timer, a slow link is
-indistinguishable from a stalled peer—and these cases isolate session failure
-without assuming automatic resumption of a partial transfer.</p>
+<p><strong>Cases 7 and 9</strong> keep the same keepalive settings and double the one-way
+delay from 600 ms to 1,200 ms. In case 7 the receiver acknowledges the
+completed transfer. In case 9 its idle timer expires and nothing arrives at
+the application. The timer cannot distinguish a slow link from a stalled
+peer. Neither case assumes that a partial transfer resumes automatically.</p>
 </section>
 <section id="counting-delivered-application-records">
 <h2>Counting delivered application records<a class="headerlink" href="#counting-delivered-application-records" title="Link to this heading">¶</a></h2>

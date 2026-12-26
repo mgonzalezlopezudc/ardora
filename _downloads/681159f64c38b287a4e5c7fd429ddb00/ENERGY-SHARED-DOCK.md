@@ -1,8 +1,8 @@
 # Energy-aware missions and shared docking stations
 
-A vehicle starts with 30 J. Can it survey a site and still get home? Budget
-the return trip before sending it out. Then repeat the calculation when
-another vehicle already occupies the only charging berth.
+A vehicle has 30 J and a clear route to the survey site. Plan the trip home
+first. Then put another vehicle in the only charging berth and work out how
+long the first vehicle can afford to wait.
 
 The [docking experiment](FORMATION-DOCKING.md) explains how a vehicle
 reserves a berth. Here the vehicle first decides whether to visit the dock,

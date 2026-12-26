@@ -578,14 +578,13 @@
         <article role="main" id="furo-main-content">
           <section id="checking-an-imported-channel-at-the-gateway">
 <h1>Checking an imported channel at the gateway<a class="headerlink" href="#checking-an-imported-channel-at-the-gateway" title="Link to this heading">¶</a></h1>
-<p>Two fixed seabed sensors send the same telemetry to a buoy.
-If every reading arrives at shore, how can you tell whether
-the simulation used the channel data you supplied?</p>
-<p>Compute the direct travel time and loss from the geometry.
-Then replay a synthetic table for the same endpoints in ARDORA.
-Compare the acoustic arrival at the buoy before checking the
-queue and the shore sink. A service window can hide an earlier
-difference between the channels.</p>
+<p>You replace the acoustic channel model with a table of synthetic values.
+The shore station gets every reading from both sensors. The mean delay
+matches to six decimal places. Did the simulation even read the file?</p>
+<p><strong>Compare received power at the buoy.</strong> The two models agree on travel time
+and disagree on gain. Calculate both from the geometry, then replay the
+synthetic table for the same endpoints. See how far downstream you can
+still tell the two runs apart.</p>
 <p>In <a class="reference external" href="../../../ned/ardora.showcases.maritimegateway.ChartedGateway.html">ChartedGateway</a> both sensors feed the same
 <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a>. Change only the model between the
 transmitting and receiving radios. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> calculates the
@@ -698,33 +697,31 @@ python3<span class="w"> </span>analyze_pair.py<span class="w"> </span><span clas
 </section>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<p>Both <code class="docutils literal notranslate"><span class="pre">PairedDirect</span></code> and <code class="docutils literal notranslate"><span class="pre">ImportedChannel</span></code> deliver all eight observations
-per run with an identical mean end-to-end delay of 0.971226 s. The prescribed
-imported delays match the direct-path geometry exactly; although the two models
-assign different gains, both sit comfortably above the configured receiver
+<p><code class="docutils literal notranslate"><span class="pre">PairedDirect</span></code> and <code class="docutils literal notranslate"><span class="pre">ImportedChannel</span></code> each deliver eight observations
+per run. Both give a mean delay of 0.971226 s. The imported travel times
+match the direct paths, and even the weaker signal clears the receiver’s
 sensitivity threshold.</p>
 </section>
 <section id="what-would-count-as-a-failed-replay">
 <h2>What would count as a failed replay?<a class="headerlink" href="#what-would-count-as-a-failed-replay" title="Link to this heading">¶</a></h2>
 <p>Diagnose paired runs layer by layer:</p>
 <ol class="arabic simple">
-<li><p>Verify that each source generated four records with identical <em>(source,
-sequence)</em> pairs in both runs—any mismatch signals a workload divergence
-upstream of the channel.</p></li>
-<li><p>Compare acoustic flight times and received powers at the buoy—a matching
-flight time with unexpected power points to the gain table or its units.</p></li>
-<li><p>Compare shore receipts—an unchanged buoy reception trace paired with a
-shifted shore delay isolates the difference downstream of the acoustic
-medium.</p></li>
+<li><p>Match the four records from each source by <em>(source, sequence)</em> across
+runs. A mismatch means the workloads already differed at the source.</p></li>
+<li><p>Compare acoustic travel times and received powers at the buoy. If the
+times agree but the powers differ unexpectedly, check the gain table
+and its units.</p></li>
+<li><p>Compare shore receipts. If buoy reception stayed the same but shore
+delay changed, look downstream of the acoustic link.</p></li>
 </ol>
-<p>In this fixture, the five repetitions (<code class="docutils literal notranslate"><span class="pre">-r</span> <span class="pre">0..4</span></code>) replay the same prescribed
-channel table to confirm invariance against other seeded random choices; they
-do not represent five independent ocean measurements. To test sensitivity to gain, generate a second dataset and its matching
-manifest. Change the gain by a known amount. Keep the coordinates and
-departure times fixed. Check that the received power at the buoy changes as
-predicted before interpreting the results at shore.</p>
-<p>The README documents dataset provenance and validation:
-<a class="reference download internal" download="" href="../../../_downloads/e2db86a56bcb44e047fc43d548b154ce/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
+<p>All five repetitions (<code class="docutils literal notranslate"><span class="pre">-r</span> <span class="pre">0..4</span></code>) read the same table. They show whether
+the result changes with the seed. They give you one set of channel
+conditions.</p>
+<p>To test the importer, change the gain by a known amount and generate a
+matching manifest. Keep coordinates and departure times fixed. Predict the
+change in received power, then check it at the buoy. A shore log full of
+successful deliveries can’t do that check for you.</p>
+<p>Before substituting your own channel, check how the <a class="reference download internal" download="" href="../../../_downloads/e2db86a56bcb44e047fc43d548b154ce/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> identifies the dataset and validates each link.</p>
 </section>
 </section>
 

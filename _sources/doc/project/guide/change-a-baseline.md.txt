@@ -2,10 +2,13 @@
 
 ![Raising the coastal receiver alters the path. Calculate the received power at both antenna heights.](../../src/chapter-art/photorealistic/before-moving-the-reference.svg)
 
-The same ship now receives less power from shore. Should you change the
-expected result? Check whether the antenna moved, the path loss changed or the
-recorder converted units differently. Keep the old value and the failing
-result side by side until an independent calculation explains the difference.
+Yesterday’s reference says the ship should receive more power than it did
+today. Updating the number takes seconds. So does losing the one comparison
+that might tell you what moved.
+
+Keep both values. Check the antenna position, the path loss and the
+recorder’s unit conversion. Change the reference only when an independent
+calculation explains the difference.
 
 ## From a changed measurement to a new reference
 

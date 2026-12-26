@@ -578,10 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="how-long-does-each-ship-disappear-in-a-busy-harbour">
 <h1>How long does each ship disappear in a busy harbour?<a class="headerlink" href="#how-long-does-each-ship-disappear-in-a-busy-harbour" title="Link to this heading">¶</a></h1>
-<p>Suppose a coast station decodes 110 of 120 position reports. Does it
-have a good picture of the harbour? Ten missed reports spread
-over ten vessels leave a different chart from ten consecutive
-misses for one vessel.</p>
+<p>A coast station decodes 110 of 120 position reports. You’re asked whether
+that’s good enough to follow a ferry into harbour.</p>
+<p>Ask for the ten missing reports. One gap on each of ten ships leaves a very
+different chart from ten consecutive gaps on that ferry.</p>
 <p>Measure the longest gap for each ship alongside the fleet total.
 The first comparison increases the population in one harbour.
 The last spreads the ships across four clusters. A slot one ship
@@ -676,11 +676,11 @@ and compare the vectors recorded below:</p>
 <span class="na">*.ship[*].mac.congestionStateChanged.result-recording-modes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">vector</span>
 </pre></div>
 </div>
-<p>Start with the evaluated frame and frequency, then compare the candidate slot
-count and selected frequency against the two channel-occupancy vectors. Higher
-local occupancy narrows the pool of clean candidates, yet even a locally
-uncontested slot can still collide with another burst at shore—which is why
-confirming overlap requires the shore receiver’s own arrival records.</p>
+<p>For the frame and frequency under study, compare the candidate slot count
+and selected frequency with both channel-occupancy vectors. A busy channel
+leaves fewer free slots. Even a slot that looks free to the sender can
+coincide with another burst at shore. Check the shore receiver’s arrival
+times for overlap.</p>
 </section>
 <section id="keep-the-population-comparable">
 <h2>Keep the population comparable<a class="headerlink" href="#keep-the-population-comparable" title="Link to this heading">¶</a></h2>
@@ -691,12 +691,11 @@ fleet average and then restrict the calculation to the <strong>same 100
 Class A ships</strong>. This second comparison keeps the population fixed.
 New neighbours can change both interference and the stations’ slot
 choices.</p>
-<p>In the separated scenario, those 100 Class A vessels keep their exact
-positions and trajectories while the 401 added vessels are shifted 30 km away
-(compressed visually on the map; always measure range from model coordinates).
-At 30 km, the simulator still records weak RF arrivals at shore even when
-their interference power is small—so the analysis explicitly separates
-physical arrival, time overlap, PHY decoding, and application delivery.</p>
+<p>The separated scenario keeps the same positions and tracks for the 100 Class
+A vessels and moves the 401 additional vessels 30 km away. Use the model
+coordinates to measure range because the map compresses that distance. Shore
+still records weak signals at 30 km. Check arrival, overlap, decoding and
+application delivery separately.</p>
 <p>Finally, because thousands of packets within a single run share the same
 evolving SOTDMA slot reservations, treating each packet as an independent
 sample would severely overstate statistical precision. Instead, pair each
@@ -790,12 +789,11 @@ arrival and a completed PHY record.</span><a class="headerlink" href="#id5" titl
 </section>
 <section id="view-the-configurations-in-qtenv">
 <h2>View the configurations in Qtenv<a class="headerlink" href="#view-the-configurations-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>To inspect the same simulations graphically, override the network type to
-<a class="reference external" href="../../../../ned/ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html">AisTrafficDensityView</a>. Because the separated layout compresses the scene Y
-axis to fit both groups on screen, several vessel rows project onto the same
-pixels—use the topology plot above for exact station counts. Press Ctrl+L to
-hide module labels and disable next-event markers in Qtenv preferences so the
-vessel symbols stay legible:</p>
+<p>To inspect the runs in Qtenv, select <a class="reference external" href="../../../../ned/ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html">AisTrafficDensityView</a> as the
+network type. The separated layout compresses the Y axis to fit both groups
+on screen. Several rows of vessels share the same pixels, so use the
+topology plot for exact counts. Press Ctrl+L to hide module labels and turn
+off next-event markers in Qtenv preferences.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>CompareLowLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--network<span class="o">=</span>ardora.showcases.ais.trafficdensity.AisTrafficDensityView<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.sceneVisualizer.viewScale="0.62 0.7"'</span>

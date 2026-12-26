@@ -575,11 +575,12 @@
 <h1>Connecting the two AIS listening paths<a class="headerlink" href="#connecting-the-two-ais-listening-paths" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../../_images/two-listening-paths.svg"><img alt="The station follows channel A through input 0 and channel B through input 1 to find the two listening radios." class="chapter-art" src="../../../../_images/two-listening-paths.svg" style="width: 100%;" />
 </a>
-<p>In the Automatic Identification System (AIS) a ship can listen on two
-channels. A coast station can tell the ship to change channels in a particular
-area. Which radio should the medium access controller tune? <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a>
-follows the receiving connections for tuning, carrier sensing and radio mode
-changes. The path depends on how the station operates.</p>
+<p>A coast station tells a ship to change channels as it enters an area. The
+ship has two Automatic Identification System (AIS) receivers. Which one
+will the medium access controller tune?</p>
+<p>Follow the wires. <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> uses the receiving connections for tuning,
+carrier sensing and radio mode changes. The path depends on the kind of
+station you built.</p>
 <ul class="simple">
 <li><p><strong>Operational station.</strong> Trace channel A to <code class="docutils literal notranslate"><span class="pre">receiveIn[0]</span></code>
 and channel B to <code class="docutils literal notranslate"><span class="pre">receiveIn[1]</span></code>. Each connection must start

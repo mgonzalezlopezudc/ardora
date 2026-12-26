@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="how-does-vessel-motion-become-an-ais-position-report">
 <h1>How does vessel motion become an AIS position report?<a class="headerlink" href="#how-does-vessel-motion-become-an-ais-position-report" title="Link to this heading">¶</a></h1>
-<p>A vessel turns. Which way should the bow point, and in which
-direction should the position marker move? The two answers can
-differ even in one position report.</p>
+<p>The ship has stopped. Its bow still points somewhere, but the arrow that
+showed where it was going has disappeared. Which direction would you put in
+the next position report?</p>
 <p>Follow two mobility examples through ARDORA’s AIS reporting
 application to a fixed shore station. A WGS84 geographic coordinate
 system anchored at 52° N, 4.5° E converts local positions in metres
@@ -614,13 +614,11 @@ a shore display.</p>
 velocity and orientation to <a class="reference external" href="../../../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a>. When <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> schedules
 a report, the ship broadcasts a sample of that motion. <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a>
 can update its picture only when its radio decodes the burst.</p>
-<p>Because Qtenv’s visualizer reads simulator truth directly, it displays a
-moving vessel during the initial 60-second listening period before shore has
-heard a single burst—and its continuous trail reveals turns that fall between
-reports. That privileged view makes Qtenv an ideal ground-truth reference:
-hover over a vessel during the first minute and again once reporting begins to
-compare live coordinates, last reported coordinates, and report age side by
-side.</p>
+<p>Hover over a vessel during the first 60 seconds, while it listens and shore
+still has no report. Qtenv reads the simulated position directly, so you can
+already see the vessel moving. Hover again once reporting begins. Compare
+the live coordinates with the last reported position and its age. The trail
+can show turns between reports that shore missed.</p>
 </section>
 <section id="predict-the-point-of-closest-approach">
 <h2>Predict the point of closest approach<a class="headerlink" href="#predict-the-point-of-closest-approach" title="Link to this heading">¶</a></h2>
@@ -649,9 +647,8 @@ approach at</p>
 <div class="math notranslate nohighlight">
 \[t_{\text{CPA}} = \frac{1{,}700\;\text{m}}{12\;\text{m/s}} \approx 141.67\;\text{s},\]</div>
 </div>
-<p>when both ships reach x ≈ 1,192 m while maintaining a
-north-south lane separation of 800 − 420 = 380 m—a physical
-clearance unaffected by icon size or chart zoom.</p>
+<p>when both ships reach x ≈ 1,192 m. Their lanes are 800 − 420 = 380 m apart
+from north to south, regardless of icon size or chart zoom.</p>
 <p>Notice also the angular convention shift between mobility parameters and
 maritime navigation fields. Planar mobility measures angles counterclockwise
 from positive <span class="math notranslate nohighlight">\(x\)</span> (east), whereas maritime course is measured clockwise
@@ -662,11 +659,9 @@ convert from meters per second via</p>
 <div class="math notranslate nohighlight">
 \[v_{\text{kn}} = v_{\text{m/s}} \times \frac{3{,}600}{1{,}852}.\]</div>
 </div>
-<p>In the maneuvering scenario, repeating a waypoint at a later timestamp creates
-a stationary dwell. While stopped, displacement and speed drop to zero, so the
-direction of the velocity vector—and therefore course over ground—becomes
-undefined, even though the hull still retains a well-defined physical heading
-on screen.</p>
+<p>Repeat a waypoint at a later time to make the vessel stop there. With zero
+displacement and speed, the velocity vector has no direction, so course over
+ground is undefined. You can still see which way the bow points.</p>
 </section>
 <section id="run-the-scenarios">
 <h2>Run the scenarios<a class="headerlink" href="#run-the-scenarios" title="Link to this heading">¶</a></h2>
@@ -715,9 +710,9 @@ meters. Positive X points east and positive Y points south.</p>
 <a class="reference internal image-reference" href="../../../../_images/harbor.svg"><img alt="Three 600 m legs run east, north and east. A one-minute stop separates the northbound leg from the last eastbound leg." src="../../../../_images/harbor.svg" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Spatial track on the left and speed profile on the right. Two timestamps
-coincide at the upper corner because the vessel holds position there for
-60 s—producing position reports with zero speed over ground.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The two timestamps at the upper corner on the left mark the start and end
+of a 60 s stop. Find the same interval on the speed plot at right.
+Position reports during the stop give zero speed over ground.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id3">
@@ -781,9 +776,9 @@ trail turn north and pause at the repeated waypoint in
 <code class="docutils literal notranslate"><span class="pre">ChartedHarborManeuver</span></code>. The chart and waypoint files are local assets whose
 map source and attribution are documented in
 <code class="docutils literal notranslate"><span class="pre">examples/mobility/maritime/README.md</span></code>.</p>
-<p>Continue with <a class="reference internal" href="../../vesseltracking/doc/index.html"><span class="doc">How long can shore predict a silent ship’s position?</span></a> for the shore tracker’s
-perspective—and contrast a stationary vessel that keeps reporting against a
-moving vessel that drops off the track because its transmissions stop.</p>
+<p>In <a class="reference internal" href="../../vesseltracking/doc/index.html"><span class="doc">How long can shore predict a silent ship’s position?</span></a>, compare what shore sees when a
+stationary vessel keeps reporting and when a moving vessel falls silent and
+drops off the track.</p>
 </section>
 </section>
 

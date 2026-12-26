@@ -574,11 +574,12 @@
           <section id="what-a-maritime-model-must-preserve">
 <h1>What a maritime model must preserve<a class="headerlink" href="#what-a-maritime-model-must-preserve" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/whose-position.svg"><img alt="The controller steers using its estimate. An evaluator can check how far the vehicle really is from the waypoint." class="chapter-art" src="../../../_images/whose-position.svg" style="width: 100%;" /></a></p>
-<p>An underwater vehicle reaches every waypoint, the target positions along its
-route. Would it still reach them if it had to estimate its own position? A
-classroom example can give the controller perfect coordinates. In a navigation
-study, identify the measurements the controller can use and the true positions
-reserved for evaluating its decisions.</p>
+<p>The vehicle reached every waypoint on the route. Before you call that a
+navigation result, check the wire feeding its controller. Did it steer from
+a position estimate or did the simulator hand it its exact coordinates?</p>
+<p>Perfect coordinates can be useful in a classroom demonstration. For a
+navigation study, list the measurements the controller can use and reserve
+the true positions for evaluating its decisions.</p>
 <p>Use the same distinction for every maritime model. Start with the
 decision the experiment measures, then select the requirements
 below that a change could affect.</p>

@@ -578,9 +578,11 @@
         <article role="main" id="furo-main-content">
           <section id="replaying-an-acoustic-channel-between-moving-vehicles">
 <h1>Replaying an acoustic channel between moving vehicles<a class="headerlink" href="#replaying-an-acoustic-channel-between-moving-vehicles" title="Link to this heading">¶</a></h1>
-<p>Two vehicles move along parallel tracks 150 m apart. Does their
-acoustic delay have to change? At equal speeds in the same direction
-their separation can stay constant throughout the survey.</p>
+<p>The surveyor has moved ten metres east since its first observation. Its
+third observation takes exactly as long to reach the logger as the first.</p>
+<p>Check the logger’s track. It too has moved ten metres east. The two
+vehicles are still 150 m apart. That explains the delay. Does it also
+explain the power at the receiver?</p>
 <p>Follow three UDP observations along the recorded tracks. For each
 departure ARDORA can calculate the direct path from the motion or
 look up delay and gain in an imported channel. Match the endpoint
@@ -614,27 +616,23 @@ position vector between the two nodes at departure time <span class="math notran
 <p>Any translation shared by both platforms cancels out identically. At a constant
 150 m separation and sound speed c = 1,500 m/s, the direct-path
 delay stays fixed at 100 ms.</p>
-<p>Now suppose the receiver instead opens the range by 1 m every second. At
-1,500 m/s, each extra meter adds roughly 0.667 ms of travel time, so over eight
-seconds the delay grows by only about 5.3 ms. On a plot of absolute arrival
-times, a 5.3 ms drift would be dwarfed by the multi-second gaps between packets.
-Plotting <strong>arrival time minus departure time</strong> for corresponding signal edges
-brings that subtle drift cleanly into focus.</p>
-<p>Because a time-indexed channel replay samples the acoustic environment at
-discrete timestamps, it holds the most recent snapshot constant between updates
-(a <em>zero-order hold</em>). As a result, even a perfectly smooth trajectory can
-produce staircase steps in replayed delay or gain. Marking the snapshot instants
-on your plot immediately distinguishes sampling discretization from physical
-motion; finer snapshot spacing shrinks those steps without changing the
-underlying tracks.</p>
+<p>If the receiver moves away by 1 m each second, each extra metre adds about
+0.667 ms of travel at 1,500 m/s. Over eight seconds the delay grows by
+about 5.3 ms. That change is easy to miss when packets arrive seconds
+apart. Plot <strong>arrival time minus departure time</strong> using the same edge of
+each signal at both ends.</p>
+<p>The replay uses the most recent channel snapshot until the next one
+arrives (a <em>zero-order hold</em>). Even with smooth motion, delay or gain can
+change in steps. Mark the snapshot times on your plot, then try shorter
+intervals with the same tracks to see how much of each step comes from
+sampling.</p>
 </section>
 <section id="keeping-motion-and-channel-data-consistent">
 <h2>Keeping motion and channel data consistent<a class="headerlink" href="#keeping-motion-and-channel-data-consistent" title="Link to this heading">¶</a></h2>
-<p>Every mobile channel replay relies on two coupled inputs that must describe the
-same physical experiment: the node trajectories <span class="math notranslate nohighlight">\(\mathbf{p}(t)\)</span> and the
-channel state experienced by a signal departing at time <span class="math notranslate nohighlight">\(t\)</span>. A simulation
-can appear to succeed while producing misleading results if the mobility module
-follows one track while the channel table was generated for another.</p>
+<p>Check that the node trajectories <span class="math notranslate nohighlight">\(\mathbf{p}(t)\)</span> match the tracks
+used to generate the channel table. Otherwise a signal departing at time
+<span class="math notranslate nohighlight">\(t\)</span> can encounter the channel for a different position, even if the
+run finishes successfully.</p>
 <p>The <a class="reference external" href="../../../ned/ardora.showcases.acousticmobilereplay.MobileChannelReplay.html">MobileChannelReplay</a> network pairs a surveyor and a logger, each equipped
 with an acoustic interface. A UDP application sends a 16-byte observation at 1,
 6, and 11 s. Both nodes operate 10 m below the water surface in a local frame
@@ -658,19 +656,17 @@ coordinate alone never proves that the acoustic link geometry has changed.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">Imported</span></code>, the radio medium owns the channel dataset and maps endpoint
 <code class="docutils literal notranslate"><span class="pre">a</span></code> to the surveyor radio and endpoint <code class="docutils literal notranslate"><span class="pre">b</span></code> to the logger radio. Each
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility.html">MobileAcousticMobility</a> instance reads its own trajectory directly from that
-same dataset, guaranteeing lockstep alignment. The <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> control uses
-<a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html">BonnMotionMobility</a> to replay the identical positions while computing
-direct-path propagation analytically. Always verify the endpoint identifier
-mapping before interpreting power measurements.</p>
+same dataset. In the <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> control, the mobility model extends
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html">BonnMotionMobility</a> to replay the same positions.
+The medium calculates the direct path. Check the endpoint IDs before
+interpreting the received power.</p>
 </section>
 <section id="reading-one-observation-end-to-end">
 <h2>Reading one observation end to end<a class="headerlink" href="#reading-one-observation-end-to-end" title="Link to this heading">¶</a></h2>
-<p>Trace the first packet across the link: its leading edge leaves the surveyor at
-1.000 s and reaches the logger at 1.100 s. For a 10 ms frame, the trailing edge
-arrives at 1.110 s—the earliest instant at which the logger holds the complete
-packet. Keeping this distinction in mind prevents off-by-frame-duration
-discrepancies when comparing physical-layer propagation traces against
-application-layer delivery logs.</p>
+<p>The first packet starts leaving the surveyor at 1.000 s. Its leading edge
+reaches the logger at 1.100 s. The frame takes 10 ms to send, so the
+logger has the complete packet at 1.110 s. Use the first arrival for
+propagation delay and the second for comparison with the application log.</p>
 <p>The transmitter sends <span class="math notranslate nohighlight">\(P_{\mathrm{tx}} = 1\,\mu\text{W}\)</span>. Multiply by
 the imported power gain G = 0.000040 to obtain 40 pW at the receiver. With a
 noise floor of 1 pW and no interference, the linear
@@ -680,9 +676,9 @@ signal-to-noise-and-interference ratio (SNIR) is</p>
 \[\mathrm{SNIR} = \frac{G\,P_{\mathrm{tx}}}{N}
 = \frac{0.000040 \times 1\,\mu\text{W}}{1\text{ pW}} = 40 \approx 16\text{ dB}.\]</div>
 </div>
-<p>Although the analytical medium yields the exact same 100 ms delay, its power
-gain is nearly thirteen times larger—a dramatic difference that a comparison
-based solely on UDP packet delivery counts would miss completely.</p>
+<p>Both models give the same 100 ms delay. The analytical model predicts
+nearly thirteen times the power gain. Counting UDP deliveries alone would
+miss that difference.</p>
 <p>The second experiment below switches to a BELLHOP-generated dataset with two
 multipath rays. Its effective channel uses the first arrival as the propagation
 delay and sums the ray powers incoherently,
@@ -704,16 +700,14 @@ python3<span class="w"> </span>check_replay.py<span class="w"> </span>results
 </section>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<p>Both configurations deliver all three observations with a constant 100 ms
-propagation delay. The imported gain of 0.00004 produces a linear SNIR of 40,
-whereas the analytical gain of approximately 0.000517 yields a linear SNIR of
-517, confirming that the synthetic imported gain governs the replayed link
-budget.</p>
+<p>Both configurations deliver all three observations with a propagation
+delay of 100 ms. The imported gain of 0.00004 gives a linear SNIR of 40.
+The analytical gain of about 0.000517 gives 517.</p>
 </section>
 <section id="inspecting-replayed-acoustic-packets-in-qtenv">
 <h2>Inspecting replayed acoustic packets in Qtenv<a class="headerlink" href="#inspecting-replayed-acoustic-packets-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> in Qtenv to <code class="docutils literal notranslate"><span class="pre">25</span> <span class="pre">s</span></code> to follow the series of mobile survey
-packets in Qtenv’s bottom packet log:</p>
+<p>The default run ends at 12 s after three packets. To see the five packets
+in the Qtenv capture, extend <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> to <code class="docutils literal notranslate"><span class="pre">25</span> <span class="pre">s</span></code>.</p>
 <figure class="align-center" id="id2">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-mobilereplay-packets.png"><img alt="Live Qtenv capture of Analytical at 25 s showing survey-observation-0 through survey-observation-4 sent from surveyor (10.0.0.1:1025) to logger (10.0.0.2:5000) over UDP." class="only-light" src="../../../_images/qtenv-mobilereplay-packets.png" style="width: 92%;" />
 </a>
@@ -723,18 +717,18 @@ packets in Qtenv’s bottom packet log:</p>
 <p><span class="caption-text">Live Qtenv view of <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> at <code class="docutils literal notranslate"><span class="pre">25</span> <span class="pre">s</span></code>. Events <code class="docutils literal notranslate"><span class="pre">#29</span></code> through
 <code class="docutils literal notranslate"><span class="pre">#301</span></code> log <code class="docutils literal notranslate"><span class="pre">survey-observation-0</span></code> through <code class="docutils literal notranslate"><span class="pre">survey-observation-4</span></code>
 every 5 s from <code class="docutils literal notranslate"><span class="pre">surveyor</span></code> (<code class="docutils literal notranslate"><span class="pre">10.0.0.1:1025</span></code>) to <code class="docutils literal notranslate"><span class="pre">logger</span></code>
-(<code class="docutils literal notranslate"><span class="pre">10.0.0.2:5000</span></code>) over UDP; opening each packet confirms identical UDP/IPv4
-headers while the underlying channel snapshot updates its gain and delay.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+(<code class="docutils literal notranslate"><span class="pre">10.0.0.2:5000</span></code>) over UDP. Open the packets to compare the UDP/IPv4
+headers. The two vehicles stay the same distance apart.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="what-changes-when-the-receiver-moves-away">
 <h2>What changes when the receiver moves away?<a class="headerlink" href="#what-changes-when-the-receiver-moves-away" title="Link to this heading">¶</a></h2>
-<p>In the companion <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> study, the receiver pulls away from 150 m to
-160 m so that every packet departure lands squarely on a snapshot tick at the
-exact same distance in both models. While the analytical model evaluates a
-single direct path, the generated dataset takes the first BELLHOP arrival for
-delay and sums the powers of two eigenrays.</p>
+<p>In the companion <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> study, the receiver moves from 150 m to
+160 m away. Each packet departs at a snapshot time, so both models use the
+same distance. The analytical model uses one direct path. The generated
+dataset takes the first BELLHOP arrival for delay and sums the powers of
+two eigenrays.</p>
 <figure class="align-default" id="id3">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/gain.svg"><img alt="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." class="ardora-svg-light-surface" src="../../../_images/gain.svg" style="width: 900px;" />
 </a>
@@ -744,10 +738,9 @@ microsecond. The bars share a zero origin. At 1 s the analytical
 gain is about 5.9 times the generated gain.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Both moving runs deliver all three observations, again illustrating why delivery
-counts alone mask large differences in received power. Run the two fixed
-configurations alongside them to isolate the channel-model difference from node
-motion:</p>
+<p>Both moving runs deliver all three observations. To separate the effect of
+motion from the choice of channel model, repeat the comparison with the
+two fixed configurations.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>AnalyticFixedReplay<span class="w"> </span>GeneratedFixedReplay<span class="w"> </span>AnalyticMovingReplay<span class="w"> </span>GeneratedMovingReplay<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>mkdir<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">"</span>

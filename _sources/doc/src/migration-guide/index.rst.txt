@@ -4,11 +4,14 @@ Migration notes
 .. image:: ../chapter-art/photorealistic/a-new-home-for-the-same-station.svg
    :alt: The same shore instance now uses an ARDORA station type and the shared services from INET.
 
-An older harbour network imports ``inet.node.ais.AisBaseStation``
-and asks you to enable ``AisExamples``. Which names still belong to
-INET? This guide takes you from the former maritime branch to a
-standalone ARDORA scenario. It also covers changes to custom radio
-ports, gateway subclasses and bundle providers.
+You open a harbour network from the old maritime branch. It imports
+``inet.node.ais.AisBaseStation`` and asks you to enable ``AisExamples``. A
+global search and replace looks tempting until you reach the first host
+that still belongs to INET.
+
+Migrate one station first. Check the type, then its wiring. If you wrote a
+custom radio port, gateway subclass or bundle provider, check the
+corresponding migration note before rebuilding.
 
 How the projects fit together
 ------------------------------

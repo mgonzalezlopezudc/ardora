@@ -578,13 +578,12 @@
         <article role="main" id="furo-main-content">
           <section id="when-should-an-auv-request-another-range">
 <h1>When should an AUV request another range?<a class="headerlink" href="#when-should-an-auv-request-another-range" title="Link to this heading">¶</a></h1>
-<p>A vehicle can ask an acoustic beacon for a new distance whenever
-its position becomes uncertain. How many calls can it save on a
-40 s survey by waiting until it needs one?</p>
-<p>In ARDORA the adaptive controller sends 26 requests compared with
-63 on the more frequent schedule. The root mean square position
-error (RMSE) rises from 0.475 to 0.656 m. Decide which error your
-survey can tolerate before choosing a request interval.</p>
+<p>A vehicle skips 37 calls to a beacon in a 40 s survey. You get a quieter
+channel. What did you give up on the chart?</p>
+<p>The adaptive controller sends 26 requests where the more frequent schedule
+sends 63. The root mean square position error (RMSE) rises from 0.475 to
+0.656 m. Set the largest error your survey can tolerate, then check when
+the controller asks for its next distance measurement.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/survey-scenario.svg"><img alt="The vehicle ranges to three shallow anchors and a deeper fourth anchor." src="../../../_images/survey-scenario.svg" style="width: 756px;" />
 </a>

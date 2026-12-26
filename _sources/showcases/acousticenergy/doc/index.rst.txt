@@ -1,10 +1,13 @@
 What does one acoustic report cost?
 ===================================
 
-Sending 72 bytes once or 36 bytes twice gives the buoy the same
-amount of useful data. Which costs the sensor more energy? The
-modem pays for a preamble and headers every time it starts a frame.
-It also draws power between frames.
+The buoy gets its 72 bytes either way. Ask the sensor about the difference
+between sending them all at once and sending 36 bytes twice. Its battery is
+down an extra 0.5436 J in the second run.
+
+The preamble and headers go out twice. The modem also draws power between
+frames. How much of that battery bill would you have paid if you’d sent
+nothing?
 
 Compare the two packet sizes on the same 150 m link in ARDORA.
 First let both modems listen for five seconds. Then measure each
@@ -161,11 +164,10 @@ Comparing the results
      - 0.13568 W
      - 2.7840 J
 
-Splitting the 72-byte report costs the sensor an additional 0.5436 J—about 35%
-of its entire one-report budget—and adds 0.0604 J at the buoy. Subtracting the
-1.0000 J silent control from the pair energy and dividing by 72 delivered bytes
-yields roughly 16.4 mJ/byte for a single packet versus 24.8 mJ/byte when split
-in two.
+Splitting the 72-byte report costs the sensor an extra 0.5436 J, about 35%
+of its energy for one report. The buoy spends another 0.0604 J. Subtract the
+1.0000 J silent control from the pair’s energy and divide by 72 delivered
+bytes. One packet costs about 16.4 mJ/byte and two cost 24.8 mJ/byte.
 
 **Try changing the observation period.** Extend the simulation to 10 s without
 changing the application stop times: each node will spend an extra 0.5 J

@@ -1,9 +1,9 @@
 What does a chart leave out of a dive?
 ======================================
 
-The vehicle's marker stands still on the chart. Has it stopped
-moving? A vertical dive can leave both horizontal coordinates
-unchanged.
+The marker stops moving on the chart. The vehicle keeps diving. If you’re
+trying to predict its next contact with a buoy, how much of the route have
+you missed?
 
 Follow three tracks relative to a buoy and a seabed sensor.
 The synthetic depth grid guides track preparation. In Qtenv a
@@ -80,34 +80,31 @@ of the survey trace lists successive ``(time, x, y, z)`` waypoints:
 .. literalinclude:: ../../../examples/underwatermobility/data/track.trace
    :language: text
 
-At 0 s the vehicle starts at (50, 50, -20) m. Over the next ten
-seconds it travels 100 m east, 50 m south, and 10 m deeper—a horizontal distance
-of about 111.8 m, but a slightly longer 3D path of about 112.2 m. During the
-following ten seconds it covers the same horizontal displacement at constant
-depth, so the kink visible in the depth profile below leaves no trace in the
-top-down plan view.
+The vehicle starts at (50, 50, -20) m at 0 s. In ten seconds it moves 100 m
+east, 50 m south and 10 m deeper. That gives about 111.8 m on the chart and
+112.2 m in 3D. In the next ten seconds it covers the same horizontal
+distance at constant depth. The bend in the depth profile disappears in the
+top view.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
    :lines: 6-17
 
-``Vertical`` serves as a control against misleading 2D animations: the vehicle
-icon appears frozen on screen while diving from 20 m to 40 m and ascending back.
-Inspect z at 10 s—a surface buoy positioned directly overhead would see
-the acoustic travel time double during the dive even though the two icons never
-separate on the canvas.
+In ``Vertical``, the icon stays still while the vehicle dives from 20 m to
+40 m and returns. Check z at 10 s. For a buoy directly overhead, sound takes
+twice as long to reach the vehicle at the bottom of the dive, even though
+the two icons still overlap.
 
 ``Drift`` provides a straightforward units check: a steady eastward current of
 0.2 m/s over 50 s carries the vehicle 10 m east, shifting x from 50 m to
 60 m. Note that the orange survey path remains drawn on the background in both
 controls as a reference overlay for ``Survey`` alone.
 
-During offline track preparation, every segment is validated against synthetic
-cell-centered seabed depths with a 1 m minimum clearance requirement. At the
-fixed sensor the seabed is 120 m deep, leaving 20 m of clearance beneath the
-instrument. When designing new routes, always validate intermediate points along
-each segment rather than endpoints alone—a shallow ridge between two deep
-waypoints can invalidate an otherwise safe straight leg.
+During offline track preparation, the route checker requires at least 1 m of
+clearance along each segment using synthetic seabed depths at cell centres.
+At the fixed sensor the bottom is 120 m deep, leaving 20 m of clearance.
+Check between waypoints too. A shallow ridge can lie between two deep
+endpoints.
 
 Running the showcase
 --------------------
@@ -162,5 +159,6 @@ park at 17 s and consume 62 J.
    Live phase, instantaneous demand, and accumulated energy from the two
    simulation runs.
 
-The :download:`README <../README.md>` links to the full track preparation
-instructions.
+To check a stationary marker, match its time to a depth in the original
+track. Follow the preparation steps in the :download:`README
+<../README.md>` to replay your own route.

@@ -578,16 +578,18 @@
         <article role="main" id="furo-main-content">
           <section id="how-does-bandwidth-change-an-acoustic-link-budget">
 <h1>How does bandwidth change an acoustic link budget?<a class="headerlink" href="#how-does-bandwidth-change-an-acoustic-link-budget" title="Link to this heading">¶</a></h1>
-<p>A receiver reports a higher average signal-to-noise ratio (SNR), yet the
-weakest part of the band has become harder to decode. How can both be true?</p>
+<p>The average signal-to-noise ratio (SNR) goes up by 3.14 dB. The weakest
+part of the very same packet loses 8.42 dB. If all you saved was the
+delivery count, you’d have no idea anything had changed.</p>
+<p>Compare the two edges of the band. Which frequencies lose the most power to
+absorption?</p>
 <p>A hydrophone is an underwater microphone. Its passband determines which sounds
 reach the receiver. A wider band can admit more noise, and the water itself
 absorbs some frequencies more strongly than others.</p>
-<p>In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then keep
-the noise fixed on a separate 10 km link at 45 kHz and change how
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a> accounts for absorption across the band. Compare the
-<strong>mean and minimum</strong> ratios for the same packet. Counting successful packets
-alone would hide the difference.</p>
+<p>In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then hold
+noise fixed on a separate 10 km link at 45 kHz and change how
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a> accounts for absorption across the band. Record the
+<strong>mean and minimum</strong> ratios for the same packet.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/acoustic-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">AmbientNoise</span></code>, run 0. Four frames leave 100 s apart. Compare the 1.1 s
 transmission with the 667 ms travel time. The recording extends the run to
 304 s.</p>
@@ -612,12 +614,12 @@ receiver with passband <span class="math notranslate nohighlight">\([f_1, f_2]\)
 <div class="math notranslate nohighlight">
 \[N = \int_{f_1}^{f_2} S_N(f)\,df.\]</div>
 </div>
-<p>For a flat (white) spectrum, doubling the passband width simply doubles
-<span class="math notranslate nohighlight">\(N\)</span>, which costs roughly 3 dB of SNIR if the signal already fits inside
-the narrower band. Under a realistic, frequency-sloping Wenz ambient noise
-spectrum—shaped by surface wind and shipping activity—each narrow frequency
-strip contributes differently according to its local spectral density. A single
-noise value quoted at one frequency therefore cannot describe every receiver.</p>
+<p>For a flat (white) spectrum, doubling the passband width doubles
+<span class="math notranslate nohighlight">\(N\)</span>. That costs about 3 dB of SNIR if the signal already fits inside
+the narrower band. In the Wenz model, surface wind and shipping activity
+shape the spectrum. Each slice of the band can contribute a different
+amount of noise, so a value at one frequency cannot describe every
+receiver.</p>
 <p>The signal power undergoes an analogous spectral weighting. As sound propagates
 over distance <span class="math notranslate nohighlight">\(d\)</span>, geometric spreading distributes energy over an
 expanding wavefront while frequency-dependent Thorp absorption <span class="math notranslate nohighlight">\(\alpha(f)\)</span>
@@ -641,10 +643,10 @@ sub-bands,</p>
 </div>
 <p>preserves the stronger contribution from the lower-frequency edge of the band,
 whereas collapsing the entire passband onto the center-frequency loss hides it.</p>
-<p><strong>Before running</strong>, predict which measurement will expose this difference if
-both packets still clear the decoding threshold. In the attenuation pair below,
-the two means differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
-packet-success counter would report the exact same result in both runs.</p>
+<p>Which measurement would reveal a change if both packets still cleared the
+decoding threshold? In the attenuation experiment the mean SNIR changes by
+3.14 dB, a factor of about 2.06 in linear units. The delivery count stays
+the same.</p>
 </section>
 <section id="configuring-the-hydrophone-and-channel-in-ardora">
 <h2>Configuring the hydrophone and channel in ARDORA<a class="headerlink" href="#configuring-the-hydrophone-and-channel-in-ardora" title="Link to this heading">¶</a></h2>
@@ -656,8 +658,7 @@ studying.</p>
 feeds a transmitting <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html">GenericRadio</a>, while a second radio feeds a passive
 sink. Two stationary mobility modules fix the antenna positions, and
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> models the intervening water. The source emits a single
-14-bit abstract packet—small enough to keep attention squarely on signal physics
-rather than protocol framing.</p>
+14-bit abstract packet. Its size stays fixed throughout the comparison.</p>
 <p>Because INET’s dimensional signal representation models power as a function of
 both time and frequency, the receiver admits only the energy falling within its
 listening band. To ensure a fair comparison, both radios share the same center
@@ -682,24 +683,22 @@ of wind, passband or reference could reverse that comparison.</p>
 </section>
 <section id="checking-path-loss-without-a-receiver">
 <h2>Checking path loss without a receiver<a class="headerlink" href="#checking-path-loss-without-a-receiver" title="Link to this heading">¶</a></h2>
-<p>The second pair of configurations moves the receiver to 10 km and drives a 1 W
-source across a 4.16 kHz band centered at 45 kHz (spanning 42.92 to 47.08 kHz).
-Because absorption increases steeply with frequency in this range, the lower
-edge of the passband experiences noticeably less attenuation than the upper edge
-and therefore contributes disproportionately to the total received power.
-Averaging the decibel losses first before converting to linear power would
-underestimate that contribution.</p>
+<p>For the second pair, move the receiver to 10 km and use a 1 W source with
+a 4.16 kHz band centred at 45 kHz (42.92 to 47.08 kHz). Absorption rises
+steeply across this band. More power reaches the receiver at the lower
+edge than at the upper edge. Averaging the losses in decibels before
+converting to linear power would underestimate the contribution from the
+lower frequencies.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config FrequencyResolved]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">CenterFrequency</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Frequency-resolved attenuation at 45 kHz over 10 km"</span>
 <span class="na">*.radioMedium.analogModel.attenuateWithCenterFrequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
 </pre></div>
 </div>
-<p>Enabling frequency-resolved attenuation instructs the medium to evaluate
-transmission loss across ten frequency intervals rather than only at the center
-frequency. When interpreting the results, compare mean SNIR <em>within</em> each pair:
-comparing the first and last bars directly would conflate simultaneous changes
-in range, transmit power, center frequency, bandwidth, and background noise.</p>
+<p>With frequency-resolved attenuation, the medium evaluates loss across ten
+frequency intervals. The control uses only the centre frequency. Compare
+mean SNIR <em>within</em> each pair. The first and last bars differ in range,
+transmit power, centre frequency, bandwidth and background noise.</p>
 <p>If you open the simulation in Qtenv, expand both radios and trace the first
 transmission. At the configured sound speed, the leading edges of transmission
 and reception should be separated by about 0.67 s at 1 km and 6.67 s at 10 km.

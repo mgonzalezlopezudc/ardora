@@ -580,10 +580,11 @@
 <h1>Checking a packet receiver against independent references<a class="headerlink" href="#checking-a-packet-receiver-against-independent-references" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/where-a-packet-disappears.svg"><img alt="Check sensitivity before interpreting packet errors. Even an eligible signal can fail to decode." class="chapter-art" src="../../../_images/where-a-packet-disappears.svg" style="width: 100%;" />
 </a>
-<p>A packet is missing. Did too little power reach the antenna, or
-did the receiver reject a signal it could hear? This chapter checks
-the two decisions separately. You will reproduce six ARDORA reference
-cases and learn which observations require a different experiment.</p>
+<p>The receiver reports 1,022 decoding failures. You expected 1,000. Before
+chasing those extra 22, check the denominator. Did the radio try to decode
+every packet you counted?</p>
+<p>ARDORA’s six reference cases let you check received power and packet error
+sampling separately. Start with the power that reached the antenna.</p>
 <section id="a-power-calculation-and-a-probability">
 <h2>A power calculation and a probability<a class="headerlink" href="#a-power-calculation-and-a-probability" title="Link to this heading">¶</a></h2>
 <p>An analytical link budget predicts the desired signal power at a
@@ -697,9 +698,10 @@ bounds.</p>
 <p>The runner converts each positive watt sample via
 <span class="math notranslate nohighlight">\(10\log_{10}(P_{\text{W}}) + 30\)</span> and checks agreement within <strong>0.0005 dB</strong>
 (half the last published decimal place) against the recorded
-<a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">link budgets</span></a>. The two
-samples repeat a stationary link; they check determinism, not independent sea
-states.</p>
+<a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">link budgets</span></a>. Both
+samples come from the same stationary link. They test repeatability under
+fixed conditions. Measuring variation across sea states would require
+independent observations in different conditions.</p>
 </section>
 </section>
 <section id="separate-travel-time-from-packet-delay">
@@ -729,18 +731,19 @@ separation of 20, 1,000 or 3,000 m. At each separation, try both sound speeds
 gives 3 × 2 × 2 = 12 cases. Use the sloping distance between the endpoints for
 the travel time.</p>
 <ul class="simple">
-<li><p><strong>Cutoff check:</strong> At 3,000 m, the −80 dBm threshold drops all three datagrams
-at both sound speeds, while −130 dBm delivers all three at every range and
-speed. Keep mean delay <strong>undefined</strong> in zero-delivery cells—substituting zero
-would make a broken link look instantaneous.</p></li>
-<li><p><strong>Overhead invariance check:</strong> For the six full-delivery controls, compute
-slant range <span class="math notranslate nohighlight">\(d = \sqrt{x^2 + 15^2}\)</span>, divide by sound speed <span class="math notranslate nohighlight">\(c\)</span>,
-and subtract that travel time from application delay. The residual
-serialization and processing time stays constant to within <strong>10 ns</strong> across
-the entire grid—verify <code class="docutils literal notranslate"><span class="pre">delay_offset_span_s</span></code> in <code class="docutils literal notranslate"><span class="pre">sensitivity.json</span></code>.</p></li>
+<li><p>At 3,000 m, the −80 dBm threshold drops all three datagrams at both
+sound speeds. At −130 dBm, all three arrive at every range and speed.
+Leave mean delay <strong>undefined</strong> when nothing arrives. A zero would make a
+broken link look instantaneous.</p></li>
+<li><p>For the six controls at −130 dBm, compute the slant range
+<span class="math notranslate nohighlight">\(d = \sqrt{x^2 + 15^2}\)</span> and divide by the sound speed <span class="math notranslate nohighlight">\(c\)</span>.
+Subtract this travel time from the application delay. The remaining
+time for serialization and processing varies by less than <strong>10 ns</strong> across
+the controls. Check <code class="docutils literal notranslate"><span class="pre">delay_offset_span_s</span></code> in <code class="docutils literal notranslate"><span class="pre">sensitivity.json</span></code>.</p></li>
 </ul>
-<p>Once your receiver and link budgets pass qualification, continue to
-<a class="reference internal" href="reporting.html"><span class="doc">Reporting a reproducible experiment</span></a> to package evidence tiers, provenance, and plots.</p>
+<p>In <a class="reference internal" href="reporting.html"><span class="doc">Reporting a reproducible experiment</span></a>, use these results to explain which parts of your
+experiment you checked independently and what a reader would need to
+repeat it.</p>
 </section>
 </section>
 

@@ -1,10 +1,9 @@
 # Underwater localization with uncertain measurements
 
-A depth gauge constrains vertical motion. A displacement sensor follows
-turns but accumulates error. An acoustic range ties the vehicle to an
-anchor, yet a single range leaves a whole sphere of possible positions. Here
-we combine those measurements and compare the estimated track with the
-actual trajectory.
+One perfect acoustic range puts the vehicle somewhere on a sphere. Add a
+depth reading and you can still have a whole circle of possible positions.
+Use the displacement sensor to follow turns, then compare the combined
+estimate with the actual track to see how much drift remains.
 
 The [adaptive ranging study](ADAPTIVE-RANGING.md) uses the estimator's
 position uncertainty to vary the acoustic acquisition interval.

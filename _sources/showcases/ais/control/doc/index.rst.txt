@@ -1,8 +1,11 @@
 Which shore command changes the reporting rate?
 ===============================================
 
-A ship sends 42 position reports in eight minutes. After two commands from
-shore it sends 69. Which instruction accounts for the extra 27 reports?
+The ship sends 42 position reports in eight minutes. Shore issues two
+commands and the count rises to 69. Take one command away and you can still
+get 69. Take the other away instead and you’re back at 42.
+
+Which command bought those 27 extra reports?
 
 In the Automatic Identification System (AIS) a station’s **class** determines
 the rules it uses to report. Follow ship 0, the Class A station. Run each

@@ -1,14 +1,17 @@
 What does a terrestrial VDE confirmation prove?
 ===============================================
 
-The vessel has a successful radio confirmation for a temperature
-reading. Can the shore application still be missing it?
+The vessel gets two successful radio confirmations. The shore application
+completes one object. Run the transfer again with a shorter lifetime and
+the vessel gets the same two confirmations. This time the application
+completes nothing.
 
-An acoustic UDP datagram brings the reading to the vessel. An
-acknowledged terrestrial VHF Data Exchange (VDE-TER) request
-carries it to a coast station. From there, the radio reply and the
-UDP packet heading for shore take separate paths. Trace both in
-ARDORA before changing the port on the last hop.
+**Trace the two paths out of the coast station.** Start with a single
+temperature reading. It reaches the vessel in an acoustic UDP datagram and
+crosses to the coast by terrestrial VHF Data Exchange (VDE-TER). The
+station acknowledges the vessel over radio and sends a new UDP datagram
+towards shore. Which of those paths can tell you whether anyone was
+listening on the destination port?
 
 .. figure:: figures/vde-path.svg
    :align: center
@@ -28,8 +31,7 @@ ARDORA before changing the port on the last hop.
    and vessel offshore alongside the coastal VDE base station, bridge, and
    shore sink.
 
-To see how separating radio completion from final shore receipt can reorder
-arrivals across multiple bearers, compare
+To see a later reading beat an earlier one to shore, compare
 :doc:`terrestrial, wired and satellite paths <../adaptive/doc/index>`.
 
 .. video:: maritimegatewayvde-packets.mp4
@@ -43,37 +45,31 @@ returns.
 Who can confirm delivery?
 -------------------------
 
-Every acknowledgment has a specific sender, recipient, and scope. Here, the
-vessel invokes a VDE-TER short data service; when the coastal base station
-receives the uplink, it returns a radio-layer acknowledgment to the vessel. The
-vessel learns that the radio transfer succeeded only when that return message
-arrives.
+Pause when the coast station decodes the short message. From here on you
+need two log entries.
 
-Follow the two messages that leave the base station. The acknowledgment
-returns by radio to the vessel, where :ned:`MarineVdeTerGateway` learns the
-outcome of its request. At the same station :ned:`MarineVdeTerReceiver` passes
-the reading towards :ned:`MarineVdeUdpEgress`. That bridge sends a new UDP
+On board, :ned:`MarineVdeTerGateway` gets the result when the radio
+acknowledgment arrives. At the coast station, :ned:`MarineVdeTerReceiver`
+hands the reading to :ned:`MarineVdeUdpEgress`. That bridge sends a new UDP
 datagram to :ned:`MarineObservationSink`.
 
-A delayed acknowledgment keeps the vessel waiting while the reading can
-already be at shore. Conversely, if the bridge sends to a port with no
-listener, the vessel can record a success even though the application gets
-nothing.
+The reading can reach shore while the ship is still waiting for the reply.
+Send the datagram to an unused port and the reply can come back even though
+the application saw nothing.
 
-**Test the ordering on paper.** Give the outbound UDP leg 10 ms of delay and
-the radio acknowledgment a 1 s wait for channel service—which endpoint knows
-about the observation first? Now reverse those two delays. A local success
-counter at the ship cannot establish end-to-end event order; you must correlate
-each radio request with its completion and match each observation identity to
-its first shore receipt.
+On paper, give the outgoing UDP datagram a 10 ms trip. Make the radio
+acknowledgment wait 1 s for channel access. Reverse the delays. In both
+cases the ship sees one success. To tell which event came first in the
+trace, match the request to its completion and the observation to its first
+receipt at shore.
 
 Connecting the underwater and VHF networks
 ------------------------------------------
 
-The seabed sensor and shore sink sit on disjoint IPv4 subnets, bridged in the
-middle by a VDE-TER link addressed via Maritime Mobile Service Identities
-(station IDs) rather than IP addresses. No single UDP socket spans all three
-segments. The inherited configuration below marks each ownership handoff:
+Follow the addresses in the inherited configuration. The sensor and sink
+use separate IPv4 subnets. Between them, the VDE-TER stations address each
+other by Maritime Mobile Service Identity (MMSI). You’ll need a different
+UDP socket on each side of the radio link.
 
 .. literalinclude:: ../../../examples/maritimegatewayvde/omnetpp.ini
    :language: ini
@@ -86,26 +82,23 @@ the receiver expects ship identifier 244001001 and hands the accepted record to
 ``shoreBridge``, which originates a new UDP datagram from 10.2.0.1 to 10.2.0.2
 on port 3000.
 
-Expanding the buoy and ship in Qtenv confirms that the reference from ingress
-to the TER application models a local intra-station handoff—not a fourth radio
-link. Likewise, the VHF receiver and ``shoreBridge`` form the receiving side of
-the coastal service, cleanly separating measurement boundaries.
+Expand the buoy and ship in Qtenv. The connection from ingress to the TER
+application stays inside the station, so there is no fourth radio hop. At
+the coast, follow the observation from the VHF receiver to ``shoreBridge``.
 
 Following a short data request
 ------------------------------
 
-The vessel transmits Message 92 on a random access channel (RAC), and the coast
-station replies with Message 13 on the channel labeled ``ASC`` in the trace.
-While awaiting that reply, the request remains pending at the ship. Meanwhile,
-the observation's 30 s age budget is anchored to its original subsea generation
-time—any time spent waiting for acoustic and VHF access already draws down that
-budget before the message leaves the vessel.
+The vessel sends Message 92 on a random access channel (RAC). The request is
+still pending when the coast station replies with Message 13 on the channel
+labelled ``ASC`` in the trace. The observation’s 30 s age limit runs from
+the moment the seabed sensor took the sample. Waiting for acoustic and VHF
+access uses up part of that time.
 
-Track four counters across the system: requests submitted by the ship,
-successful completions reported at the ship, handoffs at the base station, and
-distinct records received at shore. In this controlled single-packet run, all
-four columns equal 1—yet identical totals still do not reveal the relative
-order of the final three events.
+Count the ship’s requests and successful completions, the base station’s
+handoffs and the distinct records received at shore. In this single-packet
+run, all four counts are 1. Use the timestamps to put the last three events
+in order.
 
 As a diagnostic exercise, predict which columns change when the post-bridge UDP
 link drops the packet versus when the VHF acknowledgment is lost. The first
@@ -137,8 +130,9 @@ confirmation.
 Inspecting VDE-TER and AIS packets in Qtenv
 -------------------------------------------
 
-Run ``VdeTer`` in Qtenv to watch the ship's VHF radio transmissions arriving at
-the coastal base station in Qtenv's bottom packet log:
+Run ``VdeTer`` in Qtenv. In the packet log at the bottom of the window,
+find a VHF transmission from the ship that reached the coastal base
+station.
 
 .. figure:: media/qtenv-vdegateway-packets.png
    :align: center
@@ -154,13 +148,14 @@ the coastal base station in Qtenv's bottom packet log:
 When two successful requests carry one object
 ---------------------------------------------
 
-Real observations often exceed the payload of a single short data message. The
-bulk configuration segments a 320-byte object into two records transmitted 4 s
-apart, both tagged with the same object identity and original generation
-timestamp. At shore, the sink must reassemble the bytes, verify the object's
-cyclic redundancy check (CRC), and enforce an end-to-end age limit. Counting
-individual radio segments as completed observations would artificially double
-application throughput.
+Send a 320-byte object. The bulk configuration splits it into two records
+and sends them 4 s apart. Look at the object identifier and generation time
+on the second record. Both still belong to the first transmission.
+
+At shore, wait for the sink to reassemble the bytes, verify the cyclic
+redundancy check (CRC) and enforce the age limit. If you count the two
+successful radio requests as two delivered objects, you’ve just doubled
+your throughput on paper.
 
 Run all three bulk cases from this directory. ``BulkTer`` allows 45 s at
 shore. ``BulkTerShoreExpiry`` cuts that to 12 s. ``BulkTerUnboundShorePort``
@@ -197,15 +192,15 @@ sends the bridged datagrams to port 3001 while the application listens on port
      - 0
      - 0
 
-Looking solely at completed objects, the last two rows appear identical.
-Check ``expiredObjects`` on ``shore.app[0]``. With a short age limit, the
-application receives some segments and starts to reassemble the object. Time
-runs out before it finishes. With an unbound port, no segment reaches the
-application, so there is nothing to expire. Together, these controls
-localize failures cleanly to opposite sides of the receiving socket.
+**Start with the expiry counter.** Check ``expiredObjects`` on
+``shore.app[0]``. With the shorter age limit the application started
+reassembly and ran out of time. Trace the object’s age back to its first
+emission. In the unbound-port run no segment reached the application, so
+nothing could expire. Compare the bridge’s destination port with the port
+the application opened.
 
 For a scenario where every observation arrives intact yet some miss their
 operational deadline, compare :doc:`../../maritimegateway/freshness/doc/index`.
 
-The README defines all gateway and shore counters:
-:download:`README <../README.md>`.
+Use the counter definitions in the :download:`README <../README.md>` to
+match each handoff to the module that recorded it.

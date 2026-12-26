@@ -1,9 +1,11 @@
 When does a channel snapshot change an arrival?
 ===============================================
 
-A sensor and buoy stay 150 m apart. Can the third packet take
-longer to cross the water than the first? With a constant sound
-speed of 1,500 m/s, the direct path predicts 100 ms every time.
+The first packet takes 100 ms to cross 150 m of water. So does the second.
+The third takes 120 ms. Neither the sensor nor the buoy has moved. At a
+constant 1,500 m/s the direct path would take 100 ms every time.
+
+Before you move either endpoint, look up the departure of packet three.
 
 In ARDORA an imported channel can assign a different travel time
 and power gain to each departure. Send the same three packets

@@ -579,10 +579,11 @@
           <section id="derive-tests-from-a-claim">
 <h1>Derive tests from a claim<a class="headerlink" href="#derive-tests-from-a-claim" title="Link to this heading">¶</a></h1>
 <p><a class="chapter-art reference internal" href="../../../_images/same-time-different-data.svg"><img alt="The follow-up leaves at 11.2 s in both cases. The peer must read 42 for the repeat and 20 for the emergency." class="chapter-art" src="../../../_images/same-time-different-data.svg" style="width: 100%;" /></a></p>
-<p>An underwater transmitter announces a repeat in a JANUS acoustic message. A
-second packet leaves at exactly the promised time. Did it carry the repeated
-measurement or an emergency? This guide shows how to turn that question into a
-test at the receiving device.</p>
+<p>At 11.2 s an underwater transmitter sends its second JANUS packet, exactly
+when it promised to repeat a measurement. In one run the receiving device
+reads 42. In the other it reads 20. Both departures are on time.</p>
+<p><strong>Make the test tell the packets apart.</strong> The value 42 identifies the
+repeated measurement in this fixture. The emergency carries 20.</p>
 <p>Derive the expected observation from the standard, a parameter
 contract or an independent calculation before inspecting the code
 under test. Reusing the implementation formula can reproduce its
@@ -662,7 +663,7 @@ of <code class="docutils literal notranslate"><span class="pre">attenuateWithCen
 </section>
 <section id="choose-the-smallest-sufficient-test">
 <h2>Choose the smallest sufficient test<a class="headerlink" href="#choose-the-smallest-sufficient-test" title="Link to this heading">¶</a></h2>
-<p>Pick the narrowest test layer that can genuinely falsify your claim:</p>
+<p>Choose the simplest test that would fail if your claim were wrong.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>

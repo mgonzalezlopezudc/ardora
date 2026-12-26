@@ -1,9 +1,11 @@
 # Underwater mobility and bathymetry
 
-A current of 0.2 m/s displaces a drifting vehicle by 10 m in 50 s. How would
-the same movement look on a depth chart? Start with `Drift` in
-`omnetpp.ini`, then switch to `Vertical`. The second vehicle moves between
-20 and 40 m depth while its horizontal position stays fixed.
+A vehicle dives from 20 to 40 m and stays on the same pixel. A drifting
+vehicle in a 0.2 m/s current moves 10 m across the chart in 50 s. Which
+coordinates do you need to see both movements?
+
+Start with `Drift` in `omnetpp.ini`, then switch to `Vertical`. Compare the
+horizontal track with the depth trace.
 
 `Survey` follows a prepared three-dimensional path. Only this path appears
 in orange on the chart. The buoy at the surface and a fixed sensor 100 m

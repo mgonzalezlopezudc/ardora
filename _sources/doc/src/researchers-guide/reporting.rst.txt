@@ -4,17 +4,16 @@ Reporting a reproducible experiment
 .. image:: ../chapter-art/photorealistic/what-the-interval-allows.svg
    :alt: The approximate 95% interval runs from minus 4 to 64 percentage points, including the 10-point target. The five-pair mean is 30.
 
-A reader deciding whether to change the fleet's access protocol
-needs the size of the gain, its uncertainty and the conditions
-that produced it. This chapter uses the :doc:`paired experiment
-<comparisons>` to write a result, distinguish calibration from
-validation and assemble the files needed to check the claim.
+A colleague reads the :doc:`paired experiment <comparisons>` and asks
+whether to change the fleet’s access protocol. You have a 30-point average
+gain, a 10-point target and an interval that includes zero. What do you
+tell them?
+
+Put the recommendation beside the numbers. Give the reader enough detail to
+decide whether those four sensors resemble their fleet.
 
 What can the five pairs establish?
 -----------------------------------
-
-One way to report the comparison is to put the decision next to
-the numbers.
 
    With four fixed sensors, listening before sending improved delivery
    by 30 percentage points on average. The five paired gains were 50,
@@ -22,9 +21,6 @@ the numbers.
    includes gains below our 10-point target. We would collect more
    independent pairs and measure listening energy before switching.
    Moving vehicles would require a separate study.
-
-The reader can see the effect, the decision and what could change it.
-Give the same care to the evidence behind the receiver model.
 
 .. figure:: evidence-pipeline.svg
    :width: 100%
@@ -50,10 +46,10 @@ the frozen choice on the third. This tests transfer to one particular
 unseen session. To judge performance across many sea states, collect
 more independent sessions.
 
-* Compare every candidate on the exact same held-out sessions, keeping the
-  previous model as a control.
-* Report residuals stratified by range, packet size, and signal quality—and
-  flag any regime with too few observations.
+* Compare all candidates on the same held-out sessions. Keep the previous
+  model as a control.
+* Report residuals by range, packet size and signal quality. Flag groups
+  with too few observations.
 * Apply the :doc:`five evidence categories </doc/project/rule/scientific-modelling>`
   to each sub-claim individually. Record unsupported parameter regions in your
   qualification note even when the simulator accepts them without error.
@@ -89,7 +85,7 @@ Design figures that clarify uncertainty
   :doc:`comparisons`), and keep identical axis limits across comparable panels.
 * For a sensitivity grid, display every tested level and explicitly label
   missing or cutoff cells (as in :doc:`validation`).
-* Drive figures and tables from the exact same reduced dataset. Any update to a
+* Use the same reduced dataset for figures and tables. Any update to a
   published expectation follows the
   :doc:`reference review process </doc/project/guide/change-a-baseline>`.
 

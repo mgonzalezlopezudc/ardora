@@ -578,9 +578,9 @@
         <article role="main" id="furo-main-content">
           <section id="why-can-two-periodic-senders-lose-every-reading">
 <h1>Why can two periodic senders lose every reading?<a class="headerlink" href="#why-can-two-periodic-senders-lose-every-reading" title="Link to this heading">¶</a></h1>
-<p>Two sensors use less than half the available airtime. The buoy
-can still miss <strong>all 36 readings</strong>. How can such a lightly loaded
-channel lose every packet?</p>
+<p>The channel sits idle more than half the time. The buoy misses <strong>all 36
+readings</strong>. Before blaming the load, look at how much of the run you could
+have predicted from the first two packets.</p>
 <p>Follow the first two arrivals, then advance both clocks by five
 seconds. If the sensors repeat the same timing, the next pair
 overlaps in exactly the same way. In ARDORA we can change how a

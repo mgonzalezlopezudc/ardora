@@ -578,9 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="can-four-vdes-services-share-one-harbour">
 <h1>Can four VDES services share one harbour?<a class="headerlink" href="#can-four-vdes-services-share-one-harbour" title="Link to this heading">¶</a></h1>
-<p>A ship receives a long satellite transfer while its neighbours
-contact shore and broadcast harbour conditions. Can all three
-ships keep sending their routine AIS position reports?</p>
+<p>A satellite starts a download to ship 1 at 100 s. The ship gets the data at
+182.992 s. In the middle of that interval, ship 0 sends a report to shore
+and ship 2 broadcasts harbour conditions. How much room is left for routine
+AIS position reports?</p>
 <p>A pending request can span many slots without occupying the
 transmitter continuously. Use the timeline to locate gaps
 between bursts. Then compare two runs of <code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code>

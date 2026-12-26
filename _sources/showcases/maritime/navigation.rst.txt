@@ -1,8 +1,9 @@
 Underwater navigation and packet forwarding
 ===========================================
 
-A relay learns its depth more accurately and stops forwarding
-packets. Did the improved fix make the route worse?
+The relay gets a better estimate of its depth and stops forwarding packets.
+Put the bad estimate back and the readings start arriving again. Before you
+discard the better fix, check the depth the sender wrote into the packet.
 
 Depth-based routing compares the relay's estimate with the depth
 in the received packet. A receiver can make the correct comparison

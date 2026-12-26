@@ -578,9 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="predicting-delivery-with-a-fixed-duration-modem">
 <h1>Predicting delivery with a fixed-duration modem<a class="headerlink" href="#predicting-delivery-with-a-fixed-duration-modem" title="Link to this heading">¶</a></h1>
-<p>One modem takes 3.9 s to send a 32-byte report. The receiver is
-300 m away. If both the packet duration and the distance stay
-fixed, why does the delivery count change between trials?</p>
+<p>A 32-byte report takes 3.9 s to transmit and travels 300 m. Run the same
+configuration with a different seed and you can lose the report. The
+clocks, positions and packet size still agree. Check the value the
+experiment draws at startup.</p>
 <p>Each run draws one background noise power and offers one packet.
 For a given power the receiver makes a threshold decision. Across
 many runs the fraction delivered depends on how often the noise
@@ -644,18 +645,16 @@ that range must succeed.</p>
 </section>
 <section id="how-the-experiment-isolates-reception">
 <h2>How the experiment isolates reception<a class="headerlink" href="#how-the-experiment-isolates-reception" title="Link to this heading">¶</a></h2>
-<p>Picture an underwater sensor that periodically hands a fixed-size status block
-to a low-rate acoustic modem. A fixed-duration modem accepts one service unit
-and occupies the channel for a prescribed 3.9 s interval regardless of payload
-details—there is no per-byte bitrate knob that shortens a smaller report. This
-models a fundamentally different physical-layer contract than variable-length
-packet transmission.</p>
-<p>Open <code class="docutils literal notranslate"><span class="pre">ModemTimingSweep.ned</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmodems</span></code> to see the setup.
-The traffic source feeds <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a>, and on the receiving side a
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a> passes decoded frames through a validity filter
-before reaching the sink. Service attempts are counted at the sender while
-deliveries are counted after the filter, so each single-attempt seed contributes
-a clean binary outcome (0 or 1) to the empirical delivery fraction.</p>
+<p>The modem takes 3.9 s to send one fixed-size service unit. Even if a
+status report fills only part of that unit, the transmission still takes
+the full interval. Dividing the report length by a bitrate would miss this
+constraint.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">ModemTimingSweep.ned</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmodems</span></code>. The source
+feeds <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a>. At the receiver,
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a> passes decoded frames through a validity
+filter to the sink. Count attempts at the sender and deliveries after the
+filter. With one attempt per seed, each run contributes either 0 or 1 to
+the delivery count.</p>
 <p>The link uses a 1 µW transmitter centered at 11.52 kHz with a 4 kHz bandwidth,
 and only the background noise distribution varies across configurations. Note
 that drawing uniformly in linear picowatts assigns equal probability to equal

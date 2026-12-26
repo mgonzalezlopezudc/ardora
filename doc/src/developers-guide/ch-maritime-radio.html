@@ -580,15 +580,15 @@
 <h1>AIS and VDES station architecture<a class="headerlink" href="#ais-and-vdes-station-architecture" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/waiting-for-a-slot.svg"><img alt="The shore application waits about 653 ms for a slot. The frame occupies the transmitter for another 96 ms." class="chapter-art" src="../../../_images/waiting-for-a-slot.svg" style="width: 100%;" />
 </a>
-<p>A shore application has a 100-byte notice ready. Where should
-you put a breakpoint to find out why a ship receives it nearly
-three quarters of a second later?</p>
-<p>This chapter follows a binary broadcast through the Automatic
-Identification System (AIS) application, socket, scheduler and radio.
-You will add a producer, observe a receiver and trace how several
-VHF Data Exchange System (VDES) services share equipment. For the
-access rules see <a class="reference internal" href="../users-guide/ch-ais.html"><span class="doc">Automatic Identification System (AIS)</span></a> and
-<a class="reference internal" href="../users-guide/ch-vdes.html"><span class="doc">VHF Data Exchange System (VDES)</span></a>.</p>
+<p>The ship is still waiting for a 100-byte notice when the coast station
+reports success. In this run the notice spends about 653 ms at shore before
+the radio starts. The ship needs almost another 96 ms to receive it.</p>
+<p>Put your first breakpoint where the application gets its result. Then find
+the event that lets the ship read the notice. Trace the Automatic
+Identification System (AIS) broadcast through the socket, scheduler and
+radio before adding another producer. Other VHF Data Exchange System (VDES)
+services may need that same transmitter. The access rules are in
+<a class="reference internal" href="../users-guide/ch-ais.html"><span class="doc">Automatic Identification System (AIS)</span></a> and <a class="reference internal" href="../users-guide/ch-vdes.html"><span class="doc">VHF Data Exchange System (VDES)</span></a>.</p>
 <section id="why-the-callback-precedes-reception">
 <h2>Why the callback precedes reception<a class="headerlink" href="#why-the-callback-precedes-reception" title="Link to this heading">¶</a></h2>
 <p>A fixed access time division multiple access (FATDMA) allocation
@@ -834,8 +834,10 @@ vessel position and motion from navigation mobility.</p></li>
 downlink receipt, the skipped uplink opportunity and the eventual
 acknowledgment independently. An unchanged receipt time can coexist with a
 much later sender completion.</p>
-<p>Continue with <a class="reference internal" href="ch-maritime-underwater.html"><span class="doc">Underwater radio and navigation architecture</span></a> for underwater channel imports,
-PER invariance, ranging/fusion loops, and cooperative docking handlers.</p>
+<p>Repeat the trace with a second service competing for the transmitter. If
+the burst starts late, find the reservation that held it up. For a relay
+that receives a packet and never sends it on, turn to
+<a class="reference internal" href="ch-maritime-underwater.html"><span class="doc">Underwater radio and navigation architecture</span></a>.</p>
 </section>
 </section>
 </section>

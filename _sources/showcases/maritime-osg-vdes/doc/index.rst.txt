@@ -1,9 +1,9 @@
 Three ships at North Light
 ==========================
 
-**Aurora**, **Meridian** and **Vega** pass the lighthouse at
-**North Light**. Three radios can hear a berth plan addressed
-to one vessel. How many applications should receive it?
+As **Aurora**, **Meridian** and **Vega** pass **North Light**, the shore
+station tells Meridian where to moor. Three radios can hear the berth plan.
+Which ship’s application should act on it?
 
 Use the five filtered 3D views of the same two minutes of VHF
 Data Exchange System (VDES) traffic. Start with a broadcast,
@@ -89,9 +89,10 @@ application-layer guarantee:
      - All three services
      - A moving viewpoint centered on Aurora
 
-**General** displays all three VDES services from a fixed harbor viewpoint. In
-the single-service views, notice that the greyed-out counters still advance—the
-filter hides visual arcs without silencing the underlying radios.
+**General** shows all three VDES services from a fixed harbour viewpoint.
+Switch to a single service and watch the greyed-out counters. They keep
+advancing because the filter hides the arcs while the radios keep
+transmitting.
 
 One broadcast, three deliveries
 -------------------------------
@@ -106,10 +107,9 @@ Advance to 61 s and count the gold arcs radiating outward.
    :width: 100%
    :alt: A gold ring surrounds Vega. Three gold arcs lead to Aurora, Meridian and North Light.
 
-   The gold counter reads one while three arcs connect Vega to Aurora,
-   Meridian, and North Light. Each receiving ASM application delivers Message 2
-   at about 60.506 s—confirming that a single transmission yielded three
-   distinct application deliveries.
+   The gold counter reads one. Three arcs link Vega to Aurora, Meridian and
+   North Light. Check the ASM application at each receiver. All three
+   deliver Message 2 at about 60.506 s from that one transmission.
 
 Next, run **Positions** and pause near 72 s. Locate an active cyan ring around
 Aurora or Meridian and compare the few currently visible paths against the
@@ -127,11 +127,10 @@ visual arcs have already faded.
 Who received the berth plan?
 ----------------------------
 
-Switch to **Bridge** to ride along with Aurora's wake and watch the violet
-VDE-TER traffic after 35 s. Aurora submits an 8,000-byte voyage report upload
-to shore: North Light assembles the complete segment at 46.773 s, and Aurora
-learns that its request succeeded at 47.893 s—two separate events on opposite
-ends of the link.
+Switch to **Bridge** and follow Aurora’s violet VDE-TER traffic after 35 s.
+Aurora uploads an 8,000-byte voyage report. North Light assembles the
+complete segment at 46.773 s. Aurora learns that the request succeeded at
+47.893 s. Which time would you use for delivery to shore?
 
 .. figure:: media/aurora.png
    :width: 100%
@@ -173,13 +172,12 @@ VDE-TER transmissions. At the applications look for **five deliveries**. One
 ASM broadcast accounts for three copies, and two VDE-TER segments account for
 the rest. Each station’s ``reporting`` module counts AIS reports separately.
 
-The lighthouse, ships, harbor buildings, turbines, and wakes are generated
-procedurally and enlarged by a factor of 1.7 for readability, while radio
-propagation always uses true station coordinates. This scene focuses on
-terrestrial VDES services—for beyond-the-horizon links, see the
-:doc:`satellite study <../../vdes/satellite/doc/index>`, and to experience a
-much slower acoustic wavefront, visit the
-:doc:`underwater survey <../../maritime-osg-underwater/doc/index>`.
+The scene generates the lighthouse, ships, harbour buildings, turbines and
+wakes at 1.7 times their size to make them easier to see. Radio
+propagation uses the actual station coordinates. For links beyond the
+horizon, see the :doc:`satellite study <../../vdes/satellite/doc/index>`.
+To follow a slower acoustic wavefront, try the :doc:`underwater survey
+<../../maritime-osg-underwater/doc/index>`.
 
 For scene parameters, see :ned:`VdesOsgVisualizer`. The :doc:`developer walkthrough
 </doc/src/developers-guide/ch-maritime-visualization>` traces a frame all the way from

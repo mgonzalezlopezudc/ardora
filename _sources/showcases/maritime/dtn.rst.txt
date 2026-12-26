@@ -1,8 +1,9 @@
 Delivering a reading between contacts
 =====================================
 
-A survey vessel can collect a reading at 5 s and send it to shore
-at 25 s. What keeps the reading alive for the intervening 20 s?
+The ship has the reading at 5 s. Shore won’t be in reach until 25 s. For
+the next 20 s the most useful place to look for progress is inside the
+ship’s store.
 
 A Bundle Protocol version 7 (BPv7) agent stores the data between
 contacts. Read the diagram from left to right. Find the first

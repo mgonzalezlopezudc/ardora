@@ -578,9 +578,10 @@
         <article role="main" id="furo-main-content">
           <section id="where-does-a-reading-wait-on-its-way-to-shore">
 <h1>Where does a reading wait on its way to shore?<a class="headerlink" href="#where-does-a-reading-wait-on-its-way-to-shore" title="Link to this heading">¶</a></h1>
-<p>At 4.430 s a seabed sensor creates a reading. The gateway has it
-at 5.685 s, but shore has to wait until 14.002 s. Where does most
-of the delay occur?</p>
+<p>A seabed sensor takes a reading at 4.430 s. The gateway has it at 5.685 s.
+Shore gets it at 14.002 s. Suppose you could shave half a second off the
+trip through the water. In this schedule you’d give the reading another
+half second to sit in the queue.</p>
 <p>Follow source 42, sequence 1. The acoustic path accounts for
 <strong>1.255 s</strong>. Another <strong>8.317 s</strong> elapse after the reading reaches
 the gateway. In ARDORA, check when the underwater relay has a
@@ -607,11 +608,10 @@ progress toward the surface:</p>
 <div class="math notranslate nohighlight">
 \[\Delta z = z_{\text{sender}} - \hat{z}_{\text{relay}} &gt; 0\]</div>
 </div>
-<p>Here, the ranging exchange runs on a separate acoustic medium from the
-observation traffic. The first observation (2.430 s) arrives before the relay
-acquires its initial fix, and an anchor outage interrupts the fix during the
-third observation (6.430 s)—leaving only sequences 1 and 3 to reach the
-surface.</p>
+<p>Ranging and observations use separate acoustic media. The first reading
+(2.430 s) reaches the relay before it has a position fix. An anchor outage
+leaves it without a fix for the third reading (6.430 s). Only sequences 1
+and 3 reach the surface.</p>
 <figure class="align-center" id="id2">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-scheduledobservation.png"><img alt="Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager." class="only-light" src="../../../_images/qtenv-scheduledobservation.png" style="width: 82%;" />
 </a>
@@ -646,31 +646,27 @@ gateway, navy begins at the first bundle submission, and orange squares mark
 shore delivery. Shaded bands show the two scheduled contact windows.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Both surviving observations wait at the gateway until the first DTN contact
-opens at 11 s, where they depart 100 ms apart. They wait once more at the
-bundle relay until its shoreward contact opens at 14 s. Although sequence 3 was
-generated 4 s later than sequence 1, it reaches shore only 0.1 s later—yielding
-an end-to-end age of <strong>5.672 s</strong> compared with <strong>9.572 s</strong> for sequence 1. A
-shared contact window naturally compresses inter-arrival spacing.</p>
+<p>Both readings wait for the first DTN contact at 11 s. They leave the gateway
+100 ms apart and wait at the bundle relay for the shore link to open at 14
+s. The sensor took reading 3 a full 4 s after reading 1, but the two reach
+shore just 0.1 s apart. Reading 3 is <strong>5.672 s</strong> old on arrival and reading
+1 is <strong>9.572 s</strong> old.</p>
 </section>
 <section id="changing-packet-format-at-the-surface">
 <h2>Changing packet format at the surface<a class="headerlink" href="#changing-packet-format-at-the-surface" title="Link to this heading">¶</a></h2>
-<p>In this network, the node named <code class="docutils literal notranslate"><span class="pre">sink</span></code> serves a dual role: it is the sink of
-the underwater DBR network and the origin of the shoreward DTN bundle transfer.
-Expanding <code class="docutils literal notranslate"><span class="pre">sink</span></code> in Qtenv reveals <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a> handing
-each decoded underwater identity to <a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> on the same
-host, which queues the observation before offering it to the local bundle
-agent.</p>
-<p>The underwater source advertises a depth of 12 m, the relay estimates 11 m
-(Δz = 1 m of upward progress), and the surface-side node
-sits at 10 m. Because those vertical steps are intentionally tight, even a
-modest localization error eliminates positive progress—and with no direct
-acoustic link available, missed observations have no fallback path.</p>
-<p>Throughout the entire journey, <em>(source ID, sequence number)</em> identifies the
-observation and the original creation timestamp travels inside the payload.
-Sequence 1 therefore expires at 4.430 + 30 = 34.430 s even
-though it reached the surface at 5.685 s. Resetting the 30 s lifetime at the
-gateway would silently grant every bundle an extra underwater grace period.</p>
+<p>The node named <code class="docutils literal notranslate"><span class="pre">sink</span></code> ends the underwater DBR path and starts the DTN
+transfer to shore. Expand <code class="docutils literal notranslate"><span class="pre">sink</span></code> in Qtenv to see how
+<a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a> passes the identity of each decoded
+observation to <a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a>. The gateway queues the
+observation before offering it to the local bundle agent.</p>
+<p>The source advertises a depth of 12 m. The relay estimates its own depth at
+11 m, giving it just 1 m of upward progress (Δz = 1 m). The next node is at
+10 m. A small depth error can erase that margin, and the source has no
+direct acoustic link to the surface.</p>
+<p>Track the reading by <em>(source ID, sequence number)</em>. Its payload carries
+the original creation time. Sequence 1 expires at 4.430 + 30 = 34.430 s
+even though it reached the surface at 5.685 s. Restarting the 30 s clock
+at the gateway would extend the deadline by the time spent underwater.</p>
 </section>
 <section id="reading-the-contact-plan-before-the-capture">
 <h2>Reading the contact plan before the capture<a class="headerlink" href="#reading-the-contact-plan-before-the-capture" title="Link to this heading">¶</a></h2>
@@ -684,17 +680,16 @@ endpoints. Look for two decisions. The gateway can give a record to its local bu
 agent even while the next link is unavailable. The convergence layer, which
 carries bundles over that link, decides when it may send the bytes to the next
 hop.</p>
-<p>With 0.1 s pacing at both bundle agents, the two bundles leave the gateway at
-11.0 s and 11.1 s, buffer at the relay between windows, and depart again on the
-14 s contact. Only when the shore application registered at <code class="docutils literal notranslate"><span class="pre">dtn://shore/app</span></code>
-decodes the observation is the journey complete. When inspecting captures,
-group events by observation identity first and by node second—sorting purely by
-timestamp can make sequence 3’s departure look like the next hop of sequence 1
-when both leave in rapid succession.</p>
+<p>Both bundle agents space departures 0.1 s apart. The bundles leave the
+gateway at 11.0 s and 11.1 s, wait at the relay and leave again during the
+14 s contact. Count delivery when the shore application at
+<code class="docutils literal notranslate"><span class="pre">dtn://shore/app</span></code> decodes the observation. Group events by observation
+identity, then by node. In time order alone, the departure of sequence 3 can
+look like the next hop of sequence 1.</p>
 </section>
 <section id="which-improvement-reaches-shore-sooner">
 <h2>Which improvement reaches shore sooner?<a class="headerlink" href="#which-improvement-reaches-shore-sooner" title="Link to this heading">¶</a></h2>
-<p>Decompose sequence 1’s 9.572 s total age into its constituent intervals:</p>
+<p>Where did sequence 1 spend its 9.572 s on the way to shore?</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[D_{\text{e2e}}
@@ -703,12 +698,11 @@ when both leave in rapid succession.</p>
 + \underbrace{3.002}_{\text{DTN transfer \&amp; relay wait}}
 = 9.572\text{ s}\]</div>
 </div>
-<p>Now ask where engineering effort pays off. Speeding up the underwater acoustic
-link by 0.5 s—without changing the 11 s contact—merely transfers that 0.5 s
-into a longer wait at the gateway, leaving shore delivery unchanged. Advancing
-the first contact alone may simply shift the wait onto the second relay.
-Reducing delivery age requires identifying the <strong>last contact window that
-constrains arrival</strong> and verifying that upstream hops can feed it in time.</p>
+<p>Suppose the acoustic hop takes 0.5 s less. If the first contact still opens
+at 11 s, the gateway waits an extra 0.5 s and shore receives the reading at
+the same time. Moving the first contact earlier could shift the wait to the
+second relay. Find the <strong>last contact window that constrains arrival</strong> and
+check whether the earlier hops can get the reading there in time.</p>
 <p>Conversely, adding just enough underwater delay to push arrival past the close
 of the first contact forfeits the entire opportunity. On scheduled links, a
 mean hop delay says very little about end-to-end timeliness near a window
@@ -716,9 +710,8 @@ boundary.</p>
 </section>
 <section id="removing-one-prerequisite-at-a-time">
 <h2>Removing one prerequisite at a time<a class="headerlink" href="#removing-one-prerequisite-at-a-time" title="Link to this heading">¶</a></h2>
-<p>Run from
-<code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>. Each 40 s run uses seed set 0 so every
-observation’s 30 s deadline elapses cleanly:</p>
+<p>Run from <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code> with seed set 0. Each run
+lasts 40 s, long enough for every observation to reach its 30 s deadline.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>DbrLive<span class="w"> </span>NoRelay<span class="w"> </span>NoFix<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
@@ -726,11 +719,10 @@ observation’s 30 s deadline elapses cleanly:</p>
 python3<span class="w"> </span>summarize.py<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> delivers 2 of the 4 offered observations. <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code> disables
-underwater forwarding and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code> prevents the four-anchor localization fix;
-both controls record zero gateway arrivals and zero shore deliveries,
-underscoring that no DTN contact plan can rescue observations that never reach
-the surface.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> delivers 2 of the 4 readings. <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code> disables underwater
+forwarding. <code class="docutils literal notranslate"><span class="pre">NoFix</span></code> prevents the relay from getting a four-anchor fix. In
+both controls, the gateway receives nothing, so the scheduled contacts carry
+no readings to shore.</p>
 </section>
 <section id="inspecting-ranging-dbr-and-dtn-packets-in-qtenv">
 <h2>Inspecting ranging, DBR, and DTN packets in Qtenv<a class="headerlink" href="#inspecting-ranging-dbr-and-dtn-packets-in-qtenv" title="Link to this heading">¶</a></h2>

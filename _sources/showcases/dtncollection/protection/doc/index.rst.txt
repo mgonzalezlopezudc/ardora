@@ -1,9 +1,9 @@
 Which parts of a bundle change at a relay?
 ==========================================
 
-A vessel forwards a sensor bundle and increments its Hop Count.
-How can shore check the original measurement after the bundle
-has changed?
+The bundle that arrives at shore differs from the one the sensor sent. It
+has to. The vessel that forwarded it incremented the Hop Count. How can
+shore tell whether the measurement itself made the trip intact?
 
 The bundle contains separate blocks. Follow the source's choice
 of protected blocks through a relay that has no key for the

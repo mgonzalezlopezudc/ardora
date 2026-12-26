@@ -1,8 +1,8 @@
 # Distributed task allocation and fault-tolerant formations
 
-Four vehicles bid for three tasks. The vehicle nearest a task may lack the
-energy to return. How can all four vehicles agree on the same assignment?
-What happens to a formation if its leader fails?
+What if the nearest vehicle can afford to reach the site but can’t get
+home? Compare the bids four vehicles exchange for three tasks. Then check
+who takes over if a formation leader fails.
 
 Start with the [two-vehicle auction](TASKS.md) and [three-vehicle
 formation](FORMATION-DOCKING.md). In the larger fleet each controller makes

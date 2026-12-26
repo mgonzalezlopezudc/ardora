@@ -1,9 +1,9 @@
 Satellite and coastal AIS reception
 ===================================
 
-Each coast station decodes six reports from the ship nearby. Put a receiver
+Each coast station decodes seven reports from the ship nearby. Put a receiver
 in low Earth orbit (LEO), where it can hear both ships, and in one run it
-decodes **none of the twelve**. What did the coast stations gain by being
+decodes **none of the fourteen**. What did the coast stations gain by being
 unable to hear each other’s ships?
 
 Each ship is only 1.1 km from its own coast station. The ships
@@ -12,10 +12,12 @@ receiver's sensitivity. From orbit the two paths are both about
 610 km long. The same slot can now carry two signals of nearly
 equal power.
 
-In this 121 s ARDORA experiment, matching slot choices in
-``SatelliteOverlap`` give **0 of 12** satellite decodes. Separate
+Each ship sends six position reports between 60 and 120 s. Its first
+slot recurs one minute later, so a seventh report arrives before the
+simulation ends at 121 s. Matching slot choices in
+``SatelliteOverlap`` give **0 of 14** satellite decodes. Separate
 the slots in ``SatelliteDiversity`` and the satellite decodes **all
-12**. Use the blocked path in the figure to distinguish interference
+14**. Use the blocked path in the figure to distinguish interference
 from loss of visibility.
 
 The **footprint** is the part of Earth visible to a receiver in orbit. In
@@ -29,7 +31,7 @@ that receiver at the same time.
 .. figure:: satellite-ais-footprint.svg
    :width: 100%
    :align: center
-   :alt: Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 12 in SatelliteDiversity, and Earth occultation blocks all 12 in SatelliteOcculted.
+   :alt: Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 14 in SatelliteDiversity, and Earth occultation blocks all 14 in SatelliteOcculted.
 
    Pass geometry (left) and reception counts across the three satellite controls
    (right). A wide spaceborne footprint turns two vessels that are invisible to
@@ -66,22 +68,22 @@ AIS application.
      - Unique
      - Duplicate copies
    * - SatelliteOverlap
-     - 6
-     - 6
+     - 7
+     - 7
      - 0
-     - 12
+     - 14
      - 0
    * - SatelliteDiversity
-     - 6
-     - 6
-     - 12
-     - 12
-     - 12
+     - 7
+     - 7
+     - 14
+     - 14
+     - 14
    * - SatelliteOcculted
-     - 6
-     - 6
+     - 7
+     - 7
      - 0
-     - 12
+     - 14
      - 0
 
 The ships are stationary at longitudes −1° and +1° on the equator.
@@ -128,13 +130,13 @@ Change the maritime channel
 * **RadioHorizon** uses spherical-Earth diffraction over a roughly
   40 km path and sweeps the effective radius factor through 1, 4/3
   and 2 as a sensitivity study of atmospheric refraction. Compare
-  the recorded powers, as all three runs still deliver six reports.
+  the recorded powers, as all three runs still deliver seven reports.
 
 AIS on shared VDES equipment
 ----------------------------
 
 In ``showcases/vdes/aiscoexistence``, ``Quiet`` and both ``Joint`` runs
-use the same six legacy position reports. A vessel receives these
+use the same seven legacy position reports. A vessel receives these
 reports while its other radios send an allocated 1200-byte VDE-TER
 segment and an ASM broadcast. The VDE transfer finishes before the
 first position report. At 71.36 s the vessel's own ASM transmission
@@ -149,26 +151,26 @@ while ideal cross-service isolation preserves it.
      - Mean age
      - Time fresh
    * - Quiet
-     - 6 / 6
-     - 5.11 s
+     - 7 / 7
+     - 5.03 s
      - 98.6%
    * - Joint, shared
-     - 5 / 6
-     - 6.95 s
-     - 82.2%
+     - 6 / 7
+     - 6.72 s
+     - 83.5%
    * - Joint, isolated
-     - 6 / 6
-     - 5.11 s
+     - 7 / 7
+     - 5.03 s
      - 98.6%
 
 These are source-age metrics over [60, 121) s with an 11 s threshold.
 The CSV also records the station's reception-age tracker every 100 ms.
-``Hidden`` adds a second hidden transmitter that reuses the same six slots.
-Neither isolation setting recovers any of the twelve co-channel reports.
+``Hidden`` adds a second hidden transmitter that reuses the same seven slots.
+Neither isolation setting recovers any of the fourteen co-channel reports.
 ``Busy`` adds 10 or 40 Class A vessels and pairs each workload across both
 isolation settings. With ten additional vessels the receiving ship
-decodes 60 of 67 reports using shared equipment and 61 with isolation.
-With 40 additional vessels it decodes 157 and 158 of 249, respectively.
+decodes 68 of 77 reports using shared equipment and 69 with isolation.
+With 40 additional vessels it decodes 164 and 165 of 285, respectively.
 The one extra delivery in each pair illustrates how much loss remains
 even after removing the local overlap. The experiment uses the VDES
 equipment coordinator's overlap rule and provides no adjacent-channel

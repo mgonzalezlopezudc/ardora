@@ -74,10 +74,9 @@ buoy forwards a UDP datagram directly to shore. On the radio path, a surface
 vessel submits an acknowledged VDE-TER short data request to the coast station,
 which forwards the recovered record to shore over UDP.
 
-Both scenarios place recorders at the original generation point and at the
-final shore application—deliberately excluding the local VDE-TER service
-acknowledgment from the end-to-end measurement pair. The common workload
-configuration is shared across both paths:
+Both paths use the same workload. Start the delivery clock at the source and
+stop it at the shore application. The local VDE-TER acknowledgment tells you
+when the sender learned the outcome.
 
 .. literalinclude:: ../../observatory-workload.ini
    :language: ini
@@ -98,13 +97,12 @@ the displayed value was 8 s old; afterward it is 3 s old. That 5 s vertical
 drop equals the spacing between generation timestamps (6 − 1 = 5 s),
 even though only 1 s separated the two arrivals at shore.
 
-On the VDE-TER path, the first receipt does not arrive until 12.825853 s—a
-delivery delay of 11.825853 s that misses the 10 s deadline. The second reading
-arrives at 15.705841 s (just inside its 16 s deadline), and the third arrives
-at 17.305841 s. From that point onward, both displays hold the 11 s sample and
-finish the 36 s analysis horizon in exact agreement at
-:math:`\Delta(36) = 36 - 11 = 25\text{ s}`. Comparing only the final age would
-completely conceal the operator's delay penalty during the first 17 s.
+On the VDE-TER path, the first reading arrives at 12.825853 s. Its delay of
+11.825853 s exceeds the 10 s limit. The second arrives at 15.705841 s, just
+before its 16 s deadline. When the third arrives at 17.305841 s, both
+displays show the sample taken at 11 s. They end the 36 s watch at the same
+age, :math:`\Delta(36) = 36 - 11 = 25\text{ s}`. That final value hides how
+long the operator waited during the first 17 s.
 
 Changing the sampling cadence
 -----------------------------

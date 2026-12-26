@@ -6,10 +6,11 @@ Exchange System (VDES) lets the station send application-specific
 messages (ASM) on separate channels. It still has to find a free
 moment on its transmitter.
 
-Follow one broadcast from `AsmTrafficApp` to `AsmMac`. Compare sending the
-same bytes via the Automatic Identification System (AIS). At
-`VdesTransmissionCoordinator` look for the actual radio start. A request can
-wait for the ship’s own transmitter even when its channel is free.
+Trace one broadcast from `AsmTrafficApp` to `AsmMac`, then send the same
+bytes via the Automatic Identification System (AIS). At
+`VdesTransmissionCoordinator`, compare the request time with the start of
+transmission. A free channel can still leave the request waiting for the
+ship’s transmitter.
 
 Follow the [debug build instructions](../../README.md#add-a-debug-build) for
 both ARDORA and INET. Run from this directory in the same shell.

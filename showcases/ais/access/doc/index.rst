@@ -45,17 +45,15 @@ available slot by Random Access TDMA (RATDMA). A shore station can reserve
 repeating blocks by Fixed Access TDMA (FATDMA). With Incremental TDMA (ITDMA),
 a station announces a future slot in an earlier transmission.
 
-Whenever a receiver decodes an announcement, it marks the corresponding future
-slots busy in its local frame map. Because range limits or interference can
-cause a station to miss an announcement, two ships can hold slightly different
-views of the same channel—so a reservation is valuable coordination
-information, never an absolute guarantee of collision-free reception.
+A receiver marks future slots as busy when it decodes an announcement. A
+second ship may miss the announcement because of range or interference and
+treat those same slots as free. Even a reserved transmission can collide at
+the receiver.
 
-**Random access (RATDMA).** A Class A vessel submits a binary broadcast at
-132 s and searches its local slot map for a free contiguous run of slots. In
-this run, the first transmission begins 160 ms later—exactly six slot
-intervals after submission—so the observed latency captures the wait for an
-open access opportunity rather than transmission time alone.
+**Random access (RATDMA).** At 132 s a Class A vessel submits a binary
+broadcast and searches its local map for consecutive free slots. The first
+bit leaves 160 ms later. The vessel has already waited six slot intervals
+before it starts transmitting.
 
 **Fixed access (FATDMA).** A shore base station broadcasts Message 20 to
 reserve a repeating block of slots on its channel. Here, the configured block

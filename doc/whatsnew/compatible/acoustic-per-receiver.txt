@@ -1,6 +1,3 @@
 Table-driven acoustic packet reception
 
-Add an opt-in paired acoustic radio and medium with table-driven packet error
-probability, strict transmission profile identity and cached whole-frame
-outcomes. Included curves in validation fixtures are synthetic and are not
-calibrated modem models.
+The optional acoustic radio and medium check the transmission profile, look up the packet error probability in a table and cache the decision for the whole frame. The validation curves use synthetic data and have no calibration against modem measurements.

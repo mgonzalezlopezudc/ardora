@@ -16,11 +16,9 @@ the measurement. The sound from a neighbour reaches the vehicle
 where it is now. These two positions can lead to different answers
 about whether the vehicle should relay the packet.
 
-This chapter develops the geometry and timing behind acoustic
-access, forwarding and position estimation. We will apply them
-to an ARDORA survey, trace a range measurement through a relay
-decision and see how vehicles steer, agree on tasks and share a
-charging berth when messages go missing.
+Trace a range measurement through a relay decision in an ARDORA survey.
+When vehicles steer, agree on tasks or share a charging berth, check which
+updates each vehicle has received and which are still missing.
 
 The **mobility model** supplies the position used by the acoustic
 medium. The vehicle can work with an earlier estimate or have no
@@ -204,14 +202,13 @@ these runs from ``showcases/underwatermobility``.
        ardora --release -u Cmdenv -f livepropulsion.ini -c "$c" -r 0
    done
 
-Here :ned:`UnderwaterMissionMobility` guides the vehicle to the sampling site,
-waits for either completion or timeout, and then follows the corresponding
-departure leg. :ned:`SurveyPropulsionEnergyConsumer` meters mechanical
-propulsion separately from radio electronics. Both runs spend 15 s cruising at
-4 W (60 J), followed by either 3 s or 2 s of
-sampling dwell at 1 W. Total propulsion energy therefore comes
-out to **63 J** (``Timeout``) and **62 J** (``EarlyCompletion``)—the exact 1 J
-difference isolates the cost of one extra second of station-keeping.
+At the sampling site, :ned:`UnderwaterMissionMobility` waits for
+completion or timeout before taking the corresponding departure leg.
+:ned:`SurveyPropulsionEnergyConsumer` measures propulsion separately from
+radio electronics. Both runs spend 15 s cruising at 4 W (60 J). Holding
+position costs 1 W for 3 s in ``Timeout`` and 2 s in ``EarlyCompletion``.
+That extra second accounts for the 1 J difference between **63 J** and
+**62 J**.
 
 Choose an underwater access method
 ----------------------------------
@@ -487,9 +484,9 @@ progress before checking the three outcomes below:
      - 34 − 4 = **+30 m** while fix is valid
      - **2 / 4** delivered (readings 1 & 3; fix missing for 0 & 2)
 
-The apparent advantage of the biased estimate comes from the source's
-deliberately inconsistent depth. Always measure position error and delivery
-separately—a delivery count alone would favor the wrong survey.
+The biased estimate helps only because the source advertises the wrong
+depth in this experiment. Report position error alongside delivery counts
+so the extra deliveries don’t look like evidence of better navigation.
 
 To connect the live estimate, use the relay settings from ``DbrLive``.
 

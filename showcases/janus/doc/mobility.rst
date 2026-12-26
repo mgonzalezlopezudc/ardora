@@ -61,13 +61,11 @@ information.
 Reading a track as a sequence of experiments
 --------------------------------------------
 
-The network comprises two half-duplex NATO JANUS (ANEP-87) nodes operating in
-the original acoustic band. Node 0 supplies an eight-byte baseline packet
-(1.1 s frame duration) to its MAC every five seconds, while node 1 (the buoy)
-listens passively throughout the 30 s simulation. Because node 0's MAC performs
-a 2.2 s initial channel observation before its first departure, the entire
-first frame reaches the buoy at 3.4 s—safely before the sensor begins moving
-at 4 s.
+Two half-duplex NATO JANUS (ANEP-87) nodes use the original acoustic band.
+Node 0 gives its MAC an eight-byte baseline packet every five seconds. Node
+1, the buoy, listens throughout the 30 s run. The MAC listens for 2.2 s
+before sending the first 1.1 s frame. The buoy has the whole frame by 3.4 s,
+before the sensor starts moving at 4 s.
 
 Inspect the BonnMotion trace file below. Each four-tuple specifies time in
 seconds followed by (x, y, z) coordinates in meters: repeated
@@ -77,21 +75,19 @@ change between timestamps defines linear motion across that interval.
 .. literalinclude:: ../../../examples/janus/mobile-node.trace
    :language: text
 
-The identical coordinates at 0 s and 4 s hold the sensor stationary for the
-first packet, and the transit finishes at 7 s—just ahead of the second
-departure at 7.2 s. One run gives you two measurements with the sender at rest at different
-distances. The move between them takes just three seconds to make the change
-in delay easy to spot. This speed is artificial.
+The coordinates at 0 s and 4 s are identical. The sensor stays still for the
+first packet, moves for three seconds and stops at 7 s, just before the
+second departure at 7.2 s. You can compare two distances with the sender at
+rest in both cases. The artificial speed makes the delay change easy to see
+in one run.
 
 .. literalinclude:: ../../../examples/janus/omnetpp.ini
    :language: ini
    :lines: 54-63
 
-The mobility module parses the first 3D trajectory from the file using the
-configured node identifier to select its row. Keep in mind that the
-application's mobility flag is purely a packet-header metadata field and does
-not move the node; the radio's physical location is governed exclusively by the
-mobility module.
+The mobility module selects a row by node identifier and uses the first 3D
+trajectory in this file to position the radio. Changing the application’s
+mobility flag changes only the packet header.
 
 As a quick check before looking at the plot, predict the *third* reception.
 Because the sensor remains stationary at its second position, the third report

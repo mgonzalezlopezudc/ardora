@@ -2,11 +2,21 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [VDES model coverage](coverage.md)
 
-The examples use seed set 1. `VdeSatAccess` runs for 190 seconds. The assigned, shared-band and integrated cases run for 240 seconds. The satellite follows the same prescribed ECEF track through the examples. The integrated comparison uses three vessels and one shore station. Its matched control retains AIS, ASM, discovery, geometry and the seed, with all three VDE application send times disabled.
+The integrated comparison uses three vessels and one shore station. The
+control disables all three VDE application send times and keeps AIS, ASM,
+discovery and geometry unchanged. All examples use seed set 1 and the same
+prescribed Earth-centred, Earth-fixed (ECEF) satellite track.
+`VdeSatAccess` runs for 190 seconds. The assigned, shared-band and
+integrated cases run for 240 seconds.
 
 ## Application and RF results
 
-The byte counts include VDE application submissions only. Each enabled submission names one application recipient. Delivery delay ends at the first correct receive indication. Access delay ends at first application-data RF and excludes the preceding protocol messages. The RF grant count includes all actual #12 bursts. Fragment retries count actual repeat transmissions, independent of grant or paging repetitions.
+The byte counts cover VDE application submissions, each with one
+recipient. Both delays start at submission. Access delay ends with the
+start of the first data burst, after any control messages. Delivery delay
+ends at the first correct receive indication. Count each transmitted #12
+burst as a grant. For retries, count repeated data fragments and exclude
+repeated grants and pages.
 
 | Configuration | VDE offered and delivered bytes | Delivered/submitted | First-data access delays (s) | Delivery delays (s) | Goodput (bit/s) | Satellite grants | Satellite fragment retries |
 |---|---:|---:|---|---|---:|---:|---:|
@@ -16,17 +26,37 @@ The byte counts include VDE application submissions only. Each enabled submissio
 | IntegratedVdes with data | 1,814 / 1,814 | 3 / 3 | 6.400, 39.798, 0.707 | 6.527, 82.992, 0.733 | 60.47 | 3 | 1 |
 | IntegratedVdes control | 0 / 0 | 0 / 0 | — | — | 0 | 0 | 0 |
 
-Both acknowledged requests in each satellite-only case succeeded. In each shared or integrated data case the two acknowledged satellite requests succeeded and the unacknowledged terrestrial request completed at RF end. There were no censored requests in these sampled runs.
+Both acknowledged requests succeeded in each satellite-only run. In the
+shared and integrated data runs, both satellite requests succeeded and the
+unacknowledged terrestrial request completed when transmission ended.
+Every request had a recorded outcome before its run ended.
 
-In the pair-A allocated run, the ship transmitted #20 at 76.800 seconds and received #12 at 81.992 seconds. The uplink's first data RF followed at 94.400 seconds. For the downlink, paging started at 122.398 seconds and #21 began RF at 136.800 seconds. The first grant reached RF at 141.598 seconds and the first downlink data followed at 144.798 seconds.
+In the allocated pair-A run, the ship sent #20 at 76.800 seconds and
+received #12 at 81.992 seconds. It began sending uplink data at 94.400
+seconds. For the downlink, paging started at 122.398 seconds. Transmission
+of #21 began at 136.800 seconds, the first grant at 141.598 seconds and
+the first data fragment at 144.798 seconds.
 
-At vessel 1's satellite receivers, the union of same-band arrival intervals during the integrated data run was 11.750 seconds on pair A and 4.784 seconds on pair C. The control recorded 9.792 seconds on pair A. The shared-band example recorded 8.617 seconds on pair A and 2.392 seconds on pair C. Intervals were clipped to the observation window and deduplicated by transmission ID.
+For vessel 1, measure the total time that signals reached its satellite
+receivers in each band. Clip arrivals to the observation window, remove
+duplicate transmission IDs and count overlapping time only once. The
+integrated data run gave 11.750 seconds on pair A and 4.784 seconds on
+pair C. The control gave 9.792 seconds on pair A. The shared-band example
+gave 8.617 seconds on pair A and 2.392 seconds on pair C.
 
 The integrated data and control cases each recorded 93 AIS reports transmitted, including 54 from the three ships. Shore received 52 reports with data enabled and 51 in the control. Both runs retained the ASM send and recorded zero late-priority conflicts. These are observations from one seed.
 
 ## Scalability
 
-Every case runs to 130 simulation seconds with one offered short message and scalar recording enabled. The churn cases stop vessel 1 at 75 seconds and restart it at 87 seconds. The table uses release artifacts on an Intel Core i7-4790 host with eight logical CPUs. Wall time includes launcher and network setup under concurrent verification load. Peak RSS is from GNU time. The event and FES counts are the final Cmdenv counters.
+Each case runs for 130 simulated seconds with scalar recording enabled.
+The application offers one short message. In the churn cases, vessel 1
+stops at 75 seconds and restarts at 87 seconds.
+
+The release runs used an Intel Core i7-4790 host with eight logical CPUs.
+Other verification jobs ran at the same time. Wall time includes the
+launcher and network setup. GNU time reported peak resident memory (RSS).
+The event totals and remaining scheduled events come from the final
+Cmdenv counters.
 
 | Vessels | Churn | Events | Final scheduled events | Wall time (s) | Peak RSS (MiB) |
 |---:|---|---:|---:|---:|---:|
@@ -37,7 +67,10 @@ Every case runs to 130 simulation seconds with one offered short message and sca
 | 1,000 | No | 170,393 | 1,003 | 56.73 | 433.2 |
 | 1,000 | Yes | 170,376 | 1,003 | 55.08 | 431.8 |
 
-These are bounded populations with one short submission per run. They measure discovery and stop/restart overhead as well as that short transfer. The 1,000-vessel cases finish with 51,018 messages present and 1,003 scheduled. Long-running per-peer or session-state growth requires a separate workload.
+Each run includes discovery and one short transfer. The churn runs also
+include the cost of stopping and restarting a vessel. Both 1,000-vessel
+runs ended with 51,018 messages present and 1,003 scheduled. To measure
+how much state accumulates per peer or session, use a longer workload.
 
 ## PHY assumptions
 
@@ -55,6 +88,9 @@ Pair A uses 50 kHz bands. Pair C uses 100 kHz on downlink and 50 kHz on uplink. 
 
 ## Reproduction
 
+These commands use the original INET fork. For standalone ARDORA, follow the
+[VDES examples](../../../../../examples/vdes/README.md).
+
 ```sh
 cd examples/vdes
 inet --debug -u Cmdenv -f omnetpp.ini -c VdeSatAccess -r 0
@@ -64,7 +100,11 @@ inet --debug -u Cmdenv -f omnetpp.ini -c IntegratedVdes -r 0,1
 inet -u Cmdenv -f omnetpp.ini -c VdesScalability -r 0,1,2,3,4,5
 ```
 
-The logs record the message type, pair, Link ID and end of admitted satellite RF, followed by the session and fragment index for allocated data. Application logs contain submission, delivery and completion. Radio reception logs contain transmission IDs and actual arrival intervals. AIS report counts and late conflicts are recorded in scalars.
+Use the application log to match submissions, deliveries and completions.
+For each admitted satellite transmission, look for the message type, pair,
+Link ID and end time. Allocated data entries also give the session and
+fragment index. The radio reception log gives transmission IDs and arrival
+intervals. Read AIS report counts and late conflicts from the scalars.
 
 ## Verification scope
 
@@ -87,7 +127,10 @@ The enabled suites used `opp_run_protocol_tests --load . -p inet --no-build -w '
 
 The source seal and commit gates passed. Scoped VDES documentation links resolved. The repository-wide documentation check reports missing standards files in other areas of the checkout. The namespace and file-stem candidates are recorded as open in the [naming ledger](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/doc/project/audit/naming-exceptions.md). The historical NED parameter scan flags the C2 read of `vdesEquipment`. C2 tests `hasPar` before that read, and C4 introduces the optional node parameter.
 
-The origin-only review repeated the parameter audit over the published series ending at `5ea50fb955`. The finding is on the C2 commit `a2435ae6c`, where the declaration is still absent. The published head declares `vdesEquipment` on `VdesVessel`. This remains a historical audit finding in the published series.
+A second audit of the published series ending at `5ea50fb955` traced the
+missing declaration to C2 (`a2435ae6c`). The published head declares
+`vdesEquipment` on `VdesVessel`. The finding applies to the intermediate
+commit.
 
 Individual protocol fixtures and unverified variants are tracked in the [assigned satellite sessions evidence](../../../../../tests/protocol/vdes/vde-sat-sessions.md), [shore coordination evidence](../../../../../tests/protocol/vdes/vde-ter-shore-coordination.md) and [shared resource evidence](../../../../../tests/protocol/vdes/vdes-sharing.md).
 

@@ -43,11 +43,9 @@ returns.
 Who can confirm delivery?
 -------------------------
 
-Every acknowledgment has a specific sender, recipient, and scope. Here, the
-vessel invokes a VDE-TER short data service; when the coastal base station
-receives the uplink, it returns a radio-layer acknowledgment to the vessel. The
-vessel learns that the radio transfer succeeded only when that return message
-arrives.
+When the coastal base station receives the vessel’s VDE-TER short data
+message, it can forward the reading and acknowledge the transfer. The
+vessel learns of success only when the acknowledgment returns.
 
 Follow the two messages that leave the base station. The acknowledgment
 returns by radio to the vessel, where :ned:`MarineVdeTerGateway` learns the
@@ -60,12 +58,12 @@ already be at shore. Conversely, if the bridge sends to a port with no
 listener, the vessel can record a success even though the application gets
 nothing.
 
-**Test the ordering on paper.** Give the outbound UDP leg 10 ms of delay and
-the radio acknowledgment a 1 s wait for channel service—which endpoint knows
-about the observation first? Now reverse those two delays. A local success
-counter at the ship cannot establish end-to-end event order; you must correlate
-each radio request with its completion and match each observation identity to
-its first shore receipt.
+Give the outbound UDP leg 10 ms of delay and let the radio acknowledgment
+wait 1 s for channel access. Which endpoint learns of the observation first?
+Reverse the delays and try again. To check the order, match each radio
+request to its completion and each observation to its first receipt at
+shore. The ship’s success count alone cannot tell you which event came
+first.
 
 Connecting the underwater and VHF networks
 ------------------------------------------
@@ -86,26 +84,23 @@ the receiver expects ship identifier 244001001 and hands the accepted record to
 ``shoreBridge``, which originates a new UDP datagram from 10.2.0.1 to 10.2.0.2
 on port 3000.
 
-Expanding the buoy and ship in Qtenv confirms that the reference from ingress
-to the TER application models a local intra-station handoff—not a fourth radio
-link. Likewise, the VHF receiver and ``shoreBridge`` form the receiving side of
-the coastal service, cleanly separating measurement boundaries.
+Expand the buoy and ship in Qtenv. The connection from ingress to the TER
+application stays inside the station, so there is no fourth radio hop. At
+the coast, follow the observation from the VHF receiver to ``shoreBridge``.
 
 Following a short data request
 ------------------------------
 
-The vessel transmits Message 92 on a random access channel (RAC), and the coast
-station replies with Message 13 on the channel labeled ``ASC`` in the trace.
-While awaiting that reply, the request remains pending at the ship. Meanwhile,
-the observation's 30 s age budget is anchored to its original subsea generation
-time—any time spent waiting for acoustic and VHF access already draws down that
-budget before the message leaves the vessel.
+The vessel sends Message 92 on a random access channel (RAC). The request is
+still pending when the coast station replies with Message 13 on the channel
+labelled ``ASC`` in the trace. The observation’s 30 s age limit runs from
+the moment the seabed sensor took the sample. Waiting for acoustic and VHF
+access uses up part of that time.
 
-Track four counters across the system: requests submitted by the ship,
-successful completions reported at the ship, handoffs at the base station, and
-distinct records received at shore. In this controlled single-packet run, all
-four columns equal 1—yet identical totals still do not reveal the relative
-order of the final three events.
+Count the ship’s requests and successful completions, the base station’s
+handoffs and the distinct records received at shore. In this single-packet
+run, all four counts are 1. Use the timestamps to put the last three events
+in order.
 
 As a diagnostic exercise, predict which columns change when the post-bridge UDP
 link drops the packet versus when the VHF acknowledgment is lost. The first

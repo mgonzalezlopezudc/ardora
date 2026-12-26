@@ -32,10 +32,11 @@ environment loaded:
    ardora --release -u Cmdenv -c WakeExchange -r 0
    python3 check-wake.py --mode release
 
-Inspect the receiver's ``experimentWake``, ``experimentAnnouncement``, and
-``experimentDelivery`` vectors. Without competing traffic, each baseline packet
-spends **2.2 s** listening before transmission, **1.1 s** on the channel, and
-**0.1 s** crossing 150 m of water—placing frame completions 3.3 s apart.
+Inspect the receiver’s ``experimentWake``, ``experimentAnnouncement`` and
+``experimentDelivery`` vectors. Without competing traffic, the sender
+listens for **2.2 s** and transmits for **1.1 s** per packet. Each frame
+takes another **0.1 s** to cross 150 m of water. That travel time shifts
+every arrival equally, so frames finish arriving 3.3 s apart.
 
 .. figure:: janus-wake-timeline.svg
    :width: 100%

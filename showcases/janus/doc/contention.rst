@@ -52,9 +52,9 @@ ratio is bounded by
 
    \text{SNIR} = \frac{S}{S + N} < 1 \quad (0\text{ dB}).
 
-Because the receiver requires a 3 dB SNIR margin (a linear ratio of
-approximately 2), neither packet can be decoded—and boosting both transmitters'
-power equally leaves :math:`S/(S+N)` trapped below 0 dB.
+Neither packet meets the 3 dB SNIR requirement (a linear ratio of about 2).
+Raising both transmit powers equally still leaves :math:`S/(S+N)` below 0
+dB.
 
 The staggered-start configuration provides a clean control: check when sender
 0's wavefront reaches sender 1 relative to the end of sender 1's 2.2 s initial
@@ -160,8 +160,8 @@ entire run.
    Qtenv side view of ``SimultaneousStart`` at 2.3 s, showing simultaneous
    wavefronts from the two outer transmitters colliding at ``node[2]``.
 
-In the recorded scalar and vector results, inspect ``energyBusy:vector`` on
-``JanusNetwork.node[1].mac``—each sample reflects the average-power decision
-for a 100 ms window timestamped at the window's end—and compare it against both
-senders' departure times. Pass ``--cmdenv-log-level=debug`` to inspect the
-receiver's minimum-SNIR decoding decision directly.
+Compare ``energyBusy:vector`` on ``JanusNetwork.node[1].mac`` with both
+senders’ departure times. Each sample records the decision based on average
+power over a 100 ms window. Its timestamp marks the end of that window. Use
+``--cmdenv-log-level=debug`` to see how the receiver used minimum SNIR to
+decide whether to decode the packet.

@@ -2,10 +2,10 @@
 
 ![The follow-up leaves at 11.2 s in both cases. The peer must read 42 for the repeat and 20 for the emergency.](../../src/chapter-art/photorealistic/same-time-different-data.svg)
 
-An underwater transmitter announces a repeat in a JANUS acoustic message. A
-second packet leaves at exactly the promised time. Did it carry the repeated
-measurement or an emergency? This guide shows how to turn that question into a
-test at the receiving device.
+An underwater transmitter announces a repeat in a JANUS acoustic message.
+A second packet leaves at exactly the promised time. Did it carry the
+repeated measurement or an emergency? To tell the two apart, check what
+the receiving device decoded.
 
 Derive the expected observation from the standard, a parameter
 contract or an independent calculation before inspecting the code
@@ -75,7 +75,7 @@ of `attenuateWithCenterFrequency` with overlapping receptions.
 
 ## Choose the smallest sufficient test
 
-Pick the narrowest test layer that can genuinely falsify your claim:
+Choose the simplest test that would fail if your claim were wrong.
 
 | Test layer | Scope | Use it when… |
 |---|---|---|

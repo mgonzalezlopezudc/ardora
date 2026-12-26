@@ -87,11 +87,9 @@ From ``showcases/janus``, using an OMNeT++ Python environment with
    done
    python plot_results.py --results "$data"
 
-The script writes three vector SVG charts into ``doc/figures``, correlating
-departures and arrivals by transmission ID alongside MAC busy vectors and
-listener delivery counts. Because each configuration plots a single seed-0 run,
-the charts illustrate deterministic scenario mechanics rather than multi-seed
-confidence intervals. Keep in mind that the straight-line acoustic medium and
-abstract packet-level JANUS radio model timing and SNIR arbitration cleanly,
-but require external acoustic calibration before making absolute field-range
-predictions.
+The script writes three SVG charts to ``doc/figures``. It matches departures
+to arrivals by transmission ID and plots MAC busy periods and listener
+delivery counts. Each configuration uses one run with seed 0. Use the charts
+to trace timing and SNIR decisions. Estimating uncertainty takes more seeds,
+and predicting range at sea requires external acoustic calibration of the
+straight-line channel and packet-level JANUS radio.

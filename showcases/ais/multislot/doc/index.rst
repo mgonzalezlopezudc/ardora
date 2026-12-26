@@ -57,12 +57,11 @@ exact bit pattern also matters. HDLC inserts a zero after five consecutive
 ones. This *bit stuffing* can push a message close to a slot boundary into the
 next slot.
 
-Crucially, a multi-slot Message 8 is transmitted as one continuous radio burst
-and decoded as a single unit—unlike four separate single-slot messages that
-could each succeed or fail independently. In the alternating schedule at the
-bottom of the figure, 50% of the slots are idle, yet the longest contiguous
-run is a single slot, leaving zero capacity for either a two-slot or four-slot
-broadcast.
+The receiver decodes a multi-slot Message 8 as one continuous burst. Four
+separate single-slot messages could each succeed or fail independently. In
+the alternating schedule at the bottom of the figure, 50% of the slots are
+idle, but no two free slots are consecutive. Neither a two-slot nor a
+four-slot broadcast fits.
 
 Begin with a short message
 --------------------------
@@ -81,11 +80,10 @@ scheduled Class B position report.
        grep 'Message 8' "$c.log"
    done
 
-In ``BinaryBroadcast.log``, locate the three submissions at 132, 137, and
-146 s originating from two vessels and the shore base station. Because
-multiple listening stations log the same decoded payload, group unique
-broadcasts by sender and submission before comparing them against receiver
-counts—and remember that request number 1 is numbered locally at each sender.
+In ``BinaryBroadcast.log``, find the submissions at 132, 137 and 146 s from
+two vessels and the shore base station. Each sender numbers its own requests
+starting at 1. Group broadcasts by sender and submission before comparing
+them with receiver counts, since several listeners can log the same payload.
 
 Measure a single burst
 ----------------------

@@ -12,10 +12,8 @@ The sensor sends three identical temperature readings. The buoy retries
 one of them, so four packets reach shore. How many samples should you
 count? Comparing payloads gives one. Counting packets gives four.
 
-This chapter follows a sample through a change of packet format.
-First we will decide which copy counts and what makes a reading
-fresh. Then we will configure ARDORA's source, gateway and sink,
-size the queue and trace a choice between two links to shore.
+Even when the gateway changes the packet format, the receiver needs to
+know which measurement each packet carries and when the sensor took it.
 
 Observation identity and age
 -----------------------------
@@ -210,10 +208,9 @@ Open ``bulk-observatory.ini`` in ``showcases/maritimegatewayvde``.
 segments. :ned:`MarineBulkObservationSink` needs both segments and a
 valid checksum before the deadline.
 
-Run each configuration with ``-f bulk-observatory.ini`` and run number 0.
-The ship reports ``completedSuccess = 2`` in all three runs, yet shore
-outcomes diverge completely—showing why sender success cannot stand in
-for end-to-end delivery:
+Use ``-f bulk-observatory.ini`` and run number 0 for each configuration.
+The ship reports ``completedSuccess = 2`` in all three runs. Check the
+shore application to see which run produced a complete object.
 
 .. list-table:: Same sender count, three different shore outcomes (``bulk-observatory.ini``)
    :header-rows: 1
@@ -345,10 +342,10 @@ Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
    :width: 100%
    :alt: Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1.
 
-   Timeline of the first two records in ``WeightedEnergy`` (run 0). Because
-   the satellite request for record 42/0 remains pending from 64.000 s to 101.192 s, Record
-   42/1 takes terrestrial VDE at 66.001 s and overtakes it ashore by 30.368 s—
-   even though both sockets independently issue request ID 1.
+   In ``WeightedEnergy`` (run 0), the satellite request for record 42/0
+   stays open from 64.000 s to 101.192 s. Record 42/1 takes terrestrial
+   VDE at 66.001 s and reaches shore 30.368 s ahead of 42/0. Each socket
+   assigns request ID 1 independently.
 
 Follow source 42 in ``WeightedEnergy.csv``. The time scale is
 ``scale_exp = -12``, so divide ``time_ticks`` by a trillion for seconds.
@@ -407,9 +404,9 @@ header in ``maxDtnAduBytes``.
 
 In ``showcases/scheduledobservation``, sequence ``1`` from source ``42`` is
 generated on the seabed at ``4.430 s``, arrives at the surface gateway around
-``5.685 s``, and reaches shore via scheduled DTN at ``14.002 s``. Measuring
-only from gateway arrival would hide the first ``1.255 s`` of underwater
-transit—always measure against creation time.
+``5.685 s``, and reaches shore via scheduled DTN at ``14.002 s``. Measure
+age from creation. Starting the clock at the gateway would leave out
+the ``1.255 s`` the reading spent underwater.
 
 How long did the operator have a usable reading? In
 :doc:`freshness`, take the log of one source, mark the seconds

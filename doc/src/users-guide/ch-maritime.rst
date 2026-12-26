@@ -13,11 +13,10 @@ time would a cable from the buoy to shore save? Follow the packet through the
 water first. Even an instantaneous surface link would leave that part of the
 delay unchanged.
 
-This chapter introduces the two networks you will meet throughout the
-guide. First we will calculate the delay of a packet and the age of
-the information it carries. Then we will run the same sensor with two
-different surface links in ARDORA and account for the difference
-down to the last millisecond.
+Run the same seabed sensor twice in ARDORA, once with a cable from the
+buoy to shore and once with a radio link. The difference is less than a
+millisecond. To see where the rest of the time went, trace the packet and
+check the age of the reading when it arrives.
 
 If the sea is new to you, start with :doc:`at-sea`. To build the
 network one link at a time, use the

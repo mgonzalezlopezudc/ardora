@@ -10,12 +10,11 @@ A ferry broadcasts its position once. Two coast stations are within
 range, yet only one updates its track. Which part of the exchange
 could account for the difference?
 
-The **Automatic Identification System (AIS)** lets ships broadcast
-their identity and motion over very high frequency (VHF) radio.
-This chapter explains what a position report contains, how a ship
-chooses a transmission slot and how two ships can choose the same
-one. You will build a mixed fleet in ARDORA, trace its first reports
-and follow a decoded position all the way to a chart plotter.
+The **Automatic Identification System (AIS)** lets ships broadcast their
+identity and motion over very high frequency (VHF) radio. Two ships can
+choose the same transmission slot. Build a mixed fleet in ARDORA and trace
+a position report from the ship’s choice of slot to the receiving
+station’s chart plotter.
 
 What does the report tell you?
 ------------------------------
@@ -297,13 +296,15 @@ report. Message 8 broadcasts application data to listeners. If your
 application needs an acknowledgment from a named vessel, start with
 an addressed message and trace the reply.
 
-A **shore command** is specified in XML with a simulation timestamp, channel
-selector, and an ITU-R M.1371 Annex 7 hexadecimal payload that the base
-station wraps in AIS link framing. When addressing a single vessel, the shore
-station automatically transmits on the channel (AIS 1 or AIS 2) where it most
-recently heard that target. For a dual-target command, shore uses that heard
-channel whenever both targets agree or only one has been heard; otherwise—and
-for all broadcasts or unheard vessels—it falls back to the configured channel.
+A **shore command** in XML gives the simulation time, channel selector
+and ITU-R M.1371 Annex 7 payload in hexadecimal. The base station wraps
+the payload in an AIS frame.
+
+For a single vessel, the station uses the channel (AIS 1 or AIS 2) on
+which it last heard that vessel. For two vessels, it uses their common
+channel or the channel of the only vessel it heard. The station falls back
+to the configured channel for broadcasts, for targets it has never heard
+and for pairs last heard on different channels.
 
 A shore station can send a Message 15 interrogation using the same XML
 interface. Payload ``3c004b59103a2ca3a52028`` asks vessel 244001001
@@ -354,13 +355,11 @@ configure a ``sendTime`` after the 60 s network-entry interval along with an
   ``BinaryBroadcastItdma`` for an ITDMA announcement embedded in a position
   report.
 
-In ``BinaryBroadcastItdma``, the position report announces an increment of 28
-slots. Multiplying by the slot duration gives
-28 × 60 / 2,250 ≈ 0.747 s, so the data burst
-follows roughly 0.747 s after the announcement. Remember that a local success
-status at the sender only confirms handoff to the radio—check for
-``Received Message 8`` in the receiving application's log to verify over-the-air
-delivery.
+In ``BinaryBroadcastItdma``, the position report announces an increment of
+28 slots. Multiply by the slot duration to predict the delay until the
+data burst, 28 × 60 / 2,250 ≈ 0.747 s. A local success confirms only that
+the sender handed the message to the radio. To verify delivery, look for
+``Received Message 8`` in the receiving application's log.
 
 Choose a receiver model and interpret a vessel track
 ----------------------------------------------------

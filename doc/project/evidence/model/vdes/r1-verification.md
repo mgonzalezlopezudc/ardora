@@ -11,7 +11,9 @@ The examples ran in OMNeT++ 6.5 debug with signal checking enabled, seed 1 and a
 | CongestedHarbor 0, AIS | 10 / 12 | 60 | 280.06 / 595.86 | 186 | 0 |
 | CongestedHarbor 1, ASM | 12 / 12 | 72 | 307.52 / 947.52 | 185 | 0 |
 
-Delay is the difference between the source application's submission and the shore application's matching receive log, keyed by source MMSI. AIS admission counts come from `reportsTransmitted:count` minus the successful local Message 8 submissions. They include the event at the time limit. The one-admission difference belongs to ship 9. The conflict counters attribute no late AIS denial to either run. The reason for the difference in AIS admission counts and for the two absent shore application indications was not established.
+Match submissions to shore receipts by source MMSI. Subtract the time the source application submitted the message from the time the shore application logged receipt. For AIS admissions, subtract successful local Message 8 submissions from `reportsTransmitted:count`. Include the event at the time limit.
+
+Ship 9 accounts for the one-admission difference. Neither run recorded a late AIS denial. The results leave two questions open. Why did the admission counts differ, and why were two messages missing from the shore application log?
 
 | Configuration and run | ASM1 161.950 MHz | AIS1 161.975 MHz | ASM2 162.000 MHz | AIS2 162.025 MHz |
 |---|---:|---:|---:|---:|

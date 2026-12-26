@@ -8,12 +8,6 @@ The buoy receives all three readings from a seabed sensor. The
 operator ashore sees only two. How can you find the missing reading
 without guessing which link failed?
 
-In this tutorial you will build the path one step at a time.
-First calculate when a frame should arrive. Then follow a reading
-through a queue, compare the cost of light and sound, and give the
-buoy an intermittent connection to shore. Finally check whether
-the animation tells the same story as the application counters.
-
 1. **Send three packets to a buoy.** Predict when the last bit of each
    packet will arrive.
 2. **Forward the readings to shore.** Slow down the buoy and find out

@@ -90,8 +90,8 @@ subsea trajectory. Both moving nodes replay BonnMotion traces from
    :width: 100%
    :alt: Side view of Calypso at the surface with a wake behind the stern.
 
-   Qtenv tracking Calypso at roughly 6 s. Visual details—the wake, sunlight,
-   vehicle lamps, and seabed relief—enhance spatial context without entering
+   Qtenv tracks Calypso at about 6 s. The wake, sunlight, vehicle lamps and
+   seabed relief help you follow the vehicle. They have no effect on
    propagation or energy calculations.
 
 Both **Dive** and **Sunset** set ``animationSpeed = 12`` so the camera reaches

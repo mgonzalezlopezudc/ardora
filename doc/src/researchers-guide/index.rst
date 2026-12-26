@@ -9,11 +9,10 @@ In an ARDORA experiment with four sensors, carrier sensing improved
 delivery by **30 percentage points** on average. Is that enough
 evidence to change the fleet?
 
-Each pair uses the same four sensors and the same times at which readings
-become ready. Only the access rule changes. We will measure the gain for each
-pair, estimate the uncertainty across pairs and check the receiver against
-independent references. Then we will write a result another researcher can
-reproduce.
+In each pair of runs, the same four sensors have readings ready at the
+same times. Only the access rule changes. The five pairs give five
+estimates of the gain. How much do they vary, and how much confidence can
+you place in the receiver model?
 
 Why the starting times matter
 ------------------------------
@@ -59,7 +58,7 @@ From a comparison to a claim
 **Prerequisites.** Follow :doc:`/install` and keep the same release builds of
 INET and ARDORA throughout a campaign. Run the commands in this guide from the
 ARDORA root with OMNeT++, INET, and ARDORA loaded. The paired analysis also
-requires SciPy—record its version alongside your results.
+requires SciPy. Record its version alongside your results.
 
 .. toctree::
    :maxdepth: 1

@@ -117,12 +117,11 @@ moves forward to 45.013 s, saving 9.6 s at the receiving application. In both
 runs, sender confirmation follows roughly 480 ms later (dropping from 20.093 s
 to 10.493 s elapsed).
 
-On the downlink, the coast station submits 15,000 bytes to ship 1 at 82 s.
-Adaptation advances delivery from 95.733 s to 91.733 s—a 4 s improvement—yet
-sender confirmation moves only from 95.893 s to 93.493 s, a saving of 2.4 s
-(13.893 s down to 11.493 s elapsed). Because the final acknowledgment rides on
-its own scheduled return opportunity, finishing the data bursts earlier can
-leave a longer wait before that acknowledgment slot arrives.
+The coast station submits 15,000 bytes to ship 1 at 82 s. With adaptation,
+delivery moves from 95.733 s to 91.733 s, a gain of 4 s. Confirmation at
+the sender moves from 95.893 s to 93.493 s, a gain of only 2.4 s (13.893 s
+down to 11.493 s elapsed). The final acknowledgment needs its own slot.
+Finishing the data sooner can leave the ship waiting longer for that slot.
 
 As a follow-up experiment, repeat both runs with a much shorter upload and
 inspect how many bytes remain by the time the first CQI recommendation takes

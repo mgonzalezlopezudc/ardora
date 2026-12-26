@@ -45,21 +45,16 @@ actual position at the end of the gap.
 Diagnostic workflow: where did a missing position go?
 -----------------------------------------------------
 
-A ship can be steaming smoothly through a harbor while its symbol on a shore
-display freezes in place. To find the root cause quickly, always work backward
-from the shore tracker down to the transmitter:
+If a ship keeps moving while its symbol freezes on the shore display, work
+back from the tracker to the transmitter.
 
-1. **Tracker layer:** If a recent report was decoded, verify whether its
-   position fields were actually valid (an unavailable position never refreshes
-   a retained fix).
-2. **Physical receiver:** If no report decoded, check whether RF bursts
-   physically reached the antenna—they may have dropped below sensitivity or
-   overlapped an interfering transmission during the training sequence.
-3. **Channel access and propagation:** If no burst arrived at all, inspect the
-   vessel's TDMA slot schedule, reporting interval, and over-water propagation
-   geometry.
+1. **Tracker.** Did the last decoded report contain a valid position?
+   An unavailable position leaves the previous fix in place.
+2. **Receiver.** If the receiver decoded nothing, check whether a burst
+   reached the antenna. Was it below sensitivity? Did another transmission
+   overlap the training sequence?
+3. **Transmitter and path.** If no burst arrived, check the vessel’s TDMA
+   slots, reporting interval and the geometry of the path over water.
 
-Each showcase in the list above isolates one link in this diagnostic chain.
-Once you are ready to study how non-safety application traffic shares a
-vessel's VHF radios without crowding AIS, continue with
-:doc:`../vdes/asmoffloading/doc/index`.
+To see how a vessel can share its VHF radios with application traffic while
+keeping AIS slots available, try :doc:`../vdes/asmoffloading/doc/index`.

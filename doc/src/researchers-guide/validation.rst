@@ -4,10 +4,9 @@ Checking a packet receiver against independent references
 .. image:: ../chapter-art/photorealistic/where-a-packet-disappears.svg
    :alt: Check sensitivity before interpreting packet errors. Even an eligible signal can fail to decode.
 
-A packet is missing. Did too little power reach the antenna, or
-did the receiver reject a signal it could hear? This chapter checks
-the two decisions separately. You will reproduce six ARDORA reference
-cases and learn which observations require a different experiment.
+A packet is missing. Did too little power reach the antenna, or did the
+receiver reject a signal it could hear? ARDORA’s six reference cases let
+you check received power and packet error sampling separately.
 
 A power calculation and a probability
 --------------------------------------
@@ -111,9 +110,10 @@ bounds.
 The runner converts each positive watt sample via
 :math:`10\log_{10}(P_{\text{W}}) + 30` and checks agreement within **0.0005 dB**
 (half the last published decimal place) against the recorded
-:doc:`link budgets </showcases/wireless/maritimepropagation/doc/index>`. The two
-samples repeat a stationary link; they check determinism, not independent sea
-states.
+:doc:`link budgets </showcases/wireless/maritimepropagation/doc/index>`. Both
+samples come from the same stationary link. They test repeatability under
+fixed conditions. Measuring variation across sea states would require
+independent observations in different conditions.
 
 Separate travel time from packet delay
 --------------------------------------
@@ -145,15 +145,16 @@ separation of 20, 1,000 or 3,000 m. At each separation, try both sound speeds
 gives 3 × 2 × 2 = 12 cases. Use the sloping distance between the endpoints for
 the travel time.
 
-* **Cutoff check:** At 3,000 m, the −80 dBm threshold drops all three datagrams
-  at both sound speeds, while −130 dBm delivers all three at every range and
-  speed. Keep mean delay **undefined** in zero-delivery cells—substituting zero
-  would make a broken link look instantaneous.
-* **Overhead invariance check:** For the six full-delivery controls, compute
-  slant range :math:`d = \sqrt{x^2 + 15^2}`, divide by sound speed :math:`c`,
-  and subtract that travel time from application delay. The residual
-  serialization and processing time stays constant to within **10 ns** across
-  the entire grid—verify ``delay_offset_span_s`` in ``sensitivity.json``.
+* At 3,000 m, the −80 dBm threshold drops all three datagrams at both
+  sound speeds. At −130 dBm, all three arrive at every range and speed.
+  Leave mean delay **undefined** when nothing arrives. A zero would make a
+  broken link look instantaneous.
+* For the six controls at −130 dBm, compute the slant range
+  :math:`d = \sqrt{x^2 + 15^2}` and divide by the sound speed :math:`c`.
+  Subtract this travel time from the application delay. The remaining
+  time for serialization and processing varies by less than **10 ns** across
+  the controls. Check ``delay_offset_span_s`` in ``sensitivity.json``.
 
-Once your receiver and link budgets pass qualification, continue to
-:doc:`reporting` to package evidence tiers, provenance, and plots.
+In :doc:`reporting`, use these results to explain which parts of your
+experiment you checked independently and what a reader would need to
+repeat it.

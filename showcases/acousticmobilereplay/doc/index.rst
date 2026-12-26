@@ -48,29 +48,25 @@ Any translation shared by both platforms cancels out identically. At a constant
 150 m separation and sound speed c = 1,500 m/s, the direct-path
 delay stays fixed at 100 ms.
 
-Now suppose the receiver instead opens the range by 1 m every second. At
-1,500 m/s, each extra meter adds roughly 0.667 ms of travel time, so over eight
-seconds the delay grows by only about 5.3 ms. On a plot of absolute arrival
-times, a 5.3 ms drift would be dwarfed by the multi-second gaps between packets.
-Plotting **arrival time minus departure time** for corresponding signal edges
-brings that subtle drift cleanly into focus.
+If the receiver moves away by 1 m each second, each extra metre adds about
+0.667 ms of travel at 1,500 m/s. Over eight seconds the delay grows by
+about 5.3 ms. That change is easy to miss when packets arrive seconds
+apart. Plot **arrival time minus departure time** using the same edge of
+each signal at both ends.
 
-Because a time-indexed channel replay samples the acoustic environment at
-discrete timestamps, it holds the most recent snapshot constant between updates
-(a *zero-order hold*). As a result, even a perfectly smooth trajectory can
-produce staircase steps in replayed delay or gain. Marking the snapshot instants
-on your plot immediately distinguishes sampling discretization from physical
-motion; finer snapshot spacing shrinks those steps without changing the
-underlying tracks.
+The replay uses the most recent channel snapshot until the next one
+arrives (a *zero-order hold*). Even with smooth motion, delay or gain can
+change in steps. Mark the snapshot times on your plot, then try shorter
+intervals with the same tracks to see how much of each step comes from
+sampling.
 
 Keeping motion and channel data consistent
 ------------------------------------------
 
-Every mobile channel replay relies on two coupled inputs that must describe the
-same physical experiment: the node trajectories :math:`\mathbf{p}(t)` and the
-channel state experienced by a signal departing at time :math:`t`. A simulation
-can appear to succeed while producing misleading results if the mobility module
-follows one track while the channel table was generated for another.
+Check that the node trajectories :math:`\mathbf{p}(t)` match the tracks
+used to generate the channel table. Otherwise a signal departing at time
+:math:`t` can encounter the channel for a different position, even if the
+run finishes successfully.
 
 The :ned:`MobileChannelReplay` network pairs a surveyor and a logger, each equipped
 with an acoustic interface. A UDP application sends a 16-byte observation at 1,
@@ -86,20 +82,18 @@ coordinate alone never proves that the acoustic link geometry has changed.
 In ``Imported``, the radio medium owns the channel dataset and maps endpoint
 ``a`` to the surveyor radio and endpoint ``b`` to the logger radio. Each
 :ned:`MobileAcousticMobility` instance reads its own trajectory directly from that
-same dataset, guaranteeing lockstep alignment. The ``Analytical`` control uses
-`BonnMotionMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to replay the identical positions while computing
-direct-path propagation analytically. Always verify the endpoint identifier
-mapping before interpreting power measurements.
+same dataset. In the ``Analytical`` control, the mobility model extends
+`BonnMotionMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to replay the same positions.
+The medium calculates the direct path. Check the endpoint IDs before
+interpreting the received power.
 
 Reading one observation end to end
 ----------------------------------
 
-Trace the first packet across the link: its leading edge leaves the surveyor at
-1.000 s and reaches the logger at 1.100 s. For a 10 ms frame, the trailing edge
-arrives at 1.110 s—the earliest instant at which the logger holds the complete
-packet. Keeping this distinction in mind prevents off-by-frame-duration
-discrepancies when comparing physical-layer propagation traces against
-application-layer delivery logs.
+The first packet starts leaving the surveyor at 1.000 s. Its leading edge
+reaches the logger at 1.100 s. The frame takes 10 ms to send, so the
+logger has the complete packet at 1.110 s. Use the first arrival for
+propagation delay and the second for comparison with the application log.
 
 The transmitter sends :math:`P_{\mathrm{tx}} = 1\,\mu\text{W}`. Multiply by
 the imported power gain G = 0.000040 to obtain 40 pW at the receiver. With a
@@ -111,9 +105,9 @@ signal-to-noise-and-interference ratio (SNIR) is
    \mathrm{SNIR} = \frac{G\,P_{\mathrm{tx}}}{N}
    = \frac{0.000040 \times 1\,\mu\text{W}}{1\text{ pW}} = 40 \approx 16\text{ dB}.
 
-Although the analytical medium yields the exact same 100 ms delay, its power
-gain is nearly thirteen times larger—a dramatic difference that a comparison
-based solely on UDP packet delivery counts would miss completely.
+Both models give the same 100 ms delay. The analytical model predicts
+nearly thirteen times the power gain. Counting UDP deliveries alone would
+miss that difference.
 
 The second experiment below switches to a BELLHOP-generated dataset with two
 multipath rays. Its effective channel uses the first arrival as the propagation
@@ -139,17 +133,15 @@ Run from
 Results
 -------
 
-Both configurations deliver all three observations with a constant 100 ms
-propagation delay. The imported gain of 0.00004 produces a linear SNIR of 40,
-whereas the analytical gain of approximately 0.000517 yields a linear SNIR of
-517, confirming that the synthetic imported gain governs the replayed link
-budget.
+Both configurations deliver all three observations with a propagation
+delay of 100 ms. The imported gain of 0.00004 gives a linear SNIR of 40.
+The analytical gain of about 0.000517 gives 517.
 
 Inspecting replayed acoustic packets in Qtenv
 ---------------------------------------------
 
-Run ``Analytical`` in Qtenv to ``25 s`` to follow the series of mobile survey
-packets in Qtenv's bottom packet log:
+The default run ends at 12 s after three packets. To see the five packets
+in the Qtenv capture, extend ``Analytical`` to ``25 s``.
 
 .. figure:: media/qtenv-mobilereplay-packets.png
    :align: center
@@ -159,17 +151,17 @@ packets in Qtenv's bottom packet log:
    Live Qtenv view of ``Analytical`` at ``25 s``. Events ``#29`` through
    ``#301`` log ``survey-observation-0`` through ``survey-observation-4``
    every 5 s from ``surveyor`` (``10.0.0.1:1025``) to ``logger``
-   (``10.0.0.2:5000``) over UDP; opening each packet confirms identical UDP/IPv4
-   headers while the underlying channel snapshot updates its gain and delay.
+   (``10.0.0.2:5000``) over UDP. Open the packets to compare the UDP/IPv4
+   headers. The two vehicles stay the same distance apart.
 
 What changes when the receiver moves away?
 ------------------------------------------
 
-In the companion ``generated.ini`` study, the receiver pulls away from 150 m to
-160 m so that every packet departure lands squarely on a snapshot tick at the
-exact same distance in both models. While the analytical model evaluates a
-single direct path, the generated dataset takes the first BELLHOP arrival for
-delay and sums the powers of two eigenrays.
+In the companion ``generated.ini`` study, the receiver moves from 150 m to
+160 m away. Each packet departs at a snapshot time, so both models use the
+same distance. The analytical model uses one direct path. The generated
+dataset takes the first BELLHOP arrival for delay and sums the powers of
+two eigenrays.
 
 .. figure:: figures/gain.svg
    :width: 100%
@@ -179,10 +171,9 @@ delay and sums the powers of two eigenrays.
    microsecond. The bars share a zero origin. At 1 s the analytical
    gain is about 5.9 times the generated gain.
 
-Both moving runs deliver all three observations, again illustrating why delivery
-counts alone mask large differences in received power. Run the two fixed
-configurations alongside them to isolate the channel-model difference from node
-motion:
+Both moving runs deliver all three observations. To separate the effect of
+motion from the choice of channel model, repeat the comparison with the
+two fixed configurations.
 
 .. code-block:: sh
 

@@ -54,9 +54,8 @@ reckoning advances that fix forward along the reported velocity
 
    \hat{\mathbf{p}}(t) = \mathbf{p}_0 + \mathbf{v}_0 (t - t_0).
 
-At v = 5 m/s, a ship covers 100 m in
-20 s—so on a steady straight leg, dead reckoning removes
-nearly all of the reporting lag.
+At v = 5 m/s, a ship covers 100 m in 20 s. On a straight leg at constant
+speed, dead reckoning removes nearly all of that lag.
 
 Now suppose the vessel executes a 90° turn immediately after transmitting its
 report while maintaining the same speed. After Δt = 20 s,

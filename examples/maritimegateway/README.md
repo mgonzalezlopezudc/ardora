@@ -3,8 +3,7 @@
 How much later does a reading reach shore if you replace a cable
 with a radio? The sensor sends a UDP observation to a buoy 150 m
 above it. Both networks use the same source, gateway and sink.
-The acoustic and surface subnets are separate, so the buoy creates
-a new datagram for the last hop.
+The acoustic and surface links use separate subnets.
 
 `MarineObservationSource` gives each sample a sequence number.
 `MarineObservationGateway` creates a new packet for the second leg. Find the
@@ -27,6 +26,7 @@ configured maximum observation payload is 205 bytes, accounting for the IPv4,
 UDP and observation headers. The radio medium's 1500 m/s propagation speed
 gives 0.1 seconds of propagation delay over the 150 m acoustic path.
 
-The observations and link parameters are synthetic. Sink uniqueness counters
-and gateway submission counters can be inspected in the scalar results. A
-gateway submission records handoff to UDP, while the sink reports arrivals.
+The observations and link settings are synthetic. Compare the gateway’s
+submission count with the sink’s unique arrivals in the scalar results.
+The first counts handoffs to UDP. Only the second tells you how many
+distinct readings reached shore.

@@ -98,10 +98,9 @@ at 1, 6, and 11 s:
            --result-dir="results/$c"
    done
 
-Inspect ``logger.app[0] packetReceived:count`` in the scalar files: the
-generated case delivers all three reports, illustrating once again that a
-packet delivery count alone cannot reveal which channel model supplied the
-underlying propagation parameters.
+Check ``logger.app[0] packetReceived:count`` in the scalar files. The
+generated case delivers all three reports. To identify which channel
+supplied the propagation parameters, inspect the link data.
 
 Regenerating the data
 ---------------------
@@ -127,12 +126,10 @@ solver):
 Inspecting the link before trusting the packets
 -----------------------------------------------
 
-At 11,520 Hz, the generated table row from ``a`` to ``b`` reports a delay of
-100.000001 ms, an effective power gain of 0.0000881125, and an RMS delay spread
-of 0.442466 ms. Although the analytical model predicts virtually the same
-first-arrival travel time, its power gain is roughly 0.000516526—nearly six
-times larger. Close agreement on propagation delay says very little about
-received signal power.
+At 11,520 Hz, the row from ``a`` to ``b`` gives a delay of 100.000001 ms, an
+effective power gain of 0.0000881125 and an RMS delay spread of 0.442466 ms.
+The analytical model predicts almost the same first arrival but nearly six
+times the power gain (about 0.000516526).
 
 The generator saves the BELLHOP inputs and the arrival of each
 ray. ARDORA reads one normalized row for the link. The receiver

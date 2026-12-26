@@ -66,18 +66,16 @@ indicators:
 
    ardora --release -u Qtenv -i images -c SyntheticTraffic -r 0
 
-Zoom out first to locate the shore station and buoy, then zoom in on the two
-vessels northwest of A Coruña—the container-carrying cargo ship and the tanker
-with its two circular deck tanks. Each vessel displays three distinct cues:
-its trail records past positions, its bow shows body orientation, and its
-velocity arrow projects instantaneous motion forward. Pause the simulation
-shortly before 540 s and predict where each velocity arrow will vanish.
+Zoom out to find the shore station and buoy. Northwest of A Coruña, zoom in
+on the cargo ship carrying containers and the tanker with two circular deck
+tanks. The trail shows where each ship has been, the bow shows where it
+points and the arrow shows its current velocity. Pause just before 540 s.
+Where do you expect each arrow to disappear?
 
-Because the last two cargo fixes repeat identical coordinates—and the tanker
-shares the same dwell window—both vessels remain stationary for 180 s. Keep
-this dwell in mind when summarizing trajectories: a stopped ship accumulates
-many identical time samples at its endpoint, pulling a time-averaged position
-away from the geometric midpoint of its route.
+The last two cargo fixes have the same coordinates. The tanker stops for the
+same 180 s. If you average positions sampled at regular intervals, those
+repeated fixes pull the average towards the endpoint of each route, away
+from its geometric midpoint.
 
 Check the underlying coordinates
 --------------------------------
@@ -90,11 +88,9 @@ headlessly with vector recording enabled:
    ardora --release -u Cmdenv -c SyntheticTraffic -r 0 \
        '--**.position*.result-recording-modes=default,+vector'
 
-Plot ``positionX``, ``positionY``, and ``positionZ`` (all in meters) for
-either vessel. Because the simulator tracks positions in ECEF rather than a
-flat map plane, ``positionZ`` changes as a ship moves north even at constant
-altitude—and all three coordinates flatten into horizontal lines during the
-180 s dwell.
+Plot ``positionX``, ``positionY`` and ``positionZ`` in metres for either
+ship. In ECEF coordinates, ``positionZ`` changes as the ship moves north
+even at constant altitude. All three traces flatten during the 180 s stop.
 
 For recorded tracks, follow ``examples/ais/imported-fleet.md``. Use the same
 UTC time window for every vessel. Keep the position fixes on either side of

@@ -81,9 +81,9 @@ propagation delay, the hop latency is:
    \Delta t_{\text{hop}} = \frac{8 \times 94\text{ B}}{10^6\text{ bit/s}} + 1\text{ ms}
    = 0.752\text{ ms} + 1\text{ ms} = 1.752\text{ ms}
 
-Consequently, the sink receives the bundle at 25.001752 s—1.752 ms after the
-25 s submission. Accounting only for the single application payload byte would
-miss almost the entire serialization overhead.
+The sink receives the bundle at 25.001752 s, just 1.752 ms after submission
+at 25 s. Counting only the single byte of application data would miss almost
+all the time spent sending the frame.
 
 What the bundle agent stores
 ----------------------------
@@ -113,17 +113,16 @@ eligible bundle from one that has no data to send.
    :language: ini
    :lines: 31-37
 
-Because the expiry check always evaluates the bundle's original creation
-timestamp and lifetime, even a freshly received copy at the relay inherits the
-same deadline. If both the source and the relay retain a copy of the same
-bundle, those two copies can expire independently—meaning two expiry events in
-the logs do not imply two distinct lost application records.
+Every copy keeps the bundle’s original creation time and lifetime. If the
+source and relay each retain a copy, each can log its own expiry at the same
+deadline. Two expiry events can therefore refer to one lost application
+record.
 
 Inspecting a store-and-forward bundle in Qtenv
 ----------------------------------------------
 
-Run ``Delivered`` in Qtenv until ``5.002 s``—the instant Contact 1 opens—to
-watch the convergence layer hand the serialized bundle across the first hop:
+Run ``Delivered`` in Qtenv until ``5.002 s``. When Contact 1 opens, watch
+the convergence layer hand the serialized bundle across the first hop.
 
 .. figure:: media/qtenv-dtn-bundle.png
    :align: center
@@ -206,13 +205,11 @@ The source creates the bundle at 1 s with a 40 s lifetime. Because the model
 evaluates bundle age in whole milliseconds and expires a bundle once its age
 strictly exceeds the lifetime, the first expired tick is 41.001 s.
 
-All four policies deliver the on-time offer, and all four miss the late one.
-The decisive difference appears in the **source submission count**: static
-routing, blind replication, and Spray each transmit once in the late run,
-expending contact capacity on a doomed bundle. Scheduled routing inspects both
-contacts, determines that no feasible path exists before 41.001 s, and submits
-zero times—conserving link and relay storage resources even though the final
-delivery count is identical.
+All four policies deliver the on-time offer and miss the late one. Compare
+**source submission counts** for the late offer. Static routing, blind
+replication and Spray each send once. Scheduled routing checks both contacts
+and finds no path that can deliver before 41.001 s. It submits nothing,
+saving link capacity and storage at the relay.
 
 .. code-block:: sh
 

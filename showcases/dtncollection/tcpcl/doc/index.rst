@@ -89,21 +89,19 @@ MRU :math:`M_{\text{seg}}`, the sender splits it into
 segments, provided the bundle satisfies the whole-transfer admissibility bound
 :math:`S \le M_{\text{xfer}}`.
 
-In case 0, the receiver permits a 59-byte segment (:math:`M_{\text{seg}} = 59`),
-so the 59-byte bundle travels in one segment. In case 1, the receiver restricts
-:math:`M_{\text{seg}} = 19\text{ B}`, yielding
-:math:`N_{\text{seg}} = \lceil 59 / 19 \rceil = 4` segments—three full 19-byte
-segments (57 bytes) followed by a final 2-byte segment—and recording
-``receivedSegments 4``. Although the receiver's TCP socket reads only 7 bytes
-at a time, TCPCLv4 framing cleanly reconstructs the 19-byte segments regardless
-of how the stream reads align.
+In case 0 the 59-byte bundle fits in one segment (:math:`M_{\text{seg}} =
+59`). In case 1 the receiver sets :math:`M_{\text{seg}} = 19\text{ B}`, so
+:math:`N_{\text{seg}} = \lceil 59 / 19 \rceil = 4`. Three full 19-byte
+segments carry 57 bytes and the last carries 2 bytes. Look for
+``receivedSegments 4``. The TCP socket reads only 7 bytes at a time. TCPCLv4
+uses its own framing to recover each segment across those reads.
 
-By contrast, **case 5** restricts the **Transfer MRU** to
-:math:`M_{\text{xfer}} = 58\text{ B}`. Because S = 59 > 58, no amount of
-segmentation can make the bundle eligible; the sender records zero sent
-segments. In **case 2**, the transfer is permitted on the wire, but the
-receiving bundle agent has only 1 byte of storage—causing a rejected transfer
-at the bundle layer with no acknowledgment.
+In **case 5** the **Transfer MRU** limits the whole transfer to
+:math:`M_{\text{xfer}} = 58\text{ B}`. The 59-byte bundle exceeds that
+limit even if split into smaller segments. The sender records zero
+segments sent. In **case 2** the transfer fits on the wire, but the
+receiving bundle agent has only 1 byte of storage. It rejects the transfer
+without acknowledging it.
 
 Putting a clock on the transfer
 -------------------------------
@@ -117,12 +115,11 @@ Connection setup begins after a 2 s delay:
 * In **case 4**, a 1 ms session timeout aborts session establishment, producing
   a transport-level failure with no delivery.
 
-Similarly, **cases 7 and 9** hold the keepalive parameters fixed while doubling
-the one-way link delay from 600 ms to 1,200 ms. Case 7 completes and
-acknowledges the transfer, whereas case 9 triggers a receiver idle timeout and
-delivers nothing. To a coarse inactivity timer, a slow link is
-indistinguishable from a stalled peer—and these cases isolate session failure
-without assuming automatic resumption of a partial transfer.
+**Cases 7 and 9** keep the same keepalive settings and double the one-way
+delay from 600 ms to 1,200 ms. In case 7 the receiver acknowledges the
+completed transfer. In case 9 its idle timer expires and nothing arrives at
+the application. The timer cannot distinguish a slow link from a stalled
+peer. Neither case assumes that a partial transfer resumes automatically.
 
 Counting delivered application records
 --------------------------------------

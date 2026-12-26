@@ -4,12 +4,11 @@ A paired comparison of underwater access protocols
 .. image:: ../chapter-art/photorealistic/a-matched-pair.svg
    :alt: With the same 40 packets in the first pair of runs, sending immediately delivers 20 and listening before sending delivers 40.
 
-A change in channel access improves reception by ten percentage
-points. Would that justify the energy spent listening? Use ten
-points as an illustrative target. This chapter estimates the
-delivery gain from five pairs of ARDORA runs and shows how to
-choose a larger sample. A battery budget also needs a separate
-measurement of listening energy.
+Suppose you would consider switching protocols for a gain of ten
+percentage points in delivery. How sure can you be that listening before
+sending clears that target? Start with five pairs of ARDORA runs to
+estimate the gain and plan a larger study. To decide whether the gain
+justifies the battery cost, measure listening energy separately.
 
 Why pair the runs?
 ------------------

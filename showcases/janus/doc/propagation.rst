@@ -49,9 +49,9 @@ propagation delay:
 
    \tau = t_{\text{rx,start}} - t_{\text{tx,start}} = t_{\text{rx,end}} - t_{\text{tx,end}} = \frac{d}{c}.
 
-Both differences yield the exact same travel time. By contrast, subtracting the
-start of transmission from the *end* of reception adds the entire 1.1 s frame
-duration—an error that at 1,500 m/s would inflate a range estimate by 1,650 m.
+Both differences give the same travel time. Timing from the start of
+transmission to the *end* of reception includes the 1.1 s frame duration. At
+1,500 m/s that would add 1,650 m to the range estimate.
 
 Now reduce the sound speed. Both ends of the reception interval should move
 later by the extra travel time :math:`\Delta \tau`. The interval stays 1.1 s
@@ -76,12 +76,10 @@ much power arrives.
    :language: ini
    :lines: 23-30
 
-The buoy's application start time is set to 31 s—past the 30 s simulation
-horizon—so the buoy remains a pure listener throughout the run. Both nodes
-share identical horizontal coordinates and differ only in height, forming a
-strictly vertical path; the showcase projects height onto the Qtenv canvas so
-the two icons appear separated even though their physical :math:`y` coordinates
-are identical.
+The buoy listens for the entire 30 s run because its application is set to
+start at 31 s. The two nodes sit directly above one another. Qtenv projects
+height onto the canvas so you can see both icons even though their physical
+:math:`y` coordinates coincide.
 
 Where the first 3.4 seconds go
 ------------------------------
@@ -102,11 +100,11 @@ To verify this timeline in the event log, locate the transmission start on node
 identifier carried by the reception object. Avoid matching by local application
 event numbers, because the two nodes maintain independent counters.
 
-As a quick check of your intuition, imagine doubling the range to 300 m in the
-1,500 m/s scenario while keeping the channel idle. Provided the buoy can still
-decode the weaker signal, the first packet finishes at 3.5 s—not 6.8 s—because
-only the 100 ms propagation leg doubles while :math:`T_{\text{listen}}` and
-:math:`T_{\text{tx}}` stay unchanged.
+Double the range to 300 m at 1,500 m/s and keep the channel idle. Only the
+100 ms travel time doubles. Both :math:`T_{\text{listen}}` and
+:math:`T_{\text{tx}}` stay the same. If the buoy can still decode the weaker
+signal, the first frame finishes arriving at 3.5 s. Doubling the entire
+delivery time to 6.8 s would count listening and transmission twice.
 
 Run the following commands from
 ``showcases/janus`` using run 0 for the comparison.
@@ -142,10 +140,10 @@ delivers the packet when the last bit arrives.
      - 2.303448276 s
      - 3.403448276 s
 
-Dividing 150 m by 1,500 m/s and 1,450 m/s yields propagation delays of 100 ms
-and approximately 103.448 ms, respectively—a shift of about 3.448 ms. Both the
-first transmission timestamp and the 1.1 s frame duration remain invariant, and
-the buoy application delivers six packets in each 30 s run.
+Over 150 m, sound takes 100 ms at 1,500 m/s and about 103.448 ms at 1,450
+m/s. The 3.448 ms shift comes entirely from travel time. The first
+transmission starts at the same time in both runs, each frame lasts 1.1 s
+and the buoy application receives six packets in each 30 s run.
 
 .. figure:: figures/propagation.svg
    :alt: The first-packet propagation delay is 100 milliseconds at 1500 metres per second and 103.448 milliseconds at 1450 metres per second.

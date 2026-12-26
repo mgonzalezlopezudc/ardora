@@ -161,11 +161,10 @@ Comparing the results
      - 0.13568 W
      - 2.7840 J
 
-Splitting the 72-byte report costs the sensor an additional 0.5436 J—about 35%
-of its entire one-report budget—and adds 0.0604 J at the buoy. Subtracting the
-1.0000 J silent control from the pair energy and dividing by 72 delivered bytes
-yields roughly 16.4 mJ/byte for a single packet versus 24.8 mJ/byte when split
-in two.
+Splitting the 72-byte report costs the sensor an extra 0.5436 J, about 35%
+of its energy for one report. The buoy spends another 0.0604 J. Subtract the
+1.0000 J silent control from the pair’s energy and divide by 72 delivered
+bytes. One packet costs about 16.4 mJ/byte and two cost 24.8 mJ/byte.
 
 **Try changing the observation period.** Extend the simulation to 10 s without
 changing the application stop times: each node will spend an extra 0.5 J

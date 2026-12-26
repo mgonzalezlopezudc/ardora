@@ -13,12 +13,11 @@ Sound crosses that distance in a tenth of a second. Why does the
 buoy wait more than a second for the reading? Would an optical
 modem save time and battery power?
 
-This chapter separates transmission time from propagation delay.
-We will calculate the energy cost of a second frame, find the range
-at which a quieter acoustic band loses its advantage and work out
-how accurately an optical transmitter must point. Then we will
-assemble the links in ARDORA and choose a channel and receiver for
-each experiment.
+How long does the modem spend sending the frame? Split the reading into
+two packets and see how much extra time and energy the second set of
+headers and preamble costs. For a longer link, compare noise and
+absorption in two acoustic bands. For a short optical link, check how
+accurately the transmitter must point at the receiver.
 
 Transmission time and propagation delay
 ---------------------------------------
@@ -438,14 +437,13 @@ This replaces the direct path. The :ref:`echo calculator
 produces only the selected one.
 
 **Imported stationary channels.** To replay a changing channel between
-fixed nodes, run ``TimeIndexedChannel`` in
-``examples/acousticchannels``. An imported channel file maps ordered endpoint
-pairs to complex gain and propagation delay across specified timestamps and
-frequencies. Use ``endpointBindings`` to bind dataset IDs to INET radio
-modules—making sure to bind *every* endpoint, including silent receivers. In
-``TimeIndexedChannel``, departures at 1, 6, and 11 s experience delays of 100,
-100, and 120 ms respectively; always check which time snapshot was selected
-before tuning transmit power.
+fixed nodes, run ``TimeIndexedChannel`` in ``examples/acousticchannels``.
+The file gives complex gain and propagation delay for each ordered pair of
+endpoints at specific times and frequencies. Use ``endpointBindings`` to
+match every endpoint ID to an INET radio module, including silent
+receivers. In ``TimeIndexedChannel``, departures at 1, 6 and 11 s have
+delays of 100, 100 and 120 ms respectively. Check which snapshot the model
+used before tuning transmit power.
 
 **Moving endpoints.** Compare ``Analytical`` with ``Imported`` in
 ``showcases/acousticmobilereplay``. A channel snapshot gives the delay and
@@ -490,13 +488,14 @@ Match the receiver model to the question your simulation asks:
   length, center frequency, bandwidth, profile ID, and the chosen SNIR
   statistic (frame-mean vs. frame-minimum SNIR) match the table's definition.
 
-Follow the :doc:`receiver validation guide <../researchers-guide/validation>` or run
-``SyntheticPer01`` in ``tests/validation/acoustic``. Dividing ``PER failures``
-by ``PER attempts`` on ``receiver.receiver`` in run 0 (seed 42) yields 1,022
-failures out of 10,000 attempts—note that signals rejected earlier (for
-instance, below sensitivity) increment neither counter. Review the :doc:`three
-synthetic profiles </showcases/underwater/reception/doc/index>` before
-plugging in your own sea-trial table.
+Follow the :doc:`receiver validation guide
+<../researchers-guide/validation>` or run ``SyntheticPer01`` in
+``tests/validation/acoustic``. Read ``PER failures`` and ``PER attempts``
+on ``receiver.receiver``. Run 0 (seed 42) gives 1,022 failures in 10,000
+attempts. Signals rejected before an attempt, for example below
+sensitivity, increment neither counter. Compare the :doc:`three synthetic
+profiles </showcases/underwater/reception/doc/index>` before using your
+own sea-trial table.
 
 Optical links in ARDORA
 -----------------------
@@ -514,10 +513,9 @@ in ``examples/underwateroptical``. To compare energy use, try
    :width: 78%
    :alt: Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup.
 
-   ``OpticalBearer`` in ``showcases/underwateroptical`` opened in Qtenv. When a
-   node carries both acoustic and optical interfaces, always attach them to
-   separate radio media and inspect the routing table—otherwise a successful
-   UDP packet might have silently crossed the other bearer.
+   Qtenv shows ``OpticalBearer`` in ``showcases/underwateroptical``.
+   Attach acoustic and optical interfaces to separate radio media. Check
+   the routing table to see which link carried the UDP packet.
 
 Modelling a moving vehicle in ARDORA
 ------------------------------------

@@ -198,12 +198,12 @@ branch root after deployment.
 
 ## Go further
 
-Use the [learning map](tutorials/maritime/doc/learning-map.rst) to select a
-model, the [Researcher’s guide](doc/src/researchers-guide/index.rst) to design a comparison
-and the [research suite](tests/maritime/README.md) to reproduce
-complete comparisons. Additional studies have their own feature and Python
-requirements. Start with the [maritime guide](doc/src/users-guide/ch-maritime.rst)
-or [developer notes](doc/src/developers-guide/ch-maritime.rst).
+Use the [learning map](tutorials/maritime/doc/learning-map.rst) to choose a
+model and the [Researcher’s guide](doc/src/researchers-guide/index.rst) to
+design a comparison. The [research suite](tests/maritime/README.md) shows
+how to reproduce the runs. Check each study’s feature and Python requirements.
+For the model assumptions, see the [maritime guide](doc/src/users-guide/ch-maritime.rst).
+For implementation details, see the [developer notes](doc/src/developers-guide/ch-maritime.rst).
 
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to

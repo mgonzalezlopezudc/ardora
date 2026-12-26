@@ -8,8 +8,8 @@ The selected event is receipt of the independently specified baseline tuple
 with version 4, class/user ID 1, application type 0, application data
 `0x200000000`, mobility false, schedule false, transmit/receive true and
 forwarding false. Its eight serialized bytes are
-`42 01 02 00 00 00 00 11`. This is a deliberately narrow simulation event
-identity. The gateway must not infer the sender's identity, generation time,
+`42 01 02 00 00 00 00 11`. The tuple identifies only this event
+in the simulation. The gateway must not infer the sender's identity, generation time,
 sensor measurement or a deployment-specific meaning from that tuple. The
 reference vector and ANEP-87 format provenance are in the
 [baseline format evidence](../../../../../tests/protocol/janus/baseline-format.md).

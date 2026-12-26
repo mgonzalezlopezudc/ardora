@@ -12,11 +12,10 @@ An instrument on a mooring takes a reading at 1 s. A survey vessel
 collects it at 5 s and reaches coastal radio coverage at 25 s. By then
 the vessel has left the mooring behind. Can it still deliver the reading?
 
-This chapter explains how data can cross a network that never
-has a complete path at any one instant. We will calculate how the
-order, spacing and capacity of contacts affect a delivery, then
-configure Bundle Protocol agents in ARDORA. Follow one bundle
-through storage, forwarding and the limits imposed by each hop.
+Yes, even if the whole path is never available at once. Delivery depends
+on when the vessel meets each station, in which order and how much data it
+can transfer during each encounter. Configure the Bundle Protocol agents
+in ARDORA to see where they store the reading and when they forward it.
 
 A route through time
 --------------------

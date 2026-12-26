@@ -11,10 +11,9 @@ most ten seconds old. A colleague studying the tide wants the complete
 record at the end of the day. They buy the same instrument. Do they
 need the same service?
 
-This chapter compares three measures of service. Count how many
-readings arrive, how many arrive before their deadlines and how
-long the display stays useful. You will reconstruct all three from
-the same ARDORA trace.
+Compare their needs using one ARDORA trace. Count how many
+readings arrive, how many meet their deadlines and how long the display
+shows a reading the operator can use.
 
 How long does a sample remain useful?
 --------------------------------------

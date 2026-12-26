@@ -10,10 +10,10 @@ An instrument on the seabed takes a temperature reading at 1 s. Sound carries
 it to a buoy, a floating station at the surface. The buoy has the reading by
 3.384 s. How long before someone ashore can use it?
 
-ARDORA brings underwater communication, vessel motion and marine radio into
-one OMNeT++ simulation. Follow one reading from the instrument to the
-operator. You can measure both the time spent sending it and the time spent
-waiting for a ship or satellite to come within reach.
+ARDORA combines underwater communication, vessel motion and marine radio
+in one OMNeT++ simulation. Trace the reading to shore to see how much time
+it spends in transit and how long it waits for a ship or satellite to come
+within reach.
 
 Follow :doc:`install` to build ARDORA and receive three packets at
 a buoy. The :doc:`user guide <doc/src/users-guide/ch-maritime>`
@@ -36,8 +36,8 @@ Choose a first experiment
   the sensors sending the same readings.
 * **At the gateway**, :doc:`find the missing reading in Step 2
   <tutorials/maritime/doc/index>`. Then compare :doc:`two paths to shore
-  <doc/src/users-guide/freshness>` that deliver every reading. How much
-  of the watch does the display show a recent sample?
+  <doc/src/users-guide/freshness>` that deliver every reading. For how much
+  of the watch can the operator see a recent sample?
 
 You can work through the diagrams and the :doc:`interactive calculations
 <tutorials/maritime/doc/explorer>` in a browser. For the experiments you

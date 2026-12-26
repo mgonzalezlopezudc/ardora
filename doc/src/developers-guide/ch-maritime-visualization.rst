@@ -8,11 +8,9 @@ Pause a survey in Qtenv and orbit the camera. Should the vehicle's
 trail acquire another point? Now speed up the run until the vehicle
 can turn between two redraws. Should the turn disappear?
 
-This chapter explains how ARDORA records motion independently of
-the display refresh rate. We will follow a mobility notification
-into a track, connect a pair of send and receive events on the canvas
-and add a transmission to a three-dimensional OpenSceneGraph (OSG)
-scene.
+ARDORA records motion independently of the display refresh rate. Follow a
+mobility notification into a track, then compare how the canvas and the
+three-dimensional OpenSceneGraph (OSG) scene draw a transmission.
 
 Simulation events and display updates
 --------------------------------------
@@ -209,10 +207,11 @@ Follow Vega's broadcast at 60.48 s in the :doc:`VDES showcase
    a ring. Further frames on a path replace its previous snapshot, and
    significant events are pushed to the three-row HUD ticker. No packet or
    transmission pointer is retained.
-4. ``refreshDisplay()`` draws each active path—three glow-layered
-   ``GL_LINE_STRIP`` strokes plus an oriented midpoint ``osg::Cone``
-   arrowhead on reception arcs—and updates ring transforms and arc vertices
-   in place from ``contactPosition()`` as ships move. The screen-space legend
+4. ``refreshDisplay()`` draws each active path with three layers of
+   ``GL_LINE_STRIP`` strokes for the glow. An ``osg::Cone`` arrowhead at the
+   midpoint of each reception arc shows its direction. As ships move, the
+   visualizer uses ``contactPosition()`` to update ring transforms and arc
+   vertices in place. The screen-space legend
    and ticker stay fixed as the user orbits. ``persistence`` controls
    removal. Use ``showcases/maritime-osg-vdes/check.py`` to compare each view
    with the observer-free control, then inspect the geometry in Qtenv.
@@ -243,12 +242,16 @@ the subject subscriptions and its animation speed request.
 Adding an overlay to the 3D scene
 ---------------------------------
 
-:ned:`MaritimeOsgVisualizer` supports four independent opt-in 3D overlays—acoustic
-wavefronts (``radioMediumModule``), directional blue-green optical beam cones
-(``opticalMediumModule``), BPv7 storage beacons and transfer arcs
-(``displayDtnTransfers``), and live 3D ranging fix markers with estimated-to-true
-error vectors (``displayRanging``)—plus a color-coded lower-left HUD swatch bar
-(``displayLegend``) and three-line event ticker (``displayTicker``).
+:ned:`MaritimeOsgVisualizer` lets you switch on four 3D overlays independently.
+
+* ``radioMediumModule`` shows acoustic wavefronts.
+* ``opticalMediumModule`` shows directional blue-green beams as cones.
+* ``displayDtnTransfers`` shows BPv7 storage beacons and transfer arcs.
+* ``displayRanging`` marks each live 3D position fix and draws a vector
+  from the estimate to the true position.
+
+The heads-up display has a colour key in the lower left
+(``displayLegend``) and a three-line event ticker (``displayTicker``).
 
 The ``DTN CUSTODY`` overlay updates the sender's ring on handoff and
 submission. At reception it draws an arc from the most recent sender

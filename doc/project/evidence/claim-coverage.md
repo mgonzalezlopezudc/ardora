@@ -1,8 +1,8 @@
 # Which checks support a claim?
 
-This is a selection of checks for the [project requirements](../requirement/scope.md).
-A link identifies a way to test a claim. Only the run records below report
-standalone results here.
+Use these checks to test selected [project requirements](../requirement/scope.md).
+For results from standalone ARDORA, see the run records after the table.
+A link to a fixture alone tells you how to test the claim.
 
 | Requirement | Observable and control | Evidence |
 |---|---|---|

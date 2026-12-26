@@ -2,7 +2,9 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** —
 
-The terrestrial examples run for 190 seconds in OMNeT++ 6.5.0 with seed set 1. Access delay runs from application submission to the first data burst on RF. Delivery delay runs from submission to the receive indication. Goodput divides delivered application bits by 190 seconds. Grants count RF bursts carrying Message 4, including renewals. Retries count repeated actual data ordinals for the same sending request. TER occupied time sums recorded transmission durations across both physical legs and includes bulletin and signaling bursts.
+The terrestrial examples run for 190 seconds in OMNeT++ 6.5.0 with seed set 1. Measure both delays from application submission. Stop the access clock at the first data burst and the delivery clock at the receive indication. Divide the number of application bits delivered by 190 seconds to get goodput.
+
+Count each transmission of Message 4 as a grant, including renewals. A retry repeats a data fragment with the same ordinal for the same request. For TER airtime, add the transmission durations on both physical legs, including bulletins and signalling.
 
 | Configuration | Access delay by request (s) | Delivery delay by request (s) | Delivered bytes | Goodput (bit/s) | Grants | Repeated RF fragments | TER airtime (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -18,6 +20,9 @@ The coverage run interrupts the initial 60,000-byte request at bulletin expiry a
 The controlled run and a matched run with terrestrial application sends disabled each emit 69 AIS bursts and one ASM burst. AIS airtime differs by about 0.104 ms, the duration of one nominal AIS bit. The matched run retains sixteen bulletin bursts. These observations describe the selected seed and workload.
 
 ## Reproducing the examples
+
+These commands use the original INET fork. For standalone ARDORA, follow the
+[VDES examples](../../../../../examples/vdes/README.md).
 
 ```sh
 cd examples/vdes

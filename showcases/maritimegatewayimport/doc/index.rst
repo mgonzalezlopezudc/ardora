@@ -143,14 +143,13 @@ What would count as a failed replay?
 
 Diagnose paired runs layer by layer:
 
-1. Verify that each source generated four records with identical *(source,
-   sequence)* pairs in both runs—any mismatch signals a workload divergence
-   upstream of the channel.
-2. Compare acoustic flight times and received powers at the buoy—a matching
-   flight time with unexpected power points to the gain table or its units.
-3. Compare shore receipts—an unchanged buoy reception trace paired with a
-   shifted shore delay isolates the difference downstream of the acoustic
-   medium.
+1. Match the four records from each source by *(source, sequence)* across
+   runs. A mismatch means the workloads already differed at the source.
+2. Compare acoustic travel times and received powers at the buoy. If the
+   times agree but the powers differ unexpectedly, check the gain table
+   and its units.
+3. Compare shore receipts. If buoy reception stayed the same but shore
+   delay changed, look downstream of the acoustic link.
 
 In this fixture, the five repetitions (``-r 0..4``) replay the same prescribed
 channel table to confirm invariance against other seeded random choices; they

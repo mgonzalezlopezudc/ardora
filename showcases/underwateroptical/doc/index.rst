@@ -43,11 +43,10 @@ distance :math:`d` yields a circular footprint of radius
 
    r = d \tan\theta.
 
-At d = 10 m with θ = 20°, the beam radius is
-only :math:`r = 10 \tan(20^\circ) \approx 3.64\text{ m}`. Reaching a logger
-displaced 10 m laterally at that same axial distance would require a
-45° half-angle—meaning vehicle heading matters just as much as
-range.
+At d = 10 m and θ = 20°, the beam radius is :math:`r = 10 \tan(20^\circ)
+\approx 3.64\text{ m}`. If the logger moves 10 m sideways at the same axial
+distance, the transmitter needs a 45° half-angle to reach it without
+turning.
 
 Geometric alignment is only the first gate. Inside the illuminated cone, water
 absorption and scattering attenuate optical power exponentially according to the
@@ -62,13 +61,11 @@ however, this line-of-sight model delivers no direct beam to decode at all:
 cranking up transmit power cannot recover a misaligned logger, whereas steering
 the vehicle back onto axis restores the link immediately.
 
-**Choose the denominator before comparing rates.** During the two pre-declared
-optical contact windows (5 s combined), both links deliver 32 bytes—an identical
-6.4 B/s. Evaluated across the full 8 s survey, however, the optical bearer still
-delivers only 32 bytes (4 B/s), while the slower acoustic bearer captures the
-middle 16-byte record as well, reaching 6 B/s. For monitoring missions that
-value completeness alongside latency, inspect missing sequence numbers together
-with per-packet delay.
+During the two planned optical contacts (5 s combined), each link delivers
+32 bytes, or 6.4 B/s. Over the full 8 s survey the optical link still
+delivers just 32 bytes (4 B/s). The slower acoustic link also delivers the
+middle 16-byte record, bringing its rate to 6 B/s. Check which sequence
+numbers are missing before comparing packet delays.
 
 Two interfaces on the same pair of hosts
 ----------------------------------------
@@ -110,16 +107,12 @@ horizontal origin while the logger sits 10 m east looking back along the
 10 m south, and returns it to the origin; setting ``faceForward = false`` keeps
 the optical beam pointing strictly east throughout the lateral excursion.
 
-At 4 s, the separation vector from surveyor to logger is
-(10, -10, 0) m, giving a slant range of
-:math:`d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}` and an off-axis angle
-of 45°. Because both the transmitter's beam and the receiver's
-field of view have 20° half-angles, the 45° offset
-violates both angular constraints simultaneously—rotating only the transmitter
-toward the logger would still leave the receiver looking away. To test the two
-cones independently, widen one half-angle first and then both, and recheck
-received power since angular alignment alone does not guarantee sufficient
-optical link margin.
+At 4 s the vector from surveyor to logger is (10, -10, 0) m. The slant range
+is :math:`d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}`. The 45° offset
+exceeds both the transmitter’s 20° beam half-angle and the receiver’s 20°
+field-of-view half-angle. Turning the transmitter alone leaves the receiver
+looking away. Widen one half-angle, then both. Check received power after
+each change. Even an aligned signal may be too weak to decode.
 
 The extra 4.14 m adds only 2.76 ms of travel at 1,500 m/s. Most of the roughly
 170 ms application delay comes from putting the bits on the acoustic channel

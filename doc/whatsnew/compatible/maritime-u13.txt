@@ -1,3 +1,3 @@
 Prepare survey missions and account for propulsion energy
 
-Generate depth-aware survey tracks, extend drift with through-water velocity, and account for configured propulsion phases. Verify motion and energy against independent fixtures and deliver observations along a moving acoustic survey.
+The survey generator accounts for depth when planning tracks. The drift model now includes velocity through the water. The energy model tracks consumption by propulsion phase. Independent fixtures check motion and energy, and a moving survey sends observations over an acoustic link.

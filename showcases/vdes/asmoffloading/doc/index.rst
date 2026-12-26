@@ -47,22 +47,16 @@ compete for the same pool of 25 kHz channel slots. Moving the application
 traffic onto the dedicated 16 kHz ASM channels removes that source of air-interface
 overlap from the AIS slot pool.
 
-Offloading, however, separates only one of two contention domains. Across the
-fleet, different vessels can still select overlapping transmission
-opportunities that collide at the shore receiver. All four services can still
-compete for the same ship’s transmitter. The coordinator applies the ITU-R
-M.2092 service priority order. AIS takes priority over ASM, which takes
-priority over VDE-TER and then VDE-SAT. Dedicated ASM frequencies alleviate
-air-interface contention with AIS, while local scheduling still governs
-equipment access—so inspect the equipment coordinator before concluding that a
-missing burst was lost in the channel.
+Two vessels can still choose overlapping slots and collide at shore. On
+board each vessel, four services compete for one transmitter. The equipment
+coordinator gives AIS first priority, followed by ASM, VDE-TER and VDE-SAT
+in ITU-R M.2092 order. If a burst is missing at shore, check first whether
+the coordinator let the ship send it.
 
-To compare the two services fairly, measure delivered application payload as the
-common unit. Twelve distinct senders offering six bytes each establish a ceiling
-of 12 × 6 = 72 useful bytes; an increase of 12 bytes corresponds to
-two additional vessels reaching shore. Keep in mind that payload bytes alone do
-not measure airtime efficiency, because AIS Message 8 and ASM Message 2 encapsulate
-those six bytes in different physical frame formats.
+Twelve vessels each offer six bytes, so shore can receive at most 12 × 6 =
+72 useful bytes. A gain of 12 bytes means two more vessels got through. To
+compare airtime efficiency, also measure how long each radio transmits. AIS
+Message 8 and ASM Message 2 use different frames for those six bytes.
 
 Putting the same request into two services
 ------------------------------------------
@@ -79,13 +73,10 @@ positions and propagation paths across both runs.
    :language: ini
    :lines: 36-45
 
-Every vessel instantiates both the AIS and ASM applications. The ``offload``
-iteration variable activates exactly one of them to submit the six ASCII bytes
-``HARBOR``, while assigning a negative send time to the other so it remains
-inactive. Submissions are staggered across a narrow 275 ms interval—the first
-vessel submits at 132 s and the twelfth at
-132 + 11 × 0.025 = 132.275 s—creating intense channel
-competition while preserving the exact sender order.
+Each vessel runs both applications. The ``offload`` setting selects which
+one submits the six ASCII bytes ``HARBOR`` and gives the other a negative
+send time. The order stays the same in both runs. Submissions span 275 ms,
+from the first at 132 s to the twelfth at 132 + 11 × 0.025 = 132.275 s.
 
 Do the first and last vessels finish in that order?
 ---------------------------------------------------
@@ -105,13 +96,12 @@ receptions logged at other vessels. Because a broadcast can be decoded by
 multiple listeners simultaneously, an unfiltered count of matching lines can
 exceed twelve.
 
-In the AIS run, MMSIs 244001005 and 244001006 never appear at shore, whereas
-both are successfully received in the ASM run. These two vessels serve as direct
-starting points for tracing channel access and reception. Note that an absent
-application-log entry alone cannot distinguish a locally deferred transmission
-from a burst lost to interference on the air. Moreover, this single seed
-illustrates one concrete outcome under the chosen timing; quantifying an average
-gain across broader traffic patterns requires repeated, paired workloads.
+Start with MMSIs 244001005 and 244001006. Shore receives both messages in
+the ASM run and neither in the AIS run. A missing entry in the application
+log alone cannot tell you whether the ship deferred transmission or
+interference prevented reception. This result comes from one seed. To
+estimate an average gain across traffic patterns, repeat the comparison with
+paired workloads.
 
 Run the showcase
 ----------------
@@ -132,9 +122,8 @@ loaded, or launch either run in Qtenv to inspect the harbor interactively:
 Results
 -------
 
-All twelve applications submit their payloads between 132.000 and 132.275 s.
-The table below counts distinct sender MMSIs recorded in the shore application's
-receive log across the 190 s simulation.
+All twelve vessels submit between 132.000 and 132.275 s. Count each sender
+MMSI once in the shore application’s receive log over the full 190 s.
 
 .. list-table::
    :header-rows: 1

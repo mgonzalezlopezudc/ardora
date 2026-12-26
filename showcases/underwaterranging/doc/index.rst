@@ -83,31 +83,29 @@ Geometrically, each range :math:`r_i` constrains the unknown 3D relay position
 
    \|\mathbf{p} - \mathbf{a}_i\| = r_i, \qquad i \in \{1, 2, 3, 4\}.
 
-A second sphere intersects the first in a circle, and a third generally reduces
-that circle to two mirror-image candidate points. Adding a fourth anchor outside
-the plane of the first three resolves the mirror ambiguity and yields a unique
-3D fix. Because the relay polls the anchors sequentially, multilateration
-assumes all four ranges describe a single common position—an assumption satisfied
-here because every node is stationary.
+The first two spheres intersect in a circle. A third generally leaves two
+possible positions, one on each side of the plane through the three anchors.
+A fourth anchor outside that plane distinguishes the two and gives a unique
+3D fix. The relay polls each anchor in turn. Since all nodes are stationary,
+the four ranges describe the same position.
 
 Now imagine shifting every surveyed anchor coordinate upward by the same
 constant offset :math:`\boldsymbol{\delta}`:
 :math:`\mathbf{a}_i' = \mathbf{a}_i + \boldsymbol{\delta}`. Every relative
 vector :math:`\mathbf{p}' - \mathbf{a}_i' = (\mathbf{p} + \boldsymbol{\delta}) - (\mathbf{a}_i + \boldsymbol{\delta}) = \mathbf{p} - \mathbf{a}_i`
 remains unchanged, so the shifted solution :math:`\mathbf{p}' = \mathbf{p} + \boldsymbol{\delta}`
-fits every measured range with zero residual. No internal consistency check can
-detect a common datum shift in the anchor survey—yet because DBR relies on
-absolute depth, that otherwise invisible survey error directly alters routing.
+fits every measured range with zero residual. Checking the ranges against one
+another cannot expose this common shift. DBR uses absolute depth, so the
+survey error can still change which node forwards a packet.
 
 The depth written into the packet
 ---------------------------------
 
-DBR compares the depth advertised by the previous sender against the relay's
-local depth estimate, forwarding only when the relay appears shallower
-(:math:`\Delta d = d_{\text{prev}} - d_{\text{self}} > 0`). In this experiment,
-the **source advertises 34 m**, whereas the physical source, relay, and sink
-actually sit at depths of 120, 90, and 60 m. Decoupling the configured packet
-depth from the physical geometry creates a sharp diagnostic test:
+DBR forwards only if the relay appears shallower than the previous sender
+(:math:`\Delta d = d_{\text{prev}} - d_{\text{self}} > 0`). The source,
+relay and sink sit at depths of 120, 90 and 60 m, but the **source
+advertises 34 m**. Which depth does the relay use for the sender when it
+computes progress?
 
 .. list-table::
    :header-rows: 1
@@ -125,13 +123,10 @@ depth from the physical geometry creates a sharp diagnostic test:
      - +30 m while a fix is available
      - 2 of 4
 
-In ``DbrLive``, the relay ranges sequentially against four anchors whose
-surveyed positions are shifted 86 m upward relative to the simulated physical
-geometry. Because all inter-node distances are preserved, multilateration
-converges cleanly—but shifts the estimated relay depth from its true 90 m to
-4 m. The relay therefore believes it offers +30 m of upward progress whenever it
-holds a valid fix, demonstrating that a mathematically valid fix can still carry
-a severe absolute bias.
+In ``DbrLive``, the relay polls four anchors in turn. Their surveyed
+positions are all 86 m above their true positions. A fix at 4 m depth fits
+every range even though the relay is 90 m deep. Whenever that fix is valid,
+the relay calculates +30 m of upward progress.
 
 How the relay acquires and loses a fix
 --------------------------------------

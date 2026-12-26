@@ -108,13 +108,11 @@ learns from the other.
    :language: ini
    :lines: 57-71
 
-The first sensor starts at 1 s, while the second starts at 1.35, 2, or 2.5 s.
-Each starting phase is paired with a fixed seed and evaluated identically under
-both access methods. Combining the three relative phases with two ranges and two
-offer intervals produces twelve runs per protocol—three paired observations per
-plotted condition. Interpret these results as a controlled comparison across
-selected starting phases rather than a random sample of all possible arrival
-processes.
+The first sensor starts at 1 s. The second starts at 1.35, 2 or 2.5 s. For
+each start time, use the same seed with both access methods. Three starting
+phases, two ranges and two offer intervals give twelve runs per protocol and
+three pairs per plotted condition. The comparison covers these chosen
+phases. It cannot tell you how often each phase occurs in other traffic.
 
 What happens after a failed request?
 ------------------------------------

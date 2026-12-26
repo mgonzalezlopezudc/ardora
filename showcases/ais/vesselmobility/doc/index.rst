@@ -49,13 +49,11 @@ velocity and orientation to :ned:`AisReporting`. When :ned:`AisMac` schedules
 a report, the ship broadcasts a sample of that motion. :ned:`AisShoreStation`
 can update its picture only when its radio decodes the burst.
 
-Because Qtenv's visualizer reads simulator truth directly, it displays a
-moving vessel during the initial 60-second listening period before shore has
-heard a single burst—and its continuous trail reveals turns that fall between
-reports. That privileged view makes Qtenv an ideal ground-truth reference:
-hover over a vessel during the first minute and again once reporting begins to
-compare live coordinates, last reported coordinates, and report age side by
-side.
+Hover over a vessel during the first 60 seconds, while it listens and shore
+still has no report. Qtenv reads the simulated position directly, so you can
+already see the vessel moving. Hover again once reporting begins. Compare
+the live coordinates with the last reported position and its age. The trail
+can show turns between reports that shore missed.
 
 Predict the point of closest approach
 -------------------------------------
@@ -74,9 +72,8 @@ approach at
 
    t_{\text{CPA}} = \frac{1{,}700\;\text{m}}{12\;\text{m/s}} \approx 141.67\;\text{s},
 
-when both ships reach x ≈ 1,192 m while maintaining a
-north-south lane separation of 800 − 420 = 380 m—a physical
-clearance unaffected by icon size or chart zoom.
+when both ships reach x ≈ 1,192 m. Their lanes are 800 − 420 = 380 m apart
+from north to south, regardless of icon size or chart zoom.
 
 Notice also the angular convention shift between mobility parameters and
 maritime navigation fields. Planar mobility measures angles counterclockwise
@@ -89,11 +86,9 @@ convert from meters per second via
 
    v_{\text{kn}} = v_{\text{m/s}} \times \frac{3{,}600}{1{,}852}.
 
-In the maneuvering scenario, repeating a waypoint at a later timestamp creates
-a stationary dwell. While stopped, displacement and speed drop to zero, so the
-direction of the velocity vector—and therefore course over ground—becomes
-undefined, even though the hull still retains a well-defined physical heading
-on screen.
+Repeat a waypoint at a later time to make the vessel stop there. With zero
+displacement and speed, the velocity vector has no direction, so course over
+ground is undefined. You can still see which way the bow points.
 
 Run the scenarios
 -----------------
@@ -147,9 +142,9 @@ meters. Positive X points east and positive Y points south.
    :width: 100%
    :alt: Three 600 m legs run east, north and east. A one-minute stop separates the northbound leg from the last eastbound leg.
 
-   Spatial track on the left and speed profile on the right. Two timestamps
-   coincide at the upper corner because the vessel holds position there for
-   60 s—producing position reports with zero speed over ground.
+   The two timestamps at the upper corner on the left mark the start and end
+   of a 60 s stop. Find the same interval on the speed plot at right.
+   Position reports during the stop give zero speed over ground.
 
 .. figure:: figures/qtenv-harbor-maneuver.png
    :width: 100%
@@ -204,6 +199,6 @@ trail turn north and pause at the repeated waypoint in
 map source and attribution are documented in
 ``examples/mobility/maritime/README.md``.
 
-Continue with :doc:`../../vesseltracking/doc/index` for the shore tracker's
-perspective—and contrast a stationary vessel that keeps reporting against a
-moving vessel that drops off the track because its transmissions stop.
+In :doc:`../../vesseltracking/doc/index`, compare what shore sees when a
+stationary vessel keeps reporting and when a moving vessel falls silent and
+drops off the track.

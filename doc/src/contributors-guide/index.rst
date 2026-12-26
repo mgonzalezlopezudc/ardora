@@ -9,10 +9,9 @@ receives nothing. Which part of the simulator should you change?
 In the :doc:`gateway experiment </doc/project/guide/experiments>`
 you can produce this result just by changing a UDP destination port.
 
-This guide shows how to turn a proposed behaviour into a check,
-locate the module that owns it and report what the evidence supports.
-Use the :doc:`developer guide <../developers-guide/ch-maritime>`
-for the NED and C++ paths.
+Before changing a module, identify which event it controls and decide how
+a test would detect a mistake. Use the :doc:`developer guide
+<../developers-guide/ch-maritime>` to find the NED and C++ paths.
 
 What would expose a faulty test?
 --------------------------------

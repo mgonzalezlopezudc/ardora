@@ -10,12 +10,11 @@ A ship is uploading a survey file to a satellite when its next
 position report falls due. Can the two transmissions share the
 ship's equipment if they use different frequencies?
 
-This chapter introduces the four services of the **VHF Data Exchange
-System** (VDES, ITU-R M.2092). We will work out what a channel
-allocation gives a ship, estimate the time available during a
-satellite pass and then follow both decisions in ARDORA. One
-experiment measures how much sooner a file arrives. A second clock
-tells us when the sender learns of the delivery.
+The **VHF Data Exchange System** (VDES, ITU-R M.2092) has four services
+that can share a transmitter. During a satellite pass, how much time does
+the ship actually get to send data? Check the channel assignments in
+ARDORA, then compare when the file arrives with when the sender learns of
+its delivery.
 
 Services on a common transmitter
 --------------------------------
@@ -236,11 +235,10 @@ scaling up to long segmented satellite transfers.
    :width: 95%
    :alt: Three vessels share the coverage of a terrestrial station and a satellite.
 
-   Qtenv view of ``SharedChannelsWithAllocation`` (run 1) in
-   ``showcases/vdes``. Ship 1 has a satellite acknowledgment pending while the
-   coast station has assigned an overlapping terrestrial resource—illustrating
-   why terrestrial and satellite scheduling must be coordinated on shared
-   uplink bands.
+   In ``SharedChannelsWithAllocation`` (run 1) in ``showcases/vdes``, ship
+   1 still owes a satellite acknowledgment when the coast station assigns
+   an overlapping terrestrial resource. The two schedules compete for the
+   same uplink band.
 
 Moving application traffic from AIS to ASM
 ------------------------------------------

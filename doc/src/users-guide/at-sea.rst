@@ -10,11 +10,11 @@ A ship passes above a temperature sensor. The crew can pick up position
 reports from ships several kilometres away. Why can't they hear the
 sensor just 15 metres below the bottom of the ship on the same radio?
 
-The instrument can send a sound pulse, flash a light or wait for a vehicle to
-collect the reading. This chapter compares those choices. You will use a side
-view of the instruments to predict when the first packet reaches a buoy. Then
-you will follow that packet in ARDORA and see which clock to read when the
-buoy forwards it.
+The instrument can send a sound pulse, flash a light or wait for a vehicle
+to collect the reading. For the acoustic link, a side view of the sensor
+and buoy gives you enough information to predict the travel time. To
+predict when the buoy can forward the packet, you also need to know how
+long the sensor takes to send it.
 
 Why change links at the surface?
 --------------------------------

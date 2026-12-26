@@ -10,10 +10,10 @@ An underwater vehicle needs to alert a buoy whose usual modem it
 cannot use. **JANUS** gives the two devices a common signal for
 announcing their presence and exchanging short messages.
 
-We will use the JANUS baseline format in NATO ANEP-87 (Edition A, Version 2)
-to calculate the frame duration. Then we will compare two ways to announce a
-later transmission and follow the exchange in ARDORA. You will see why the
-channel can sound quiet while a sender waits.
+A JANUS sender can wait even when the channel sounds quiet. To find out
+why, calculate the frame duration from the baseline format in NATO ANEP-87
+(Edition A, Version 2). Then compare the two ways a device can announce a
+later transmission in ARDORA.
 
 How the receiver finds the signal
 ---------------------------------
@@ -106,9 +106,9 @@ packet model uses these durations without reconstructing the waveform.
    :align: center
    :alt: Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener.
 
-   The two acoustic scenarios used in this chapter: a 150 m point-to-point
-   exchange with an optional 9 s single-repeat reservation (left), and two
-   simultaneous outer transmitters colliding at a central listener (right).
+   On the left, the devices are 150 m apart. The sender can reserve a
+   single repeat 9 s later. On the right, two devices transmit at once and
+   their signals collide at the central listener.
 
 Following the first alert
 ~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -137,8 +137,8 @@ Preview a service decision before removing a record
 Suppose the service timer fires with a record due to expire in 2 s.
 The satellite link is ready, but its predicted transfer takes 3 s.
 The link passes the readiness check and fails the deadline check.
-If the gateway popped the record the moment the link looked ready, no faster
-link could rescue it—the record would be lost prematurely.
+Removing the record from the queue as soon as the link looked ready
+would cost the gateway its chance to send it over a faster link.
 
 .. figure:: maritime/bearer-preview-commit.svg
    :width: 100%

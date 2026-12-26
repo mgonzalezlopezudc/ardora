@@ -3,8 +3,10 @@
 Underwater vehicle motion, access and routing
 =============================================
 
-.. image:: ../chapter-art/photorealistic/a-moving-relay.svg
-   :alt: The vehicle climbs between its last fix and the arrival of a packet. Which depth governs its relay decision?
+.. image:: ../chapter-art/users-guide/ch-underwater.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A yellow glider climbs past an acoustic beacon while two other vehicles survey the underwater canyon.
 
 A vehicle rises toward the surface while waiting to relay a packet.
 Which depth explains its forwarding decision?

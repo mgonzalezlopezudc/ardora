@@ -1,8 +1,10 @@
 Age of information at the shore station
 =======================================
 
-.. image:: ../chapter-art/photorealistic/time-left-on-display.svg
-   :alt: The same reading can stay useful on the shore display for seven seconds after cable delivery or just 294 milliseconds after radio delivery.
+.. image:: ../chapter-art/users-guide/freshness.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: At a shore station overlooking a buoy, an operator watches a clock and a graph that stops at the last reading received.
 
 The operator at a coastal observatory wants a salinity reading at
 most ten seconds old. A colleague studying the tide wants the complete

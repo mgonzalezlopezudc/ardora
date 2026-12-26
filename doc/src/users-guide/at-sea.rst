@@ -1,8 +1,10 @@
 Communication above and below the waterline
 ===========================================
 
-.. image:: ../chapter-art/photorealistic/at-the-waterline.svg
-   :alt: A vehicle can collect a reading by light. Sound can carry the same information to a hydrophone near the surface.
+.. image:: ../chapter-art/users-guide/at-sea.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A fishing boat broadcasts its position above a seabed sensor. The radio signal stays above the waterline.
 
 A ship passes above a temperature sensor. The crew can pick up position
 reports from ships several kilometres away. Why can't they hear the

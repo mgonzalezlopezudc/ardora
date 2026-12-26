@@ -3,8 +3,10 @@
 Maritime networks
 =================
 
-.. image:: ../chapter-art/photorealistic/two-journeys-to-shore.svg
-   :alt: A ship reports directly. A reading from the seabed can pause at the buoy before its second hop.
+.. image:: ../chapter-art/users-guide/ch-maritime.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A seabed instrument sends a reading by sound to a buoy. The buoy forwards it by radio to a station across the bay.
 
 A buoy collects a reading by sound and sends it to shore by radio. How much
 time would a cable from the buoy to shore save? Follow the packet through the

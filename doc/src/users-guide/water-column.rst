@@ -1,8 +1,10 @@
 Underwater sound propagation
 ============================
 
-.. image:: ../chapter-art/photorealistic/one-pulse-two-arrivals.svg
-   :alt: One pulse arrives by a direct route and a longer route reflected from the surface.
+.. image:: ../chapter-art/users-guide/water-column.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Sound travels between instruments suspended from two boats. One path goes straight across and the other reflects off the surface.
 
 Lower a transmitter from one boat and an underwater microphone, called a
 hydrophone, from another. Both devices are 10 m below the surface. The boats

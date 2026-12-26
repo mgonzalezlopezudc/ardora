@@ -1,8 +1,10 @@
 Received power and packet reception
 ===================================
 
-.. image:: ../chapter-art/photorealistic/arrival-and-reception.svg
-   :alt: For two separate one-kilometre links, radio arrives in about 3.3 microseconds and sound in about 0.67 seconds.
+.. image:: ../chapter-art/users-guide/reception.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A tug’s radio signal reaches a buoy along two paths, one direct and one reflected off a wave.
 
 A ship and a buoy are a kilometre apart. The radio on the ship sends
 a report. At the same instant, an instrument a kilometre from the buoy

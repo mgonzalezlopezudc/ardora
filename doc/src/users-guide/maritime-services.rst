@@ -61,6 +61,34 @@ acceptance time to get **7.413 s with an obsolete warning**. When no
 cancellation arrives, report the elapsed time through the comparison
 point. The final delay is still unknown.
 
+Did the ship get the warning?
+-----------------------------
+
+A timeout at the port leaves two possibilities. The ship may have
+missed the warning, or the port may have missed the ship's reply.
+To see the difference, follow the first western transmission in
+``WarningPassage``. This exercise starts the transfer at 120 s and
+stops before the ship changes stations.
+
+.. code-block:: bash
+
+   MODE=release tests/run-test tests/protocol/vdes/M20922VdeTerWarningSession.test
+
+The test runs four cases. In the first, the ship receives ten fragments
+and acknowledges the warning. In the second, the test discards the
+tenth fragment between the receiving radio and the ship's link layer.
+The ship identifies the missing fragment in its reply. The port sends
+just that fragment again.
+
+In the last two cases all ten fragments arrive on the first attempt.
+When the first reply goes missing, the port repeats all ten. The ship
+acknowledges them again and activates the warning only once. If that
+second reply also goes missing, the port reports ``VDE_NO_ACK`` at
+129.601 s. **The warning is already active aboard the ship.** The retry
+schedule and timeout describe this ARDORA scenario. For a transfer
+where the receiver can report several missing byte ranges, see
+:doc:`ch-bundles`.
+
 Recover across two stations
 ---------------------------
 

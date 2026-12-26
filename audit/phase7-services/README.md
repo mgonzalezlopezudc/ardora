@@ -140,11 +140,38 @@ data (E3). Confidence in both scope limits is high because the selected
 checks lack those observations. No fault rate in deployed systems can
 be inferred from these experiments.
 
+## Follow-up on segmented transfers
+
+The [LTP experiments](../../showcases/maritimeltp/README.md#which-bytes-have-to-travel-twice)
+extend L1 and L2 with nine scenarios and two scripted peers. The
+[checker](../../showcases/maritimeltp/check.py) reads link captures and
+compares payload bytes, reception claims and cancellation exchanges with
+endpoint observations. In `Repair` the first report covers bytes 0–15
+and 32–58. The second covers 0–31. Together they confirm all 59 bytes.
+Checking only the last report would miss the earlier claim for 32–58.
+The profile uses reliable data and one report per checkpoint. It omits
+unreliable data and split reports.
+
+The [codec fixture](../../tests/unit/LtpSegment_1.test) checks all nine
+supported segment types. It rejects every truncated prefix of the nine
+boundary examples, data beyond the block end, oversized segments and excess claims. The
+packet checker also rejected four independent edits to observations
+from the release capture of `Repair`. The edits shortened the first
+report's last claim, changed an acknowledgement number, replaced the
+repair payload and extended the final claim beyond its scope. The
+original trace passed before and after these checks.
+
 ## Verification record
 
 The [seven hosted jobs](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51986858340)
-passed for the baseline commit. The revised workflow passed local
-`actionlint`. Its new service steps still need a hosted run.
+passed for the baseline commit. The
+[Phase 7 integration run](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51992603139)
+at `395d5f27` passed all seven jobs, including 410 native fixtures in
+each build mode, 78 core service cases per mode and ten optional MIoT
+cases in release. The [long runs](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51992604992)
+also passed for 24 simulated hours of AIS, 12 of bundle traffic and
+six of VDE. Those runs predate the new warning session and segmented
+transfer checks.
 
 The table records the checks at `fb6404cb`. Integration adds one further
 LTP control for a future closure cancelled by early confirmation. The

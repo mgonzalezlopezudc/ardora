@@ -65,7 +65,7 @@ simulation logs and measurements.
 | [Hydrography and coastal propagation](showcases/maritimecoast/README.md) | Drift from surface currents, water level age and a headland blocking AIS reception |
 | [Warnings, route updates and bridge Ethernet](showcases/maritimeservices/README.md) | Missing a cancellation during a shore station change and recovering the current notice |
 | [Underwater relay selection](showcases/maritimecarp/README.md) | CARP, depth-based forwarding and flooding with the same acoustic disturbance |
-| [Delayed bundle confirmation](showcases/maritimeltp/README.md) | LTP, UDP and TCPCLv4 over an interrupted contact |
+| [Delayed bundle confirmation](showcases/maritimeltp/README.md) | Compare LTP, UDP and TCPCLv4 over an interrupted contact, then trace selective LTP repairs in packet captures |
 | [Calling and maritime broadcasts](showcases/maritimeradio/README.md) | Routine DSC calling, NAVTEX text and NAVDAT file reception |
 | [Compare VDES measurement records](showcases/maritimecoast/field/README.md) | Matched bursts, disagreement and missing field observations |
 

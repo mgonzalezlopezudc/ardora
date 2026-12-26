@@ -1,10 +1,12 @@
 %description:
 Verify listen-only startup, Class A entry and regular position deliveries.
+For seeds 5–8 also check sustained reporting on both channels for one hour.
 
-%extraargs: -r 0..9
+%extraargs: -r 0..17
 
 %includes:
 #include <algorithm>
+#include <array>
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "AisEntryTestSupport.h"
 
@@ -113,11 +115,31 @@ class Observer : public inet::aistest::EntryProbe
             throw cRuntimeError("First-frame ITDMA increment mismatch.%s", mismatch.c_str());
     }
 
+    void verifySustainedReporting() const
+    {
+        // A liveness control for this isolated vessel. Ignore the first
+        // three minutes of entry and transition to autonomous reporting.
+        std::array<std::array<bool, 2>, 60> seen{};
+        for (const auto& [time, frame] : shipFrames) {
+            if (time < SimTime(180) || time >= SimTime(3600) || frame->getMessageId() != 1)
+                continue;
+            const auto frequency = airFrequencies.at(time);
+            if (frame->getMmsi() != 244001001 || (frequency != 161975000 && frequency != 162025000))
+                throw cRuntimeError("Unexpected autonomous report at %s", time.str().c_str());
+            seen[time.inUnit(SIMTIME_S) / 60][frequency == 162025000] = true;
+        }
+        for (int minute = 3; minute < 60; ++minute)
+            if (!seen[minute][0] || !seen[minute][1])
+                throw cRuntimeError("Missing Class A radio report on one or both channels in minute %d", minute);
+    }
+
     virtual void verify() const override
     {
         const auto entry = checkEntry(SIMTIME_ZERO, SimTime(60));
         verifyChannelSwitching();
         verifyFirstFrame();
+        if (par("extended").boolValue())
+            verifySustainedReporting();
         const auto regular = select("ship", true, 1, 1);
         const auto received = select("shore", false, 3, 3);
         if (regular.empty() || regular.front().time <= entry.time || received.empty() ||
@@ -144,6 +166,7 @@ simple Observer
 {
     parameters:
         bool fast;
+        bool extended;
 }
 
 network AisTestNet
@@ -164,9 +187,12 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 180s
+sim-time-limit = ${seed} >= 5 ? 3600s : 180s
 cmdenv-stop-batch-on-error = false
-seed-set = ${seed=0..4}
+seed-set = ${seed=0..8}
+*.observer.extended = ${seed} >= 5
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -180,6 +206,6 @@ cmdenv-event-banners = false
 *.ship.mobility.initialY = 1200m
 
 %contains: stdout
-Run statistics: total 10, successful 10
+Run statistics: total 18, successful 18
 %contains: stdout
 AIS protocol observations passed

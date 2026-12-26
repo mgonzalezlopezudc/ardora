@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Compare the tested merge tree to the PR base, or the whole push to its
+# previous tip. A missing base (including a shallow multi-commit push)
+# cannot establish that the six focused fixtures suffice.
+set -eu
+base=${1:-}
+if [[ -n $base ]] && git diff --quiet --no-renames "$base" HEAD -- \
+    src tests examples showcases tutorials bin setenv Makefile .nedfolders \
+    .github/workflows/verification.yml '_scripts/ci-*' \
+    ':(exclude)*.md' ':(exclude)*.rst'; then
+    echo false
+else
+    echo true
+fi

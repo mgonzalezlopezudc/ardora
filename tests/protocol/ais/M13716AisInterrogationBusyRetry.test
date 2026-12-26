@@ -10,6 +10,7 @@ If energy persists through the retry, there is no further response.
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -20,6 +21,7 @@ class Observer : public inet::aistest::ObservationProbe
     cMessage *pulse = nullptr;
     int64_t slot = 0;
     simtime_t poll;
+    std::vector<simtime_t> departures;
     int busy[2] = {};
     int64_t lastBusySlot = -1;
     int frequency() const { return par("frequency").intValue(); }
@@ -30,11 +32,20 @@ class Observer : public inet::aistest::ObservationProbe
         ObservationProbe::initialize();
         auto ship = getParentModule()->getSubmodule("ship");
         ship->subscribe("carrierBusy", this);
+        ship->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
         pulse = new cMessage("short sensing-window RF burst");
     }
 
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
+        if (signal == registerSignal("transmissionStarted")) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto report = decodeAisFrame(*tx->getPacket());
+            AIS_CHECK(report && report->getMmsi() == 244001001);
+            if (poll != SIMTIME_ZERO && report->getMessageId() == requestedId())
+                departures.push_back(tx->getStartTime());
+            return;
+        }
         ObservationProbe::receiveSignal(source, signal, value, details);
         const auto& event = observations.back();
         if (!event.transmit && event.station == "ship" && event.report->getMessageId() == 15) {
@@ -86,9 +97,10 @@ class Observer : public inet::aistest::ObservationProbe
             if (event.frameStart > poll) {
                 AIS_CHECK(sent < replies.size() && event.frequency == frequency());
                 AIS_CHECK(std::abs((event.frameStart - replies[sent].frameStart).dbl()) < 0.001);
+                AIS_CHECK(sent < departures.size() && departures[sent] == event.frameStart);
                 ++sent;
             }
-        AIS_CHECK(sent == replies.size());
+        AIS_CHECK(sent == replies.size() && sent == departures.size());
         const int responses = requestedId() == 18 ? 1 : 2;
         AIS_CHECK(busy[0] == 10 * responses && busy[1] == (par("persistent").boolValue() ? 10 * responses : 0));
         AIS_CHECK(replies.size() == (par("persistent").boolValue() ? 0 : responses));

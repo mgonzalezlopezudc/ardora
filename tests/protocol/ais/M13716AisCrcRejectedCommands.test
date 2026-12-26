@@ -20,10 +20,14 @@ class Observer : public inet::aistest::ObservationProbe
 {
     cMessage *timer = nullptr;
     int sent = 0;
+    std::vector<std::vector<bool>> injected;
+    size_t arrivals = 0;
 
     void initialize() override
     {
         ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("receiver", 0)->subscribe("packetSentToUpper", this);
         timer = new cMessage("Send CRC test command");
         scheduleAt(SimTime(130), timer);
     }
@@ -48,6 +52,7 @@ class Observer : public inet::aistest::ObservationProbe
         std::vector<bool> bits;
         for (auto bit = vectors[par("carrierSense").boolValue()][sent]; *bit; ++bit)
             bits.push_back(*bit == '1');
+        injected.push_back(bits);
         auto packet = new Packet("Scripted command", makeShared<BitsChunk>(bits));
         AIS_CHECK(bool(decodeAisFrame(*packet)) == (sent == 1));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
@@ -60,12 +65,23 @@ class Observer : public inet::aistest::ObservationProbe
             scheduleAt(SimTime(180), timer);
     }
 
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("packetSentToUpper"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        // Both literal frames must reach the MAC intact, including the bad FCS.
+        const auto packet = check_and_cast<const Packet *>(value);
+        AIS_CHECK(arrivals < injected.size() && !packet->hasBitError());
+        AIS_CHECK(packet->peekDataAsBits()->getBits() == injected[arrivals]);
+        ++arrivals;
+    }
+
     void verify() const override
     {
         const bool cs = par("carrierSense").boolValue();
         const int commandId = cs ? 15 : 16;
         const auto commands = select("ship", false, commandId, commandId);
-        AIS_CHECK(sent == 2 && commands.size() == 1);
+        AIS_CHECK(sent == 2 && arrivals == 2 && commands.size() == 1);
         AIS_CHECK(commands.front().frameStart >= SimTime(180) && commands.front().frameStart < SimTime(181));
         AIS_CHECK(commands.front().report->getMmsi() == 1234500 && commands.front().frequency == 161975000);
         if (cs) {

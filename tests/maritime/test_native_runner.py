@@ -60,6 +60,7 @@ fi
 echo "$file $work $ARDORA_MODE"
 if [[ $file == fail*.test ]]; then
     echo "diagnostic for $file" > "$work/${file%.test}/test.err"
+    echo "comparison failed for $file" > "$work/${file%.test}/postrun-command(1).err"
     exit 1
 fi
 """)
@@ -113,6 +114,7 @@ fi
                 result = self.invoke(*options, "fail1.test", "fail2.test", "late.test")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("diagnostic for fail", result.stdout)
+                self.assertIn("comparison failed for fail", result.stdout)
                 self.assertNotIn("late.test", result.stdout)
                 if not options:
                     self.assertNotIn("fail2.test", result.stdout)

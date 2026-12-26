@@ -58,6 +58,10 @@ def problems(root):
     source = root / "src"
     for folder in (source / "ardora", root / "tests"):
         for path in sorted(folder.rglob("*")):
+            # The native runner creates and removes generated probes while
+            # this scan may be reading the original fixtures alongside them.
+            if folder == root / "tests" and any(part.startswith(".ardora-test.") for part in path.relative_to(folder).parts[:-1]):
+                continue
             if path.suffix not in (".cc", ".h", ".test") or path.stem.endswith("_m") or "vendor" in path.parts:
                 continue
             for name in re.findall(r'^\s*#\s*include\s*[<"]inet/([^>"]+)[>"]', path.read_text(), re.M):

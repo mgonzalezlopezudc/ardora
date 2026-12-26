@@ -4,10 +4,10 @@ Two fixtures take 12 s each. When they run together they can finish in 12 s, alt
 
 This guide shows how to reproduce a verification run, read the timing report and check whether two builds used comparable compiler caches. Choose the same workload on both sides of a comparison.
 
-* **Focused checks** run the receiver references and six selected fixtures. [GitHub Actions](../../.github/workflows/verification.yml) uses this selection for pushes to main and pull requests.
-* **Full regression** runs every fixture, including the focused six, once in debug and once in release. The Monday 03:37 UTC schedule and a manual dispatch with `native=true` select this workload.
+* **Full regression** runs every fixture in debug and release. [GitHub Actions](../../.github/workflows/verification.yml) selects it for changes to model code, scenarios, native tests, build inputs or CI scripts on pull requests and pushes to main. It also runs on Mondays at 03:37 UTC and on manual dispatch with `native=true`.
+* **Focused checks** run six selected fixtures for changes outside those paths, such as a manual chapter. A manual dispatch with `native=false` also selects these six.
 
-Both selections also check the project, manual, model sources, analysis scripts and receiver references.
+Both selections check the project, manual, model sources, analysis scripts and receiver references. The [selection script](../../_scripts/ci-native-selection) compares the tested tree with the pull request base or the branch tip before a push. It selects full regression if that commit is unavailable in the shallow checkout. Shared radios, helpers and imported networks can affect several suites, so model changes run the complete selection.
 
 ## Reproduce the checks
 

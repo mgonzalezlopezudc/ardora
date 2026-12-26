@@ -9,6 +9,7 @@ channels over the next four frames and observe when those slots become free.
 #include <cmath>
 
 #include "AisTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -149,6 +150,8 @@ class Observer : public inet::aistest::ObservationProbe
         const auto report = decodeAisFrame(*tx->getPacket());
         if (report && report->getMessageId() == 8) {
             AIS_CHECK(report->getMmsi() == 250000001);
+            const auto band = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            AIS_CHECK(band->getCenterFrequency() == Hz(airSlots.size() % 2 ? 162025000 : 161975000));
             airSlots.push_back(std::llround(tx->getStartTime().dbl() * 37.5));
         }
     }
@@ -157,6 +160,7 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto announcements = select("vessel", false, 1, 1);
         AIS_CHECK(announcements.size() == 2);
+        AIS_CHECK(announcements[0].frequency == 161975000 && announcements[1].frequency == 162025000);
         AIS_CHECK(airSlots.size() == 4 && airSlots[0] != 5950 && airSlots[1] != 8201 && airSlots[2] != 10450 && airSlots[3] == 12701);
         for (const auto& event : announcements)
             AIS_CHECK(event.report->getMmsi() == 250000009 &&

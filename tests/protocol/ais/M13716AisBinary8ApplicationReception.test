@@ -3,6 +3,7 @@ Compare Message 8 opt-in and Message 14 safety delivery on Class B CS, passive r
 
 %includes:
 #include "AisCheck.h"
+#include <set>
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -85,6 +86,8 @@ class BroadcastStimulus : public cSimpleModule, public cListener
     using cListener::finish;
     cMessage *timer = nullptr;
     int transmissions = 0;
+    std::vector<bool> corruptBits;
+    std::set<std::string> corruptReceivers;
     std::map<std::string, std::vector<int>> passiveFrequencies;
 
     std::map<std::string, std::vector<int>> safetyFrequencies;
@@ -92,6 +95,9 @@ class BroadcastStimulus : public cSimpleModule, public cListener
     void initialize() override
     {
         getParentModule()->subscribe("reportReceived", this);
+        for (auto name : {"classA", "classBSo", "csDefault", "csEnabled", "noApp", "shore"})
+            getParentModule()->getSubmodule(name)->getSubmodule("radio")
+                ->getSubmodule("receiver", 0)->subscribe("packetSentToUpper", this);
         timer = new cMessage("Send Message 8 over VHF");
         scheduleAt(SimTime(2), timer);
     }
@@ -122,8 +128,10 @@ class BroadcastStimulus : public cSimpleModule, public cListener
         const auto frame = encodeAisFrame(payload);
         AIS_CHECK(fitsAisSlots(frame->getChunkLength(), 1, false));
         auto bits = frame->getBits();
-        if (transmissions == 2)
+        if (transmissions == 2) {
             bits.at(45) = !bits.at(45);
+            corruptBits = bits;
+        }
         auto packet = new Packet(safety ? "Scripted Message 14" : "Scripted Message 8", makeShared<BitsChunk>(bits));
         AIS_CHECK(bool(decodeAisFrame(*packet)) == (transmissions != 2));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
@@ -136,9 +144,18 @@ class BroadcastStimulus : public cSimpleModule, public cListener
             scheduleAfter(SimTime(transmissions == 3 ? 750 : transmissions == 4 ? 250 : 500, SIMTIME_MS), timer);
     }
 
-    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
     {
         const auto packet = check_and_cast<const Packet *>(value);
+        if (signal == registerSignal("packetSentToUpper")) {
+            if (packet->peekDataAsBits()->getBits() == corruptBits) {
+                AIS_CHECK(!packet->hasBitError());
+                const auto station = source->getParentModule()->getParentModule();
+                const bool first = corruptReceivers.insert(station->getFullName()).second;
+                AIS_CHECK(first);
+            }
+            return;
+        }
         const auto report = packet->peekAtFront<AisMessage>();
         if (report->getMessageId() == 14) {
             const auto safety = packet->peekAtFront<AisSafetyBroadcast>();
@@ -160,6 +177,7 @@ class BroadcastStimulus : public cSimpleModule, public cListener
 
     void finish() override
     {
+        AIS_CHECK(corruptReceivers.size() == 6);
         AIS_CHECK(passiveFrequencies.size() == 6 && safetyFrequencies == passiveFrequencies);
         for (const auto& entry : passiveFrequencies)
             AIS_CHECK((entry.second == std::vector<int>{161975000, 162025000}));

@@ -1,5 +1,10 @@
 # Standalone verification report
 
+This report preserves the original 364-file survey. See the [subsequent
+fixture review](../../../audit/conformance-current/fixture-refresh.md) for
+the 407-file suite and the [current inventory](fixtures.csv) for the
+comparisons present in each fixture.
+
 Every one of the 364 native fixtures has a passing result in each mode
 after targeted repairs. The [survey results](native-results.csv) combine
 first attempts and focused reruns across working revisions. They do

@@ -95,6 +95,19 @@ By default the runner executes one file at a time and stops on the first failure
 
 Each fixture gets its own temporary directory and C++ probe library when needed. A predictable directory name lets `ccache` recognize repeated compilations when the toolchain uses it. If that path is occupied, the runner uses a fresh directory. On exit it removes the generated files, objects and probe library together. Existing build products under `out/` stay untouched.
 
+### Check whether a defect is detected
+
+After building both modes, run the [mutation checks](mutations.py) in a fresh directory outside `src` and `out`. These checks copy the generated makefile, source and build objects, so leave space for an additional build. Run one mode at a time.
+
+```bash
+source ./setenv
+work=$(mktemp -d)
+python3 tests/maritime/mutations.py --mode release --output "$work/release"
+python3 tests/maritime/mutations.py --mode debug --output "$work/debug"
+```
+
+Each unmodified control must pass. The runner changes one behavior at a time in a private library, runs the same fixture and requires the expected failure diagnostic. The build logs and fixture output remain in the requested directory. A missing source match, unrelated error or surviving fault stops the campaign. The [review](../../audit/conformance-current/fixture-refresh.md) explains the selected faults and the limits of these results.
+
 ## Choose regression coverage
 
 | Change | Local command from the ARDORA root |

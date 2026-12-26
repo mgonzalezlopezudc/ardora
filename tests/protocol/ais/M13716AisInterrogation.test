@@ -36,6 +36,11 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(request->getMmsi() == 1234500);
         AIS_CHECK(request->getDestination1() == (addressed ? 244001001 : 244001002));
         AIS_CHECK(request->getRequestedMessage1() == id && request->getOffset1() == offset);
+        // The no-poll control is silent for both possible response types.
+        if (!addressed)
+            for (const int response : {18, 24})
+                for (const auto& event : select("ship", true, response, response))
+                    AIS_CHECK(event.frameStart < poll.frameStart);
         std::vector<Observation> replies, sent;
         for (const auto& event : select("ship", true, id, id))
             if (event.frameStart > poll.frameStart)

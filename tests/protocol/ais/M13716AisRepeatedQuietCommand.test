@@ -54,8 +54,12 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(std::none_of(reports.begin(), reports.end(), [&](const auto& event) {
             return commands.front().time < event.time && event.time < quietEnd;
         }));
-        AIS_CHECK(std::any_of(reports.begin(), reports.end(), [&](const auto& event) {
+        const auto resumed = std::find_if(reports.begin(), reports.end(), [&](const auto& event) {
             return quietEnd <= event.time && event.time < extendedEnd;
+        });
+        AIS_CHECK(resumed != reports.end());
+        AIS_CHECK(std::any_of(rfStarts.begin(), rfStarts.end(), [&](const auto& event) {
+            return event.report->getMessageId() == 18 && event.time == resumed->time && event.frequency == resumed->frequency;
         }));
         if (par("quietOnly").boolValue()) {
             // At 8 m/s the 15 s position schedule has 5 s selection

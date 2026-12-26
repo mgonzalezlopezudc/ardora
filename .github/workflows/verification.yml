@@ -16,10 +16,29 @@ on:
 permissions:
   contents: read
 
-env:
-  FULL_NATIVE: ${{ github.event_name == 'schedule' || inputs.native || false }}
-
 jobs:
+  selection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.changes.outputs.full }}
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /_scripts/ci-native-selection
+      - id: changes
+        env:
+          FULL_NATIVE: ${{ github.event_name == 'schedule' || inputs.native || false }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == push ]]; then
+            FULL_NATIVE=$(_scripts/ci-native-selection "$BASE")
+          fi
+          echo "full=$FULL_NATIVE" >> "$GITHUB_OUTPUT"
+
   documentation:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -64,17 +83,19 @@ jobs:
           if-no-files-found: error
 
   simulation:
+    needs: selection
     name: simulation (${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (github.event_name == 'schedule' || inputs.native) && 240 || 120 }}
+    timeout-minutes: ${{ needs.selection.outputs.full == 'true' && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
         include: >-
-          ${{ fromJSON((github.event_name == 'schedule' || inputs.native)
+          ${{ fromJSON(needs.selection.outputs.full == 'true'
             && '[{"mode":"release"},{"mode":"debug","shard":1},{"mode":"debug","shard":2}]'
             || '[{"mode":"release"},{"mode":"debug"}]') }}
     env:
+      FULL_NATIVE: ${{ needs.selection.outputs.full }}
       OMNET_REVISION: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
       MODE: ${{ matrix.mode }}
       SELECTION: ${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }}
@@ -400,7 +421,9 @@ jobs:
             ${{ runner.temp }}/cpu.txt
 
   performance:
-    needs: [documentation, python, simulation]
+    needs: [selection, documentation, python, simulation]
+    env:
+      FULL_NATIVE: ${{ needs.selection.outputs.full }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

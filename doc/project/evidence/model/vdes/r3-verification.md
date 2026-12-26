@@ -68,6 +68,10 @@ The logs record the message type, pair, Link ID and end of admitted satellite RF
 
 ## Verification scope
 
+The counts below describe the original INET fork. For standalone ARDORA,
+see the [current fixture inventory](../../../audit/fixtures.csv) and
+[review of subsequent changes](../../../../../audit/conformance-current/fixture-refresh.md).
+
 The earlier R1 and R2 example configurations were rerun with the satellite implementation in the same model tree. `Vdes` depends on `Ais`, and the examples and protocol suites have separate dependent feature entries. The feature-off matrix uses isolated checkouts.
 
 | OMNeT++ 6.5 build | Features | Verified result |

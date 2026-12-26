@@ -1,8 +1,9 @@
 # ARDORA conformance verification
 
-**170 of 178 requirements are covered within scope.** One has partial
-evidence, six are outside the selected profile and one needs licensed
-source text.
+**The 405-file audit found 170 of 178 requirements covered within scope.**
+One has partial evidence, six are outside the selected profile and one
+needs licensed source text. The [407-file replay](fixture-refresh.md#local-verification)
+checks the revised suite and retains those requirement decisions.
 
 The [seven-requirement reassessment](seven-corrections.md) closes A09,
 A47, V22, V24 and V64 within their tested profiles. All 160 isolated
@@ -185,13 +186,21 @@ access. U01 remains unresolved. Fixtures 095 and 096 exercise local VDM
 and VDO vectors. Licensed text is needed to adjudicate multipart IDs,
 split limits, fill bits and checksums. No purchase was made.
 
+## Native fixture refresh
+
+The [review of changes](fixture-refresh.md) covers the fixture changes since
+the 405-file replay, including the AIS false positives, deliberate faults
+and optical comparison. The [updated rows](fixture-refresh.csv) supplement
+the original index. The requirement totals above retain the scope of the
+405-file audit.
+
 ## Execution evidence
 
 The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](v55-uncoordinated.md#verification) covers all 405 native
+runs. The [405-file replay](v55-uncoordinated.md#verification) covers all 405 native
 fixtures and 19 supplemental DTN cases per mode. It includes all 35
 fixtures using the satellite helper. The [live-grant comparison](v55-live.md)
 records the preceding replay. The [previous full review](eight-partial.md) includes the full native
@@ -206,7 +215,7 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Current native replay | 405/405 | 405/405 |
+| Native replay at the 405-file audit | 405/405 | 405/405 |
 | A47 sweep, departures at the advertised slot | 160/160 | 160/160 |
 | V22 permitted inner types at both presentation outputs | 7/7 | 7/7 |
 | V24 Table 88 independently encoded and decoded types | 5/5 | 5/5 |

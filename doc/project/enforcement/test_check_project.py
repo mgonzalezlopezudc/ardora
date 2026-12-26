@@ -35,6 +35,17 @@ class ProjectChecks(unittest.TestCase):
         self.assertIn("expected package ardora.node", errors[0])
         self.assertIn("inet.node.Ship", errors[1])
 
+    def test_generated_probes_are_transient_but_fixture_sources_are_checked(self):
+        self.model.write_text("package ardora.node;")
+        self.model.with_suffix(".h").touch()
+        suite = self.root / "tests/protocol/ais"
+        probe = suite / ".ardora-test.debug.Ship/Ship/test.cc"
+        probe.parent.mkdir(parents=True)
+        probe.write_text('#include "inet/node/Ship.h"')
+        self.assertEqual(list(problems(self.root)), [])
+        (suite / "Ship.test").write_text(probe.read_text())
+        self.assertEqual(list(problems(self.root)), ["tests/protocol/ais/Ship.test: check inet/node/Ship.h against ardora/node/Ship.h"])
+
     def test_examples_and_includes(self):
         guide = self.page.parent / "guide/example.md"
         guide.parent.mkdir()

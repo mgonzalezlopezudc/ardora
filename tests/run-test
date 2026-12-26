@@ -88,7 +88,11 @@ for file in "$@"; do (
         program="$root/tests/profile-simulator"
     fi
     if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$program" -a "${args[@]}" -- "$file"; then
-        tail -n 30 "$work"/*/test.err >&2
+        # opp_test reports the failing command but keeps its diagnostic
+        # in a separate file that the cleanup trap would otherwise remove.
+        for log in "$work"/*/test.err "$work"/*/postrun-command*.err; do
+            if [[ -s $log ]]; then tail -n 30 "$log" >&2; fi
+        done
         exit 1
     fi
 ) done

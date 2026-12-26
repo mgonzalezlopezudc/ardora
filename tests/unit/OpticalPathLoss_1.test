@@ -88,6 +88,25 @@ const Geometry higherExtinction(beam, beam, 0.01, 0.2, 5);
 PROTOCOL_CHECK(higherExtinction.computeGain(tx, rx, forward, backward).gain < reference.gain);
 PROTOCOL_CHECK(aligned.computeGain(tx, Coord(20, 0, 0), forward, backward).gain < reference.gain);
 
+// OptoCOMM sea trial, Table II. Fit the scale and extinction at 2.5
+// and 5 m. Beam and aperture cancel in this aligned far-field ratio.
+// Only the numerical projection is a regression target. The field
+// residual at 7.5 m is a diagnostic, with no acceptance threshold.
+const double nearDbm = -11.5, middleDbm = -22.4, farDbm = -27.0;
+const double extinction = ((nearDbm - middleDbm) * std::log(10.) / 10 - 2 * std::log(2.)) / 2.5;
+// Use a 1 cm² reference aperture so all three ranges are in the far field.
+const Geometry trial(beam, beam, 1e-4, extinction, 1);
+const auto trialGain = [&](double distance) {
+    const auto link = trial.computeGain(tx, Coord(distance, 0, 0), forward, backward);
+    PROTOCOL_CHECK(link.status == Status::IN_DOMAIN && link.gain > 0 && link.gain < 1);
+    return link.gain;
+};
+const double middleGain = trialGain(5);
+PROTOCOL_CHECK(std::abs(nearDbm + 10 * std::log10(middleGain / trialGain(2.5)) - middleDbm) < 1e-8);
+const double projectedDbm = middleDbm + 10 * std::log10(trialGain(7.5) / middleGain);
+PROTOCOL_CHECK(std::abs(projectedDbm - (-30.80122527)) < 1e-8);
+EV << "OptoCOMM 7.5 m projection " << projectedDbm << " dBm, residual " << projectedDbm - farDbm << " dB\n";
+
 const Geometry narrowBeam(1e-9, beam, 0.01, 0, 5);
 close(narrowBeam.getBeamSolidAngle(), M_PI * 1e-18);
 PROTOCOL_CHECK(narrowBeam.computeGain(tx, rx, forward, backward).gain == 1);

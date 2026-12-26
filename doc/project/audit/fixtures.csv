@@ -29,7 +29,7 @@ tests/unit/MarineObservationBatchFormat_1.test,0,12,exception+stdout
 tests/unit/MarineObservationFormat_1.test,0,29,exception+postrun+stdout
 tests/unit/MaritimePacketInspection_1.test,0,7,exception+stdout
 tests/unit/OceanCurrentMobility_1.test,0,1,exception+stdout
-tests/unit/OpticalPathLoss_1.test,0,31,exception+stdout
+tests/unit/OpticalPathLoss_1.test,0,34,exception+stdout
 tests/unit/RuntimeDepthAdapter_1.test,0,12,exception+stdout
 tests/unit/RuntimeMobileRangePosition_1.test,0,4,exception+stdout
 tests/unit/RuntimePositionAdapter_1.test,0,7,exception+stdout
@@ -143,7 +143,7 @@ tests/protocol/ais/M13716AisAddressedService.test,0,30,exception+stdout
 tests/protocol/ais/M13716AisAddressedShoreChannel.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisAssignmentExpiry.test,0,7,exception+stdout
 tests/protocol/ais/M13716AisAutonomousReservationMigration.test,0,31,exception+stdout
-tests/protocol/ais/M13716AisBinary8ApplicationReception.test,0,20,exception+stdout
+tests/protocol/ais/M13716AisBinary8ApplicationReception.test,0,23,exception+stdout
 tests/protocol/ais/M13716AisBinary8Arbitration.test,0,29,exception+stdout
 tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0,38,exception+stdout
 tests/protocol/ais/M13716AisBinary8Fatdma.test,0,43,exception+stdout
@@ -157,7 +157,7 @@ tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassACourseChange.test,0,32,exception+stdout
-tests/protocol/ais/M13716AisClassAEntry.test,0,10,exception+stdout
+tests/protocol/ais/M13716AisClassAEntry.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisClassAReporting.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisClassAStaticPair.test,0,14,exception+stdout
@@ -174,7 +174,7 @@ tests/protocol/ais/M13716AisClassBSoCongestionThreshold.test,0,10,exception+stdo
 tests/protocol/ais/M13716AisClassBSoCourseChange.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisClassBSoReporting.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisClassBSoSpeedCadence.test,0,6,exception+stdout
-tests/protocol/ais/M13716AisCrcRejectedCommands.test,0,14,exception+stdout
+tests/protocol/ais/M13716AisCrcRejectedCommands.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisCsSafetyAck.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisEntrySelection.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisExactSlotAssignment.test,0,9,exception+stdout
@@ -183,8 +183,8 @@ tests/protocol/ais/M13716AisGmskReception.test,0,26,exception+stdout
 tests/protocol/ais/M13716AisGmskRetune.test,0,22,exception+postrun+stdout
 tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,21,exception+postrun+stdout
-tests/protocol/ais/M13716AisInterrogation.test,0,15,exception+stdout
-tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,16,exception+stdout
+tests/protocol/ais/M13716AisInterrogation.test,0,16,exception+stdout
+tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,22,exception+stdout
 tests/protocol/ais/M13716AisMessage22Regions.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,31,exception+stdout
@@ -194,12 +194,12 @@ tests/protocol/ais/M13716AisParallelReception.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisPayloadEncoding.test,0,83,exception+stdout
 tests/protocol/ais/M13716AisPendingShoreReservation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisPollCollision.test,0,11,exception+stdout
-tests/protocol/ais/M13716AisPositionBoundaries.test,0,12,exception+stdout
+tests/protocol/ais/M13716AisPositionBoundaries.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisPostAssignmentCadence.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisRatdmaCandidateMaintenance.test,0,32,exception+stdout
 tests/protocol/ais/M13716AisRatdmaState.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisReceivedStationCount.test,0,5,exception+stdout
-tests/protocol/ais/M13716AisRepeatedQuietCommand.test,0,16,exception+stdout
+tests/protocol/ais/M13716AisRepeatedQuietCommand.test,0,17,exception+stdout
 tests/protocol/ais/M13716AisReservationRollover.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisShoreAssignments.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisShoreChannelManagement.test,0,11,exception+stdout
@@ -211,7 +211,7 @@ tests/protocol/ais/M13716AisSotdmaReselection.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisStationRestart.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisSynchronizationSourceSelection.test,0,24,exception+stdout
-tests/protocol/ais/M13716AisUnusedSlotAging.test,0,14,exception+stdout
+tests/protocol/ais/M13716AisUnusedSlotAging.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisVhfFraming.test,0,26,exception+stdout
 tests/protocol/dtn/BundleBlindReplication.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,28,exception+file+stdout

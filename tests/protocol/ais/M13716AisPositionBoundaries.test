@@ -41,6 +41,8 @@ class Observer : public inet::aistest::ObservationProbe
         Packet wire("Annex 7 literal", makeShared<BytesChunk>(bytes));
         const auto report = decodeAisPayload(wire);
         AIS_CHECK(report && report->getChunkLength() == b(168));
+        Packet encoded("Reserialized position", report);
+        AIS_CHECK(encoded.peekDataAsBytes()->getBytes() == bytes);
         auto packet = new Packet("Position vector", encodeAisFrame(report));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
         auto band = packet->addTag<SignalBandReq>();

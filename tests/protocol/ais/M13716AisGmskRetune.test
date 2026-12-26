@@ -6,11 +6,15 @@ Apply a valid regional command while old- and new-band bursts are in flight.
 %file: check_nmea.py
 from pathlib import Path
 
-sentences = Path("regional.nmea").read_bytes().splitlines(keepends=True)
-assert len(sentences) == 2
-assert all(sentence.startswith(b"!AIVDM,1,1,,B,") for sentence in sentences)
-assert all(sentence.endswith(b"\r\n") for sentence in sentences)
-assert 'scalar AisGmskRetuneTest.recorder unsupportedBandReports 1' in Path("regional.sca").read_text()
+# Complete local VDM vectors for the two 168-bit shore payloads below.
+expected = (b"!AIVDM,1,1,,B,401;FA1vc3d00PDVG0MhC0100000,0*3D\r\n"
+            b"!AIVDM,1,1,,B,F01;FA1313885N1rMP9s3jU00000,0*0D\r\n")
+if Path("regional.nmea").read_bytes() != expected:
+    raise ValueError("Expected the channel B base report and regional command")
+key = ["scalar", "AisGmskRetuneTest.recorder", "unsupportedBandReports"]
+records = [line.split()[3:] for line in Path("regional.sca").read_text().splitlines() if line.split()[:3] == key]
+if records != [["1"]]:
+    raise ValueError(f"Expected one unsupported-band report, got {records}")
 
 %includes:
 #include "AisCheck.h"

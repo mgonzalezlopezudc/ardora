@@ -1,14 +1,14 @@
 How long does a JANUS signal spend in the water?
 ================================================
 
-A buoy receives the first complete JANUS report at 3.4 s. How
-much of that time did the sound spend in the water?
+At 3.4 s the buoy has its first complete JANUS report. At 1,500 m/s a sound
+pulse could have travelled more than five kilometres in that time. The
+sensor is directly beneath the buoy, just 150 m away. Where did the time
+go?
 
-The sensor is 150 m directly below the buoy. At 1,500 m/s the
-flight accounts for only 100 ms. Follow the listening interval,
-the ANEP-87 baseline frame and its propagation separately. Then
-change only the sound speed in ARDORA. Predict which timestamps
-will move and which will stay fixed.
+Only 100 ms went into the crossing. Mark the listening interval and the
+ANEP-87 baseline frame on the same timeline. Now change only the sound
+speed in ARDORA. Which timestamps should move?
 
 A JANUS frame is a short acoustic message that different underwater devices
 can exchange. In :ned:`JanusNetwork` the sender’s :ned:`JanusMac` listens

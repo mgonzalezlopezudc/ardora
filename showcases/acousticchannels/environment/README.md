@@ -1,8 +1,10 @@
 # Synthetic environment preparation
 
-How does a moving noise source change the power at a stationary hydrophone?
-First check a sample at a known position and time. Then turn the same
-samples into a replay so that the radio sees the variation during a packet.
+The hydrophone stays put. Halfway through a packet the noise level changes.
+Where was the noise source at that instant?
+
+Check a sample at a known position and time. Then turn the samples into a
+replay so that the radio sees the change during reception.
 
 From this directory run `python3 prepare.py example.json
 /tmp/environment-replay`. Choose an output directory that does not exist yet.

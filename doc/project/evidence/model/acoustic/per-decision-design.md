@@ -2,15 +2,18 @@
 
 > **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U2 acoustic PHY plan](../../../../../plan/pending/u2-acoustic-phy.md)
 
-The investigation established the need for a radio-owned decision boundary.
-A time-only medium guard admits a premature query at the exact reception-end
-timestamp. A second scratch probe paired a dedicated radio and medium and
-rejected earlier same-time and aborted reception queries. It led to the
-approved implementation that commits privately during the eligible end
-callback and serves cached outcomes to public queries. The results below
-describe the design probes. The [generic receiver](per-receiver.md) and
-[JANUS binding](../../../../../tests/protocol/janus/per-reception.md) record
-production acceptance.
+Two events carry the exact timestamp at which reception ends. One asks for
+the outcome. The other finishes reception. Let the query run first and a
+guard that checks only the time will give out an answer too soon.
+
+A second probe paired a dedicated radio and medium. It rejected queries
+that ran earlier at the same instant and queries for aborted receptions. In
+the approved design only the eligible end callback commits a result. Public
+queries can then read the cached outcome.
+
+The probes below explain that decision. For production acceptance see the
+[generic receiver](per-receiver.md) and [JANUS
+binding](../../../../../tests/protocol/janus/per-reception.md).
 
 ## Production path and ownership
 

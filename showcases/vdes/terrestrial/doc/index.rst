@@ -1,9 +1,9 @@
 What happens when the shore bulletin expires?
 =============================================
 
-Two vessels stay at their moorings. During the first minute
-one requests a grant from shore. Later the other uses a schedule
-for direct ship-to-ship traffic. What changed?
+Two ships stay at their moorings. During the first minute one asks shore
+for permission to transmit. Later the other uses a schedule for direct
+ship-to-ship traffic. Neither ship has moved out of range. What expired?
 
 In terrestrial VHF Data Exchange (VDE-TER, ITU-R M.2092) a
 **bulletin board** describes a set of transmission opportunities.

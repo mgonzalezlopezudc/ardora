@@ -1,9 +1,11 @@
 # Cooperative underwater missions
 
-Start with two autonomous underwater vehicles (AUVs) that both want the
-nearer task. Can a single exchange of bids send them to different sites? The
-studies below add crossing traffic, shared measurements, a formation leader
-and a charging station. Each tests a separate decision.
+Two autonomous underwater vehicles (AUVs) head for the same site. Neither
+knows how costly a detour would be for the other. Can one exchange of bids
+settle who should turn?
+
+Then add crossing traffic, shared measurements, a formation leader and a
+charging station. Trace one decision in each study.
 
 For a first trace, follow one `CooperativeTaskApp` bid over
 `AcousticInterface`. A receiver that learns both costs can choose a site and

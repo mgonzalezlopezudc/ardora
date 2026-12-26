@@ -1,9 +1,10 @@
 # Analytical acoustic reception
 
-A receiver hears a signal 20 dB above the noise. Does that mean
-the whole listening band has the same margin? First match a
-one-kilometre reference calculation. Then change the noise spectrum
-and examine a wider band.
+At one kilometre your signal sits 20 dB above the noise. Widen the
+listening band. How much of that margin survives at the edges?
+
+Reproduce the reference calculation first. Then change the noise spectrum
+and check the margin across the wider band.
 
 `AcousticRadioMedium` carries the packet between the radios. Read the received
 power, then the noise integrated across the same band. A single value at the

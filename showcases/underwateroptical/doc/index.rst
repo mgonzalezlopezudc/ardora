@@ -1,8 +1,9 @@
 Light and sound on the same survey route
 ========================================
 
-An optical modem can finish a report much sooner than an acoustic
-modem. Can it deliver fewer bytes over the same survey?
+The optical modem delivers 32 bytes in an eight-second survey. The much
+slower acoustic modem delivers 48. Before you change the bitrate, pause the
+run at 4 s and look down the axis of the optical beam.
 
 A short burst helps only while the logger is inside the beam
 and the transmitter is in view. Check the vehicle's position
@@ -178,5 +179,6 @@ emitted by ``surveyor`` toward ``logger`` across the optical link:
    any row's encapsulation stack to verify whether :ned:`OpticalInterface` or
    :ned:`AcousticInterface` carried the UDP datagram.
 
-The :download:`README <../README.md>` explains how contact-window goodput is
-calculated.
+Calculate bytes per second twice, once for the intervals in view and once
+for the whole survey. Use the contact times in the :download:`README
+<../README.md>` to check your denominators.

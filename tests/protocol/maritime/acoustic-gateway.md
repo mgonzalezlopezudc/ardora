@@ -1,5 +1,9 @@
 # Acoustic-to-wired observation gateway
 
+A 205-byte payload reaches the buoy in a 256-byte IPv4 datagram. Before
+comparing it with the datagram headed for shore, work out which bytes
+belong to the reading and which belong to the first hop.
+
 The fixture sends an observation from a submerged sensor to a surface buoy
 through IPv4, UDP, dynamic ARP, the acoustic ALOHA interface and the dimensional
 acoustic medium. The buoy application submits a new UDP datagram over its

@@ -1,10 +1,11 @@
 # Imported AIS fleet
 
-Two vessels report at different instants. Where should each
-start in the simulation? Use a common interval in Coordinated
-Universal Time (UTC), then keep the fixes around its edges.
-That way both tracks refer to the same watch even when their first
-recorded fixes have different times.
+Start each vessel at its first recorded fix and you can put two ships on
+the same chart that were there at different times.
+
+Choose a common interval in Coordinated Universal Time (UTC). Keep the
+fixes on either side of its edges so you can place both vessels at the
+start of the same watch.
 
 ## From reports to waypoint files
 

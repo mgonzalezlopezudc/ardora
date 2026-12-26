@@ -1,5 +1,10 @@
 # BPv7 no timely contact over static UDP
 
+Move the next contact one nanosecond earlier and the source can submit a
+bundle it would otherwise delete at admission. Compare cases 1 and 2. A
+submission at the last valid tick still leaves the bundle subject to
+expiry.
+
 [BundleNoTimelyContactReport.test](BundleNoTimelyContactReport.test) uses a native source BPA, static UDP CLA and a wired next hop. The source originates a 799 ms lifetime bundle at 200 ms, so the first invalid simulation tick is 1 s. The probe checks the public producer result, local UDP submission times and the deletion report indication. [BundleEncoding_1.test](../../unit/BundleEncoding_1.test) independently checks the reason-7 CBOR payload and rejects the reason on a forwarding or fragmented deletion assertion.
 
 | Case | Contact and policy | Outcome |

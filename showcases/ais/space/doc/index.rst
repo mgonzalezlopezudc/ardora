@@ -1,9 +1,10 @@
 Satellite and coastal AIS reception
 ===================================
 
-Two coast stations each decode all six reports from a nearby
-ship. A low-Earth-orbit (LEO) satellite hears both ships. Why
-might it decode **none** of the twelve reports?
+Each coast station decodes six reports from the ship nearby. Put a receiver
+in low Earth orbit (LEO), where it can hear both ships, and in one run it
+decodes **none of the twelve**. What did the coast stations gain by being
+unable to hear each other’s ships?
 
 Each ship is only 1.1 km from its own coast station. The ships
 are 222 km apart, so the distant ship falls below the local

@@ -1,9 +1,9 @@
 # Orbit and contact generator
 
-Seeing a satellite for the last few seconds of a minute need not give a
-vessel a complete transmission opportunity. This generator turns orbital
-positions into a minute-by-minute bulletin schedule. Compare the selected
-spacecraft with the ground contacts before predicting an arrival ashore.
+A satellite comes into view in the last few seconds of a minute. Does the
+ship still have time to send? Find that minute in the bulletin schedule the
+generator builds from orbital positions. Match the selected spacecraft to
+its ground contacts before predicting an arrival ashore.
 
 Run `python3 generate_leo_pass.py --duration-s 86400 > generated.ini` and
 merge the output into a configuration that supplies the showcase's remaining

@@ -1,9 +1,10 @@
 Can four VDES services share one harbour?
 =========================================
 
-A ship receives a long satellite transfer while its neighbours
-contact shore and broadcast harbour conditions. Can all three
-ships keep sending their routine AIS position reports?
+A satellite starts a download to ship 1 at 100 s. The ship gets the data at
+182.992 s. In the middle of that interval, ship 0 sends a report to shore
+and ship 2 broadcasts harbour conditions. How much room is left for routine
+AIS position reports?
 
 A pending request can span many slots without occupying the
 transmitter continuously. Use the timeline to locate gaps

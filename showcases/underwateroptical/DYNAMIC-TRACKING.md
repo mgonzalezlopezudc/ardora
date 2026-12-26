@@ -1,8 +1,8 @@
 # How quickly must an optical antenna turn?
 
-Watch the line of sight as the surveyor rounds the turn. Even if both
-antennas point correctly at the start, the bearing can change faster than a
-tracker can rotate.
+The surveyor starts the turn with both antennas aligned. Watch the bearing
+halfway round. Can each tracker rotate fast enough to keep the other end in
+view?
 
 `OpticalTrackingMobility` changes where the optical equipment points. Compare
 the line to the other modem with each end’s actual pointing direction. When

@@ -8,12 +8,15 @@ Marine observations and gateways
    :width: 100%
    :alt: Among mussel rafts, a buoy receives a sensor reading through its submerged acoustic modem and radios it to a coastal laboratory.
 
-The sensor sends three identical temperature readings. The buoy retries
-one of them, so four packets reach shore. How many samples should you
-count? Comparing payloads gives one. Counting packets gives four.
+The sensor takes three temperature readings. The water stays at exactly the
+same temperature. The buoy retries one packet. Four identical values turn
+up at shore.
 
-Even when the gateway changes the packet format, the receiver needs to
-know which measurement each packet carries and when the sensor took it.
+Count distinct values and you get one. Count packets and you get four. The
+operator needs three entries in the archive.
+
+**Give each measurement an identity.** Carry it and the sampling time
+through every change of packet format.
 
 Observation identity and age
 -----------------------------

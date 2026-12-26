@@ -1,9 +1,9 @@
 Can a second path weaken a maritime radio signal?
 =================================================
 
-A ship transmits to shore over a kilometre of sea. The receiver
-gets a direct wave and a second one reflected from the water.
-Should it collect more power than it would in free space?
+A ship sends one radio signal across a kilometre of sea. The shore antenna
+gets two copies, one straight from the ship and one reflected off the
+water. Can the second copy leave the receiver with **less** power?
 
 The two waves add according to their relative phase. Start with
 the transmitting antenna 5 m above the sea and the receiving

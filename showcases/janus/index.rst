@@ -1,10 +1,13 @@
 Following a JANUS exchange
 ==========================
 
-A buoy detects an acoustic alert. Can it act yet? In
-:doc:`doc/propagation`, mark the departure, the first arrival and
-the last arrival. The buoy spends 1.1 s receiving the frame before
-it can check it for errors.
+At the buoy the first bit of an alert has arrived. Start a stopwatch.
+Another 1.1 s will pass before the buoy has enough of the frame to check it
+for errors.
+
+In :doc:`doc/propagation`, mark the departure, the first arrival and the
+last arrival. Which two marks would you use to measure the distance to the
+sender?
 
 Use the same clock to study what changes as the transmitter moves,
 when two vehicles listen at once and how long a decoder should

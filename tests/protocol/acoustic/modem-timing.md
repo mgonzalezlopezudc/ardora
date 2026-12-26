@@ -1,5 +1,9 @@
 # Fixed acoustic modem service timing
 
+Offer the modem 31 bytes. Then try 32. The extra byte changes whether a
+transmission starts at all. Time the accepted packet before trying to
+override its bitrate.
+
 The ingress filter admits exactly 256 active data bits and refuses
 per-packet bitrate overrides. The fixed service transmitter carries the
 unchanged 32-byte packet for one 3.9 s interval at 4 kHz analog bandwidth.

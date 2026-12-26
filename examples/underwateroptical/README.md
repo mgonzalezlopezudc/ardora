@@ -1,8 +1,9 @@
 # Optical sensor transfer during a survey
 
-At 4 s the logger stops receiving a vehicle's optical reports.
-The transmitter still works. Has the vehicle turned, or has its
-path taken the logger outside the beam?
+The logger misses the report at 4 s and gets the next one at 7 s. The
+transmitter works throughout. Check the vehicle’s heading at both instants,
+then draw the beam from each position. Did the vehicle have to turn to lose
+contact?
 
 `OpticalInterface` sends a narrow beam. `OpticalPathLoss` checks the
 transmitter’s direction and the receiver’s field of view. A logger can sit

@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
+A sender announces a repeat. An emergency is ready when the repeat comes
+due. To check the service, identify the packet that actually went out at
+the promised time.
+
 U1-C0S specifies an opt-in research service for awake, stationary nodes using the packet version 4 baseline on Band A and fixed background sensing. An application can announce one repeat of an observation. It supplies both packets, and the sender attempts the follow-up at one exact departure time. The number of repeats, sender time origin, application fields, and expiration policy below are simulation service choices. See the [C4 reviewer document](../../../../../tests/protocol/janus/scheduled-service.md) for the sender fixture.
 
 The [schedule table](../../standard/anep87-av2/catalog.md#anep87-av2-schedule) gives 9 s for repeat index 2. This choice leaves room for a separate 2.2 s listening period after the initial transmission.

@@ -1,9 +1,8 @@
 # Information-based acoustic anchor selection
 
-Suppose the vehicle knows its northward position accurately but has drifted
-east by an uncertain amount. Which anchor would tell it most about that
-error? Compare the direction of each range measurement with the direction in
-which the position is least certain.
+The vehicle knows how far north it has travelled. It may have drifted east.
+Draw a short eastward step and recompute each anchor distance. Which range
+would give away that drift most clearly?
 
 The ranging initiator can now choose its next anchor using the
 predicted reduction in position uncertainty from each possible

@@ -4,11 +4,13 @@ Updating a gateway queue subclass
 .. image:: ../../chapter-art/photorealistic/removing-a-record.svg
    :alt: Removing a record from a full queue releases one slot and the corresponding number of bytes.
 
-A gateway queue has two limits. It can run out of places for records or out of
-bytes. Removing one reading frees a place and the bytes in that reading.
-:ned:`MarineObservationGateway` now keeps those counts together in a private
-queue. Rebuild C++ subclasses and replace access to the former protected
-members. Existing NED configurations can stay as they are.
+Remove a reading from a full queue. Then offer another reading of exactly
+the same size. If there’s a free slot and the second reading won’t fit,
+check what happened to the byte count.
+
+:ned:`MarineObservationGateway` now keeps both counts in a private queue.
+Rebuild C++ subclasses and replace access to the former protected members.
+Existing NED configurations can stay as they are.
 
 * Read records through ``getQueuedRecords()`` and their combined serialized
   size through ``getQueuedBytes()``. The capacity parameters remain

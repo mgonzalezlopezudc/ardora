@@ -1,9 +1,9 @@
 # Recovering BPv7 observations after an outage
 
-A ground relay receives a bundle and shuts down before the next contact.
-What can it forward when it restarts? Compare the records in storage before
-the outage with the first transmissions after recovery, keeping the incoming
-traffic fixed.
+A ground relay gets a bundle, shuts down and restarts before it can forward
+anything. Watch the first transmission after recovery. Can you match it to
+a record in storage before the outage? Keep the incoming traffic fixed
+while you compare runs.
 
 At the ground station, `BundleProtocolAgent` takes responsibility for a stored
 reading. Look for that same source and sequence after restart. A packet

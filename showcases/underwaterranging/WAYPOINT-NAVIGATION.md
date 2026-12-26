@@ -1,9 +1,10 @@
 # Uncertainty-aware underwater waypoint navigation
 
-The estimated distance to a waypoint is 0.6 m and the arrival radius is 1.1
-m. Should the vehicle stop? With uncertainty of 0.4 m and a margin of 1.5
-times that uncertainty, the controller tests 0.6 + 1.5 × 0.4 = 1.2 m. The
-estimate alone would pass. The margin keeps this waypoint open.
+The vehicle thinks it’s 0.6 m from a waypoint with a 1.1 m arrival radius.
+It keeps going. Check the uncertainty before changing the radius.
+
+The controller adds 1.5 times the uncertainty of 0.4 m. It tests 0.6 + 1.5
+× 0.4 = 1.2 m. The extra tenth of a metre keeps the waypoint open.
 
 The vehicle navigates a three-dimensional survey using its own fused
 position estimates. It commands short relative movements, pauses when

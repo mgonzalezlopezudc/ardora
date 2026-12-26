@@ -1,15 +1,14 @@
 When does a JANUS message become an observation?
 ================================================
 
-A JANUS frame crosses 150 m of water in addition to the time
-the modem spends transmitting. Does the age recorded at shore
-include either interval?
+A JANUS alert crosses 150 m of water. The age recorded at shore leaves out
+every millisecond the sound spent travelling. It also leaves out the time
+the modem spent sending the frame. Where did the clock start?
 
-In this ARDORA network the buoy creates an observation when it
-validates a JANUS baseline packet. It timestamps the new record,
-passes it to the local gateway over UDP loopback and sends it
-over Ethernet. Follow both clocks, starting one at the sensor
-and one at the buoy.
+The buoy creates a new observation when it validates the JANUS baseline
+packet. It timestamps the record, passes it to the local gateway over UDP
+loopback and sends it over Ethernet. Start a second clock at the sensor and
+compare the two ages at shore.
 
 Follow one acoustic frame through :ned:`MarineJanusReceiver`. After decoding,
 :ned:`MarineJanusEventMapper` creates a record with source 77.
@@ -180,5 +179,5 @@ timestamp. Here the clock starts at the buoy, so the reported delay excludes
 the acoustic hop. Use the same starting event before plotting the two delays
 together.
 
-The README documents the payload mapping and timestamp conventions:
-:download:`README <../README.md>`.
+For each field you copy into the observation, check its meaning and
+timestamp against the mapping in the :download:`README <../README.md>`.

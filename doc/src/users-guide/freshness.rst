@@ -6,14 +6,14 @@ Age of information at the shore station
    :width: 100%
    :alt: At a shore station overlooking a buoy, an operator watches a clock and a graph that stops at the last reading received.
 
-The operator at a coastal observatory wants a salinity reading at
-most ten seconds old. A colleague studying the tide wants the complete
-record at the end of the day. They buy the same instrument. Do they
-need the same service?
+At the end of a 36 s watch, two displays show the same salinity reading.
+Both say it’s 25 s old. The archive has all three samples from each run.
+But the operator needs a reading no more than ten seconds old. Which
+display stayed useful longer?
 
-Compare their needs using one ARDORA trace. Count how many
-readings arrive, how many meet their deadlines and how long the display
-shows a reading the operator can use.
+**Replay the watch.** Count the readings that arrive, mark the ones that
+meet the deadline and shade every second the operator has a usable reading.
+You can recover all three measures from the same ARDORA trace.
 
 How long does a sample remain useful?
 --------------------------------------

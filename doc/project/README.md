@@ -1,9 +1,13 @@
 # Contributing to ARDORA
 
-A ship says its transfer succeeded, yet shore has no reading.
-Before editing the radio, follow the [observation through the
-gateway](design/architecture.md). A confirmation at the ship and
-a receipt at shore depend on different events.
+The ship’s log says the transfer succeeded. The operator ashore has no
+reading. Both logs can be right, and you can reproduce the discrepancy by
+changing one port number.
+
+Follow the [observation through the gateway](design/architecture.md). Find
+the point where a confirmation heads back to the ship and the reading
+continues towards the operator. Which of those paths does your test
+exercise?
 
 Use [the change workflow](guide/contribute.md) to turn such an
 observation into a test and choose the evidence to keep. These

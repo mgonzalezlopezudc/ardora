@@ -1,15 +1,14 @@
 Where does a coastal observatory lose time?
 ===========================================
 
-Two sensors send temperature readings through the water. A buoy
-receives them and forwards them over Ethernet. When the shore
-display stops changing, where should you look first?
+The shore display shows all eight temperature readings. You repeat the
+experiment and get all eight again. This time the average reading takes
+**13 seconds** to arrive. In the first run it took less than one.
 
-A collision can prevent a reading from entering the buoy. A closed
-service window can keep a received reading in the queue. Follow
-the same identifiers in four ARDORA configurations, then let one
-sensor move along a charted route and check how the first hop
-changes.
+Check the buoy at 20 s, just as its Ethernet service window opens. How many
+readings are already waiting? Follow the same identifiers through four
+ARDORA configurations to separate time spent waiting from losses on the
+acoustic link. Then let one sensor move along a charted route.
 
 .. figure:: media/qtenv-maritimegateway.png
    :align: center

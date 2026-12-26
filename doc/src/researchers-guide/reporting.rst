@@ -4,10 +4,13 @@ Reporting a reproducible experiment
 .. image:: ../chapter-art/photorealistic/what-the-interval-allows.svg
    :alt: The approximate 95% interval runs from minus 4 to 64 percentage points, including the 10-point target. The five-pair mean is 30.
 
-Would you change the fleet’s access protocol on the strength of the
-:doc:`paired experiment <comparisons>`? Report the size of the gain, its
-uncertainty and the conditions that produced it alongside your
-recommendation.
+A colleague reads the :doc:`paired experiment <comparisons>` and asks
+whether to change the fleet’s access protocol. You have a 30-point average
+gain, a 10-point target and an interval that includes zero. What do you
+tell them?
+
+Put the recommendation beside the numbers. Give the reader enough detail to
+decide whether those four sensors resemble their fleet.
 
 What can the five pairs establish?
 -----------------------------------

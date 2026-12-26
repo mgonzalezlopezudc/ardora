@@ -1,9 +1,10 @@
 # Receiver-local co-simulation observations
 
-A coast station broadcasts once. Should the controller turn
-both ships? The controller receives a separate set of observations
-for each vessel. It can act on a report only for a vessel that
-decoded it.
+One coast station broadcasts. Two ships are under the same controller. One
+ship decodes the report. Should both turn?
+
+Check the observations for each vessel separately. Only the ship that
+decoded the report can act on it.
 
 In `ClosedLoop` the second ship’s radio rejects the signal as too weak.
 `MaritimeCoSimulationCoordinator` can therefore pass an Automatic

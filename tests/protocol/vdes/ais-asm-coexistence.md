@@ -1,5 +1,9 @@
 # AIS and ASM coexistence
 
+Crash the vessel during a burst. Can the other MAC claim the transmitter
+immediately? Inspect the end of the reserved interval, including the event
+that runs at that exact instant.
+
 The integrated radio ports share the vessel's mobility, UTC epoch and transmission coordinator. The coordinator grants a half-open RF interval before either MAC hands a packet to its radio. A granted interval survives a node crash until its RF end. Each receiving radio checks its local coordinator for overlap with the wanted reception.
 
 At the same simulation time, AIS resumes reception at priority −1, before ordinary events at 0. Access timers run in ascending order with AIS at 10, ASM at 20, terrestrial VDE and satellite bulletin work at 30, and satellite service at 40. Equal priorities follow insertion order. Once a request succeeds, a higher-ranked service can report a late conflict but cannot preempt the transmission.

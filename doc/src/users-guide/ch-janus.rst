@@ -6,14 +6,17 @@ JANUS acoustic signalling and channel access
    :width: 100%
    :alt: An autonomous underwater vehicle sends a short acoustic alert to a receiver hanging beneath a buoy.
 
-An underwater vehicle needs to alert a buoy whose usual modem it
-cannot use. **JANUS** gives the two devices a common signal for
-announcing their presence and exchanging short messages.
+The vehicle has an alert for a buoy whose usual modem it can’t use. They do
+share **JANUS**, a common acoustic signal for announcing their presence and
+exchanging short messages. The buoy is 150 m away. Sound can cover that in
+a tenth of a second.
 
-A JANUS sender can wait even when the channel sounds quiet. To find out
-why, calculate the frame duration from the baseline format in NATO ANEP-87
-(Edition A, Version 2). Then compare the two ways a device can announce a
-later transmission in ARDORA.
+In the first ARDORA exchange the buoy waits 3.4 s for the complete alert.
+The longest part of the wait comes before the vehicle makes a sound.
+
+Separate the time spent listening from the time spent sending. Use the
+JANUS baseline format in NATO ANEP-87 (Edition A, Version 2) to calculate
+the frame duration. Then compare two ways to announce a later transmission.
 
 How the receiver finds the signal
 ---------------------------------

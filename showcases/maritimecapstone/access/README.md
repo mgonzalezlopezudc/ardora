@@ -1,9 +1,9 @@
 # Choose acoustic access and protect ranging exchanges
 
-A successful data transmission can still delay a ranging reply. Measure the
-delivery fraction and the time available for the acoustic exchange together.
-The choice made before a run and a choice revised during a run use different
-evidence.
+The data packet got through. The ranging reply is late. If you judge access
+by delivery fraction alone, you’ll miss the cost of that transmission.
+Measure the time left for the acoustic exchange and check what the
+controller knew when it chose a method, before or during the run.
 
 The separate [online access experiment](ONLINE.md) switches between two
 acoustic interfaces during one ARDORA run. Its feedback is an ideal local

@@ -1,9 +1,9 @@
 # Optical and acoustic sensor transfer on the same survey
 
-Place the surveyor close enough for an optical transmission, then turn it
-away from the receiver. The range hardly changes. The fraction of light that
-enters the aperture can change sharply. Use the same positions and sampling
-times to compare the optical and acoustic paths.
+Turn the surveyor away from the receiver. You can lose most of the light at
+the aperture without moving the transmitter any farther away. Now switch to
+sound. Keep the positions and sampling times fixed so you can compare the
+same moments on the track.
 
 `OpticalInterface` and `AcousticInterface` follow the same motion in
 `OpticalAcousticSurvey`. Compare receipt at the logger at 1, 4 and 7 s. A

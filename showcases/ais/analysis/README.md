@@ -1,8 +1,9 @@
 # AIS observation files
 
-A vessel has sent ten reports. How many had a chance to reach a particular
-shore station before recording stopped? Select both ends of the exchange and
-a common time window before interpreting a gap in the file.
+A ship sends ten reports. The shore log ends while the last one is still on
+its way. Would you count it as a loss? Pick a sender, a receiver and an
+interval long enough to observe each arrival before you calculate the
+delivery fraction.
 
 A station identifier, the Maritime Mobile Service Identity (MMSI), connects
 consecutive reports from one ship. Keep the receiving station in the

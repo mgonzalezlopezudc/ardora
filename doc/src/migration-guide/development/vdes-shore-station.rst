@@ -4,11 +4,14 @@ Renaming a VDES shore station
 .. image:: ../../chapter-art/photorealistic/vdes-at-the-coast.svg
    :alt: Replace the VDES shore station type name and keep its connections.
 
-Find the station on land in your VHF Data Exchange System (VDES) network. Its
-type used to be ``VdesBaseStation``. Replace that type with
-:ned:`VdesShoreStation` in imports, submodule declarations, derived types and
-INI strings. An instance named ``shore`` can keep its name, gate paths and
-parameter assignments.
+An old harbour scenario can point every parameter at the right station and
+still fail to load. Check the type in your VHF Data Exchange System (VDES)
+network first.
+
+Replace ``VdesBaseStation`` with :ned:`VdesShoreStation` in imports,
+submodule declarations, derived types and INI strings. Leave the instance
+named ``shore`` in place so its gate paths and parameter assignments still
+work.
 
 For example, the old import ``inet.node.vdes.VdesBaseStation``
 becomes the following declaration.

@@ -1,9 +1,8 @@
 # Selecting among optical, induction and acoustic links
 
-On the first leg the surveyor can reach the receiver with light. At close
-range a magnetic link gives it another option if the beam misses. Farther
-away, the acoustic path can still carry the reading. How much time does it
-cost to find a working link?
+The surveyor loses the optical beam at close range. The magnetic link may
+still work. Farther away it may need sound. Before choosing the quickest of
+the three, time how long the surveyor spends finding out which one works.
 
 The three readings arrived by **optical transmission in 1.77 ms**,
 **magnetic induction in 22.68 ms** and **acoustic transmission in 197.63

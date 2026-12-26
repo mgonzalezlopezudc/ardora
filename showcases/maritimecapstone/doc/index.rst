@@ -4,18 +4,18 @@ From two instruments to one shore station
 .. image:: ../../../doc/src/chapter-art/photorealistic/waiting-for-the-contact.svg
    :alt: The sensor and vehicle send four readings each. The buoy has all eight before the contact at 18 s.
 
-The buoy can first send to shore at 18 s. Two instruments have
-already delivered all eight readings by then. What can a faster
-underwater link still change?
+You replace three slow acoustic transmissions with flashes of light. The
+buoy gets the readings sooner. At 18 s, when the first contact with shore
+opens, the two runs look identical. All eight readings are waiting in the
+queue.
 
-The seabed sensor sends four readings. In one run all four travel by sound. In
-the other, the first three travel by light. The buoy has to wait until 18 s in
-both runs. Will the shorter underwater transmissions still save battery
-energy?
+Did the change buy you anything? Compare the energy the seabed sensor spent
+on its four readings. Keep the vehicle’s four acoustic transmissions in the
+experiment so the two sources still compete for service.
 
-Start with the sensor's battery. Then check the battery of a passing
-autonomous underwater vehicle (AUV). It uses the same acoustic modem
-in both runs. Predict whether its energy use will change.
+Now check the battery of the passing autonomous underwater vehicle (AUV).
+It uses the same acoustic modem in both runs. Could the sensor’s switch to
+light change what the vehicle spends?
 
 Two sources and one scheduled contact
 --------------------------------------

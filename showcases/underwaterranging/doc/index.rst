@@ -6,14 +6,12 @@ A sensor 120 m deep sends four readings towards a receiver at
 and it forwards nothing. Give it a biased estimate and all four
 readings arrive. Which depth did the source put in its packet?
 
-Depth-based routing compares the sender's advertised depth with
-the relay's local estimate. The evaluator alone can compare those
-two values with the physical positions. Trace the comparison
-through the first ranging fix in ARDORA.
+Depth-based routing compares the sender’s advertised depth with the relay’s
+own estimate. Only the evaluator sees both physical positions. Trace the
+comparison again as the relay gets its first ranging fix in ARDORA.
 
-First inspect the depths in the packets. Then change just one number
-and repeat the experiment. Keep separate records of where the relay
-is, where it thinks it is and whether it has any estimate at all.
+Change one depth at a time. Record where the relay is, where it thinks it
+is and whether its estimate is still valid.
 
 .. figure:: figures/fix.svg
    :width: 100%

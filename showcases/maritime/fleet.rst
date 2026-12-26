@@ -1,9 +1,10 @@
 An autonomous fleet recovers after lost bids
 ============================================
 
-Three autonomous underwater vehicles (AUVs) can each reach
-the survey sites. How many can choose a task when all the bids
-from their neighbours go missing?
+You can see three autonomous underwater vehicles (AUVs) on the map. You
+know how far each has to travel. You could assign the jobs yourself. At 3
+s, after a whole round of lost bids, none of the vehicles will commit. What
+can you see that they can’t?
 
 Watch two rounds of the same allocation process. At each decision,
 check which rows of the cost table each vehicle actually received.

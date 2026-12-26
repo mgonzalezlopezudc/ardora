@@ -1,9 +1,9 @@
 How does vessel motion become an AIS position report?
 =====================================================
 
-A vessel turns. Which way should the bow point, and in which
-direction should the position marker move? The two answers can
-differ even in one position report.
+The ship has stopped. Its bow still points somewhere, but the arrow that
+showed where it was going has disappeared. Which direction would you put in
+the next position report?
 
 Follow two mobility examples through ARDORA's AIS reporting
 application to a fixed shore station. A WGS84 geographic coordinate

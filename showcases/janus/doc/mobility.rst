@@ -1,10 +1,9 @@
 Measuring motion from the spacing of JANUS arrivals
 ===================================================
 
-A sensor transmits at regular intervals, yet a buoy receives
-two reports farther apart in time. Has the reporting clock
-changed? Subtract the first packet's travel time from the
-second's to find the extra gap due to motion.
+The sensor sends two reports five seconds apart. At the buoy, the gap has
+grown by a tenth of a second. Before adjusting either clock, subtract the
+first packet’s travel time from the second’s.
 
 In ARDORA the buoy stays at ``(200, 150, 0) m``. A JANUS sensor
 follows a three-dimensional BonnMotion track. It holds position

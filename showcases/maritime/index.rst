@@ -4,9 +4,9 @@ Maritime network experiments
 .. image:: ../../doc/src/chapter-art/photorealistic/three-experiments-at-sea.svg
    :alt: A ship reports its position. The buoy has data waiting to reach shore. Where can you observe a delay?
 
-A coast station misses a report, a vehicle misses a turn and
-a buoy misses its chance to send. Which event would you look for
-first in each case?
+Freeze the replay just before a vehicle chooses its next move. You can see
+every ship, buoy and sensor on the map. Give the vehicle the same view and
+you’ve changed the experiment.
 
 Start with one of the three exchanges below. In each replay, pause just before
 the receiver must act. What has it actually heard? The map shows all the

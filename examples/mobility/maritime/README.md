@@ -1,8 +1,8 @@
 # Maritime mobility
 
-A ship turns off A Coruña. The trail bends, the velocity arrow
-changes and the bow rotates. Which of these tells you where the
-ship actually was?
+Freeze the ship halfway through a turn off A Coruña. The bow points one
+way, the velocity arrow marks the direction of travel and the trail bends
+away behind it. Which one would you use to reconstruct the last leg?
 
 ARDORA places ships and fixed shore installations on an offline
 chart. The mobility models share a WGS84 Earth-centred, Earth-fixed

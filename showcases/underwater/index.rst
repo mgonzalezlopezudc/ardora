@@ -1,9 +1,10 @@
 Choosing an underwater physical link
 ====================================
 
-A sensor reaches the buoy directly overhead. A vehicle passes
-at the same depth as the buoy but farther to one side. Will it
-hear the same signal?
+A sensor sends straight up to a buoy. A vehicle at the buoy’s depth listens
+too. On a depth gauge the two receivers look equally far from the sensor.
+On a chart one of them is well off to the side. Which instrument would you
+use to predict when the vehicle hears the packet?
 
 Draw the horizontal and vertical separations first. Their
 hypotenuse gives the straight path through the water. Use that

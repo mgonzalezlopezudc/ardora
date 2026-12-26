@@ -1,15 +1,13 @@
 How long should a vehicle charge?
 =================================
 
-A vehicle has a berth and enough time to charge. Should it stay
-until the fixed charging interval ends? Every extra second can
-increase its reserve, but it also lengthens the mission.
+The vehicle leaves the berth about a second early and finishes its mission.
+Give it a two-second charging limit and it runs out of energy. Both stops
+are short. Only one ends when the vehicle has enough charge.
 
-Compare the charge the controller requests with the time it
-actually receives power. In the nominal ARDORA run an adaptive
-stop saves about a second. A two-second cap leaves too little
-energy to finish. Follow the confirmation messages before
-attributing a shortened charge to the controller.
+**Time the power transfer.** Compare the interval the controller requests
+with the one it gets. Follow the confirmation messages before giving the
+controller credit for a shorter stop.
 
 .. figure:: dock-scenario.svg
    :width: 100%

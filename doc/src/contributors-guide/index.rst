@@ -4,10 +4,13 @@ Contributor’s guide
 .. image:: ../chapter-art/photorealistic/where-did-the-readings-go.svg
    :alt: The ship records three confirmations while the shore application sees no receipts. What should the test observe?
 
-A ship reports three successful transfers. The shore application
-receives nothing. Which part of the simulator should you change?
-In the :doc:`gateway experiment </doc/project/guide/experiments>`
-you can produce this result just by changing a UDP destination port.
+The ship reports three successful transfers. The shore application has an
+empty log. You could spend the afternoon stepping through the radio and see
+it work perfectly every time.
+
+In the :doc:`gateway experiment </doc/project/guide/experiments>`, changing
+a single UDP destination port produces exactly that result. Which end of
+the link does your test believe?
 
 Before changing a module, identify which event it controls and decide how
 a test would detect a mistake. Use the :doc:`developer guide

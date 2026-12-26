@@ -1,10 +1,10 @@
 Which anchor should answer next?
 ================================
 
-A vehicle knows its depth well but may have drifted east.
-Should it call the closest beacon? A range changes most when
-the vehicle moves along the line to the beacon. An anchor
-directly overhead can reveal little about that eastward error.
+The closest acoustic beacon is directly overhead. The vehicle knows its
+depth but may have drifted east. Move it a metre east on the chart and
+measure the distance to the beacon again. How much of that metre shows up
+in the range?
 
 Use the :ref:`two-anchor example <ug:underwater:guidance>` to
 predict a choice, then compare the same controller with a

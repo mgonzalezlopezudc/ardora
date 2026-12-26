@@ -4,6 +4,9 @@
 
 ## Converging copies on the research parent
 
+Two copies reach a relay with different Previous Node blocks. Can the relay
+recognize the second copy without requiring every byte to match?
+
 The source node ID and creation timestamp identify a whole bundle.
 Forwarding can replace or remove Previous Node without changing
 that identity. At research parent `d8d7852282`, INET's store compared

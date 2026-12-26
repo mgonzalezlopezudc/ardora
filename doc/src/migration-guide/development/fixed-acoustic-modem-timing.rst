@@ -4,11 +4,14 @@ Receiving a fixed-duration acoustic packet
 .. image:: ../../chapter-art/photorealistic/a-single-fixed-interval.svg
    :alt: Send one complete packet during the fixed 3.9 s interval and use a matching receiver.
 
-A 32-byte report occupies this acoustic modem for 3.9 s.
-:ned:`FixedModemTimingTx` sends the packet in a single interval.
-The receiver must use the same timing. If your network receives those packets
-with `GenericRadio <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__,
-replace that receiver with :ned:`FixedAcousticModemRadio`.
+A 32-byte report takes 3.9 s to send. Change the receiver’s bitrate to make
+the arithmetic work and you still have a timing mismatch.
+
+:ned:`FixedModemTimingTx` sends the whole packet in one fixed interval. If
+`GenericRadio
+<https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__
+receives those packets in your network, replace that receiver with
+:ned:`FixedAcousticModemRadio`.
 
 .. code-block:: text
 

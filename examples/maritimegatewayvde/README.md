@@ -1,10 +1,12 @@
 # Acoustic observations over VDE-TER
 
-The ship receives an acknowledgement. Has the shore application
-seen the reading yet? Trace the path from an underwater sensor
-to a buoy 150 m above it. The ship station at the buoy sends
-terrestrial VHF Data Exchange (VDE-TER) short data to a base
-station 200 m away. A wired UDP hop completes the route to shore.
+The ship gets an acknowledgement. The shore application is still missing a
+reading. Which station actually sent the reply?
+
+Trace the observation up 150 m from the sensor to the buoy. The ship
+station there sends terrestrial VHF Data Exchange (VDE-TER) short data to a
+base station 200 m away. Follow the wired UDP hop from that station to the
+shore application.
 
 The radio confirmation returns to the ship independently of the
 last UDP datagram. Compare the sink's unique receipts with the

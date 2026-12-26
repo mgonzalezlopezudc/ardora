@@ -2,6 +2,10 @@
 
 > **Kind:** decision · **Status:** draft · **Seal:** none · **Owns:** — · **Stands on:** [U9-C5](../../../../../plan/pending/u9-delay-tolerant-networking.md#u9-c5--plan-qualify-bounded-copy-spray-and-wait-transfer-semantics)
 
+A relay starts with four credits. While it’s offering two to a neighbour,
+another peer comes into range. How many credits can the relay still spend?
+Follow each transfer through its acknowledgement or failure.
+
 The proposed comparison uses Binary Spray and Wait. A relay holding more than one copy allocates the floor of half its budget to a peer known to hold no copy and keeps the remaining copies. A relay with one copy can send only to the destination. The source paper models successful copy handoffs. The implemented UDP contact model reports local submission, so it leaves peer admission ambiguous. [Spyropoulos, Psounis and Raghavendra, Definition 3.2](https://conferences.sigcomm.org/sigcomm/2005/paper-SpyPso.pdf#page=3).
 
 ## Credit conservation oracle

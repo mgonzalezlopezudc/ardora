@@ -1,9 +1,9 @@
 Does the packet receiver reproduce its error table?
 ===================================================
 
-A receiver rejects some packets even though their power never
-changes. How can you tell whether it is sampling the intended
-packet error rate (PER)?
+You replay a packet at exactly the same power. The receiver accepts it. Try
+again and the receiver drops it. How many times would you have to repeat
+that experiment to spot a mistake in the packet error rate (PER)?
 
 A threshold receiver makes the same decision at a fixed signal
 quality. A table can instead give each eligible attempt a

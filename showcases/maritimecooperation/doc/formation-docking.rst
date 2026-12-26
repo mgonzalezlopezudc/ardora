@@ -1,14 +1,14 @@
 Following a leader and confirming a berth
 =========================================
 
-A follower misses a position report from its leader. A second
-vehicle misses a confirmation from the dock. Which can carry
-on using what it already knows?
+A follower misses a position report and keeps moving. Lose a single
+confirmation at a charging berth and a vehicle can sit there drawing down
+its battery. Why keep going in one case and wait in the other?
 
-A follower can use the last velocity to predict where its place
-in the formation will move. At the dock even an accurate position
-cannot grant permission to charge. Compare the position error in
-the first experiment with the energy balance in the second.
+A follower can project the last velocity it heard. At the dock even a
+perfect position fix can’t tell the vehicle whether it has permission to
+charge. Measure the cost of each missing message in metres for the follower
+and joules for the waiting vehicle.
 
 .. figure:: triangle-scenario.svg
    :width: 100%

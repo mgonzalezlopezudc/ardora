@@ -1,8 +1,8 @@
 # Maritime AIS examples
 
-The Automatic Identification System (AIS) lets ships broadcast their identity
-and position. Here three ships listen for one minute before sending their
-first reports. Which one will transmit first?
+Watch three ships for the first minute. You won’t see a single position
+report. All three are listening before they make their first Automatic
+Identification System (AIS) broadcast. Which one gets to speak first?
 
 The station class selects the access rules in `AisMac`. One vessel uses Class
 A. The two Class B vessels use different methods. The self-organising (SO)

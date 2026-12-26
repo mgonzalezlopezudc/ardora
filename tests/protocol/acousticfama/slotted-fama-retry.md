@@ -1,5 +1,9 @@
 # Slotted FAMA retry verification
 
+At 56 s the sender can still try. At 57 s it can’t, even though the packet
+lives until 61 s. Check whether the whole exchange would fit before looking
+for another backoff draw.
+
 This profile allows three retries after the initial RTS. On timeout, the
 sender retains its pending upper packet and exchange identity. It takes
 one bounded backoff draw per retry when the configured window exceeds one

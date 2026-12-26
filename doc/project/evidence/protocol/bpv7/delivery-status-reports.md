@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U9-C6](../../../../../plan/pending/u9-delay-tolerant-networking.md#u9-c6--plan-qualify-optional-tcpclv4-and-bp-compliance-completion)
 
+The destination delivers a bundle. Its delivery report still needs storage
+and a route back. Trace the report as a second bundle before treating
+silence at the source as evidence of loss.
+
 The opt-in profile handles one type-1 administrative record for
 successful local delivery of a whole bundle. A producer requests a
 delivery report and can separately request its DTN timestamp. The

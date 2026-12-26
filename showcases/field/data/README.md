@@ -1,6 +1,10 @@
 # Field data for Four places at sea
 
-The checked-in extracts support offline playback and simulation. The maps are unsuitable for navigation. Only the positions, detection times and signed depth sample specified below enter the comparisons. The photographs and relief do not drive radio propagation.
+Which parts of the map affect the simulation? Only the positions, detection
+times and signed depth sample listed below enter the comparisons. The
+photographs and relief have no effect on radio propagation. Use the
+checked-in extracts for offline playback and simulation. The maps are
+unsuitable for navigation.
 
 ## Monterey Canyon
 

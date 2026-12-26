@@ -1,9 +1,8 @@
 # Ocean mission dashboard
 
-Two mission replays show the same number of deliveries. Which one raised the
-first alarm sooner? Pause both at a common simulation time and select the
-observation that triggered the alarm. This guide connects the playback
-controls to the recorded events.
+Both mission replays end with the same delivery count. Rewind to the first
+alarm. How long did the other mission take to raise it? Pause both at a
+common simulation time and select the observation that triggered the alarm.
 
 Choose one reading in run A. Find the moment the buoy received it and the
 first receipt at shore. Compare that wait with the battery trace. The graph of

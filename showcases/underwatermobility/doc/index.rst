@@ -1,9 +1,9 @@
 What does a chart leave out of a dive?
 ======================================
 
-The vehicle's marker stands still on the chart. Has it stopped
-moving? A vertical dive can leave both horizontal coordinates
-unchanged.
+The marker stops moving on the chart. The vehicle keeps diving. If you’re
+trying to predict its next contact with a buoy, how much of the route have
+you missed?
 
 Follow three tracks relative to a buoy and a seabed sensor.
 The synthetic depth grid guides track preparation. In Qtenv a
@@ -159,5 +159,6 @@ park at 17 s and consume 62 J.
    Live phase, instantaneous demand, and accumulated energy from the two
    simulation runs.
 
-The :download:`README <../README.md>` links to the full track preparation
-instructions.
+To check a stationary marker, match its time to a depth in the original
+track. Follow the preparation steps in the :download:`README
+<../README.md>` to replay your own route.

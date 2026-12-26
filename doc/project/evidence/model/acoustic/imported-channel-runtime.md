@@ -4,6 +4,9 @@
 
 ## Production path
 
+A packet leaves before a channel update and arrives after it. Which row
+supplied its delay? Check that the power calculation used the same row.
+
 `ImportedAcousticRadioMedium` composes the existing dimensional medium
 with imported propagation, imported loss and a single loaded
 `AcousticChannelData` module. Propagation and attenuation select the same

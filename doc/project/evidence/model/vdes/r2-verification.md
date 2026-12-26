@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** —
 
+The adaptation run delivered 31,000 bytes. The controlled run delivered
+15,400. Before attributing the difference to the radio format, check how
+many bytes the applications offered. These runs differ in workload.
+
 The terrestrial examples run for 190 seconds in OMNeT++ 6.5.0 with seed set 1. Measure both delays from application submission. Stop the access clock at the first data burst and the delivery clock at the receive indication. Divide the number of application bits delivered by 190 seconds to get goodput.
 
 Count each transmission of Message 4 as a grant, including renewals. A retry repeats a data fragment with the same ordinal for the same request. For TER airtime, add the transmission durations on both physical legs, including bulletins and signalling.

@@ -1,8 +1,9 @@
 Following an acoustic packet in the 3D ocean survey
 ===================================================
 
-A turquoise wavefront reaches the buoy on screen. How much
-longer before the application can read the survey result?
+Pause as the turquoise wavefront touches the buoy. Look in the application
+log for the survey result. If it’s missing, let the simulation run a little
+longer before you start debugging the radio.
 
 The leading edge marks the start of reception. The receiver still
 needs the rest of the frame. Follow one transmission from the diving

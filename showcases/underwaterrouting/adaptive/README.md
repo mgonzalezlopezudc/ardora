@@ -1,9 +1,9 @@
 # Live DBR during anchor loss and clock mismatch
 
-An acoustic relay loses contact with an anchor. When replies resume, can the
-relay trust the new depth estimate? First vary anchor availability. Then
-change the clock that measures the turnaround interval and trace the effect
-on forwarding.
+The anchor starts replying again. The relay has a fresh depth estimate. Is
+it safe to forward on the strength of that fix? Vary anchor availability
+first. Then change the clock that measures the turnaround interval and
+trace the effect on forwarding.
 
 The separate [adaptive networking study](NETWORK-STUDY.md) explores in-run
 access decisions, relay selection and clock estimation with synthetic event

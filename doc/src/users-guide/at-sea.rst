@@ -6,9 +6,9 @@ Communication above and below the waterline
    :width: 100%
    :alt: A fishing boat broadcasts its position above a seabed sensor. The radio signal stays above the waterline.
 
-A ship passes above a temperature sensor. The crew can pick up position
-reports from ships several kilometres away. Why can't they hear the
-sensor just 15 metres below the bottom of the ship on the same radio?
+From the deck you can hear ships several kilometres away on the radio. A
+temperature sensor is just 15 metres below the hull, well beyond the reach
+of that same radio. How do you get a reading across those last few metres?
 
 The instrument can send a sound pulse, flash a light or wait for a vehicle
 to collect the reading. For the acoustic link, a side view of the sensor

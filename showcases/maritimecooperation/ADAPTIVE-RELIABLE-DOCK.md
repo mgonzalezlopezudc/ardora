@@ -1,8 +1,9 @@
 # Adaptive charging and reliable berth coordination
 
-At a shared dock two clocks matter. How long should a vehicle charge to
-finish its survey? Once it leaves, how long will the next vehicle wait for
-the station to hear that the berth is free?
+The first vehicle leaves the charging berth. The second keeps waiting. When
+does the station learn that the berth is free? Measure the charge needed to
+finish the first survey and the delay before the next vehicle can use the
+dock.
 
 In the [first shared-berth model](ENERGY-SHARED-DOCK.md), a fixed charge
 could leave the vehicle short of energy. If a release and a cancellation

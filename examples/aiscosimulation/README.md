@@ -1,9 +1,9 @@
 # Maritime co-simulation
 
-A vessel receives a position report halfway through a controller
-step. When can the report first change its course? ARDORA collects
-the reports received during the interval and passes them to an
-external controller at the next step boundary.
+A vessel receives a position report halfway through a controller step. Its
+heading stays put. Before debugging the steering command, find the next
+step boundary. That’s when ARDORA hands the external controller the reports
+received during the interval.
 
 The reference launcher connects the two processes over local TCP,
 checks the final exchange and saves their output. Run once with

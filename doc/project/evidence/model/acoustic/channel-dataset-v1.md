@@ -2,12 +2,17 @@
 
 > **Kind:** decision · **Status:** draft · **Seal:** none · **Owns:** — · **Stands on:** [U3 channel plan](../../../../../plan/pending/u3-channel-integration.md)
 
-The v1 dataset describes directed, effective single-path channel samples for
-fixed endpoints. The [synthetic fixture](../../../../../examples/acousticchannels/data/synthetic-direct-path/manifest.json)
-uses a local Cartesian frame and has no physical calibration. The offline
+You have a delay for a packet travelling from the sensor to the buoy. Can
+you use it for the reply? Version 1 stores each direction separately. Each
+sample represents one effective path between fixed endpoints.
+
+The [synthetic
+fixture](../../../../../examples/acousticchannels/data/synthetic-direct-path/manifest.json)
+uses local Cartesian coordinates and has no physical calibration. The
+offline
 [validator](../../../../../examples/acousticchannels/scripts/validate_channel_dataset.py)
-currently implements the synthetic local-frame subset. Geographic frame
-validation requires the U5 coordinate handoff.
+checks that synthetic subset. Geographic validation requires the U5
+coordinate handoff.
 
 ## Files and provenance
 

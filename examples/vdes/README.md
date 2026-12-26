@@ -1,10 +1,11 @@
 # Maritime VDES examples
 
-A vessel has a short notice to broadcast while its position
-reports continue. Which channel should carry it? The VHF Data
-Exchange System (VDES) lets the station send application-specific
-messages (ASM) on separate channels. It still has to find a free
-moment on its transmitter.
+A ship gets a separate channel for a short notice. Its next position report
+still needs the same transmitter.
+
+In the VHF Data Exchange System (VDES), the station can broadcast
+application-specific messages (ASM) on separate channels. Check the time of
+each transmission to see when the radio is free.
 
 Trace one broadcast from `AsmTrafficApp` to `AsmMac`, then send the same
 bytes via the Automatic Identification System (AIS). At

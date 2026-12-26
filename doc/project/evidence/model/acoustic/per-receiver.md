@@ -2,6 +2,11 @@
 
 > **Kind:** evidence · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U2 acoustic PHY plan](../../../../../plan/pending/u2-acoustic-phy.md)
 
+Ask twice whether a packet arrived. Once reception has finished, both
+answers must agree, even when the error probability is one half. Check
+where the radio makes the single random decision and what later callers
+read.
+
 The optional `AcousticPerRadio` pairs a generic transmitter and receiver with
 `AcousticPerMedium`. The transmitter stamps its configured profile identity
 into a transmission-owned immutable value and rejects an unsupported packet

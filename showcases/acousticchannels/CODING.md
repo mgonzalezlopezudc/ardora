@@ -1,8 +1,8 @@
 # Which acoustic bursts can one parity block repair?
 
-A short burst of noise can touch one block or straddle the boundary between
-two. Mark its arrival on the packet before counting damaged blocks. Then try
-the two layouts below with the same noise timing.
+One burst of noise can spoil two blocks. Shift the block boundary and the
+very same burst can fit inside one. Mark where the noise starts and ends on
+the packet. Keep those times fixed when you switch layouts.
 
 **One parity block raised successful decodes from two to four out of
 six** on a synthetic 100 m link. Two layouts achieved that count at

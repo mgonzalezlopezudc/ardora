@@ -1,10 +1,13 @@
 Following a ship from an AIS report
 ===================================
 
-A ship moving at 5 m/s covers 150 m during a 30 s gap between
-position reports. A prediction along its old course could be
-accurate to the metre or point well outside the channel. What
-happened during those 30 seconds?
+A ship making 5 m/s can cover 150 m between two position reports 30 s
+apart. On a straight leg you might predict its next position to the metre.
+Let it turn just after the first report and you could put it outside the
+channel.
+
+The gap in the log is the same length either way. What did the coast
+station know going into it?
 
 Follow one turn from the vessel's motion model through an Automatic
 Identification System (AIS) broadcast to the shore tracker. Then

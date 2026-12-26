@@ -1,9 +1,8 @@
 # Analytical acoustic comparison
 
-A direct path crosses one kilometre of water. Does a change in signal
-quality come from a louder sea or from greater loss in part of the band?
-Compare background spectra first. Then hold noise fixed and vary how the
-model integrates received power.
+The signal gets worse over the same kilometre of water. Was the sea louder,
+or did part of the signal fade? Compare the background spectra. Then hold
+noise fixed and change how the receiver adds up power across the band.
 
 In `AcousticComparison` keep the radios fixed. Compare the noise received from
 `AcousticBackgroundNoise` in the first pair of runs and the loss applied by

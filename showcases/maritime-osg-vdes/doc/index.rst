@@ -1,9 +1,9 @@
 Three ships at North Light
 ==========================
 
-**Aurora**, **Meridian** and **Vega** pass the lighthouse at
-**North Light**. Three radios can hear a berth plan addressed
-to one vessel. How many applications should receive it?
+As **Aurora**, **Meridian** and **Vega** pass **North Light**, the shore
+station tells Meridian where to moor. Three radios can hear the berth plan.
+Which ship’s application should act on it?
 
 Use the five filtered 3D views of the same two minutes of VHF
 Data Exchange System (VDES) traffic. Start with a broadcast,

@@ -1,9 +1,7 @@
 # GEBCO 2025 geographic preparation fixture
 
-Which piece of the global depth grid does the local survey use?
-Trace the cropped pixels to the source below, then check their
-position and depth convention before comparing them with a
-vehicle track. This fixture tests data preparation.
+Pick one pixel on the survey map. Which cell in the global grid supplied
+its depth? Trace the crop back to the source to check the data preparation.
 
 A bathymetric grid assigns a seabed depth or elevation to each cell. Before
 comparing it with a vehicle track, check the sign convention and the location

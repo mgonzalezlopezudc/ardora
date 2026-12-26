@@ -1,5 +1,9 @@
 # Hop Count deletion reports over UDP
 
+The relay has a route to the sink and time to use it. Check the Hop Count
+before you expect a transmission. If the relay must delete the bundle,
+follow the report back to the source.
+
 The [native fixture](BundleHopLimitReport.test) uses three IPv4 hosts
 on two PPP links. A raw sender at the source offers a CRC-32C whole
 bundle at 0.2 s. The relay has one configured local service, an

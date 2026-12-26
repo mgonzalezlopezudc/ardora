@@ -1,9 +1,13 @@
 # Why the buoy and its antenna move at different speeds
 
-[OceanCurrentMobility_1.test](OceanCurrentMobility_1.test) places an antenna
-1 m forward of a buoy's centre. Both drift along +X at 0.25 m/s. A fixed
-90° heading puts the forward direction along +Y and the pitch axis along
-−X. This makes the test sensitive to a rotation applied in the wrong frame.
+The buoy and its antenna drift at the same speed. A quarter of the way
+through a pitch cycle, the antenna is half a metre below the centre. Which
+axis did you rotate it about?
+
+In [OceanCurrentMobility_1.test](OceanCurrentMobility_1.test) the antenna
+sits 1 m forward of the centre. Both drift along +X at 0.25 m/s. A fixed
+90° heading puts forward along +Y and the pitch axis along −X. A rotation
+in the wrong frame changes the predicted antenna position.
 
 The buoy rises and falls by 0.75 m and pitches through ±30° every 8 s.
 At 2 s, the centre has risen to −4.25 m. Positive pitch puts the antenna

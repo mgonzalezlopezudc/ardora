@@ -1,9 +1,13 @@
 When does an AIS report change a vessel’s course?
 =================================================
 
-Two vessels run the same controller. One turns when it receives
-a position report. The other sails straight on. Where did their
-inputs start to differ?
+At 60.157503 s a vessel receives a position report. It keeps sailing east
+until 61 s, then turns south. A second vessel running the same controller
+carries straight on.
+
+There are two puzzles here. Why did only one ship turn, and why did it wait
+0.842497 s to do it? You’ll need the receiver log for the first and the
+controller’s clock for the second.
 
 A recorded track fixes every manoeuvre in advance. Here ARDORA
 passes decoded Automatic Identification System (AIS) reports to

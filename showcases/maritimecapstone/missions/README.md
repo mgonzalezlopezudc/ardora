@@ -1,8 +1,8 @@
 # Maritime missions
 
-What does a successful survey have to deliver? For a storm warning the first
-alarm matters. For a reef survey the highest temperature may matter more.
-Pick the measurement before choosing a mission pair.
+A storm warning arrives first. The hottest reading on a reef arrives last.
+Which mission would you call a success? Decide whether you need the
+earliest alarm or the peak temperature before choosing the pair to run.
 
 `MarineObservationSource` creates a record at the sensor or vehicle. The buoy
 can offer it to a coastal or satellite service. At the ground relay

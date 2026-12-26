@@ -12,11 +12,12 @@ can you tell them apart in a packet trace?
    :playsinline:
    :alt: Watch the AIS track grow as the ship rounds the breakwater and exchanges two short messages and two acknowledgements with shore.
 
-The 66-second video follows 26 simulated minutes on the chart of A Coruña.
-Compare the shore acknowledgement at **0:26** with the reply at **0:35**.
-The clock shows UTC and the captions give seconds since 08:00 UTC.
-The traffic is simulated. Chart © Instituto Hidrográfico de la Marina.
-Noncommercial use only. Unsuitable for navigation.
+Pause the 66-second video at **0:26**. The shore station has acknowledged
+the request. What does the crew know about the berth? Play through **0:35**
+to read the reply. The chart follows 26 simulated minutes in A Coruña. The
+clock shows UTC and the captions count seconds from 08:00 UTC. Chart ©
+Instituto Hidrográfico de la Marina. Noncommercial use only. Unsuitable for
+navigation.
 
 Download the :download:`interactive replay <../replay.html>` and open it
 in a browser. It works offline and opens on **Reply**. Select **From start**

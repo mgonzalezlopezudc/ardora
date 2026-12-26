@@ -1,9 +1,9 @@
 # Maritime contact and backhaul study
 
-A ship can see a satellite now, but that satellite cannot yet reach the
-ground station. Follow one message across two spacecraft and compare its
-waiting time with a pair of coastal messages competing for the same radio
-resource.
+The ship can see a satellite. The satellite can’t yet reach the ground
+station. Follow one message across two spacecraft and time the wait. Then
+compare it with the delay when two coastal messages compete for the same
+radio resource.
 
 The supplied scenario delivers all five packets. The AIS and ASM messages
 share a coastal resource, with AIS sent first. A third message waits onboard

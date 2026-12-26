@@ -1,9 +1,9 @@
 # Two vehicles agree on distinct task locations
 
-With two vehicles and two sites, there are just two ways to give each
-vehicle a different task. Add the distances for each assignment. A vehicle
-knows its own row of the distance table. It needs one packet from its peer
-to complete the other row.
+Draw a distance table for two vehicles and two sites. Add the distances for
+the two possible assignments. Now cover the second row. Can the first
+vehicle still choose the shorter assignment? One packet from its peer
+supplies the missing row.
 
 Both AUVs initially prefer task 0, but each independently computes
 the same assignment after receiving the other's bid. AUV 1 reaches

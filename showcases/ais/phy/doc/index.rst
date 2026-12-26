@@ -1,9 +1,10 @@
 When does interference disrupt an AIS report?
 =============================================
 
-Two overlapping AIS transmissions give a monitor the same minimum
-signal-to-noise-and-interference ratio in two runs. Can they still
-produce different packet error probabilities?
+Two AIS bursts interfere with a report at the same minimum
+signal-to-noise-and-interference ratio in separate runs. One catches the
+receiver while it’s still learning the timing. The other arrives near the
+end. Would you give the report the same chance of surviving both?
 
 A receiver uses the training sequence near the start of the burst
 to acquire timing. Interference there and interference confined to

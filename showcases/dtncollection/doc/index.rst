@@ -1,10 +1,13 @@
 Can a vessel carry a bundle between disconnected contacts?
 ==========================================================
 
-A ship reaches a sensor at 5 s and comes within reach of shore
-at 25 s. At which instant is there a route all the way to shore?
-There need never be one. A **delay-tolerant network** (DTN) uses
-storage on the ship to join the two encounters in time.
+Freeze the simulation at 5 s. The ship is beside the sensor and out of
+reach of shore. Try again at 25 s. Now the ship can reach shore and the
+sensor is behind it. You can deliver a reading on this trip even though
+neither picture shows a complete route.
+
+Look inside the ship between those two snapshots. Storage is what joins the
+two encounters in a **delay-tolerant network** (DTN).
 
 Follow the observation created at 1 s. The first Bundle Protocol
 agent can send it to the relay over UDP at 5 s. The relay stores

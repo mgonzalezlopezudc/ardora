@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [external channel format qualification](external-channel-formats.md)
 
+Raise the threshold and a weak early arrival can disappear from the output.
+The first retained sample moves even though the recording hasn’t changed.
+Keep the threshold with every delay you report.
+
 The optional offline converter reads a user-supplied Watermark 1.0 MAT file
 with the qualified `h`, `fc`, `fs_t` and `fs_tau` fields. It emits one CSV
 row per slow-time sample with the carrier frequency, first retained sample

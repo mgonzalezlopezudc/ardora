@@ -1,9 +1,10 @@
 Predicting delivery with a fixed-duration modem
 ===============================================
 
-One modem takes 3.9 s to send a 32-byte report. The receiver is
-300 m away. If both the packet duration and the distance stay
-fixed, why does the delivery count change between trials?
+A 32-byte report takes 3.9 s to transmit and travels 300 m. Run the same
+configuration with a different seed and you can lose the report. The
+clocks, positions and packet size still agree. Check the value the
+experiment draws at startup.
 
 Each run draws one background noise power and offers one packet.
 For a given power the receiver makes a threshold decision. Across

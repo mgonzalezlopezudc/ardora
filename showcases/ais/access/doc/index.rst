@@ -1,9 +1,11 @@
 How ships reserve radio time
 ============================
 
-A radio channel is quiet. Two ships have messages ready and a
-third has announced that it will transmit shortly. Which time
-slots can the first two ships safely choose?
+The channel is quiet. Two ships have messages ready. A third has already
+said it will use one of the slots ahead. One ship heard that announcement.
+The other missed it.
+
+Put the two schedules side by side. What would each captain think was free?
 
 In the Automatic Identification System (AIS) each ship builds a
 local schedule from the broadcasts it decodes. A ship that missed

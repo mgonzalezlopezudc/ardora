@@ -6,9 +6,9 @@ VHF Data Exchange System (VDES)
    :width: 100%
    :alt: A survey ship transmits to a passing satellite while a coastal radio station stands within sight.
 
-A ship is uploading a survey file to a satellite when its next
-position report falls due. Can the two transmissions share the
-ship's equipment if they use different frequencies?
+A ship has permission to upload part of a survey file to a satellite. Its
+next position report is due in the same slot. Both frequencies are clear.
+On board the ship, there’s just one transmitter.
 
 The **VHF Data Exchange System** (VDES, ITU-R M.2092) has four services
 that can share a transmitter. During a satellite pass, how much time does

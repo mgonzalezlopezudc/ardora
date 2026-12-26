@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U9-C6](../../../../../plan/pending/u9-delay-tolerant-networking.md#u9-c6--plan-qualify-optional-tcpclv4-and-bp-compliance-completion)
 
+The sender still holds one bundle. The TCP connection has to carry it in
+pieces. If the connection closes halfway through, what can the bundle agent
+infer from a successful socket write?
+
 The current [UDP convergence layer](../../../../../src/ardora/applications/dtn/BundleUdpCla.cc)
 submits one retained bundle per datagram and applies local contact pacing.
 TCPCLv4 needs an independent session and transfer owner over INET's

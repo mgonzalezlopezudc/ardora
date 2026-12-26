@@ -1,10 +1,13 @@
 # Sequential synthetic ranging
 
-The fixture sends a request to responder 2 over an acoustic radio and receives
-its reply. At 754 ms it sends to absent responder 3. Its 700 ms deadline
-expires at 1454 ms. The next request begins at 1464 ms with responder 4.
-A third radio injects an old responder-3 reply while that request is pending.
-The probe requires the responder-4 timeout and observation at 2164 ms.
+A reply from responder 3 arrives while the requester is waiting for
+responder 4. Accept it and you can make a missing anchor look available.
+
+Follow the requests in order. Responder 2 answers over the acoustic radio.
+At 754 ms the requester calls absent responder 3. Its 700 ms deadline
+expires at 1454 ms. At 1464 ms it calls responder 4. A third radio injects
+the old responder-3 reply during that wait. Check for the responder-4
+timeout and observation at 2164 ms.
 
 The probe checks the actual private wire keys, departure times, and the valid
 and unavailable observation groups. The test does not model field accuracy or

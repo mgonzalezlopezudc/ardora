@@ -1,9 +1,12 @@
 # Maritime observation gateway
 
-How much later does a reading reach shore if you replace a cable
-with a radio? The sensor sends a UDP observation to a buoy 150 m
-above it. Both networks use the same source, gateway and sink.
-The acoustic and surface links use separate subnets.
+Replace the cable to shore with a radio. The first reading arrives less
+than a millisecond later. Why does the full trip still take more than two
+seconds?
+
+Follow the UDP observation from the sensor to the buoy 150 m above it. Both
+networks use the same source, gateway and sink. Check the acoustic and
+surface subnets separately.
 
 `MarineObservationSource` gives each sample a sequence number.
 `MarineObservationGateway` creates a new packet for the second leg. Find the

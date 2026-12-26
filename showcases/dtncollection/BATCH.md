@@ -1,8 +1,10 @@
 # How many observations fit in a contact?
 
-The contact can carry six bundles. Three observations each need two pieces
-to be useful and have a third piece for recovery. Should the relay spend a
-slot on redundancy before every observation has its first two pieces?
+You have six slots left in a contact. Each of three observations takes two
+pieces to reconstruct and comes with a third for recovery. Send all three
+pieces of the first observation and you’ve already decided that one
+observation can’t be completed in this contact. Which piece would you send
+next?
 
 **Six slots can deliver all three observations.** Sending each record's
 two halves and parity before starting the next record delivered only

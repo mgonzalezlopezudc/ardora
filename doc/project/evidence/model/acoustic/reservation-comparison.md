@@ -2,6 +2,11 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U10 revision 21](../../../../../plan/pending/u10-advanced-acoustic-mac.md)
 
+At 150 m, one traffic schedule delivered 20 records with ALOHA and 16 with
+reservations. Another delivered zero with ALOHA and 15 with reservations.
+Match the departure times within each pair before treating either result as
+a reason to change protocols.
+
 The [showcase](../../../../../showcases/acousticfama/README.md) runs 12 paired workloads in the same three-node topology. Debug runs use OMNeT++ 6.5.0 and the integrated INET debug library containing the FAMA implementation. Each of the 24 runs completed. Configuration logs, scalar and vector results, and the per-run summary are under `/tmp/inet-u10-comparison.QiyFH4`. The 24 release runs used the integrated release library and produced an identical per-run summary CSV. Release artifacts are in `/tmp/inet-fama-release.t6xvnS`.
 
 The analysis requires identical UDP emission times and byte counts in every ALOHA–FAMA pair. Independent sink ports identify the two streams. This showcase records `messageAge(packetReceived)` at the final UDP sink. Packet copies preserve the simulation message's creation time through both MAC paths. After rounding the reconstructed creation times to the simulation tick, the analysis verifies that every received observation maps to exactly one recorded source offering. All source queues end empty. The analysis reconciles FAMA reservation completions and failures plus queue overflow with application offers, and reconciles ALOHA radio transmissions plus queue overflow with its offers.

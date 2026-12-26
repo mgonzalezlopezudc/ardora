@@ -2,6 +2,11 @@
 
 > **Kind:** reference · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U6 maritime integration plan](../../../../../plan/pending/u6-maritime-integration.md), [underwater environment results](environment-results.md)
 
+In two runs, shore got all eight readings at exactly the same goodput. In
+one, the average reading arrived in under a second. In the other, it took
+13 s. Check the peak queue at the buoy, then subtract the time spent
+waiting there.
+
 The [charted gateway](../../../../../showcases/maritimegateway/README.md) ran four configurations for five matched seeds, 0 to 4, using OMNeT++ 6.5.0 and the integrated INET debug library. Each sensor generated four 11-byte observations. All sources finished generating by 19 s. The accounting window extends to 35 s to include drain time. All counts in the table are per run. Each row reproduced exactly across the five seeds because the modeled traffic, geometry and threshold decisions are deterministic.
 
 | Configuration | Generated | At buoy | At shore | Peak buoy queue | Payload goodput over 35 s (bit/s) | Mean acoustic hop (s) | Mean queue wait (s) | Mean surface hop (µs) | Mean end-to-end delay (s) |

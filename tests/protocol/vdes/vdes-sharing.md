@@ -1,5 +1,9 @@
 # Terrestrial and satellite sharing
 
+A vessel has a satellite assignment. To predict whether it will reply on
+time, check the terrestrial grants it heard as well. A grant addressed to a
+different vessel can cover the same resource.
+
 Pair A carries bulletin discovery, random access and assignments. A pair-C data assignment identifies its DC and acknowledgment subchannel on the shared band's resource map. The satellite applies one half-duplex schedule across both pairs. A vessel monitors applicable terrestrial maps regardless of which shore serves it. At shared-band uplink admission it checks fixed resources and decoded assignments, including DSCH renewals.
 
 ```mermaid

@@ -1,14 +1,14 @@
 When can two listening JANUS senders collide?
 =============================================
 
-Two JANUS senders listen before transmitting. Both hear quiet
-water. How can they still lose both messages at a buoy?
+Two JANUS senders listen before they transmit. Each hears silence. The buoy
+halfway between them hears both and can decode neither. Which of the three
+instruments got the timing wrong?
 
-The buoy sits halfway between two senders 300 m apart. At
-1,500 m/s a signal reaches the buoy in 100 ms and the other
-sender in **200 ms**. Put the second start inside those 200 ms.
-In ARDORA, compare the power each sender has measured with the
-two intervals the buoy actually receives.
+All three can have perfect clocks. The senders are 300 m apart. At 1,500
+m/s a signal reaches the buoy in 100 ms and the other sender in **200 ms**.
+Try starting the second transmission anywhere in that gap. Compare the
+power the sender can measure with the two signals arriving at the buoy.
 
 JANUS is a common acoustic signalling format for underwater devices. At each
 sender, :ned:`JanusMac` uses the power observed by its local radio to decide

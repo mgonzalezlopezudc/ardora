@@ -8,14 +8,16 @@ Delay-tolerant networking and the Bundle Protocol
    :width: 100%
    :alt: A survey ship has rounded a headland since leaving the mooring. It can now forward the stored reading to shore.
 
-An instrument on a mooring takes a reading at 1 s. A survey vessel
-collects it at 5 s and reaches coastal radio coverage at 25 s. By then
-the vessel has left the mooring behind. Can it still deliver the reading?
+At 5 s a survey vessel picks up a reading taken at 1 s. At 25 s the vessel
+comes within radio range of the coast. Draw the network at either instant
+and you’ll find a missing link. The reading can still get through.
 
-Yes, even if the whole path is never available at once. Delivery depends
-on when the vessel meets each station, in which order and how much data it
-can transfer during each encounter. Configure the Bundle Protocol agents
-in ARDORA to see where they store the reading and when they forward it.
+Would it still get through if the vessel made the same two visits in
+reverse order?
+
+**Put the encounters on a timeline.** Check their order, the gaps between
+them and how much data each can carry. Then configure Bundle Protocol
+agents in ARDORA to see which node holds the reading during each gap.
 
 A route through time
 --------------------
@@ -26,12 +28,9 @@ a time interval when it can send data to another node. The vessel waits
 If the operator needs a reading less than 15 s old, the vessel is too
 late before it sends a single bit.
 
-Draw the links available at 5 s. The vessel can hear the mooring but
-cannot reach shore. Draw them at 25 s and the reverse holds. Neither
-snapshot contains a complete route. Put the snapshots in time order
-and allow the vessel to store data between them. Now a route exists.
-Reverse the order of the contacts and the same two links are useless
-for this reading unless there is another visit.
+Test your route with one change. Move the shore contact to 5 s and the
+pickup to 25 s. Both links still work, but the vessel now needs another
+visit to shore. Check whether the reading can survive until then.
 
 .. figure:: maritime/contacts.svg
    :width: 100%
@@ -394,5 +393,6 @@ cases </showcases/dtncollection/protection/doc/index>` before combining
 security and fragmentation features, and always remember that a successful
 transport session alone does not prove end-to-end application delivery.
 
-Continue with :doc:`ch-observations` to feed timestamped seabed readings into
-multi-bearer and DTN surface gateways and measure Age of Information ashore.
+Follow the same reading into :doc:`ch-observations`. Keep its original
+sampling time through every change of packet format, then calculate its age
+when shore can finally use it.

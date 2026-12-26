@@ -1,8 +1,11 @@
 How long must a JANUS decoder stay awake?
 =========================================
 
-A receiver detects a wake marker at 3.4 s. How long should it
-keep its decoder powered to receive two application bytes?
+At 3.4 s a marker wakes the decoder. At 6.7 s the announcement arrives. At
+7.4 s the decoder goes back to sleep, still waiting for two bytes of data.
+Why weren’t four seconds enough?
+
+Work backwards from the last bit the decoder needs.
 
 On this 150 m link the marker, announcement and follow-up
 ``0x1234`` each occupy a complete JANUS baseline frame. The

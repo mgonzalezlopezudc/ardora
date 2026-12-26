@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U10 plan](../../../../../plan/pending/u10-advanced-acoustic-mac.md)
 
+The DATA payload arrives with a bad checksum. Can you still trust the
+sender’s identity enough to answer? Start by marking the bytes covered by
+the frame check sequence (FCS).
+
 The private profile uses a fixed 22-byte MAC header and a four-byte FCS.
 Only DATA has an optional service payload. The FCS uses CRC-32/ISO-HDLC over
 the serialized MAC header and DATA payload. The checksum is written in

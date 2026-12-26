@@ -2,9 +2,13 @@
 
 ![The lower vehicle can receive two copies from its peer and still count one unique observation.](../../src/chapter-art/photorealistic/counting-copies.svg)
 
-The sink now receives all three readings. Did the relay send three packets or
-six? If the sink discards duplicates, both runs give the same delivery count.
-Compare the relay’s transmissions as well as the sink’s receipts.
+All three readings arrive after the patch. You’re about to approve it when
+you notice the relay sent six packets. How many did it send before the
+change?
+
+A sink that discards duplicates can hide the cost of a fix. Ask for the
+relay’s transmit count alongside the sink’s unique receipts before you
+decide what the patch changed.
 
 Record the base and proposed revisions, INET dependency, optional
 features and local edits. For an audit, state the supported profile

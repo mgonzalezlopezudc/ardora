@@ -1,5 +1,9 @@
 # Reassembly after a rejected fragment
 
+The destination has the end of the message. Give it one more input before
+the prefix arrives. Can it still finish the original message? Check each
+input on its own before replaying the combined sequence.
+
 [BundleReassembly.test](BundleReassembly.test) checks whether the destination
 retains a valid suffix while processing another input. Cases 6–12 isolate
 one input each. The combined sequence in case 0 still checks interactions

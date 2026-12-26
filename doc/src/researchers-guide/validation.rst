@@ -4,9 +4,12 @@ Checking a packet receiver against independent references
 .. image:: ../chapter-art/photorealistic/where-a-packet-disappears.svg
    :alt: Check sensitivity before interpreting packet errors. Even an eligible signal can fail to decode.
 
-A packet is missing. Did too little power reach the antenna, or did the
-receiver reject a signal it could hear? ARDORA’s six reference cases let
-you check received power and packet error sampling separately.
+The receiver reports 1,022 decoding failures. You expected 1,000. Before
+chasing those extra 22, check the denominator. Did the radio try to decode
+every packet you counted?
+
+ARDORA’s six reference cases let you check received power and packet error
+sampling separately. Start with the power that reached the antenna.
 
 A power calculation and a probability
 --------------------------------------

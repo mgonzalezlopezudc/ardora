@@ -1,9 +1,10 @@
 When should a second underwater relay stay silent?
 ==================================================
 
-A seabed sensor at 200 m depth sends three readings to a receiver
-20 m below the surface. The direct signal is too weak. One relay
-can bridge the gap. How much does a second relay help?
+One relay gets a reading from a sensor 200 m down to a receiver 20 m below
+the surface. The direct signal is too weak. Add a second relay and you’ve
+given the reading another way out. You’ve also given it something to
+collide with.
 
 Another path gives the reading a second chance, but both relays
 use the same acoustic channel. Follow one copy until the other

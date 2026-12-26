@@ -1,8 +1,8 @@
 # Fixed-endpoint imported acoustic channel
 
-How much does the predicted arrival pattern change when the acoustic channel
-comes from a propagation study? Fix both ends of each path first. A moving
-source would change the geometry as well as the channel model.
+Both models give the same arrival time at the buoy. Did the imported
+channel make a difference? Keep the sensor and buoy still and compare the
+received powers before drawing a conclusion from the shore log.
 
 Use the [charted gateway](../maritimegateway/README.md) with two fixed
 underwater sensors and a buoy. `PairedDirect` starts from `DirectPathUdp` and

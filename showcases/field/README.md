@@ -1,6 +1,12 @@
 # Four places at sea
 
-Open [replay.html](replay.html) locally to explore all four scenes offline. Use the controls above the map to compare runs. Press Space to pause or resume and the arrow keys to step between events when the page has focus.
+At Monterey Canyon the modem hears the alert. Why doesn’t the camera take a
+picture?
+
+Open [replay.html](replay.html) locally and pause just before the alert
+arrives. With the page in focus, press Space to pause or resume and the
+arrow keys to step between events. Use the controls above the map to
+compare runs in all four scenes offline.
 
 The [illustrated guide (PDF, 25 MB)](Four-places-at-sea.pdf) has one printable comparison per place on pages 3–6. Pages 7–26 walk through the packet exchanges, one Qtenv capture per page.
 

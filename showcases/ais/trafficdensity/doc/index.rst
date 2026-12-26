@@ -1,10 +1,11 @@
 How long does each ship disappear in a busy harbour?
 ====================================================
 
-Suppose a coast station decodes 110 of 120 position reports. Does it
-have a good picture of the harbour? Ten missed reports spread
-over ten vessels leave a different chart from ten consecutive
-misses for one vessel.
+A coast station decodes 110 of 120 position reports. You’re asked whether
+that’s good enough to follow a ferry into harbour.
+
+Ask for the ten missing reports. One gap on each of ten ships leaves a very
+different chart from ten consecutive gaps on that ferry.
 
 Measure the longest gap for each ship alongside the fleet total.
 The first comparison increases the population in one harbour.

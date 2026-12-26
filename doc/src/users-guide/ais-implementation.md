@@ -1,10 +1,10 @@
 # Following an AIS position report through ARDORA
 
-When a vessel turns, how soon does the coast station learn its new
-course? Follow a fix from the mobility model to the ship's reporting
-module. Find the slot the ship selects and the data the receiver
-decodes. Then use the inspector views and recorded results below to
-compare different ships in the same harbour.
+A vessel has already turned. The harbour display still shows its old
+course. To find out where the update is waiting, follow one fix from the
+mobility model to the ship’s reporting module. Record the slot the ship
+selects and the data the receiver decodes. Compare the ships in the same
+harbour using the inspector views and recorded results.
 
 The Automatic Identification System (AIS) carries identity and motion
 reports over VHF. Shore stations can reserve slots and assign reporting
@@ -285,6 +285,8 @@ python3 doc/src/users-guide/ais-implementation/plot-results.py \
   "$result_root" "$result_root/figures"
 ```
 
-The script reads the `.sca` and `.vec` files through `omnetpp.scave.results`.
-It checks the matched seed and fleet selections, and checks each showcase
-vector against its corresponding scalar. [Plot script](ais-implementation/plot-results.py)
+Use the `.sca` and `.vec` files from the same run. The script reads both
+through `omnetpp.scave.results`, checks the seed and fleet selections, then
+compares each showcase vector with its scalar. If a pair disagrees, inspect
+the run selection in the [Plot script](ais-implementation/plot-results.py)
+before interpreting the plot.

@@ -1,9 +1,8 @@
 # Can a second route rescue the observation?
 
-Send two copies to a UDP port with no listening application. Both encounter
-the same failure. Now send the second copy by terrestrial VDE while keeping
-the faulty port. Shore receives the record **52.51 ms after service
-begins**.
+Two UDP copies go to the same unused port. You now have two failures. Leave
+the port alone and send the second copy by terrestrial VDE. Shore gets the
+record **52.51 ms after service begins**.
 
 Follow the first two attempts in `MarineUnifiedMultiBearerGateway`. Compare
 their selected services before counting the copies at shore. Two attempts on

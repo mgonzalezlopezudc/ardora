@@ -2,6 +2,9 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U9](../../../../../plan/pending/u9-delay-tolerant-networking.md)
 
+The tail of a bundle arrives first. Before the missing prefix gets there,
+another fragment overlaps the tail. Which bytes should the receiver keep?
+
 `BundleProtocolAgent.maxReassemblyBytes` enables local reassembly
 for CRC-32C bundles with a nonzero creation timestamp and the payload
 as their sole canonical block. The agent groups accepted fragments by

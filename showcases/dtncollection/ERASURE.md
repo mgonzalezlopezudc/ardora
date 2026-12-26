@@ -1,8 +1,9 @@
 # Recovering an observation when one bundle misses the contact
 
-Suppose the ship leaves range after forwarding only two of three bundles.
-Which two are enough? Test every pair at the receiver, then compare the
-tolerance of a lost bundle with the extra space required in the relay.
+The ship moves out of range after the second of three bundles. Which bundle
+could you afford to lose? Drop each one in turn and check what the receiver
+reconstructs from the surviving pair. Then price that protection in bytes
+of relay storage.
 
 [Concurrent observations](BATCH.md) compares interleaving and priority
 ordering when several records compete for the same contact.

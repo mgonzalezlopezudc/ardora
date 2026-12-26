@@ -1,5 +1,9 @@
 # No-known-route deletion over UDP
 
+The relay can hear its neighbours and still have no entry for the
+destination. Remove the route, then compare the deletion report with the
+default policy.
+
 The [native fixture](BundleNoRouteReport.test) sends a whole BPv7
 bundle over UDP to a relay with a static route table. The sensor,
 relay, and receiver run on three IPv4 hosts connected by PPP links.

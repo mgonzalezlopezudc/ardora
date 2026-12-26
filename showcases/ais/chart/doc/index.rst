@@ -1,9 +1,13 @@
 From chart positions to a vessel track
 ======================================
 
-A chart shows two points off A Coruña. How fast must a ship move
-between them? The positions give you a distance. The timestamps
-in the waypoint file turn that distance into a speed.
+The cargo ship and the tanker off A Coruña both stop at 540 s. For the last
+180 s their tracks on the chart don’t grow by a millimetre. That’s a
+quarter of the trip you can miss if you look only at the lines.
+
+Pick two points while a ship is moving. Their separation gives you a
+distance. How fast does the ship have to travel to make the second point on
+time?
 
 This experiment builds a scene from two short tracks. Calculate
 one leg first. Then compare the chart projection, the velocity

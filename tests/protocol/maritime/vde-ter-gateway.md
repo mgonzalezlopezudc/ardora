@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [approved service handoff](../../../doc/project/evidence/model/acoustic/vde-gateway-design.md)
 
+In case 2 the ship’s first request expires at 10 s. Search the radio trace
+for that request and you won’t find a transmission. Check the socket
+deadline, then follow the next record all the way to shore.
+
 [MarineVdeTerGateway.test](MarineVdeTerGateway.test) exercises the opt-in
 stationary gateway. The terrestrial VDE (TER) application submits
 acknowledged short data through a bound socket. The source and sink use

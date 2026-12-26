@@ -2,7 +2,12 @@
 
 <a href="../../README.md"><img align="right" width="128" src="../../images/brand/ARDORA-emblem.svg" alt="ARDORA home"></a>
 
-The sensor sends three packets and the buoy receives all three. Could a change in propagation still have broken the model? Check the time of arrival as well as the count. At 1,500 m/s the 25 m path adds 16.7 ms to the 188.8 ms needed to transmit a frame. The first tutorial check expects a mean delay of about 205.5 ms.
+All three tutorial packets reach the buoy. Now take 16.7 ms off each
+arrival. The count still passes, but you’ve lost the entire trip through 25
+m of water.
+
+Check the mean delay against **205.5 ms**. At 1,500 m/s the path adds 16.7
+ms to the 188.8 ms it takes to send the frame.
 
 Start with that one link, then check delivery across the gateway. The [research extension](research.md) varies the distance, sound speed and receiver threshold to show which part of the prediction changes. It also covers paired comparisons, profiling, dataset provenance and the model maturity dashboard.
 

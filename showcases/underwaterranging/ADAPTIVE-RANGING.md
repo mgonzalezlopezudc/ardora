@@ -1,9 +1,9 @@
 # Uncertainty-adaptive acoustic ranging
 
-A vehicle has a good fix. Is it worth sending another acoustic request
-immediately? Let the estimator slow the requests while its uncertainty stays
-small and bring them forward as uncertainty grows. Compare the traffic and
-the position error with a fixed schedule.
+The vehicle has just obtained a good fix. What would you lose by skipping
+its next acoustic request? Let the estimator wait while uncertainty is low
+and ask sooner as it grows. Compare the traffic and position error with a
+fixed schedule.
 
 An autonomous underwater vehicle can reduce acoustic ranging traffic when
 its navigation estimate is sufficiently precise. If the estimate becomes

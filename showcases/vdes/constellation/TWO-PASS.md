@@ -1,7 +1,8 @@
 # One vessel, two passes, two deliveries
 
-Generate a salinity reading in each of two passes. Both satellites receive
-their records. Does that guarantee two arrivals at shore?
+Both satellites get a salinity reading, one on each pass. Before counting
+two deliveries at shore, check when each satellite can reach the ground
+station.
 
 `MarineVdeSatReceiver` accepts the reading on the satellite. The ground
 station forwards it to `MarineDtnMultiBearerGateway` for storage by

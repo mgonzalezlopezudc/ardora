@@ -1,8 +1,10 @@
 # Acoustic IPv4 networks
 
-Which part of a relay delay comes from the acoustic path?
-At 1,500 m/s a signal crosses 150 m in 100 ms. A relay also
-waits for the last bit and for a chance to send the next frame.
+After 100 ms the relay has heard the start of the packet. At 1,500 m/s that
+accounts for all 150 m of water. Why is the next hop still quiet?
+
+Mark the arrival of the last bit, then find the first chance the relay gets
+to transmit. Charge each wait to the right hop.
 
 In `PointToPoint`, `SharedChannel` and `StaticRelay`, run 0 uses
 `AcousticInterface` and run 1 uses `AcousticCsmaInterface`.

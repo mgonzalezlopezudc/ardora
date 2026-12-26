@@ -1,9 +1,11 @@
 # Four ways to reach shore
 
-A reading reaches the head of the gateway queue. Which service will accept
-it, and how will the gateway know it arrived? First trace one record through
-each of the four services. Then compare [receipts from shore](RECEIPTS.md)
-and [a second copy on another path](MULTIPATH.md).
+Four services are ready. The gateway has one reading to send. Would you
+make the same choice for a nearly flat battery as for a tight deadline?
+
+Trace one record through each service. Check what the gateway learns from
+[receipts from shore](RECEIPTS.md) before you pay for [a second copy on
+another path](MULTIPATH.md).
 
 A **bearer** is a service that can carry the next copy.
 `MarineUnifiedMultiBearerGateway` can submit a reading to a radio, send a

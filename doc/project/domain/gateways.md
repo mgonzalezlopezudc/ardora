@@ -2,10 +2,11 @@
 
 ![A record with 90 bytes of data and a 23-byte header exceeds the 100 free bytes by 13.](../../src/chapter-art/photorealistic/what-fits-in-the-queue.svg)
 
-A gateway has one slot free and 100 bytes of spare storage. Can it
-admit a 90-byte payload? The version 1 observation header adds 23
-bytes, bringing the serialized record to 113 bytes. The byte limit
-alone can reject it.
+The queue has a free slot. It has 100 bytes to spare. The gateway turns
+away a 90-byte payload.
+
+Count the bytes that actually go into storage. The version 1 header adds
+23. The serialized record needs 113 bytes, so it misses by 13.
 
 Give the queue one owner. Observe rejection, overflow, admission,
 expiry, submission and service outcome separately. Use a receiver

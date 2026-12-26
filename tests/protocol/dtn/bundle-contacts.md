@@ -1,5 +1,8 @@
 # Configured UDP bundle contacts
 
+IPv4 forwarding is off at the middle host. If a bundle still gets through,
+find where the relay stores it between the two UDP transfers.
+
 The fixture connects three IPv4 hosts by two PPP links. It disables IPv4 forwarding on the middle host. The relay's bundle agent retains the first wire record and its local convergence layer submits that record in a later configured window. The UDP convergence layer makes one local disposition per attempt. Submitting a datagram starts pacing and resolves the attempt for that peer and window. Destination delivery requires a separate application handoff.
 
 ```mermaid

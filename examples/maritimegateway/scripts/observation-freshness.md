@@ -1,9 +1,12 @@
 # Observation freshness and deadlines
 
-A sample taken at 6 s reaches shore at 15.706 s. With a ten-second
-limit it meets its deadline but stays useful for only 294 ms.
-Count deadlines by observation and fresh time by the union of
-usable intervals. The recorder supplies the events for both.
+A sample taken at 6 s reaches shore at 15.706 s. The ten-second deadline
+gives the operator **294 ms** to use it. If two samples arrive together,
+does the operator get twice as much time?
+
+Count deadlines one observation at a time. To measure fresh time, merge
+overlapping intervals before adding their lengths. The recorder supplies
+the events for both calculations.
 
 `MarineObservationRecorder` observes creation at the instrument and receipt at
 shore. Match the first arrival to its sample by source and sequence number. A

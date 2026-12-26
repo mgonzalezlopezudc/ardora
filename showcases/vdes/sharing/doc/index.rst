@@ -1,9 +1,9 @@
 Why a terrestrial grant can delay a satellite reply
 ===================================================
 
-Ship 1 receives a message from a satellite. It can acknowledge
-the message eight seconds later, but stays silent. The reason is a radio
-message addressed to **ship 0**. Why should ship 1 obey it?
+Ship 1 has the data at 127.992 s. At 136.133 s it has a chance to
+acknowledge the satellite and stays silent. To explain the missing reply,
+look for a message addressed to **ship 0**.
 
 A coast station can reserve part of a radio channel for a ship's
 upload. It broadcasts this permission, called a *grant*, so that

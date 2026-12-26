@@ -1,10 +1,12 @@
 # Synthetic static range measurements
 
-Four anchor distances should locate a stationary instrument.
-How far does the estimated position move if the measured distances
-have a bias? Generate the same geometry twice, first with exact
-ranges and then with a seeded error. Compare the files before
-replaying the measurements in ARDORA.
+The instrument hasn’t moved. Ask the same four anchors to locate it again
+with a small bias in the measured ranges. How far does it move on the
+chart?
+
+Generate the same geometry twice, first with exact ranges and then with a
+seeded error. Compare the files before replaying the measurements in
+ARDORA.
 
 An anchor is a beacon at a known position. Here `SyntheticRangeReplay`
 supplies the distances directly. Compare the estimated position with the

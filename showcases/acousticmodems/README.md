@@ -1,8 +1,9 @@
 # Fixed acoustic modem timing
 
-How can the fraction of reports delivered vary when every transmission takes
-3.9 s? Hold packet duration and load fixed and vary the noise. Predict which
-trials should cross the receiver threshold before reading the sweep.
+The modem spends 3.9 s sending a report whether the receiver gets it or
+loses it. Hold that duration and the load fixed. As you turn up the noise,
+predict the first trial to fall below the receiver threshold. Then check
+the sweep.
 
 `FixedModemTimingTx` keeps the transmission time fixed.
 `FixedAcousticModemReceiver` applies the same threshold in every trial. Match

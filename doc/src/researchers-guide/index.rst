@@ -4,15 +4,14 @@ Researcher’s guide
 .. image:: ../chapter-art/photorealistic/the-cost-of-listening.svg
    :alt: Four sensors send to a single receiver. Does the gain from listening justify the energy spent?
 
-Would you spend battery power listening before each transmission?
-In an ARDORA experiment with four sensors, carrier sensing improved
-delivery by **30 percentage points** on average. Is that enough
-evidence to change the fleet?
+In five comparisons, listening before sending improved delivery by **30
+percentage points** on average. Look for the run that gained 30 points.
+There isn’t one.
 
-In each pair of runs, the same four sensors have readings ready at the
-same times. Only the access rule changes. The five pairs give five
-estimates of the gain. How much do they vary, and how much confidence can
-you place in the receiver model?
+Four sensors sent the same readings at the same times within each pair.
+Only the access rule changed. Before spending battery power on listening,
+find out why a change that helped so much on one schedule did nothing on
+another.
 
 Why the starting times matter
 ------------------------------

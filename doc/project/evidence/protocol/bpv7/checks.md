@@ -2,7 +2,8 @@
 
 > **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** BP-C-* · **Stands on:** [Feature map](features.md)
 
-These procedures describe what to observe. The ledger identifies which parts have a fixture.
+A procedure tells you what to look for. Check the ledger before reporting
+that a fixture actually observed it.
 
 | Check | Feature | Stimulus and observations |
 | --- | --- | --- |

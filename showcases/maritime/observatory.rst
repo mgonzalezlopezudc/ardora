@@ -1,9 +1,9 @@
 A seabed observatory reports to shore
 =====================================
 
-Two instruments send temperature readings through the water.
-At shore each reading arrives over Ethernet. Where did the
-underwater packet go?
+Two temperature readings cross the water. Search the shore log for the
+acoustic packets and you’ll come up empty, even when both readings arrive
+safely over Ethernet. Where did the packets go?
 
 The acoustic hop ends at the buoy. An application can hold the
 record there while the surface service is closed. Watch for the

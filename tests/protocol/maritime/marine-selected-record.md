@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [the H0 plan](../../../plan/pending/maritime-next-five.md#h2-commit-series) and [the legacy gateway fixture](multi-bearer-gateway.md)
 
+Record B arrives second and has to leave first. Its extra byte makes it too
+large for UDP. At 13 s, check which record the gateway sized before you
+inspect the radio request.
+
 The local gateway selects one unexpired queue record per service opportunity. It evaluates both bearers against that record's own serialized size and commits the same record. With interval \(K \ge 2\), accepted handoffs reserve every \(K\)th opportunity for FIFO. Each intervening selection takes the earliest deadline and breaks equal deadlines in admission order. A wait or queue expiry consumes no opportunity. This contract adds a selection policy to the private observation model. The real TER service still handles its own binding, allocation, data transfer and acknowledgment.
 
 The parent UDP/TER gateway supports FIFO and assigns the deadline-order interval to zero in NED. [MarineMultiBearerGateway.test](MarineMultiBearerGateway.test) exercises that default path. No parent fixture can enable the proposed queue policy. H0 exposes the opt-in interval and uses the selected index throughout preview and service. Only an accepted transfer charges the service interval and advances the shared opportunity counter.

@@ -2,11 +2,11 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [Maritime external evidence](maritime-external-evidence-screening.md)
 
-The Lake Travis recordings support a reproducible waveform diagnostic
-with known transmitted symbols and receiver-side timing. Their metadata
-also identifies the position and motion of the platform at each recorded
-block. Calibration for the INET acoustic and optical receivers and
-absolute moving-channel replay still requires additional measurements.
+Pick a block from the Lake Travis recordings. You can recover the
+transmitted symbols, receiver timing and the platform’s position and
+motion. That’s enough to repeat the waveform diagnostic. Calibrating INET’s
+acoustic and optical receivers or replaying an absolute moving channel
+still requires additional measurements.
 
 ## Lake Travis waveform and position evidence
 

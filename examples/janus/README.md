@@ -1,9 +1,12 @@
 # JANUS underwater communication
 
-A sensor sends an eight-byte JANUS baseline from 150 m below
-a buoy. The flight takes 100 ms, yet the first delivery occurs
-at 3.4 s. The sender listens for 2.2 s and the frame occupies
-the channel for 1.1 s.
+At 100 ms a sound pulse could already have crossed the 150 m from the
+sensor to the buoy. The sensor hasn’t even started sending its eight-byte
+JANUS baseline.
+
+Start the clock before the modem listens. Allow 2.2 s for listening, 1.1 s
+for the frame and 100 ms for propagation. Look for the first delivery at
+3.4 s.
 
 JANUS is a common acoustic signalling format. `JanusApplication` queues the
 message and `JanusMac` listens before releasing it to `JanusRadio`. At the

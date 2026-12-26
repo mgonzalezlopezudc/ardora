@@ -1,9 +1,9 @@
 How a ship discovers a satellite and receives a page
 ====================================================
 
-A ship has a report for a satellite. The satellite also has a
-message for the ship. How do the two stations find each other
-when the ship is beyond coastal coverage?
+Beyond the coast station’s reach, a ship has a report for a satellite. The
+satellite has a message for that very ship. Each needs to know when the
+other will be listening. Who speaks first?
 
 In satellite VHF Data Exchange (VDE-SAT, ITU-R M.2092) the two
 directions begin on **pair A**. A bulletin tells a ship how to

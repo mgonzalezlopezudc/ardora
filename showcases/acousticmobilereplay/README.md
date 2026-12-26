@@ -1,8 +1,9 @@
 # Mobile acoustic channel replay
 
-A pair of vehicles moves east at the same speed. What delay should a direct
-path predict as they travel? Check the distance between the vehicles at each
-departure before attributing a changing measurement to motion.
+The vehicles head east together. Their coordinates change on every report,
+but the distance between them stays the same. Calculate the direct delay at
+each departure. If the measured delay changes, what else changed in the
+replay?
 
 Two survey nodes travel east at 1 m/s on parallel tracks, 150 m apart and 10 m below the local surface. The surveyor sends a synthetic 16-byte UDP observation at 1, 6 and 11 s. Both configurations use the same positions, radios, source workload and 10 ms frame duration.
 

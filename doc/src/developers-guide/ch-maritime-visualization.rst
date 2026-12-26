@@ -4,9 +4,12 @@ Maritime visualization in 2D and 3D
 .. image:: ../chapter-art/photorealistic/one-recorded-turn.svg
    :alt: The same five position samples preserve two turns in both a top-down view and an oblique projection.
 
-Pause a survey in Qtenv and orbit the camera. Should the vehicle's
-trail acquire another point? Now speed up the run until the vehicle
-can turn between two redraws. Should the turn disappear?
+Pause a survey in Qtenv. Orbit the camera twice. If the vehicle’s trail
+gets any longer, you’ve found a bug you can reproduce without advancing the
+simulation clock.
+
+Now let the vehicle turn between two redraws. That turn belongs in the
+trail even though you never saw it happen.
 
 ARDORA records motion independently of the display refresh rate. Follow a
 mobility notification into a track, then compare how the canvas and the
@@ -276,5 +279,7 @@ identities in the trace to establish which transmission arrived.
    signals, record display state in lightweight structs, and update OSG nodes
    exclusively inside ``refreshDisplay()``.
 
-Continue with :doc:`ch-maritime-delivery` for observation header serialization,
-multi-bearer gateway queues, and BPv7 bundle transport internals.
+Run the same exchange with the overlay off. Match each arc to a
+transmission or reception in the trace. To check whether the reading
+survived the next queue or bundle transfer, follow it into
+:doc:`ch-maritime-delivery`.

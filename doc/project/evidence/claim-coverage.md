@@ -1,5 +1,9 @@
 # Which checks support a claim?
 
+A test passes. Which part of the requirement can you now defend? Pick the
+observation that would have changed if the model were wrong, then follow it
+to a check in the table.
+
 Use these checks to test selected [project requirements](../requirement/scope.md).
 For results from standalone ARDORA, see the run records after the table.
 A link to a fixture alone tells you how to test the claim.

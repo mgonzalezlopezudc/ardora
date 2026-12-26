@@ -1,9 +1,13 @@
 Cooperative underwater vehicles
 ===============================
 
-Two vehicles prefer the same task. A third has reached the dock
-but has yet to receive permission to charge. What do the vehicles
-need to learn from their neighbours before they act?
+A vehicle has reached the dock. Its battery is still draining. Before you
+change the charging rate, check whether the vehicle ever got permission to
+use the berth.
+
+A missing message can also leave two vehicles heading for the same survey
+site. In both cases the useful question is what each vehicle knew when it
+had to decide.
 
 These seven ARDORA studies connect acoustic messages to decisions.
 Follow a bid, a position report or a berth confirmation from its

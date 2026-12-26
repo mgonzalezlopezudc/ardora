@@ -4,14 +4,18 @@
 
 **[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**
 
-A sensor on the seabed sends three readings to a buoy, a floating station at
-the surface. How many reach shore while they are still useful?
+Three temperature readings leave a sensor on the seabed. The buoy at the
+surface receives all three. At the shore station, the first and the last
+turn up. What happened to the middle one?
 
-In the [first run](#build-and-run-on-linux) you can time the sound travelling
-from the instrument to the buoy. The
-[tutorial](tutorials/maritime/doc/index.rst) adds a queue at the buoy and a
-link to shore. Watch a reading expire while it waits. Then explore how a
-coastal radio or a passing satellite changes the wait.
+Before you change the acoustic modem, check the clock on the buoy. In Step
+2 of the tutorial the buoy waits five seconds between transmissions. Give
+each reading a two-second lifetime and the middle one expires in the queue.
+
+Start with the [first run](#build-and-run-on-linux) to time the acoustic
+crossing. Then use the [tutorial](tutorials/maritime/doc/index.rst) to find
+the instant the reading expires. Try a coastal radio or a passing satellite
+and see which part of the wait you can change.
 
 ARDORA builds as a separate OMNeT++ library against the
 [INET Framework](https://github.com/inet-framework/inet).
@@ -45,10 +49,13 @@ and conformance to a standard each need separate evidence.
 
 ## Build and run on Linux
 
-The first run sends three datagrams across 25 m of water. You can check
-the result from a terminal with a 2D build. If you also want to see
-the underwater scene in Step 5, enable the 3D visualizer when building
-INET. ARDORA uses that same INET library for every step.
+The sensor is 25 m from the buoy. A sound pulse makes that trip in about 17
+ms. The first datagram takes more than 200 ms. Build the simulator and look
+for the three deliveries that let you check the difference.
+
+A 2D build is enough for the terminal run. If you want the underwater scene
+in Step 5, enable the 3D visualizer when building INET. ARDORA uses that
+same library for every step.
 
 Build [OMNeT++ 6.5.0](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.5.0)
 and [INET 4.8.0](https://github.com/inet-framework/inet/releases/tag/v4.8.0)
@@ -135,11 +142,13 @@ unchanged and prints the path to the saved results.
 )
 ```
 
-Look for **3** at the end of the line. In `Step1`, the sensor sends
-three 48-byte payloads. The counter belongs to the application at
-the buoy, so it tells you how many made it through the complete link.
-For the time each packet spent in the water, follow the
-[acoustic link exercise](tutorials/maritime/doc/labs.rst).
+Look for **3** at the end of the line. In `Step1` the sensor sends three
+48-byte payloads. You just counted them at the buoy’s application, after
+reception and decoding.
+
+Now account for the delay. The crossing takes about 17 ms. What was the
+modem doing for the other 189 ms? Use the [acoustic link
+exercise](tutorials/maritime/doc/labs.rst) to check your answer.
 
 ### Reproduce the three replays
 

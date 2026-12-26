@@ -1,10 +1,11 @@
 # Live AIS NMEA output
 
-A ship decodes a position report but the chart stays blank.
-Did the receiver produce a sentence? In this example ARDORA writes
-the same sentences to a file and to a UDP socket. Compare the
-two outputs to separate reception in simulation time from delivery
-to the live listener.
+The chart is blank. The ship’s receiver says it decoded a position report.
+Before you touch the radio settings, look for the sentence in the output
+file.
+
+ARDORA sends the same sentences to a UDP socket. Match the file to the live
+listener’s log to see where the two accounts diverge.
 
 `AisNmeaRecorder` turns a decoded Automatic Identification System (AIS)
 message into one or more lines of NMEA 0183 text. Marine instruments use this

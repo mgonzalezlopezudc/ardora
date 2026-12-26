@@ -1,9 +1,9 @@
 # Cooperative localization and target tracking
 
-A position beacon carries coordinates and a timestamp. From a surveyed
-anchor the timestamp lets a receiver estimate distance. From a moving target
-it tells a follower how far to extrapolate. Try both uses of the same
-32-byte UDP packet.
+A 32-byte UDP packet arrives late. If a surveyed anchor sent it, the
+elapsed time helps you measure distance. If a moving target sent it, the
+same time tells you how far ahead to project its coordinates. Try both
+calculations with the beacon timestamp.
 
 Four fixed beacons let a stationary vehicle estimate its own position in
 three dimensions. In the second experiment one moving beacon supplies

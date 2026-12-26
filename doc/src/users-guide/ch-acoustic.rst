@@ -8,16 +8,15 @@ Acoustic and optical links
    :width: 100%
    :alt: A seabed instrument sends sound through the water and aims a narrow beam of green light at a nearby underwater vehicle.
 
-A seabed sensor has 72 bytes to send to a buoy 150 m above it.
-Sound crosses that distance in a tenth of a second. Why does the
-buoy wait more than a second for the reading? Would an optical
-modem save time and battery power?
+At 1 s the sensor starts sending a 72-byte reading. At 1.100 s the buoy,
+150 m overhead, begins to hear it. At 2 s the buoy still can’t read it. The
+sound got there on time. Most of the message was still leaving the sensor
+when the first bit arrived.
 
-How long does the modem spend sending the frame? Split the reading into
-two packets and see how much extra time and energy the second set of
-headers and preamble costs. For a longer link, compare noise and
-absorption in two acoustic bands. For a short optical link, check how
-accurately the transmitter must point at the receiver.
+**Time the last bit.** Then split the reading in two and count what the
+modem has to send twice. How much energy does that extra time cost the
+battery? Try the same job with light and check how long you can keep a
+narrow beam pointed at the buoy.
 
 Transmission time and propagation delay
 ---------------------------------------
@@ -568,6 +567,6 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
    an optical beam. The Doppler penalty approximates a power loss.
    It does not resample a waveform.
 
-You can now predict how long one transmission occupies the modem
-and how long its last bit travels. Add a second sender in
-:doc:`sharing`. Can its frame arrive first even if it leaves later?
+Put a second sender on the same link in :doc:`sharing`. Mark the first and
+last bits at the receiver for each frame. Can the second sender get there
+first?

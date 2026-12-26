@@ -2,6 +2,10 @@
 
 > **Kind:** measurement · **Status:** snapshot 2026-12-09 · **Seal:** none · **Owns:** — · **Stands on:** [coverage.md](coverage.md)
 
+In the congested harbour, moving the six-byte notice to ASM got two more
+vessels through. The median delay also went up. Before comparing those
+medians, check which vessels contributed a receipt in each run.
+
 The examples ran in OMNeT++ 6.5 debug with signal checking enabled, seed 1 and a 190 s time limit. The compared application payload was `HARBOR` (hex `484152424f52`). The ASM and AIS applications were instantiated at the same stations in both variants. Only the selected application's source send timer was active. All offered messages reached actual sender RF in both pairs.
 
 | Configuration and run | Shore deliveries / vessel offers | Shore bytes | Median / maximum delay (ms) | AIS non-Message-8 admissions | Late AIS conflicts |

@@ -1,9 +1,9 @@
 # Synthetic acoustic channel data
 
-Three stationary endpoints give three pairs. Why does the file
-contain **six** links? Each pair has a direction. The row for
-a transmission from A to B need not describe the return from B
-to A.
+You connect three stationary endpoints in pairs and get three lines on your
+sketch. The file needs **six** links. Pick one line and follow it in both
+directions. The row that gets a packet from A to B says nothing about the
+trip back.
 
 For a transmission from sensor to buoy, find the row with the sensor as
 sender. `ImportedAcousticRadioMedium` uses the delay and gain in that

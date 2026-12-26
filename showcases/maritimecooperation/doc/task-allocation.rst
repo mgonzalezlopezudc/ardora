@@ -1,9 +1,9 @@
 Two vehicles, one preferred task
 ================================
 
-Two autonomous underwater vehicles (AUVs) both prefer the same
-survey site. One of them must take the longer route. Which choice
-gives the pair the shortest total distance?
+Two autonomous underwater vehicles (AUVs) choose the same survey site. You
+could send the closer vehicle there and leave the other one the second job.
+What if that puts the second vehicle a long way from its first stop?
 
 There are only two ways to divide two tasks between two vehicles.
 Add the lengths for each assignment. Now consider what happens

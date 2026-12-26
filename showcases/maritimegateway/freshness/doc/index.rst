@@ -1,9 +1,10 @@
 How long does a delivered reading stay useful?
 ==============================================
 
-Three measurements reach shore. Two arrive within ten seconds
-of sampling. For how many seconds does the operator have a reading
-at most ten seconds old?
+A measurement taken at 6 s reaches shore at 15.705841 s. The operator
+accepts readings up to ten seconds old. Count that delivery as a success
+and you’re right. Look away for three tenths of a second and you’ve missed
+its entire useful life on the display.
 
 An early delivery can keep the display useful until the next
 measurement arrives. A late one may contribute to the archive

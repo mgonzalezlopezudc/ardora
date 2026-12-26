@@ -6,9 +6,13 @@ Automatic Identification System (AIS)
    :width: 100%
    :alt: A ferry broadcasts its position as it turns among other vessels between two coastal receiving stations.
 
-A ferry broadcasts its position once. Two coast stations are within
-range, yet only one updates its track. Which part of the exchange
-could account for the difference?
+A ferry sends a single position report. Two coast stations have the ferry
+in range. One moves the symbol on its chart. The other leaves it where it
+was.
+
+The first station has already ruled out one explanation. The ferry did
+transmit. Find the slot it used and check what else each station heard in
+that slot.
 
 The **Automatic Identification System (AIS)** lets ships broadcast their
 identity and motion over very high frequency (VHF) radio. Two ships can
@@ -553,10 +557,11 @@ From ``examples/aiscosimulation``, use fresh directories for each run.
        --output-dir replay-output --replay session.jsonl
    python3 run_cosimulation.py --compare record-output replay-output
 
-Explore the :doc:`AIS showcases </showcases/ais/index>` for interactive
-chart views, slot occupancy maps, physical-layer overlap traces, and a full
-record-and-replay walkthrough. When vessels also need to offload non-safety
-data onto coastal or satellite VHF channels, continue with :doc:`ch-vdes`.
+Return to the two coast stations. In the :doc:`AIS showcases
+</showcases/ais/index>`, line up the ship’s slot with the overlap trace at
+each receiver. Then replay the reports the controller actually saw. For a
+ship that also sends non-safety data over coastal or satellite VHF
+channels, continue with :doc:`ch-vdes`.
 
 .. tip::
 

@@ -1,9 +1,12 @@
 # Five ways to share an underwater channel
 
-Two sensors have long reports ready. Should they send, listen, reserve time
-or wait for assigned slots? Compare the same 192-byte observations at each
-offered load. Count the control traffic needed to deliver them as well as
-the reports that reach the logger.
+Two sensors have 192 bytes each to send. A reservation could save both
+reports from a collision. On a quiet channel you’d still pay for the
+reservation. At what load does the bargain change?
+
+Give immediate access, listening, reservations and assigned slots the same
+observations. Count the control packets alongside the reports that reach
+the logger.
 
 A logger is the receiver that collects the readings. Compare the two UDP ports
 on that node. Then inspect the acoustic interface at each sensor. A control

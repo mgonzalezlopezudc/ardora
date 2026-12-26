@@ -1,8 +1,8 @@
 # How local noise changes two identical links
 
-Place a hydrophone on either side of a transmitter at the same range. Should
-the two record the same signal quality? Equal paths can give equal wanted
-powers while a local source changes the noise at just one receiver.
+The two hydrophones pick up the transmitter at the same power. One has a
+worse signal-to-noise ratio. Leave the transmitter alone. Check which
+hydrophone is closer to the local noise source.
 
 The eastern receiver experienced **5 times ambient noise** while the
 western receiver experienced **1.8 times ambient**. Both were 100 m

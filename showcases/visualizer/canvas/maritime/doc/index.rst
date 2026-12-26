@@ -1,9 +1,9 @@
 Exploring a survey below the sea surface
 ========================================
 
-Nereid dives beneath the survey vessel Calypso, turns near
-the southern instrument and climbs towards a relay buoy.
-How can you tell a dive from a turn on a flat chart?
+Nereid dives beneath the survey vessel Calypso, turns near the southern
+instrument and climbs towards a relay buoy. Pause halfway down. From
+directly above, how much of the dive can you see?
 
 The moving contacts follow the first and second lines of a
 synthetic BonnMotion trace. The three instruments sit at 120 m.

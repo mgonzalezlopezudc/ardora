@@ -2,11 +2,13 @@
 
 ![The controller steers using its estimate. An evaluator can check how far the vehicle really is from the waypoint.](../../src/chapter-art/photorealistic/whose-position.svg)
 
-An underwater vehicle reaches every waypoint, the target positions along its
-route. Would it still reach them if it had to estimate its own position? A
-classroom example can give the controller perfect coordinates. In a navigation
-study, identify the measurements the controller can use and the true positions
-reserved for evaluating its decisions.
+The vehicle reached every waypoint on the route. Before you call that a
+navigation result, check the wire feeding its controller. Did it steer from
+a position estimate or did the simulator hand it its exact coordinates?
+
+Perfect coordinates can be useful in a classroom demonstration. For a
+navigation study, list the measurements the controller can use and reserve
+the true positions for evaluating its decisions.
 
 Use the same distinction for every maritime model. Start with the
 decision the experiment measures, then select the requirements

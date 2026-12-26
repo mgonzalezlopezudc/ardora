@@ -1,9 +1,9 @@
 # Estimate responder clock rate from two ranging exchanges
 
-An anchor waits before answering a ranging request. A fast clock shortens
-that wait and can make the anchor appear too close. Repeat the request with
-a longer wait. If the range stays fixed, subtracting the round trips cancels
-the travel time and exposes the clock-rate difference.
+Give the anchor a longer wait before replying and it appears to move
+closer. A fast clock can do that. Keep the range fixed and subtract the two
+round trips. The travel time cancels, leaving the effect of the clock rates
+on the waits.
 
 `SyntheticRangingEndpoint` controls the two waits at the responder. Compare
 the change in waiting time reported by that clock with the change in elapsed

@@ -1,9 +1,9 @@
 When one AIS slot is too small
 ==============================
 
-A shore station needs to broadcast 100 bytes. Four free slots
-appear in its schedule, with one occupied slot between each pair.
-Can the station use those gaps?
+Shore has 100 bytes to broadcast and four free slots on the schedule. The
+arithmetic looks good until you notice one busy slot between each pair. The
+station can’t send the message in any of those gaps.
 
 An AIS binary broadcast (Message 8) occupies one continuous burst.
 Calculate a lower bound from the payload bits, then add the

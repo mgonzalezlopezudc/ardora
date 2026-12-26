@@ -6,15 +6,14 @@ Vessel motion and position reports
    :width: 100%
    :alt: A ferry leaves a stone quay as a tidal stream sweeps across its course.
 
-A ferry casts off from its berth, the place where it was tied up. The bow
-points due north. Half a minute later the coast station plots the ferry 90 m
-east of a line drawn north from the berth. Is the receiver wrong?
+The ferry’s bow points due north as it leaves its berth. Half a minute
+later the coast station puts it 90 m east of the line you drew from the
+berth. You check the compass. Still north.
 
-A navigator can explain the displacement with two velocities. Add
-them to predict the ferry's course, turn two chart positions into a
-distance and then follow a gap in the reports through ARDORA's shore
-tracker. The example separates a change in heading from an error in
-the position a coast station displays.
+The compass and the station can both be right. Before adjusting either
+instrument, draw a second arrow for the water moving past the quay. You’ll
+need both arrows to predict where the ferry will be when the next report
+arrives.
 
 Two ways to measure motion
 ---------------------------

@@ -1,10 +1,13 @@
 What does one acoustic report cost?
 ===================================
 
-Sending 72 bytes once or 36 bytes twice gives the buoy the same
-amount of useful data. Which costs the sensor more energy? The
-modem pays for a preamble and headers every time it starts a frame.
-It also draws power between frames.
+The buoy gets its 72 bytes either way. Ask the sensor about the difference
+between sending them all at once and sending 36 bytes twice. Its battery is
+down an extra 0.5436 J in the second run.
+
+The preamble and headers go out twice. The modem also draws power between
+frames. How much of that battery bill would you have paid if you’d sent
+nothing?
 
 Compare the two packet sizes on the same 150 m link in ARDORA.
 First let both modems listen for five seconds. Then measure each

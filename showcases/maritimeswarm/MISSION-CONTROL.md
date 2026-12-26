@@ -1,9 +1,9 @@
 # Replanning after a vehicle failure
 
-A vehicle fails after the planner has assigned collection trips. Which trips
-can the remaining vehicles finish before they need to charge? Recalculate
-the round trip, including the effect of the current, then repeat when the
-failed vehicle returns.
+The fleet has its collection trips. Then one vehicle fails. Before
+assigning its stops to a neighbour, include the current on the way home and
+check the remaining charge. Repeat the calculation when the failed vehicle
+returns.
 
 Read the trip list as a plan. The vehicle has to get to the sensor, take the
 reading on board and come back within reach of the buoy. Check which of these

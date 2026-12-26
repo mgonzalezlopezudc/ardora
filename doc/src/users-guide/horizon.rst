@@ -6,15 +6,16 @@ Radio propagation over the sea
    :width: 100%
    :alt: A hilltop antenna overlooks a shorter antenna on the quay and a distant ship near the horizon.
 
-A ship is 30 km offshore. Its antenna is 5 m above sea level. The
-coast station can put its antenna on a 5 m pole at the quay or on a
-hill 100 m above the sea. Before buying a more powerful transmitter,
-the crew wants to know what the hill would buy them.
+A ship is 30 km out. Its antenna is 5 m above sea level. The coast station
+can put its antenna on a 5 m pole at the quay or take it up a hill 100 m
+above the sea. How much is the hill worth?
 
-This chapter derives the radio horizon from the two antenna heights,
-then examines how much of a wave can pass near the sea surface. Use
-both results to predict the effect of raising the mast by one metre.
-You can test that prediction with ARDORA's diffraction model.
+Try a smaller move first. In the diffraction example, raising the shore
+antenna from 25 to 26 m clears the model’s radio horizon. The gain is just
+**0.38 dB**. What’s still in the way?
+
+Draw the straight path, then work out how much room the wave needs around
+it. Check both before buying a more powerful transmitter.
 
 Draw the horizon from both ends
 -------------------------------

@@ -1,8 +1,9 @@
 # Following a vessel through two VDE-SAT passes
 
-A ship has a one-minute pass starting at 60 s and another starting at 180 s.
-What changes on board between the passes? What must happen after each radio
-transmission for the reading to reach shore?
+A ship gets a minute with a satellite at 60 s and another minute at 180 s.
+Look at the ship’s schedule during the gap. What survives from the first
+pass? Track each reading beyond the satellite to find out when it reaches
+shore.
 
 In the handover example, watch `VdeSatMac` on the ship. A zero satellite
 identifier means the ship has no active schedule. In the delivery example,

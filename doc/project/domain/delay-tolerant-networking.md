@@ -2,9 +2,12 @@
 
 ![The observation clock keeps running. The 1 s sample has just 2.4 s left when offered at 2.1 s for delivery before 4.5 s.](../../src/chapter-art/photorealistic/the-remaining-lifetime.svg)
 
-A sensor reading has a deadline. The buoy holds it in a queue before creating
-a **bundle**, a message that can wait for a link to become available. How much
-time can the bundle spend waiting?
+At 2.1 s the buoy is ready to turn a sensor reading into a **bundle**, a
+message it can store until a link opens. The reading has a 3.5 s lifetime.
+Give the new bundle all 3.5 s and you’ve just extended the deadline by 1.1
+s.
+
+The sensor started the clock at 1 s. The buoy inherited it.
 
 Keep the source, sequence number and sampling time with the reading. Record
 when the buoy creates the bundle, when the store accepts it and when the

@@ -1,8 +1,9 @@
 # Contact uncertainty and persistent observation study
 
-Which observations should leave first when the next contact might end early?
-Use the recorded bytes and deadlines to compare candidate schedules offline.
-Then check which decisions would require new behaviour in the simulator.
+The next contact might end a bundle early. Which observation would you
+leave behind? Replay the byte counts and deadlines offline. For each
+schedule, identify the decisions the simulator can already make and those
+that need new behaviour.
 
 A **contact** is a limited chance to send to another node. The planner uses
 saved records as input. Check what fits before the contact closes and what

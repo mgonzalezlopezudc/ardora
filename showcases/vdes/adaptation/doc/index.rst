@@ -1,14 +1,13 @@
 How much time does terrestrial VDE feedback save?
 =================================================
 
-A new radio format triples the information bytes in one slot.
-Will the coast station receive the file in a third of the time?
+A ship gets its file four seconds sooner. At the coast station that sent
+it, the log shows a saving of just 2.4 seconds. Both clocks are right.
+Where did the other 1.6 seconds go?
 
-A transfer can spend time waiting for a grant before sending
-any data. A faster format can shorten only the part that still
-has to be sent. An acknowledgement needs its own opportunity.
-In ARDORA we can measure all three intervals at the ship and
-coast station.
+The new radio format triples the information bytes in one slot. Time the
+wait for a grant, the data transfer and the acknowledgement separately.
+Only the bytes still waiting to go out can benefit from the switch.
 
 Follow the same upload twice over terrestrial VHF Data Exchange
 (VDE-TER). First keep the format fixed. Then let the receiver tell
@@ -123,7 +122,6 @@ the sender moves from 95.893 s to 93.493 s, a gain of only 2.4 s (13.893 s
 down to 11.493 s elapsed). The final acknowledgment needs its own slot.
 Finishing the data sooner can leave the ship waiting longer for that slot.
 
-As a follow-up experiment, repeat both runs with a much shorter upload and
-inspect how many bytes remain by the time the first CQI recommendation takes
-effect. You will see directly why closed-loop rate adaptation delivers dramatic
-gains on bulk transfers while having little impact on short messages.
+Shorten the upload and repeat both runs. Count the bytes left when the
+first CQI recommendation takes effect. If the last byte has already gone
+out, even a perfect recommendation comes too late to help.

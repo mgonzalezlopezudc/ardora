@@ -1,16 +1,14 @@
 Deciding when a waypoint is reached
 ===================================
 
-A survey vehicle estimates that it is 0.6 m from a waypoint.
-The sampling radius is 1.1 m. Is it close enough to declare
-arrival if its position uncertainty is 0.4 m?
+The survey log says the vehicle reached twelve waypoints. Check its actual
+position at each announcement and seven of those arrivals fall outside the
+sampling radius.
 
-Compare two ARDORA controllers on the same route. One uses
-estimated distance alone. The other reserves part of the radius
-for uncertainty. Check the actual position at every declared
-arrival. The first controller was outside the radius seven times
-in twelve arrivals. The second avoided those errors in the
-nominal runs at the cost of a later finish.
+One controller declares arrival on estimated distance alone. A second
+reserves room for uncertainty and avoids all seven misses in the nominal
+runs. It also finishes later. Try the decision yourself with a 1.1 m
+radius, an estimated distance of 0.6 m and an uncertainty of 0.4 m.
 
 .. figure:: route-scenario.svg
    :width: 100%

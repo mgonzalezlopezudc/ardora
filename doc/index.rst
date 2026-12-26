@@ -6,14 +6,18 @@ ARDORA Maritime Network Simulator
    :width: 100%
    :alt: A seabed sensor sends a reading by sound to a buoy, which relays it by radio to shore. A research ship communicates with a satellite while an autonomous vehicle surveys the water below.
 
-An instrument on the seabed takes a temperature reading at 1 s. Sound carries
-it to a buoy, a floating station at the surface. The buoy has the reading by
-3.384 s. How long before someone ashore can use it?
+At 3.384 s a buoy receives a temperature reading from an instrument on the
+seabed. The instrument took the measurement at 1 s. That’s a 2.384-second
+trip. Sound needs just a tenth of a second to travel the 150 m to the
+surface.
 
-ARDORA combines underwater communication, vessel motion and marine radio
-in one OMNeT++ simulation. Trace the reading to shore to see how much time
-it spends in transit and how long it waits for a ship or satellite to come
-within reach.
+Where did the other 2.284 seconds go?
+
+The first two frames to cross the water carry no temperature data at all.
+The sensor is finding out where to send the third. You can trace all three
+in ARDORA, then follow the reading to shore. In one OMNeT++ simulation you
+can see how underwater communication, vessel motion and marine radio each
+affect the age of the reading on the operator’s screen.
 
 Follow :doc:`install` to build ARDORA and receive three packets at
 a buoy. The :doc:`user guide <doc/src/users-guide/ch-maritime>`

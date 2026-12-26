@@ -1,9 +1,9 @@
 # Maritime expeditions · M76–M154
 
-A delay of a few microseconds on the first hop and a wait of several minutes
-at a relay both appear in a delivery time. Which one can change the mission
-outcome? Follow an observation from the underwater link to a contact, then
-compare the routes available to the fleet.
+You save a few microseconds on the first hop and the reading still spends
+minutes at a relay. Could those microseconds ever matter? Follow the
+observation from the underwater link to the next contact. Check which side
+of the closing time it lands on before comparing fleet routes.
 
 [Open the synchronized comparison](comparison.html) · [Direct links](direct.svg) · [Routed links](routes.svg)
 

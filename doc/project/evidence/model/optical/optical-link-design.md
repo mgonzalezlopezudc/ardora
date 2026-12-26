@@ -2,6 +2,10 @@
 
 > **Kind:** evidence · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U12](../../../../../plan/pending/u12-underwater-optical-phy.md)
 
+A beam can reach the plane of the receiver and still miss most of its
+aperture. Work out how much light the water removes and how much of the
+remaining beam the receiver collects.
+
 The C1 model represents the power collected by a small receiver aperture on a direct path through uniform water. The loss is the product of geometrical collection and exponential extinction. The fixture parameters model a synthetic link. IEEE 802.15.7-2018 defines a separate short-range optical wireless standard. [IEEE standard record](https://standards.ieee.org/ieee/802.15.7/6820/)
 
 ## Geometry and units

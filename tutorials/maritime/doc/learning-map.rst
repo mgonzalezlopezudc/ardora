@@ -4,11 +4,13 @@ Learning paths, model choices and glossary
 .. image:: ../../../doc/src/chapter-art/photorealistic/choose-a-question.svg
    :alt: Choose the path to study. Follow the ship’s radio, the vehicle’s navigation or sound from an instrument to the buoy and then on to shore.
 
-The buoy received a packet promptly, yet the reading was already
-old when it reached shore. Which model should you change? Start
-with the event that would explain the delay. A hydrophone can
-measure an arrival. Only the gateway can tell you how long the
-record waited for a connection.
+A reading reaches the buoy in barely a second. Nine seconds after sampling,
+the operator ashore is still waiting. Which part of the simulator would you
+open first?
+
+Start with the event you need to explain. A hydrophone can tell you when
+the signal arrived. To find out how long the reading waited for a
+connection, open the gateway log.
 
 Choose one of the four questions below and follow it to a worked experiment.
 The model tables help you select an ARDORA configuration. The glossary

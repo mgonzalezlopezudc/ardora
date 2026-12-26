@@ -1,14 +1,15 @@
 When does reserving an acoustic channel help?
 =============================================
 
-Two sensors have long readings ready for a buoy. Each can hear the
-buoy, but sound takes time to reach the other sensor. If both send
-at once, how much airtime will a collision waste?
+Two sensors start sending long readings to a buoy at the same instant. By
+the time either can hear the other, both have already spent energy on a
+transmission the buoy may never decode.
 
-A short request can also collide. Its advantage is the time left
-to try again. This experiment measures what that opportunity costs
-when the channel is quiet and what it buys when several sensors
-compete.
+Suppose the first thing they risk is a short request. It can collide too.
+The difference is how much time they have left to try again.
+
+Measure the price of asking permission on a quiet channel. Then give both
+sensors something to send and see what that price buys.
 
 In Slotted Floor Acquisition Multiple Access (Slotted FAMA), the
 sensors risk a short request before committing to a long transmission.

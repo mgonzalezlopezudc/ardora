@@ -1,9 +1,11 @@
 # Check acoustic reception evidence before decoding
 
-A collection of recordings contains successful decodes. Can it support an
-error probability? You also need to know which transmissions could have been
-heard and which of those attempts failed. Start with the denominator and the
-frame definition.
+A folder full of successful decodes gives you a numerator. What would you
+divide it by?
+
+Identify the frame and count all the transmissions the receiver had a
+chance to hear. Until you can account for the failures, you can’t estimate
+an error probability from those recordings.
 
 Consider a recording with ten valid packets. If the transmitter sent ten, all
 arrived. If it sent twenty, half went missing. An error estimate needs a

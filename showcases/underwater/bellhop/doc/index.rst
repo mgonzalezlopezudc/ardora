@@ -1,9 +1,10 @@
 From a BELLHOP ray trace to a packet arrival
 ============================================
 
-An underwater microphone, or hydrophone, 150 m from a transmitter hears a direct signal
-and a surface reflection. Which of the two arrivals should set
-the packet delay? Which should contribute to received power?
+A transmitter sends one pulse. A hydrophone 150 m away hears it twice. The
+direct signal gets there first. The reflection off the surface brings more
+energy a moment later. If your simulator needs one delay and one received
+power for the packet, what do you keep from the second arrival?
 
 Use the geometry from :doc:`/doc/src/users-guide/water-column`
 to predict both arrivals. BELLHOP traces rays through an ocean

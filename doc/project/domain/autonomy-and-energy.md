@@ -2,10 +2,12 @@
 
 ![Three vehicles commit to three tasks, but two choose the same site, leaving one site unclaimed.](../../src/chapter-art/photorealistic/three-commitments.svg)
 
-Three vehicles accept three assignments. Have they covered three survey sites?
-If two vehicles chose the same site, one site is still waiting. Record the
-chosen site for each vehicle and the last message it received before it
-decided.
+Three vehicles come back with three assignments. Spread the assignments out
+by site and you might find an empty column. Two vehicles picked the same
+place.
+
+Check the last message each vehicle received before it committed. Could it
+have known about the other choice?
 
 Use the evaluator's view of true state to measure the outcome. For
 each controller, list the position, energy and peer observations

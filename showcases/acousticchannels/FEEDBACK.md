@@ -1,9 +1,11 @@
 # What does transmitting modem feedback cost?
 
-Imagine a receiver that can tell the transmitter how well it heard the last
-packet. How much does that advice cost when it has to cross the water?
-Compare the ideal indication with a reverse packet, including the time and
-energy for its transmission.
+The transmitter gets an assessment of the last packet for free. Now make
+the receiver send that advice back through the water. Is it still worth
+acting on?
+
+Compare the ideal indication with a reverse packet. Include the time and
+energy it takes to send the reply.
 
 On the synthetic 100 m link, the adaptive modem with a clear reverse
 channel made the same mode selections as the ideal feedback control.

@@ -4,9 +4,10 @@
 
 ## Decision
 
-The 2026-12-13 inventory does not qualify a measured table. No field
-outcomes were inspected, no decoder was selected and no empirical
-profile was fitted. The existing synthetic profiles retain their scope.
+Could you estimate packet loss from the field recordings in the 2026-12-13
+inventory? That review stopped before anyone inspected field outcomes,
+chose a decoder or fitted a profile. No measured table qualified. Use the
+existing synthetic profiles only for the checks they already support.
 
 The first candidate is one 64-bit JANUS baseline frame. The
 [recording descriptor, Figure 3 and Table V](https://arl.nus.edu.sg/wp-content/uploads/2025/07/Descriptor_The_SFI_Smart_Ocean_Dataset_for_Acoustic_Communications_SODAC.pdf#page=5)

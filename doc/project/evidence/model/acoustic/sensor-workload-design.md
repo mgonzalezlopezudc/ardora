@@ -2,6 +2,10 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U15](../../../../../plan/pending/u15-marine-sensor-applications.md)
 
+The older reading enters the queue second. At 6 s there’s time to save both
+readings, but only if you send that one first. Compare the two orders in
+the hand calculation below before interpreting the simulation results.
+
 The numeric workload, freshness analyzer and batching fixtures are exercised through the existing observation source and sink. The comparison records sample generation, network record generation, actual receipt and age as distinct events. [Wired protocol evidence](../../../../../tests/protocol/maritime/numeric-observation.md) · [Acoustic comparison](../../../../../examples/maritimegateway/README.md).
 
 ## Deadline policy investigation

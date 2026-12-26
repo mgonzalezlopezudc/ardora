@@ -1,9 +1,9 @@
 # Adaptive maritime observation delivery
 
-Which part of the route should adapt when a deadline approaches? The sensor
-can change how it reaches the surface. The gateway can change how it reaches
-shore. Keep the observation identity fixed and follow both decisions for a
-single reading.
+A reading is close to its deadline. By the time the gateway can pick a
+faster route to shore, the sensor has already spent part of that budget
+getting it to the surface. Keep the observation identity fixed and trace
+both choices.
 
 `MarineObservationSource` first selects an underwater link. Later
 `MarineSatMultiBearerGateway` selects the onward service. Use

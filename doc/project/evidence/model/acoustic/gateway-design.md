@@ -2,7 +2,14 @@
 
 > **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U6 maritime integration plan](../../../../../plan/pending/u6-maritime-integration.md)
 
-U6-C0 selects the wired UDP composition for the first observation gateway. The probe used repository HEAD `6e6b1a48fca53759d58172ec5a28666baebd36f4`, OMNeT++ 6.5.0 and Ubuntu clang 21.1.8. The implementation and acceptance checks in U6-C1 remain future work.
+The buoy has IPv4 forwarding switched off. Can the reading still reach
+shore? It can if the gateway application receives one UDP datagram and
+creates another.
+
+U6-C0 selected that wired design for the first observation gateway. The
+probe used repository HEAD `6e6b1a48fca53759d58172ec5a28666baebd36f4`,
+OMNeT++ 6.5.0 and Ubuntu clang 21.1.8. Implementation and acceptance checks
+belonged to the later U6-C1 work.
 
 ## Composition
 

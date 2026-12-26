@@ -1,6 +1,9 @@
 # JANUS private wake experiment
 
-Reservation 18 gives 3.36 s, covering the next 2.2 s observation and 1.1 s baseline. Both wake fixtures check every emitted version and CRC.
+The sender reserves 3.36 s with index 18. Subtract 2.2 s of observation and
+a 1.1 s baseline. Just 60 ms remain. Check whether the whole follow-up fits
+in the decoder’s wake interval. Both fixtures also check every emitted
+version and CRC.
 
 The [nine-case fixture](JanusWakeExchange.test) checks whether an independently
 received announcement can survive a lost follow-up and whether a whole frame

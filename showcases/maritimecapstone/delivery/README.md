@@ -1,8 +1,8 @@
 # Delivery reports across two contacts
 
-A bundle reaches its destination while the source still holds a copy. What
-would let the source safely remove it? Follow the delivery report back over
-the reverse contact and match it to the stored bundle.
+The destination has the bundle. Back at the source it’s still taking up
+storage. Follow the delivery report over the return contact and match it to
+the retained copy. When can the source safely free those bytes?
 
 [Recovering stored bundles after a restart](RESTART.md) covers shutdown,
 crash, delayed service registration, expiry and duplicate suppression.

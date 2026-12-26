@@ -1,10 +1,13 @@
 # WHOI FSK Rate 0 timing reference
 
-Does a 32-byte packet at 80 bit/s occupy the channel for 3.2 s?
-That division counts only 256 service bits. The [WHOI packet burst
+You have a 32-byte packet and an 80 bit/s modem. You book 3.2 s on the
+channel. The modem is still sending when the next packet is due.
+
+That calculation covered just the 256 service bits. Check the [WHOI packet
+burst
 rates](https://acomms.whoi.edu/micro-modem/installation-testing-troubleshooting/)
-give **3.9 s** for the FSK Rate 0 packet and **5 s** for the signal
-including cycle initiation (CI).
+before setting a timer. The FSK Rate 0 packet takes **3.9 s** and the
+signal including cycle initiation (CI) takes **5 s**.
 
 In the [packet experiment](../../showcases/acousticmodems/doc/index.rst),
 `FixedModemTimingTx` uses the 3.9 s interval. Check when the last bit reaches

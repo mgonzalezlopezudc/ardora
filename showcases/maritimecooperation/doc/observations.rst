@@ -1,16 +1,13 @@
 From acoustic observations to target tracking
 =============================================
 
-A tracker receives a position while its target is moving. Should
-it aim for the reported point or project the target's motion?
-The answer depends on the age of the report and how well the
-last velocity describes the next part of the track.
+The tracker steers towards the last position it heard. By the time the
+report reaches it, the target has moved. Aim ahead using two successive
+reports and the mean separation in this run falls from 2.076 to 1.159 m.
 
-Start with a stationary receiver to separate transmission time
-from range. Then follow a moving target. In that experiment
-projecting the position from successive reports reduces the mean
-separation from 2.076 to 1.159 m. Check how long the prediction
-remains useful when reports go missing.
+How long would you trust that prediction? Start with a stationary receiver
+to separate transmission time from range. Then follow the moving target and
+let a few reports go missing.
 
 .. figure:: track-scenario.svg
    :width: 100%

@@ -1,9 +1,12 @@
 # Acoustic ALOHA and Slotted FAMA
 
-When two long frames collide, both senders have already spent the energy to
-transmit them. Can a short request avoid that cost? Compare immediate ALOHA
-access with the request and clearance exchange in Slotted FAMA. Start with
-one reporting interval and one range.
+By the time the receiver detects a collision, two senders may already have
+spent most of the energy needed to send their frames. What if only two
+short requests collided?
+
+Compare immediate ALOHA access with the request and clearance exchange in
+Slotted FAMA. Keep the reporting interval and range fixed for the first
+comparison.
 
 `AcousticFamaMac` sends a short request before releasing a long unicast frame.
 Look for the buoy’s reply at the **other sensor**. If it hears the grant it

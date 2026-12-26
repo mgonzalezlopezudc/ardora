@@ -1,9 +1,9 @@
 # Online acoustic access experiment
 
-A sender can choose a different access method for its next reading. How soon
-can it learn that the current method is losing packets? Mark the end of each
-measurement interval and identify the first transmission that can use the
-result.
+The receiver has already missed a packet. The sender is about to try the
+same access method again. Has it had a chance to learn from the loss? Mark
+the end of each measurement interval and find the first transmission that
+can use its result.
 
 The source selects one of two acoustic interfaces every time it sends an
 observation. A controller counts source submissions and gateway admissions

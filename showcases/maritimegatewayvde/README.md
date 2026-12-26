@@ -1,8 +1,8 @@
 # Observation forwarding over VDE-TER
 
-The ship has a sensor reading ready for shore. Before sending the data it
-must obtain radio resources. Trace the request, the allocation and the data
-separately so you can account for the wait at the surface.
+The ship has a reading ready for shore. Its first radio transmission asks
+for permission to send it. Time the request, the allocation and the data
+separately to account for the wait at the surface.
 
 The `VdeTer` configuration runs the stationary composition from the [example](../../examples/maritimegatewayvde/README.md).
 

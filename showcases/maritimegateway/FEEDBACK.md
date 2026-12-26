@@ -1,8 +1,8 @@
 # When does the buoy know that shore received a reading?
 
-A buoy sends a record once and receives no reply. Did the record get lost,
-or did the reply fail to come back? Look at the sequence numbers ashore
-before counting retransmissions at the buoy.
+The buoy sends a record and hears nothing back. Before it sends another
+copy, look up the sequence number at shore. A lost record and a lost reply
+look exactly alike from the buoy.
 
 `MarineFeedbackGateway` keeps track of which readings still need confirmation.
 Look for the first receipt of each sequence at shore and then for its reply at

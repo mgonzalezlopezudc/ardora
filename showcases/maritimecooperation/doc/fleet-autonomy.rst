@@ -1,14 +1,14 @@
 Fleet allocation and leader recovery
 ====================================
 
-Three vehicles broadcast bids. Each one needs the other two
-bids to reconstruct the fleet's costs. What happens when an
-entire round passes without a usable reply?
+At 3 s all three vehicles have sent bids. Nobody takes a job. By 18 s each
+has picked a different one. What did they learn between those two
+decisions?
 
-Check each vehicle's decision at 3 s and again at 18 s. In the
-recovery run all three wait at the first decision. At the second
-they select three different tasks. Compare the task identifiers
-as well as the number of commitments.
+In the recovery run, list the bids each vehicle could read at each
+deadline. It knows its own costs and needs the other two bids to
+reconstruct the fleet’s costs. Check the task identifiers before counting
+three commitments as a successful assignment.
 
 .. figure:: fleet-scenario.svg
    :width: 100%

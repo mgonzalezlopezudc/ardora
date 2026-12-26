@@ -1,9 +1,12 @@
 When the volcano wakes
 ======================
 
-A seafloor reading reaches the ground relay more than 32 seconds sooner
-by cable than by satellite. Yet **both copies reach shore at 110.001 s**
-in their respective runs. Which link sets the arrival time?
+Give the seafloor instrument a cable and its reading beats the satellite
+route to the ground relay by more than 32 seconds. Stand at the shore
+station with a stopwatch and you can’t tell which run you’re watching.
+**Both readings arrive at 110.001 s.**
+
+Follow the faster reading. Where does it spend its lead?
 
 .. video:: field-axial.mp4
    :width: 100%

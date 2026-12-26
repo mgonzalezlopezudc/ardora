@@ -2,7 +2,13 @@
 
 > **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** local underwater frame convention · **Stands on:** [U5 environment plan](../../../../../plan/pending/u5-environment.md)
 
-Synthetic scenes use a local Cartesian frame in metres. The x axis points east, y points south and z points up. The horizontal water surface is at `surfaceZ`, default 0 m. A depth d is nonnegative and maps to `z=surfaceZ-d`. A 150 m deep sensor at the origin therefore has position `(0,0,-150)` m when `surfaceZ=0`.
+A sensor sits 150 m below the origin. Enter a positive height and you’ll
+put it in the air.
+
+Use a local Cartesian frame in metres. In synthetic scenes x points east, y
+south and z up. The horizontal surface is at `surfaceZ`, by default 0 m.
+Convert nonnegative depth d with `z=surfaceZ-d`. The sensor belongs at
+`(0,0,-150)` m when `surfaceZ=0`.
 
 Geographic preparation uses `Wgs84AnchoredGeographicCoordinateSystem` with heading 90 degrees, zero elevation and bank. Its input anchor includes latitude, longitude and ellipsoidal altitude. Horizontal track and raster points are projected at that reference ellipsoidal altitude. Their simulation z is assigned from modeled water surface and normalized depth, independently of the projected ellipsoid height. The adopted local surface plane is an explicit approximation.
 

@@ -2,11 +2,13 @@
 
 ![The sender chooses between an emergency and a repeat due at the same time. Which packet reaches the peer?](../../src/chapter-art/photorealistic/a-choice-at-the-sender.svg)
 
-Two underwater devices use JANUS, a common acoustic signalling format. The
-sender announces that it will repeat a measurement. An emergency message
-reaches the front of the queue just as the repeat is due. Which packet should
-leave? In the [sender test](derive-tests.md) the emergency replaces the
-repeat. A test that checks only departure time would accept either packet.
+An underwater transmitter has promised to repeat a measurement. Just as the
+repeat comes due, an emergency reaches the front of the queue. The
+transmitter sends a packet exactly on time. Did it keep its appointment?
+
+In the JANUS acoustic [sender test](derive-tests.md), the emergency takes
+the repeat’s place. A test that watches the clock alone passes even if the
+wrong packet leaves.
 
 Start a contribution by naming a decision like this one. Write down
 the observation that would expose an error, then choose the module,

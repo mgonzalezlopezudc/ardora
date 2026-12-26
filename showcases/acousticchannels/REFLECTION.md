@@ -1,9 +1,9 @@
 # When only a reflected acoustic path is available
 
-Block the direct path from a sensor to its receiver. How long should the
-receiver wait for a surface or bottom reflection? First compare one path at
-a time. Even a perfect reflector leaves the extra spreading and absorption
-along the detour.
+Block the direct path. Give the sensor a perfect reflector. The echo still
+arrives weaker and later than the direct signal would have. Trace the
+surface and bottom paths separately and account for spreading and
+absorption along each detour.
 
 Imagine reflecting the source across the water surface. Draw a straight line
 from that image to the receiver. Its intersection with the surface gives the

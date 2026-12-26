@@ -1,10 +1,9 @@
 Fusing motion, depth and acoustic ranges
 ========================================
 
-A vehicle estimates displacement from its motion. A small
-persistent error in speed moves the estimated position farther
-from the vehicle every second. Which observations can correct
-that drift?
+A vehicle can get its speed almost right every time and still end up metres
+from where it thinks it is. All it takes is a small error that keeps
+pointing the same way. Which measurement would you ask for first?
 
 Follow the same autonomous underwater vehicle (AUV) for 40 s in
 ARDORA. Add depth from pressure and distances from acoustic

@@ -1,9 +1,8 @@
 # How much does refraction change arrival time?
 
-A curved path can be longer than a straight path and still arrive first.
-Each metre takes less time where sound travels faster. Compare the travel
-times along both paths before interpreting the difference in arrival
-timestamps.
+The first sound to arrive can take the longer path. A ray that bends into
+faster water spends less time on each metre of the detour. Add up the
+travel times along both paths before interpreting the timestamps.
 
 `AcousticSspPropagation` uses a sound speed profile, a list or function giving
 speed at each depth. Compare the first arrival in `StraightGradient` with

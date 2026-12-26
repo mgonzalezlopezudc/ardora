@@ -6,15 +6,14 @@ Maritime model architecture
 .. image:: ../chapter-art/photorealistic/two-witnesses.svg
    :alt: A local callback at the coast records a broadcast starting. The receiving ship reports delivery later.
 
-A ship receives a broadcast almost 96 ms after the coast station
-has reported success. Which timestamp should a new statistic record?
-The answer depends on the event the statistic promises to measure.
+The coast station reports success. Almost 96 ms later, the ship receives
+the broadcast. Put your delivery counter in that first callback and you can
+record a delivery even when there’s no ship in range.
 
-This guide follows an application request through ARDORA's C++
-modules. You will locate the owner of a scheduling decision, see
-which information crosses a gate or a signal subscription and choose
-an observation point that survives a change of protocol. For network
-configuration start with :doc:`../users-guide/ch-maritime`.
+**Decide whose observation you want.** Follow the request through ARDORA’s
+C++ modules. At each gate or signal, ask what the module knows at that
+instant. Pick a measurement you can still defend if the protocol changes.
+For network configuration start with :doc:`../users-guide/ch-maritime`.
 
 Who can report success?
 -----------------------

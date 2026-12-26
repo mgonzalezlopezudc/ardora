@@ -1,9 +1,9 @@
 An energy-aware survey mission
 ==============================
 
-A vehicle starts with 30 J. It can reach the survey site, but
-can it also get home? Trace the energy budget through a detour
-to the dock.
+With 30 J in the battery, the vehicle can reach the survey site. To get
+home it has to take a longer route. Follow the detour to the dock and find
+the moment it starts to pay for itself.
 
 A **berth** is a place for one vehicle at the charging dock.
 :ned:`CooperativeDockingVehicleApp` requests it from

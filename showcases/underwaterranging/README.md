@@ -1,9 +1,11 @@
 # Runtime ranging and DBR forwarding
 
-A relay hears four observations and forwards only the second and fourth. To
-understand why, line up the arrival times with the intervals when the relay
-has a position fix. Depth-based routing (DBR) needs an estimate of progress
-towards the surface before it can select the next hop.
+The relay hears all four observations. It sends the second and fourth. Why
+skip every other one?
+
+Mark the intervals with a valid position fix alongside the arrivals.
+Depth-based routing (DBR) needs an estimate of progress towards the surface
+before it can select the next hop.
 
 The fixed transmitters are called anchors because their positions are known.
 `RuntimeRangePositionEstimator` uses the distances to them to locate the

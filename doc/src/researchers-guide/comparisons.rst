@@ -4,11 +4,13 @@ A paired comparison of underwater access protocols
 .. image:: ../chapter-art/photorealistic/a-matched-pair.svg
    :alt: With the same 40 packets in the first pair of runs, sending immediately delivers 20 and listening before sending delivers 40.
 
-Suppose you would consider switching protocols for a gain of ten
-percentage points in delivery. How sure can you be that listening before
-sending clears that target? Start with five pairs of ARDORA runs to
-estimate the gain and plan a larger study. To decide whether the gain
-justifies the battery cost, measure listening energy separately.
+In the first pair of runs, the buoy receives 20 packets with immediate
+access and 40 when the sensors listen first. Try the next pair and the
+advantage disappears. Both protocols deliver all 40.
+
+Would you change the fleet for a gain of ten percentage points? Use that as
+a target. Estimate the gain across five pairs and decide how many more you
+need. The battery decision also needs a measurement of listening energy.
 
 Why pair the runs?
 ------------------
@@ -117,5 +119,6 @@ the estimate. It accounts for repeated checks and both fleet sizes. Look at
 ``precision_reached`` for each size. The run can reach 200 pairs before it
 meets the target.
 
-Next, verify that the physical-layer equations and stochastic receivers match
-independent references in :doc:`validation`.
+Before adding another seed, check that the two runs offered the same
+packets at the same times. Then use :doc:`validation` to check the receiver
+assumptions behind the gain.

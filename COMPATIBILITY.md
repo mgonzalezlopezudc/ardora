@@ -2,6 +2,11 @@
 
 <a href="README.md"><img align="right" width="128" src="images/brand/ARDORA-emblem.svg" alt="ARDORA home"></a>
 
+You can receive all three packets in the first experiment and still be
+missing a library feature you need for Step 5. The first run uses a
+terminal. The last one builds a 3D scene, even if you launch it from that
+same terminal.
+
 For the first acoustic link, use **OMNeT++ 6.5.0 and INET 4.8.0**.
 You can reuse that pair across checkouts. Choose the optional features
 before following the [Linux build](README.md#build-and-run-on-linux).

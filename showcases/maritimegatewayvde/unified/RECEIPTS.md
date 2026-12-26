@@ -1,8 +1,8 @@
 # How long should the gateway wait for shore?
 
-Set a timer for 10 µs when the gateway sends a UDP observation. **Shore
-receives the record after 7.01 µs. The reply returns after 13.06 µs.** Which
-event should stop the timer?
+The gateway waits 10 µs for a reply. **Shore gets the UDP observation after
+7.01 µs. The reply returns after 13.06 µs.** At the instant the timer
+fires, which end knows the transfer succeeded?
 
 `MarineReceiptSender` creates a reply when the destination sees a reading.
 Trace the return packet separately. If the reply reaches the gateway after its

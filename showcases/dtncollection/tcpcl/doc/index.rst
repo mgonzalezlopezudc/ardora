@@ -1,9 +1,9 @@
 How does a bundle cross a short TCP connection?
 ===============================================
 
-A passing vessel opens a TCP connection to a buoy. How much
-of the stored reading can the vessel now accept? A connection
-can be open even when the bundle exceeds a negotiated limit.
+A buoy has a 59-byte bundle ready when a passing vessel opens a TCP
+connection. The vessel can accept it 19 bytes at a time. Change one other
+limit to 58 bytes and the buoy won’t send a single segment.
 
 Follow a 59-byte bundle through the TCP convergence layer (TCPCLv4)
 in ARDORA. Limit each segment to 19 bytes and the transfer can

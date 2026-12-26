@@ -2,10 +2,12 @@
 
 ![A burst from 300 m away leaves first and reaches the buoy at 200 ms. The nearer sender starts 100 ms later yet reaches it at 150 ms.](../../src/chapter-art/photorealistic/the-later-start.svg)
 
-Two sensors send to a buoy. The sensor 300 m away sends first. The sensor just
-75 m away waits 100 ms. At 1,500 m/s the longer path takes 200 ms. The shorter
-one takes 50 ms, so the second burst reaches the buoy at 150 ms, **50 ms
-before the first**.
+The buoy hears the second sender first. Check the transmit logs and the
+clocks agree. The first sensor is 300 m away. The second is only 75 m away
+and waits 100 ms before it sends.
+
+At 1,500 m/s the first signal takes 200 ms. The second takes 50 ms and
+reaches the buoy at 150 ms, **50 ms before the first**.
 
 Use reception intervals to decide whether frames overlap. Check
 the order with both centre-frequency and frequency-resolved

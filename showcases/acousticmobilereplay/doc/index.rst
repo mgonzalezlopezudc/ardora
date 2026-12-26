@@ -1,9 +1,12 @@
 Replaying an acoustic channel between moving vehicles
 =====================================================
 
-Two vehicles move along parallel tracks 150 m apart. Does their
-acoustic delay have to change? At equal speeds in the same direction
-their separation can stay constant throughout the survey.
+The surveyor has moved ten metres east since its first observation. Its
+third observation takes exactly as long to reach the logger as the first.
+
+Check the logger’s track. It too has moved ten metres east. The two
+vehicles are still 150 m apart. That explains the delay. Does it also
+explain the power at the receiver?
 
 Follow three UDP observations along the recorded tracks. For each
 departure ARDORA can calculate the direct path from the motion or

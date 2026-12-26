@@ -1,18 +1,21 @@
 How does bandwidth change an acoustic link budget?
 ==================================================
 
-A receiver reports a higher average signal-to-noise ratio (SNR), yet the
-weakest part of the band has become harder to decode. How can both be true?
+The average signal-to-noise ratio (SNR) goes up by 3.14 dB. The weakest
+part of the very same packet loses 8.42 dB. If all you saved was the
+delivery count, you’d have no idea anything had changed.
+
+Compare the two edges of the band. Which frequencies lose the most power to
+absorption?
 
 A hydrophone is an underwater microphone. Its passband determines which sounds
 reach the receiver. A wider band can admit more noise, and the water itself
 absorbs some frequencies more strongly than others.
 
-In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then keep
-the noise fixed on a separate 10 km link at 45 kHz and change how
-:ned:`AcousticPathLoss` accounts for absorption across the band. Compare the
-**mean and minimum** ratios for the same packet. Counting successful packets
-alone would hide the difference.
+In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then hold
+noise fixed on a separate 10 km link at 45 kHz and change how
+:ned:`AcousticPathLoss` accounts for absorption across the band. Record the
+**mean and minimum** ratios for the same packet.
 
 .. video:: acoustic-packets.mp4
    :width: 100%

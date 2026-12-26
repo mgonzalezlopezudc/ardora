@@ -8,8 +8,9 @@ Underwater vehicle motion, access and routing
    :width: 100%
    :alt: A yellow glider climbs past an acoustic beacon while two other vehicles survey the underwater canyon.
 
-A vehicle rises toward the surface while waiting to relay a packet.
-Which depth explains its forwarding decision?
+The relay is climbing. It hears a neighbour’s packet, waits its turn and
+sends nothing. You pause the simulation. The relay is clearly shallower
+than the sender. Why did it pass up the chance to forward?
 
 A pressure reading tells the vehicle how deep it was when it took
 the measurement. The sound from a neighbour reaches the vehicle

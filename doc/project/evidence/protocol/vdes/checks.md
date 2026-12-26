@@ -2,7 +2,8 @@
 
 > **Kind:** procedure · **Status:** current · **Seal:** none · **Owns:** VDES-C-* · **Stands on:** [Feature map](features.md)
 
-These procedures describe what to observe. The ledger identifies which parts have a fixture.
+Pick a request and find the event that would prove it succeeded. Use the
+ledger to check which parts of the procedure a fixture actually exercises.
 
 | Check | Feature | Stimulus and observations |
 | --- | --- | --- |

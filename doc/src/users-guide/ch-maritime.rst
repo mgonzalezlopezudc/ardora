@@ -8,15 +8,18 @@ Maritime networks
    :width: 100%
    :alt: A seabed instrument sends a reading by sound to a buoy. The buoy forwards it by radio to a station across the bay.
 
-A buoy collects a reading by sound and sends it to shore by radio. How much
-time would a cable from the buoy to shore save? Follow the packet through the
-water first. Even an instantaneous surface link would leave that part of the
-delay unchanged.
+The buoy has two ways to send the temperature reading to shore. One uses
+radio. The other gives it an Ethernet cable. You run the experiment twice.
+After more than two seconds of waiting, the cable saves less than a
+millisecond.
 
-Run the same seabed sensor twice in ARDORA, once with a cable from the
-buoy to shore and once with a radio link. The difference is less than a
-millisecond. To see where the rest of the time went, trace the packet and
-check the age of the reading when it arrives.
+Most of the wait is over before the buoy has anything to send. The seabed
+instrument has to ask a question, wait for an answer and only then send the
+temperature.
+
+**Follow the first three frames.** Keep the underwater link fixed while you
+change the surface link. Measure the delivery delay, then leave the clock
+running to see how old the reading gets.
 
 If the sea is new to you, start with :doc:`at-sea`. To build the
 network one link at a time, use the
@@ -298,6 +301,6 @@ the selected overlay. Check the receiver log before counting deliveries.
    remembers the choice across runs. Internal module blocks
    (``ardora/block/``) stay in the dark-tile block style.
 
-Return to the first experiment. Imagine the buoy detects the start of
-a frame but never passes the reading to its application. Before blaming
-the gateway, ask :doc:`what reached the receiver <reception>`.
+Go back to the first experiment. The buoy detects the start of a frame.
+Which event would prove it had the entire reading? Check :doc:`what reached
+the receiver <reception>` before you start debugging the gateway.

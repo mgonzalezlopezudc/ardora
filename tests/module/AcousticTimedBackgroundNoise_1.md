@@ -1,12 +1,14 @@
 # Time-varying acoustic background
 
-The fixture compares a fixed analytical spectrum with the same spectrum
-scaled by one from 0 s, four from 2 s and one half from 5 s. A listening
-interval from 0 to 10 s crosses both transitions. Point samples and the
-minimum and maximum integrated power check the dimensional noise used by
-the receiver. Six malformed schedules must fail at initialization. One
-uses two distinct decimal times that round to the same picosecond. A
-second valid schedule checks that a separation of one tick is accepted.
+Two distinct times in a schedule can land on the same picosecond. The
+receiver must reject that schedule at initialization. Move the second event
+one tick later and it must accept the pair.
+
+The fixture checks six malformed schedules and a valid one-tick separation.
+For the power check, listen from 0 to 10 s. Compare the fixed analytical
+spectrum with one scaled by a factor of one from 0 s, four from 2 s and one
+half from 5 s. Check point samples and the minimum and maximum integrated
+power across both transitions.
 
 The multiplier describes receiver-referred power. Its units and source are
 scenario inputs. It does not derive noise from environmental observations

@@ -1,8 +1,9 @@
 From an AIS burst to a live chart
 =================================
 
-A vessel disappears from a chart. Did the receiver lose the
-radio signal or did the chart application miss an update?
+The vessel vanishes from the chart. On the machine beside it, a file keeps
+growing by one line at a time. Find the ship’s last report in that file and
+you can spare yourself a long search through the radio model.
 
 A decoded AIS report becomes one or more text sentences for the
 chart plotter. A bridge sends the sentences over UDP. Inspect

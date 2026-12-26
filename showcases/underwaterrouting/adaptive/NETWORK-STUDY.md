@@ -1,10 +1,11 @@
 # Adaptive underwater networking study
 
-One relay offers more progress towards the surface. Another has a
-more reliable link. Which should carry the next reading? Follow two
-decisions separately. The relay selector weighs progress, link quality
-and energy. The access controller uses recent delivery outcomes to
-decide when to reserve the channel.
+One relay can carry the packet farther towards the surface. The other has a
+better chance of getting it there. Which one would you pay to transmit?
+
+Check how the relay selector weighs progress, link quality and energy. Then
+look at the access controller. It uses recent deliveries to decide when to
+reserve the channel.
 
 Start with one decision in the saved event sequence. Compare the depth and
 error bound of each candidate with the progress it offers. Then inspect how

@@ -1,9 +1,10 @@
 Where does a reading wait on its way to shore?
 ==============================================
 
-At 4.430 s a seabed sensor creates a reading. The gateway has it
-at 5.685 s, but shore has to wait until 14.002 s. Where does most
-of the delay occur?
+A seabed sensor takes a reading at 4.430 s. The gateway has it at 5.685 s.
+Shore gets it at 14.002 s. Suppose you could shave half a second off the
+trip through the water. In this schedule you’d give the reading another
+half second to sit in the queue.
 
 Follow source 42, sequence 1. The acoustic path accounts for
 **1.255 s**. Another **8.317 s** elapse after the reading reaches

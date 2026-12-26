@@ -1,15 +1,14 @@
 Checking an imported channel at the gateway
 ===========================================
 
-Two fixed seabed sensors send the same telemetry to a buoy.
-If every reading arrives at shore, how can you tell whether
-the simulation used the channel data you supplied?
+You replace the acoustic channel model with a table of synthetic values.
+The shore station gets every reading from both sensors. The mean delay
+matches to six decimal places. Did the simulation even read the file?
 
-Compute the direct travel time and loss from the geometry.
-Then replay a synthetic table for the same endpoints in ARDORA.
-Compare the acoustic arrival at the buoy before checking the
-queue and the shore sink. A service window can hide an earlier
-difference between the channels.
+**Compare received power at the buoy.** The two models agree on travel time
+and disagree on gain. Calculate both from the geometry, then replay the
+synthetic table for the same endpoints. See how far downstream you can
+still tell the two runs apart.
 
 In :ned:`ChartedGateway` both sensors feed the same
 :ned:`MarineObservationGateway`. Change only the model between the
@@ -132,10 +131,9 @@ Run from
 Results
 -------
 
-Both ``PairedDirect`` and ``ImportedChannel`` deliver all eight observations
-per run with an identical mean end-to-end delay of 0.971226 s. The prescribed
-imported delays match the direct-path geometry exactly; although the two models
-assign different gains, both sit comfortably above the configured receiver
+``PairedDirect`` and ``ImportedChannel`` each deliver eight observations
+per run. Both give a mean delay of 0.971226 s. The imported travel times
+match the direct paths, and even the weaker signal clears the receiver’s
 sensitivity threshold.
 
 What would count as a failed replay?
@@ -151,12 +149,14 @@ Diagnose paired runs layer by layer:
 3. Compare shore receipts. If buoy reception stayed the same but shore
    delay changed, look downstream of the acoustic link.
 
-In this fixture, the five repetitions (``-r 0..4``) replay the same prescribed
-channel table to confirm invariance against other seeded random choices; they
-do not represent five independent ocean measurements. To test sensitivity to gain, generate a second dataset and its matching
-manifest. Change the gain by a known amount. Keep the coordinates and
-departure times fixed. Check that the received power at the buoy changes as
-predicted before interpreting the results at shore.
+All five repetitions (``-r 0..4``) read the same table. They show whether
+the result changes with the seed. They give you one set of channel
+conditions.
 
-The README documents dataset provenance and validation:
-:download:`README <../README.md>`.
+To test the importer, change the gain by a known amount and generate a
+matching manifest. Keep coordinates and departure times fixed. Predict the
+change in received power, then check it at the buoy. A shore log full of
+successful deliveries can’t do that check for you.
+
+Before substituting your own channel, check how the :download:`README
+<../README.md>` identifies the dataset and validates each link.

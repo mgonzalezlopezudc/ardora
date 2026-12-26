@@ -1,9 +1,9 @@
 # When should an acoustic receiver wake up?
 
-A receiver sleeps between packets. A longer path shifts the entire reception
-interval. Would moving both ends of the listening window recover the frame
-without paying for a longer window? Compare the power trace with the first
-and last arrivals.
+The receiver woke up on time. The packet took a longer path and the last
+bit reached it after it went back to sleep. Before you spend more battery
+on listening, slide the whole window later. Compare the power trace with
+the first and last arrivals.
 
 **Moving a 401 ms listening window restored all three deliveries**
 after a bottom reflection lengthened the route. The corrected schedule

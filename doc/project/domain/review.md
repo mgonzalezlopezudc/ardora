@@ -2,10 +2,12 @@
 
 ![Shortening a timer can add a transmission without changing the count of distinct readings. Restore the old delay to test this explanation.](../../src/chapter-art/photorealistic/a-control-for-the-timer.svg)
 
-A relay's transmission count doubles while unique deliveries stay
-constant. Could a changed timer explain both observations? Hold
-geometry and workload fixed and restore the old timer. Check
-cancellations at the relay as well as copies at the destination.
+The new run delivers exactly as many readings as the old one. The relay
+transmits twice as often. If you stop at the sink counter, you’ll approve a
+change without ever finding out where the extra packets went.
+
+Restore the old timer while holding geometry and workload fixed. Look for
+cancellations at the relay and duplicate copies at the destination.
 
 For each change that might explain the result, run a comparison in which only
 that change is reversed. Write down what should change and what should stay

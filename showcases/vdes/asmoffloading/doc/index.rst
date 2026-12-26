@@ -1,9 +1,10 @@
 Which resource does moving six bytes off AIS free?
 ==================================================
 
-Twelve vessels each have six bytes of port information to
-broadcast. How much room can they leave for position reports
-by moving the data to another channel?
+Twelve vessels each have six bytes of port information to broadcast. The
+first request comes in at 132 s. Barely a quarter of a second later, all
+twelve are in. Where would you put those messages if you also needed the
+channel for position reports?
 
 The VHF Data Exchange System (VDES, ITU-R M.2092) provides
 dedicated channels for application-specific messages (ASM).

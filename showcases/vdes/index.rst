@@ -1,9 +1,9 @@
 VHF Data Exchange System (VDES)
 ===============================
 
-A satellite sends the last part of a file. The ship decodes
-it, yet the satellite waits for an acknowledgement. Which event
-should stop your transfer clock?
+The ship has the last byte of a satellite download. You move a single
+uplink slot and the transfer takes longer, even though the last byte
+arrives at exactly the same instant. Whose clock are you reading?
 
 These VHF Data Exchange System (VDES) experiments separate three
 intervals. Time the wait for access, the delivery to the receiver

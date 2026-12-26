@@ -1,6 +1,8 @@
 # ARDORA verification performance
 
-Two fixtures take 12 s each. When they run together they can finish in 12 s, although their worker times add up to 24 s. Use elapsed time to judge how long a developer waits. Use individual timings to find the fixture that kept the last worker busy.
+Two fixtures take 12 s each. Run them together and you can spend 24 s of
+worker time while a developer waits just 12 s. Use elapsed time to judge
+the wait. To shorten it, find the fixture that kept the last worker busy.
 
 Before comparing timings, check that the runs used the same workload and
 comparable compiler caches. Start by identifying which fixtures ran.

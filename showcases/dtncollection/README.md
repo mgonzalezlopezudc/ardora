@@ -1,9 +1,9 @@
 # Disconnected bundle collection
 
-A vessel visits a sensor and later passes a shore station. A route exists
-only if a copy survives the interval between visits. Follow one record
-through both stores before changing how many copies the routing policy
-permits.
+The ship leaves the sensor behind. Shore is still out of reach. For the
+next part of the trip, delivery depends on which copy the ship keeps.
+Follow one record through both stores before changing the number of copies
+the routing policy permits.
 
 [Two-of-three recovery](ERASURE.md) demonstrates how a relay can
 recover after a crash and deliver a complete observation when only two

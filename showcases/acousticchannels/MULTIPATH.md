@@ -1,8 +1,9 @@
 # When echoes overlap a direct acoustic packet
 
-A modem falls silent after 300 ms. Is the receiver free to start a new
-packet at 350 ms? Draw the direct, surface and bottom paths on the same
-clock. The final echo can outlast the gap between transmissions.
+The modem goes quiet at 300 ms. At 350 ms its last packet may still be
+arriving. Draw the direct, surface and bottom paths on the receiver’s
+clock. Does the last echo fit inside the gap you allowed between
+transmissions?
 
 The three rays in this synthetic experiment produced a measured peak
 power of **2.361 times the direct-path power**. Their combined receive

@@ -1,8 +1,9 @@
 AIS and VDES on a shared radio
 ==============================
 
-Three vessels report their positions while one receives satellite
-data. Does the transfer displace any position reports?
+Switch off the satellite and terrestrial data requests. In this comparison
+each of the three ships still transmits 18 position reports, just as it did
+with the requests enabled. How did the busiest ship find time for both?
 
 The Automatic Identification System (AIS) and the other services
 of the VHF Data Exchange System (VDES) use the same local equipment.

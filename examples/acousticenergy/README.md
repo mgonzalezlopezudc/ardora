@@ -1,9 +1,11 @@
 # Acoustic modem electrical energy
 
-How much energy does a single report cost at each end of a
-150 m link? Begin with a modem that listens for five seconds.
-At 0.1 W it draws 0.5 J. During transmission the sensor draws
-1 W, so each second of transmission adds 0.9 J to that baseline.
+Give a modem five seconds to do absolutely nothing except listen. At 0.1 W
+it still spends 0.5 J. Now ask it to send one report across a 150 m link.
+
+The sensor draws 1 W while transmitting. Each second it spends sending adds
+0.9 J to the listening baseline. How much does that same report cost the
+receiver?
 
 Two stationary hosts exchange one UDP datagram. On each host
 `AcousticInterface` reports changes of radio state to

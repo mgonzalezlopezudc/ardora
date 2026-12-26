@@ -1,9 +1,13 @@
 # What the receiver checks establish
 
-The acoustic checks test how the receiver samples errors at fixed
-probabilities. The radio checks compare received power with a calculation.
-Neither establishes how accurately the model predicts modem performance at
-sea.
+At a failure probability of 0.1, the acoustic receiver rejected 1,022 of
+10,000 eligible attempts. That passes the sampling check. How often would a
+modem at sea lose the same packet? That question still needs field
+evidence.
+
+Use the acoustic cases to check sampling at fixed probabilities and the
+radio cases to compare received power with a calculation. The last column
+gives the limit of each result.
 
 For supported features, see the [model inventory](../../../plan/pending/maritime-inventory.md).
 The [verification report](../audit/verification.md) identifies the builds.

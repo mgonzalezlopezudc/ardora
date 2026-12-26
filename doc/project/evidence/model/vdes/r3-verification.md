@@ -2,6 +2,10 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [VDES model coverage](coverage.md)
 
+Turn on VDE data traffic and shore receives one more AIS report. Did the
+ships send more? In this seed the ships sent 54 reports either way. Compare
+the receive logs before drawing any conclusion about coexistence.
+
 The integrated comparison uses three vessels and one shore station. The
 control disables all three VDE application send times and keeps AIS, ASM,
 discovery and geometry unchanged. All examples use seed set 1 and the same

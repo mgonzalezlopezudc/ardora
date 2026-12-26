@@ -1,9 +1,10 @@
 # Can a pickup coil receive the observation?
 
-A pickup coil sits three metres from a transmitter. Will increasing the
-number of turns help as much as increasing the carrier frequency? Calculate
-the received power first. The sensitivity threshold turns that continuous
-change into an abrupt change in packet count.
+Add a few turns to a pickup coil three metres from a transmitter. The power
+changes gradually. The packet count can jump all at once.
+
+Find the sensitivity threshold on the power curve. Then compare adding
+turns with raising the carrier frequency.
 
 **At 3 m the baseline receiver missed all three packets.** The estimated
 power was 67.3 pW, below its 100 pW sensitivity. Doubling either the

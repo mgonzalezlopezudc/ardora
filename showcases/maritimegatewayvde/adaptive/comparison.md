@@ -1,8 +1,9 @@
 # Adaptive bearer comparison
 
-Begin with source 42, sequence 0. Find its generation time, its admission at
-the surface gateway and its arrival at the shore application. If a row is
-missing, look for a refusal or a failed attempt at the preceding stage.
+Reading 0 can arrive after reading 3. Start with source 42, sequence 0, and
+match the generation time to the admission at the surface gateway and the
+receipt ashore. If a row is missing, look for a refusal or a failed attempt
+at the preceding stage.
 
 The gateway can learn that its service request completed either before or
 after shore receives the record. Count service outcomes and application

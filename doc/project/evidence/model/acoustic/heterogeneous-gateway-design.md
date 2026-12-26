@@ -4,6 +4,10 @@
 
 ## U16-C0 production paths
 
+Count the bytes before you change the surface link. A 194-byte payload
+fills the tested radio service once you add the observation header. What
+happens to the next byte?
+
 Both alternatives start with `MarineObservationSource` on a stationary sensor 150 m below the acoustic recipient. Both finish at `MarineObservationSink`. Control routes and component names come from the existing acoustic-to-wired and acoustic-to-VDE-TER topologies. The new configurations use the same source identity, records, acoustic link geometry, service availability, age limit and run horizon. The VDE path adds a radio service and a base-station-to-shore UDP leg.
 
 | Boundary | Ownership and observation |

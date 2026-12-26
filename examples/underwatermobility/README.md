@@ -1,9 +1,11 @@
 # Synthetic underwater tracks
 
-The chart shows a clear path between two waypoints. Does it
-also clear the seabed? Check the numerical depths along the route.
-A depth of 30 m in the grid corresponds to a trajectory height
-of −30 m when the surface is at zero.
+Your route looks clear on the chart. The depth grid says 30 m. Put that
+number straight into the height column and you’ve placed the vehicle above
+the water.
+
+With the surface at zero, a depth of 30 m corresponds to a height of −30 m.
+Check the clearance along the whole route between waypoints.
 
 Depth increases downwards. In a scene with sea level at z = 0 m, a vehicle at
 z = −12 m above a bottom at z = −20 m has 8 m of clearance. Check this

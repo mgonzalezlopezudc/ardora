@@ -1,5 +1,8 @@
 # Hop Count forwarding over TCPCLv4
 
+A bundle reaches the destination exactly at its hop limit. It can still be
+delivered. Put one more relay in the path and check where forwarding stops.
+
 The static relay advances the Hop Count of a forwarded whole bundle and
 preserves its limit. The limit is inclusive at the destination. The
 previous wire fixture covers UDP. This fixture exercises both the inbound

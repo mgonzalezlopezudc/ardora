@@ -1,5 +1,9 @@
 # Bulk observation through the UDP gateway
 
+Two UDP datagrams can carry pieces of one object. If a counter goes up
+twice, check which event it measures. The sink needs the complete bytes and
+a valid checksum before it can count the object.
+
 `MarineBulkObservationSource` emits one configured `objectPayload` under
 one `objectId`, starting at `startTime` and pacing segments with
 `sendInterval`. It stamps every segment with the object's first emission

@@ -1,8 +1,8 @@
 # Can a moving sensor use the optical link?
 
-At the survey turn, aim the transmitter at the buoy. Can the buoy see it
-through its receiving aperture, and can the reply reach the surveyor? The
-probe tests both directions.
+The surveyor points straight at the buoy and still gets no reply. Check the
+buoy’s receiving aperture at the turn. Then reverse the path and check what
+the surveyor can see. The probe tests both directions.
 
 **Steering both ends reduced delivery time from 177.62 ms to 1.77 ms** at
 the turn. With neither end steered, or with only one end steered, the

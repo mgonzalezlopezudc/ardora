@@ -1,8 +1,11 @@
 # Acoustic ALOHA and CSMA comparison
 
-A quiet channel on average can still lose every reading if two sources
-repeat the same overlap. Follow one pair of departures for a full reporting
-cycle. Then compare schedules and listening costs at the same offered load.
+A channel can spend most of its time idle and lose every reading. Watch two
+sources collide once, then skip ahead one reporting interval. Did anything
+move their transmissions apart?
+
+Compare schedules at the same offered load. Include the cost of listening
+even when the channel stays quiet.
 
 Compare when the two `UdpBasicApp` sources create their readings with when the
 radios start transmitting. `AcousticCsmaInterface` can postpone a start if it

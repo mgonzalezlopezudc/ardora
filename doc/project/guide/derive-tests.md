@@ -2,10 +2,12 @@
 
 ![The follow-up leaves at 11.2 s in both cases. The peer must read 42 for the repeat and 20 for the emergency.](../../src/chapter-art/photorealistic/same-time-different-data.svg)
 
-An underwater transmitter announces a repeat in a JANUS acoustic message.
-A second packet leaves at exactly the promised time. Did it carry the
-repeated measurement or an emergency? To tell the two apart, check what
-the receiving device decoded.
+At 11.2 s an underwater transmitter sends its second JANUS packet, exactly
+when it promised to repeat a measurement. In one run the receiving device
+reads 42. In the other it reads 20. Both departures are on time.
+
+**Make the test tell the packets apart.** The value 42 identifies the
+repeated measurement in this fixture. The emergency carries 20.
 
 Derive the expected observation from the standard, a parameter
 contract or an independent calculation before inspecting the code

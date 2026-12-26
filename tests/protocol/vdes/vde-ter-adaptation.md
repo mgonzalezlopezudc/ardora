@@ -1,5 +1,9 @@
 # Terrestrial link quality and mode transition
 
+Both formats take the same time on air. If you’re looking for a rate
+change, count the information bytes in each burst before you time the
+transfer.
+
 The functional 100 kHz model supports Link IDs 17 and 19. Both occupy 1,984 symbols at 76.8 ksym/s. Table 8 gives information blocks of 234 and 702 bytes. After the four CRC bytes and 15-byte fragment header, a DC burst can carry up to 215 and 683 bytes respectively.
 
 The receiving MAC converts the average linear carrier SNIR on a decoded burst to symbol SINR using the channel bandwidth and the symbol rate. It applies the A2-1.2.8 conversion to each burst and rounds the mean CQI for the response. A scalar carrier SNIR of 10 dB yields CQI 85 for this channel. CQI 83 is the functional mode-choice threshold. Mode 19 reception also uses Table 8's nominal 10.2 dB symbol-SINR threshold. The threshold is a deterministic research abstraction for signaling tests. Quantitative PER or rate comparisons require independent receiver curves.

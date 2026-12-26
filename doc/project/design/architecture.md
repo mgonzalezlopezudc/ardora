@@ -2,10 +2,13 @@
 
 ![Follow two paths from the coastal radio. It confirms the transfer to the ship and forwards the reading to the shore application.](../../src/chapter-art/photorealistic/two-records-of-one-transfer.svg)
 
-Which module knows whether a reading reached the operator? A ship
-can confirm a transfer even if the last link fails. This chapter
-follows one reading through the station and a second example through
-the channel to show where to measure each event.
+At 12.825853 s the shore application gets its first reading. On board the
+ship the request is still pending. It takes until 13.465834 s for the ship
+to learn that its radio transfer succeeded.
+
+**Who could have recorded each time?** Trace one reading through the
+station, then trace one signal through the channel. The answer tells you
+where to put the recorder.
 
 Open the network description (NED) to find the station and its connections.
 Then read the INI file to see which implementation the run selected. Follow

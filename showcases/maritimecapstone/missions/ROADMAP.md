@@ -1,9 +1,9 @@
 # Maritime feature guide
 
-An experiment can exercise a radio in the simulator, replay a recorded
-exchange or calculate a schedule offline. Which one supports your claim? Use
-the final column to find where the calculation ends and where a model acts
-on its output.
+A schedule in a results file could come from a live radio exchange, a
+replay or an offline calculation. Before crediting the controller, check
+the last column. Find where the calculation ends and where a model acts on
+its output.
 
 For example, a **data mule** is a vehicle that stores someone else’s reading
 and carries it to another station. A planner can predict when the vehicle will

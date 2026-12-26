@@ -1,8 +1,9 @@
 # Trading acoustic delivery for energy
 
-The sea gets noisier halfway through a series of reports. The sender can
-react to the last reception, but what happens to the first report after the
-change? Follow the six departures in order and add up the radiated energy as
+The sea gets noisier halfway through six reports. The sender still has
+feedback from a quieter sea. Which packet goes out before it can react?
+
+Follow the feedback one packet at a time. Add up the radiated energy as
 well as the decodes.
 
 `AcousticRateReceiver` evaluates a packet using its current mode.

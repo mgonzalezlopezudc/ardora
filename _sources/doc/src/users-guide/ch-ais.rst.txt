@@ -1,8 +1,10 @@
 Automatic Identification System (AIS)
 =====================================
 
-.. image:: ../chapter-art/photorealistic/one-broadcast.svg
-   :alt: The ferry broadcasts one position report. Only the left station updates its track.
+.. image:: ../chapter-art/users-guide/ch-ais.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A ferry broadcasts its position as it turns among other vessels between two coastal receiving stations.
 
 A ferry broadcasts its position once. Two coast stations are within
 range, yet only one updates its track. Which part of the exchange

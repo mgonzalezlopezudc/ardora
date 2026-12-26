@@ -1,8 +1,10 @@
 Vessel motion and position reports
 ==================================
 
-.. image:: ../chapter-art/photorealistic/ferry-in-a-crosscurrent.svg
-   :alt: A ferry points north while the current pushes its reported track east.
+.. image:: ../chapter-art/users-guide/chart.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A ferry leaves a stone quay as a tidal stream sweeps across its course.
 
 A ferry casts off from its berth, the place where it was tied up. The bow
 points due north. Half a minute later the coast station plots the ferry 90 m

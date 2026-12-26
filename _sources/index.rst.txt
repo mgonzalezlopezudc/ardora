@@ -1,8 +1,10 @@
 ARDORA Maritime Network Simulator
 =================================
 
-.. image:: doc/src/chapter-art/photorealistic/from-the-seabed-to-the-coast.svg
-   :alt: A ship reports its position to shore. A sensor sends a reading through the water to a buoy, which can forward it to the coast.
+.. image:: doc/src/chapter-art/ardora-at-sea.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A seabed sensor sends a reading by sound to a buoy, which relays it by radio to shore. A research ship communicates with a satellite while an autonomous vehicle surveys the water below.
 
 An instrument on the seabed takes a temperature reading at 1 s. Sound carries
 it to a buoy, a floating station at the surface. The buoy has the reading by

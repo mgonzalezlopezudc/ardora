@@ -3,8 +3,10 @@
 Marine observations and gateways
 ================================
 
-.. image:: ../chapter-art/photorealistic/three-readings-four-packets.svg
-   :alt: A buoy receives three observations. A retry of observation 1 produces four packets on the shore link.
+.. image:: ../chapter-art/users-guide/ch-observations.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Among mussel rafts, a buoy receives a sensor reading through its submerged acoustic modem and radios it to a coastal laboratory.
 
 The sensor sends three identical temperature readings. The buoy retries
 one of them, so four packets reach shore. How many samples should you

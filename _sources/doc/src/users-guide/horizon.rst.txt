@@ -1,8 +1,10 @@
 Radio propagation over the sea
 ==============================
 
-.. image:: ../chapter-art/photorealistic/over-the-horizon.svg
-   :alt: Can lifting the coast antenna from the quay to the hill bring a distant vessel into view?
+.. image:: ../chapter-art/users-guide/horizon.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A hilltop antenna overlooks a shorter antenna on the quay and a distant ship near the horizon.
 
 A ship is 30 km offshore. Its antenna is 5 m above sea level. The
 coast station can put its antenna on a 5 m pole at the quay or on a

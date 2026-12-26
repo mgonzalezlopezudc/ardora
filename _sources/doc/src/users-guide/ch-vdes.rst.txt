@@ -1,8 +1,10 @@
 VHF Data Exchange System (VDES)
 ===============================
 
-.. image:: ../chapter-art/photorealistic/one-transmitter.svg
-   :alt: A satellite upload and a position report to shore compete for the same transmitter.
+.. image:: ../chapter-art/users-guide/ch-vdes.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A survey ship transmits to a passing satellite while a coastal radio station stands within sight.
 
 A ship is uploading a survey file to a satellite when its next
 position report falls due. Can the two transmissions share the

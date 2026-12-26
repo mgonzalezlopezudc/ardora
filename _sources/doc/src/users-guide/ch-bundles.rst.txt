@@ -3,8 +3,10 @@
 Delay-tolerant networking and the Bundle Protocol
 =================================================
 
-.. image:: ../chapter-art/photorealistic/a-route-through-time.svg
-   :alt: A workboat collects a reading at 5 s and carries it to a new contact at 25 s.
+.. image:: ../chapter-art/users-guide/ch-bundles.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A survey ship has rounded a headland since leaving the mooring. It can now forward the stored reading to shore.
 
 An instrument on a mooring takes a reading at 1 s. A survey vessel
 collects it at 5 s and reaches coastal radio coverage at 25 s. By then

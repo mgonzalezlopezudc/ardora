@@ -1,8 +1,10 @@
 Sharing an underwater acoustic channel
 ======================================
 
-.. image:: ../chapter-art/photorealistic/when-silence-misleads.svg
-   :alt: Two senders can both hear silence while their signals overlap at the same hydrophone.
+.. image:: ../chapter-art/users-guide/sharing.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Two seabed sensors send acoustic pulses toward the same receiver beneath a buoy.
 
 A sensor listens, hears silence and starts sending. At the buoy
 its packet overlaps another sensor's transmission. How can both

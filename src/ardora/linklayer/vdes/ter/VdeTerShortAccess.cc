@@ -53,7 +53,8 @@ void VdeTerMac::applicationRequest(VdeServiceRequest *message)
     const auto id = message->getRequestId();
     const auto mode = message->getMode();
     const bool acknowledged = mode == VDE_SHORT_ACKNOWLEDGED;
-    const bool transfer = mode == VDE_ALLOCATED_SEGMENT;
+    const bool expedited = mode == VDE_EXPEDITED_DOWNLINK;
+    const bool transfer = mode == VDE_ALLOCATED_SEGMENT || expedited;
     const bool resource = transfer || mode == VDE_ALLOCATE_UPLINK;
     const auto destination = message->getDestinationId();
     const auto expiry = message->getExpiry();
@@ -63,6 +64,7 @@ void VdeTerMac::applicationRequest(VdeServiceRequest *message)
         std::any_of(shortQueue.begin(), shortQueue.end(), [id](const ShortRequest& request) { return request.id == id; }) ||
         std::any_of(awaitingAck.begin(), awaitingAck.end(), [id](const auto& entry) { return entry.second.request.id == id; });
     if (role == Role::FIXTURE || (role == Role::SHORE && mode == VDE_ALLOCATE_UPLINK) || duplicate || destination == stationId ||
+        (expedited && (role != Role::SHORE || destination == 0)) ||
         (!transfer && ((acknowledged || resource) ? destination == 0 : mode != VDE_SHORT_UNACKNOWLEDGED)) ||
         (mode == VDE_ALLOCATE_UPLINK && message->getPayloadArraySize() != 0) || expiry < SIMTIME_ZERO) {
         indicate(VDE_SEND, VDE_INVALID_DATA, socket, id);
@@ -87,7 +89,17 @@ void VdeTerMac::applicationRequest(VdeServiceRequest *message)
     request.payload.reserve(message->getPayloadArraySize());
     for (size_t i = 0; i < message->getPayloadArraySize(); i++)
         request.payload.push_back(message->getPayload(i));
-    shortQueue.push_back(std::move(request));
+    if (expedited) {
+        // Preserve arrival order within each class. The downlink allocator still
+        // skips busy peers and honours existing reservations and renewals.
+        request.expedited = true;
+        const auto firstOrdinary = std::find_if(shortQueue.begin(), shortQueue.end(), [](const ShortRequest& queued) {
+            return queued.transfer && !queued.expedited;
+        });
+        shortQueue.insert(firstOrdinary, std::move(request));
+    }
+    else
+        shortQueue.push_back(std::move(request));
     scheduleShortAccess();
 }
 

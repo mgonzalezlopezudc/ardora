@@ -89,6 +89,11 @@ class INET_API VdeSocket : public SocketBase
      * fragmentation.
      */
     uint64_t sendSegment(uint32_t destination, const std::vector<uint8_t>& payload, simtime_t expiry = SIMTIME_ZERO, uint32_t source = 0);
+    /**
+     * Submit an addressed segment at a terrestrial shore station. Select it before
+     * ordinary waiting segments when eligible. Active grants continue unchanged.
+     */
+    uint64_t sendExpeditedDownlink(uint32_t destination, const std::vector<uint8_t>& payload, simtime_t expiry = SIMTIME_ZERO);
     /** Return true only after successful binding and before close begins. */
     virtual bool isOpen() const override { return state == BOUND; }
     /** Generic packet submission is unsupported and throws. Use the typed service requests instead. */

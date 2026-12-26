@@ -113,6 +113,12 @@ class VdeTerSocketProbe : public ApplicationBase, public VdeSocket::Callback
         Enter_Method_Silent();
         return socket.sendSegment(destination, payload, expiry);
     }
+
+    uint64_t submitExpeditedDownlink(uint32_t destination, const std::vector<uint8_t>& payload)
+    {
+        Enter_Method_Silent();
+        return socket.sendExpeditedDownlink(destination, payload);
+    }
 };
 
 Define_Module(VdeTerSocketProbe);

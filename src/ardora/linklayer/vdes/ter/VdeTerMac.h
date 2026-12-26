@@ -91,6 +91,7 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
         uint32_t originalSource = 0;
         std::optional<uint16_t> segmentSequence;
         int64_t earliestSlot = 0;
+        bool expedited = false;
     };
 
     struct RacAttempt

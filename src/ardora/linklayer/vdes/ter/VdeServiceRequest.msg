@@ -18,6 +18,7 @@ enum VdeDeliveryMode
     VDE_ALLOCATE_UPLINK = 2;
     VDE_ALLOCATED_SEGMENT = 3;
     VDE_SATELLITE_PAGE = 4;
+    VDE_EXPEDITED_DOWNLINK = 5; // Local queue preference for an addressed terrestrial shore segment.
 }
 
 enum VdeServiceResult

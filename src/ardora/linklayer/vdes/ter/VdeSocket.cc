@@ -69,6 +69,11 @@ uint64_t VdeSocket::sendSegment(uint32_t destination, const std::vector<uint8_t>
     return sendData(destination, payload, VDE_ALLOCATED_SEGMENT, expiry, source);
 }
 
+uint64_t VdeSocket::sendExpeditedDownlink(uint32_t destination, const std::vector<uint8_t>& payload, simtime_t expiry)
+{
+    return sendData(destination, payload, VDE_EXPEDITED_DOWNLINK, expiry);
+}
+
 void VdeSocket::close()
 {
     if (state != BOUND)

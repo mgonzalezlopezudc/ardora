@@ -69,12 +69,30 @@ simulation logs and measurements.
 | [Calling and maritime broadcasts](showcases/maritimeradio/README.md) | Routine DSC calling, NAVTEX text and NAVDAT file reception |
 | [Compare VDES measurement records](showcases/maritimecoast/field/README.md) | Matched bursts, disagreement and missing field observations |
 
-**Optional MIoT integration.** To compare polling with CoAP Observe on an
-acoustic link, follow the [MIoT setup](showcases/maritimeiot/README.md).
+The [service audit](audit/phase7-services/README.md) maps the checks to
+their sources and identifies remaining gaps. To reproduce the three field
+comparisons, follow the [measurement recipes](showcases/maritimecoast/README.md#compare-measured-inputs).
+
+### Optional MIoT integration
+
+To compare polling with CoAP Observe on an acoustic link, follow the
+[MIoT exercise](showcases/maritimeiot/README.md).
+
 `make check-miot` uses MIoT's CoAP and SenML implementations. A checkout
 with only CoAP can run the text experiments with
 `python3 tests/maritime/acoustic_services.py --suite miot --text-only`.
-Core builds and `make check-services` run without MIoT.
+Core builds and `make check-services` run without MIoT. The release
+workflow also builds the [pinned codec revision](integrations/miot/revision).
+To reproduce it without changing an existing MIoT checkout, run these
+commands from ARDORA with the release environment active.
+
+```bash
+export MIOT_ROOT="$PWD/out/miot-pinned"
+git clone --no-checkout https://github.com/mgonzalezlopezudc/MIoT.git "$MIOT_ROOT"
+git -C "$MIOT_ROOT" checkout --detach "$(cat integrations/miot/revision)"
+make -C "$MIOT_ROOT" -j4 MODE=release
+make check-miot MODE=release
+```
 
 ## Build and run on Linux
 

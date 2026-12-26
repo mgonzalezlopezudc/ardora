@@ -45,6 +45,19 @@ A, B, B, B. The station recording the timeout distinguishes the causes.
 A, B, B, A. `NoBid` closes the selection window at 10 ms, before a
 reply can arrive. `Expiry` ends the lifetime at the selection instant.
 
+## Separate rank from link quality
+
+In `UnequalRanks`, the source has rank 3, A advertises 2 and B advertises
+1. The source chooses B four times despite A's lower address. These
+ranks are experimental inputs. Both relays can still reach the buoy.
+
+`SlowLearning` and `FastLearning` use the same ranks and noise pulse.
+The source receives no ACK for the first transfer to B. The next score
+for B is `1 − alpha`, while A retains its initial score of 1/2.
+With `alpha = 0.25`, B scores 0.75 and keeps all four transfers.
+With `alpha = 0.75`, B scores 0.25 and the source switches to A for
+all three remaining transfers. Both runs deliver sequences 2, 3 and 4.
+
 ## Compare the cost
 
 | Run 0, seed 0 | Unique arrivals | Summed modem airtime | Four modems over 21 s | Energy per arrival |
@@ -76,7 +89,7 @@ selects scheduled acoustic noise.
 [UnderwaterCarp](../../src/ardora/applications/underwaterrouting/UnderwaterCarp.cc)
 implements a research subset of [Basagni et al., section III](https://ece.northeastern.edu/fac-ece/basagni/papers/BasagniPPS12a.pdf).
 It estimates each link from DATA/ACK success with a moving average
-starting at 1 and weighting the latest outcome by 0.5. Each peer sends
+starting at 1 and weighting the latest outcome by 0.5 by default. Each peer sends
 its best downstream estimate quantized to eight bits. Multiply the
 local and advertised estimates and divide by the responder's hop count.
 A directly reachable sink wins. Equal scores use the lower IPv4 address.

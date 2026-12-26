@@ -3,6 +3,7 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import math
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -35,6 +36,17 @@ def read_grid(filename, feature):
         if len(instances) != 1:
             raise ValueError("Select exactly one coverage instance")
         instance = instances[0]
+        # S-102 centres cells on the origin grid point. For S-104 and
+        # S-111 this converter samples the default lower-left vertices.
+        expected_offset = 5 if feature == "BathymetryCoverage" else 1
+        if container.attrs.get("dataOffsetCode", expected_offset) != expected_offset:
+            raise ValueError(f"Unsupported dataOffsetCode for {feature}")
+        if text(instance.attrs.get("startSequence", "0,0")).replace(" ", "") != "0,0":
+            raise ValueError("Only a lower-left startSequence of 0,0 is supported")
+        scan = text(container.attrs.get("sequencingRule.scanDirection", "longitude,latitude"))
+        if (container.attrs.get("sequencingRule.type", 1) != 1
+                or scan.lower().replace(" ", "") not in ("longitude,latitude", "x,y")):
+            raise ValueError("Expected linear, longitude-first grid storage")
         grid = tuple(float(instance.attrs[k]) for k in GRID)
         if not all(map(math.isfinite, grid)) or min(grid[2:]) <= 0:
             raise ValueError("Grid axes must increase east and north")
@@ -45,10 +57,14 @@ def read_grid(filename, feature):
             datum = (attribute("verticalDatumReference"), attribute("verticalDatum"))
             if min(datum) <= 0:
                 raise ValueError("Unknown chart datum")
+        if feature == "BathymetryCoverage" and data.attrs.get("verticalCS", 6498) != 6498:
+            raise ValueError("S-102 depth must be positive down")
+        if feature == "WaterLevel" and data.attrs.get("verticalCS") not in (6498, 6499):
+            raise ValueError("S-104 requires verticalCS 6498 (down) or 6499 (up)")
         samples = {}
         shape = None
         for key, group in instance.items():
-            if not key.startswith("Group."):
+            if not re.fullmatch(r"Group[_.][0-9]+", key):
                 continue
             stamp = None
             if feature != "BathymetryCoverage":
@@ -57,7 +73,15 @@ def read_grid(filename, feature):
             if stamp in samples or values.ndim != 2 or (shape is not None and values.shape != shape):
                 raise ValueError("Expected distinct times and a consistent two-dimensional grid")
             shape = values.shape
-            samples[stamp] = tuple(values[field] for field in fields)
+            if (instance.attrs.get("numPointsLatitudinal", shape[0]) != shape[0]
+                    or instance.attrs.get("numPointsLongitudinal", shape[1]) != shape[1]):
+                raise ValueError("Expected one array row per latitude and one column per longitude")
+            columns = tuple(values[field] for field in fields)
+            # Normalize water level to positive up before computing the
+            # water column and encoding the signed AIS measurement.
+            if feature == "WaterLevel" and data.attrs["verticalCS"] == 6498:
+                columns = (-columns[0],)
+            samples[stamp] = columns
         if not samples:
             raise ValueError("No coverage groups")
         return (grid, shape), datum, samples
@@ -84,7 +108,7 @@ def convert(paths, output, lon, lat, radius_m, delay_s):
         raise ValueError("FI 31 needs distinct measurement minutes")
     site = cell(lon, lat)
     bottom = float(depth[2][None][0][site])
-    if not math.isfinite(bottom) or abs(bottom) >= 9999:
+    if not -14 <= bottom <= 11050:  # S-102 Table 10-3, closed interval
         raise ValueError("No bathymetry at the station")
     east = north = 0.0
     events, reference = [], []

@@ -33,6 +33,7 @@ check-services: all
 	python3 showcases/maritimeradio/check.py --mode "$(MODE)"
 	uv run --with h5py python showcases/maritimecoast/check_hydro.py
 	python3 -m unittest discover -s showcases/maritimecoast/field
+	python3 showcases/maritimecoast/acoustic/test_profile.py
 
 check-miot: all
 	python3 tests/maritime/acoustic_services.py --suite miot --mode "$(MODE)"

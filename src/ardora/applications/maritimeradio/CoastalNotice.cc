@@ -96,6 +96,30 @@ int navtexDurationMs(const NoticeBytes& bytes)
     return 10000 + signals * 140 + 2000;
 }
 
+// Local text layout for the body information in M.2010-3 Annex 5,
+// Table 27 note. The authority reference is independent of the server ID.
+std::string navdatWarningBody(const std::string& origin, const std::string& writtenUtc,
+                              const std::string& reference, const std::string& text)
+{
+    auto singleLine = [](const std::string& value) {
+        return value.find_first_not_of(" ") != std::string::npos &&
+               std::all_of(value.begin(), value.end(), [](unsigned char ch) { return ch >= 32 && ch <= 126; });
+    };
+    if (!singleLine(origin) || !singleLine(reference) || text.empty() || writtenUtc.size() != 12 ||
+        writtenUtc.find_first_not_of("0123456789") != std::string::npos)
+        throw std::invalid_argument("Expected NAVDAT origin, YYYYMMDDHHMM in UTC, authority reference and text");
+    int year = std::stoi(writtenUtc.substr(0, 4));
+    int month = std::stoi(writtenUtc.substr(4, 2));
+    int day = std::stoi(writtenUtc.substr(6, 2));
+    bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    int days[] = {0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (!year || !month || month > 12 || !day || day > days[month] ||
+        std::stoi(writtenUtc.substr(8, 2)) > 23 || std::stoi(writtenUtc.substr(10)) > 59)
+        throw std::invalid_argument("Invalid NAVDAT issue date or time");
+    return "SUBJECT=COASTAL WARNING\r\nORIGIN=" + origin + "\r\nWRITTEN_UTC=" + writtenUtc +
+           "\r\nREFERENCE=" + reference + "\r\n\r\n" + text;
+}
+
 std::vector<NoticeBytes> encodeNavdat(int number, int broadcastCount, int destination, const std::string& text)
 {
     if (number < 1 || number > 999 || broadcastCount < 1 || broadcastCount > 15 ||
@@ -158,9 +182,14 @@ NavdatReception::Result NavdatReception::receive(const NoticeBytes& packet, Coas
     bool last = flags & 0x2000;
     bool padded = flags & 4;
     int useful = padded ? read16(packet, 2) : DATA_BYTES;
-    if (first)
+    // A receiver can join on either toggle. Only a first packet starts
+    // a new assembly, so a change within a file invalidates its partial data.
+    bool packetToggle = flags & 0x8000;
+    if (first) {
         reset();
-    if ((flags & 0x8003) || (!first && nextPacket == 0) || ((flags >> 3) & 1023) != nextPacket % 1024 ||
+        toggle = packetToggle;
+    }
+    if ((flags & 3) || packetToggle != toggle || (!first && nextPacket == 0) || ((flags >> 3) & 1023) != nextPacket % 1024 ||
         useful <= 0 || (padded && useful > DATA_BYTES - 2))
         return invalidate();
     auto begin = packet.begin() + (padded ? 4 : 2);

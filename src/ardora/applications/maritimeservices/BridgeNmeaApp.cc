@@ -51,6 +51,7 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
     int received = 0;
     int displayed = 0;
     int rejected = 0;
+    int ageSamples = 0;
     simtime_t ageSum;
 
     void clear()
@@ -116,8 +117,12 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
         if (msg->isSelfMessage()) {
             auto packet = check_and_cast<Packet *>(msg);
             pending.erase(packet);
-            auto tag = packet->peekData()->getTag<CreationTimeTag>();
-            ageSum += simTime() - tag->getCreationTime();
+            // The recorder adds local instrumentation. A wire-only peer has
+            // no such tag, but its checksummed sentence is still usable.
+            if (auto tag = packet->peekData()->findTag<CreationTimeTag>()) {
+                ageSum += simTime() - tag->getCreationTime();
+                ageSamples++;
+            }
             displayed++;
             delete packet;
         }
@@ -149,8 +154,9 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
         recordScalar("sentencesReceived", received);
         recordScalar("sentencesRejected", rejected);
         recordScalar("sentencesDisplayed", displayed);
-        if (displayed)
-            recordScalar("meanDisplayAgeSeconds", ageSum.dbl() / displayed);
+        recordScalar("displayAgeSamples", ageSamples);
+        if (ageSamples)
+            recordScalar("meanDisplayAgeSeconds", ageSum.dbl() / ageSamples);
         ApplicationBase::finish();
     }
 

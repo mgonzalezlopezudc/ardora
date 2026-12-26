@@ -59,7 +59,9 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
     uint32_t engine = 0, session = 0, checkpoint = 0, report = 0;
     Bytes block;
     int64_t wireBytes = 0, repeatedBytes = 0;
-    simtime_t suspended, confirmedAt;
+    simtime_t suspended, confirmedAt, nominalReportDelay;
+    std::optional<simtime_t> pausedSince;
+    int socketErrors = 0, repeatedCheckpoints = 0;
 
     Bytes header(Segment type) const
     {
@@ -79,15 +81,24 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         socket.sendTo(new Packet("LTP", makeShared<BytesChunk>(bytes)), peer, port);
     }
 
+    void stopTimer()
+    {
+        if (pausedSince) {
+            suspended += std::max(SIMTIME_ZERO, std::min(simTime(), gapEnd) - *pausedSince);
+            pausedSince.reset();
+        }
+        cancelEvent(timer);
+    }
+
     void armTimeout()
     {
-        // The sender cannot expect a report while the reverse link is
-        // down. Store residence and expiry continue on simulation time.
+        // RFC 5326 §§6.5–6.6. A report already on its way when the
+        // contact closes needs no extra time. Do not book future pauses.
         auto due = simTime() + timeout;
-        if (sender && simTime() < gapEnd && due > gapStart) {
-            auto pause = gapEnd - std::max(simTime(), gapStart);
-            due += pause;
-            suspended += std::max(SIMTIME_ZERO, std::min(expiry, gapEnd) - std::max(simTime(), gapStart));
+        auto nominal = simTime() + nominalReportDelay;
+        if (sender && gapStart <= nominal && nominal < gapEnd) {
+            pausedSince = std::max(simTime(), gapStart);
+            due += gapEnd - nominal;
         }
         scheduleAt(sender ? std::min(due, expiry) : due, timer);
     }
@@ -137,11 +148,21 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             if (in.number() != 1 || in.number() != 0)
                 return false;
             uint32_t length = in.number(), serial = in.number();
-            if (in.number() || !in.valid || !length || !serial || length != bytes.size() - in.cursor)
+            if (in.number() || !in.valid || !length || length > 1400 || !serial || length != bytes.size() - in.cursor)
                 return false;
             Bytes data(bytes.begin() + in.cursor, bytes.end());
-            if (session)
-                return serial == checkpoint && data == block; // The report has its own retry timer.
+            if (session) {
+                if (serial != checkpoint || data != block)
+                    return false;
+                // RFC 5326 §6.8. Requeue the same report without
+                // delivering the block twice or waiting for the RS timer.
+                ++repeatedCheckpoints;
+                if (attempts && !confirmed) {
+                    stopTimer();
+                    sendReport();
+                }
+                return true;
+            }
             session = id;
             checkpoint = serial;
             report = intuniform(1, INT_MAX - 1);
@@ -169,7 +190,7 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         }
         else
             return false;
-        cancelEvent(timer);
+        stopTimer();
         if (!confirmed)
             confirmedAt = simTime();
         confirmed = true;
@@ -187,11 +208,12 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             gapStart = par("gapStart");
             gapEnd = par("gapEnd");
             timeout = par("timeout");
+            nominalReportDelay = par("nominalReportDelay");
             maxRetries = par("maxRetries");
             port = par("port");
             auto originator = par("originator").intValue();
             if (originator < 1 || originator > UINT32_MAX || gapStart < SIMTIME_ZERO || gapEnd < gapStart ||
-                timeout <= SIMTIME_ZERO || maxRetries < 0 || port < 1 || port > 65535)
+                timeout <= SIMTIME_ZERO || nominalReportDelay < SIMTIME_ZERO || nominalReportDelay >= timeout || maxRetries < 0 || port < 1 || port > 65535)
                 throw cRuntimeError("Invalid LTP engine, contact or retransmission configuration");
             engine = originator;
         }
@@ -209,8 +231,8 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         if (sender)
             scheduleAt(par("startTime"), timer);
     }
-    void handleStopOperation(LifecycleOperation *) override { cancelEvent(timer); socket.close(); }
-    void handleCrashOperation(LifecycleOperation *) override { cancelEvent(timer); socket.destroy(); }
+    void handleStopOperation(LifecycleOperation *) override { stopTimer(); socket.close(); }
+    void handleCrashOperation(LifecycleOperation *) override { stopTimer(); socket.destroy(); }
 
     void handleMessageWhenUp(cMessage *msg) override
     {
@@ -218,6 +240,7 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             socket.processMessage(msg);
             return;
         }
+        stopTimer();
         if (!sender) {
             sendReport();
             return;
@@ -241,6 +264,11 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             session = intuniform(1, INT_MAX - 1);
             checkpoint = intuniform(1, INT_MAX - 1);
         }
+        if (gapStart <= simTime() && simTime() < gapEnd) {
+            if (expiry > gapEnd)
+                scheduleAt(gapEnd, timer);
+            return;
+        }
         sendCheckpoint();
     }
 
@@ -253,11 +281,14 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             packet->hasBitError() || packet->getByteLength() > 1472 || !processSegment(packet->peekDataAsBytes()->getBytes()))
             ++ignored;
     }
-    void socketErrorArrived(UdpSocket *, Indication *indication) override { delete indication; }
+    void socketErrorArrived(UdpSocket *, Indication *indication) override { ++socketErrors; delete indication; }
     void socketClosed(UdpSocket *) override {}
     void finish() override
     {
+        stopTimer();
         ApplicationBase::finish();
+        recordScalar("ltpRepeatedCheckpoints", repeatedCheckpoints);
+        recordScalar("ltpSocketErrors", socketErrors);
         recordScalar("ltpConfirmed", confirmed);
         if (confirmed)
             recordScalar("ltpConfirmedAt", confirmedAt.dbl());

@@ -35,9 +35,92 @@ static void checkDsc()
         changed[i / 8] ^= 1 << (i % 8);
         require(!decodeDsc(changed), "Damaged DSC sequence accepted");
     }
+    // Independent positive acknowledgement, per M.493-16 Table A1-4.9.1.
+    // Swap the address pairs, retain both channel triples, use EOS 122.
+    // XOR of one format, the information and one EOS gives ECC 98.
+    DscBytes ack = {
+        0x55, 0x55, 0x5b, 0xe7, 0xd9, 0xbe, 0x5d, 0xab, 0xe6, 0xda, 0xbe, 0x4d, 0xbb, 0xe7, 0x5a, 0xbe,
+        0x55, 0xb1, 0xee, 0x5b, 0x1e, 0xc5, 0xc6, 0x90, 0x7b, 0x8d, 0x07, 0xb5, 0xad, 0xa4, 0x11, 0xa3,
+        0x45, 0x15, 0x6b, 0x27, 0x04, 0x66, 0x91, 0x45, 0x8d, 0x09, 0xc5, 0xad, 0xa4, 0x11, 0xa3, 0x42,
+        0x95, 0x6b, 0x27, 0x04, 0x67, 0xe4, 0xa5, 0x5a, 0xc9, 0xc0, 0x1d, 0xf9, 0x11, 0x96, 0xb5, 0xac,
+        0x07, 0x01, 0xc4, 0x61, 0x19, 0x6b, 0x5e, 0x80, 0x74, 0x70, 0x46, 0x5e, 0x97, 0xa5, 0xe9, 0x1c
+    };
+    require(encodeDsc({224990082, 224990081, 8, BQ, true}) == ack, "BQ bytes");
+    for (bool reverse : {false, true}) {
+        if (reverse) {
+            ack[0] = ack[1] = 0xaa;
+            ack[2] = 0xab;
+        }
+        auto reply = decodeDsc(ack);
+        require(reply && reply->source == 224990082 && reply->destination == 224990081 &&
+                reply->eos == BQ && reply->able && reply->channel == 8, "Positive BQ or dot pattern");
+    }
+    ack[2] ^= 0x10;
+    require(!decodeDsc(ack), "Damaged final dot accepted");
+
     for (bool able : {true, false}) {
         auto reply = decodeDsc(encodeDsc({224990082, 224990081, 72, BQ, able}));
         require(reply && reply->eos == BQ && reply->channel == 72 && reply->able == able, "Reply mismatch");
+    }
+}
+
+static void checkNavdatBody()
+{
+    // One 109-byte message with a 16-byte file head. The authority
+    // reference differs from server message number 37. Both CRCs and the
+    // toggle fixtures below use independently computed binascii.crc_hqx.
+    std::string body = "SUBJECT=COASTAL WARNING\r\nORIGIN=SIMULATED PORT AUTHORITY\r\n"
+                       "WRITTEN_UTC=202612261200\r\nREFERENCE=TEST-01\r\n\r\nTEST";
+    NoticeBytes expected = {
+        0x60, 0x04, 0, 0x7d, 0x10, 0x82, 0x51, 0, 0, 0x6d, 0, 4, 0, 0, 0, 0, 0, 0, 0x77, 0x24
+    };
+    expected.insert(expected.end(), body.begin(), body.end());
+    expected.resize(318);
+    expected.push_back(0x13);
+    expected.push_back(0xa4);
+    auto actual = navdatWarningBody("SIMULATED PORT AUTHORITY", "202612261200", "TEST-01", "TEST");
+    auto packets = encodeNavdat(37, 1, 0, actual);
+    require(packets.size() == 1 && packets.front() == expected, "NAVDAT body fields");
+    NavdatReception receiver;
+    CoastalNotice notice;
+    require(receiver.receive(expected, notice) == NavdatReception::COMPLETE &&
+            notice.id == "37" && notice.text == body, "NAVDAT server and authority identities");
+    for (auto timestamp : {"202602291200", "202612261260", "2026122612"}) {
+        try {
+            navdatWarningBody("PORT", timestamp, "17", "TEST");
+        }
+        catch (const std::invalid_argument&) {
+            continue;
+        }
+        throw std::runtime_error("Invalid issue date accepted");
+    }
+}
+
+static void checkNavdatToggle()
+{
+    // 301 'A' bytes split after 300. Both polarities have valid packet
+    // checksums, so a failed mixed pair isolates the reassembly rule.
+    NoticeBytes first = {0xc0,0,0x10,0x80,0x11,0,1,0x2d,0,8,0,0,0,0,0,0,0x42,0x55};
+    first.resize(318, 'A');
+    first.push_back(0x26);
+    first.push_back(0x16);
+    NoticeBytes last = {0xa0, 0x0c, 0, 1, 'A'};
+    last.resize(318);
+    last.push_back(0x82);
+    last.push_back(0x51);
+    auto zero = encodeNavdat(1, 1, 0, std::string(301, 'A'));
+    NavdatReception receiver;
+    CoastalNotice notice;
+    for (bool initial : {true, false}) {
+        auto& start = initial ? first : zero.at(0);
+        auto& end = initial ? last : zero.at(1);
+        auto& wrong = initial ? zero.at(1) : last;
+        require(receiver.receive(start, notice) == NavdatReception::INCOMPLETE, "First toggle");
+        require(receiver.receive(end, notice) == NavdatReception::COMPLETE &&
+                notice.text == std::string(301, 'A'), "Valid steady toggle");
+        require(receiver.receive(start, notice) == NavdatReception::INCOMPLETE, "Repeated first toggle");
+        require(receiver.receive(wrong, notice) == NavdatReception::INVALID, "Changed toggle accepted");
+        require(receiver.receive(end, notice) == NavdatReception::INVALID, "Partial data survived invalidation");
     }
 }
 
@@ -84,6 +167,8 @@ int main()
 {
     checkDsc();
     checkNavdat();
+    checkNavdatBody();
+    checkNavdatToggle();
     std::string frame = "ZCZC XA01\r\nTEST\r\nNNNN\r\n\n";
     NoticeBytes bytes(frame.begin(), frame.end());
     require(encodeNavtex("XA01", "TEST") == bytes && navtexDurationMs(bytes) == 15640, "NAVTEX frame");

@@ -105,13 +105,17 @@ std::vector<bool> aidBody(const cXMLElement& event, int second)
     put(0, 1);
     put(std::lround(number(event, "lon", -180, 180) * 600000), 28);
     put(std::lround(number(event, "lat", -90, 90) * 600000), 27);
-    put(0, 30);
+    // M.1371-6 A7-3.19.1. The exercise uses small physical
+    // marks centred on their fix. A virtual mark has no physical size.
+    const bool isVirtual = integer(event, "virtual", 0, 1);
+    for (int width : {9, 9, 6, 6})
+        put(isVirtual ? 0 : 1, width);
     put(0, 4);
     put(event.getAttribute("second") ? integer(event, "second", 0, 63) : second, 6);
     put(integer(event, "off", 0, 1), 1);
     put(0, 8);
     put(0, 1);
-    put(integer(event, "virtual", 0, 1), 1);
+    put(isVirtual, 1);
     put(0, 2);
     return bits;
 }
@@ -195,32 +199,42 @@ class HarbourReports : public ApplicationBase, public AisSocket::Callback
             std::abs(lat) > 5400000 || level > 4001)
             return;
 
-        // Only a day of month and UTC minute travel on air. Search back
-        // through a window shorter than the shortest calendar month.
-        time_t t = now();
-        time_t sample = 0;
-        for (int i = 0; i <= 28; i++) {
-            auto date = t - i * 86400;
+        // A later minute on the same day number may belong to February
+        // when the receiver is already in March. Use the most recent past
+        // occurrence and apply the age limit at the actual reception time.
+        const time_t t = now();
+        std::optional<time_t> sample;
+        for (int i = 0; i <= 28; ++i) {
+            const auto date = t - i * 86400;
             std::tm utc;
             if (gmtime_r(&date, &utc) && utc.tm_mday == day) {
-                sample = date - date % 86400 + hour * 3600 + minute * 60;
-                break;
+                const auto midnight = date - utc.tm_hour * 3600 - utc.tm_min * 60 - utc.tm_sec;
+                const auto candidate = midnight + hour * 3600 + minute * 60;
+                if (candidate <= t) {
+                    sample = candidate;
+                    break;
+                }
             }
         }
-        Site site{message.getMmsi(), lon, lat};
-        if (!sample || sample > t || t - sample > par("maxWeatherAge").doubleValue() ||
-            (latest.count(site) && sample <= latest.at(site))) {
+        if (!sample) {
             ++stale;
             return;
         }
-        emit(registerSignal("weatherAge"), simTime() - SimTime(sample - par("epochSeconds").intValue()));
-        latest[site] = sample;
+        Site site{message.getMmsi(), lon, lat};
+        const auto age = simTime() - SimTime(*sample - par("epochSeconds").intValue());
+        if (age > simtime_t(par("maxWeatherAge")) ||
+            (latest.count(site) && *sample <= latest.at(site))) {
+            ++stale;
+            return;
+        }
+        emit(registerSignal("weatherAge"), age);
+        latest[site] = *sample;
         ++accepted;
         lastLevel = level == 4001 ? std::nullopt : std::optional<int>(level - 1000);
         weather = (wind == 127 ? "Wind unknown" : std::to_string(wind) + (wind == 126 ? "+ kn" : " kn")) +
                   (lastLevel ? "  level " + std::to_string(*lastLevel) + " cm" : "  level unknown");
         emit(registerSignal("weatherReport"), weather.c_str());
-        EV_INFO << "FI31 received sampleUtc=" << sample << " lon=" << lon << " lat=" << lat << " " << weather << endl;
+        EV_INFO << "FI31 received sampleUtc=" << *sample << " lon=" << lon << " lat=" << lat << " " << weather << endl;
     }
 
     void aidReceived(const AisRelayPayload& message, int) override
@@ -262,7 +276,7 @@ class HarbourReports : public ApplicationBase, public AisSocket::Callback
             aid += "  status unknown";
         else if (!off)
             aid += "  on position";
-        else if (type >= 5 && type <= 19) {
+        else if (type == 3 || (type >= 5 && type <= 19)) {
             ++anomalies;
             aid += "  GNSS anomaly";
         }

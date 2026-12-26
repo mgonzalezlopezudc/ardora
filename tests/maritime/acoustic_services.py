@@ -44,12 +44,15 @@ def integrate(samples, end, transform):
 def carp(output, mode):
     ini = ROOT / "showcases/maritimecarp/omnetpp.ini"
     nodes = ("source", "relayA", "relayB", "sink")
-    # Both relays answer each solicitation. Quality and then IPv4 break the tie.
+    # Relay choices, delivered sequence numbers, source and relay A ACK timeouts.
     expected = {
         "Carp": ("AAAA", [1, 2, 3, 4], 0, 0),
         "CarpPulse": ("ABBB", [2, 3, 4], 1, 0),
         "DownstreamPulse": ("ABBB", [2, 3, 4], 0, 1),
         "TwoPulses": ("ABBA", [2, 4], 2, 0),
+        "UnequalRanks": ("BBBB", [1, 2, 3, 4], 0, 0),
+        "SlowLearning": ("BBBB", [2, 3, 4], 1, 0),
+        "FastLearning": ("BAAA", [2, 3, 4], 1, 0),
         "NoBid": ("", [], 0, 0),
         "Expiry": ("", [], 0, 0),
     }
@@ -65,6 +68,7 @@ def carp(output, mode):
             run.check(source, "dataSubmitted", len(choices))
             run.check(source, "ackTimeouts", missed)
             run.check("relayA.app[0]", "ackTimeouts", downstream)
+            run.check("relayB.app[0]", "ackTimeouts", 0)
             run.check(source, "noRelay", 4 if config == "NoBid" else 0)
             run.check(source, "expired", 4 if config == "Expiry" else 0)
             if choices:
@@ -113,6 +117,24 @@ def iot(output, mode, senml):
     print("Udp: 3/3 ARDORA observations received without MIoT")
     integration = ROOT / "integrations/miot"
     subprocess.run([integration / "build"], env=dict(os.environ, MODE=mode), check=True)
+    for config in ("ObserveFallback", "UnsupportedFormat"):
+        run = simulate(output, mode, config, integration / "experiments.ini", 15, miot=True)
+        rejected = config == "UnsupportedFormat"
+        # Both outcomes are completed exchanges. Neither creates a subscription.
+        run.check(sink, "requestCompleted:sum", 1)
+        run.check(sink, "requestFailed:sum", 0)
+        run.check(sink, "notificationReceived:sum", 0)
+        run.check(sink, "activeObservations:last", 0)
+        run.check(sink, "notAcceptable", int(rejected))
+        run.check(sink, "waterTemperature:count", 0 if rejected else 1)
+        run.check(sink, "encodedBytesReceived", 0 if rejected else 4)
+        if rejected:
+            print("UnsupportedFormat: 4.06 Not Acceptable, no reading")
+        else:
+            [(arrival, value)] = run.vector(sink, "waterTemperature:vector")
+            require(value == 12 and 1 < arrival < 5 and run.vector(sink, "sampleAge:vector") == [(arrival, arrival)],
+                    "Observe fallback lost the initial reading or its sample time")
+            print("ObserveFallback: one reading, no subscription")
     for prefix in (["", "Senml"] if senml else [""]):
         delays = {}
         cases = ["Poll", "Observe", "Loss"]
@@ -123,9 +145,14 @@ def iot(output, mode, senml):
             run = simulate(output, mode, config, integration / "experiments.ini", 15, miot=True)
             run.check(sink, "requestCompleted:sum", 5 if case == "Poll" else 1)
             run.check(sink, "requestFailed:sum", 0)
+            run.check(sink, "notAcceptable", 0)
             run.check(sink, "notificationReceived:sum", 0 if case == "Poll" else 3)
             run.check(sensor, "retransmission:sum", int(case in ("Loss", "Delayed")))
-            run.check(sink, "encodedBytesReceived", (161 if prefix else 29) if case == "Poll" else (97 if prefix else 18))
+            # A CBOR pack has 35 bytes at t=0 and 37 for the later 16-bit
+            # timestamps. Poll reads samples zero and two twice each.
+            first, later = (35, 37) if prefix else (4, 7)
+            payload_bytes = 2 * first + 3 * later if case == "Poll" else first + 2 * later
+            run.check(sink, "encodedBytesReceived", payload_bytes)
             values = run.vector(sink, "waterTemperature:vector")
             ages = run.vector(sink, "sampleAge:vector")
             require([value for _, value in values] == [12, 14, 13], f"{config} unexpected readings {values}")

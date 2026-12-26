@@ -23,7 +23,7 @@ fi
 # Include the optional codec in the compiler flags, so adding a header
 # invalidates cached objects even if an earlier build never included it.
 flags=()
-if [[ -r "$miot/src/miot/applications/lwm2m/LwM2mEndpoint.h" ]]; then
+if [[ -r "$miot/src/miot/applications/lwm2m/Senml.h" ]]; then
     if ! nm -DC --defined-only "$library" | awk '
         /inet::lwm2m::encodeSenml\(/ {encode=1}
         /inet::lwm2m::decodeSenml\(/ {decode=1}

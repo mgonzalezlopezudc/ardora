@@ -93,7 +93,17 @@ std::optional<RoutineCall> decodeDsc(const DscBytes& data)
         return static_cast<int>(value / 10);
     };
     RoutineCall call{identity(8), identity(2), symbol(17), symbol(21), symbol(13) == 100};
-    if (!valid(call) || encodeDsc(call) != data)
+    if (!valid(call))
+        return {};
+    auto expected = encodeDsc(call);
+    // M.493-16 Annex 1 §3.4 allows either phase of the alternating
+    // 20-bit dot pattern. The low nibble of byte 2 begins the phasing symbols.
+    if (data.front() & 0x80) {
+        expected[0] ^= 0xff;
+        expected[1] ^= 0xff;
+        expected[2] ^= 0xf0;
+    }
+    if (expected != data)
         return {};
     return call;
 }

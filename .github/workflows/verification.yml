@@ -304,6 +304,42 @@ jobs:
           ccache --zero-stats
           CCACHE_STATSLOG="$RUNNER_TEMP/build-compiler.log" \
             python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
+      - uses: astral-sh/setup-uv@v7
+        if: matrix.shard != 2
+        with:
+          enable-cache: false
+      - name: Exercise standalone maritime services
+        if: matrix.shard != 2
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          make check-services MODE="$MODE"
+      - name: Read the tested MIoT revision
+        if: matrix.mode == 'release'
+        id: miot
+        run: |
+          revision=$(cat ardora/integrations/miot/revision)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        if: matrix.mode == 'release'
+        with:
+          repository: mgonzalezlopezudc/MIoT
+          ref: ${{ steps.miot.outputs.revision }}
+          path: MIoT
+          persist-credentials: false
+      - name: Exercise the optional acoustic IoT integration
+        if: matrix.mode == 'release'
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          export MIOT_ROOT="$GITHUB_WORKSPACE/MIoT"
+          source ./setenv
+          test "$(git -C "$MIOT_ROOT" rev-parse HEAD)" = "$(cat integrations/miot/revision)"
+          make -C "$MIOT_ROOT" -j"$(nproc)" MODE="$MODE"
+          (cd "$MIOT_ROOT" && tests/run-test tests/unit/SenmlCbor_1.test)
+          make check-miot MODE="$MODE"
       - name: Validate receivers
         if: matrix.shard != 2
         working-directory: ardora

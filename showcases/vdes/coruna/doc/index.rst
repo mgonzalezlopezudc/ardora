@@ -252,6 +252,23 @@ the number of warnings the ship has accepted and still considers active.
   it at 407.413 s. In ``MissedCancellation`` the port omits the second
   transfer. At 480 s the warning has been obsolete for 80 s.
 
+.. figure:: active-warning.png
+   :width: 100%
+   :alt: Qtenv shows the displaced entrance buoy and one active warning aboard the ship.
+
+   Pause before 260 s in ``ConnectedPort``. The ship has accepted the
+   warning and still lists it as active. Chart © Instituto Hidrográfico
+   de la Marina. Noncommercial use only. Unsuitable for navigation.
+
+.. figure:: withdrawn-warning.png
+   :width: 100%
+   :alt: Qtenv shows the restored buoy and zero active warnings after cancellation.
+
+   Pause before 480 s in the same run. Compare the total received with
+   the number still active. Repeat with ``MissedCancellation`` to keep
+   the last warning active. Chart © Instituto Hidrográfico de la Marina.
+   Noncommercial use only. Unsuitable for navigation.
+
 Try ``HarbourReports`` to keep the original berth traffic and add AIS
 reports alone. Run ``FixedBeacon`` to see why the same flag on a fixed
 beacon suggests a positioning anomaly. ``Hydrography`` uses a synthetic

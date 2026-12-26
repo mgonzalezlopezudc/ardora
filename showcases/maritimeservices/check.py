@@ -5,6 +5,7 @@
 import argparse
 import math
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 from xml.etree import ElementTree
@@ -19,11 +20,11 @@ def require(condition, message):
 
 
 def run(directory, mode, config, limit, *options, error=None):
-    name = config.split("-")[0]
+    scenario = config.split("-")[0]
     target = directory / config
     target.mkdir()
     with (target / "run.log").open("w") as log:
-        proc = subprocess.run([LAUNCHER, "--" + mode, "-u", "Cmdenv", "-c", name, "-r", "0",
+        proc = subprocess.run([LAUNCHER, "--" + mode, "-u", "Cmdenv", "-c", scenario, "-r", "0",
                                f"--result-dir={target}", *options], cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
     output = (target / "run.log").read_text()
     if error:
@@ -33,7 +34,7 @@ def run(directory, mode, config, limit, *options, error=None):
             and "Calling finish()" in output, f"{config} did not finish normally")
     scalar_file, = target.glob("*.sca")
     lines = scalar_file.read_text().splitlines()
-    for attr in [f"configname {name}", "runnumber 0", "seedset 0"]:
+    for attr in [f"configname {scenario}", "runnumber 0", "seedset 0"]:
         require(f"attr {attr}" in lines, f"{config} missing {attr}")
     result = {}
     for line in lines:
@@ -81,14 +82,71 @@ def warnings(directory, mode):
         else:
             compare(result, ship, secondsWithWarning=0)
 
+    # Two distinct issuers publish warning 1/2026 under the same series.
+    # The eastern relay later repeats both original datasets.
+    result = run(directory, mode, "TwoAgencies", 720)
+    compare(result, "shore[0].terApp", requestsSucceeded=3)
+    compare(result, "shore[1].terApp", requestsSucceeded=2)
+    compare(result, ship, warningsAccepted=2, cancellationsAccepted=1, warningsActive=1,
+            ignoredDatasets=2, datasetsReceived=5, **{"activeWarnings:max": 2, "activeWarnings:last": 1})
+    log = (directory / "TwoAgencies" / "run.log").read_text()
+    identities = [line.split("Active S-124 ")[1] for line in log.splitlines() if "Active S-124 " in line]
+    require(identities == ["agency=HARBOUR series=EXERCISE type=1 year=2026 number=1"], identities)
+
 
 def routes(directory, mode):
     for config, receipts in [("Routes", 2), ("NoReceipt", 0)]:
         result = run(directory, mode, config, 190)
         compare(result, "shore[0].terApp", uploadsDelivered=2, uploadsOpened=receipts)
-        compare(result, "ship.terApp", routesInstalled=1, staleRoutes=1, routeEdition=2,
-                waypoints=2, destinationLatitude=43.363, destinationLongitude=-8.394)
+        compare(result, "ship.terApp", routesInstalled=1, staleRoutes=1, malformedUploads=0, routeEdition=2,
+                waypoints=2, originLatitude=43.37, originLongitude=-8.37,
+                destinationLatitude=43.363, destinationLongitude=-8.394)
         print(f"{config} opened receipts {receipts}, destination from edition 2")
+
+    # Upload 51 arrives intact but its second waypoint cannot be resolved.
+    # Only the following valid upload 52 warrants an application receipt.
+    bad = directory / "bad.xml"
+    bad.write_text((HERE / "route1.xml").read_text().replace('href="#end"', 'href="#missing"'))
+    override = f"""--*.shore[0].terApp.uploads=xml("<uploads><upload at='60s' file='{bad}'/><upload at='120s' file='route2.xml'/></uploads>")"""
+    result = run(directory, mode, "Routes-recovery", 190, override)
+    compare(result, "shore[0].terApp", uploadsDelivered=2, uploadsOpened=1, lastOpenedUploadId=52)
+    compare(result, "ship.terApp", routesInstalled=1, staleRoutes=0, malformedUploads=1, routeEdition=2,
+            waypoints=2, originLatitude=43.37, originLongitude=-8.37,
+            destinationLatitude=43.363, destinationLongitude=-8.394)
+    require("Unresolved route reference" in (directory / "Routes-recovery/run.log").read_text(),
+            "Invalid route did not reach reference resolution")
+
+
+def raw_bridge(directory, mode, scenario, payload, expected):
+    # LINKTYPE_USER0 holds application bytes. INET's file producer injects
+    # one datagram at 1 s without the ARDORA sender's creation time tag.
+    capture = directory / (scenario + ".pcap")
+    with capture.open("wb") as file:
+        file.write(struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 147))
+        # INET 4.8 reads ahead and emits a null packetCreated at EOF,
+        # which violates its signal type in debug. Keep the next record
+        # beyond the 5 s horizon. Both consoles must receive exactly one.
+        for second in (1, 6):
+            file.write(struct.pack("<IIII", second, 0, len(payload), len(payload)))
+            file.write(payload)
+    config = directory / (scenario + ".ini")
+    config.write_text(f"""[Config {scenario}]
+extends = BridgeLan
+sim-time-limit = 5s
+*.adapter.app[0].typename = "UdpSourceApp"
+*.adapter.app[0].source.typename = "PcapFilePacketProducer"
+*.adapter.app[0].source.packetNameFormat = "Bridge"
+*.adapter.app[0].source.packetLength = 0B
+*.adapter.app[0].source.filename = "{capture}"
+*.adapter.app[0].io.destAddress = "239.192.0.2"
+*.adapter.app[0].io.destPort = 60002
+""")
+    result = run(directory, mode, scenario, 5, "-f", "omnetpp.ini", "-f", str(config))
+    for i in [0, 1]:
+        module = f"console[{i}].app[0]"
+        compare(result, module, sentencesReceived=1, sentencesDisplayed=expected,
+                sentencesRejected=1 - expected, displayAgeSamples=0)
+        require((module, "meanDisplayAgeSeconds") not in result, "Unexpected age for a wire-only datagram")
 
 
 def bridge(directory, mode):
@@ -97,11 +155,17 @@ def bridge(directory, mode):
     require(count > 0, "Radio produced no received AIS sentences")
     compare(result, "adapter.app[0]", sentencesSent=count)
     for i in [0, 1]:
-        compare(result, f"console[{i}].app[0]", sentencesReceived=count, sentencesRejected=0, sentencesDisplayed=count)
+        compare(result, f"console[{i}].app[0]", sentencesReceived=count, sentencesRejected=0,
+                sentencesDisplayed=count, displayAgeSamples=count)
     delay = result["console[0].app[0]", "meanDisplayAgeSeconds"]
     require(0 < delay < 0.001, "Unexpected Ethernet transit time")
     compare(result, "console[1].app[0]", meanDisplayAgeSeconds=delay + 0.5)
     print(f"Bridge displayed {count:g} sentences per console with a 500 ms age difference")
+
+    wire = b"UdPbC\x00\\s:AI0001*40\\!AIVDM,1,1,,A,15Muq?P0000G?t@E>4p@0?wT0<0l,0*4B\r\n"
+    raw_bridge(directory, mode, "RawBridge", wire, 1)
+    raw_bridge(directory, mode, "BadSentence", wire.replace(b"*4B", b"*4A"), 0)
+    raw_bridge(directory, mode, "BadSource", wire.replace(b"*40", b"*41"), 0)
 
 
 def boundaries(directory, mode):
@@ -121,10 +185,6 @@ def boundaries(directory, mode):
     for path, error in [(oversized, "1..65535 byte VDE segment"), (broken, "Invalid S-124 cancellation reference")]:
         override = f"""--*.shore[0].terApp.schedule=xml("<service><send at='120s' to='224990081' file='{path}'/></service>")"""
         run(directory, mode, "Passage-" + path.stem, 720, override, error=error)
-    bad = directory / "bad.xml"
-    bad.write_text((HERE / "route2.xml").read_text().replace('href="#end"', 'href="#missing"'))
-    override = f"""--*.shore[0].terApp.uploads=xml("<uploads><upload at='60s' file='{bad}'/></uploads>")"""
-    run(directory, mode, "Routes-bad", 190, override, error="Unresolved route reference")
 
 
 def main():
@@ -134,7 +194,7 @@ def main():
     args = parser.parse_args()
     directory = Path(tempfile.mkdtemp(prefix="ardora-services-"))
     print(directory, flush=True)
-    for name, publication in [("issue", "08:04:00"), ("cancel", "08:06:40")]:
+    for name, publication in [("issue", "08:04:00"), ("other-agency", "08:04:00"), ("cancel", "08:06:40")]:
         path = HERE / (name + ".gml")
         doc = ElementTree.parse(path)
         require(doc.findtext(".//{*}publicationTime") == f"2026-06-14T{publication}Z", f"{name} reference time changed")
@@ -145,7 +205,7 @@ def main():
     routes(directory, args.mode)
     bridge(directory, args.mode)
     boundaries(directory, args.mode)
-    print(f"Passed 9 scenarios, the 65535-byte boundary and 3 rejection controls in {args.mode}")
+    print(f"Passed 14 scenarios, the 65535-byte boundary and 2 rejection controls in {args.mode}")
 
 
 if __name__ == "__main__":

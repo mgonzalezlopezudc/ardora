@@ -54,8 +54,11 @@ class CoastalBroadcast : public cSimpleModule
             start = simTime();
             ++broadcast;
             std::string text = par("text").stdstringValue();
-            if (navdat)
-                packets = encodeNavdat(par("messageNumber"), broadcast, par("destination"), text);
+            if (navdat) {
+                auto body = navdatWarningBody(par("origin").stdstringValue(), par("writtenUtc").stdstringValue(),
+                                              par("authorityReference").stdstringValue(), text);
+                packets = encodeNavdat(par("messageNumber"), broadcast, par("destination"), body);
+            }
             else
                 packets = {encodeNavtex(par("navtexId").stdstringValue(), text)};
             if (broadcast < par("broadcasts").intValue() &&
@@ -111,6 +114,9 @@ class CoastalReceiver : public cSimpleModule
     int deliveredBytes = 0;
     simtime_t firstComplete = -1;
     std::string status;
+    std::string areas;
+    std::string subjects;
+    std::string exclusions;
 
     void accept(const CoastalNotice& notice)
     {
@@ -123,12 +129,8 @@ class CoastalReceiver : public cSimpleModule
                 }
             }
             else {
-                auto areas = par("excludedAreas").stdstringValue();
-                auto subjects = par("excludedSubjects").stdstringValue();
-                char subject = notice.id[1];
-                bool mandatory = subject == 'A' || subject == 'B' || subject == 'D';
                 if (areas.find(notice.id[0]) != std::string::npos ||
-                    (!mandatory && subjects.find(subject) != std::string::npos)) {
+                    subjects.find(notice.id[1]) != std::string::npos) {
                     ++filtered;
                     return;
                 }
@@ -155,6 +157,22 @@ class CoastalReceiver : public cSimpleModule
             par("losePacket").intValue() < 0 || par("corruptPacket").intValue() < 0)
             throw cRuntimeError("Invalid coastal receiver settings");
         status = "No complete notice";
+        if (!navdat) {
+            areas = par("excludedAreas").stdstringValue();
+            auto requested = par("excludedSubjects").stdstringValue();
+            if ((areas + requested).find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ") != std::string::npos)
+                throw cRuntimeError("Use upper-case letters for NAVTEX exclusions");
+            // IMO NAVTEX Manual §5.3.4 protects L in addition to the three
+            // subject indicators identified in M.540-2 Annex II §2.1.2.
+            for (char subject : requested)
+                if (std::string("ABDL").find(subject) == std::string::npos)
+                    subjects += subject;
+            if (!areas.empty() || !requested.empty()) {
+                exclusions = "NAVTEX exclusions, areas=" + (areas.empty() ? "none" : areas) +
+                             " subjects=" + (subjects.empty() ? "none" : subjects);
+                EV_INFO << exclusions << endl;
+            }
+        }
     }
 
     void handleMessage(cMessage *msg) override
@@ -191,7 +209,8 @@ class CoastalReceiver : public cSimpleModule
 
     void refreshDisplay() const override
     {
-        getDisplayString().setTagArg("t", 0, status.c_str());
+        auto label = exclusions.empty() ? status : status + "\n" + exclusions;
+        getDisplayString().setTagArg("t", 0, label.c_str());
     }
 
     void finish() override

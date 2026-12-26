@@ -1,9 +1,9 @@
 # How quickly does a buoy learn that the water warmed?
 
 At 5 s the temperature changes from 12 to 14 °C. With MIoT polling,
-the buoy learns this at 7.484 s. With a subscription, it learns at
-5.251 s. If noise masks the first update, the subscription delivers it
-at 7.689 s. These three runs carry the same binary measurement pack over
+the buoy learns this at 7.485 s. With a subscription, it learns at
+5.253 s. If noise masks the first update, the subscription delivers it
+at 7.690 s. These three runs carry the same binary measurement pack over
 the same 150 m acoustic link.
 
 ## Run the comparison
@@ -16,9 +16,10 @@ source ./setenv
 ardora --release -u Cmdenv -f showcases/maritimeiot/omnetpp.ini -c Udp -r 0
 ```
 
-For the remaining runs, use a MIoT checkout with CoAP client and server
-support. Build MIoT against the same INET 4.8.0 and OMNeT++ 6.5.0
-installation and in the same mode as ARDORA. The default checkout
+For all ten runs, follow the [pinned MIoT setup](../../README.md#optional-miot-integration)
+or use an existing checkout with CoAP and the SenML codec. Build MIoT
+against the same INET 4.8.0 and OMNeT++ 6.5.0 installation and in the
+same mode as ARDORA. The default checkout
 location is `../MIoT`. Override it by exporting an absolute `MIOT_ROOT`.
 
 ```bash
@@ -28,17 +29,15 @@ python3 tests/maritime/acoustic_services.py --suite miot
 ```
 
 The checker builds the adapter under `out/miot-adapter` and verifies
-eight runs, including the independent UDP control. It prints the
+ten runs, including the independent UDP control. It prints the
 directory containing each run's commands, log and measurements. Add
 `--mode debug` after building all three libraries in debug mode.
 
-**SenML dependency.** The binary runs use MIoT's
-`src/miot/applications/lwm2m/LwM2mEndpoint.h` and the
-`encodeSenml` and `decodeSenml` implementations in `Senml.cc`.
-The checkout used for the results below included these additional
-sources locally. The four UDP and text CoAP runs were also verified
-against a clean build of revision `cd4ae36`, which lacks that codec.
-For this revision, use the following command.
+**SenML dependency.** The binary runs use the standalone codec in
+[MIoT revision 8c51977](https://github.com/mgonzalezlopezudc/MIoT/tree/8c5197740592a0ff934bd595321b42ea24a3d496).
+The adapter checks for `src/miot/applications/lwm2m/Senml.h` and both
+`encodeSenml` and `decodeSenml` in the built library. With an older CoAP
+checkout lacking that header, run the six UDP and text cases below.
 
 ```bash
 python3 tests/maritime/acoustic_services.py --suite miot --text-only
@@ -71,10 +70,10 @@ and the server sends updates only when a new sample appears.
 | Poll | 244 | 2.472 s | 3.944 s |
 | Observe | 129 | 0.240 s | 0.480 s |
 | Loss | 164 | 2.678 s | 2.918 s |
-| SenmlPoll | 391 | 2.484 s | 3.967 s |
-| SenmlObserve | 213 | 0.251 s | 0.502 s |
-| SenmlLoss | 275 | 2.689 s | 2.940 s |
-| SenmlDelayed | 275 | 2.689 s | 4.440 s |
+| SenmlPoll | 411 | 2.485 s | 3.971 s |
+| SenmlObserve | 225 | 0.253 s | 0.505 s |
+| SenmlLoss | 291 | 2.690 s | 2.943 s |
+| SenmlDelayed | 291 | 2.690 s | 4.443 s |
 
 The last column adds the intervals from each change at 5 and 9 s to its
 first acceptance. The initial reading has already arrived by 5 s. Divide
@@ -93,10 +92,17 @@ acknowledgements, repeated reads and retries. They exclude UDP, IPv4 and
 acoustic framing. The ARDORA UDP control sends three unique observations
 without polling or acknowledgements.
 
+Two additional cases inspect the initial response. In `ObserveFallback`,
+the server returns 12 °C once without the Observe option. The buoy
+accepts the reading and receives no further notifications. In
+`UnsupportedFormat`, the buoy asks the text resource for JSON and
+receives 4.06 Not Acceptable. MIoT counts this as a completed exchange.
+The adapter records one `notAcceptable` response and zero readings.
+
 The text body is a timestamp in milliseconds followed by a comma and
 temperature in integer degrees Celsius. The [SenML](https://www.rfc-editor.org/rfc/rfc8428.html)
 CBOR profile uses content format 112 and two application-defined names.
-`/32769/0/1` holds the temperature and `/32769/0/2` holds the original
+`s1/32769/0/1` holds the temperature and `s1/32769/0/2` holds the original
 simulation time in milliseconds. The latter is a separate measurement
 because this MIoT codec supports absolute names and integer values.
 The adapter accepts 0 to 100 °C and timestamps up to 2,147,483,647 ms.

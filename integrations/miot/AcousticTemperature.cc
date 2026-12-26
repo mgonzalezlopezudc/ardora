@@ -8,7 +8,7 @@
 #include "miot/applications/coap/CoapClient.h"
 #include "miot/applications/coap/CoapServer.h"
 #ifdef ARDORA_HAS_MIOT_SENML
-#include "miot/applications/lwm2m/LwM2mEndpoint.h"
+#include "miot/applications/lwm2m/Senml.h"
 #endif
 
 namespace inet::maritimeiot {
@@ -16,12 +16,12 @@ namespace inet::maritimeiot {
 using namespace inet::coap;
 using Payload = std::vector<uint8_t>;
 
-// The MIoT codec supports numeric absolute names and nonnegative integers.
+// Prefix absolute SenML names with the sensor identifier (RFC 8428 §4.5.1).
 // Two private resource IDs pair a Celsius reading with its simulation time
 // in milliseconds. This is a SenML payload, not a standardized LwM2M object.
 #ifdef ARDORA_HAS_MIOT_SENML
-static constexpr auto TEMPERATURE = "/32769/0/1";
-static constexpr auto TIME_MS = "/32769/0/2";
+static constexpr auto TEMPERATURE = "s1/32769/0/1";
+static constexpr auto TIME_MS = "s1/32769/0/2";
 #endif
 
 static int64_t integer(std::string_view text)
@@ -49,7 +49,7 @@ class AcousticTemperatureServer : public CoapServer
         CoapServer::parseAndValidateParameters();
 #ifndef ARDORA_HAS_MIOT_SENML
         if (par("senml").boolValue())
-            throw cRuntimeError("SenML requires MIoT's LwM2mEndpoint and Senml codec. Rebuild the MIoT adapter.");
+            throw cRuntimeError("SenML requires MIoT's Senml.h and linked codec. Rebuild the MIoT adapter.");
 #endif
         std::ifstream input(resolveResourcePath(par("sampleTrace")));
         std::string line;
@@ -130,6 +130,7 @@ class AcousticTemperatureClient : public CoapClient
 {
     simtime_t latest = -1;
     unsigned encodedBytes = 0;
+    unsigned notAcceptable = 0;
 
     void receiveSample(int format, const Payload& body)
     {
@@ -171,8 +172,16 @@ class AcousticTemperatureClient : public CoapClient
     {
         auto previous = getCompletedResponses().size();
         CoapClient::onRequestCompleted(id, peer, header, body);
-        if (!par("observe").boolValue() && getCompletedResponses().size() > previous)
-            receiveSample(getCompletedResponses().back().contentFormat, body);
+        // MIoT dispatches accepted subscriptions via onObserveNotification.
+        // An ordinary GET response can also complete an Observe request when
+        // the server declines to establish a subscription.
+        if (getCompletedResponses().size() > previous) {
+            const auto& response = getCompletedResponses().back();
+            if (response.code == COAP_CODE_CONTENT)
+                receiveSample(response.contentFormat, response.payload);
+            else if (response.code == COAP_CODE_NOT_ACCEPTABLE)
+                ++notAcceptable;
+        }
     }
 
     void onObserveNotification(const CoapClientObserveNotification& notification) override
@@ -183,6 +192,7 @@ class AcousticTemperatureClient : public CoapClient
     void finish() override
     {
         recordScalar("encodedBytesReceived", encodedBytes);
+        recordScalar("notAcceptable", notAcceptable);
         CoapClient::finish();
     }
 };

@@ -103,6 +103,8 @@ class RouteExchangeApp : public ApplicationBase, public VdeSocket::Callback
     std::map<std::string, Route> plans;
     int delivered = 0;
     int opened = 0;
+    uint32_t lastOpened = 0;
+    int malformed = 0;
     int installed = 0;
     int stale = 0;
 
@@ -176,8 +178,20 @@ class RouteExchangeApp : public ApplicationBase, public VdeSocket::Callback
         std::string message;
         for (size_t i = 0; i < data.getPayloadArraySize(); ++i)
             message += char(data.getPayload(i));
-        if (message.rfind("OPENED ", 0) == 0 && awaitingOpen.erase(positiveNumber(message.substr(7))))
+        if (message.rfind("OPENED ", 0) != 0)
+            return;
+        uint32_t id;
+        try {
+            id = positiveNumber(message.substr(7));
+        }
+        catch (const cRuntimeError& error) {
+            EV_WARN << "Rejected malformed receipt: " << error.what() << endl;
+            return;
+        }
+        if (awaitingOpen.erase(id)) {
+            lastOpened = id;
             opened++;
+        }
     }
 
     void segmentReceived(const VdeTerSegmentData& data) override
@@ -187,9 +201,20 @@ class RouteExchangeApp : public ApplicationBase, public VdeSocket::Callback
         std::string xml;
         for (size_t i = 0; i < data.getPayloadArraySize(); ++i)
             xml += char(data.getPayload(i));
-        auto root = readDocument(getEnvir(), xml);
-        auto id = uploadId(root);
-        auto route = readRoute(root);
+        // An invalid peer document must leave the previous route intact.
+        // Only parse failures are recoverable. Transport errors still propagate.
+        uint32_t id;
+        Route route;
+        try {
+            auto root = readDocument(getEnvir(), xml);
+            id = uploadId(root);
+            route = readRoute(root);
+        }
+        catch (const cRuntimeError& error) {
+            malformed++;
+            EV_WARN << "Rejected malformed route upload: " << error.what() << endl;
+            return;
+        }
         auto it = plans.find(route.id);
         if (it == plans.end() || route.edition > it->second.edition) {
             EV_INFO << "Installed route " << route.id << " edition " << route.edition << endl;
@@ -209,12 +234,17 @@ class RouteExchangeApp : public ApplicationBase, public VdeSocket::Callback
     {
         recordScalar("uploadsDelivered", delivered);
         recordScalar("uploadsOpened", opened);
+        if (opened)
+            recordScalar("lastOpenedUploadId", lastOpened);
+        recordScalar("malformedUploads", malformed);
         recordScalar("routesInstalled", installed);
         recordScalar("staleRoutes", stale);
         if (plans.size() == 1) {
             auto& route = plans.begin()->second;
             recordScalar("routeEdition", route.edition);
             recordScalar("waypoints", route.points.size());
+            recordScalar("originLatitude", route.points.front().latitude);
+            recordScalar("originLongitude", route.points.front().longitude);
             recordScalar("destinationLatitude", route.points.back().latitude);
             recordScalar("destinationLongitude", route.points.back().longitude);
         }

@@ -81,6 +81,9 @@ def check_broadcasts(mode, root):
     for case, receivers in {
         "Navtex": (tex, tex_late),
         "NavtexFilter": (tex, (-1, 0, 0, 1, 0, 0)),
+        "NavtexB": (tex, tex_late),
+        "NavtexD": (tex, tex_late),
+        "NavtexL": (tex, tex_late),
         "NavtexWeather": ((-1, 0, 0, 2, 0, 0), (121.001 + 12 + (40 + 20 + 6) * 0.14, 1, 0, 0, 0, 0)),
         "NavtexZero": ((64.521, 2, 0, 0, 0, 0), tex_late),
         "NavtexCorrupt": ((184.521, 1, 0, 0, 1, 0), tex_late),
@@ -91,14 +94,27 @@ def check_broadcasts(mode, root):
         "NavdatSelective": ((-1, 0, 0, 2, 0, 0), dat_late),
     }.items():
         result = run(case, mode, root)
-        check(result["shore", "packetsSent"], 4 if case.startswith("Navdat") else 2, case)
+        navdat = case.startswith("Navdat")
+        check(result["shore", "packetsSent"], 4 if navdat else 2, case)
+        output = (root / case / "run.log").read_text()
+        if navdat:
+            for field in ("Accepted notice 37 text=SUBJECT=COASTAL WARNING", "ORIGIN=SIMULATED PORT AUTHORITY",
+                          "WRITTEN_UTC=202612261200", "REFERENCE=TEST-01", "A CORUNA APPROACH."):
+                check(output.count(field), sum(r[1] for r in receivers), f"{case} {field}")
+        if case in ("NavtexFilter", "NavtexB", "NavtexD", "NavtexL", "NavtexWeather", "NavtexZero"):
+            effective = "E" if case in ("NavtexL", "NavtexWeather") else "none"
+            label = f"NAVTEX exclusions, areas=none subjects={effective}"
+            check(output.count(label), 1, f"{case} subject display")
+            if case in ("NavtexFilter", "NavtexZero"):
+                check(output.count("NAVTEX exclusions, areas=X subjects=none"), 1, f"{case} area display")
+        length = 362 if navdat else 40 if case == "NavtexWeather" else 328
         for index, expected in enumerate(receivers):
             ship = f"vessel[{index}]"
             for name, value in zip(("firstCompleteTime", "acceptedNotices", "duplicates",
                                     "filteredNotices", "invalidPackets", "lostPackets"), expected, strict=True):
                 check(result[ship, name], value, f"{case} {ship} {name}")
             check(result[ship, "outsideCoverage"], index, case)
-            check(result[ship, "deliveredBytes"], expected[1] * (40 if case == "NavtexWeather" else 328), case)
+            check(result[ship, "deliveredBytes"], expected[1] * length, case)
         print(f"{case:18} first complete notice at {receivers[0][0]}, {receivers[1][0]} s")
 
 

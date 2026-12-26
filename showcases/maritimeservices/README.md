@@ -68,12 +68,23 @@ checks that delayed delivery of the original cannot reinstate it. In
 all four received datasets. This is a general-area name comparison.
 The model does not evaluate polygons along a route.
 
+### Which warning survives a cancellation?
+
+In `TwoAgencies`, ARDORA and HARBOUR both issue local warning 1/2026 in
+the EXERCISE series. West sends both datasets. The ship holds two active
+warnings at once. ARDORA cancels its own bulletin. East repeats both
+originals, and only the [HARBOUR warning](other-agency.gml) stays active.
+Look for `activeWarnings:max` of 2 and `activeWarnings:last` of 1 in the
+ship's application results. Inspect the final `Active S-124` log line to
+identify the surviving agency. A count of one alone cannot tell you
+whether the application removed the right warning.
+
 ### Evidence and limits
 
-The two original GML exercises follow the [IHO S-124 Edition 2.0.0
+The three GML exercises follow the [IHO S-124 Edition 2.0.0
 product specification](https://registry.iho.int/productspec/view.do?category=product_ID&domainS=ALL&idx=218&product_ID=S-124&statusS=5),
-Table 8-1. One has a preamble and a warning part, the other a new preamble
-and a cancellation reference to the earlier identifier. They pass the
+Table 8-1. Each issue has a preamble and a warning part. The cancellation
+has a new preamble and a reference to the earlier identifier. They pass the
 [IHO XSD, build 20250729](https://schemas.s100dev.net/schemas/S124/index.html).
 To repeat this validation, pass `--schema /path/to/124_2.0.0.xsd` to the
 checker with `lxml` installed and the XSD imports resolved locally. Keep
@@ -95,14 +106,22 @@ allows 180 s for the transfer, and checks delivery. It rejects a
 
 Run `Routes` and `NoReceipt` on the same VDE network. West uploads a
 synthetic two-waypoint route, edition 2, then sends the older edition 1.
-The ship resolves references in sailing order even though the destination
-appears first in the file. It retains edition 2, ending at 43.363° N,
-8.394° W. A missing waypoint reference causes the negative run to fail.
+In [edition 2](route2.xml), waypoint 7 appears first in the file. The
+collection references waypoint 9 before waypoint 7, so the route starts at
+43.370° N, 8.370° W and ends at 43.363° N, 8.394° W. Sorting by identifier
+or following file order would reverse this route. The ship retains edition 2.
 
 In both runs the radio confirms two transfers. With `acknowledgeOpened`
 enabled, west also receives two application responses. Both editions were
 parsed, only one was installed. An opened response grants no clearance
 and changes no vessel trajectory.
+
+The checker also runs `Routes-recovery`. Upload 51 arrives with a broken
+waypoint reference. The receiver records a malformed upload and keeps its
+existing plans unchanged. It can still open the next upload, 52. West
+records two radio completions and a single application receipt with ID 52.
+A malformed local schedule or unreadable source file remains a configuration
+error.
 
 The [IEC 63173-1 route exchange scope](https://webstore.iec.ch/en/publication/32931)
 and a [public S-421 test document](https://github.com/philliphoff/EncDotNet.S100/blob/efc2c05f4729c9a34c5f3c132c89f62e56cd1440/tests/datasets/S421/RTE-TEST-GBASIC.s421.gml)
@@ -123,6 +142,15 @@ Mean age from local sentence creation to display is 19.268 µs on console
 0 and 500.019268 ms on console 1. The second console waits 500 ms after
 UDP reception. The simulator carries the creation timestamp as a tag
 outside the wire bytes. A multipart report contributes multiple sentences.
+
+The checker repeats the experiment with application bytes from an INET
+PCAP source. Each console in `RawBridge` displays the valid sentence even
+though the sender omitted the simulation timestamp. The on-wire source
+tag is present. The mean uses only `displayAgeSamples` and is absent when
+there are no timed samples. Two additional runs change one checksum digit
+each. `BadSentence` changes the sentence checksum and `BadSource` changes
+the source tag checksum. In each case both consoles receive one datagram
+and reject it before display.
 
 This [IEC 61162-450](https://webstore.iec.ch/en/publication/72731)
 experiment models a single source tag, the NUL-terminated `UdPbC` header

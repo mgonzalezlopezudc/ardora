@@ -246,6 +246,11 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
         recordScalar("warningsAccepted", accepted);
         recordScalar("cancellationsAccepted", cancellations);
         recordScalar("warningsActive", active.size());
+        for (const auto& entry : active) {
+            const auto& [agency, series, type, year, number] = entry.first;
+            EV_INFO << "Active S-124 agency=" << agency << " series=" << series << " type=" << type
+                    << " year=" << year << " number=" << number << endl;
+        }
         if (accepted)
             recordScalar("lastIssueSeconds", lastIssue.dbl());
         if (cancellations)

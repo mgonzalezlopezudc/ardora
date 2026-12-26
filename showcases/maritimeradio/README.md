@@ -17,9 +17,9 @@ python3 showcases/maritimeradio/check.py
 
 The checker needs a C++17 compiler and Python 3.11 or later. It compiles
 [codec checks](check_codecs.cc) in a temporary directory, runs the
-16 configurations in [omnetpp.ini](omnetpp.ini), tests two invalid
-settings and prints the path to
-the saved simulation logs and scalars. Use `--mode debug` after building
+19 configurations in [omnetpp.ini](omnetpp.ini), tests two invalid
+settings and prints the path to the saved simulation logs and scalars.
+Use `--mode debug` after building
 the debug libraries. Each configuration runs once, with seed set 1 and
 a time limit of 620 s. To follow the packets in Qtenv, run
 
@@ -70,11 +70,13 @@ The [codec](../../src/ardora/applications/maritimeradio/RoutineDscCodec.cc)
 uses [ITU-R M.493-16](https://www.itu.int/rec/R-REC-M.493-16-202312-I/en),
 Annex 1 §§1–10, Figure A1-1b and Tables A1-4.9.1 and A1-5. A 20-bit
 alternating pattern precedes 62 ten-bit characters including phasing,
-time-diversity copies and the error-check character. This profile requires
-an exact sequence, including both copies, and starts the alternating pattern
-with a zero. The test checks a separately assembled request and flips
-each of the 640 bits individually. A receiver capable of correcting errors
-from one good copy could recover more calls.
+time-diversity copies and the error-check character. The sender starts
+with a zero. The decoder accepts both alternating patterns permitted
+by Annex 1 §3.4 and requires both copies of every repeated character
+to match. The checks use separately assembled request and positive
+reply sequences, reverse the starting polarity of the reply and flip
+each of the 640 request bits individually. A receiver capable of
+correcting errors from one good copy could recover more calls.
 
 The [station](../../src/ardora/applications/maritimeradio/RoutineDsc.cc)
 models manual ship-to-ship calls under
@@ -91,8 +93,9 @@ more, then stops. Any valid matching reply ends retries. Channel choices
 
 ## Shore to ship on medium frequency
 
-In `Navtex` and `Navdat` the coast sends the same synthetic 328-byte
-warning at 1 and 121 s. The first signal reaches each ship at 1.001 s.
+In `Navtex` and `Navdat` the coast sends the same simulated warning
+at 1 and 121 s. The NAVTEX text occupies 328 bytes and the NAVDAT
+body occupies 362 bytes because their headings differ. The first signal reaches each ship at 1.001 s.
 Vessel 0 is already listening. Vessel 1 joins at 1.2 s, misses the
 beginning and must wait for the repeat.
 
@@ -110,9 +113,16 @@ the same separation. The checker treats −1 as missing time.
 
 * **NAVTEX at 518 kHz.** The [codec](../../src/ardora/applications/maritimeradio/CoastalNotice.cc)
   carries text with the ZCZC and NNNN markers and a four-character
-  area, subject and serial identifier. `NavtexFilter` protects subject
-  A from subject filtering while allowing exclusion of its area.
-  `NavtexWeather` excludes subject E. `NavtexZero` prints serial 00
+  area, subject and serial identifier. The [IMO NAVTEX Manual,
+  MSC.1/Circ.1403/Rev.2 §5.3.4](https://wwwcdn.imo.org/localresources/en/OurWork/Safety/Documents/Documents%20relevant%20to%20GMDSS/MSC.1-Circ.1403-Rev.2.pdf#page=20)
+  protects subjects A, B, D and L. In `NavtexFilter`, `NavtexB`,
+  `NavtexD` and `NavtexL` each protected subject passes even when
+  selected for exclusion. The cases vary the subject code on a test
+  payload to isolate filtering. Area exclusions still apply.
+  `NavtexWeather` excludes subject E. Check each Qtenv receiver label
+  or the event log for the effective exclusions. For instance, setting
+  `excludedSubjects` to `LE` leaves only E excluded.
+  `NavtexZero` prints serial 00
   even on repetition and despite exclusions. `NavtexCorrupt` damages
   the preamble. See [ITU-R M.540-2](https://www.itu.int/rec/R-REC-M.540-2-199006-I/en)
   Annex I §§1, 6 and Annex II §§2–8. The airtime estimate charges 10 s
@@ -131,12 +141,24 @@ the same separation. The checker treats −1 as missing time.
   Annex 3 §4.1.11, Annex 4 §§1, 5.1 and 7, Annex 5 Figure 24 and
   Tables 27–28, and Annex 7 Table 29. Mode A at 10 kHz with 4-QAM
   and code rate 1/2 gives one packet per 400 ms frame. The profile uses
-  safety priority and coastal warning subject 2. It starts packet IDs
-  at zero, keeps toggle zero across repeats, counts packets including the
+  safety priority and coastal warning subject 2. The Table 27 note
+  distinguishes the authority's reference (`TEST-01`) from the server's
+  daily message number (37). Read the reassembled body to see the
+  subject, issuing authority, UTC date and minute and authority reference.
+  ARDORA chooses four labelled ASCII lines separated by carriage return
+  and line feed, followed by a blank line and the warning. The receiver
+  preserves this text without requiring other producers to use the same
+  layout.
+
+  The sender starts packet IDs at zero, keeps toggle zero across repeats
+  of this single file, counts packets including the
   head, writes lengths in network byte order and uses the specified
   16-bit polynomial with initial value zero, most significant bit first,
   no final XOR. These are explicit choices where the cited tables leave
-  details open. Reassembly starts anew on the first flag. Duplicate
+  details open. Reassembly starts anew on the first flag with either
+  toggle value. A changed toggle on a continuation discards the partial
+  file even when both packet checksums pass. The model omits scheduling
+  different files and checking toggle transitions across them. Duplicate
   suppression uses the number and text within this single-file experiment.
 
 The [network](MaritimeRadio.ned) uses dedicated delay-only links, with

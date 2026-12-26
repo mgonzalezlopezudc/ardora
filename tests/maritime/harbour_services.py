@@ -12,11 +12,11 @@ import tempfile
 from maritime import ROOT, require
 
 
-def simulate(folder, mode, scenario, name, ini, horizon):
+def simulate(folder, mode, scenario, name, ini, horizon, *options):
     target = folder / name
     target.mkdir()
     command = [str(ROOT / "bin/ardora"), "--" + mode, "-u", "Cmdenv", "-f", ini,
-               "-c", name, "-r", "0", f"--result-dir={target}"]
+               "-c", name, "-r", "0", f"--result-dir={target}", *options]
     with (target / "run.log").open("w") as stream:
         status = subprocess.run(command, cwd=ROOT / "showcases" / scenario, stdout=stream, stderr=subprocess.STDOUT)
     log = (target / "run.log").read_text()
@@ -66,9 +66,22 @@ def check_radio(directory):
         fields += [(4, 13), (10, 501), (3, 7), (9, 510), (2, 3), (10, 0)]
         require(len(frame) == 360 and frame == "".join(f"{v:0{w}b}" for w, v in fields), "FI 31 mismatch")
     for index, frame in enumerate(marks):
-        require(len(frame) == 272 and int(frame[8:38], 2) == 992240011 + (index == 3), "Aid identity")
-        require(int(frame[253:259], 2) == [59, 60, 59, 35, 25][index] and
-                int(frame[259]) == (index in [1, 2]) and int(frame[269]) == (index == 3), "Aid flags")
+        virtual = int(index == 3)
+        name = "TEMPORARY" if virtual else "ENTRANCE"
+        name_bits = "".join(f"{ord(c) & 63:06b}" for c in name.ljust(20, "@"))
+        # Annex 7 Table 71. A small physical mark uses four one-metre
+        # dimensions. The virtual mark has no physical extent.
+        dimension = 1 - virtual
+        latitude = 26022000 if index in (1, 2) else 26021400
+        fields = [(6, 21), (2, 0), (30, 992240011 + virtual), (5, 24), (120, int(name_bits, 2)),
+                  (1, 0), (28, 2**28 - 5031000), (27, latitude), (9, dimension), (9, dimension),
+                  (6, dimension), (6, dimension), (4, 0), (6, [59, 60, 59, 35, 25][index]),
+                  (1, int(index in (1, 2))), (9, 0), (1, virtual), (2, 0)]
+        require(len(frame) == 272 and frame == "".join(f"{v:0{w}b}" for w, v in fields),
+                f"Message 21 mismatch for mark {index}")
+    levels = [line.split("  level ")[-1] for line in (directory / "run.log").read_text().splitlines()
+              if "FI31 received" in line]
+    require(levels == ["0 cm", "unknown", "-35 cm"], f"Wrong received weather sequence {levels}")
     with (directory / "shore.csv").open() as stream:
         rows = list(csv.reader(stream))
     scale = 10 ** int(rows[0][3])
@@ -79,7 +92,8 @@ def check_radio(directory):
 
 
 def harbour(folder, mode):
-    for name in ("Arrival", "HarbourReports", "ConnectedPort", "MissedCancellation", "Hydrography", "FixedBeacon", "OldWeather"):
+    for name in ("Arrival", "HarbourReports", "ConnectedPort", "MissedCancellation", "Hydrography",
+                 "FixedBeacon", "OldWeather", "AgeBoundary", "PreviousFebruary"):
         data = simulate(folder, mode, "vdes/coruna", name, "harbour.ini", 1560)
         require(data["shore.reporting.reportsReceived:count"] == data["ship.aisMac.reportsTransmitted:count"] == 199,
                 f"{name} ship position traffic changed")
@@ -88,6 +102,12 @@ def harbour(folder, mode):
                 expected(data, node + ".terApp", requestsSucceeded=1)
         if name == "FixedBeacon":
             expected(data, "ship.aisApp", aidReports=1, offPosition=0, suspectedGnssAnomalies=1)
+        elif name == "PreviousFebruary":
+            expected(data, "ship.aisApp", weatherAccepted=1, weatherStale=0, lastWaterLevelCm=15)
+            require("FI31 received sampleUtc=1675213200 " in (folder / name / "run.log").read_text(),
+                    "Expected the original February sample time")
+        elif name == "AgeBoundary":
+            expected(data, "ship.aisApp", weatherAccepted=0, weatherStale=4)
         elif name == "OldWeather":
             expected(data, "ship.aisApp", weatherAccepted=0, weatherStale=3, aidReports=3)
             require("ship.aisApp.lastWaterLevelCm" not in data, "An old water level reached the display")
@@ -111,10 +131,20 @@ def harbour(folder, mode):
 
 
 def transfer(folder, mode):
-    for name in ("Clear", "Gap", "ReportLoss", "AckLoss", "Expired", "Udp", "Tcp", "TcpGap", "UdpGap", "UnannouncedGap"):
+    for name in ("Clear", "Gap", "ReportLoss", "AckLoss", "Expired", "Udp", "Tcp", "TcpGap", "UdpGap", "UnannouncedGap",
+                 "ClosedStart", "InFlight", "ExpireInGap"):
         data = simulate(folder, mode, "maritimeltp", name, "omnetpp.ini", 15)
         delivery = data.get("sink.app[0].endpoint.deliveredAtNs")
-        if name == "TcpGap":
+        if name in ("ClosedStart", "ExpireInGap"):
+            live = int(name == "ClosedStart")
+            expected(data, "sensor.app[0].ltp", ltpConfirmed=live, ltpAttempts=live, ltpSuspendedSeconds=0)
+            require(delivery == (8100888000 if live else None), "Unexpected transmission during the outage")
+        elif name == "InFlight":
+            expected(data, "sensor.app[0].ltp", ltpConfirmed=1, ltpAttempts=1, ltpSuspendedSeconds=0,
+                     ltpSocketErrors=1)
+            expected(data, "sink.app[0].ltp", ltpConfirmed=0, ltpDeferred=1, ltpAttempts=1)
+            require(2.15 < data["sensor.app[0].ltp.ltpConfirmedAt"] < 2.3, "Report was already in flight")
+        elif name == "TcpGap":
             require(8e9 < delivery < 15e9, "TCPCL failed to resume")
         elif name in ("Udp", "Tcp", "UdpGap"):
             require(2e9 < delivery < 3e9, f"{name} delivery outside contact")
@@ -130,6 +160,10 @@ def transfer(folder, mode):
             expected(data, "sink.app[0].ltp", ltpConfirmed=live, ltpAttempts=live + (name in ("ReportLoss", "AckLoss")),
                      ltpDeferred=int(name == "Gap"), ltpIgnored=0)
             require(delivery == (2100888000 if live else None), f"{name} unexpected BPv7 delivery time")
+            if name == "ReportLoss":
+                expected(data, "sink.app[0].ltp", ltpRepeatedCheckpoints=1)
+                require(3.1 < data["sensor.app[0].ltp.ltpConfirmedAt"] < 3.3,
+                        "A matching duplicate must trigger the report before the 5 s RS timeout")
             if live:
                 confirmation = data["sensor.app[0].ltp.ltpConfirmedAt"]
                 require((8 < confirmation < 9) if name == "Gap" else (2 < confirmation < 4), "Wrong feedback window")

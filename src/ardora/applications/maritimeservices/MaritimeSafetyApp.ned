@@ -17,6 +17,7 @@ simple MaritimeSafetyApp extends SimpleModule like IApp
         string area = default(""); // If supplied, use only this generalArea location name.
         double lifetime @unit(s) = default(60s); // VDE transfer lifetime from submission.
         @signal[activeWarnings](type=long); // Size of the local register after each accepted dataset.
+        @statistic[activeWarnings](title="Active warnings at the receiver"; source=activeWarnings; record=max,last; interpolationmode=sample-hold);
         @class(vdes::ter::MaritimeSafetyApp);
         @display("i=ardora/block/vdes_traffic");
     gates:

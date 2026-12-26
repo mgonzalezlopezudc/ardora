@@ -94,6 +94,46 @@ def warnings(directory, mode):
     require(identities == ["agency=HARBOUR series=EXERCISE type=1 year=2026 number=1"], identities)
 
 
+def handover(directory, mode):
+    # Move the ship through the same overlap ten frames earlier. Neither
+    # shore station changes its schedule, and the query must follow the ship.
+    samples = [(0, -600), (200, -600), (280, 0), (336, 0), (396, 570), (720, 570)]
+    track = "".join(f"<sample time='{t}' x='{x}' y='0' z='0'/>" for t, x in samples)
+    shifted = f'--*.ship.mobility.trajectory=xml("<trajectory>{track}</trajectory>")'
+    ship = "ship.terApp"
+    cancel = (HERE / "cancel.gml").stat().st_size
+    # Run 0 times apply to these trajectories, allocations and seed only.
+    for config, options, query_at, cleared, provider, west, east in [
+        ("AutoRecovery", [], 388.8, 397.86583480275, 2240002, 1, 1),
+        ("AutoRecovery-shifted", [shifted], 364.8, 373.86583480275, 2240002, 1, 1),
+        ("AutoNoFile", [], 388.8, None, 2240001, 1, 0),
+        ("AutoEarlier", [], None, 388.212503561708, 2240001, 2, 0),
+    ]:
+        result = run(directory, mode, config, 720, "--cmdenv-log-prefix=%t %M ", *options)
+        queries = int(query_at is not None)
+        withdrawn = int(cleared is not None)
+        compare(result, ship, queryCount=queries, requestsSubmitted=queries, requestsSucceeded=queries,
+                warningsAccepted=1, warningsActive=1 - withdrawn, cancellationsAccepted=withdrawn,
+                datasetsReceived=1 + withdrawn, lastProvider=provider, lastIssueSeconds=123.892500667128,
+                secondsWithWarning=(cleared or 720) - 123.892500667128)
+        compare(result, "shore[0].terApp", requestsSubmitted=2, requestsSucceeded=west)
+        compare(result, "shore[1].terApp", requestsSubmitted=east, requestsSucceeded=east, datasetBytesSubmitted=cancel * east)
+        if cleared is not None:
+            compare(result, ship, lastCancellationSeconds=cleared)
+        log = (directory / config / "run.log").read_text().splitlines()
+        actions = [line for line in log if "S-124 handover query" in line]
+        # A successful short-data acknowledgement is possible even without a file.
+        confirmations = [float(line.split()[0]) for line in log
+                         if "WarningPassage.ship.terApp VDE service request 1 completed with 0" in line]
+        require(len(actions) == len(confirmations) == queries, f"{config} unexpected query count")
+        if query_at is not None:
+            require(actions[0] == f"{query_at} WarningPassage.ship.terApp S-124 handover query to 2240002 at {query_at}",
+                    f"{config} unexpected query destination or time: {actions}")
+            require(abs(confirmations[0] - query_at - 6.745834876267) < 1e-8,
+                    f"{config} unexpected query confirmation: {confirmations}")
+        print(f"{config} queries {queries}, eastern replies {east}, stale for {(cleared or 720) - 280:.3f} s")
+
+
 def routes(directory, mode):
     for config, receipts in [("Routes", 2), ("NoReceipt", 0)]:
         result = run(directory, mode, config, 190)
@@ -202,10 +242,11 @@ def main():
             from lxml import etree
             etree.XMLSchema(file=str(args.schema)).assertValid(etree.parse(str(path)))
     warnings(directory, args.mode)
+    handover(directory, args.mode)
     routes(directory, args.mode)
     bridge(directory, args.mode)
     boundaries(directory, args.mode)
-    print(f"Passed 14 scenarios, the 65535-byte boundary and 2 rejection controls in {args.mode}")
+    print(f"Passed 18 scenarios, the 65535-byte boundary and 2 rejection controls in {args.mode}")
 
 
 if __name__ == "__main__":

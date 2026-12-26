@@ -52,6 +52,7 @@ simple VdeTerMac extends SimpleModule
         int firstAllocationLane = default(1); // First uplink lane considered by the shore allocator, numbered from one.
         bool reuseFreeDataForRac = default(true); // Permit random access in eligible unoccupied data slots.
         double transmitPower @unit(W) @mutable = default(12.5W); // RF power requested for outgoing frames.
+        @signal[vdeControllerChanged](type=long); // New shore MMSI on a direct change between controllers.
         @signal[upperDownlinkReserved]; // Upper-band grant interval, including renewals.
         @signal[bulletinVerification](type=bool); // Authenticated bulletin accepted or rejected. Unsigned scenario traffic emits no verdict.
         @signal[racCandidateSearchStarted](type=long); // First absolute slot considered in a new random access search.

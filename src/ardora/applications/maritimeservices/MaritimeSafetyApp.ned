@@ -14,6 +14,7 @@ simple MaritimeSafetyApp extends SimpleModule like IApp
 {
     parameters:
         xml schedule = default(xml("<service/>")); // Chronological send and request elements. See showcases/maritimeservices.
+        bool queryOnHandover = default(false); // Ask the new shore controller for its latest file if any warning is still active.
         string latestFile = default(""); // Reply to a request with this file. Empty disables replies.
         string area = default(""); // If supplied, use only this generalArea location name.
         double lifetime @unit(s) = default(60s); // VDE transfer lifetime from submission.

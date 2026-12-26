@@ -315,9 +315,8 @@ void BundleProtocolAgent::scheduleExpiry()
 
 void BundleProtocolAgent::exportQueue(const char *path) const
 {
-    // The contact scheduler keeps submission markers outside the bundle store.
-    // Ordinary UDP forwarding need not set the per-record routing attempt flag.
-    if (udpSubmitted)
+    // A retained copy can already be in flight or confirmed by a peer.
+    if (udpSubmitted || ltpSubmitted)
         throw cRuntimeError("Queue export requires unsent locally originated whole bundles");
     if (store->entries.size() != forwardingRecords.size() || !reassemblies.empty() || !hopLimitReportSubjects.empty())
         throw cRuntimeError("Queue export cannot discard local delivery, reassembly or duplicate history");
@@ -515,6 +514,12 @@ void BundleProtocolAgent::recordUdpDisposition(bool submitted)
         ++udpSubmitted;
     else
         ++udpRefused;
+}
+
+void BundleProtocolAgent::recordLtpSubmission()
+{
+    Enter_Method_Silent();
+    ltpSubmitted = true;
 }
 
 void BundleProtocolAgent::sendResult(const BundleRequest& request, BundleRequestOutcome outcome, const BundleIdentity *identity)

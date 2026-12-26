@@ -48,14 +48,20 @@ void OceanCurrentMobility::initialize(int stage)
     }
 }
 
+Coord OceanCurrentMobility::steadyCurrent(double depthMeters) const
+{
+    const double decay = std::exp(-std::max(0.0, depthMeters) / currentDecayDepth);
+    return Coord(surfaceCurrentX * decay + deepCurrentX, surfaceCurrentY * decay + deepCurrentY, 0);
+}
+
+Coord OceanCurrentMobility::tidalCurrent(double phase) const
+{
+    return Coord(tidalAmplitudeX * std::sin(phase), tidalAmplitudeY * std::cos(phase), 0);
+}
+
 Coord OceanCurrentMobility::computeCurrentVelocity(double depthMeters, double timeSec) const
 {
-    const double d = std::max(0.0, depthMeters);
-    const double decay = std::exp(-d / currentDecayDepth);
-    const double phase = 2.0 * M_PI * timeSec / tidalPeriod;
-    const double u = surfaceCurrentX * decay + deepCurrentX + tidalAmplitudeX * std::sin(phase);
-    const double v = surfaceCurrentY * decay + deepCurrentY + tidalAmplitudeY * std::cos(phase);
-    return Coord(u, v, 0.0);
+    return steadyCurrent(depthMeters) + tidalCurrent(2 * M_PI * timeSec / tidalPeriod);
 }
 
 double OceanCurrentMobility::getMaxSpeed() const
@@ -67,11 +73,15 @@ double OceanCurrentMobility::getMaxSpeed() const
 
 void OceanCurrentMobility::setInitialPosition()
 {
+    // Display refresh can query a dynamically created module during initialization.
+    lastUpdate = simTime();
     MovingMobilityBase::setInitialPosition();
-    // MobilityBase publishes the first state as soon as this hook returns.
-    lastVelocity = commandedVelocity + computeCurrentVelocity(surfaceZ - lastPosition.z, simTime().dbl());
+    unfoldedPosition = lastPosition;
+    // Report the inward velocity at a wall, but leave invalid starting
+    // positions untouched for MobilityBase's subsequent validation.
+    if (!isOutside())
+        updateMotion();
     restingOrientation = lastOrientation;
-    lastVelocity.z += heaveAmplitude * waveRate;
     if (pitchAmplitude > 0)
         orient();
 }
@@ -89,19 +99,57 @@ void OceanCurrentMobility::orient()
     }
 }
 
+// Fold the whole track, including drift, so intermediate queries cannot reset a bounce.
+static void reflectAxis(double lower, double upper, double& position, double& velocity)
+{
+    if (lower == upper) {
+        position = lower;
+        velocity = 0;
+        return;
+    }
+    if (position < lower || position > upper) {
+        if (!std::isfinite(lower) || !std::isfinite(upper)) {
+            position = 2 * (position < lower ? lower : upper) - position;
+            velocity = -velocity;
+        }
+        else {
+            // With two walls, one round trip spans twice the distance between them.
+            const double offset = std::remainder(position - lower, 2 * (upper - lower));
+            position = lower + std::abs(offset);
+            if (offset < 0)
+                velocity = -velocity;
+        }
+    }
+    if ((position == lower && velocity < 0) || (position == upper && velocity > 0))
+        velocity = -velocity;
+}
+
 void OceanCurrentMobility::move()
 {
-    const double elapsedTime = (simTime() - lastUpdate).dbl();
-    lastVelocity = commandedVelocity + computeCurrentVelocity(surfaceZ - lastPosition.z, simTime().dbl());
-    lastPosition += lastVelocity * elapsedTime;
-    if (heaveAmplitude > 0) {
-        // Use the exact displacement, independent of how often the radio samples position.
-        lastPosition.z += heaveAmplitude * (std::sin(waveRate * simTime().dbl()) - std::sin(waveRate * lastUpdate.dbl()));
-        lastVelocity.z += heaveAmplitude * waveRate * std::cos(waveRate * simTime().dbl());
+    const double now = simTime().dbl();
+    const double elapsed = (simTime() - lastUpdate).dbl();
+    unfoldedPosition += (commandedVelocity + steadyCurrent(surfaceZ - lastPosition.z)) * elapsed;
+    if (tidalAmplitudeX != 0 || tidalAmplitudeY != 0) {
+        // The exact sinusoid integral uses the midpoint phase and avoids subtracting close cosines.
+        const double rate = 2 * M_PI / tidalPeriod;
+        const double halfPhase = rate * elapsed / 2;
+        unfoldedPosition += tidalCurrent(rate * now - halfPhase) * (2 * std::sin(halfPhase) / rate);
     }
+    unfoldedPosition.z += heaveAmplitude * (std::sin(waveRate * now) - std::sin(waveRate * lastUpdate.dbl()));
 
-    Coord dummyCoord;
-    handleIfOutside(REFLECT, dummyCoord, lastVelocity);
+    updateMotion();
+}
+
+void OceanCurrentMobility::updateMotion()
+{
+    const double now = simTime().dbl();
+    lastPosition = unfoldedPosition;
+    double verticalSpeed = commandedVelocity.z + heaveAmplitude * waveRate * std::cos(waveRate * now);
+    reflectAxis(constraintAreaMin.z, constraintAreaMax.z, lastPosition.z, verticalSpeed);
+    lastVelocity = commandedVelocity + computeCurrentVelocity(surfaceZ - lastPosition.z, now);
+    lastVelocity.z = verticalSpeed;
+    reflectAxis(constraintAreaMin.x, constraintAreaMax.x, lastPosition.x, lastVelocity.x);
+    reflectAxis(constraintAreaMin.y, constraintAreaMax.y, lastPosition.y, lastVelocity.y);
 }
 
 } // namespace inet

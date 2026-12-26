@@ -1,7 +1,8 @@
 %description:
 Check a drifting buoy and an antenna one metre forward of its centre over a
 full heave and pitch cycle. Compare with the same drift in calm water and
-reject invalid wave parameters at startup.
+reject invalid wave parameters at startup. Compare a full tide under sparse
+and frequent sampling. Check direction beyond successive wall contacts.
 
 %includes:
 #include <cmath>
@@ -29,14 +30,36 @@ network WaveFixture
     submodules:
         calm: Buoy;
         wave: Buoy;
+        tideFrequent: Buoy;
+        tideSparse: Buoy;
+        bounce: Buoy;
+        multiBounce: Buoy;
+        wall: Buoy;
         test: Test;
 }
 
 %inifile: omnetpp.ini
 [General]
 network = WaveFixture
+sim-time-limit = 8.1s
 cmdenv-express-mode = false
 *.*.mobility.initFromDisplayString = false
+*.tide*.mobility.tidalPeriod = 8s
+*.tide*.mobility.tidalAmplitudeX = 1mps
+*.tide*.mobility.tidalAmplitudeY = 1mps
+*.tideFrequent.mobility.updateInterval = 1s
+*.wall.mobility.constraintAreaMaxX = 0m
+*.bounce.mobility.initialX = 9m
+*.bounce.mobility.speed = 2mps
+*.bounce.mobility.deepCurrentX = 0mps
+*.bounce.mobility.deepCurrentY = 1mps
+*.bounce.mobility.constraintAreaMaxY = 1m
+*.multiBounce.mobility.initialX = 6m
+*.multiBounce.mobility.speed = 2.75mps
+*.bounce.mobility.constraintAreaMinX = 0m
+*.bounce.mobility.constraintAreaMaxX = 10m
+*.multiBounce.mobility.constraintAreaMinX = 0m
+*.multiBounce.mobility.constraintAreaMaxX = 10m
 *.*.mobility.initialX = 0m
 *.*.mobility.initialY = 0m
 *.*.mobility.initialZ = -5m
@@ -66,9 +89,22 @@ for (int t : {0, 1, 2, 4, 6, 8}) {
     Coord centre(0.25 * t, 0, -5);
     Coord drift(0.25, 0, 0);
     checkMotion("calm", "mobility", centre, drift);
+    checkMotion("wall", "mobility", Coord(-0.25 * t, 0, -5), Coord(-0.25, 0, 0));
     checkMotion("calm", "antenna", centre + Coord::Y_AXIS, drift);
 
     double phase = omega * t;
+    checkMotion("tideFrequent", "mobility",
+            centre + Coord((1 - std::cos(phase)) / omega, std::sin(phase) / omega, 0),
+            drift + Coord(std::sin(phase), std::cos(phase), 0));
+
+    // The X track reaches 10 m at 0.5 s, then 0 m at 5.5 s. Y has only an upper wall.
+    if (t == 1)
+        checkMotion("bounce", "mobility", Coord(9, 1, -5), Coord(-2, -1, 0));
+    if (t == 2)
+        checkMotion("bounce", "mobility", Coord(7, 0, -5), Coord(-2, -1, 0));
+    if (t == 6)
+        checkMotion("bounce", "mobility", Coord(1, -4, -5), Coord(2, -1, 0));
+
     centre.z += 0.75 * std::sin(phase);
     drift.z += 0.75 * omega * std::cos(phase);
     checkMotion("wave", "mobility", centre, drift);
@@ -80,6 +116,10 @@ for (int t : {0, 1, 2, 4, 6, 8}) {
     Coord relativeVelocity = Coord(0, -std::sin(pitch), -std::cos(pitch)) * pitchRate;
     checkMotion("wave", "antenna", centre + offset, drift + relativeVelocity);
 }
+// Only the background current contributes to displacement over one full tide.
+checkMotion("tideSparse", "mobility", Coord(2, 0, -5), Coord(0.25, 1, 0));
+// The 3 m/s combined motion hits the upper wall for the second time at t=8 s.
+checkMotion("multiBounce", "mobility", Coord(10, 0, -5), Coord(-3, 0, 0));
 EV << "Buoy and antenna motion passed" << endl;
 
 %contains: stdout

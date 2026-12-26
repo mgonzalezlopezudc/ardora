@@ -195,6 +195,7 @@ class INET_API AsmMac : public OperationalBase, public cListener
     int advertisementTimeout = 0;
     int64_t fixedStart = 0;
     int64_t fixedEnd = INT64_MAX;
+    simtime_t fixedExpiry = SimTime::getMaxTime();
     bool shore = false;
     int socketId = -1;
     uint32_t sourceId = 0;

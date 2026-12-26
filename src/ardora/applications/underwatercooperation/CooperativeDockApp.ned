@@ -5,6 +5,7 @@ package ardora.applications.underwatercooperation;
 import inet.applications.udpapp.UdpBasicApp;
 
 // One stationary berth grants time-limited reservations to configured vehicles.
+// The inherited sendInterval supplies the default startTime. The dock has no periodic sender.
 simple CooperativeDockApp extends UdpBasicApp
 {
     parameters:

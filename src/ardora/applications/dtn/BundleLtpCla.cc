@@ -27,8 +27,13 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
 
         explicit Pending(const Segment& segment) : segment(segment), due(simTime()) {}
     };
+    struct Offer {
+        BundleIdentity identity;
+        simtime_t admissionTime;
+    };
     struct Session {
         uint32_t id;
+        std::optional<Offer> offer;
         Bytes block;
         std::vector<bool> known; // Received here, or claimed by the peer.
         std::vector<bool> reported; // At the sink, coverage of issued reports.
@@ -44,6 +49,7 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         explicit Session(uint32_t id) : id(id) {}
     };
 
+    BundleProtocolAgent *agent = nullptr;
     UdpSocket socket;
     L3Address peer;
     cMessage *timer = nullptr;
@@ -102,6 +108,7 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
     {
         for (auto& [key, item] : s.pending)
             account(item);
+        s.offer.reset();
         s.pending.clear();
         s.beforeCheckpoint.clear();
         s.lastCheckpoint.reset();
@@ -191,15 +198,22 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         if (offerAt)
             next = std::min(next, *offerAt);
         for (auto& [id, s] : sessions) {
+            if (s.offer) {
+                if (simTime() >= s.expiry)
+                    s.offer.reset();
+                else if (auto gap = outageAt(simTime())) {
+                    deferred = true;
+                    next = std::min({next, gap->end, s.expiry});
+                    continue;
+                }
+                else
+                    startBlock(s);
+            }
             for (auto& [key, item] : s.pending) {
                 if (item.due <= simTime()) {
                     account(item);
                     if (sender && !s.cancelled && simTime() >= s.expiry) {
-                        // An expired offer that never left has no remote peer state.
-                        if (item.transmissions || s.repairs)
-                            cancel(s, 0);
-                        else
-                            release(s);
+                        cancel(s, 0);
                         break;
                     }
                     if (item.transmissions > maxRetries) {
@@ -254,16 +268,14 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
 
     void offerBundles()
     {
-        auto agent = check_and_cast<BundleProtocolAgent *>(getModuleByPath(par("agentModule")));
+        agent = check_and_cast<BundleProtocolAgent *>(getModuleByPath(par("agentModule")));
         if (agent->usesCreditTransfers())
             throw cRuntimeError("LTP does not transfer spray credits");
         for (const auto& [identity, record] : agent->getForwardingRecords()) {
             auto deadline = agent->getForwardingExpiry(identity);
             if (!deadline || *deadline <= simTime())
                 continue;
-            auto data = agent->prepareForwardingData(identity);
-            if (!data || !data->getByteArraySize() || data->getByteArraySize() > std::min(MAX_BLOCK, segmentBytes * MAX_CLAIMS) ||
-                identity.fragmentExtent || sessions.size() >= size_t(maxSessions))
+            if (identity.fragmentExtent || sessions.size() >= size_t(maxSessions))
                 throw cRuntimeError("Expected whole BPv7 bundles within LTP session and segment limits");
             uint32_t id;
             do {
@@ -271,11 +283,28 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             } while (sessions.count(id));
             Session& s = sessions.try_emplace(id, id).first->second;
             s.expiry = *deadline;
-            s.block = data->getBytes();
-            s.known.resize(s.block.size());
+            s.offer = Offer{identity, record.admissionTime};
             s.checkpoint = intuniform(1, INT_MAX - 1);
-            queueMissing(s, s.block.size());
         }
+    }
+
+    void startBlock(Session& s)
+    {
+        // Select identities at startTime, but count residence through the first
+        // open contact. Retries and repairs must use these same serialized bytes.
+        auto offer = std::move(*s.offer);
+        s.offer.reset();
+        const auto& records = agent->getForwardingRecords();
+        auto it = records.find(offer.identity);
+        if (it == records.end() || it->second.admissionTime != offer.admissionTime)
+            return; // A store restart can replace a bundle under the same identity.
+        auto data = agent->prepareForwardingData(offer.identity);
+        if (!data || !data->getByteArraySize() || data->getByteArraySize() > std::min(MAX_BLOCK, segmentBytes * MAX_CLAIMS))
+            throw cRuntimeError("Expected whole BPv7 bundles within LTP session and segment limits");
+        s.block = data->getBytes();
+        s.known.resize(s.block.size());
+        queueMissing(s, s.block.size());
+        agent->recordLtpSubmission();
     }
 
     bool receiveReport(Session& s, const Segment& segment)
@@ -385,6 +414,8 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
             // still get an RA. Repairs leave later, in dispatch().
             if (it != sessions.end()) {
                 auto& s = it->second;
+                if (s.offer)
+                    return false; // No checkpoint has left yet.
                 if (!s.confirmed && !s.cancelled && !s.pending.empty() &&
                     segment.report > s.report && !receiveReport(s, segment))
                     return false;

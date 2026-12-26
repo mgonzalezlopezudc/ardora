@@ -1,5 +1,11 @@
 %description:
-Send an explicit designated broadcast at its configured slot and reject an expired designation.
+Send at the designated slot for ordinary and distant expiry times, and reject
+an expired designation. At 1 ps resolution, frames 153722 and 153723 straddle
+the clock limit at epoch zero. The last two cases put a designated block
+beyond that limit, then a shore advertisement in the first unrepresentable
+slot (153722 minutes plus 1952 slots). A CPU limit bounds timer loops.
+
+%extraargs: -r 0..6
 
 %file: test.cc
 #include "FixedAccessTestSupport.h"
@@ -10,15 +16,22 @@ Send an explicit designated broadcast at its configured slot and reject an expir
 network = VdesFixedAccessFixture
 ned-path = ../../fixture
 sim-time-limit = 75s
+simtime-resolution = ps
+cpu-time-limit = 5s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "designated"
-*.probe.variant = ${variant=0,1}
+*.probe.variant = ${variant=0,1,2,3,4,5,6}
 *.first.hasAsmApp = true
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.requireDesignatedAccess = true
-*.first.asmApp.sendTime = ${variant} == 0 ? 2s : 61s
-*.first.asmMac.fixedSchedule = xml("<schedule endFrame='1'><block channel='2' slot='250'/></schedule>")
+*.first.asmApp.sendTime = ${variant} == 1 ? 61s : 2s
+*.first.aisProfile = ${variant} == 6 ? "shore" : "classA"
+*.first.aisMac.shoreSlot = 100
+*.first.asmMac.fixedSchedule = ${variant} == 6 ? \
+    xml("<schedule firstFrame='153722'><advertisement channel='1' slot='1952' timeout='1'/><block channel='2' slot='1953'/></schedule>") : \
+    ${variant} == 5 ? xml("<schedule firstFrame='300000'><block channel='2' slot='250'/></schedule>") : \
+    xml("<schedule endFrame='${endFrame=1,1,153722,153723,300000,1,1 ! variant}'><block channel='2' slot='250'/></schedule>")
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -27,3 +40,6 @@ seed-set = 0
 
 %contains: stdout
 ASM fixed access observations passed
+
+%contains: stdout
+Run statistics: total 7, successful 7

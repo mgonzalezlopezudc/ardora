@@ -312,23 +312,25 @@ def scripted_peer(folder, mode):
     records = [
         (1000, "0e 01 07 00 02"),  # Unknown CR before the offer.
         (1200, "08 01 08 00 01 01 01 00 01 00 01"),  # Unknown RS.
+        (1950, f"08 {stamp} 01 87fa9e816c 3b 00 01 00 3b"),  # Full claim before the first checkpoint leaves.
         (2100, report + " 00 10 10 2b"),  # Adjacent claims are forbidden.
         (2300, report + " 00 10 31 0a"),  # Omits the first octet of the triggering checkpoint.
         (4000, f"0e {stamp} 02"),  # CR crosses the local CS.
         (16000, "0e 01 07 00 02"),  # INET 4.8 reads ahead beyond the horizon.
     ]
     data, packets = replay(folder, mode, "sink", records, "--*.sensor.app[0].ltp.maxRetries=1",
-                           """--*.sensor.app[0].ltp.outages=xml("<outages><gap start='1.02s' end='1.45s'/></outages>")""")
+                           """--*.sensor.app[0].ltp.outages=xml("<outages><gap start='1.02s' end='1.45s'/><gap start='1.99s' end='2.075s'/></outages>")""")
     require([(f.session, f.kind) for f in packets[:4]] == [(7, 14), (8, 8), (7, 15), (8, 9)]
             and packets[2].ns == 1450312000 and packets[3].fields == (1,), "Early control exchange")
-    rest = packets[4:]
-    require(all(f.session == 1791095846 for f in rest) and rest[0].ns == 2000496000
+    require(packets[4].kind == 8 and packets[4].ns < 2075000000, "Missing premature report")
+    rest = packets[5:]
+    require(all(f.session == 1791095846 for f in packets[4:]) and rest[0].ns == 2075496000
             and [f.kind for f in rest] == [0, 0, 0, 3, 8, 8, 3, 12, 14, 15], "Offer lost or invalid repair")
     require(rest[3].fields == rest[6].fields == (1, 48, 11, 2135392492, 0)
             and rest[3].data == rest[6].data and rest[7].fields == (2,), "CP retry or cancellation")
-    expected(data, SENDER, ltpSessions=1, ltpIgnored=2, ltpAttempts=2, ltpConfirmed=0,
+    expected(data, SENDER, ltpSessions=1, ltpIgnored=3, ltpAttempts=2, ltpConfirmed=0,
              ltpCancelled=1, ltpCancelSent=1, ltpCancelAcks=0, ltpDuplicateBlockBytes=11)
-    print("Scripted peer: two invalid reports rejected and crossed cancellation closed", flush=True)
+    print("Scripted peer rejected a premature report and two malformed claims, then closed the crossed cancellation", flush=True)
 
 
 def scripted_sender(folder, mode):

@@ -150,6 +150,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t stoppedDiscards = 0;
     size_t udpSubmitted = 0;
     size_t udpRefused = 0;
+    bool ltpSubmitted = false;
     size_t tcpInterrupted = 0;
 
     BundleUdpCla *getConfiguredUdpCla() const;
@@ -233,6 +234,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void markUdpAttempt(const BundleIdentity& identity);
     size_t countUdpAttemptedRecords() const;
     void recordUdpDisposition(bool submitted);
+    void recordLtpSubmission();
     bool hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const;
     enum class TcpProgress { STARTED, END_SENT, COMPLETED, ABORTED_BEFORE_END };
     void recordTcpProgress(const BundleIdentity& identity, TcpProgress progress);

@@ -830,7 +830,15 @@ class CooperativeDockApp : public DockingPeerApp
         emit(stateSignal, static_cast<intval_t>(state));
     }
 
-    virtual void sendPacket() override {} // Respond to requests only.
+    virtual void processSend() override
+    {
+        // UdpBasicApp starts its periodic sender for every nonempty peer list.
+        // The dock uses that list to authorize requests and only needs the stop event.
+        if (stopTime >= CLOCKTIME_ZERO) {
+            selfMsg->setKind(STOP);
+            scheduleClockEventAt(stopTime, selfMsg);
+        }
+    }
 
     void updateQueue()
     {

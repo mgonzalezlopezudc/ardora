@@ -167,10 +167,12 @@ class FixedAccessProbe : public cSimpleModule, public cListener
             }
         }
         else if (scenario == "designated") {
-            if (variant == 0)
-                ASM_CHECK(broadcasts == std::vector<int64_t>{250});
-            else
+            ASM_CHECK(simTime() >= SimTime(75));
+            ASM_CHECK(advertisements == 0);
+            if (variant == 1 || variant >= 5)
                 ASM_CHECK(broadcasts.empty());
+            else
+                ASM_CHECK(broadcasts == std::vector<int64_t>{250});
         }
         else {
             if (broadcasts.size() != 1)

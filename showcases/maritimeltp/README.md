@@ -90,8 +90,10 @@ bytes and application results. These are run 0 results on the wired link.
 | CancelRetry | None | Losing the first cancellation acknowledgement causes exactly one cancellation retry. |
 | CancelReport | 2.101992 | The sender has a complete claim. The receiver cancels with reason 2 after losing the report acknowledgement and exhausting its retry budget. |
 
-A scripted UDP peer also sends early control packets, two malformed
-reports and a cancellation that crosses the sender's cancellation.
+A scripted UDP peer sends a full claim while the sender is waiting
+for its first contact. The sender ignores the claim because it has yet
+to transmit a checkpoint. The peer then sends two malformed reports
+and a cancellation that crosses the sender's cancellation.
 The sender keeps its scheduled offer, retries the 11-byte checkpoint
 once and stops retrying after acknowledging the peer's cancellation.
 A second script changes the offset and length of a repeated checkpoint
@@ -179,7 +181,14 @@ a bounded subset of [RFC 5326](https://www.rfc-editor.org/rfc/rfc5326.html).
 | §§6.15–6.20, 6.22 | Cancellation requests, acknowledgements, retry and repair limits | CancelRepair, CancelRetry, CancelReport, SenderTie, ReceiverTie, CrossedCancels, scripted peer |
 
 At `startTime` the adapter offers the current live forwarding records
-once to one peer. Each session carries one unfragmented BPv7 bundle as
+once to one peer. If the contact is closed, the adapter waits to encode
+the block until transmission can begin. A bundle admitted at 1 s, offered
+at 3 s and sent at 8 s accumulates 7 s of local residence in its Bundle
+Age block. New arrivals during the gap stay outside the original offer.
+A missing, replaced or expired record at reopening produces no data.
+Retries and repairs use the original transmitted bytes.
+
+Each session carries one unfragmented BPv7 bundle as
 reliable (red) data. The agent retains its copy under its existing store
 policy. Local expiry bounds data retries. The adapter keeps closed session
 IDs to prevent duplicate delivery. `maxSessions` limits distinct IDs

@@ -642,6 +642,8 @@ void AsmMac::loadFixedSchedule()
         if (endFrame <= firstFrame)
             throw cRuntimeError("ASM fixed schedule endFrame must follow firstFrame");
         fixedEnd = int64_t(endFrame) * WINDOW_SLOTS;
+        // A distant UTC end still bounds advertised reservations.
+        fixedExpiry = clock.timerAtSlot(fixedEnd).value_or(SimTime::getMaxTime());
     }
     for (const auto element : schedule->getChildren()) {
         const auto channel = readScheduleField(*element, "channel", 1, 2) - 1;
@@ -688,17 +690,19 @@ void AsmMac::scheduleFixed(int64_t earliest)
         return;
     }
     const auto available = std::max({simTime(), quietUntil, occupiedUntil});
-    auto first = std::max({earliest, fixedStart, clock.slotAt(available)});
-    if (clock.atSlot(first) < available)
-        first++;
+    auto current = clock.slotAt(available);
+    if (clock.atSlot(current) < available)
+        current++;
+    const auto first = std::max({earliest, fixedStart, current});
     auto next = fixedEnd;
     if (advertisement)
         next = std::min(next, nextFixedSlot(first, advertisement->phase, WINDOW_SLOTS, 1));
     if (std::any_of(queue.begin(), queue.end(), [](const Submission& request) { return request.fixed; }))
         for (const auto& block : fixedBlocks)
             next = std::min(next, nextFixedSlot(first, block.phase, fixedSteps[block.incrementCode], block.span));
-    if (next < fixedEnd)
-        rescheduleAt(clock.atSlot(next), fixedScheduler);
+    const auto wake = next < fixedEnd ? clock.timerAtSlot(next) : std::nullopt;
+    if (wake)
+        rescheduleAt(*wake, fixedScheduler);
     else
         cancelEvent(fixedScheduler);
 }
@@ -765,8 +769,8 @@ void AsmMac::scheduleNext(simtime_t earliest)
     for (const auto& request : queue) {
         if (request.expiry != SIMTIME_ZERO)
             wake = std::min(wake, request.expiry);
-        if (request.fixed && fixedEnd != INT64_MAX)
-            wake = std::min(wake, clock.atSlot(fixedEnd));
+        if (request.fixed)
+            wake = std::min(wake, fixedExpiry);
     }
     if (wake == SimTime::getMaxTime())
         return;

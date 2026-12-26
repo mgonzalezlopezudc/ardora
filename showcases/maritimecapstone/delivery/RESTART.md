@@ -183,7 +183,10 @@ checks the complete file against capacity and bundle validity before
 the relay makes it available for forwarding.
 
 The format covers an origin queue of whole bundles before its first
-UDP submission. It excludes TCP sessions, protected traffic, local
+UDP or LTP submission. An LTP offer waiting for its first open contact
+is still unsent. Once transmission begins, export fails even if the agent
+retains a copy while awaiting confirmation or after receiving it.
+The format excludes TCP sessions, protected traffic, local
 services, status reports, fragments and previously retired identities.
 It preserves simulation timestamps. Wall time between executions does
 not age the observations. The file is a simulation artifact and does

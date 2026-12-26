@@ -1,0 +1,29 @@
+%description:
+A passive dock with a zero send interval grants the vehicle's request sent at
+500 ms. Stopping the dock at 250 ms prevents that reply. The CPU limit
+bounds the run if the inherited UDP sender keeps rearming at time zero.
+
+%extraargs: -c PassiveDock -r 0..1
+
+%inifile: omnetpp.ini
+include ../../../../showcases/maritimecooperation/formation-docking.ini
+
+[Config PassiveDock]
+extends = Docking
+cpu-time-limit = 2s
+sim-time-limit = 3s
+*.first.app[0].sendInterval = 0s
+*.first.app[0].stopTime = ${-1s,250ms}
+output-scalar-file = "dock-${runnumber}.sca"
+
+%contains-regex: dock-0.sca
+scalar CooperativeVehicles\.first\.app\[0\] "packets sent" 1\s
+
+%contains-regex: dock-0.sca
+scalar CooperativeVehicles\.second\.app\[0\] "packets received" 1\s
+
+%contains-regex: dock-1.sca
+scalar CooperativeVehicles\.second\.app\[0\] "packets sent" 1\s
+
+%contains-regex: dock-1.sca
+scalar CooperativeVehicles\.first\.app\[0\] "packets sent" 0\s

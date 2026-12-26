@@ -7,6 +7,11 @@ import inet.mobility.base.MovingMobilityBase;
 // 3D underwater mobility model combining commanded vehicle propulsion with a
 // depth-stratified ocean current field (surface Ekman-like exponential shear,
 // deep background flow, and optional tidal oscillation).
+// Tidal displacement integrates the X sine and Y cosine over elapsed time.
+// The surface current uses depth at the start of each step. For changing
+// depth, check convergence as the interval between samples decreases.
+// Constraint walls reflect the combined track of propulsion and drift.
+// At a wall contact the reported velocity points back into the area.
 //
 simple OceanCurrentMobility extends MovingMobilityBase
 {

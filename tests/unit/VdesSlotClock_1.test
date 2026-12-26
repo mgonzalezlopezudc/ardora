@@ -1,6 +1,7 @@
 %description:
 Check UTC slot boundaries and their immediate neighbors against independently
-rounded offsets, including negative slots and an odd POSIX epoch.
+rounded offsets, including negative slots and an odd POSIX epoch. Check
+timer conversion at time zero and the nanosecond clock limit.
 
 %includes:
 #include "ardora/linklayer/vdes/VdesSlotClock.h"
@@ -22,6 +23,9 @@ for (int64_t epoch : {0, 946684801}) {
             const auto boundary = SimTime::fromRaw((anchor * 60 - epoch) * ticks + rounded);
             if (clock.atSlot(slot) != boundary)
                 throw cRuntimeError("Wrong boundary for slot %lld at epoch %lld", (long long)slot, (long long)epoch);
+            const auto timer = clock.timerAtSlot(slot);
+            if (boundary < SIMTIME_ZERO ? timer.has_value() : !timer || *timer != boundary)
+                throw cRuntimeError("Wrong timer for slot %lld at epoch %lld", (long long)slot, (long long)epoch);
             for (int delta : {-1, 0, 1}) {
                 const auto time = boundary + SimTime::fromRaw(delta);
                 if (clock.slotAt(time) != slot - (delta < 0))
@@ -29,6 +33,14 @@ for (int64_t epoch : {0, 946684801}) {
             }
         }
     }
+
+    // The last nanosecond is 9223372036.854775807 s. At each epoch the
+    // next slot lies in that same whole second but exceeds the tick limit.
+    const int64_t lastSlot = epoch == 0 ? 345876451382LL : 381377131419LL;
+    const auto lastTicks = epoch == 0 ? 9223372036853333333LL : 9223372036840000000LL;
+    const auto lastTimer = clock.timerAtSlot(lastSlot);
+    if (!lastTimer || lastTimer->raw() != lastTicks || clock.timerAtSlot(lastSlot + 1))
+        throw cRuntimeError("Wrong last timer slot at epoch %lld", (long long)epoch);
 }
 EV << "UTC slot boundaries verified at scale " << SimTime::getScaleExp() << "\n";
 

@@ -9,7 +9,7 @@ The local ASM MAC uses the station's `fixedSchedule` to decide when it may use f
 </schedule>
 ```
 
-`firstFrame` and `endFrame` are UTC minutes since the POSIX epoch, with an inclusive start and exclusive end. The defaults are frame zero and no expiration. A block's `slot` is its phase within a UTC frame. Channels 1 and 2 mean ASM1 and ASM2. Each block gives one or more consecutive one-slot opportunities. The default `span` is one. `incrementCode` follows M.2092-2 Table 33, with zero repeating the block once per minute. Configure the schedule against the node's `utcEpochSeconds`. A mobile supplies the same block format and omits the shore-only advertisement element.
+`firstFrame` and `endFrame` are UTC minutes since the POSIX epoch, with an inclusive start and exclusive end. The defaults are frame zero and no expiration. The MAC keeps the UTC bounds for advertisements and skips expiry, block and advertisement timers beyond the simulation clock’s range. A block's `slot` is its phase within a UTC frame. Channels 1 and 2 mean ASM1 and ASM2. Each block gives one or more consecutive one-slot opportunities. The default `span` is one. `incrementCode` follows M.2092-2 Table 33, with zero repeating the block once per minute. Configure the schedule against the node's `utcEpochSeconds`. A mobile supplies the same block format and omits the shore-only advertisement element.
 
 The model resolves fixed opportunities against quiet time, actual-RF allowance for a mobile, and AIS equipment admission. A submission can set `requireDesignatedAccess` to require an applicable local schedule. Ordinary Message 2 submissions with no applicable schedule enter RATDMA. Message 0 uses RATDMA.
 
@@ -32,7 +32,7 @@ The Message 7 wire fixture uses an independent Table 33 vector. Link ID 5 carrie
 | Fixture | Observed behavior |
 |---|---|
 | `M20922AsmFatdma.test` | Actual shore RF carries the management frame and fixed shore broadcast. At the mobile, the reservation spans two slots, expires or refreshes as configured, and requires a nearby base position. The independent wire case also rejects a reserved increment with a valid CRC. |
-| `M20922AsmDesignatedAccess.test` | A designated broadcast sends in its assigned slot. The expired designation produces no RF. |
+| `M20922AsmDesignatedAccess.test` | A designated broadcast sends in slot 250 with an ordinary end time and on both sides of the 1 ps clock limit. Expired designations and schedules starting beyond the clock limit produce no ASM transmission. |
 | `M20922AsmShoreRandomAccess.test` | A shore station without a fixed schedule uses autonomous access on clear and reserved maps and avoids the other station's decoded AIS Message 20 blocks. |
 
 The fixture does not yet isolate the missing-Message-4 and candidate tier 3 comparisons requested by the plan.

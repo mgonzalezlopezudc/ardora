@@ -16,6 +16,7 @@ class INET_API OceanCurrentMobility : public MovingMobilityBase
   protected:
     double speed = 0.0;
     Coord commandedVelocity = Coord::ZERO;
+    Coord unfoldedPosition;
     double surfaceZ = 0.0;
     double surfaceCurrentX = 0.0;
     double surfaceCurrentY = 0.0;
@@ -36,6 +37,9 @@ class INET_API OceanCurrentMobility : public MovingMobilityBase
     virtual void setInitialPosition() override;
     virtual void orient() override;
     virtual void move() override;
+    void updateMotion();
+    Coord steadyCurrent(double depthMeters) const;
+    Coord tidalCurrent(double phase) const;
 
   public:
     OceanCurrentMobility() = default;

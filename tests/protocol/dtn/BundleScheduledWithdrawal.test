@@ -1,0 +1,178 @@
+%description:
+Withdraw a scheduled UDP contact independently at the origin and relay.
+Check the retained source copy, the fallback contact, and single application
+delivery even when the relay still sends the original copy.
+
+%file: withdrawal.cc
+#include "../../BundleScheduledTestSupport.h"
+
+namespace BundleScheduledTest {
+
+enum Scenario {
+    HEALTHY, BEFORE_SEND, RELAY_ONLY, DISABLED, BOTH, SOURCE_ONLY, RESTORED,
+    BEFORE_OPEN, AT_OPEN, RESTART, BLOCK_FIRST_BACKUP, UNRELATED, SAME_PEER,
+    EXPIRED, REOPEN
+};
+
+NodePlan makeNodePlan(int scenario, int role)
+{
+    constexpr int64_t SECOND = 1000000000;
+    // 59 B bundle + 28 B IPv4/UDP at 696 bit/s takes one plan second.
+    // The 94 B PPP frame actually takes 752 us on the wire, plus 1 ms delay.
+    constexpr int64_t PPP = 1752000;
+    const bool viaRelay = scenario != BEFORE_SEND;
+    const auto relayStart = (scenario == REOPEN ? 2 : 1) * SECOND;
+    const bool forwarded = scenario == HEALTHY || scenario == SOURCE_ONLY || scenario == RESTORED ||
+                           scenario == UNRELATED || scenario == REOPEN;
+    const bool direct = scenario == BEFORE_SEND || scenario == BOTH || scenario == SOURCE_ONLY ||
+                        scenario == BEFORE_OPEN || scenario == RESTART || scenario == BLOCK_FIRST_BACKUP ||
+                        scenario == SAME_PEER;
+    const bool later = scenario == BLOCK_FIRST_BACKUP;
+    const auto directStart = (later ? 8 : 6) * SECOND;
+    NodePlan plan;
+    if (role == 0) {
+        plan.offers.push_back({0, 1000, 0});
+        if (viaRelay)
+            plan.submissions.push_back({relayStart, "ab", relayStart + SECOND, 5 * SECOND, initialWire, 94});
+        if (direct)
+            plan.submissions.push_back({directStart, later ? "ad2" : "ad", directStart + SECOND,
+                                        directStart + SECOND, initialWire, 94});
+    }
+    else if (role == 1) {
+        if (viaRelay)
+            plan.receptions.push_back({relayStart + PPP, initialWire});
+        if (forwarded)
+            plan.submissions.push_back({4 * SECOND, "bd", 5 * SECOND, 5 * SECOND, initialWire, 94});
+    }
+    else {
+        if (forwarded)
+            plan.receptions.push_back({4 * SECOND + PPP, initialWire});
+        if (direct)
+            plan.receptions.push_back({directStart + PPP, initialWire});
+        if (!plan.receptions.empty())
+            plan.deliveries.push_back({plan.receptions.front().tick, 1000});
+    }
+    return plan;
+}
+
+} // namespace BundleScheduledTest
+
+%prerun-command: cp ../../BundleScheduledFixture.ned fixture.ned
+
+%file: plan.csv
+contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
+ab,ipn:1.0,ipn:2.0,1,3,696,0
+bd,ipn:2.0,ipn:3.0,4,5,696,0
+ad,ipn:1.0,ipn:3.0,6,7,696,0
+ad2,ipn:1.0,ipn:3.0,8,9,696,0
+late,ipn:1.0,ipn:3.0,11,12,696,0.001
+%file: same-peer.csv
+contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
+ab,ipn:1.0,ipn:2.0,1,2,696,0
+ab2,ipn:1.0,ipn:2.0,2,3,696,0
+bd,ipn:2.0,ipn:3.0,4,5,696,0
+bd2,ipn:2.0,ipn:3.0,5,6,696,0
+ad,ipn:1.0,ipn:3.0,6,7,696,0
+%file: notices.xml
+<updates>
+    <run0/>
+    <run1>
+        <set-param t="0.5s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run1>
+    <run2>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run2>
+    <run3>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run3>
+    <run4>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run4>
+    <run5>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run5>
+    <run6>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="3s" module="origin.app[0].cla" par="withdrawnContacts" value=""/>
+    </run6>
+    <run7>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="3.999999999s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run7>
+    <run8>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="4s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run8>
+    <run9>
+        <!-- The source adapter learns the withdrawal while stopped. -->
+        <shutdown t="1.5s" module="origin.app[0].cla"/>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <startup t="5s" module="origin.app[0].cla"/>
+    </run9>
+    <run10>
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <!-- Retain the original notice time while withdrawing the first backup. -->
+        <set-param t="5s" module="origin.app[0].cla" par="withdrawnContacts" value="bd ad"/>
+    </run10>
+    <run11>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="ad"/>
+    </run11>
+    <run12>
+        <!-- ab2 and bd2 look faster than ad, but would revisit the same peer. -->
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd bd2"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd"/>
+    </run12>
+    <run13>
+        <!-- The only remaining route predicts arrival at the first expired tick. -->
+        <set-param t="2s" module="relay.app[0].cla" par="withdrawnContacts" value="bd"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value="bd ad ad2"/>
+    </run13>
+    <run14>
+        <!-- No route at first. Reopening ab leaves exactly enough capacity. -->
+        <set-param t="0.5s" module="origin.app[0].cla" par="withdrawnContacts" value="ab ad ad2"/>
+        <set-param t="2s" module="origin.app[0].cla" par="withdrawnContacts" value=""/>
+    </run14>
+</updates>
+
+%inifile: omnetpp.ini
+include ../../BundleScheduledFixture.ini
+
+[General]
+network = BundleScheduledFixture
+simtime-resolution = ns
+sim-time-limit = 13s
+output-scalar-file = "results/case-${case}.sca"
+cmdenv-express-mode = false
+*.origin.app[0].scenario = ${case=0..14}
+*.scenarioManager.script = xmldoc("notices.xml", "/updates/run${case}")
+*.origin.app[0].cla.recoverWithdrawnRoute = ${case} >= 2 && ${case} != 3
+*.relay.app[0].cla.scheduledRouting = true
+*.receiver.app[0].cla.scheduledRouting = true
+*.origin.app[0].cla.peers = "relay%ppp0 9020 87 receiver%ppp1 9030 87"
+*.relay.app[0].cla.peers = "origin%ppp0 9010 87 receiver%ppp0 9030 87"
+*.receiver.app[0].cla.peers = "origin%ppp1 9010 87 relay%ppp1 9020 87"
+*.origin.app[0].cla.scheduledPeerNodes = "ipn:2.0 ipn:3.0"
+*.relay.app[0].cla.scheduledPeerNodes = "ipn:1.0 ipn:3.0"
+*.receiver.app[0].cla.scheduledPeerNodes = "ipn:1.0 ipn:2.0"
+**.cla.contactPlanFile = ${case} == 12 ? "same-peer.csv" : "plan.csv"
+
+%extraargs: -r 0..14
+
+%contains: stdout
+Run statistics: total 15, successful 15
+%contains: results/case-1.sca
+scalar BundleScheduledFixture.origin.app[0].cla scheduledRecoveries 0
+%contains: results/case-3.sca
+scalar BundleScheduledFixture.relay.app[0].agent expired 1
+%contains: results/case-4.sca
+scalar BundleScheduledFixture.origin.app[0].agent expired 1
+%contains: results/case-4.sca
+scalar BundleScheduledFixture.origin.app[0].cla scheduledRecoveries 1
+%contains: results/case-5.sca
+scalar BundleScheduledFixture.receiver.app[0].agent duplicates 1
+%contains: results/case-13.sca
+scalar BundleScheduledFixture.origin.app[0].agent expired 1

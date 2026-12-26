@@ -6,6 +6,11 @@ intended for its neighbour. At Axial Seamount a satellite receives a
 reading that may never reach shore. Pick a place, watch the exchange
 and check which application actually received the message.
 
+Download the :download:`illustrated guide (PDF, 25 MB) <../Four-places-at-sea.pdf>`
+to follow the exchanges offline. Print pages 3–6 for one comparison per
+place, or use the event index on page 2 to jump to any of the 20 Qtenv
+captures.
+
 .. list-table::
    :widths: 50 50
    :class: borderless

@@ -100,6 +100,45 @@ arrives at 479.466 s. In ``Replay``, an old issue follows the cancellation.
 Check that the old issue cannot reopen the warning. In ``TwoAgencies``,
 a different authority's notice with the same number survives.
 
+Ask when the controller changes
+-------------------------------
+
+Compare ``Recovery`` with ``AutoRecovery``. In the first exercise
+the ship waits for a preset time. In the second it asks the new
+station as soon as the terrestrial VDE controller changes and a warning
+is still active. The same ship clears the warning **81.6 s earlier**
+on this track.
+
+.. figure:: warning-handover.svg
+   :width: 100%
+   :alt: The western grant becomes unusable at the change of station. East acknowledges the query at 395.546 s and delivers the cancellation at 397.866 s.
+
+   The ship hears the western fragments after the change. The western
+   grant belonged to the previous controller. East needs a fresh grant
+   to send the cancellation.
+
+From ``showcases/maritimeservices``, run
+``ardora --release -u Qtenv -c AutoRecovery -r 0``. Watch the ship's
+application while the two shore stations transmit. At 388.8 s the ship
+queues the query. It first goes on air at 394.08 s. The reply at
+395.546 s acknowledges the query. The ship clears the warning only
+when it receives the matching cancellation at 397.866 s.
+
+Try ``AutoNoFile`` next. East acknowledges the request but has no
+dataset to return. The warning stays active at 720 s. In
+``AutoEarlier``, west submits the cancellation one second earlier.
+The ship clears it before changing station and sends no query.
+
+Enable this application policy with
+``*.ship.terApp.queryOnHandover = true``. It applies to a direct
+change between controllers. Initial acquisition and reception after
+a gap with no selected controller do not trigger it. The station
+returns one configured file. A ship with several warnings cannot
+assume that this file covers them all.
+
+Check what the bridge received
+------------------------------
+
 The ``Routes`` exercise asks whether the bridge opened a route upload.
 Look at the route edition and the opening receipt separately. In
 ``NoReceipt`` the receiver installs edition 2 while the sender sees no

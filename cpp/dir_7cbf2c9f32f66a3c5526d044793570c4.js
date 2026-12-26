@@ -17,6 +17,7 @@ var dir_7cbf2c9f32f66a3c5526d044793570c4 =
     [ "BundleUdpCla.cc", "BundleUdpCla_8cc.html", "BundleUdpCla_8cc" ],
     [ "BundleUdpCla.h", "BundleUdpCla_8h.html", null ],
     [ "IBundleSecurity.h", "IBundleSecurity_8h.html", null ],
+    [ "LtpSegment.h", "LtpSegment_8h.html", "LtpSegment_8h" ],
     [ "Tcpclv4StreamFramer.cc", "Tcpclv4StreamFramer_8cc.html", "Tcpclv4StreamFramer_8cc" ],
     [ "Tcpclv4StreamFramer.h", "Tcpclv4StreamFramer_8h.html", null ]
 ];

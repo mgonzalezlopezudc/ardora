@@ -13,7 +13,6 @@ var namespaceinet_1_1vdes_1_1asm__ =
       [ "readSigned", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#a800d11d2c16bb2667be62a64df37f191", null ],
       [ "writeData", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#ae15d7c84aa2d4308551dcf213d05c216", null ],
       [ "writeSigned", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#a68135b103b2776bf2d4cd4d46ce2e77f", null ],
-      [ "commonHeaderBits", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#a47d2073a537c360a3502c17b6cc7b0b9", null ],
       [ "halfCircle", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#a464ae0ac0299b82c95e6148209bc5f77", null ],
       [ "identifierBits", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#aa84e0c0fa555f9dd6bb647097d948343", null ],
       [ "quarterCircle", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#af4b6758eec4cba31f10a0d4d686d0ded", null ]
@@ -21,6 +20,7 @@ var namespaceinet_1_1vdes_1_1asm__ =
     [ "anonymous_namespace{AsmFrameCodec.cc}", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html", [
       [ "decodeFrame", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#a72892dbaa9606078477a93a331c2afcc", null ],
       [ "encodeFrame", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#a321867fcbd9a4d33b239673b65b14411", null ],
+      [ "isAsmLink", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#ad93770ed26ea2b3f73de4667218d6a44", null ],
       [ "readPrefix", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#a72643e8da145a21363f72c8fab359ea9", null ]
     ] ],
     [ "anonymous_namespace{AsmMac.cc}", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html", [

@@ -94,8 +94,8 @@ $(function(){initNavTree('BridgeNmeaApp_8cc.html','',''); });
   <div class="headertitle"><div class="title">BridgeNmeaApp.cc File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;cstdio&gt;</code><br />
-<code>#include &lt;set&gt;</code><br />
+<div class="textblock"><code>#include &lt;set&gt;</code><br />
+<code>#include &quot;<a class="el" href="AisNmeaEncoder_8h_source.html">ardora/applications/ais/AisNmeaEncoder.h</a>&quot;</code><br />
 <code>#include &quot;inet/applications/base/ApplicationBase.h&quot;</code><br />
 <code>#include &quot;inet/common/TimeTag_m.h&quot;</code><br />
 <code>#include &quot;inet/common/packet/Packet.h&quot;</code><br />
@@ -104,7 +104,7 @@ $(function(){initNavTree('BridgeNmeaApp_8cc.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for BridgeNmeaApp.cc:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="BridgeNmeaApp_8cc__incl.svg" width="1122" height="166"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="BridgeNmeaApp_8cc__incl.svg" width="1232" height="242"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -118,14 +118,13 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a194e7eebf5d10920646a08fe9383fb1d" id="r_a194e7eebf5d10920646a08fe9383fb1d"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a194e7eebf5d10920646a08fe9383fb1d">inet::anonymous_namespace{BridgeNmeaApp.cc}::checksum</a> (const std::string &amp;body)</td></tr>
 <tr class="memitem:aa20cad6ae1e24845c91c5aea30101cc1" id="r_aa20cad6ae1e24845c91c5aea30101cc1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#aa20cad6ae1e24845c91c5aea30101cc1">inet::anonymous_namespace{BridgeNmeaApp.cc}::validDatagram</a> (const std::string &amp;data)</td></tr>
 <tr class="memitem:aba9fd60fc40a57fb923664b51f66c0a1" id="r_aba9fd60fc40a57fb923664b51f66c0a1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet.html#aba9fd60fc40a57fb923664b51f66c0a1">inet::Define_Module</a> (<a class="el" href="classinet_1_1BridgeNmeaApp.html">BridgeNmeaApp</a>)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a48a2b972afa32eb6f4b9d481d8633a40" id="r_a48a2b972afa32eb6f4b9d481d8633a40"><td class="memItemLeft" align="right" valign="top">const std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40">inet::anonymous_namespace{BridgeNmeaApp.cc}::source</a> = &quot;s:AI0001&quot;</td></tr>
-<tr class="memitem:a1939ed234a7a798cdb240575fdf997a1" id="r_a1939ed234a7a798cdb240575fdf997a1"><td class="memItemLeft" align="right" valign="top">const std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a1939ed234a7a798cdb240575fdf997a1">inet::anonymous_namespace{BridgeNmeaApp.cc}::prefix</a> = std::string(&quot;UdPbC&quot;, 6) + &quot;\\&quot; + <a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40">source</a> + <a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a194e7eebf5d10920646a08fe9383fb1d">checksum</a>(<a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40">source</a>) + &quot;\\&quot;</td></tr>
+<tr class="memitem:a1939ed234a7a798cdb240575fdf997a1" id="r_a1939ed234a7a798cdb240575fdf997a1"><td class="memItemLeft" align="right" valign="top">const std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a1939ed234a7a798cdb240575fdf997a1">inet::anonymous_namespace{BridgeNmeaApp.cc}::prefix</a> = std::string(&quot;UdPbC&quot;, 6) + &quot;\\&quot; + <a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40">source</a> + <a class="el" href="classinet_1_1ais_1_1AisNmeaEncoder.html#a683290cdf4a0af21888b6b64f2ad327a">ais::AisNmeaEncoder::checksum</a>(<a class="el" href="namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40">source</a>) + &quot;\\&quot;</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

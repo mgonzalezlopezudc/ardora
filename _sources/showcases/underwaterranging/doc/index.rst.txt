@@ -164,7 +164,7 @@ the next ``ranging deadline`` event in the Cmdenv log.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
-   :lines: 105-118
+   :start-at: [Config DbrIdeal]
 
 The adapter passes a valid depth estimate to the forwarding application.
 Both ``DbrReplayBias`` and ``DbrLive`` specify 4 m, but only the replay

@@ -73,21 +73,6 @@
 </span><div style="clear: both;"/>
 <p>(no description)</p>
 <img src="ardora.showcases.maritime.osg.underwater.OceanSurvey-type.png" width="304" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html" title="visualizer : MaritimeOsgVisualizer
-
-A trackball scene with animated water and an illustrative seabed.
-
-Source:
-visualizer: MaritimeOsgVisualizer {
-    @display(&quot;p=30,30&quot;);
-}" alt="visualizer : MaritimeOsgVisualizer
-
-A trackball scene with animated water and an illustrative seabed.
-
-Source:
-visualizer: MaritimeOsgVisualizer {
-    @display(&quot;p=30,30&quot;);
-}" coords="0,50,64,115">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -188,18 +173,55 @@ Source:
 sensor[3]: StandardHost {
     @display(&quot;p=45,265,row,105;i=ardora/detailed/sensor&quot;);
 }" coords="15,278,79,357">
+<area shape="rect" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html" title="visualizer : MaritimeOsgVisualizer
+
+A trackball scene with animated water and an illustrative seabed.
+
+Source:
+visualizer: MaritimeOsgVisualizer {
+    @display(&quot;p=30,30&quot;);
+}" alt="visualizer : MaritimeOsgVisualizer
+
+A trackball scene with animated water and an illustrative seabed.
+
+Source:
+visualizer: MaritimeOsgVisualizer {
+    @display(&quot;p=30,30&quot;);
+}" coords="0,50,64,115">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritime.osg.underwater.OceanSurvey-usage.png" width="713" height="114" usemap="#ardora.showcases.maritime.osg.underwater.OceanSurvey-usage"/>
+<img src="ardora.showcases.maritime.osg.underwater.OceanSurvey-usage.png" width="180" height="114" usemap="#ardora.showcases.maritime.osg.underwater.OceanSurvey-usage"/>
 <map id="ardora.showcases.maritime.osg.underwater.OceanSurvey-usage" name="ardora.showcases.maritime.osg.underwater.OceanSurvey-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritime.osg.underwater.OceanSurvey.html" target="_parent" title="Network OceanSurvey" alt="" coords="327,6,434,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html" target="_parent" title="Simple Module MaritimeOsgVisualizer" alt="" coords="196,81,365,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="390,81,574,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="598,81,707,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritime.osg.underwater.OceanSurvey.html" target="_parent" title="Network OceanSurvey" alt="" coords="37,6,144,33"/>
+<area shape="rect" id="node2" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html" target="_parent" title="Simple Module MaritimeOsgVisualizer" alt="" coords="6,81,175,109"/>
 </map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritime.osg.underwater.OceanSurvey-inheritance.png" width="135" height="114" usemap="#ardora.showcases.maritime.osg.underwater.OceanSurvey-inheritance"/>
+<map id="ardora.showcases.maritime.osg.underwater.OceanSurvey-inheritance" name="ardora.showcases.maritime.osg.underwater.OceanSurvey-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritime.osg.underwater.OceanSurvey.html" target="_parent" title="Network OceanSurvey" alt="" coords="14,81,121,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.maritime.SurveyTopology.html" target="_parent" title="Compound Module SurveyTopology" alt="" coords="6,6,130,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.SurveyTopology" href="ardora.showcases.maritime.SurveyTopology.html">SurveyTopology</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The hosts in telemetry.ini share an acoustic channel in both survey views.
+Each derived network adds its visualizer last. It subscribes at INITSTAGE_LOCAL,
+before the hosts emit their first positions at INITSTAGE_SINGLE_MOBILITY.</p>
+</td>
+   </tr>
+</table>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>
@@ -225,274 +247,6 @@ Unresolved types are missing from the diagram.</p>
       <th class="type">Type</th>
       <th class="defaultvalue">Default value</th>
       <th class="description">Description</th>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayStringTextFormat</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.visualizationTargetModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.visualizationSubjectModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.tags</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Tag added to each visualization for disambiguation in the runtime environment</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.vesselFilter</td>
-      <td>string</td>
-      <td>"**.vessel[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.buoyFilter</td>
-      <td>string</td>
-      <td>"**.buoy[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.vehicleFilter</td>
-      <td>string</td>
-      <td>"**.vehicle[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.sensorFilter</td>
-      <td>string</td>
-      <td>"**.sensor[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.minX</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.minY</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.extentX</td>
-      <td>double</td>
-      <td>300m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.extentY</td>
-      <td>double</td>
-      <td>300m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.surfaceZ</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.depth</td>
-      <td>double</td>
-      <td>120m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.trailLength</td>
-      <td>int</td>
-      <td>500</td>
-      <td>
-<p>Maximum position samples per track, zero disables trails</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.animationSpeed</td>
-      <td>double</td>
-      <td>1</td>
-      <td>
-<p>Simulation seconds per animation second, zero leaves speed unchanged</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeX</td>
-      <td>double</td>
-      <td>30m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeY</td>
-      <td>double</td>
-      <td>-340m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeZ</td>
-      <td>double</td>
-      <td>-18m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.startWithOverview</td>
-      <td>bool</td>
-      <td>false</td>
-      <td>
-<p>Frame the survey volume and show contacts through the water surface</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.approachTime</td>
-      <td>double</td>
-      <td>5s</td>
-      <td>
-<p>Time to move from the overview to a followed contact</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.followMobility</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Path relative to this visualizer, empty for fixed world</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.radioMediumModule</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Optional source of acoustic transmission wavefronts</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalMediumModule</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Optional source of directional underwater optical beam cones</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamHalfAngle</td>
-      <td>double</td>
-      <td>20deg</td>
-      <td>
-<p>Half-angle of rendered optical beam cones</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamLength</td>
-      <td>double</td>
-      <td>25m</td>
-      <td>
-<p>Visual reach of rendered optical beam cones</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamPersistence</td>
-      <td>double</td>
-      <td>1.2s</td>
-      <td>
-<p>How long an optical beam cone remains visible after transmission</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayDtnTransfers</td>
-      <td>bool</td>
-      <td>false</td>
-      <td>
-<p>Render 3D custody beacons and transfer arcs for DTN bundles</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.dtnTransferPersistence</td>
-      <td>double</td>
-      <td>3.0s</td>
-      <td>
-<p>How long a DTN custody transfer arc remains visible</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayRanging</td>
-      <td>bool</td>
-      <td>false</td>
-      <td>
-<p>Render 3D live estimated-position markers and error vectors for ranging fixes</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.rangingPersistence</td>
-      <td>double</td>
-      <td>3.0s</td>
-      <td>
-<p>How long a live ranging fix marker remains visible after update</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.modelScale</td>
-      <td>double</td>
-      <td>1</td>
-      <td>
-<p>Scales contact artwork only</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayLabels</td>
-      <td>bool</td>
-      <td>true</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayReceptions</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Highlight active and completed receptions when radioMediumModule is set</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayLegend</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Show a color-coded overlay legend in the lower left when overlays are active</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayTicker</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Show recent acoustic packet events in the lower left when radioMediumModule is set</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.receptionPersistence</td>
-      <td>double</td>
-      <td>1.5s</td>
-      <td>
-<p>How long a completed reception highlight remains visible</p>
-</td>
    </tr>
    <tr>
       <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
@@ -2760,33 +2514,283 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 <p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.vesselFilter</td>
+      <td>string</td>
+      <td>"**.vessel[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.buoyFilter</td>
+      <td>string</td>
+      <td>"**.buoy[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.vehicleFilter</td>
+      <td>string</td>
+      <td>"**.vehicle[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.sensorFilter</td>
+      <td>string</td>
+      <td>"**.sensor[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.minX</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.minY</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.extentX</td>
+      <td>double</td>
+      <td>300m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.extentY</td>
+      <td>double</td>
+      <td>300m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.surfaceZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.depth</td>
+      <td>double</td>
+      <td>120m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.trailLength</td>
+      <td>int</td>
+      <td>500</td>
+      <td>
+<p>Maximum position samples per track, zero disables trails</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.animationSpeed</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Simulation seconds per animation second, zero leaves speed unchanged</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeX</td>
+      <td>double</td>
+      <td>30m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeY</td>
+      <td>double</td>
+      <td>-340m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.eyeZ</td>
+      <td>double</td>
+      <td>-18m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.startWithOverview</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Frame the survey volume and show contacts through the water surface</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.approachTime</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time to move from the overview to a followed contact</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.followMobility</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path relative to this visualizer, empty for fixed world</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.radioMediumModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional source of acoustic transmission wavefronts</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalMediumModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional source of directional underwater optical beam cones</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamHalfAngle</td>
+      <td>double</td>
+      <td>20deg</td>
+      <td>
+<p>Half-angle of rendered optical beam cones</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamLength</td>
+      <td>double</td>
+      <td>25m</td>
+      <td>
+<p>Visual reach of rendered optical beam cones</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.opticalBeamPersistence</td>
+      <td>double</td>
+      <td>1.2s</td>
+      <td>
+<p>How long an optical beam cone remains visible after transmission</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayDtnTransfers</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Render 3D custody beacons and transfer arcs for DTN bundles</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.dtnTransferPersistence</td>
+      <td>double</td>
+      <td>3.0s</td>
+      <td>
+<p>How long a DTN custody transfer arc remains visible</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayRanging</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Render 3D live estimated-position markers and error vectors for ranging fixes</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.rangingPersistence</td>
+      <td>double</td>
+      <td>3.0s</td>
+      <td>
+<p>How long a live ranging fix marker remains visible after update</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.modelScale</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Scales contact artwork only</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayLabels</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayReceptions</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Highlight active and completed receptions when radioMediumModule is set</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayLegend</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Show a color-coded overlay legend in the lower left when overlays are active</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.displayTicker</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Show recent acoustic packet events in the lower left when radioMediumModule is set</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">visualizer</a>.receptionPersistence</td>
+      <td>double</td>
+      <td>1.5s</td>
+      <td>
+<p>How long a completed reception highlight remains visible</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">OceanSurvey</span><span style="color: #1a1a1a; font-style: italic; ">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">OceanSurvey</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SurveyTopology</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=300,300&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeOsgVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=30,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=140,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">vessel</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=51,183;i=ardora/detailed/research_vessel&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">buoy</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=231,210;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">vehicle</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=66,93;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=45,265,row,105;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

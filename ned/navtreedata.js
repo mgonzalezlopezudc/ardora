@@ -193,6 +193,7 @@ var NAVTREE =
       [`ardora.linklayer.acoustic`, `packages.html#ardora_linklayer_acoustic`, [
         [`AcousticCsmaInterface`, `ardora.linklayer.acoustic.AcousticCsmaInterface.html`, null],
         [`AcousticInterface`, `ardora.linklayer.acoustic.AcousticInterface.html`, null],
+        [`AcousticInterfaceBase`, `ardora.linklayer.acoustic.AcousticInterfaceBase.html`, null],
         [`AcousticSlottedAlohaInterface`, `ardora.linklayer.acoustic.AcousticSlottedAlohaInterface.html`, null],
         [`AcousticSlottedAlohaMac`, `ardora.linklayer.acoustic.AcousticSlottedAlohaMac.html`, null],
         [`AcousticTdmaInterface`, `ardora.linklayer.acoustic.AcousticTdmaInterface.html`, null],
@@ -377,6 +378,9 @@ var NAVTREE =
         [`MeasuredAckingMac`, `ardora.showcases.acousticnetwork.MeasuredAckingMac.html`, null],
         [`MeasuredCsmaCaMac`, `ardora.showcases.acousticnetwork.MeasuredCsmaCaMac.html`, null],
       ] ],
+      [`ardora.showcases.ais`, `packages.html#ardora_showcases_ais`, [
+        [`AisMonitorBase`, `ardora.showcases.ais.AisMonitorBase.html`, null],
+      ] ],
       [`ardora.showcases.ais.phy`, `packages.html#ardora_showcases_ais_phy`, [
         [`AisPhyMonitor`, `ardora.showcases.ais.phy.AisPhyMonitor.html`, null],
         [`AisPhyShowcase`, `ardora.showcases.ais.phy.AisPhyShowcase.html`, null],
@@ -413,6 +417,9 @@ var NAVTREE =
       ] ],
       [`ardora.showcases.janus.battery`, `packages.html#ardora_showcases_janus_battery`, [
         [`JanusBattery`, `ardora.showcases.janus.battery.JanusBattery.html`, null],
+      ] ],
+      [`ardora.showcases.maritime`, `packages.html#ardora_showcases_maritime`, [
+        [`SurveyTopology`, `ardora.showcases.maritime.SurveyTopology.html`, null],
       ] ],
       [`ardora.showcases.maritime.canvas.underwater`, `packages.html#ardora_showcases_maritime_canvas_underwater`, [
         [`AcousticSurvey`, `ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html`, null],
@@ -710,6 +717,7 @@ var NAVTREE =
       [`AcousticFamaMac`, `ardora.linklayer.acousticfama.AcousticFamaMac.html`, null],
       [`AcousticFeedbackSource`, `ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource.html`, null],
       [`AcousticInterface`, `ardora.linklayer.acoustic.AcousticInterface.html`, null],
+      [`AcousticInterfaceBase`, `ardora.linklayer.acoustic.AcousticInterfaceBase.html`, null],
       [`AcousticListenSchedule`, `ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html`, null],
       [`AcousticMultipathAnalogModel`, `ardora.physicallayer.wireless.acoustic.AcousticMultipathAnalogModel.html`, null],
       [`AcousticMultipathMeasurement`, `ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html`, null],
@@ -741,6 +749,7 @@ var NAVTREE =
       [`AisFootprintMonitor`, `ardora.showcases.ais.space.AisFootprintMonitor.html`, null],
       [`AisMac`, `ardora.linklayer.ais.AisMac.html`, null],
       [`AisMeasurementObserver`, `ardora.applications.ais.measurement.AisMeasurementObserver.html`, null],
+      [`AisMonitorBase`, `ardora.showcases.ais.AisMonitorBase.html`, null],
       [`AisNmeaRecorder`, `ardora.applications.ais.AisNmeaRecorder.html`, null],
       [`AisNmeaUdpApp`, `ardora.applications.aisnmealive.AisNmeaUdpApp.html`, null],
       [`AisPhyMonitor`, `ardora.showcases.ais.phy.AisPhyMonitor.html`, null],
@@ -883,6 +892,7 @@ var NAVTREE =
       [`SphericalEarthDiffractionPathLoss`, `ardora.physicallayer.wireless.common.pathloss.SphericalEarthDiffractionPathLoss.html`, null],
       [`SurveyContact`, `ardora.showcases.visualizer.canvas.maritime.SurveyContact.html`, null],
       [`SurveyPropulsionEnergyConsumer`, `ardora.power.consumer.SurveyPropulsionEnergyConsumer.html`, null],
+      [`SurveyTopology`, `ardora.showcases.maritime.SurveyTopology.html`, null],
       [`SwarmDtnBuoy`, `ardora.showcases.maritimeswarm.SwarmDtnBuoy.html`, null],
       [`SwarmDtnShore`, `ardora.showcases.maritimeswarm.SwarmDtnShore.html`, null],
       [`SyntheticRangeReplay`, `ardora.applications.ranging.SyntheticRangeReplay.html`, null],
@@ -1209,6 +1219,7 @@ var NAVTREE =
       [`showcases/acousticmobilereplay/MobileChannelReplay.ned`, `showcases-acousticmobilereplay-MobileChannelReplay.ned.html`, null],
       [`showcases/acousticmodems/ModemTimingSweep.ned`, `showcases-acousticmodems-ModemTimingSweep.ned.html`, null],
       [`showcases/acousticnetwork/MeasuredMac.ned`, `showcases-acousticnetwork-MeasuredMac.ned.html`, null],
+      [`showcases/ais/AisMonitorBase.ned`, `showcases-ais-AisMonitorBase.ned.html`, null],
       [`showcases/ais/phy/AisPhyShowcase.ned`, `showcases-ais-phy-AisPhyShowcase.ned.html`, null],
       [`showcases/ais/space/AisFootprint.ned`, `showcases-ais-space-AisFootprint.ned.html`, null],
       [`showcases/ais/trafficdensity/AisTrafficDensity.ned`, `showcases-ais-trafficdensity-AisTrafficDensity.ned.html`, null],
@@ -1227,6 +1238,7 @@ var NAVTREE =
       [`showcases/maritime/canvas/vdes/CoastalTraffic.ned`, `showcases-maritime-canvas-vdes-CoastalTraffic.ned.html`, null],
       [`showcases/maritime/osg/underwater/OceanSurvey.ned`, `showcases-maritime-osg-underwater-OceanSurvey.ned.html`, null],
       [`showcases/maritime/osg/vdes/VdesRoadstead.ned`, `showcases-maritime-osg-vdes-VdesRoadstead.ned.html`, null],
+      [`showcases/maritime/SurveyTopology.ned`, `showcases-maritime-SurveyTopology.ned.html`, null],
       [`showcases/maritimecapstone/access/AdaptiveAccess.ned`, `showcases-maritimecapstone-access-AdaptiveAccess.ned.html`, null],
       [`showcases/maritimecapstone/delivery/FeedbackObservatory.ned`, `showcases-maritimecapstone-delivery-FeedbackObservatory.ned.html`, null],
       [`showcases/maritimecapstone/delivery/RestartObservatory.ned`, `showcases-maritimecapstone-delivery-RestartObservatory.ned.html`, null],
@@ -1361,6 +1373,7 @@ var NAVTREE =
       [`src/ardora/applications/vdes/VdeTrafficApp.ned`, `src-ardora-applications-vdes-VdeTrafficApp.ned.html`, null],
       [`src/ardora/linklayer/acoustic/AcousticCsmaInterface.ned`, `src-ardora-linklayer-acoustic-AcousticCsmaInterface.ned.html`, null],
       [`src/ardora/linklayer/acoustic/AcousticInterface.ned`, `src-ardora-linklayer-acoustic-AcousticInterface.ned.html`, null],
+      [`src/ardora/linklayer/acoustic/AcousticInterfaceBase.ned`, `src-ardora-linklayer-acoustic-AcousticInterfaceBase.ned.html`, null],
       [`src/ardora/linklayer/acoustic/AcousticSlottedAlohaInterface.ned`, `src-ardora-linklayer-acoustic-AcousticSlottedAlohaInterface.ned.html`, null],
       [`src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.ned`, `src-ardora-linklayer-acoustic-AcousticSlottedAlohaMac.ned.html`, null],
       [`src/ardora/linklayer/acoustic/AcousticTdmaInterface.ned`, `src-ardora-linklayer-acoustic-AcousticTdmaInterface.ned.html`, null],

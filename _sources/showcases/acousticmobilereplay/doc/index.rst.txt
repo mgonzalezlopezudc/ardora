@@ -80,7 +80,8 @@ coordinate alone never proves that the acoustic link geometry has changed.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
-   :lines: 38-49
+   :start-at: [Config Imported]
+   :end-before: [Config Analytical]
 
 In ``Imported``, the radio medium owns the channel dataset and maps endpoint
 ``a`` to the surveyor radio and endpoint ``b`` to the logger radio. Each

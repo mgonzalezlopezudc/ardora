@@ -72,7 +72,7 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 
-<p>Listen on both AIS channels without scheduling any transmissions.</p>
+<p>Each receiver has its own MMSI in the observation file.</p>
 <img src="ardora.showcases.ais.space.AisFootprintMonitor-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
@@ -151,26 +151,14 @@ radio: AisRadioPort {
     @display(&quot;p=320,365&quot;);
 }" coords="302,385,346,450">
 </map>
-<h3 class="subtitle">Usage diagram</h3>
-<p>The following diagram shows usage relationships between types.
-Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.space.AisFootprintMonitor-usage.png" width="574" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-usage"/>
-<map id="ardora.showcases.ais.space.AisFootprintMonitor-usage" name="ardora.showcases.ais.space.AisFootprintMonitor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="215,81,364,109"/>
-<area shape="rect" id="node2" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="6,157,110,185"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="135,157,213,185"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="238,157,342,185"/>
-<area shape="rect" id="node5" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="366,157,438,185"/>
-<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="462,157,568,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="240,6,339,33"/>
-</map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.space.AisFootprintMonitor-inheritance.png" width="160" height="114" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-inheritance"/>
+<img src="ardora.showcases.ais.space.AisFootprintMonitor-inheritance.png" width="160" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-inheritance"/>
 <map id="ardora.showcases.ais.space.AisFootprintMonitor-inheritance" name="ardora.showcases.ais.space.AisFootprintMonitor-inheritance">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="6,6,155,33"/>
-<area shape="rect" id="node2" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="8,81,153,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="6,81,155,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="8,157,153,185"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.AisMonitorBase.html" target="_parent" title="Compound Module AisMonitorBase" alt="" coords="19,6,142,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -202,6 +190,21 @@ Unresolved types are missing from the diagram.</p>
 </td>
    </tr>
 </table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.AisMonitorBase" href="ardora.showcases.ais.AisMonitorBase.html">AisMonitorBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+</td>
+   </tr>
+</table>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>
@@ -210,12 +213,12 @@ Unresolved types are missing from the diagram.</p>
       <th class="defaultvalue">Default value</th>
       <th class="description">Description</th>
    </tr>
-   <tr class="local">
+   <tr class="inherited">
       <td>mmsi</td>
       <td>int</td>
       <td></td>
       <td>
-<p>Identifies this listener in the observation file.</p>
+<p>Maritime Mobile Service Identity of this receiver.</p>
 </td>
    </tr>
 </table>
@@ -448,38 +451,9 @@ Unresolved types are missing from the diagram.</p>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #a9a9a9; font-style: italic; ">// Listen on both AIS channels without scheduling any transmissions.
-</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisFootprintMonitor</span><span style="color: #1a1a1a; font-style: italic; ">
+<span style="color: #a9a9a9; font-style: italic; ">// Each receiver has its own MMSI in the observation file.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisFootprintMonitor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisMonitorBase</span><span style="color: #1a1a1a; font-style: italic; ">
 {
-    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Identifies this listener in the observation file.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=500,450;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisReporting</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; ">geographicCoordinateSystemModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMac</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;scripted&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,225&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioPort</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.radioMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,365&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transmitIn</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">reportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #8b0000; font-weight: bold; ">..</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveOut</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">] </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">];
-        }
 }
 
 </span></pre>

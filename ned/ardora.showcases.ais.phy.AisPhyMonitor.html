@@ -74,21 +74,23 @@
 
 <p>A shore receiver which listens on both AIS channels without scheduling transmissions.</p>
 <img src="ardora.showcases.ais.phy.AisPhyMonitor-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
-[from inet] ↗
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
-Mobility module for stationary nodes.
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
 
 Source:
-mobility: StationaryMobility {
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
     @display(&quot;p=100,100;is=s&quot;);
-}" alt="mobility : StationaryMobility
-[from inet] ↗
+}" alt="mobility : like IMobility
 
-Mobility module for stationary nodes.
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
 
 Source:
-mobility: StationaryMobility {
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
     @display(&quot;p=100,100;is=s&quot;);
 }" coords="74,128,130,177">
 <area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
@@ -97,22 +99,20 @@ Builds AIS reports from vessel identity and current motion.
 
 Source:
 reporting: AisReporting {
-    parameters:
-        mmsi = 1234502;
-        mobilityModule = &quot;^.mobility&quot;;
-        geographicCoordinateSystemModule = &quot;&quot;;
-        @display(&quot;p=320,85&quot;);
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
 }" alt="reporting : AisReporting
 
 Builds AIS reports from vessel identity and current motion.
 
 Source:
 reporting: AisReporting {
-    parameters:
-        mmsi = 1234502;
-        mobilityModule = &quot;^.mobility&quot;;
-        geographicCoordinateSystemModule = &quot;&quot;;
-        @display(&quot;p=320,85&quot;);
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
 }" coords="290,105,355,170">
 <area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
 
@@ -120,18 +120,16 @@ Schedules AIS position reports, reservations and binary broadcasts on two VHF ch
 
 Source:
 mac: AisMac {
-    parameters:
-        profile = &quot;scripted&quot;;
-        @display(&quot;p=320,225&quot;);
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
 }" alt="mac : AisMac
 
 Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
 
 Source:
 mac: AisMac {
-    parameters:
-        profile = &quot;scripted&quot;;
-        @display(&quot;p=320,225&quot;);
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
 }" coords="302,245,346,310">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
@@ -139,34 +137,27 @@ Connects one transmitter and two listening radios to the AIS MAC.
 
 Source:
 radio: AisRadioPort {
-    parameters:
-        mobilityModule = &quot;^.^.^.mobility&quot;;
-        radioMediumModule = &quot;^.^.^.radioMedium&quot;;
-        @display(&quot;p=320,365&quot;);
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
 }" alt="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
 
 Source:
 radio: AisRadioPort {
-    parameters:
-        mobilityModule = &quot;^.^.^.mobility&quot;;
-        radioMediumModule = &quot;^.^.^.radioMedium&quot;;
-        @display(&quot;p=320,365&quot;);
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
 }" coords="302,385,346,450">
 </map>
-<h3 class="subtitle">Usage diagram</h3>
-<p>The following diagram shows usage relationships between types.
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.phy.AisPhyMonitor-usage.png" width="635" height="190" usemap="#ardora.showcases.ais.phy.AisPhyMonitor-usage"/>
-<map id="ardora.showcases.ais.phy.AisPhyMonitor-usage" name="ardora.showcases.ais.phy.AisPhyMonitor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="240,81,355,109"/>
-<area shape="rect" id="node2" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="6,157,110,185"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="134,157,238,185"/>
-<area shape="rect" id="node4" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="262,157,334,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="358,157,499,185"/>
-<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="523,157,630,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="233,6,363,33"/>
+<img src="ardora.showcases.ais.phy.AisPhyMonitor-inheritance.png" width="134" height="114" usemap="#ardora.showcases.ais.phy.AisPhyMonitor-inheritance"/>
+<map id="ardora.showcases.ais.phy.AisPhyMonitor-inheritance" name="ardora.showcases.ais.phy.AisPhyMonitor-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="10,81,125,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.AisMonitorBase.html" target="_parent" title="Compound Module AisMonitorBase" alt="" coords="6,6,129,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -181,6 +172,38 @@ Unresolved types are missing from the diagram.</p>
       <td>
 <p>Sends AIS frames toward a monitoring station. Enable the second transmitter to compare
 reception with and without overlapping traffic.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.AisMonitorBase" href="ardora.showcases.ais.AisMonitorBase.html">AisMonitorBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>mmsi</td>
+      <td>int</td>
+      <td>1234502</td>
+      <td>
+<p>Maritime Mobile Service Identity of this receiver.</p>
 </td>
    </tr>
 </table>
@@ -209,156 +232,6 @@ reception with and without overlapping traffic.</p>
       <th class="type">Type</th>
       <th class="defaultvalue">Default value</th>
       <th class="description">Description</th>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.displayStringTextFormat</td>
-      <td>string</td>
-      <td>"p: {position}\nv: {velocity}"</td>
-      <td>
-<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.subjectModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.coordinateSystemModule</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables continuous update of the subject module's position by modifying its display string</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinX</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinY</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinZ</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxX</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxY</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxZ</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialX</td>
-      <td>double</td>
-      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialY</td>
-      <td>double</td>
-      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialZ</td>
-      <td>double</td>
-      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLatitude</td>
-      <td>double</td>
-      <td>nan deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLongitude</td>
-      <td>double</td>
-      <td>nan deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialAltitude</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialHeading</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialElevation</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialBank</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initFromDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables one-time initialization from the subject module's display string</p>
-</td>
-   </tr>
-   <tr>
-      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateFromDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
-</td>
    </tr>
    <tr>
       <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
@@ -564,39 +437,11 @@ reception with and without overlapping traffic.</p>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
 <span style="color: #a9a9a9; font-style: italic; ">// A shore receiver which listens on both AIS channels without scheduling transmissions.
-</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisPhyMonitor</span><span style="color: #1a1a1a; font-style: italic; ">
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisPhyMonitor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisMonitorBase</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=500,450;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisReporting</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-                </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234502</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; ">geographicCoordinateSystemModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMac</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-                </span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;scripted&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,225&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioPort</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-                </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.radioMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,365&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transmitIn</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">reportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #8b0000; font-weight: bold; ">..</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveOut</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">] </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">];
-        }
+        </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234502</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;inet.mobility.static.StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
 }
 
 </span></pre>

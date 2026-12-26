@@ -1,6 +1,7 @@
 var classinet_1_1RuntimeEstimateAdapterBase =
 [
     [ "~RuntimeEstimateAdapterBase", "classinet_1_1RuntimeEstimateAdapterBase.html#a59cf0f0ad06419d1add5f9c32bbed217", null ],
+    [ "bindForwarder", "classinet_1_1RuntimeEstimateAdapterBase.html#ac6b616976856554e0de3ba904d0361a4", null ],
     [ "findForwarder", "classinet_1_1RuntimeEstimateAdapterBase.html#af08401001f04890670dd04f7a88c971b", null ],
     [ "getEstimator", "classinet_1_1RuntimeEstimateAdapterBase.html#ac2837eac273634384b1e2b5f0e612e2a", null ],
     [ "getForwarder", "classinet_1_1RuntimeEstimateAdapterBase.html#ab6f73891798038ea236afc54628c37f2", null ],

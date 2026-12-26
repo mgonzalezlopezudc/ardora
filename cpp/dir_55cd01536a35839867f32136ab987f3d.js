@@ -18,6 +18,7 @@ var dir_55cd01536a35839867f32136ab987f3d =
     [ "AisSlotMap.h", "AisSlotMap_8h.html", "AisSlotMap_8h" ],
     [ "AisSocket.cc", "AisSocket_8cc.html", null ],
     [ "AisSocket.h", "AisSocket_8h.html", "AisSocket_8h" ],
+    [ "AisUtc.h", "AisUtc_8h.html", "AisUtc_8h" ],
     [ "AisVhfFrame.h", "AisVhfFrame_8h.html", null ],
     [ "IAisMotionProvider.h", "IAisMotionProvider_8h.html", null ],
     [ "IAisTransmissionCoordinator.h", "IAisTransmissionCoordinator_8h.html", null ]

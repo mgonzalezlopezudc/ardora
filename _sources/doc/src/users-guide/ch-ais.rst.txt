@@ -323,7 +323,12 @@ call ``addressedBinary(244001002, 2, 1, 0, {0xa5})`` for Message 6 or
 ``addressedSafety(244001002, 2, "TEST")`` for Message 12. The second
 argument is the two-bit sequence number. The returned request ID links
 the submission to ``addressedCompleted``. Messages 7 and 13 acknowledge
-the corresponding requests. The sender waits at least four seconds
+reception on the VHF data link (ITU-R M.1371-6, § A7-3.5). To confirm
+application delivery, observe the peer's ``addressedReceived`` callback.
+For example, the simulated Class B CS station can acknowledge a two-slot
+Message 12 while its socket accepts only single-slot messages.
+
+The sender waits at least four seconds
 between attempts and allows three retries, except on Class B SO.
 The retry count is fixed. Mobile applications cannot initiate a Message 15
 through this socket.

@@ -18,9 +18,10 @@ var searchData=
   ['uplinkbandwidth_15',['uplinkBandwidth',['../structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#af33af317fa89270c5fb8cfae672347d3',1,'inet::vdes::sat::VdeSatChannelPair']]],
   ['uplinkchannel_16',['uplinkChannel',['../structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#adeb60ff8bd67510a119be305a0eab054',1,'inet::vdes::sat::VdeSatChannelPair']]],
   ['uplinkmode_17',['uplinkMode',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDataAccess_8cc_03.html#a1b351bd3f41d3d6e15bc8cefe7ce29bb',1,'inet::vdes::sat::anonymous_namespace{VdeSatDataAccess.cc}']]],
-  ['upperchannels_18',['upperChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#a9757fad510bbf83b5c61db122f3b628d',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
-  ['uppermobiletransmit_19',['upperMobileTransmit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a8d0612f436087c9143574a7423d30730',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['upperracinterval_20',['upperRacInterval',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a2ffb442a6f33665bf0f9e0462bd1380a',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['uppershortdatalimit_21',['upperShortDataLimit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a930223b64f33beee2c5e2e735523247e',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['userclass_22',['userClass',['../namespaceinet_1_1janus_1_1experiment.html#ac937ccf443ab17a1dfb85650bd6c710e',1,'inet::janus::experiment']]]
+  ['upper_18',['upper',['../structinet_1_1dtn_1_1ltp_1_1Segment.html#a2a6694628631040c74f45b9453c9816a',1,'inet::dtn::ltp::Segment']]],
+  ['upperchannels_19',['upperChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#a9757fad510bbf83b5c61db122f3b628d',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
+  ['uppermobiletransmit_20',['upperMobileTransmit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a8d0612f436087c9143574a7423d30730',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['upperracinterval_21',['upperRacInterval',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a2ffb442a6f33665bf0f9e0462bd1380a',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['uppershortdatalimit_22',['upperShortDataLimit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a930223b64f33beee2c5e2e735523247e',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['userclass_23',['userClass',['../namespaceinet_1_1janus_1_1experiment.html#ac937ccf443ab17a1dfb85650bd6c710e',1,'inet::janus::experiment']]]
 ];

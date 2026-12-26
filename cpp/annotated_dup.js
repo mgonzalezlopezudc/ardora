@@ -56,8 +56,8 @@ var annotated_dup =
         [ "AcousticFamaIdentityRadio", "classinet_1_1physicallayer_1_1AcousticFamaIdentityRadio.html", "classinet_1_1physicallayer_1_1AcousticFamaIdentityRadio" ],
         [ "AcousticBackgroundNoise", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise.html", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise" ],
         [ "AcousticListenSchedule", "classinet_1_1physicallayer_1_1AcousticListenSchedule.html", "classinet_1_1physicallayer_1_1AcousticListenSchedule" ],
-        [ "AcousticMultipathPropagation", "classinet_1_1physicallayer_1_1AcousticMultipathPropagation.html", "classinet_1_1physicallayer_1_1AcousticMultipathPropagation" ],
         [ "AcousticMultipathAnalogModel", "classinet_1_1physicallayer_1_1AcousticMultipathAnalogModel.html", "classinet_1_1physicallayer_1_1AcousticMultipathAnalogModel" ],
+        [ "AcousticMultipathPropagation", "classinet_1_1physicallayer_1_1AcousticMultipathPropagation.html", "classinet_1_1physicallayer_1_1AcousticMultipathPropagation" ],
         [ "AcousticMultipathMeasurement", "classinet_1_1physicallayer_1_1AcousticMultipathMeasurement.html", "classinet_1_1physicallayer_1_1AcousticMultipathMeasurement" ],
         [ "AcousticPathLoss", "classinet_1_1physicallayer_1_1AcousticPathLoss.html", "classinet_1_1physicallayer_1_1AcousticPathLoss" ],
         [ "AcousticSspPropagation", "classinet_1_1physicallayer_1_1AcousticSspPropagation.html", "classinet_1_1physicallayer_1_1AcousticSspPropagation" ],
@@ -114,8 +114,9 @@ var annotated_dup =
           [ "IpnEndpoint", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint" ],
           [ "BundleReader", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader" ]
         ] ],
-        [ "anonymous_namespace{BundleLtpCla.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03.html", [
-          [ "Reader", "structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader.html", "structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader" ]
+        [ "ltp", "namespaceinet_1_1dtn_1_1ltp.html", [
+          [ "Range", "structinet_1_1dtn_1_1ltp_1_1Range.html", "structinet_1_1dtn_1_1ltp_1_1Range" ],
+          [ "Segment", "structinet_1_1dtn_1_1ltp_1_1Segment.html", "structinet_1_1dtn_1_1ltp_1_1Segment" ]
         ] ],
         [ "anonymous_namespace{BundleTcpTls.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03.html", [
           [ "OpenSslBundleTcpTls", "classinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03_1_1OpenSslBundleTcpTls.html", "classinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03_1_1OpenSslBundleTcpTls" ]
@@ -267,7 +268,7 @@ var annotated_dup =
       [ "MarineDbrObservationAdapter", "classinet_1_1MarineDbrObservationAdapter.html", "classinet_1_1MarineDbrObservationAdapter" ],
       [ "MarineDbrObservationForwarder", "classinet_1_1MarineDbrObservationForwarder.html", "classinet_1_1MarineDbrObservationForwarder" ],
       [ "ScheduledObservationRecorder", "classinet_1_1ScheduledObservationRecorder.html", "classinet_1_1ScheduledObservationRecorder" ],
-      [ "MarineDeliveryFeedback", "classinet_1_1MarineDeliveryFeedback.html", "classinet_1_1MarineDeliveryFeedback" ],
+      [ "MarineDeliveryFeedback", "classinet_1_1MarineDeliveryFeedback.html", null ],
       [ "MarineDtnObservationSink", "classinet_1_1MarineDtnObservationSink.html", "classinet_1_1MarineDtnObservationSink" ],
       [ "MarineDtnMultiBearerGateway", "classinet_1_1MarineDtnMultiBearerGateway.html", "classinet_1_1MarineDtnMultiBearerGateway" ],
       [ "MarineUnifiedMultiBearerGateway", "classinet_1_1MarineUnifiedMultiBearerGateway.html", "classinet_1_1MarineUnifiedMultiBearerGateway" ],
@@ -314,6 +315,7 @@ var annotated_dup =
       [ "VbfForwarderHistory", "classinet_1_1VbfForwarderHistory.html", "classinet_1_1VbfForwarderHistory" ],
       [ "VbfHop", "structinet_1_1VbfHop.html", "structinet_1_1VbfHop" ],
       [ "AcousticSlottedAlohaMac", "classinet_1_1AcousticSlottedAlohaMac.html", "classinet_1_1AcousticSlottedAlohaMac" ],
+      [ "AcousticSlottedMac", "classinet_1_1AcousticSlottedMac.html", "classinet_1_1AcousticSlottedMac" ],
       [ "AcousticSlotTiming", "classinet_1_1AcousticSlotTiming.html", null ],
       [ "AcousticTdmaMac", "classinet_1_1AcousticTdmaMac.html", "classinet_1_1AcousticTdmaMac" ],
       [ "AcousticFamaMac", "classinet_1_1AcousticFamaMac.html", "classinet_1_1AcousticFamaMac" ],

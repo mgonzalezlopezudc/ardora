@@ -139,213 +139,220 @@ $(function(){initNavTree('VdeSatMac_8h_source.html','',''); });
 </div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>  <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keyword">struct </span>AdvertisedBoard</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    {</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <a class="code hl_struct" href="structinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board.html">Board</a> board;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <a class="code hl_typedef" href="structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html#a4f0b18173521413b272e7c7c7a657e13">VdeSatBulletin::Fragments</a> fragments;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        simtime_t advertiseAt;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keywordtype">bool</span> transmitted = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    };</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span> </div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keyword">struct </span>PartialBoard</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    {</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        int64_t window;</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keywordtype">int</span> nextIndex;</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <a class="code hl_typedef" href="structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html#a4f0b18173521413b272e7c7c7a657e13">VdeSatBulletin::Fragments</a> fragments;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    };</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    <span class="keyword">struct </span>ShortRequest</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    {</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        uint64_t id;</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <span class="keywordtype">int</span> socket;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        uint32_t destination;</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        ter::VdeDeliveryMode mode;</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        simtime_t expiry;</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    };</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">struct </span>ResponseWait</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    {</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        uint8_t expectedType;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        int64_t firstSubframe;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        int64_t lastSubframe;</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        simtime_t deadline;</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    };</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span> </div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keyword">struct </span>RacJob</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    {</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        int64_t lastSubframe;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        simtime_t expiry;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>        <span class="keywordtype">bool</span> application;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        <span class="keywordtype">unsigned</span> attempts = 0;</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        int64_t retryAt = 0;</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        std::optional&lt;int64_t&gt; selected;</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        <span class="keywordtype">bool</span> segment = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    };</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keyword">struct </span>AscJob</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    {</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        int64_t firstSubframe;</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        int64_t lastSubframe;</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>        simtime_t expiry;</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>        <span class="keywordtype">int</span> priority;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordtype">bool</span> application;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    };</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keyword">struct </span>ConfiguredControl</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    {</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        Ptr&lt;const VdeSatMacControl&gt; value;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        simtime_t due;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <span class="keywordtype">bool</span> sent = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keyword">static</span> <a class="code hl_typedef" href="classinet_1_1vdes_1_1sat_1_1VdeSatMac.html#ac4291e5ffde8dcd5cae2b67811e4b8d5">BoardKey</a> boardKey(<span class="keyword">const</span> T&amp; message)</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <span class="keywordflow">return</span> {message.getSatelliteId(), message.getPrimaryNetworkId(), message.getRoamingNetworkId(), message.getVersion()};</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    }</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    <span class="keyword">struct </span>AdvertisedBoard</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    {</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        Board board;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        VdeSatBulletin::Fragments fragments;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        simtime_t advertiseAt;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keywordtype">bool</span> transmitted = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    };</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">struct </span>PartialBoard</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        int64_t window;</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordtype">int</span> nextIndex;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        VdeSatBulletin::Fragments fragments;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    };</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    <span class="keyword">struct </span>ShortRequest</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    {</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        uint64_t id;</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keywordtype">int</span> socket;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        uint32_t destination;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        ter::VdeDeliveryMode mode;</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        simtime_t expiry;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    };</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    <span class="keyword">struct </span>ResponseWait</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    {</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        uint8_t expectedType;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        int64_t firstSubframe;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        int64_t lastSubframe;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        simtime_t deadline;</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    };</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keyword">struct </span>RacJob</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    {</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        int64_t lastSubframe;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        simtime_t expiry;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keywordtype">bool</span> application;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordtype">unsigned</span> attempts = 0;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        int64_t retryAt = 0;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        std::optional&lt;int64_t&gt; selected;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <span class="keywordtype">bool</span> segment = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    };</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keyword">struct </span>AscJob</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    {</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        int64_t firstSubframe;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        int64_t lastSubframe;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        simtime_t expiry;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        <span class="keywordtype">int</span> priority;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        <span class="keywordtype">bool</span> application;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <span class="keywordtype">int</span> segmentSocket = -1;</div>
 <div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    };</div>
 <div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> </div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordtype">bool</span> satellite = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    <span class="keywordtype">bool</span> enableBulletin = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keywordtype">bool</span> enableSharing = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keywordtype">bool</span> preferSharedUplink = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordtype">bool</span> preferSharedDownlink = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    std::vector&lt;std::pair&lt;simtime_t, simtime_t&gt;&gt; shoreWindows;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">bool</span> sharedFluxAllowed = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">bool</span> overlapsShoreGrant(simtime_t start, simtime_t end) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    std::bitset&lt;VdesSlotClock::SLOTS_PER_MINUTE&gt; terrestrialReservations;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    int64_t epochSeconds = 0;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    VdesSlotClock clock;</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    physicallayer::IRadio *receiver = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    physicallayer::IRadio *sharedReceiver = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    VdesTransmissionCoordinator *coordinator = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    uint32_t stationId = 0;</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    cMessage *bulletinTimer = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    cMessage *boardTimer = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    cMessage *serviceTimer = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    simtime_t rxBusyUntil;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    simtime_t txBusyUntil;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordtype">double</span> detectionWatts = 0;</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    std::vector&lt;AdvertisedBoard&gt; advertisements;</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    std::optional&lt;size_t&gt; advertised;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    std::optional&lt;PartialBoard&gt; partial;</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    std::map&lt;BoardKey, Board&gt; boards;</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    std::map&lt;BoardKey, Ptr&lt;const VdeSatMacControl&gt;&gt; settings;</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    Ptr&lt;const VdeSatMacControl&gt; defaults;</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    int64_t broadcastSlot = 0;</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    <span class="keywordtype">int</span> fragmentIndex = 0;</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">int</span> socketId = -1;</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    std::deque&lt;ShortRequest&gt; shortQueue;</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    std::optional&lt;ShortRequest&gt; shortActive;</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    std::optional&lt;ResponseWait&gt; response;</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    std::optional&lt;BoardKey&gt; serviceBoard;</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    std::optional&lt;uint16_t&gt; activeSatelliteId;</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    std::optional&lt;ter::VdeServiceResult&gt; completion;</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordtype">bool</span> rfCompleted = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">int</span> pagesSent = 0;</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    int64_t nextAscSlot = 0;</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    std::deque&lt;RacJob&gt; racQueue;</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    std::optional&lt;int64_t&gt; ascQualitySubframe;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    ter::VdeTerLinkQuality ascQuality;</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    std::deque&lt;AscJob&gt; ascQueue;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    std::vector&lt;ConfiguredControl&gt; configuredControls;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    std::deque&lt;simtime_t&gt; racHistory;</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    std::optional&lt;VdeSatPendingUplink&gt; pendingUplink;</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    std::map&lt;VdeSatDataSession::Key, VdeSatDataSession&gt; dataSessions;</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    std::map&lt;VdeSatDataSession::Key, simtime_t&gt; heldSessionIds;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    uint16_t nextSegmentSequence = 0;</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    uint8_t nextSessionId = 0;</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span> </div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordtype">void</span> start();</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    <span class="keywordtype">void</span> stop();</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordtype">void</span> configureSatellite();</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keywordtype">void</span> scheduleBulletin(int64_t first);</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    <span class="keywordtype">void</span> transmitBulletin();</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keywordtype">void</span> receivePacket(Packet *packet);</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="keywordtype">void</span> processBulletin(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordtype">void</span> updateBoard();</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    <span class="keywordtype">void</span> scheduleBoardCheck();</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    simtime_t utcTime(int64_t secondsSince2000) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keywordtype">bool</span> transmitFrame(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, uint8_t linkId, <span class="keyword">const</span> <span class="keywordtype">char</span> *name, <span class="keywordtype">bool</span> shared = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keywordtype">void</span> setSatelliteReceivers(<span class="keywordtype">bool</span> listening);</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keywordtype">void</span> configureAccessControl();</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keywordtype">void</span> handleApplication(ter::VdeServiceRequest *message);</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    <span class="keywordtype">void</span> indicate(ter::VdeServiceOperation operation, ter::VdeServiceResult result, <span class="keywordtype">int</span> socket, uint64_t <span class="keywordtype">id</span> = 0);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keywordtype">void</span> deliverShort(uint32_t source, uint32_t destination, uint8_t satelliteId, <span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; payload);</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    <span class="keywordtype">void</span> resetService();</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="keywordtype">void</span> runService();</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keywordtype">void</span> serviceChanged();</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="keywordtype">void</span> startShortRequest();</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordtype">void</span> finishShortRequest(ter::VdeServiceResult result);</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="keywordtype">void</span> beginResponse(uint8_t type, VdeSatSlotFunction function, int64_t first, int64_t last);</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="keywordtype">bool</span> matchesResponse(uint8_t type, int64_t subframe) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="keywordtype">void</span> afterShortTransmission(uint8_t type, int64_t subframe);</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordtype">void</span> processServiceMessage(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity);</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keywordtype">void</span> queueShortAck(uint8_t type, uint32_t ship, int64_t subframe);</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    <span class="keywordtype">void</span> schedulePage();</div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    simtime_t processRac();</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    simtime_t processAsc();</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keywordtype">bool</span> racAllowed(uint8_t type) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    simtime_t racQuotaTime() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    int64_t firstSlotAtOrAfter(simtime_t time) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    std::optional&lt;VdeSatOpportunity&gt; nextAsc(int64_t first) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    simtime_t deadline(VdeSatSlotFunction function, int64_t subframe) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    <span class="keywordtype">void</span> submitSegment(<span class="keyword">const</span> ter::VdeServiceRequest&amp; message, <span class="keywordtype">int</span> socket);</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <span class="keywordtype">void</span> interruptData(<span class="keywordtype">bool</span> notify, <span class="keywordtype">int</span> socket = -1);</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keywordtype">void</span> queueUplinkRequest();</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    <span class="keywordtype">void</span> finishPendingUplink(ter::VdeServiceResult result);</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    <span class="keywordtype">void</span> finishData(VdeSatDataSession&amp; session, ter::VdeServiceResult result);</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    <span class="keywordtype">bool</span> handleDataControl(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    <span class="keywordtype">void</span> handleDataBurst(<span class="keyword">const</span> Packet&amp; packet, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keywordtype">void</span> dataControlSent(<span class="keyword">const</span> VdeSatMessage&amp; message, int64_t subframe);</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    simtime_t processData();</div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    simtime_t dataWake() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    std::optional&lt;uint8_t&gt; allocateSessionId(uint32_t ship, <span class="keywordtype">bool</span> downlink);</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keywordtype">bool</span> hasAssociation(uint32_t ship) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="keywordtype">bool</span> overlapsTerrestrialReservation(<span class="keyword">const</span> VdeSatOpportunity&amp; block) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keywordtype">bool</span> queueAllocation(VdeSatDataSession&amp; session, int64_t subframe);</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordtype">void</span> queueDataPage(VdeSatDataSession&amp; session, int64_t first);</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    <span class="keywordtype">void</span> installDataRow(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, uint8_t mode, <span class="keywordtype">bool</span> advertised);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    <span class="keywordtype">void</span> queueUplinkAck(VdeSatDataSession&amp; session, int64_t subframe);</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    <span class="keywordtype">void</span> applyUplinkAck(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatUplinkAck&amp; ack, int64_t subframe);</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordtype">void</span> applyDownlinkAck(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatDownlinkAck&amp; ack, int64_t subframe);</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordtype">void</span> transmitDataPosition(VdeSatDataSession&amp; session, VdeSatDataSession::Row&amp; row, int64_t subframe);</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordtype">void</span> receiveFragment(VdeSatDataSession&amp; session, VdeSatDataSession::Row&amp; row, <span class="keywordtype">size_t</span> position, <span class="keyword">const</span> VdeSatFragment&amp; fragment);</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keywordtype">void</span> deliverSegment(VdeSatDataSession&amp; session);</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordtype">bool</span> isDataChannelFree(uint32_t ship, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, <span class="keywordtype">bool</span> downlink) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keyword">static</span> <span class="keywordtype">bool</span> isDownlinkMode(<span class="keywordtype">int</span> mode) { <span class="keywordflow">return</span> mode == 25 || mode == 28; }</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keyword">static</span> <span class="keywordtype">bool</span> isSharedChannel(<span class="keywordtype">int</span> channel) { <span class="keywordflow">return</span> channel &gt;= 24; }</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keyword">static</span> <span class="keywordtype">int</span> baseChannel(<span class="keywordtype">int</span> channel) { <span class="keywordflow">return</span> channel % 24; }</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keyword">const</span> VdeSatSlotMap *mapForBand(<span class="keywordtype">bool</span> shared) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    std::optional&lt;VdeSatOpportunity&gt; dataResource(int64_t subframe, <span class="keywordtype">int</span> logicalChannel) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    int64_t downlinkAckSlot(<span class="keyword">const</span> VdeSatDataSession::Row&amp; row) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    simtime_t downstreamDeadline(<span class="keyword">const</span> VdeSatDataSession::Row&amp; row) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    simtime_t retirementDeadline(<span class="keyword">const</span> VdeSatDataSession&amp; session) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keyword">using </span>cListener::finish;</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keyword">using </span>cListener::receiveSignal;</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span> </div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isInitializeStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isModuleStartStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isModuleStopStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> initialize(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStartOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStopOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleCrashOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessageWhenUp(cMessage *message) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keyword">virtual</span> ~VdeSatMac();</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">static</span> simtime_t downlinkLead();</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keyword">static</span> simtime_t maximumArrivalDelay();</div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keyword">const</span> Board *getActiveBoard() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keyword">const</span> VdeSatSlotMap&amp; getSlotMap() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keyword">const</span> VdeSatMacControl&amp; getAccessSettings() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keywordtype">bool</span> protectsBulletin(simtime_t start, simtime_t end) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>};</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keyword">struct </span>ConfiguredControl</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    {</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        Ptr&lt;const VdeSatMacControl&gt; value;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        simtime_t due;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        <span class="keywordtype">bool</span> sent = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    };</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">bool</span> satellite = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordtype">bool</span> enableBulletin = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="keywordtype">bool</span> enableSharing = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordtype">bool</span> preferSharedUplink = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordtype">bool</span> preferSharedDownlink = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    std::vector&lt;std::pair&lt;simtime_t, simtime_t&gt;&gt; shoreWindows;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordtype">bool</span> sharedFluxAllowed = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordtype">bool</span> overlapsShoreGrant(simtime_t start, simtime_t end) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    std::bitset&lt;VdesSlotClock::SLOTS_PER_MINUTE&gt; terrestrialReservations;</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    int64_t epochSeconds = 0;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    VdesSlotClock clock;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    physicallayer::IRadio *receiver = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    physicallayer::IRadio *sharedReceiver = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    VdesTransmissionCoordinator *coordinator = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    uint32_t stationId = 0;</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    cMessage *bulletinTimer = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    cMessage *boardTimer = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    cMessage *serviceTimer = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    simtime_t rxBusyUntil;</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    simtime_t txBusyUntil;</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keywordtype">double</span> detectionWatts = 0;</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    std::vector&lt;AdvertisedBoard&gt; advertisements;</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    std::optional&lt;size_t&gt; advertised;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    std::optional&lt;PartialBoard&gt; partial;</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    std::map&lt;BoardKey, Board&gt; boards;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    std::map&lt;BoardKey, Ptr&lt;const VdeSatMacControl&gt;&gt; settings;</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    Ptr&lt;const VdeSatMacControl&gt; defaults;</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    int64_t broadcastSlot = 0;</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordtype">int</span> fragmentIndex = 0;</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordtype">int</span> socketId = -1;</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    std::deque&lt;ShortRequest&gt; shortQueue;</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    std::optional&lt;ShortRequest&gt; shortActive;</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    std::optional&lt;ResponseWait&gt; response;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    std::optional&lt;BoardKey&gt; serviceBoard;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    std::optional&lt;uint16_t&gt; activeSatelliteId;</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    std::optional&lt;ter::VdeServiceResult&gt; completion;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keywordtype">bool</span> rfCompleted = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keywordtype">int</span> pagesSent = 0;</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    int64_t nextAscSlot = 0;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    std::deque&lt;RacJob&gt; racQueue;</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    std::optional&lt;int64_t&gt; ascQualitySubframe;</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    ter::VdeTerLinkQuality ascQuality;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    std::deque&lt;AscJob&gt; ascQueue;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    std::vector&lt;ConfiguredControl&gt; configuredControls;</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    std::deque&lt;simtime_t&gt; racHistory;</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    std::optional&lt;VdeSatPendingUplink&gt; pendingUplink;</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    std::map&lt;VdeSatDataSession::Key, VdeSatDataSession&gt; dataSessions;</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    std::map&lt;VdeSatDataSession::Key, simtime_t&gt; heldSessionIds;</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    uint16_t nextSegmentSequence = 0;</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    uint8_t nextSessionId = 0;</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keywordtype">void</span> start();</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    <span class="keywordtype">void</span> stop();</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="keywordtype">void</span> configureSatellite();</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keywordtype">void</span> scheduleBulletin(int64_t first);</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    <span class="keywordtype">void</span> transmitBulletin();</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>    <span class="keywordtype">void</span> receivePacket(Packet *packet);</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keywordtype">void</span> processBulletin(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>    <span class="keywordtype">void</span> updateBoard();</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    <span class="keywordtype">void</span> scheduleBoardCheck();</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>    simtime_t utcTime(int64_t secondsSince2000) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="keywordtype">bool</span> transmitFrame(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, uint8_t linkId, <span class="keyword">const</span> <span class="keywordtype">char</span> *name, <span class="keywordtype">bool</span> shared = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    <span class="keywordtype">void</span> setSatelliteReceivers(<span class="keywordtype">bool</span> listening);</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="keywordtype">void</span> configureAccessControl();</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    <span class="keywordtype">void</span> handleApplication(ter::VdeServiceRequest *message);</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    <span class="keywordtype">void</span> indicate(ter::VdeServiceOperation operation, ter::VdeServiceResult result, <span class="keywordtype">int</span> socket, uint64_t <span class="keywordtype">id</span> = 0);</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>    <span class="keywordtype">void</span> deliverShort(uint32_t source, uint32_t destination, uint8_t satelliteId, <span class="keyword">const</span> std::vector&lt;uint8_t&gt;&amp; payload);</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>    <span class="keywordtype">void</span> resetService();</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>    <span class="keywordtype">void</span> runService();</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    <span class="keywordtype">void</span> serviceChanged();</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>    <span class="keywordtype">void</span> startShortRequest();</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="keywordtype">void</span> finishShortRequest(ter::VdeServiceResult result);</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    <span class="keywordtype">void</span> beginResponse(uint8_t type, VdeSatSlotFunction function, int64_t first, int64_t last);</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keywordtype">bool</span> matchesResponse(uint8_t type, int64_t subframe) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    <span class="keywordtype">void</span> afterShortTransmission(uint8_t type, int64_t subframe);</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    <span class="keywordtype">void</span> processServiceMessage(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity);</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>    <span class="keywordtype">void</span> queueShortAck(uint8_t type, uint32_t ship, int64_t subframe);</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="keywordtype">void</span> schedulePage();</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    simtime_t processRac();</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    simtime_t processAsc();</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    <span class="keywordtype">bool</span> racAllowed(uint8_t type) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>    simtime_t racQuotaTime() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>    int64_t firstSlotAtOrAfter(simtime_t time) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>    std::optional&lt;VdeSatOpportunity&gt; nextAsc(int64_t first) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>    simtime_t deadline(VdeSatSlotFunction function, int64_t subframe) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    <span class="keywordtype">void</span> submitSegment(<span class="keyword">const</span> ter::VdeServiceRequest&amp; message, <span class="keywordtype">int</span> socket);</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    <span class="keywordtype">void</span> interruptData(<span class="keywordtype">bool</span> notify, <span class="keywordtype">int</span> socket = -1);</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keywordtype">void</span> queueUplinkRequest();</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>    <span class="keywordtype">void</span> finishPendingUplink(ter::VdeServiceResult result);</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keywordtype">void</span> finishData(VdeSatDataSession&amp; session, ter::VdeServiceResult result);</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="keywordtype">bool</span> handleDataControl(<span class="keyword">const</span> Ptr&lt;const VdeSatMessage&gt;&amp; message, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keywordtype">void</span> handleDataBurst(<span class="keyword">const</span> Packet&amp; packet, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, int64_t slot);</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordtype">void</span> dataControlSent(<span class="keyword">const</span> VdeSatMessage&amp; message, int64_t subframe);</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    simtime_t processData();</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    simtime_t dataWake() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    std::optional&lt;uint8_t&gt; allocateSessionId(uint32_t ship, <span class="keywordtype">bool</span> downlink);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordtype">bool</span> hasAssociation(uint32_t ship) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordtype">bool</span> overlapsTerrestrialReservation(<span class="keyword">const</span> VdeSatOpportunity&amp; block) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordtype">bool</span> queueAllocation(VdeSatDataSession&amp; session, int64_t subframe);</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keywordtype">void</span> queueDataPage(VdeSatDataSession&amp; session, int64_t first);</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordtype">void</span> installDataRow(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, uint8_t mode, <span class="keywordtype">bool</span> advertised);</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordtype">void</span> queueUplinkAck(VdeSatDataSession&amp; session, int64_t subframe);</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordtype">void</span> applyUplinkAck(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatUplinkAck&amp; ack, int64_t subframe);</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordtype">void</span> applyDownlinkAck(VdeSatDataSession&amp; session, <span class="keyword">const</span> VdeSatDownlinkAck&amp; ack, int64_t subframe);</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keywordtype">void</span> transmitDataPosition(VdeSatDataSession&amp; session, VdeSatDataSession::Row&amp; row, int64_t subframe);</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keywordtype">void</span> receiveFragment(VdeSatDataSession&amp; session, VdeSatDataSession::Row&amp; row, <span class="keywordtype">size_t</span> position, <span class="keyword">const</span> VdeSatFragment&amp; fragment);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    <span class="keywordtype">void</span> deliverSegment(VdeSatDataSession&amp; session);</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="keywordtype">bool</span> isDataChannelFree(uint32_t ship, <span class="keyword">const</span> VdeSatOpportunity&amp; opportunity, <span class="keywordtype">bool</span> downlink) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keyword">static</span> <span class="keywordtype">bool</span> isDownlinkMode(<span class="keywordtype">int</span> mode) { <span class="keywordflow">return</span> mode == 25 || mode == 28; }</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keyword">static</span> <span class="keywordtype">bool</span> isSharedChannel(<span class="keywordtype">int</span> channel) { <span class="keywordflow">return</span> channel &gt;= 24; }</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keyword">static</span> <span class="keywordtype">int</span> baseChannel(<span class="keywordtype">int</span> channel) { <span class="keywordflow">return</span> channel % 24; }</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keyword">const</span> VdeSatSlotMap *mapForBand(<span class="keywordtype">bool</span> shared) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    std::optional&lt;VdeSatOpportunity&gt; dataResource(int64_t subframe, <span class="keywordtype">int</span> logicalChannel) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    int64_t downlinkAckSlot(<span class="keyword">const</span> VdeSatDataSession::Row&amp; row) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    simtime_t downstreamDeadline(<span class="keyword">const</span> VdeSatDataSession::Row&amp; row) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    simtime_t retirementDeadline(<span class="keyword">const</span> VdeSatDataSession&amp; session) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span> </div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keyword">using </span>cListener::finish;</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keyword">using </span>cListener::receiveSignal;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span> </div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isInitializeStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isModuleStartStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keyword">virtual</span> <span class="keywordtype">bool</span> isModuleStopStage(<span class="keywordtype">int</span> stage) <span class="keyword">const override</span>;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> initialize(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStartOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStopOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleCrashOperation(LifecycleOperation *) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessageWhenUp(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span> </div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>  <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keyword">virtual</span> ~VdeSatMac();</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>    <span class="keyword">static</span> simtime_t downlinkLead();</div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keyword">static</span> simtime_t maximumArrivalDelay();</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keyword">const</span> Board *getActiveBoard() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>    <span class="keyword">const</span> VdeSatSlotMap&amp; getSlotMap() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>    <span class="keyword">const</span> VdeSatMacControl&amp; getAccessSettings() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>    <span class="keywordtype">bool</span> protectsBulletin(simtime_t start, simtime_t end) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span>};</div>
 </div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>} <span class="comment">// namespace inet::vdes::sat</span></div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span> </div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span> </div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>} <span class="comment">// namespace inet::vdes::sat</span></div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span> </div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aVdeSatBulletin_8h_html"><div class="ttname"><a href="VdeSatBulletin_8h.html">VdeSatBulletin.h</a></div></div>
 <div class="ttc" id="aVdeSatDataSession_8h_html"><div class="ttname"><a href="VdeSatDataSession_8h.html">VdeSatDataSession.h</a></div></div>
 <div class="ttc" id="aVdeTerLinkQuality_8h_html"><div class="ttname"><a href="VdeTerLinkQuality_8h.html">VdeTerLinkQuality.h</a></div></div>
@@ -359,7 +366,6 @@ $(function(){initNavTree('VdeSatMac_8h_source.html','',''); });
 <div class="ttc" id="anamespaceinet_1_1vdes_1_1sat_html"><div class="ttname"><a href="namespaceinet_1_1vdes_1_1sat.html">inet::vdes::sat</a></div><div class="ttdef"><b>Definition</b> VdeSatBulletin.cc:8</div></div>
 <div class="ttc" id="anamespaceinet_1_1vdes_html"><div class="ttname"><a href="namespaceinet_1_1vdes.html">inet::vdes</a></div><div class="ttdef"><b>Definition</b> MaritimeSafetyApp.cc:11</div></div>
 <div class="ttc" id="astructinet_1_1vdes_1_1sat_1_1VdeSatBulletin_html"><div class="ttname"><a href="structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html">inet::vdes::sat::VdeSatBulletin</a></div><div class="ttdef"><b>Definition</b> VdeSatBulletin.h:17</div></div>
-<div class="ttc" id="astructinet_1_1vdes_1_1sat_1_1VdeSatBulletin_html_a4f0b18173521413b272e7c7c7a657e13"><div class="ttname"><a href="structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html#a4f0b18173521413b272e7c7c7a657e13">inet::vdes::sat::VdeSatBulletin::Fragments</a></div><div class="ttdeci">std::array&lt; Ptr&lt; const VdeSatMessage &gt;, FRAGMENTS &gt; Fragments</div><div class="ttdef"><b>Definition</b> VdeSatBulletin.h:26</div></div>
 <div class="ttc" id="astructinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board_html"><div class="ttname"><a href="structinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board.html">inet::vdes::sat::VdeSatMac::Board</a></div><div class="ttdef"><b>Definition</b> VdeSatMac.h:41</div></div>
 <div class="ttc" id="astructinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board_html_a0270e37065a85e87a6e77cab8a9a5487"><div class="ttname"><a href="structinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board.html#a0270e37065a85e87a6e77cab8a9a5487">inet::vdes::sat::VdeSatMac::Board::value</a></div><div class="ttdeci">VdeSatBulletin value</div><div class="ttdef"><b>Definition</b> VdeSatMac.h:42</div></div>
 <div class="ttc" id="astructinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board_html_a1c0b672b5d0b2f971ec8593777032b23"><div class="ttname"><a href="structinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board.html#a1c0b672b5d0b2f971ec8593777032b23">inet::vdes::sat::VdeSatMac::Board::slotMap</a></div><div class="ttdeci">VdeSatSlotMap slotMap</div><div class="ttdef"><b>Definition</b> VdeSatMac.h:43</div></div>

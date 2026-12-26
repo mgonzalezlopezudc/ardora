@@ -1,11 +1,5 @@
 var NAVTREEINDEX13 =
 {
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html#a0fc8dbc984ccde7a916f198cc00c4757":[2,0,0,1,1,1,1],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html#a2e6f7f0bf653f9aabfbb720d1fbaab88":[1,0,0,1,1,1,0],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html#a2e6f7f0bf653f9aabfbb720d1fbaab88":[2,0,0,1,1,1,0],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html":[1,0,0,1,2,0],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html":[2,0,0,1,2,0],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#a1f51d8524662d14c85cedf1d24ad48e9":[1,0,0,1,2,0,6],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#a1f51d8524662d14c85cedf1d24ad48e9":[2,0,0,1,2,0,6],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#a2459dc5f4619f71fd122b011e598c06d":[1,0,0,1,2,0,7],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#a2459dc5f4619f71fd122b011e598c06d":[2,0,0,1,2,0,7],
@@ -21,10 +15,10 @@ var NAVTREEINDEX13 =
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#aa3e8d391bd7aa30f23874778cdc778af":[2,0,0,1,2,0,0],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#abdae701cee50ac209803eb2c982c4ad9":[1,0,0,1,2,0,3],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html#abdae701cee50ac209803eb2c982c4ad9":[2,0,0,1,2,0,3],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html":[0,0,3,14],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#a060765b2956623a0cf3a6c71d2a8e290":[0,0,3,14,2],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#aca249f382d3707b2dec295f4ed26b44e":[0,0,3,14,0],
-"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#af7d6bc7b9397176786d82cace9689a0c":[0,0,3,14,1],
+"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html":[0,0,3,15],
+"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#a060765b2956623a0cf3a6c71d2a8e290":[0,0,3,15,2],
+"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#aca249f382d3707b2dec295f4ed26b44e":[0,0,3,15,0],
+"classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#af7d6bc7b9397176786d82cace9689a0c":[0,0,3,15,1],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html":[0,0,1,1,10],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html#ad1eee3d7aeae6c4af53dc0c9fd4f539a":[0,0,1,1,10,1],
 "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html#ad7f59d1bd8bd0bb9bd9a15fa2887acf9":[0,0,1,1,10,0],
@@ -249,5 +243,11 @@ var NAVTREEINDEX13 =
 "classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#ab70d0ee688efa0156accf96213a6e315":[0,0,1,12,0,2],
 "classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#abc86106d5d18bd6a0cfba3ac6a286f93":[0,0,1,12,0,3],
 "classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#ae3aa5d21249fa0572aa7b664d81ab52e":[0,0,1,12,0,4],
-"classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#ae48df4be77d8e6db4569077c4f684164":[0,0,1,12,0,1]
+"classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#ae48df4be77d8e6db4569077c4f684164":[0,0,1,12,0,1],
+"classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer.html":[0,0,1,0,3],
+"classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer.html#a4b19c155028447ec60d0fc44fc966de4":[0,0,1,0,3,0],
+"classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer.html#a88729d383fbf9f288bc1b8210bc323fa":[0,0,1,0,3,1],
+"classinet_1_1vdes_1_1ter_1_1VdeTerMac.html":[0,0,1,0,7],
+"classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a26397d74e6bb10153c9e4d068f302ea0":[0,0,1,0,7,23],
+"classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a269e671126b2bc552a539c5d2d253a3f":[0,0,1,0,7,7]
 };

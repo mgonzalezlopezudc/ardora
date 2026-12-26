@@ -99,6 +99,7 @@ var group__maritime__ter =
         [ "replied", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html#ac830a49bd126fd537ce240456e2c44a7", null ],
         [ "replySlot", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html#abb555dfe8cacfb6d63a87936dc0be1d1", null ]
       ] ],
+      [ "storeFragment", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession.html#ab92f4789e0fb8663f6cea497db3b7b55", null ],
       [ "broadcast", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession.html#ad20699beee3ecd34d5138b518763090e", null ],
       [ "contiguousBytes", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession.html#a8001b82767a4ddf3901e3b465b162f46", null ],
       [ "delivered", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession.html#a258e362cd2b4ebe9da451eb03c355e93", null ],

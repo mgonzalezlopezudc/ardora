@@ -157,14 +157,14 @@ buoy: TutorialDtnBuoy {
 }" coords="305,116,341,197">
 <area shape="rect" href="ardora.tutorials.maritime.TutorialDtnShore.html" title="shore : TutorialDtnShore
 
-Coastal shore host hosting a BPv7 BundleProtocolAgent, UDP convergence layer, and...
+Shore station with a BPv7 agent, UDP convergence layer and observation sink.
 
 Source:
 shore: TutorialDtnShore {
     @display(&quot;p=510,88;i=ardora/detailed/dtn_server&quot;);
 }" alt="shore : TutorialDtnShore
 
-Coastal shore host hosting a BPv7 BundleProtocolAgent, UDP convergence layer, and...
+Shore station with a BPv7 agent, UDP convergence layer and observation sink.
 
 Source:
 shore: TutorialDtnShore {
@@ -174,16 +174,16 @@ shore: TutorialDtnShore {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage.png" width="1131" height="114" usemap="#ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage"/>
+<img src="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage.png" width="1130" height="114" usemap="#ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage"/>
 <map id="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage" name="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage">
-<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html" target="_parent" title="Network Step4DtnScheduledDelivery" alt="" coords="492,6,696,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="ardora.tutorials.maritime.TutorialDtnShore.html" target="_parent" title="Compound Module TutorialDtnShore" alt="" coords="196,81,325,109"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" target="_parent" title="Compound Module OpticalRadioMedium" alt="" coords="350,81,507,109"/>
-<area shape="rect" id="node5" href="ardora.tutorials.maritime.TutorialDtnBuoy.html" target="_parent" title="Compound Module TutorialDtnBuoy" alt="" coords="531,81,657,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="681,81,865,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="889,81,998,109"/>
-<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="1022,81,1126,109"/>
+<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html" target="_parent" title="Network Step4DtnScheduledDelivery" alt="" coords="451,6,654,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
+<area shape="rect" id="node4" href="ardora.tutorials.maritime.TutorialDtnShore.html" target="_parent" title="Compound Module TutorialDtnShore" alt="" coords="348,81,477,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="501,81,604,109"/>
+<area shape="rect" id="node6" href="ardora.tutorials.maritime.TutorialDtnBuoy.html" target="_parent" title="Compound Module TutorialDtnBuoy" alt="" coords="628,81,754,109"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" target="_parent" title="Compound Module OpticalRadioMedium" alt="" coords="778,81,935,109"/>
+<area shape="rect" id="node8" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="959,81,1125,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1644,7 +1644,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Report committed whole-bundle ingress.</p>
+<p>Report accepted bundles and fragments, and requested unsupported-block receptions.</p>
 </td>
    </tr>
    <tr>
@@ -1692,7 +1692,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>int</td>
       <td>60000</td>
       <td>
-<p>Lifetime in milliseconds assigned to generated delivery reports.</p>
+<p>Lifetime in milliseconds assigned to all generated status reports.</p>
 </td>
    </tr>
    <tr>
@@ -2779,7 +2779,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Report committed whole-bundle ingress.</p>
+<p>Report accepted bundles and fragments, and requested unsupported-block receptions.</p>
 </td>
    </tr>
    <tr>
@@ -2827,7 +2827,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>int</td>
       <td>60000</td>
       <td>
-<p>Lifetime in milliseconds assigned to generated delivery reports.</p>
+<p>Lifetime in milliseconds assigned to all generated status reports.</p>
 </td>
    </tr>
    <tr>

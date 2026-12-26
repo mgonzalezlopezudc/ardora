@@ -48,7 +48,6 @@ var classinet_1_1CooperativeDockingVehicleApp =
     [ "setVehiclePower", "classinet_1_1CooperativeDockingVehicleApp.html#a604059e332f9cb63fa542414aac75dfb", null ],
     [ "stopControl", "classinet_1_1CooperativeDockingVehicleApp.html#acbec06166066f7017b8ef60462fd46ed", null ],
     [ "travelDuration", "classinet_1_1CooperativeDockingVehicleApp.html#adb3e78576df9affbf41b15a42fb51697", null ],
-    [ "travelEnergy", "classinet_1_1CooperativeDockingVehicleApp.html#a08fd01afebaca86e1e3251f202691e1b", null ],
     [ "twoLegEnergy", "classinet_1_1CooperativeDockingVehicleApp.html#aad0177c1a77e1e9876b4e748c2dd3661", null ],
     [ "adaptiveCharging", "classinet_1_1CooperativeDockingVehicleApp.html#a32604a0ebe6813d5a7b43e22ae51da38", null ],
     [ "approach", "classinet_1_1CooperativeDockingVehicleApp.html#a434c7e588f8058b644670b05fd0dd36c", null ],

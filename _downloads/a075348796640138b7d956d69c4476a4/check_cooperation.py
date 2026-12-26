@@ -78,22 +78,23 @@ class Trajectory:
                 tuple((b - a) * NANO / duration for a, b in zip(origin, target)))
 
 
-def check_samples(data, paths, end):
+def check_samples(data, paths, end, probe="probe", hosts=HOSTS):
     sample_times = list(range(0, end + 1, 50000000))
-    for host, path in zip(HOSTS, paths):
+    for label, host, path in zip(HOSTS, hosts, paths, strict=True):
         expected = [path.state(t)[0] for t in sample_times]
         for i, axis in enumerate("XY"):
-            actual = data["probe", f"{host}{axis}:vector"]
+            actual = data[probe, f"{label}{axis}:vector"]
             if [t for t, _ in actual] != sample_times or any(
-                    abs(v - p[i]) > 1e-7 for (_, v), p in zip(actual, expected)):
+                    not math.isclose(v, p[i], rel_tol=0, abs_tol=1e-7) for (_, v), p in zip(actual, expected)):
                 raise ValueError(f"{host} {axis} trajectory mismatch")
         reached = data.get((f"{host}.mobility", "waypointReached:vector"), [])
         if len(reached) != len(path.reached) or any(abs(t - expected) > 1 or v != 1
                 for (t, v), expected in zip(reached, path.reached)):
             raise ValueError(f"{host} unexpected waypoint times {reached} versus {path.reached}")
     expected_separation = [math.dist(paths[0].state(t)[0], paths[1].state(t)[0]) for t in sample_times]
-    samples = data["probe", "separation:vector"]
-    if [t for t, _ in samples] != sample_times or any(abs(v - p) > 1e-7 for (_, v), p in zip(samples, expected_separation)):
+    samples = data[probe, "separation:vector"]
+    if [t for t, _ in samples] != sample_times or any(
+            not math.isclose(v, p, rel_tol=0, abs_tol=1e-7) for (_, v), p in zip(samples, expected_separation)):
         raise ValueError("Separation mismatch")
     return min(expected_separation)
 
@@ -122,6 +123,12 @@ def task_case(name, data):
         expected_rounds = [(t - NANO) // (15 * NANO) for t, value in zip(rounds, assignments[i]) if value >= 0]
         if [v for _, v in received] != expected_rounds:
             raise ValueError(f"{name} {host} missing or extra accepted bids")
+        departures = dict(data[f"{HOSTS[1-i]}.app[0]", "packetSent:vector(packetBytes)"])
+        for arrival, index in received:
+            start = origins[int(index)]
+            sent = start + (400_000_000 if i == 0 else 0)
+            if sent not in departures or not sent < arrival < start + deadline:
+                raise ValueError(f"{name} {host} bid outside the round")
         commands = [(t, None) for t in rounds]
         commands.extend((t, targets[value]) for t, value in expected if value >= 0)
         if name == "TaskCrashMoving" and i == 1:
@@ -166,8 +173,10 @@ def avoidance_case(name, data):
         paths.append(Trajectory(initial[i], 1, commands, end))
     for i, host in enumerate(HOSTS):
         received = data.get((f"{host}.app[0]", "predictedSeparation:vector"), [])
-        if name == "AvoidanceStale" and received:
-            raise ValueError("Expired pose report was used")
+        counts = {"AvoidanceStale": (0, 0), "AvoidanceNoResume": (2, 1),
+                  "AvoidanceResumeAfterLoss": (14, 14)}.get(name, (17, 17))
+        if len(received) != counts[i]:
+            raise ValueError(f"{name} {host} wrong count of fresh pose reports")
         # Pose reports are one second apart and take under 0.21 s in this
         # geometry. The latest send before each accepted indication identifies its pose.
         peer_sends = [t for t, _ in data[f"{HOSTS[1-i]}.app[0]", "packetSent:vector(packetBytes)"]]

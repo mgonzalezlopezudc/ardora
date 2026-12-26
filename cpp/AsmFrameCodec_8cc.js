@@ -13,5 +13,6 @@ var AsmFrameCodec_8cc =
     [ "inet::vdes::asm_::anonymous_namespace{AsmFrameCodec.cc}::encodeFrame", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#a321867fcbd9a4d33b239673b65b14411", null ],
     [ "inet::vdes::asm_::getAsmDeliveryCapacity", "group__maritime__vdes.html#ga0c127fce45bc305bbd41595509e3ee09", null ],
     [ "inet::vdes::asm_::getAsmMitdmaCapacity", "group__maritime__vdes.html#ga7079754f92a1174ffe2e66a247693ee0", null ],
+    [ "inet::vdes::asm_::anonymous_namespace{AsmFrameCodec.cc}::isAsmLink", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#ad93770ed26ea2b3f73de4667218d6a44", null ],
     [ "inet::vdes::asm_::anonymous_namespace{AsmFrameCodec.cc}::readPrefix", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmFrameCodec_8cc_03.html#a72643e8da145a21363f72c8fab359ea9", null ]
 ];

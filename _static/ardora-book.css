@@ -87,6 +87,8 @@ html body[data-style="atlas"] {
   --ardora-logo-border: #D4E4EE;
 }
 
+
+
 @media not print {
   html body[data-theme="dark"],
   html body[data-style="atlas"][data-theme="dark"] {
@@ -249,6 +251,8 @@ html body[data-style="observatory"] {
   --ardora-logo-border: #E2DDD2;
 }
 
+
+
 @media not print {
   html body[data-style="observatory"][data-theme="dark"] {
     --color-background-primary: #0F141B;
@@ -409,6 +413,8 @@ html body[data-style="telemetry"] {
   --ardora-logo-border: #E2E8F0;
 }
 
+
+
 @media not print {
   html body[data-style="telemetry"][data-theme="dark"] {
     --color-background-primary: #0B0F17;
@@ -568,6 +574,8 @@ html body[data-style="pelagic"] {
   --ardora-logo-bg: #FFFFFF;
   --ardora-logo-border: #D3E4DF;
 }
+
+
 
 @media not print {
   html body[data-style="pelagic"][data-theme="dark"] {
@@ -1589,8 +1597,7 @@ article[role="main"] img.chapter-art {
   border-radius: 0.55rem;
 }
 
-article[role="main"] > section > img,
-#ardora-documentation > img {
+article[role="main"] > section > img {
   display: block;
   margin: 1.15rem auto;
   max-width: 100%;
@@ -1679,64 +1686,6 @@ article[role="main"] video {
   margin-inline: auto;
 }
 
-/* Home Page 3-Column Directory Cards */
-#start-where-your-question-begins > .toctree-wrapper {
-  background: var(--color-background-secondary);
-  border: 1px solid var(--color-background-border);
-  border-radius: 0.6rem;
-  padding: 0.85rem 1rem;
-  margin: 0 0 0.75rem;
-}
-
-#start-where-your-question-begins > .toctree-wrapper .caption {
-  font-family: var(--font-stack--headings);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--color-foreground-muted);
-  margin: 0 0 0.45rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--color-background-border);
-}
-
-#start-where-your-question-begins > .toctree-wrapper ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-#start-where-your-question-begins > .toctree-wrapper li {
-  margin: 0.25rem 0;
-}
-
-#start-where-your-question-begins > .toctree-wrapper a {
-  font-size: 0.88rem;
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--color-foreground-primary);
-}
-
-#start-where-your-question-begins > .toctree-wrapper a:hover {
-  color: var(--color-brand-primary);
-  text-decoration: underline;
-}
-
-@media (min-width: 48em) {
-  #start-where-your-question-begins {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-    align-items: stretch;
-  }
-  #start-where-your-question-begins > h2,
-  #start-where-your-question-begins > .table-wrapper {
-    grid-column: 1 / -1;
-  }
-  #start-where-your-question-begins > .toctree-wrapper {
-    margin: 0;
-  }
-}
 
 /* Interactive Maritime Physics Explorer — Theme & Dark-Mode Adaptation */
 article[role="main"] .mpe-panel {

@@ -32,7 +32,6 @@ var namespaceinet_1_1vdes_1_1sat =
       [ "Function", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a76bc44fda5fd60da96218f852af57778", null ],
       [ "attribute", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a26b21dfd925b823dc98dcee42a6d595e", null ],
       [ "defaultMap", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a40a908eb6d38c2caa4e924f79e7c6670", null ],
-      [ "keyOf", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a8b53e960ea65432d12958f6c9cd48326", null ],
       [ "activeSatelliteIdSignal", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a81562310cb5c65973369601217901789", null ],
       [ "downlinkMode", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a3fa3d09708ec1795d7474877f2c6a2ed", null ],
       [ "satelliteHandoverSignal", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMac_8cc_03.html#a243dd9fbd7c76730d9cffe52ee122ead", null ],
@@ -52,7 +51,6 @@ var namespaceinet_1_1vdes_1_1sat =
     [ "anonymous_namespace{VdeSatShortAccess.cc}", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html", [
       [ "Function", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#ad118f7aca9af17cc39c89c05878f1669", null ],
       [ "Service", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#aba6557737b13fbc476c94f19245e2aa2", null ],
-      [ "boardKey", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a07eaee219169f50f6c5a0ce4c4dca638", null ],
       [ "ascSlots", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#ace487a282fcf3e1ebcb0cda5a8a63cb9", null ],
       [ "maximumPages", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a0710d3bfe2382efe26086ee59b2eb372", null ],
       [ "maximumRacAttempts", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a0ff1daf9569f4e4bfc7935ea26a2ff58", null ],

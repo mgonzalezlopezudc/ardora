@@ -409,12 +409,12 @@ $(function(){initNavTree('AisMac_8h_source.html','',''); });
 <div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>    int64_t slotAt(simtime_t time) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>    <span class="keywordtype">bool</span> isMobile()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> profile == CLASS_A || profile == CLASS_B_SO || profile == CLASS_B_CS; }</div>
 <div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>    <span class="keywordtype">bool</span> isCarrierSense()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> profile == CLASS_B_CS; }</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    <span class="keywordtype">void</span> start();</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <span class="keywordtype">void</span> stop();</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="keywordtype">void</span> schedulePlan(simtime_t time);</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    <span class="keywordtype">void</span> scheduleReport();</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>    ReportPlan getReportPlan(simtime_t now, std::optional&lt;simtime_t&gt; position = std::nullopt,</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                             std::optional&lt;simtime_t&gt; supplemental = std::nullopt) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>    <span class="keywordtype">void</span> stop();</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>    <span class="keywordtype">void</span> schedulePlan(simtime_t time);</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>    <span class="keywordtype">void</span> scheduleReport();</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>    ReportPlan getReportPlan(simtime_t now, std::optional&lt;simtime_t&gt; position = std::nullopt,</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>                             std::optional&lt;simtime_t&gt; supplemental = std::nullopt) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>    <span class="keywordtype">void</span> sampleCarrierSenseSlots(std::vector&lt;int64_t&gt;&amp; slots);</div>
 <div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>    <span class="keywordtype">void</span> scheduleCandidate();</div>
 <div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>    <span class="keywordtype">void</span> attemptRandomAccess();</div>
 <div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>    <span class="keywordtype">bool</span> refreshRandomAccess(<span class="keywordtype">bool</span> reception = <span class="keyword">false</span>);</div>

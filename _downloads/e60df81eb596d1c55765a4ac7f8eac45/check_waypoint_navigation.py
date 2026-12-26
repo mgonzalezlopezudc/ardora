@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from check_fusion import save_figure
 from check_fusion import read_vectors, series, compare_campaign_vectors
 
 
@@ -130,12 +131,12 @@ def integrate_commands(commands, sample_times):
 
 def verify(config, vectors):
     times, estimate = series(vectors, "fusion", "estimateX", "estimateY", "estimateZ")
-    _, sigmas = series(vectors, "fusion", "sigmaX", "sigmaY", "sigmaZ")
-    _, uncertainty = series(vectors, "fusion", "positionUncertainty")
+    _, sigmas = series(vectors, "fusion", "sigmaX", "sigmaY", "sigmaZ", expected_times=times)
+    _, uncertainty = series(vectors, "fusion", "positionUncertainty", expected_times=times)
     uncertainty = uncertainty[:, 0]
     np.testing.assert_allclose(uncertainty, np.linalg.norm(sigmas, axis=1), atol=1e-10)
     covariance = np.zeros((len(times), 3, 3))
-    _, cross = series(vectors, "fusion", "covXY", "covXZ", "covYZ")
+    _, cross = series(vectors, "fusion", "covXY", "covXZ", "covYZ", expected_times=times)
     for i in range(3):
         covariance[:, i, i] = sigmas[:, i]**2
     for index, (i, j) in enumerate(((0, 1), (0, 2), (1, 2))):
@@ -265,9 +266,7 @@ def plot(results, traces, path):
     ax.legend(fontsize=7, ncol=2)
     for ax in axes.flat:
         ax.grid(alpha=.22)
-    fig.savefig(path, metadata={"Date": None})
-    if path.suffix.lower() == ".svg":
-        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+    save_figure(fig, path)
 
 
 def main():

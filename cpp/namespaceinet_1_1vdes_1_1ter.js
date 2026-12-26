@@ -24,7 +24,6 @@ var namespaceinet_1_1vdes_1_1ter =
       [ "valid", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerDataFragmentSerializer_8cc_03.html#ac647ff702aedebe3b719f6c2d9040fdf", null ]
     ] ],
     [ "anonymous_namespace{VdeTerDownlink.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerDownlink_8cc_03.html", [
-      [ "makeDownlinkGrant", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerDownlink_8cc_03.html#acd0af9604e4f6d9433e6d22ecb09da76", null ],
       [ "downlinkMode", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerDownlink_8cc_03.html#a77c6c5dc15591272ce13933ae22c6955", null ],
       [ "holdFrames", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerDownlink_8cc_03.html#a3fbbebe8cad5237c6ca8301a0c3d95a0", null ]
     ] ],

@@ -14,8 +14,16 @@ var namespaceinet_1_1visualizer =
       [ "polygon", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeCanvasVisualizer_8cc_03.html#aef1b08ac4e8d5f0a836bf9de8f47e9e5", null ],
       [ "slate", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeCanvasVisualizer_8cc_03.html#ab38faf6ea7f5500c02309af028af78a3", null ]
     ] ],
+    [ "maritime", "namespaceinet_1_1visualizer_1_1maritime.html", [
+      [ "box", "namespaceinet_1_1visualizer_1_1maritime.html#a0d410cf5ba93b047e115f992d9cc814f", null ],
+      [ "caption", "namespaceinet_1_1visualizer_1_1maritime.html#a164241c39e71bf4068c6d87588370462", null ],
+      [ "createHudPanel", "namespaceinet_1_1visualizer_1_1maritime.html#a96cad9107b52c1d5bb921c012805227e", null ],
+      [ "shape", "namespaceinet_1_1visualizer_1_1maritime.html#a205c3324920f829a557aaabe2469e3ae", null ],
+      [ "shortNodeName", "namespaceinet_1_1visualizer_1_1maritime.html#af095c2035b9f1c0e06a3b0c6ef593c3e", null ],
+      [ "truncateLabel", "namespaceinet_1_1visualizer_1_1maritime.html#a6fc7490f1c3182aebd10c858608a8fee", null ]
+    ] ],
     [ "anonymous_namespace{MaritimeOsgVisualizer.cc}", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html", [
-      [ "box", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#acf64b5d8f360122493f879008904c0fc", null ],
+      [ "addStroke", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a9f154db1845c229d4b6a52e982ee2918", null ],
       [ "brass", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aeac006b84e92506d4cba1e9c37a37345", null ],
       [ "createMaritimeHud", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#acb46b293feae413e1ddfb02848d7d7cd", null ],
       [ "drum", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a6b16b76b72af6771189cd13212e12d24", null ],
@@ -30,12 +38,9 @@ var namespaceinet_1_1visualizer =
       [ "ridge", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a32b29b38f5fb1fb2e407fb67e7c8d0d1", null ],
       [ "shadeModel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a6e0576b3fb5e83f860c058a8de6b729d", null ],
       [ "shader", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#af6015e8ae80b8896e716d0e48e32b42d", null ],
-      [ "shape", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a2bb05435a4b7414c490dc810fba04001", null ],
-      [ "shortNodeName", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a1fa5d883e7fc095bbc43770460eecb82", null ],
       [ "submersible", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a0f7a01d6329c3a6c35e519829b400ef4", null ],
       [ "teal", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aa43436bf6448136e386c6096c22104b7", null ],
       [ "transparent", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#ac2f42511c3a8b4478e568ef5bcb253d5", null ],
-      [ "truncateLabel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aefadfbda7f6a154a9be308b19a4c1961", null ],
       [ "vessel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e", null ],
       [ "waveShell", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aa74ba1828789fd5307016f935c020307", null ],
       [ "kAcousticTickerRows", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a108e10b5ed8f7daf6a12773de04acf98", null ],

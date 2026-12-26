@@ -107,6 +107,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a6b1073382949223d1e44e0a0fa7355fa" id="r_a6b1073382949223d1e44e0a0fa7355fa"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; uint64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b1073382949223d1e44e0a0fa7355fa">encodeTimestamp</a> (simtime_t time)</td></tr>
 <tr class="memitem:acc9435bb04eaf0f76f5bc5267113ef89" id="r_acc9435bb04eaf0f76f5bc5267113ef89"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc9435bb04eaf0f76f5bc5267113ef89">decodeTimestamp</a> (uint64_t timestamp)</td></tr>
 <tr class="memitem:af3bec0e486a3f87fc2b1e2e7516f9661" id="r_af3bec0e486a3f87fc2b1e2e7516f9661"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; const MarineObservationHeader &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3bec0e486a3f87fc2b1e2e7516f9661">readHeader</a> (const Packet &amp;packet, int maxPayloadBytes, simtime_t now, simtime_t &amp;creationTime)</td></tr>
+<tr class="memitem:ad3fcf46ce0ecf9877c7762855d41cbbc" id="r_ad3fcf46ce0ecf9877c7762855d41cbbc"><td class="memItemLeft" align="right" valign="top">static Ptr&lt; const BytesChunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3fcf46ce0ecf9877c7762855d41cbbc">readBytes</a> (const Packet &amp;packet)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -165,6 +166,32 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Return whole nanoseconds since simulation start, or no value for negative, inexact or overflowing times. </p>
+
+</div>
+</div>
+<a id="ad3fcf46ce0ecf9877c7762855d41cbbc" name="ad3fcf46ce0ecf9877c7762855d41cbbc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3fcf46ce0ecf9877c7762855d41cbbc">&#9670;&#160;</a></span>readBytes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt; const BytesChunk &gt; inet::MarineObservationCodec::readBytes </td>
+          <td>(</td>
+          <td class="paramtype">const Packet &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Return null if a packet cannot be serialized as observation bytes. </p>
 
 </div>
 </div>

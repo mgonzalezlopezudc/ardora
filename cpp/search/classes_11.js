@@ -2,9 +2,9 @@ var searchData=
 [
   ['radio_0',['Radio',['../classRadio.html',1,'']]],
   ['radiomedium_1',['RadioMedium',['../classRadioMedium.html',1,'']]],
-  ['rangingfix_2',['RangingFix',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1RangingFix.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
-  ['ray_3',['Ray',['../structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}']]],
-  ['reader_4',['Reader',['../structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader.html',1,'inet::dtn::anonymous_namespace{BundleLtpCla.cc}']]],
+  ['range_2',['Range',['../structinet_1_1dtn_1_1ltp_1_1Range.html',1,'inet::dtn::ltp']]],
+  ['rangingfix_3',['RangingFix',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1RangingFix.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
+  ['ray_4',['Ray',['../structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}']]],
   ['receiveddata_5',['ReceivedData',['../structinet_1_1AcousticFamaMac_1_1ReceivedData.html',1,'inet::AcousticFamaMac']]],
   ['receptiondecision_6',['ReceptionDecision',['../classReceptionDecision.html',1,'']]],
   ['receptionhalo_7',['ReceptionHalo',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1ReceptionHalo.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],

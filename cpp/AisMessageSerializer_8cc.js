@@ -63,6 +63,7 @@ var AisMessageSerializer_8cc =
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ab80e91cb2a91567caa79c284aa97ba13", null ],
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ad7b0acef1e802f1f41928f4c3f052285", null ],
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#a3a9690535d3b6ad48568bd3e7bec7c61", null ],
+    [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeMessage", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#a5bceb3995936cb4899b24d0f3d5326a7", null ],
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeSigned", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#aa21aac25ee50741f1052288c9e67a3f4", null ],
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeText", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ae48d17fed7e83a8e6c1b4a0d40b587dc", null ],
     [ "inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeUnsigned", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#aac11a19c0a730c2020b868a467958764", null ]

@@ -1,6 +1,6 @@
 var MaritimeOsgVisualizer_8cc =
 [
-    [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::box", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#acf64b5d8f360122493f879008904c0fc", null ],
+    [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::addStroke", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a9f154db1845c229d4b6a52e982ee2918", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::brass", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aeac006b84e92506d4cba1e9c37a37345", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::createMaritimeHud", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#acb46b293feae413e1ddfb02848d7d7cd", null ],
     [ "inet::visualizer::Define_Module", "namespaceinet_1_1visualizer.html#afe57d2c02d03fd64898a2e8c9ed895cf", null ],
@@ -16,12 +16,9 @@ var MaritimeOsgVisualizer_8cc =
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::ridge", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a32b29b38f5fb1fb2e407fb67e7c8d0d1", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::shadeModel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a6e0576b3fb5e83f860c058a8de6b729d", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::shader", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#af6015e8ae80b8896e716d0e48e32b42d", null ],
-    [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::shape", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a2bb05435a4b7414c490dc810fba04001", null ],
-    [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::shortNodeName", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a1fa5d883e7fc095bbc43770460eecb82", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::submersible", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a0f7a01d6329c3a6c35e519829b400ef4", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::teal", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aa43436bf6448136e386c6096c22104b7", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::transparent", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#ac2f42511c3a8b4478e568ef5bcb253d5", null ],
-    [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::truncateLabel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aefadfbda7f6a154a9be308b19a4c1961", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::vessel", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::waveShell", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#aa74ba1828789fd5307016f935c020307", null ],
     [ "inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}::kAcousticTickerRows", "namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a108e10b5ed8f7daf6a12773de04acf98", null ],

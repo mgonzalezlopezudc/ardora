@@ -116,7 +116,7 @@ endpoint: BundleExampleEndpoint {
 }" coords="75,110,137,171">
 <area shape="rect" href="ardora.applications.dtn.BundleLtpCla.html" title="ltp : BundleLtpCla
 
-A single unfragmented BPv7 bundle as one all-red LTP block over UDP.
+Each unfragmented BPv7 bundle gets its own all-red LTP session over UDP.
 
 Source:
 ltp: BundleLtpCla if transport == &quot;ltp&quot; {
@@ -125,7 +125,7 @@ ltp: BundleLtpCla if transport == &quot;ltp&quot; {
     peerAddress = parent.peer;
 }" alt="ltp : BundleLtpCla
 
-A single unfragmented BPv7 bundle as one all-red LTP block over UDP.
+Each unfragmented BPv7 bundle gets its own all-red LTP session over UDP.
 
 Source:
 ltp: BundleLtpCla if transport == &quot;ltp&quot; {
@@ -187,15 +187,15 @@ tcp: BundleTcpCla if transport == &quot;tcp&quot; {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimeltp.TransferApp-usage.png" width="905" height="114" usemap="#ardora.showcases.maritimeltp.TransferApp-usage"/>
+<img src="ardora.showcases.maritimeltp.TransferApp-usage.png" width="904" height="114" usemap="#ardora.showcases.maritimeltp.TransferApp-usage"/>
 <map id="ardora.showcases.maritimeltp.TransferApp-usage" name="ardora.showcases.maritimeltp.TransferApp-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.TransferApp.html" target="_parent" title="Compound Module TransferApp" alt="" coords="463,6,561,33"/>
-<area shape="rect" id="node2" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="6,81,186,109"/>
-<area shape="rect" id="node3" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="210,81,368,109"/>
-<area shape="rect" id="node4" href="ardora.applications.dtn.tcpcl.BundleTcpCla.html" target="_parent" title="Simple Module BundleTcpCla" alt="" coords="392,81,501,109"/>
-<area shape="rect" id="node5" href="ardora.applications.dtn.BundleLtpCla.html" target="_parent" title="Simple Module BundleLtpCla" alt="" coords="525,81,632,109"/>
-<area shape="rect" id="node6" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="656,81,770,109"/>
-<area shape="rect" id="node7" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="793,81,900,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.TransferApp.html" target="_parent" title="Compound Module TransferApp" alt="" coords="381,6,479,33"/>
+<area shape="rect" id="node2" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="6,81,119,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="142,81,249,109"/>
+<area shape="rect" id="node4" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="273,81,430,109"/>
+<area shape="rect" id="node5" href="ardora.applications.dtn.tcpcl.BundleTcpCla.html" target="_parent" title="Simple Module BundleTcpCla" alt="" coords="455,81,563,109"/>
+<area shape="rect" id="node6" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="587,81,767,109"/>
+<area shape="rect" id="node7" href="ardora.applications.dtn.BundleLtpCla.html" target="_parent" title="Simple Module BundleLtpCla" alt="" coords="791,81,899,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -410,7 +410,7 @@ Unresolved types are missing from the diagram.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Report committed whole-bundle ingress.</p>
+<p>Report accepted bundles and fragments, and requested unsupported-block receptions.</p>
 </td>
    </tr>
    <tr>
@@ -458,7 +458,7 @@ Unresolved types are missing from the diagram.</p>
       <td>int</td>
       <td>60000</td>
       <td>
-<p>Lifetime in milliseconds assigned to generated delivery reports.</p>
+<p>Lifetime in milliseconds assigned to all generated status reports.</p>
 </td>
    </tr>
    <tr>
@@ -616,7 +616,7 @@ Unresolved types are missing from the diagram.</p>
       <td>double</td>
       <td>2s</td>
       <td>
-<p>Offer one retained bundle at this contact.</p>
+<p>Offer the current forwarding records once.</p>
 </td>
    </tr>
    <tr>
@@ -633,6 +633,38 @@ Unresolved types are missing from the diagram.</p>
       <td>101ms</td>
       <td>
 <p>One-way propagation plus processing and serialization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">ltp</a>.segmentBytes</td>
+      <td>int</td>
+      <td>1400</td>
+      <td>
+<p>Client bytes per UDP segment, 1..1400.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">ltp</a>.maxSessions</td>
+      <td>int</td>
+      <td>16</td>
+      <td>
+<p>Bound on distinct session identities per run.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">ltp</a>.maxRepairs</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>Selective repair cycles per block.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">ltp</a>.outages</td>
+      <td>xml</td>
+      <td>xml("<outages/>")</td>
+      <td>
+<p>Ordered gaps replace gapStart and gapEnd.</p>
 </td>
    </tr>
    <tr>

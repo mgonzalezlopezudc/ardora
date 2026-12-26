@@ -1,5 +1,10 @@
 var BundleEncoding_8cc =
 [
+    [ "inet::dtn::DecodeMode", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52", [
+      [ "inet::dtn::DecodeMode::STANDARD", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a94e94133f4bdc1794c6b647b8ea134d0", null ],
+      [ "inet::dtn::DecodeMode::OPTIONAL_PAYLOAD_CRC", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a7cf5a9f53eb4cfd50795c42911228c06", null ],
+      [ "inet::dtn::DecodeMode::PROTECTED_WAYPOINT", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a7166c0504aa2362aeb0890d3630977d1", null ]
+    ] ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::appendByteString", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a76518e36b8a7e63e472042f49557ab77", null ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::appendCrc", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#af0b9c240ab0578a416575c74385809dd", null ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::appendEid", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a87c0bab6fcab942bc97373ede5a694de", null ],

@@ -13,5 +13,5 @@ var searchData=
   ['grantsubframe_10',['grantSubframe',['../structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink.html#a0bc68b595caa673a3222b6f2ead0c58b',1,'inet::vdes::sat::VdeSatPendingUplink']]],
   ['granttimer_11',['grantTimer',['../classinet_1_1CooperativeDockApp.html#a4bc5fbf4d1a3212c7e59445a7fcde4aa',1,'inet::CooperativeDockApp']]],
   ['group_12',['group',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1Contact.html#a98eefffbaeaf0086cc68c9c24162340d',1,'inet::visualizer::MaritimeOsgVisualizer::Contact']]],
-  ['guard_13',['guard',['../classinet_1_1AcousticSlottedAlohaMac.html#a21502f8d83e7eb798e34972bbdc5bb94',1,'inet::AcousticSlottedAlohaMac::guard'],['../classinet_1_1AcousticTdmaMac.html#a47ca87544d99c642c73f8d2418979ad8',1,'inet::AcousticTdmaMac::guard'],['../classinet_1_1AcousticFamaMac.html#a22d9b498faf72c4d1bcda42824df1ca2',1,'inet::AcousticFamaMac::guard']]]
+  ['guard_13',['guard',['../classinet_1_1AcousticSlottedMac.html#a730c7444e4cda87a30d3d45f6ab429b1',1,'inet::AcousticSlottedMac::guard'],['../classinet_1_1AcousticFamaMac.html#a22d9b498faf72c4d1bcda42824df1ca2',1,'inet::AcousticFamaMac::guard']]]
 ];

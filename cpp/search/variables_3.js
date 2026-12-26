@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['data_0',['data',['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html#a80938b71232954a8dac7da7c69ddbb1b',1,'inet::MarineObservationGateway::QueuedRecord']]],
+  ['data_0',['data',['../structinet_1_1dtn_1_1ltp_1_1Segment.html#aeefa4dfdf8066c9ec943eb7d6fa59b59',1,'inet::dtn::ltp::Segment::data'],['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html#a80938b71232954a8dac7da7c69ddbb1b',1,'inet::MarineObservationGateway::QueuedRecord::data']]],
   ['data_5fbytes_1',['DATA_BYTES',['../namespaceinet_1_1maritimeradio_1_1anonymous__namespace_02CoastalNotice_8cc_03.html#a09d588ab7efeae51c62408f123b18f72',1,'inet::maritimeradio::anonymous_namespace{CoastalNotice.cc}']]],
   ['datablocks_2',['dataBlocks',['../classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticAdaptiveTransmitter_8cc_03_1_1AcousticModeTransmission.html#a88fc944de1ddbe91e2d7dd3bc07f4e6c',1,'inet::physicallayer::anonymous_namespace{AcousticAdaptiveTransmitter.cc}::AcousticModeTransmission']]],
   ['dataduration_3',['dataDuration',['../structinet_1_1physicallayer_1_1AcousticPerProfile.html#ac20906ac4e8185c9d43996ab4ed185c9',1,'inet::physicallayer::AcousticPerProfile::dataDuration'],['../classinet_1_1physicallayer_1_1JanusTransmitter.html#ac8f017499d2cd36dacab4e475d1cf392',1,'inet::physicallayer::JanusTransmitter::dataDuration']]],
@@ -62,7 +62,7 @@ var searchData=
   ['dtn_5fready_59',['DTN_READY',['../structinet_1_1maritimevde_1_1MarineBearerReadiness.html#aa2df69688e67233436b34d9708f6afa6',1,'inet::maritimevde::MarineBearerReadiness']]],
   ['dtnadmittedsig_60',['dtnAdmittedSig',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#a175d8d3e07de8677f86babb85905011a',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['dtncustodians_61',['dtnCustodians',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#aa2af0816e5a8e9244226d20269eab1fe',1,'inet::visualizer::MaritimeOsgVisualizer']]],
-  ['dtnhandoffsig_62',['dtnHandoffSig',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#aaeadf1fe5e55ca5a834e7ff7937bfa1b',1,'inet::visualizer::MaritimeOsgVisualizer']]],
+  ['dtnsubmissions_62',['dtnSubmissions',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#a553cea7c5ab528cccdad580d2f73960b',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['dtntransferpersistence_63',['dtnTransferPersistence',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#ab2b769e24557e15fb79355b6cd9761f5',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['dtntransfers_64',['dtnTransfers',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#aee40681d389284af554fea16bb00f4fd',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['duplex_65',['duplex',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a66c54d71c61a2b27bc648fb4a7cf1bd0',1,'inet::vdes::ter::VdeTerBulletin']]],

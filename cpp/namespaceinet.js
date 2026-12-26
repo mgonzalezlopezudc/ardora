@@ -13,7 +13,6 @@ var namespaceinet =
       [ "MAX_ACTIVE", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a4001385515d15f1c0255cdb0dbdc058f", null ],
       [ "MAX_IDENTITIES", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#aed8a82729303f4cf8591077b91c0d774", null ],
       [ "MAX_OBJECT_BYTES", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a197a9e62bd92c0adb3d2c438d5091b04", null ],
-      [ "MAX_RESERVED_BYTES", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a0d44844231708c57a0bbbe6fd87d8c94", null ],
       [ "objectReceivedSignal", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a5b88187a4767f77d6930eb0f9a6b9e43", null ],
       [ "SEGMENT_BYTES", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a7d28f25427ad6a042e7153f3e6d02d6d", null ],
       [ "VERSION", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a911045b15bbd7b9af363fab17a830235", null ]
@@ -21,7 +20,6 @@ var namespaceinet =
     [ "maritimejanus", "namespaceinet_1_1maritimejanus.html", "namespaceinet_1_1maritimejanus" ],
     [ "maritimeradio", "namespaceinet_1_1maritimeradio.html", "namespaceinet_1_1maritimeradio" ],
     [ "anonymous_namespace{BridgeNmeaApp.cc}", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html", [
-      [ "checksum", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a194e7eebf5d10920646a08fe9383fb1d", null ],
       [ "validDatagram", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#aa20cad6ae1e24845c91c5aea30101cc1", null ],
       [ "prefix", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a1939ed234a7a798cdb240575fdf997a1", null ],
       [ "source", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40", null ]
@@ -89,7 +87,7 @@ var namespaceinet =
     [ "MarineDbrObservationAdapter", "classinet_1_1MarineDbrObservationAdapter.html", "classinet_1_1MarineDbrObservationAdapter" ],
     [ "MarineDbrObservationForwarder", "classinet_1_1MarineDbrObservationForwarder.html", "classinet_1_1MarineDbrObservationForwarder" ],
     [ "ScheduledObservationRecorder", "classinet_1_1ScheduledObservationRecorder.html", "classinet_1_1ScheduledObservationRecorder" ],
-    [ "MarineDeliveryFeedback", "classinet_1_1MarineDeliveryFeedback.html", "classinet_1_1MarineDeliveryFeedback" ],
+    [ "MarineDeliveryFeedback", "classinet_1_1MarineDeliveryFeedback.html", null ],
     [ "MarineDtnObservationSink", "classinet_1_1MarineDtnObservationSink.html", "classinet_1_1MarineDtnObservationSink" ],
     [ "MarineDtnMultiBearerGateway", "classinet_1_1MarineDtnMultiBearerGateway.html", "classinet_1_1MarineDtnMultiBearerGateway" ],
     [ "MarineUnifiedMultiBearerGateway", "classinet_1_1MarineUnifiedMultiBearerGateway.html", "classinet_1_1MarineUnifiedMultiBearerGateway" ],
@@ -136,6 +134,7 @@ var namespaceinet =
     [ "VbfForwarderHistory", "classinet_1_1VbfForwarderHistory.html", "classinet_1_1VbfForwarderHistory" ],
     [ "VbfHop", "structinet_1_1VbfHop.html", "structinet_1_1VbfHop" ],
     [ "AcousticSlottedAlohaMac", "classinet_1_1AcousticSlottedAlohaMac.html", "classinet_1_1AcousticSlottedAlohaMac" ],
+    [ "AcousticSlottedMac", "classinet_1_1AcousticSlottedMac.html", "classinet_1_1AcousticSlottedMac" ],
     [ "AcousticSlotTiming", "classinet_1_1AcousticSlotTiming.html", null ],
     [ "AcousticTdmaMac", "classinet_1_1AcousticTdmaMac.html", "classinet_1_1AcousticTdmaMac" ],
     [ "AcousticFamaMac", "classinet_1_1AcousticFamaMac.html", "classinet_1_1AcousticFamaMac" ],
@@ -219,6 +218,8 @@ var namespaceinet =
     [ "Define_Module", "namespaceinet.html#a516f37dd3920421c55a0e26c6821328b", null ],
     [ "Define_NED_Function2", "namespaceinet.html#a12420c86d86716dc164fc4338f323a71", null ],
     [ "EXECUTE_PRE_NETWORK_SETUP", "namespaceinet.html#aec4a780959f90eb3c2ac13d64a7c902f", null ],
+    [ "fleetResidualEnergy", "namespaceinet.html#a1973d9e86dd8a3ec8add92cdb1598dce", null ],
+    [ "nextFleetRound", "namespaceinet.html#a73f2c8b0d697a6fd69227f14c9d3eb79", null ],
     [ "readAcousticFamaFrame", "group__maritime__acoustic.html#ga5397b9dfcb4aa5a60733462c5dd9da1d", null ],
     [ "readAcousticFamaIdentity", "group__maritime__acoustic.html#gabc7d111d707614185bbc8a8e5f2f1a77", null ],
     [ "Register_Abstract_Class", "namespaceinet.html#a9b54003323b2e54ffefa407a5f92c5c5", null ],
@@ -229,6 +230,7 @@ var namespaceinet =
     [ "Register_Serializer", "namespaceinet.html#a017f5bb430163274f3e06f8d9a2644fd", null ],
     [ "Register_Serializer", "namespaceinet.html#a1cdc99d5806ebc52bc8f8768ae8a8c13", null ],
     [ "Register_Serializer", "namespaceinet.html#ade74f33ced29d3ec4e337125866a26af", null ],
+    [ "resolveFleetRoster", "namespaceinet.html#a95aba364418f289d47fe1bc63caacf7a", null ],
     [ "acousticFamaProtocol", "namespaceinet.html#aad4ac772491cd58d7966f674da3fb55e", null ],
     [ "UNDERWATER_MISSION_PHASE_CHANGED", "namespaceinet.html#af68a8a5f5d6963ef19e85105cf77abb1", null ]
 ];

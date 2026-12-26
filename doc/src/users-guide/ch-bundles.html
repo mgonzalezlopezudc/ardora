@@ -12,8 +12,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=811692a3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
     
     
 
@@ -453,13 +453,19 @@
             <svg><use href="#svg-paintbrush"></use></svg>
           </button>
           <ul id="ardora-style-menu" class="ardora-style-menu" role="menu" aria-label="Documentation look and feel" hidden>
+            
             <li role="none">
               <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="atlas" aria-checked="true">
                 <span class="ardora-style-dots" aria-hidden="true">
+                  
                   <span style="background:#FAFDFE"></span>
+                  
                   <span style="background:#005F8A"></span>
+                  
                   <span style="background:#07131E"></span>
+                  
                   <span style="background:#38D9F5"></span>
+                  
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Bioluminescent Atlas</span>
@@ -468,13 +474,19 @@
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
             </li>
+            
             <li role="none">
               <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="observatory" aria-checked="false">
                 <span class="ardora-style-dots" aria-hidden="true">
+                  
                   <span style="background:#FCFBF8"></span>
+                  
                   <span style="background:#144673"></span>
+                  
                   <span style="background:#0F141B"></span>
+                  
                   <span style="background:#E09652"></span>
+                  
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Nautical Observatory</span>
@@ -483,13 +495,19 @@
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
             </li>
+            
             <li role="none">
               <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="telemetry" aria-checked="false">
                 <span class="ardora-style-dots" aria-hidden="true">
+                  
                   <span style="background:#FFFFFF"></span>
+                  
                   <span style="background:#0B5CAD"></span>
+                  
                   <span style="background:#0B0F17"></span>
+                  
                   <span style="background:#FB7185"></span>
+                  
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Nordic Telemetry</span>
@@ -498,13 +516,19 @@
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
             </li>
+            
             <li role="none">
               <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="pelagic" aria-checked="false">
                 <span class="ardora-style-dots" aria-hidden="true">
+                  
                   <span style="background:#F9FCFB"></span>
+                  
                   <span style="background:#0B6E69"></span>
+                  
                   <span style="background:#071517"></span>
+                  
                   <span style="background:#2DD4BF"></span>
+                  
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Pelagic Emerald</span>
@@ -513,6 +537,7 @@
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
             </li>
+            
           </ul>
         </div>
 
@@ -924,8 +949,22 @@ in seconds at the sender.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">UnannouncedGap</span></code> the physical outage is identical. Without advance
 notice the sender keeps its timer running. It submits two more copies
 and never receives confirmation. The sink still delivers the reading
-once. This experimental adapter handles one reliable block and one peer
-per run. The wired test link isolates contact timing.</p>
+once. The wired test link isolates contact timing.</p>
+</section>
+<section id="which-bytes-does-ltp-repeat">
+<h2>Which bytes does LTP repeat?<a class="headerlink" href="#which-bytes-does-ltp-repeat" title="Link to this heading">¶</a></h2>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">Segmented</span></code> with <code class="docutils literal notranslate"><span class="pre">Repair</span></code>. The sender splits the 59-byte
+bundle into four segments. The last asks the receiver to report which
+bytes arrived. In <code class="docutils literal notranslate"><span class="pre">Repair</span></code> the link corrupts the second frame. The
+receiver claims bytes 0–15 and 32–58. Only bytes 16–31 travel twice.
+Check <code class="docutils literal notranslate"><span class="pre">ltpDuplicateBlockBytes</span></code> at the sender and <code class="docutils literal notranslate"><span class="pre">ltpDelivered</span></code> at
+the receiver. The latter counts complete blocks handed to BPv7.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">ConcurrentRepair</span></code> two bundles travel in separate sessions to the
+same peer. One session finishes while the other repairs two gaps.
+Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">showcases/maritimeltp/check.py</span></code> from the ARDORA root
+and inspect <code class="docutils literal notranslate"><span class="pre">ConcurrentRepair/sensor.pcap</span></code> under the printed directory.
+Follow each session identifier separately. In this experimental
+profile each session carries one complete, reliable bundle.</p>
 </section>
 <section id="what-reaches-the-relay-in-a-protected-transfer">
 <h2>What reaches the relay in a protected transfer?<a class="headerlink" href="#what-reaches-the-relay-in-a-protected-transfer" title="Link to this heading">¶</a></h2>
@@ -1047,6 +1086,7 @@ when shore can finally use it.</p>
 </li>
 <li><a class="reference internal" href="#reliable-convergence-over-tcp-tcpclv4">Reliable convergence over TCP (TCPCLv4)</a></li>
 <li><a class="reference internal" href="#when-can-the-sender-know-that-the-bundle-arrived">When can the sender know that the bundle arrived?</a></li>
+<li><a class="reference internal" href="#which-bytes-does-ltp-repeat">Which bytes does LTP repeat?</a></li>
 <li><a class="reference internal" href="#what-reaches-the-relay-in-a-protected-transfer">What reaches the relay in a protected transfer?</a></li>
 </ul>
 </li>
@@ -1064,6 +1104,6 @@ when shore can finally use it.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
+    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
     </body>
 </html>

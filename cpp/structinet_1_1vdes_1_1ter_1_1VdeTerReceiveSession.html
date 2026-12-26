@@ -107,6 +107,10 @@ Classes</h2></td></tr>
 <tr class="memitem:Fragment" id="r_Fragment"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Fragment.html">Fragment</a></td></tr>
 <tr class="memitem:Frame" id="r_Frame"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html">Frame</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ab92f4789e0fb8663f6cea497db3b7b55" id="r_ab92f4789e0fb8663f6cea497db3b7b55"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab92f4789e0fb8663f6cea497db3b7b55">storeFragment</a> (int ordinal, <a class="el" href="structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Fragment.html">Fragment</a> fragment)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1dfefe2ea95056f21b8881b6d125c280" id="r_a1dfefe2ea95056f21b8881b6d125c280"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dfefe2ea95056f21b8881b6d125c280">originalSource</a></td></tr>
@@ -126,7 +130,30 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Collects fragments and tracks the response state for an incoming terrestrial transfer. </p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ab92f4789e0fb8663f6cea497db3b7b55" name="ab92f4789e0fb8663f6cea497db3b7b55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab92f4789e0fb8663f6cea497db3b7b55">&#9670;&#160;</a></span>storeFragment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::vdes::ter::VdeTerReceiveSession::storeFragment </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ordinal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Fragment.html">Fragment</a></td>          <td class="paramname"><span class="paramname"><em>fragment</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Reject conflicting duplicates and validate buffered lengths as gaps close. </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="ad20699beee3ecd34d5138b518763090e" name="ad20699beee3ecd34d5138b518763090e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad20699beee3ecd34d5138b518763090e">&#9670;&#160;</a></span>broadcast</h2>
 
@@ -323,8 +350,9 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<hr/>The documentation for this struct was generated from the following file:<ul>
+<hr/>The documentation for this struct was generated from the following files:<ul>
 <li>ardora/linklayer/vdes/ter/<a class="el" href="VdeTerDataSession_8h_source.html">VdeTerDataSession.h</a></li>
+<li>ardora/linklayer/vdes/ter/<a class="el" href="VdeTerReceiveSession_8cc.html">VdeTerReceiveSession.cc</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

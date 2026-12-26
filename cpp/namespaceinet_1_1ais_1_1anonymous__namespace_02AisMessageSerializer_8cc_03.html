@@ -142,6 +142,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ac883d56df78f19d05770849599b0430b" id="r_ac883d56df78f19d05770849599b0430b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac883d56df78f19d05770849599b0430b">readBody</a> (MemoryInputStream &amp;stream, AisStaticDataReportB &amp;message)</td></tr>
 <tr class="memitem:a8cb8551e51617b7e0dc29a8c5d5eab46" id="r_a8cb8551e51617b7e0dc29a8c5d5eab46"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cb8551e51617b7e0dc29a8c5d5eab46">checkRelayPayload</a> (const AisRelayPayload &amp;message)</td></tr>
 <tr class="memitem:ae2428eb4e517069a74f53d25df2e9f9d" id="r_ae2428eb4e517069a74f53d25df2e9f9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2428eb4e517069a74f53d25df2e9f9d">readBody</a> (MemoryInputStream &amp;stream, AisRelayPayload &amp;message)</td></tr>
+<tr class="memitem:a5bceb3995936cb4899b24d0f3d5326a7" id="r_a5bceb3995936cb4899b24d0f3d5326a7"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a5bceb3995936cb4899b24d0f3d5326a7 template"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bceb3995936cb4899b24d0f3d5326a7">writeMessage</a> (MemoryOutputStream &amp;stream, const AisMessage &amp;message, int expectedId, int expectedLength=0)</td></tr>
 <tr class="memitem:af5d8fee60b394a00df29df0f10efc72c" id="r_af5d8fee60b394a00df29df0f10efc72c"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:af5d8fee60b394a00df29df0f10efc72c template"><td class="memItemLeft" align="right" valign="top">Ptr&lt; Chunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5d8fee60b394a00df29df0f10efc72c">readMessage</a> (MemoryInputStream &amp;stream, int expectedId, int expectedLength)</td></tr>
 </table>
@@ -1038,6 +1040,39 @@ template&lt;typename T&gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const AisStaticVoyageReport &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5bceb3995936cb4899b24d0f3d5326a7" name="a5bceb3995936cb4899b24d0f3d5326a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bceb3995936cb4899b24d0f3d5326a7">&#9670;&#160;</a></span>writeMessage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::ais::anonymous_namespace{AisMessageSerializer.cc}::writeMessage </td>
+          <td>(</td>
+          <td class="paramtype">MemoryOutputStream &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const AisMessage &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>expectedId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>expectedLength</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

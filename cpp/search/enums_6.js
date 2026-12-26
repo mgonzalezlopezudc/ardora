@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['messagetype_0',['MessageType',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]]
+  ['linkstatus_0',['LinkStatus',['../classinet_1_1physicallayer_1_1OpticalPathLoss.html#ae2223b0140a469a0c4b5522d61ab5aa0',1,'inet::physicallayer::OpticalPathLoss']]]
 ];

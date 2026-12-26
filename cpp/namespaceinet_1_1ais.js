@@ -90,6 +90,7 @@ var namespaceinet_1_1ais =
       [ "writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ab80e91cb2a91567caa79c284aa97ba13", null ],
       [ "writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ad7b0acef1e802f1f41928f4c3f052285", null ],
       [ "writeBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#a3a9690535d3b6ad48568bd3e7bec7c61", null ],
+      [ "writeMessage", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#a5bceb3995936cb4899b24d0f3d5326a7", null ],
       [ "writeSigned", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#aa21aac25ee50741f1052288c9e67a3f4", null ],
       [ "writeText", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#ae48d17fed7e83a8e6c1b4a0d40b587dc", null ],
       [ "writeUnsigned", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#aac11a19c0a730c2020b868a467958764", null ]
@@ -117,6 +118,7 @@ var namespaceinet_1_1ais =
     [ "aisBitTime", "group__maritime__ais.html#ga4d4169c1ffea47827a4c7c35ca2ca7a5", null ],
     [ "aisFrameProtocol", "namespaceinet_1_1ais.html#ad5d259e9a3f481f50ec7e5ad6caa974d", null ],
     [ "aisProtocol", "namespaceinet_1_1ais.html#adf56a83cd90c8918263c7674a21490cb", null ],
+    [ "aisUtc", "namespaceinet_1_1ais.html#a854080aecea7da8e52feaae02b3e1cad", null ],
     [ "decodeAisFrame", "group__maritime__ais.html#gae3c2917bda7e6db2151bd7c38b432068", null ],
     [ "decodeAisPayload", "group__maritime__ais.html#gafc20ed5ced4b54d3669ad74cd01e0a8d", null ],
     [ "Define_Module", "namespaceinet_1_1ais.html#ac2e53cf899d009f6f85a8fec2d415bf4", null ],

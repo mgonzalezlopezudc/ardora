@@ -187,12 +187,12 @@ visualizer: AisPhyVisualization {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.ais.phy.AisPhyShowcase-usage.png" width="948" height="114" usemap="#ardora.showcases.ais.phy.AisPhyShowcase-usage"/>
 <map id="ardora.showcases.ais.phy.AisPhyShowcase-usage" name="ardora.showcases.ais.phy.AisPhyShowcase-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="491,6,622,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,326,109"/>
-<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="350,81,475,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="499,81,614,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="639,81,770,109"/>
-<area shape="rect" id="node6" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="794,81,943,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="423,6,553,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="6,81,130,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="154,81,304,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="328,81,648,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="671,81,803,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="827,81,943,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -809,156 +809,6 @@ Unresolved types are missing from the diagram.</p>
       <td>xml("<commands/>")</td>
       <td>
 <p>Command time, channel and logical AIS payload.</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.displayStringTextFormat</td>
-      <td>string</td>
-      <td>"p: {position}\nv: {velocity}"</td>
-      <td>
-<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.subjectModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.coordinateSystemModule</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables continuous update of the subject module's position by modifying its display string</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinX</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinY</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMinZ</td>
-      <td>double</td>
-      <td>-inf m</td>
-      <td>
-<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxX</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxY</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.constraintAreaMaxZ</td>
-      <td>double</td>
-      <td>inf m</td>
-      <td>
-<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialX</td>
-      <td>double</td>
-      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialY</td>
-      <td>double</td>
-      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialZ</td>
-      <td>double</td>
-      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLatitude</td>
-      <td>double</td>
-      <td>nan deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialLongitude</td>
-      <td>double</td>
-      <td>nan deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialAltitude</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialHeading</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialElevation</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initialBank</td>
-      <td>double</td>
-      <td>0deg</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.initFromDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables one-time initialization from the subject module's display string</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">monitor</a>.<a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">mobility</a>.updateFromDisplayString</td>
-      <td>bool</td>
-      <td>true</td>
-      <td>
-<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
 </td>
    </tr>
    <tr>

@@ -111,9 +111,9 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a0f4a00c382f8447bd22d008e9c00d457" id="r_a0f4a00c382f8447bd22d008e9c00d457"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f4a00c382f8447bd22d008e9c00d457">numInitStages</a> () const override</td></tr>
 <tr class="memitem:a9d31fee8d51df46d297600e97c3a3af5" id="r_a9d31fee8d51df46d297600e97c3a3af5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d31fee8d51df46d297600e97c3a3af5">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:a44ffcd23732647686fb7f7075e2f929a" id="r_a44ffcd23732647686fb7f7075e2f929a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44ffcd23732647686fb7f7075e2f929a">handleStartOperation</a> (LifecycleOperation *) override</td></tr>
+<tr class="memitem:a5efeeb0ccfed69cafabcef2c70bf483f" id="r_a5efeeb0ccfed69cafabcef2c70bf483f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5efeeb0ccfed69cafabcef2c70bf483f">stopTimers</a> ()</td></tr>
 <tr class="memitem:ad1b002c7c92f460276ba66f11cb89650" id="r_ad1b002c7c92f460276ba66f11cb89650"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1b002c7c92f460276ba66f11cb89650">handleStopOperation</a> (LifecycleOperation *) override</td></tr>
 <tr class="memitem:a4e2bc1a4155a0bb74595699455f1b7ae" id="r_a4e2bc1a4155a0bb74595699455f1b7ae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e2bc1a4155a0bb74595699455f1b7ae">handleCrashOperation</a> (LifecycleOperation *) override</td></tr>
 <tr class="memitem:a565688fbcb782135ea9092b3d80fc274" id="r_a565688fbcb782135ea9092b3d80fc274"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a565688fbcb782135ea9092b3d80fc274">handleMessageWhenUp</a> (<a class="el" href="classcMessage.html">cMessage</a> *msg) override</td></tr>
@@ -299,31 +299,6 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a0f4a00c382f8447bd22d008e9c00d457" name="a0f4a00c382f8447bd22d008e9c00d457"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f4a00c382f8447bd22d008e9c00d457">&#9670;&#160;</a></span>numInitStages()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int inet::dtn::BundleLtpCla::numInitStages </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a9c869ec6a92a68231b4a47ebf6f9769f" name="a9c869ec6a92a68231b4a47ebf6f9769f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9c869ec6a92a68231b4a47ebf6f9769f">&#9670;&#160;</a></span>socketClosed()</h2>
 
@@ -401,6 +376,31 @@ Protected Member Functions</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5efeeb0ccfed69cafabcef2c70bf483f" name="a5efeeb0ccfed69cafabcef2c70bf483f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5efeeb0ccfed69cafabcef2c70bf483f">&#9670;&#160;</a></span>stopTimers()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::dtn::BundleLtpCla::stopTimers </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

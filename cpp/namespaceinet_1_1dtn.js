@@ -9,7 +9,6 @@ var namespaceinet_1_1dtn =
       [ "parseUnsigned", "group__maritime__dtn.html#ga481a0073aa0c75014c29119f2e4e87d1", null ]
     ] ],
     [ "anonymous_namespace{BundleEncoding.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03" ],
-    [ "anonymous_namespace{BundleLtpCla.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03.html", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03" ],
     [ "anonymous_namespace{BundleUdpCla.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleUdpCla_8cc_03.html", [
       [ "appendNetworkUnsigned", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleUdpCla_8cc_03.html#a43c2869f1ffb29512b81e17c0c0ac437", null ],
       [ "creditHeader", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleUdpCla_8cc_03.html#a31263e1368f835d6f3fb852ce515229c", null ],
@@ -26,6 +25,7 @@ var namespaceinet_1_1dtn =
       [ "MAX_IPV4_MTU", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleUdpCla_8cc_03.html#ae896891c8469b78dbb92f9b044dafe22", null ],
       [ "MIN_IPV4_MTU", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleUdpCla_8cc_03.html#a2da4c0131bfe8473cf7de9fe8d7222fc", null ]
     ] ],
+    [ "ltp", "namespaceinet_1_1dtn_1_1ltp.html", "namespaceinet_1_1dtn_1_1ltp" ],
     [ "anonymous_namespace{BundleTcpCla.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html", [
       [ "appendUnsigned", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a52e59c8a42bc47d9cd54c5553a108993", null ],
       [ "getUnsigned", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#abc65617fdd6281a25c20ecd604503051", null ],
@@ -101,6 +101,11 @@ var namespaceinet_1_1dtn =
       [ "HOP_LIMIT_EXCEEDED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a726ef5aeef5b4e94d01a6c446e40333d", null ],
       [ "TRAFFIC_PARED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a36dc7ae32d103c68927fa619f813659f", null ],
       [ "BLOCK_UNSUPPORTED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430aad099c3069b9acd66b208a1c5126030f", null ]
+    ] ],
+    [ "DecodeMode", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52", [
+      [ "STANDARD", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a94e94133f4bdc1794c6b647b8ea134d0", null ],
+      [ "OPTIONAL_PAYLOAD_CRC", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a7cf5a9f53eb4cfd50795c42911228c06", null ],
+      [ "PROTECTED_WAYPOINT", "namespaceinet_1_1dtn.html#ad98327dee0c227cfbd07ca3608187d52a7166c0504aa2362aeb0890d3630977d1", null ]
     ] ],
     [ "createBundleTcpTls", "group__maritime__dtn.html#gadfcb062185c6400f3f70dacbb134a9a4", null ],
     [ "Define_Module", "namespaceinet_1_1dtn.html#a72bb851ef0bd7b5aa7d1089ef9673bb7", null ],

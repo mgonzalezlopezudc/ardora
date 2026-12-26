@@ -7,8 +7,8 @@ var classinet_1_1dtn_1_1BundleLtpCla =
     [ "handleStartOperation", "classinet_1_1dtn_1_1BundleLtpCla.html#a44ffcd23732647686fb7f7075e2f929a", null ],
     [ "handleStopOperation", "classinet_1_1dtn_1_1BundleLtpCla.html#ad1b002c7c92f460276ba66f11cb89650", null ],
     [ "initialize", "classinet_1_1dtn_1_1BundleLtpCla.html#a9d31fee8d51df46d297600e97c3a3af5", null ],
-    [ "numInitStages", "classinet_1_1dtn_1_1BundleLtpCla.html#a0f4a00c382f8447bd22d008e9c00d457", null ],
     [ "socketClosed", "classinet_1_1dtn_1_1BundleLtpCla.html#a9c869ec6a92a68231b4a47ebf6f9769f", null ],
     [ "socketDataArrived", "classinet_1_1dtn_1_1BundleLtpCla.html#ade916cd433102202e1827a9e859b9a41", null ],
-    [ "socketErrorArrived", "classinet_1_1dtn_1_1BundleLtpCla.html#ac7e1e446c7c283c85729de757178c87e", null ]
+    [ "socketErrorArrived", "classinet_1_1dtn_1_1BundleLtpCla.html#ac7e1e446c7c283c85729de757178c87e", null ],
+    [ "stopTimers", "classinet_1_1dtn_1_1BundleLtpCla.html#a5efeeb0ccfed69cafabcef2c70bf483f", null ]
 ];

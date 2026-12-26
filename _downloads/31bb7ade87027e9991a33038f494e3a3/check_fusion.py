@@ -81,8 +81,10 @@ def compare_campaign_vectors(left, right):
         compare_recorded_vectors(a[key], b[key])
 
 
-def series(vectors, module, *names):
+def series(vectors, module, *names, expected_times=None):
     rows = [vectors[module, name] for name in names]
+    if expected_times is not None:
+        np.testing.assert_array_equal(rows[0][:, 0], expected_times)
     for row in rows[1:]:
         np.testing.assert_array_equal(row[:, 0], rows[0][:, 0])
     return rows[0][:, 0], np.column_stack([row[:, 1] for row in rows])
@@ -164,15 +166,15 @@ def replay(config, t, motion, depth, arrival, measurements, anchors):
 
 def verify(config, vectors, anchors=ANCHORS):
     t, truth = series(vectors, "sensor", "truthX", "truthY", "truthZ")
-    _, motion = series(vectors, "sensor", "deltaX", "deltaY", "deltaZ")
-    _, depth = series(vectors, "sensor", "depth")
+    _, motion = series(vectors, "sensor", "deltaX", "deltaY", "deltaZ", expected_times=t)
+    _, depth = series(vectors, "sensor", "depth", expected_times=t)
     _, actual = series(vectors, "fusion", "estimateX", "estimateY", "estimateZ",
-                       "biasX", "biasY", "biasZ", "rangeBiasEstimate")
+                       "biasX", "biasY", "biasZ", "rangeBiasEstimate", expected_times=t)
     _, observed_cov = series(vectors, "fusion", "sigmaX", "sigmaY", "sigmaZ",
-                             "covXY", "covXZ", "covYZ")
+                             "covXY", "covXZ", "covYZ", expected_times=t)
     arrival, measurements = series(vectors, "sensor", "rangeStamp", "rangeAnchor",
                                    "rangeMeasured", "rangeValid")
-    _, raw = series(vectors, "sensor", "rangeRaw")
+    _, raw = series(vectors, "sensor", "rangeRaw", expected_times=arrival)
     valid = measurements[:, 3] == 1
     observation_times = measurements[valid, 0]
     observation_positions = np.column_stack([
@@ -194,8 +196,9 @@ def verify(config, vectors, anchors=ANCHORS):
                                  "rangeNis", "rangeAge")
         np.testing.assert_allclose(np.column_stack([times, observed]), diagnostics, rtol=2e-8, atol=2e-8)
     else:
-        assert not len(vectors["fusion", "rangeAccepted"])
-    assert len(vectors["fusion", "rangeDiscarded"]) == discarded
+        for name in ("rangeAccepted", "rangeInnovation", "rangeNis", "rangeAge"):
+            assert not len(vectors["fusion", name])
+    np.testing.assert_array_equal(vectors["fusion", "rangeDiscarded"][:, 1], np.ones(discarded))
     error = np.linalg.norm(actual[:, :3] - truth, axis=1)
     sigma = np.sqrt(np.trace(covariances, axis1=1, axis2=2))
     accepted = sum(row[1] for row in diagnostics)
@@ -271,6 +274,19 @@ def plot(traces, path):
         fig.savefig(path)
 
 
+def save_figure(fig, path):
+    fig.savefig(path, metadata={"Date": None})
+    if path.suffix.lower() == ".svg":
+        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
+
+
+def print_means(configurations, results):
+    for config in configurations:
+        rows = [results[config, seed] for seed in range(3)]
+        print(config, json.dumps({name: round(float(np.mean([row[name] for row in rows])), 4)
+                                  for name in rows[0]}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
@@ -281,7 +297,6 @@ def main():
     if args.compare:
         other, other_traces = evaluate(args.compare)
         compare_campaign_vectors(args.campaign, args.compare)
-        assert results.keys() == other.keys()
         for key in results:
             for left, right in zip(traces[key], other_traces[key]):
                 np.testing.assert_allclose(left, right, rtol=1e-10, atol=1e-10)

@@ -47,12 +47,13 @@ var searchData=
   ['maritimecanvasvisualizer_2eh_44',['MaritimeCanvasVisualizer.h',['../MaritimeCanvasVisualizer_8h.html',1,'']]],
   ['maritimecosimulationcoordinator_2ecc_45',['MaritimeCoSimulationCoordinator.cc',['../MaritimeCoSimulationCoordinator_8cc.html',1,'']]],
   ['maritimecosimulationcoordinator_2eh_46',['MaritimeCoSimulationCoordinator.h',['../MaritimeCoSimulationCoordinator_8h.html',1,'']]],
-  ['maritimeosgvisualizer_2ecc_47',['MaritimeOsgVisualizer.cc',['../MaritimeOsgVisualizer_8cc.html',1,'']]],
-  ['maritimeosgvisualizer_2eh_48',['MaritimeOsgVisualizer.h',['../MaritimeOsgVisualizer_8h.html',1,'']]],
-  ['maritimepalette_2ecc_49',['MaritimePalette.cc',['../MaritimePalette_8cc.html',1,'']]],
-  ['maritimesafetyapp_2ecc_50',['MaritimeSafetyApp.cc',['../MaritimeSafetyApp_8cc.html',1,'']]],
-  ['maritimevisualizerbase_2ecc_51',['MaritimeVisualizerBase.cc',['../MaritimeVisualizerBase_8cc.html',1,'']]],
-  ['maritimevisualizerbase_2eh_52',['MaritimeVisualizerBase.h',['../MaritimeVisualizerBase_8h.html',1,'']]],
-  ['mobileacousticmobility_2ecc_53',['MobileAcousticMobility.cc',['../MobileAcousticMobility_8cc.html',1,'']]],
-  ['mobileacousticmobility_2eh_54',['MobileAcousticMobility.h',['../MobileAcousticMobility_8h.html',1,'']]]
+  ['maritimeosgutils_2eh_47',['MaritimeOsgUtils.h',['../MaritimeOsgUtils_8h.html',1,'']]],
+  ['maritimeosgvisualizer_2ecc_48',['MaritimeOsgVisualizer.cc',['../MaritimeOsgVisualizer_8cc.html',1,'']]],
+  ['maritimeosgvisualizer_2eh_49',['MaritimeOsgVisualizer.h',['../MaritimeOsgVisualizer_8h.html',1,'']]],
+  ['maritimepalette_2ecc_50',['MaritimePalette.cc',['../MaritimePalette_8cc.html',1,'']]],
+  ['maritimesafetyapp_2ecc_51',['MaritimeSafetyApp.cc',['../MaritimeSafetyApp_8cc.html',1,'']]],
+  ['maritimevisualizerbase_2ecc_52',['MaritimeVisualizerBase.cc',['../MaritimeVisualizerBase_8cc.html',1,'']]],
+  ['maritimevisualizerbase_2eh_53',['MaritimeVisualizerBase.h',['../MaritimeVisualizerBase_8h.html',1,'']]],
+  ['mobileacousticmobility_2ecc_54',['MobileAcousticMobility.cc',['../MobileAcousticMobility_8cc.html',1,'']]],
+  ['mobileacousticmobility_2eh_55',['MobileAcousticMobility.h',['../MobileAcousticMobility_8h.html',1,'']]]
 ];

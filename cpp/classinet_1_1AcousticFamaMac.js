@@ -15,6 +15,7 @@ var classinet_1_1AcousticFamaMac =
     [ "~AcousticFamaMac", "classinet_1_1AcousticFamaMac.html#a05b2594736c9bdc050333f922a59b08b", null ],
     [ "acquirePacket", "classinet_1_1AcousticFamaMac.html#ab786e222f07f5dba5b4939d4f0714565", null ],
     [ "admitData", "classinet_1_1AcousticFamaMac.html#a6a8d1824047fae6927b1f5aa47abf3de", null ],
+    [ "admitUnicast", "classinet_1_1AcousticFamaMac.html#a5b5d921ff8e43fd18faa02cf637b6774", null ],
     [ "arrivalSlot", "classinet_1_1AcousticFamaMac.html#a91f4a5a9a9e057968f5c4e68a7c71f9c", null ],
     [ "ceilSlot", "classinet_1_1AcousticFamaMac.html#ac6a32afcbfa6c89f44cbde7febdff7e7", null ],
     [ "clearAccessState", "classinet_1_1AcousticFamaMac.html#a00fb6ca093576355a1c044952fe5e668", null ],

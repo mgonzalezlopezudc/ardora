@@ -1,0 +1,521 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AisMonitorBase</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AisMonitorBase</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_ais">ardora.showcases.ais</a></p>
+<h2 class="comptitle" style="float: left;">AisMonitorBase</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+<img src="ardora.showcases.ais.AisMonitorBase-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" coords="74,128,130,177">
+<area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
+}" alt="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
+}" coords="290,105,355,170">
+<area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
+}" alt="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
+}" coords="302,245,346,310">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
+}" alt="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
+}" coords="302,385,346,450">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.AisMonitorBase-usage.png" width="573" height="114" usemap="#ardora.showcases.ais.AisMonitorBase-usage"/>
+<map id="ardora.showcases.ais.AisMonitorBase-usage" name="ardora.showcases.ais.AisMonitorBase-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.AisMonitorBase.html" target="_parent" title="Compound Module AisMonitorBase" alt="" coords="239,6,362,33"/>
+<area shape="rect" id="node2" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="6,81,110,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="134,81,240,109"/>
+<area shape="rect" id="node4" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="264,81,336,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="360,81,465,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="489,81,568,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.AisMonitorBase-inheritance.png" width="299" height="114" usemap="#ardora.showcases.ais.AisMonitorBase-inheritance"/>
+<map id="ardora.showcases.ais.AisMonitorBase-inheritance" name="ardora.showcases.ais.AisMonitorBase-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.AisMonitorBase.html" target="_parent" title="Compound Module AisMonitorBase" alt="" coords="96,6,219,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="6,81,155,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="179,81,294,109"/>
+</map>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.space.AisFootprintMonitor" href="ardora.showcases.ais.space.AisFootprintMonitor.html">AisFootprintMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Each receiver has its own MMSI in the observation file.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">AisPhyMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A shore receiver which listens on both AIS channels without scheduling transmissions.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>mmsi</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Maritime Mobile Service Identity of this receiver.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=500,450;i=ardora/detailed/coaststation</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.vesselName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name carried in the vessel's static reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.callSign</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.destination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Voyage destination text carried in the voyage report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.shipType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Encoded AIS ship and cargo type.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.navigationStatus</td>
+      <td>int</td>
+      <td>15</td>
+      <td>
+<p>Encoded AIS navigational status. Code 15 denotes undefined status.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.rateOfTurn</td>
+      <td>int</td>
+      <td>-128</td>
+      <td>
+<p>Encoded Annex 7 rate of turn, -128 means unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.dimensions</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed Annex 7 reference point, Figure 38.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.positionFixingDevice</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>AIS code for the positioning device. Zero indicates an unspecified device.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.manufacturerId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed 42-bit manufacturer identifier from Annex 7 Table 78.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.utcEpoch</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Unix time at simulation time zero.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.radioPortModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Scripted stations resolve listening radios through this port's receiveOut gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional path to the coordinator. Empty selects standalone AIS operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.randomizeEntryNominalStart</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select the Class A nominal entry start within one reporting interval.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.receiveBinaryBroadcasts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> CS.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.preferReservedBroadcastAccess</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialPhase</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time corresponding to initialSlot without direct UTC synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local slot index at initialPhase before synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.utcEpoch</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Unix time at simulation time zero, in seconds.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>First fixed synchronization slot in the frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreReservations</td>
+      <td>xml</td>
+      <td>xml("<reservations/>")</td>
+      <td>
+<p>Additional channel, slot, count, increment and lifetime blocks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreCommands</td>
+      <td>xml</td>
+      <td>xml("<commands/>")</td>
+      <td>
+<p>Command time, channel and logical AIS payload.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Listen on both AIS channels without scheduling any transmissions.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisMonitorBase</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Maritime Mobile Service Identity of this receiver.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=500,450;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisReporting</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">geographicCoordinateSystemModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMac</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;scripted&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,225&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioPort</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.^.radioMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,365&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">transmitIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">reportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reporting</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #8b0000; font-weight: bold; ">for</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #8b0000; font-weight: bold; ">..</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveOut</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">] </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">receiveIn</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">i</span><span style="color: #1a1a1a; font-style: italic; ">];
+        }
+}
+</span></pre>
+File: <a href="showcases-ais-AisMonitorBase.ned.html">showcases/ais/AisMonitorBase.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

@@ -194,7 +194,7 @@ and nanosecond or finer simulation resolution.</p>
       <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">BundleLtpCla</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>A single unfragmented BPv7 bundle as one all-red LTP block over UDP.
+<p>Each unfragmented BPv7 bundle gets its own all-red LTP session over UDP.
 Both peers know the interval during which the bidirectional link is unavailable.</p>
 </td>
    </tr>
@@ -901,7 +901,7 @@ the opportunities configured at the MAC.</p>
       <td><a title="ardora.applications.vdes.VdeTrafficApp" href="ardora.applications.vdes.VdeTrafficApp.html">VdeTrafficApp</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Submits one VDE service request and records asynchronous results. Paging takes
+<p>Submits a train of VDE service requests and records asynchronous results. Paging takes
 precedence over allocated transfer. Otherwise the application sends short data with
 the selected acknowledgement policy. Connect the socket to the service selected by
 satellite.</p>
@@ -1280,6 +1280,13 @@ IPv4 and UDP checksums must be computed when serializing complete frames.</p>
 transmission without carrier sensing or acknowledgements. Use the same
 framing profile for all peers on a decodable acoustic channel.
 The default band and power are reference simulation parameters.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticInterfaceBase" href="ardora.linklayer.acoustic.AcousticInterfaceBase.html">AcousticInterfaceBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Common queue, band and radio settings for the acoustic IPv4 interfaces.</p>
 </td>
    </tr>
    <tr>
@@ -2506,6 +2513,22 @@ parameters.</p>
 </td>
    </tr>
 </table>
+<span id="ardora_showcases_ais"> </span>
+<h2 class="subtitle">ardora.showcases.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.AisMonitorBase" href="ardora.showcases.ais.AisMonitorBase.html">AisMonitorBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+</td>
+   </tr>
+</table>
 <span id="ardora_showcases_ais_phy"> </span>
 <h2 class="subtitle">ardora.showcases.ais.phy</h2>
 <table class="typestable">
@@ -2556,7 +2579,7 @@ reception with and without overlapping traffic.</p>
       <td><a title="ardora.showcases.ais.space.AisFootprintMonitor" href="ardora.showcases.ais.space.AisFootprintMonitor.html">AisFootprintMonitor</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Listen on both AIS channels without scheduling any transmissions.</p>
+<p>Each receiver has its own MMSI in the observation file.</p>
 </td>
    </tr>
    <tr>
@@ -2737,6 +2760,24 @@ or suppress its peer. The crash uses an INET lifecycle operation.</p>
       <td>
 <p>The detector and decoder share one dedicated battery. The transmitting
 station has its own supply and the receiver radio represents the detector.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritime"> </span>
+<h2 class="subtitle">ardora.showcases.maritime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.SurveyTopology" href="ardora.showcases.maritime.SurveyTopology.html">SurveyTopology</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The hosts in telemetry.ini share an acoustic channel in both survey views.
+Each derived network adds its visualizer last. It subscribes at INITSTAGE_LOCAL,
+before the hosts emit their first positions at INITSTAGE_SINGLE_MOBILITY.</p>
 </td>
    </tr>
 </table>
@@ -3632,8 +3673,7 @@ BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applica
       <td><a title="ardora.tutorials.maritime.TutorialDtnShore" href="ardora.tutorials.maritime.TutorialDtnShore.html">TutorialDtnShore</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>, UDP convergence
-layer, and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a> alongside an ordinary UDP sink.</p>
+<p>Shore station with a BPv7 agent, UDP convergence layer and observation sink.</p>
 </td>
    </tr>
 </table>

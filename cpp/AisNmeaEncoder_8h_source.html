@@ -110,15 +110,18 @@ $(function(){initNavTree('AisNmeaEncoder_8h_source.html','',''); });
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classinet_1_1ais_1_1AisNmeaEncoder.html">   19</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1ais_1_1AisNmeaEncoder.html">AisNmeaEncoder</a></div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>{</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">static</span> std::vector&lt;std::string&gt; <a class="code hl_function" href="classinet_1_1ais_1_1AisNmeaEncoder.html#a9434abfbccd25b672c25f9eaf7ff01f0">encode</a>(<span class="keyword">const</span> std::vector&lt;bool&gt;&amp; bits, <span class="keywordtype">bool</span> own, <span class="keywordtype">char</span> channel, <span class="keywordtype">int</span> sequenceId);</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>};</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">static</span> std::string <a class="code hl_function" href="classinet_1_1ais_1_1AisNmeaEncoder.html#a683290cdf4a0af21888b6b64f2ad327a">checksum</a>(<span class="keyword">const</span> std::string&amp; body);</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keyword">static</span> std::vector&lt;std::string&gt; <a class="code hl_function" href="classinet_1_1ais_1_1AisNmeaEncoder.html#a9434abfbccd25b672c25f9eaf7ff01f0">encode</a>(<span class="keyword">const</span> std::vector&lt;bool&gt;&amp; bits, <span class="keywordtype">bool</span> own, <span class="keywordtype">char</span> channel, <span class="keywordtype">int</span> sequenceId);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>};</div>
 </div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>} <span class="comment">// namespace inet::ais</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>} <span class="comment">// namespace inet::ais</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aclassinet_1_1ais_1_1AisNmeaEncoder_html"><div class="ttname"><a href="classinet_1_1ais_1_1AisNmeaEncoder.html">inet::ais::AisNmeaEncoder</a></div><div class="ttdef"><b>Definition</b> AisNmeaEncoder.h:20</div></div>
-<div class="ttc" id="aclassinet_1_1ais_1_1AisNmeaEncoder_html_a9434abfbccd25b672c25f9eaf7ff01f0"><div class="ttname"><a href="classinet_1_1ais_1_1AisNmeaEncoder.html#a9434abfbccd25b672c25f9eaf7ff01f0">inet::ais::AisNmeaEncoder::encode</a></div><div class="ttdeci">static std::vector&lt; std::string &gt; encode(const std::vector&lt; bool &gt; &amp;bits, bool own, char channel, int sequenceId)</div><div class="ttdef"><b>Definition</b> AisNmeaEncoder.cc:10</div></div>
+<div class="ttc" id="aclassinet_1_1ais_1_1AisNmeaEncoder_html_a683290cdf4a0af21888b6b64f2ad327a"><div class="ttname"><a href="classinet_1_1ais_1_1AisNmeaEncoder.html#a683290cdf4a0af21888b6b64f2ad327a">inet::ais::AisNmeaEncoder::checksum</a></div><div class="ttdeci">static std::string checksum(const std::string &amp;body)</div><div class="ttdef"><b>Definition</b> AisNmeaEncoder.cc:9</div></div>
+<div class="ttc" id="aclassinet_1_1ais_1_1AisNmeaEncoder_html_a9434abfbccd25b672c25f9eaf7ff01f0"><div class="ttname"><a href="classinet_1_1ais_1_1AisNmeaEncoder.html#a9434abfbccd25b672c25f9eaf7ff01f0">inet::ais::AisNmeaEncoder::encode</a></div><div class="ttdeci">static std::vector&lt; std::string &gt; encode(const std::vector&lt; bool &gt; &amp;bits, bool own, char channel, int sequenceId)</div><div class="ttdef"><b>Definition</b> AisNmeaEncoder.cc:19</div></div>
 <div class="ttc" id="anamespaceinet_1_1ais_html"><div class="ttname"><a href="namespaceinet_1_1ais.html">inet::ais</a></div><div class="ttdef"><b>Definition</b> AisBinaryBroadcastApp.cc:8</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

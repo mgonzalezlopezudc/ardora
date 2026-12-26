@@ -141,7 +141,7 @@
       if (!dragging) return;
       dragging = false;
       document.documentElement.classList.remove("ardora-sidebar-resizing");
-      if (ev && handle.hasPointerCapture(ev.pointerId)) {
+      if (handle.hasPointerCapture(ev.pointerId)) {
         handle.releasePointerCapture(ev.pointerId);
       }
       applyWidth(sidebar.getBoundingClientRect().width, true);
@@ -183,11 +183,11 @@
     const closeBtn = document.getElementById("ardora-search-close");
     if (!toggleBtn || !bar || !input) return;
 
-    function openSearch(selectText) {
+    function openSearch() {
       bar.hidden = false;
       toggleBtn.setAttribute("aria-expanded", "true");
       input.focus();
-      if (selectText) input.select();
+      input.select();
     }
 
     function closeSearch() {
@@ -196,7 +196,7 @@
     }
 
     toggleBtn.addEventListener("click", () => {
-      if (bar.hidden) openSearch(true);
+      if (bar.hidden) openSearch();
       else closeSearch();
     });
 
@@ -225,7 +225,7 @@
       if (ev.metaKey || ev.ctrlKey || ev.altKey || isEditableTarget(ev.target)) return;
       if (ev.key === "/" || ev.key === "s" || ev.key === "S") {
         ev.preventDefault();
-        openSearch(true);
+        openSearch();
       }
     });
   }

@@ -73,21 +73,6 @@
 </span><div style="clear: both;"/>
 <p>(no description)</p>
 <img src="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-type.png" width="743" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" title="visualizer : MaritimeCanvasVisualizer
-
-Orthographic water column on a dedicated 1100 x 740 canvas.
-
-Source:
-visualizer: MaritimeCanvasVisualizer {
-    @display(&quot;p=30,30&quot;);
-}" alt="visualizer : MaritimeCanvasVisualizer
-
-Orthographic water column on a dedicated 1100 x 740 canvas.
-
-Source:
-visualizer: MaritimeCanvasVisualizer {
-    @display(&quot;p=30,30&quot;);
-}" coords="-10,40,54,105">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -188,18 +173,55 @@ Source:
 sensor[3]: StandardHost {
     @display(&quot;p=45,265,row,105;i=ardora/detailed/sensor&quot;);
 }" coords="0,191,64,270">
+<area shape="rect" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" title="visualizer : MaritimeCanvasVisualizer
+
+Orthographic water column on a dedicated 1100 x 740 canvas.
+
+Source:
+visualizer: MaritimeCanvasVisualizer {
+    @display(&quot;p=30,30&quot;);
+}" alt="visualizer : MaritimeCanvasVisualizer
+
+Orthographic water column on a dedicated 1100 x 740 canvas.
+
+Source:
+visualizer: MaritimeCanvasVisualizer {
+    @display(&quot;p=30,30&quot;);
+}" coords="-10,40,54,105">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage.png" width="735" height="114" usemap="#ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage"/>
+<img src="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage.png" width="203" height="114" usemap="#ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage"/>
 <map id="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage" name="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html" target="_parent" title="Network AcousticSurvey" alt="" coords="337,6,459,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" target="_parent" title="Simple Module MaritimeCanvasVisualizer" alt="" coords="197,81,389,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="413,81,597,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="621,81,730,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html" target="_parent" title="Network AcousticSurvey" alt="" coords="41,6,162,33"/>
+<area shape="rect" id="node2" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" target="_parent" title="Simple Module MaritimeCanvasVisualizer" alt="" coords="6,81,198,109"/>
 </map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-inheritance.png" width="135" height="114" usemap="#ardora.showcases.maritime.canvas.underwater.AcousticSurvey-inheritance"/>
+<map id="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-inheritance" name="ardora.showcases.maritime.canvas.underwater.AcousticSurvey-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html" target="_parent" title="Network AcousticSurvey" alt="" coords="7,81,128,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.maritime.SurveyTopology.html" target="_parent" title="Compound Module SurveyTopology" alt="" coords="6,6,130,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.SurveyTopology" href="ardora.showcases.maritime.SurveyTopology.html">SurveyTopology</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The hosts in telemetry.ini share an acoustic channel in both survey views.
+Each derived network adds its visualizer last. It subscribes at INITSTAGE_LOCAL,
+before the hosts emit their first positions at INITSTAGE_SINGLE_MOBILITY.</p>
+</td>
+   </tr>
+</table>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>
@@ -225,178 +247,6 @@ Unresolved types are missing from the diagram.</p>
       <th class="type">Type</th>
       <th class="defaultvalue">Default value</th>
       <th class="description">Description</th>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.displayStringTextFormat</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.visualizationTargetModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.visualizationSubjectModule</td>
-      <td>string</td>
-      <td>"^"</td>
-      <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.tags</td>
-      <td>string</td>
-      <td>""</td>
-      <td>
-<p>Tag added to each visualization for disambiguation in the runtime environment</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.vesselFilter</td>
-      <td>string</td>
-      <td>"**.vessel[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.buoyFilter</td>
-      <td>string</td>
-      <td>"**.buoy[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.vehicleFilter</td>
-      <td>string</td>
-      <td>"**.vehicle[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.sensorFilter</td>
-      <td>string</td>
-      <td>"**.sensor[*].mobility"</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.minX</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.minY</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.extentX</td>
-      <td>double</td>
-      <td>300m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.extentY</td>
-      <td>double</td>
-      <td>300m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.surfaceZ</td>
-      <td>double</td>
-      <td>0m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.depth</td>
-      <td>double</td>
-      <td>120m</td>
-      <td></td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.trailLength</td>
-      <td>int</td>
-      <td>500</td>
-      <td>
-<p>Maximum position samples per track, zero disables trails</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.animationSpeed</td>
-      <td>double</td>
-      <td>1</td>
-      <td>
-<p>Simulation seconds per animation second, zero leaves speed unchanged</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.azimuth</td>
-      <td>double</td>
-      <td>35deg</td>
-      <td>
-<p>Rotation within the first quadrant, 0 to 90 degrees</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.title</td>
-      <td>string</td>
-      <td>"Ocean survey"</td>
-      <td>
-<p>Heading above the water column</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.surfaceView</td>
-      <td>bool</td>
-      <td>false</td>
-      <td>
-<p>Project the whole volume onto the sea surface and omit depth cues</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.exchangeMode</td>
-      <td>string</td>
-      <td>"none"</td>
-      <td>
-<p>Observe application packets or individual radio frames</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.moduleFilter</td>
-      <td>string</td>
-      <td>exchangeMode == "application" ? "**.app[*]" : "**"</td>
-      <td>
-<p>Full path pattern for both emitting modules</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.fadeOutTime</td>
-      <td>double</td>
-      <td>3s</td>
-      <td>
-<p>Persistence of each sender pulse and reception arrow</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.maxSubmissions</td>
-      <td>int</td>
-      <td>512</td>
-      <td>
-<p>Recent sends retained for matching, independent of fading</p>
-</td>
-   </tr>
-   <tr>
-      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.maxExchanges</td>
-      <td>int</td>
-      <td>12</td>
-      <td>
-<p>Maximum number of directed paths displayed at once</p>
-</td>
    </tr>
    <tr>
       <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
@@ -2664,33 +2514,187 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 <p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.vesselFilter</td>
+      <td>string</td>
+      <td>"**.vessel[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.buoyFilter</td>
+      <td>string</td>
+      <td>"**.buoy[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.vehicleFilter</td>
+      <td>string</td>
+      <td>"**.vehicle[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.sensorFilter</td>
+      <td>string</td>
+      <td>"**.sensor[*].mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.minX</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.minY</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.extentX</td>
+      <td>double</td>
+      <td>300m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.extentY</td>
+      <td>double</td>
+      <td>300m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.surfaceZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.depth</td>
+      <td>double</td>
+      <td>120m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.trailLength</td>
+      <td>int</td>
+      <td>500</td>
+      <td>
+<p>Maximum position samples per track, zero disables trails</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.animationSpeed</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Simulation seconds per animation second, zero leaves speed unchanged</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.azimuth</td>
+      <td>double</td>
+      <td>35deg</td>
+      <td>
+<p>Rotation within the first quadrant, 0 to 90 degrees</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.title</td>
+      <td>string</td>
+      <td>"Ocean survey"</td>
+      <td>
+<p>Heading above the water column</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.surfaceView</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Project the whole volume onto the sea surface and omit depth cues</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.exchangeMode</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Observe application packets or individual radio frames</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.moduleFilter</td>
+      <td>string</td>
+      <td>exchangeMode == "application" ? "**.app[*]" : "**"</td>
+      <td>
+<p>Full path pattern for both emitting modules</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.fadeOutTime</td>
+      <td>double</td>
+      <td>3s</td>
+      <td>
+<p>Persistence of each sender pulse and reception arrow</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.maxSubmissions</td>
+      <td>int</td>
+      <td>512</td>
+      <td>
+<p>Recent sends retained for matching, independent of fading</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">visualizer</a>.maxExchanges</td>
+      <td>int</td>
+      <td>12</td>
+      <td>
+<p>Maximum number of directed paths displayed at once</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticSurvey</span><span style="color: #1a1a1a; font-style: italic; ">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticSurvey</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SurveyTopology</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1100,740,#040c1a&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=30,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=140,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,30&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">vessel</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=51,183;i=ardora/detailed/research_vessel&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">buoy</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=231,210;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">vehicle</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=66,93;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
-        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=45,265,row,105;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

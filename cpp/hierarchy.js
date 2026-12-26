@@ -1,10 +1,12 @@
 var hierarchy =
 [
     [ "AckingMac", "classAckingMac.html", [
-      [ "inet::AcousticSlottedAlohaMac", "classinet_1_1AcousticSlottedAlohaMac.html", [
-        [ "inet::AcousticToneAccessMac", "classinet_1_1AcousticToneAccessMac.html", null ]
-      ] ],
-      [ "inet::AcousticTdmaMac", "classinet_1_1AcousticTdmaMac.html", null ]
+      [ "inet::AcousticSlottedMac", "classinet_1_1AcousticSlottedMac.html", [
+        [ "inet::AcousticSlottedAlohaMac", "classinet_1_1AcousticSlottedAlohaMac.html", [
+          [ "inet::AcousticToneAccessMac", "classinet_1_1AcousticToneAccessMac.html", null ]
+        ] ],
+        [ "inet::AcousticTdmaMac", "classinet_1_1AcousticTdmaMac.html", null ]
+      ] ]
     ] ],
     [ "inet::physicallayer::AcousticPerProfile", "structinet_1_1physicallayer_1_1AcousticPerProfile.html", null ],
     [ "inet::physicallayer::AcousticPerTable", "classinet_1_1physicallayer_1_1AcousticPerTable.html", null ],
@@ -215,6 +217,7 @@ var hierarchy =
     ] ],
     [ "inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp::DockMessage", "structinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp_1_1DockMessage.html", null ],
     [ "inet::visualizer::MaritimeOsgVisualizer::DtnCustodyBeacon", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html", null ],
+    [ "inet::visualizer::MaritimeOsgVisualizer::DtnSubmission", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnSubmission.html", null ],
     [ "inet::visualizer::MaritimeOsgVisualizer::DtnTransfer", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnTransfer.html", null ],
     [ "inet::ais::AisVesselTracker::DynamicObservation", "structinet_1_1ais_1_1AisVesselTracker_1_1DynamicObservation.html", null ],
     [ "inet::visualizer::MaritimeCanvasVisualizer::Exchange", "structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Exchange.html", null ],
@@ -439,9 +442,9 @@ var hierarchy =
       [ "inet::physicallayer::OpticalRadioMedium", "classinet_1_1physicallayer_1_1OpticalRadioMedium.html", null ],
       [ "inet::physicallayer::VdesRadioMedium", "classinet_1_1physicallayer_1_1VdesRadioMedium.html", null ]
     ] ],
+    [ "inet::dtn::ltp::Range", "structinet_1_1dtn_1_1ltp_1_1Range.html", null ],
     [ "inet::visualizer::MaritimeOsgVisualizer::RangingFix", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1RangingFix.html", null ],
     [ "inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::Ray", "structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html", null ],
-    [ "inet::dtn::anonymous_namespace{BundleLtpCla.cc}::Reader", "structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader.html", null ],
     [ "inet::AcousticFamaMac::ReceivedData", "structinet_1_1AcousticFamaMac_1_1ReceivedData.html", null ],
     [ "ReceptionDecision", "classReceptionDecision.html", [
       [ "inet::physicallayer::AcousticPerDecision", "classinet_1_1physicallayer_1_1AcousticPerDecision.html", null ]
@@ -459,6 +462,7 @@ var hierarchy =
       [ "inet::physicallayer::AisScalarMediumAnalogModel", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel.html", null ]
     ] ],
     [ "inet::dtn::BundleProtocolAgent::ScheduledSnapshot", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html", null ],
+    [ "inet::dtn::ltp::Segment", "structinet_1_1dtn_1_1ltp_1_1Segment.html", null ],
     [ "inet::ExternalSegmentMobility::Segment", "structinet_1_1ExternalSegmentMobility_1_1Segment.html", null ],
     [ "inet::MarineMultiBearerGateway::ServiceDecision", "structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html", null ],
     [ "SimpleModule", "classSimpleModule.html", [

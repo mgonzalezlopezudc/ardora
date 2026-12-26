@@ -77,6 +77,10 @@ The eye offset is relative to the survey center or the followed contact.
 With startWithOverview, the initial view uses the volume dimensions
 and approaches the configured offset only when following a contact.
 Use one scene owner per OSG canvas.</p>
+<p>With displayDtnTransfers, a positive dtnAdmitted signal lights the host's
+custody beacon. A transfer arc requires bundleSubmitted and bundleReceived
+for the same packet tree within dtnTransferPersistence. A forwarding layer
+that creates a new packet tree breaks this association.</p>
 <img src="ardora.visualizer.osg.scene.MaritimeOsgVisualizer-type.png" width="199" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html" title="" alt="" coords="0,35,199,75">
 </map>
@@ -469,6 +473,11 @@ The first matching <a class="externaltype" title="inet.mobility.contract.IMobili
 // With startWithOverview, the initial view uses the volume dimensions
 // and approaches the configured offset only when following a contact.
 // Use one scene owner per OSG canvas.
+//
+// With displayDtnTransfers, a positive dtnAdmitted signal lights the host's
+// custody beacon. A transfer arc requires bundleSubmitted and bundleReceived
+// for the same packet tree within dtnTransferPersistence. A forwarding layer
+// that creates a new packet tree breaks this association.
 //
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MaritimeOsgVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MaritimeVisualizerBase</span><span style="color: #1a1a1a; font-style: italic; ">
 {

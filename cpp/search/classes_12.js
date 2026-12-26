@@ -4,7 +4,7 @@ var searchData=
   ['scalarmediumanalogmodel_1',['ScalarMediumAnalogModel',['../classScalarMediumAnalogModel.html',1,'']]],
   ['scheduledobservationrecorder_2',['ScheduledObservationRecorder',['../classinet_1_1ScheduledObservationRecorder.html',1,'inet']]],
   ['scheduledsnapshot_3',['ScheduledSnapshot',['../structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html',1,'inet::dtn::BundleProtocolAgent']]],
-  ['segment_4',['Segment',['../structinet_1_1ExternalSegmentMobility_1_1Segment.html',1,'inet::ExternalSegmentMobility']]],
+  ['segment_4',['Segment',['../structinet_1_1dtn_1_1ltp_1_1Segment.html',1,'inet::dtn::ltp::Segment'],['../structinet_1_1ExternalSegmentMobility_1_1Segment.html',1,'inet::ExternalSegmentMobility::Segment']]],
   ['servicedecision_5',['ServiceDecision',['../structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html',1,'inet::MarineMultiBearerGateway']]],
   ['signalepenergyconsumer_6',['SignalEpEnergyConsumer',['../classinet_1_1power_1_1SignalEpEnergyConsumer.html',1,'inet::power']]],
   ['simplemodule_7',['SimpleModule',['../classSimpleModule.html',1,'']]],

@@ -63,13 +63,14 @@ var searchData=
   ['uplinkmode_60',['uplinkMode',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDataAccess_8cc_03.html#a1b351bd3f41d3d6e15bc8cefe7ce29bb',1,'inet::vdes::sat::anonymous_namespace{VdeSatDataAccess.cc}']]],
   ['uploadid_61',['uploadId',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03.html#a5f13aea07a18e39455b2c232a894f219',1,'inet::vdes::ter::anonymous_namespace{RouteExchangeApp.cc}']]],
   ['upper_62',['UPPER',['../group__maritime__ter.html#gga732741d02061f1ec35b01279d834e3f4a9e43f5291e6fcb2ad99c8e3f91acd179',1,'inet::vdes::ter']]],
-  ['upperchannels_63',['upperChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#a9757fad510bbf83b5c61db122f3b628d',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
-  ['uppermobiletransmit_64',['upperMobileTransmit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a8d0612f436087c9143574a7423d30730',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['upperracinterval_65',['upperRacInterval',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a2ffb442a6f33665bf0f9e0462bd1380a',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['uppershortdatalimit_66',['upperShortDataLimit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a930223b64f33beee2c5e2e735523247e',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['useprimary_67',['usePrimary',['../classinet_1_1AdaptiveAcousticAccess.html#a60f13d08fbadb6ae4b43da5a1d3c6077',1,'inet::AdaptiveAcousticAccess']]],
-  ['userclass_68',['userClass',['../namespaceinet_1_1janus_1_1experiment.html#ac937ccf443ab17a1dfb85650bd6c710e',1,'inet::janus::experiment']]],
-  ['usescredittransfers_69',['usesCreditTransfers',['../classinet_1_1dtn_1_1BundleProtocolAgent.html#afda822549935839fb0435b4c43808ccf',1,'inet::dtn::BundleProtocolAgent']]],
-  ['usessameequipment_70',['usesSameEquipment',['../classinet_1_1physicallayer_1_1VdesRadioMedium.html#a8f94be8dda67f5d6f2332d9e14605280',1,'inet::physicallayer::VdesRadioMedium']]],
-  ['utilitymetric_71',['UtilityMetric',['../group__maritime__observations.html#gaa8275ec4911d7adddd76651a3c68c9be',1,'inet::marineobservation']]]
+  ['upper_63',['upper',['../structinet_1_1dtn_1_1ltp_1_1Segment.html#a2a6694628631040c74f45b9453c9816a',1,'inet::dtn::ltp::Segment']]],
+  ['upperchannels_64',['upperChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#a9757fad510bbf83b5c61db122f3b628d',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
+  ['uppermobiletransmit_65',['upperMobileTransmit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a8d0612f436087c9143574a7423d30730',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['upperracinterval_66',['upperRacInterval',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a2ffb442a6f33665bf0f9e0462bd1380a',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['uppershortdatalimit_67',['upperShortDataLimit',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a930223b64f33beee2c5e2e735523247e',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['useprimary_68',['usePrimary',['../classinet_1_1AdaptiveAcousticAccess.html#a60f13d08fbadb6ae4b43da5a1d3c6077',1,'inet::AdaptiveAcousticAccess']]],
+  ['userclass_69',['userClass',['../namespaceinet_1_1janus_1_1experiment.html#ac937ccf443ab17a1dfb85650bd6c710e',1,'inet::janus::experiment']]],
+  ['usescredittransfers_70',['usesCreditTransfers',['../classinet_1_1dtn_1_1BundleProtocolAgent.html#afda822549935839fb0435b4c43808ccf',1,'inet::dtn::BundleProtocolAgent']]],
+  ['usessameequipment_71',['usesSameEquipment',['../classinet_1_1physicallayer_1_1VdesRadioMedium.html#a8f94be8dda67f5d6f2332d9e14605280',1,'inet::physicallayer::VdesRadioMedium']]],
+  ['utilitymetric_72',['UtilityMetric',['../group__maritime__observations.html#gaa8275ec4911d7adddd76651a3c68c9be',1,'inet::marineobservation']]]
 ];

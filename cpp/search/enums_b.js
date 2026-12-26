@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['underwatermissionphase_0',['UnderwaterMissionPhase',['../group__maritime__underwater.html#ga2b895588ef538c6b539a37a8f7816f31',1,'inet']]],
-  ['utilitymetric_1',['UtilityMetric',['../group__maritime__observations.html#gaa8275ec4911d7adddd76651a3c68c9be',1,'inet::marineobservation']]]
+  ['tcpprogress_0',['TcpProgress',['../classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06e',1,'inet::dtn::BundleProtocolAgent']]],
+  ['type_1',['Type',['../namespaceinet_1_1dtn_1_1ltp.html#a4d3a45cfdbdd86f743c1317cc006a8cf',1,'inet::dtn::ltp']]]
 ];

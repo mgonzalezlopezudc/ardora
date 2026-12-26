@@ -161,6 +161,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:ac5766cb0dc377011cb90d5da75fa7ac6" id="r_ac5766cb0dc377011cb90d5da75fa7ac6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5766cb0dc377011cb90d5da75fa7ac6">serviceGrant</a> ()</td></tr>
 <tr class="memitem:a62c981358351bf207b3d93a9a98502d6" id="r_a62c981358351bf207b3d93a9a98502d6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62c981358351bf207b3d93a9a98502d6">serviceSender</a> ()</td></tr>
 <tr class="memitem:abc9e5c8cb63314a8ca6e45330c7a5174" id="r_abc9e5c8cb63314a8ca6e45330c7a5174"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc9e5c8cb63314a8ca6e45330c7a5174">deferForForeignFrame</a> (const AcousticFamaHeader &amp;header, std::optional&lt; int64_t &gt; slot)</td></tr>
+<tr class="memitem:a5b5d921ff8e43fd18faa02cf637b6774" id="r_a5b5d921ff8e43fd18faa02cf637b6774"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b5d921ff8e43fd18faa02cf637b6774">admitUnicast</a> (Packet &amp;packet, const AcousticFamaHeader &amp;header)</td></tr>
 <tr class="memitem:a6a8d1824047fae6927b1f5aa47abf3de" id="r_a6a8d1824047fae6927b1f5aa47abf3de"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a8d1824047fae6927b1f5aa47abf3de">admitData</a> (Packet &amp;packet, const AcousticFamaHeader &amp;header)</td></tr>
 <tr class="memitem:a00fb6ca093576355a1c044952fe5e668" id="r_a00fb6ca093576355a1c044952fe5e668"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00fb6ca093576355a1c044952fe5e668">clearAccessState</a> ()</td></tr>
 </table><table class="memberdecls">
@@ -304,6 +305,35 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool inet::AcousticFamaMac::admitData </td>
+          <td>(</td>
+          <td class="paramtype">Packet &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const AcousticFamaHeader &amp;</td>          <td class="paramname"><span class="paramname"><em>header</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5b5d921ff8e43fd18faa02cf637b6774" name="a5b5d921ff8e43fd18faa02cf637b6774"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b5d921ff8e43fd18faa02cf637b6774">&#9670;&#160;</a></span>admitUnicast()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::AcousticFamaMac::admitUnicast </td>
           <td>(</td>
           <td class="paramtype">Packet &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
         </tr>

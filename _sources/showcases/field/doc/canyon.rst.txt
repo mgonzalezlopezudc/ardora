@@ -16,6 +16,10 @@ and **Jan · wait**. The coral dot shows the second detection. The gold
 dot shows when the camera application can act. In this experiment,
 delivery to ``ms2.app[0]`` starts the camera immediately.
 
+In the :download:`illustrated guide (PDF) <../Four-places-at-sea.pdf>`,
+compare the runs on page 3 and follow the alert from MS1 to the camera on
+pages 7–10.
+
 Follow the first burst
 ----------------------
 

@@ -17,6 +17,10 @@ used a fibre cable. The **Axial Seamount** scene in the
 :download:`offline replay <../replay.html>` asks how a backup path
 might carry one measurement if the cable were unavailable.
 
+In the :download:`illustrated guide (PDF) <../Four-places-at-sea.pdf>`,
+compare the runs on page 6 and follow the reading from the seafloor to shore
+on pages 21–26.
+
 From the caldera to the surface
 -------------------------------
 

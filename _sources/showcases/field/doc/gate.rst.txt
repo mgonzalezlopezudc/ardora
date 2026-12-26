@@ -18,6 +18,10 @@ The question, answer and acknowledgements use terrestrial VHF data
 exchange (VDE-TER). The background contains modified Copernicus Sentinel
 data from 2025.
 
+In the :download:`illustrated guide (PDF) <../Four-places-at-sea.pdf>`,
+compare the runs on page 4 and follow the ship’s question, the
+acknowledgement and the reply on pages 11–15.
+
 Identify the ship
 -----------------
 

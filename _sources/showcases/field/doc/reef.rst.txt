@@ -18,6 +18,10 @@ look down on the lagoon. The sensor is east of the island receiver
 A is 1 m below the surface and B is 3 m below it. The map contains
 modified Copernicus Sentinel data from 2026.
 
+In the :download:`illustrated guide (PDF) <../Four-places-at-sea.pdf>`,
+compare the runs on page 5 and follow the first and third readings through
+different relays on pages 16–20.
+
 Which relay wins?
 -----------------
 

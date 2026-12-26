@@ -16,9 +16,11 @@ The [live retention and sharing review](two-corrections.md) closes B20.
 Both holds disappear at expiry while a sibling fragment remains intact.
 The [live V55 review](v55-live.md) verifies coordinated grants on both
 terrestrial bands. The [uncoordinated trials](v55-uncoordinated.md)
-show why V55 remains partial. Halving satellite power prevented loss
-on two weak links. On the weakest link, 16 of 192 messages were still
-lost. Exclusive operation preserved delivery at all four operating points.
+show why V55 remains partial. On the weakest link, the satellite at
+6.25 W cost 16 terrestrial deliveries out of 192. At 4.6875 W the loss
+fell to 12. At 3.125 W shared operation preserved all deliveries at
+all four operating points, as did exclusive operation. The experiment
+uses fixed powers and leaves protection of unknown link budgets open.
 
 The [eight-requirement reassessment](eight-partial.md) closes V11 for
 the selected two-channel startup traffic. All 4,500 identities appeared on

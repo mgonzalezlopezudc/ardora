@@ -366,12 +366,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         return check_and_cast<const IRadio *>(ship->getSubmodule("terRadio")->getSubmodule("receiver", 3));
     }
 
+    // Each link profile repeats eight access seeds. Within a seed, policy
+    // zero sends no application data and policy five uses exclusive pair A.
+    static constexpr double uncoordinatedWatts[] = {12.5, 12.5, 6.25, 4.6875, 3.125, 12.5};
+    int uncoordinatedPolicy() const { return variant % std::size(uncoordinatedWatts); }
+    int uncoordinatedProfile() const { return variant / (8 * std::size(uncoordinatedWatts)); }
+
     void checkDownlinkFlux(const ITransmission& tx) const
     {
         const auto monitor = scenario == "operational" || scenario == "liveGrant" || scenario == "uncoordinated" ? terrestrialReceiver() :
             check_and_cast<const IRadio *>(getParentModule()->getSubmodule("monitorRadio"));
-        const double watts = ((scenario == "operational" && (variant == 17 || variant == 23 || variant == 62)) ||
-            (scenario == "uncoordinated" && variant % 4 == 2)) ? 6.25 : 12.5;
+        const double watts = scenario == "uncoordinated" ? uncoordinatedWatts[uncoordinatedPolicy()] :
+            (scenario == "operational" && (variant == 17 || variant == 23 || variant == 62)) ? 6.25 : 12.5;
         const auto arrival = medium->getArrival(monitor, &tx);
         const auto path = tx.getStartPosition() - arrival->getStartPosition();
         const double range = path.length();
@@ -1247,14 +1253,19 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 !sat->par("terrestrialReservations").xmlValue()->getFirstChild() && !network->getSubmodule("shore", 0),
                 "Unexpected coordination in the default-map experiment");
             for (int period = 0; period < 3; ++period) {
-                if (variant % 4 != 0)
+                if (uncoordinatedPolicy() != 0)
                     at(SimTime(100 + 60 * period), [=] { satApp->submitSegment(shipId, 900, period); });
                 for (int j = 0; j < 8; ++j)
                     at(SimTime(120 + 60 * period + 2 * j), [=] { sender->submit(244001003, 17, false, 1 + 8 * period + j); });
                 at(SimTime(159 + 60 * period), [=] {
-                    if (variant % 4 != 0) {
+                    if (uncoordinatedPolicy() != 0) {
                         requireBulletin(shipApp->segments.size() == size_t(period + 1), "Incomplete satellite transfer");
                         expectSegmentBytes(shipApp->segments.back(), 1, shipId, 900, period);
+                        // This socket sends one segment per period, starting with request 1.
+                        requireBulletin(satApp->results.size() == size_t(period + 1), "Missing or duplicate satellite completion");
+                        const auto& [id, result, completed] = satApp->results.back();
+                        requireBulletin(id == uint64_t(period + 1) && result == VDE_SUCCESS && completed > shipApp->segmentReceiptTime,
+                            "Satellite completion did not confirm the delivered segment");
                         std::cout << "V55 " << variant << " segment " << period << " " << shipApp->segmentReceiptTime << "\n";
                     }
                 });
@@ -1267,7 +1278,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         bytes == std::vector<uint8_t>(17, bytes.front()), "Incorrect terrestrial payload");
                     std::cout << "V55 " << variant << " rx " << int(bytes.front()) << " " << peer->terrestrialReceipts.at(i) << "\n";
                 }
-                requireBulletin(variant % 4 != 0 || shipApp->segments.empty(), "Satellite data in the silent control");
+                const size_t expected = uncoordinatedPolicy() == 0 ? 0 : 3;
+                requireBulletin(shipApp->segments.size() == expected && satApp->results.size() == expected,
+                    "Unexpected final satellite delivery or completion count");
             });
         }
         else if (scenario == "lowerGrant") {
@@ -2275,10 +2288,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
                 const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
                 const auto slot = VdesSlotClock().slotAt(tx->getStartTime());
+                const int profile = uncoordinatedProfile();
+                constexpr double terrestrialWatts[] = {8e-6, 16e-6, 8e-4, 4e-6};
                 requireBulletin(data && data->getSourceId() == 244001002 && data->getDestinationId() == 244001003 &&
                     data->getPayloadArraySize() == 17 && band->getCenterFrequency() == Hz(161837500) && band->getBandwidth() == Hz(100000) &&
-                    band->getPower() == W(variant >= 96 ? 4e-6 : variant >= 64 ? 8e-4 : variant >= 32 ? 16e-6 : 8e-6) &&
-                    std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - (variant / 32 == 2 ? 10000 : 1000)) < 1e-6 &&
+                    profile >= 0 && profile < 4 && band->getPower() == W(terrestrialWatts[profile]) &&
+                    std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - (profile == 2 ? 10000 : 1000)) < 1e-6 &&
                     tx->getStartTime() == slotStart(slot) && tx->getEndTime() <= slotStart(slot + 1), "Invalid default-map short data");
                 for (int j = 1; j < 17; ++j)
                     requireBulletin(data->getPayload(j) == data->getPayload(0), "Terrestrial payload changed on air");
@@ -2466,8 +2481,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 shortReplyEnds.push_back(medium->getArrival(receiver, tx)->getEndTime());
             }
             if (scenario == "uncoordinated" && downlink->getMessageType() >= 30 && downlink->getMessageType() <= 32) {
-                requireBulletin(variant % 4 != 0 && downlinkMode == (variant % 4 == 3 ? 25 : 28) &&
-                    band->getPower() == W(variant % 4 == 2 ? 6.25 : 12.5), "Unexpected satellite policy");
+                const int policy = uncoordinatedPolicy();
+                requireBulletin(policy != 0 && downlinkMode == (policy == 5 ? 25 : 28) &&
+                    band->getPower() == W(uncoordinatedWatts[policy]), "Unexpected satellite policy");
                 if (downlinkMode == 28)
                     checkDownlinkFlux(*tx);
                 const auto arrival = medium->getArrival(terrestrialReceiver(), tx);

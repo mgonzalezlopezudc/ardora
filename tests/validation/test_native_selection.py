@@ -30,13 +30,15 @@ class NativeSelectionTest(unittest.TestCase):
 
     def test_docs_and_unknown_base(self):
         self.commit("tests/protocol/ais/guide.md")
+        self.commit("tests/maritime/README.md")
         self.assertEqual(self.command(SELECT, self.base), "false")
         self.assertEqual(self.command(SELECT, "0" * 40), "true")
         self.assertEqual(self.command(SELECT, ""), "true")
 
     def test_shared_files_and_whole_push(self):
         for file in ("src/radio.cc", "tests/protocol/ais/fixture/Peer.ned", "tests/unit/Example.test",
-                     "tests/run-test", "showcases/site/input.csv", "bin/ardora", ".github/workflows/verification.yml"):
+                     "tests/run-test", "tests/maritime/mutations.py", "showcases/site/input.csv", "bin/ardora",
+                     ".github/workflows/verification.yml"):
             before = self.command("git", "rev-parse", "HEAD")
             self.commit(file)
             self.assertEqual(self.command(SELECT, before), "true", file)

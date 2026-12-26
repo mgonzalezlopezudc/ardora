@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from maritime import ROOT, SUITES, Suite, check_batch
-from mutations import EXTENDED_FAULTS, FAULTS
+from mutations import EXTENDED_FAULTS, FAULTS, GATEWAY, RETUNE, run as run_mutation
 
 
 class MutationTargetsTest(unittest.TestCase):
@@ -23,6 +23,27 @@ class MutationTargetsTest(unittest.TestCase):
                 control = ROOT / "tests" / (fixture + ".test")
                 self.assertTrue(control.is_file(), f"Missing control {control}")
                 self.assertTrue(diagnostic.strip())
+
+    def test_only_the_expected_failure_counts_as_detection(self):
+        with tempfile.TemporaryDirectory() as work, patch("builtins.print"):
+            root = Path(work)
+            log = root / "fault.log"
+
+            def invoke(fixture, status, verdict, message):
+                def simulate(command, *, stdout, **kwargs):
+                    stdout.write(f"{message}\nAggregate result: {verdict}\n")
+                    return subprocess.CompletedProcess(command, status)
+
+                with patch("mutations.subprocess.run", side_effect=simulate):
+                    run_mutation(root, "release", fixture, log, "expected diagnostic")
+
+            invoke(GATEWAY, 1, "FAIL", "expected diagnostic")
+            # OMNeT++ reports a failed recorder post-run comparison as ERROR.
+            invoke(RETUNE, 1, "ERROR", "expected diagnostic")
+            for status, verdict, message in [(0, "PASS", ""), (1, "FAIL", "unrelated error"),
+                                             (1, "ERROR", "expected diagnostic"), (139, "FAIL", "expected diagnostic")]:
+                with self.subTest(status=status, verdict=verdict), self.assertRaises(RuntimeError):
+                    invoke(GATEWAY, status, verdict, message)
 
 
 class NativeRunnerTest(unittest.TestCase):

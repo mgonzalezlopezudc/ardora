@@ -105,6 +105,23 @@ Each fixture gets its own temporary directory and C++ probe library when needed.
 
 `make check-project` checks that each source fragment occurs exactly once and that its control fixture exists. This catches stale targets after a refactor. The simulation runs below establish whether the fixtures detect the injected faults.
 
+The [verification workflow](../../.github/workflows/verification.yml) runs
+mutation checks once per build mode, in the release job and the first debug
+job. The [native selection script](../../_scripts/ci-native-selection)
+classifies pushes to `main` and pull requests.
+
+| Selection | Faults per mode |
+|---|---:|
+| Focused run, including documentation-only changes with a known base | 0 |
+| Full native run on a push or pull request, or a manual run with `native` selected | 5 |
+| Monday schedule at 03:37 UTC | 39 |
+
+If a check fails, open the `mutations` directory in `verification-release`
+or `verification-debug-1`. Compare the fixture's control log with the log
+named after the fault. For example, `MarineVdeTerGateway.log` should pass
+and `payload.log` should report `Observation bytes differ`. The `.build`
+files show whether the library compiled.
+
 After building both modes, run the [mutation checks](mutations.py) in a fresh directory outside `src` and `out`. These checks copy the generated makefile, source and build objects, so leave space for an additional build. Run one mode at a time.
 
 ```bash

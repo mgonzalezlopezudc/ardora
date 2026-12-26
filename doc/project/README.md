@@ -74,13 +74,18 @@ a parameter, what type a signal carries and which object a name built at run
 time identifies.
 
 The [verification workflow](../../.github/workflows/verification.yml)
-runs the project, manual, model and showcase checks, receiver comparisons and six
-native fixtures for pull requests and pushes to main. The Python job saves
-the benchmark report as the `script-benchmarks` artifact. The simulation jobs
-run up to two [native fixtures](../../tests/maritime/README.md#run-native-fixtures)
-at a time. Select `native` on a manual run for the full selection in both build modes. Review the
-[measured costs and limits](audit/verification.md) before increasing the
-default workload.
+runs the project, manual, model and showcase checks and receiver comparisons.
+The Python job saves the benchmark report as the `script-benchmarks` artifact.
+Pull requests and pushes to `main` run six focused fixtures unless the
+[changed paths](../../_scripts/ci-native-selection) require the full suite
+or the base commit is unavailable.
+
+Full runs exercise all regular [native fixtures](../../tests/maritime/README.md#run-native-fixtures)
+and five [mutation checks](../../tests/maritime/README.md#check-whether-a-defect-is-detected)
+in debug and release. Select `native` to request this coverage manually.
+The Monday schedule expands the campaign to 39 faults per mode and runs
+the long simulations in release. Review the [measured costs and limits](audit/verification.md)
+before increasing the default workload.
 
 ### How GitHub Actions reuses builds
 

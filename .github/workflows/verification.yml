@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       native:
-        description: Run the complete native fixture selection including the focused checks
+        description: Run all regular native fixtures and five mutation checks
         type: boolean
         default: false
       resilience:
@@ -409,6 +409,20 @@ jobs:
             echo "${{ steps.cache.outputs.inet }}-$FULL_NATIVE"
             cat "$RUNNER_TEMP/framework.txt"
           } | sha256sum > "$RUNNER_TEMP/workload.txt"
+      - name: Run mutation checks
+        # Both debug shards build the same library. Run the campaign once per mode.
+        if: env.FULL_NATIVE == 'true' && matrix.shard != 2
+        working-directory: ardora
+        shell: bash
+        env:
+          # Keep deliberately faulty objects out of the compiler cache.
+          CCACHE_READONLY: '1'
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then options+=(--extended); fi
+          python3 tests/maritime/mutations.py --mode "$MODE" --output "$RUNNER_TEMP/mutations" "${options[@]}"
       - name: Save OMNeT++
         uses: actions/cache/save@v5
         if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.verified.outputs.simulator != 'true'
@@ -456,6 +470,8 @@ jobs:
             ${{ runner.temp }}/validation
             ${{ runner.temp }}/native
             ${{ runner.temp }}/resilience
+            ${{ runner.temp }}/mutations/*.build
+            ${{ runner.temp }}/mutations/*.log
             ${{ runner.temp }}/focused.log
             ${{ runner.temp }}/durations.jsonl
             ${{ runner.temp }}/setup.json

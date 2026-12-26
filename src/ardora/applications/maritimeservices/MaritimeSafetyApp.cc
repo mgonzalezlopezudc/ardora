@@ -75,7 +75,7 @@ const std::string query = "ARDORA GET S124";
 
 } // namespace
 
-class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
+class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback, public cListener
 {
   private:
     struct Action {
@@ -163,17 +163,35 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
     }
 
     void handleStartOperation(LifecycleOperation *) override { socket.bind(); }
-    void handleStopOperation(LifecycleOperation *) override { cancelEvent(timer); socket.destroy(); }
+    void handleStopOperation(LifecycleOperation *) override
+    {
+        unsubscribeAll();
+        cancelEvent(timer);
+        socket.destroy();
+    }
     void handleCrashOperation(LifecycleOperation *operation) override { handleStopOperation(operation); }
 
     void socketBound(VdeServiceResult result) override
     {
         if (result != VDE_SUCCESS)
             throw cRuntimeError("Cannot bind terrestrial VDE socket");
+        if (par("queryOnHandover").boolValue())
+            gate("socketOut")->getPathEndGate()->getOwnerModule()->subscribe("vdeControllerChanged", this);
         arm();
     }
 
-    void socketClosed() override {}
+    void socketClosed() override { unsubscribeAll(); }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, intval_t controller, cObject *) override
+    {
+        Enter_Method_Silent();
+        if (!active.empty()) {
+            EV_INFO << "S-124 handover query to " << controller << " at " << simTime() << endl;
+            submit(controller, {});
+        }
+    }
 
     void sendCompleted(uint64_t request, VdeServiceResult result) override
     {
@@ -263,7 +281,11 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
     }
 
   public:
-    ~MaritimeSafetyApp() override { cancelAndDelete(timer); }
+    ~MaritimeSafetyApp() override
+    {
+        unsubscribeAll();
+        cancelAndDelete(timer);
+    }
 };
 
 Define_Module(MaritimeSafetyApp);

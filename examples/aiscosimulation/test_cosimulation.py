@@ -547,7 +547,8 @@ raise SystemExit(peer.main())
         with TemporaryDirectory() as temp:
             root = Path(temp)
             transcript = root / "reference.jsonl"
-            common = ("--config", OPERATIONAL, "--seed", 0, "--output-dir")
+            # Keep the first post-turn report over 0.6 m from both stale positions.
+            common = ("--config", OPERATIONAL, "--seed", 23, "--output-dir")
             self.command(*common, root / "record", "--record", transcript)
             self.command(*common, root / "replay", "--replay", transcript)
             self.command("--compare", root / "record", root / "replay")
@@ -562,11 +563,12 @@ raise SystemExit(peer.main())
     def check_replay_rejections(self, root, transcript):
         alt = root / "altered.jsonl"
         records = [json.loads(line) for line in transcript.read_text().splitlines()]
+        seed = records[0]["seed"]
         with alt.open("w") as stream:
             for record in records[:-1]:
                 write_record(stream, record)
         with self.assertRaisesRegex(ValueError, "incomplete transcript"):
-            launch(OPERATIONAL, 0, root / "incomplete", replay=alt)
+            launch(OPERATIONAL, seed, root / "incomplete", replay=alt)
         self.assertFalse((root / "incomplete").exists())
         records[1]["request"] = records[1]["request"].replace(
             "STATE\tv1\t244001001\t0\t0\t", "STATE\tv1\t244001001\t1\t0\t")
@@ -575,7 +577,7 @@ raise SystemExit(peer.main())
                 write_record(stream, record)
         changed = root / "changed-request"
         with self.assertRaises(ValueError):
-            launch(OPERATIONAL, 0, changed, replay=alt)
+            launch(OPERATIONAL, seed, changed, replay=alt)
         self.assertIn("request differs", (changed / "peer.stderr").read_text())
         build_mismatch = root / "changed-build.jsonl"
         original_records = [json.loads(line) for line in transcript.read_text().splitlines()]
@@ -585,7 +587,7 @@ raise SystemExit(peer.main())
             for record in original_records:
                 write_record(stream, record)
         with self.assertRaisesRegex(ValueError, "build_sha256 mismatch"):
-            launch(OPERATIONAL, 0, root / "mismatched-build", replay=build_mismatch)
+            launch(OPERATIONAL, seed, root / "mismatched-build", replay=build_mismatch)
         self.assertFalse((root / "mismatched-build").exists())
         fixtures = root / "modified-fixtures"
         fixtures.mkdir()
@@ -602,7 +604,7 @@ raise SystemExit(peer.main())
             self.assertNotEqual(modified, original)
             path.write_bytes(modified)
             with patch("run_cosimulation.EXAMPLE", fixtures), self.assertRaisesRegex(ValueError, "fixture_sha256"):
-                launch(OPERATIONAL, 0, root / "modified", replay=transcript)
+                launch(OPERATIONAL, seed, root / "modified", replay=transcript)
             self.assertFalse((root / "modified").exists())
             path.write_bytes(original)
         for kwargs in ({"record": root / "wrong-mode.jsonl"}, {"replay": transcript}):

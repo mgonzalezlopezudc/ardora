@@ -1,7 +1,7 @@
 %description:
 Compare unreserved default-map deliveries under matched satellite downlink policies.
 
-%extraargs: -r 0..127
+%extraargs: -r 0..191
 %postrun-command: python3 ../../check-uncoordinated-sharing.py test.out
 
 %file: test.cc
@@ -13,16 +13,16 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 300s
 cmdenv-event-banners = false
-# The checker consumes V55 events from stdout for all 128 trials.
+# The checker consumes V55 events from stdout for all 192 trials.
 **.param-recording = false
 **.statistic-recording = false
 # Keep probe observations and warnings without dumping every radio reception.
 *.probe.cmdenv-log-level = info
 **.cmdenv-log-level = warn
 *.probe.scenario = "uncoordinated"
-# Four policies per seed. The same seeds repeat at each operating point.
+# Data off, four shared powers in descending order, then exclusive pair A.
 iteration-nesting-order = profile, access, policy
-*.probe.variant = 32 * ${profile=0..3} + 4 * (${access=701..708} - 701) + ${policy=0..3}
+*.probe.variant = 48 * ${profile=0..3} + 6 * (${access=701..708} - 701) + ${policy=0..5}
 num-rngs = 2
 seed-set = 0
 seed-1-mt = ${access}
@@ -49,8 +49,8 @@ seed-1-mt = ${access}
 *.satellite.mobility.initialZ = 1200000m * cos(54.4 * 0.017453292519943295)
 *.satellite.satMac.minimumSlantRange = 1200000m
 *.satellite.satMac.minimumElevation = 54.4deg
-*.satellite.satMac.transmitPower = ${policy} == 2 ? 6.25W : 12.5W
-*.satellite.satMac.preferSharedDownlink = ${policy} != 3
+*.satellite.satMac.transmitPower = ${policy} == 2 ? 6.25W : ${policy} == 3 ? 4.6875W : ${policy} == 4 ? 3.125W : 12.5W
+*.satellite.satMac.preferSharedDownlink = ${policy} != 5
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -59,4 +59,4 @@ seed-1-mt = ${access}
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 128, successful 128
+Run statistics: total 192, successful 192

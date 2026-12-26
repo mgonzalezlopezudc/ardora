@@ -133,10 +133,11 @@ the assignment the satellite transfer starts in 4262.
 ## Comparing policies without a terrestrial schedule
 
 `M20922VdesUncoordinatedSharing` repeats the same 24 default-map
-messages with satellite data off, on shared pair C at 12.5 W and
-6.25 W, and on exclusive pair A at 12.5 W. The satellite has no
-shore feed or reservation calendar. Eight terrestrial access seeds
-are repeated at each of four operating points.
+messages under six satellite policies. The satellite has no shore feed
+or reservation calendar. Each group starts with satellite data off,
+then uses shared pair C at 12.5, 6.25, 4.6875 and 3.125 W, followed by
+exclusive pair A at 12.5 W. The eight terrestrial access seeds repeat
+at each operating point.
 
 The post-run checker compares actual slots and arrival times before
 comparing deliveries. It distinguishes a message already in reception
@@ -147,7 +148,14 @@ outcomes are regression checks for these link settings. M.2092-2
 
 | Profile | Distance | Terrestrial power | Runs |
 |---|---:|---:|---|
-| 0 | 1 km | 8 µW | 0–31 |
-| 1 | 1 km | 16 µW | 32–63 |
-| 2 | 10 km | 0.8 mW | 64–95 |
-| 3 | 1 km | 4 µW | 96–127 |
+| 0 | 1 km | 8 µW | 0–47 |
+| 1 | 1 km | 16 µW | 48–95 |
+| 2 | 10 km | 0.8 mW | 96–143 |
+| 3 | 1 km | 4 µW | 144–191 |
+
+Compare runs 152–154 on the weakest link with access seed 702.
+Message 1 starts before the satellite burst and message 6 starts during
+a retry. At 6.25 W both must be lost. At 4.6875 W only message 1 of
+the two must arrive. At 3.125 W both must arrive. The satellite receiver
+must still receive all three 900-byte segments at the same times.
+See the [matched results and limits](../../../audit/conformance-current/v55-uncoordinated.md).

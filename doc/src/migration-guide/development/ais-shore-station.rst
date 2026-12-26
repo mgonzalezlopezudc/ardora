@@ -1,6 +1,9 @@
 Renaming an AIS shore station
 =============================
 
+.. image:: ../../chapter-art/photorealistic/ais-at-the-coast.svg
+   :alt: Replace the AIS station type name and keep the existing connections.
+
 Find the station on land in your Automatic Identification System (AIS)
 network. Its type used to be ``AisBaseStation``. Replace that type with
 :ned:`AisShoreStation` in imports, submodule declarations, derived types and

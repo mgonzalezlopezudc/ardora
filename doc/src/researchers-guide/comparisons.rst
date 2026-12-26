@@ -1,6 +1,9 @@
 A paired comparison of underwater access protocols
 ==================================================
 
+.. image:: ../chapter-art/photorealistic/a-matched-pair.svg
+   :alt: With the same 40 packets in the first pair of runs, sending immediately delivers 20 and listening before sending delivers 40.
+
 A change in channel access improves reception by ten percentage
 points. Would that justify the energy spent listening? Use ten
 points as an illustrative target. This chapter estimates the

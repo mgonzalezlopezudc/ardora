@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">The cost of listening</title>
+  <desc id="description">Four sensors share a buoy. Listening before sending can save a packet but uses battery power. How much does reception improve across matched trials?</desc>
+  <defs>
+    <g id="buoy">
+      <path stroke="#10233d" stroke-width="3" fill="#ffcb59" d="M-31-13H31L22 4H-22Z" />
+      <path fill="#ff7353" d="M-25-4H25L20 4H-20Z" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-15-14-4-55H4L15-14M-10-33 10-17M10-33-10-17M-9-53H9M0-53V-62" />
+      <circle cx="0" cy="-62" r="6" fill="#ff7353" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-37 1H-22M24 1H40M-12 10H15" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0 5V24" />
+      <rect x="-5" y="21" width="10" height="12" stroke="#103453" stroke-width="2.5" fill="#ffcb59" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2" d="M-17-10H11" />
+    </g>
+    <g id="sensor">
+      <path fill="none" stroke="#10233d" stroke-width="5" d="M-26 0-11-29H11L26 0M-31 0H-20M20 0H31M0-26V-51" />
+      <rect x="-17" y="-36" width="34" height="21" fill="#10233d" />
+      <rect x="-14" y="-33" width="28" height="15" fill="#ffcb59" />
+      <rect x="-5" y="-33" width="10" height="9" fill="#10233d" />
+      <circle cx="0" cy="-51" r="8" fill="#10233d" />
+      <circle cx="0" cy="-51" r="5" fill="#ff7353" />
+    </g>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#94e8ff" />
+      <stop offset="1.0" stop-color="#fffde0" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" fill="url(#depth)" />
+  <g transform="translate(0 0)">
+    <path fill="#ffffff" opacity="0.21" d="M-57 234 64 0H113ZM34 300 128 0H155ZM326 0H467L225 297ZM512 0H549L346 269Z" />
+    <path fill="none" stroke="#ffffff" stroke-width="3" opacity="0.4" d="M8 5H114M166 10H237M136 4H194M309 5H490M365 13H407M591 7H695M802 5H908" />
+  </g>
+  <g transform="translate(0 280)">
+    <path fill="#199eac" opacity="0.4" d="M0-26Q109-11 195-12T396 0T644-6L699-14 760-13Q839-25 900-38V90H0Z" />
+    <path fill="#ffe4a0" d="M0-16 90-2 155-6 222 0 257 9Q354 12 412 21L565 19 621 4 696 0 727-7 791-5 850-26 900-31V86H0Z" />
+    <path fill="#06a081" d="M28 14Q18-10 3-53Q26-35 33 0Q26-33 43-70Q43-32 38-15Q50-44 66-43Q48-26 42 13M844 4Q841-29 827-54Q844-48 851-20Q857-51 873-65L858-9Z" />
+    <circle cx="62" cy="-59" r="4" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="74" cy="-73" r="7" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="65" cy="-91" r="3" fill="none" stroke="white" stroke-width="2" />
+  </g>
+  <rect x="0" y="0" width="900" height="72" fill="url(#dawn)" />
+  <path fill="none" stroke="#ffffff" stroke-width="3" d="M0 72H900" />
+  <g transform="translate(0 72)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.5" d="M-3 6H103M35 10H63M241 10H367M295 5H333M571 6H662M744 9H790M857 5H905" />
+  </g>
+  <g transform="translate(45 62) scale(0.6)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(854 65) scale(0.85)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(450 72) scale(0.89)">
+    <use href="#buoy" />
+  </g>
+  <path fill="none" stroke="#0064a3" stroke-width="2.4" stroke-dasharray="6 9" d="M133 218 450 100" />
+  <path fill="none" stroke="#0064a3" stroke-width="2.4" stroke-dasharray="6 9" d="M322 218 450 100" />
+  <path fill="none" stroke="#0064a3" stroke-width="2.4" stroke-dasharray="6 9" d="M578 218 450 100" />
+  <path fill="none" stroke="#0064a3" stroke-width="2.4" stroke-dasharray="6 9" d="M767 218 450 100" />
+  <g transform="translate(133 269)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(322 269)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(578 269)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(767 269)">
+    <use href="#sensor" />
+  </g>
+  <text x="185" y="46" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">More deliveries?</text>
+  <text x="701" y="46" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">At what cost?</text>
+  <g transform="translate(133 218) rotate(-20) scale(0.71)">
+    <path fill="none" stroke="#db4b08" stroke-width="4" d="M18 -17Q32 0 18 17M32 -27Q56 0 32 27M47 -37Q79 0 47 37" />
+  </g>
+  <g transform="translate(767 218) rotate(200) scale(0.71)">
+    <path fill="none" stroke="#db4b08" stroke-width="4" d="M18 -17Q32 0 18 17M32 -27Q56 0 32 27M47 -37Q79 0 47 37" />
+  </g>
+</svg>

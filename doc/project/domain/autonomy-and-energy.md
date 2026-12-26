@@ -1,5 +1,7 @@
 # Autonomy and energy
 
+![Three vehicles commit to three tasks, but two choose the same site, leaving one site unclaimed.](../../src/chapter-art/photorealistic/three-commitments.svg)
+
 Three vehicles accept three assignments. Have they covered three survey sites?
 If two vehicles chose the same site, one site is still waiting. Record the
 chosen site for each vehicle and the last message it received before it

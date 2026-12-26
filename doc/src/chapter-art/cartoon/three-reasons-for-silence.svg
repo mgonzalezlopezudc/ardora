@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Three reasons for silence</title>
+  <desc id="description">Check the strength of the link, the timing of competing transmissions and the next satellite pass to explain a silent receiver.</desc>
+  <defs>
+    <g id="buoy">
+      <path stroke="#10233d" stroke-width="3" fill="#ffcb59" d="M-31-13H31L22 4H-22Z" />
+      <path fill="#ff7353" d="M-25-4H25L20 4H-20Z" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-15-14-4-55H4L15-14M-10-33 10-17M10-33-10-17M-9-53H9M0-53V-62" />
+      <circle cx="0" cy="-62" r="6" fill="#ff7353" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-37 1H-22M24 1H40M-12 10H15" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0 5V24" />
+      <rect x="-5" y="21" width="10" height="12" stroke="#103453" stroke-width="2.5" fill="#ffcb59" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2" d="M-17-10H11" />
+    </g>
+    <g id="sensor">
+      <path fill="none" stroke="#10233d" stroke-width="5" d="M-26 0-11-29H11L26 0M-31 0H-20M20 0H31M0-26V-51" />
+      <rect x="-17" y="-36" width="34" height="21" fill="#10233d" />
+      <rect x="-14" y="-33" width="28" height="15" fill="#ffcb59" />
+      <rect x="-5" y="-33" width="10" height="9" fill="#10233d" />
+      <circle cx="0" cy="-51" r="8" fill="#10233d" />
+      <circle cx="0" cy="-51" r="5" fill="#ff7353" />
+    </g>
+    <g id="sat">
+      <path fill="#10233d" d="M-55-14H55V14H-55Z" />
+      <path fill="none" stroke="#629fbb" stroke-width="1.8" d="M-53 0H53M-42-13V13M-28-13V13M42-13V13M28-13V13" />
+      <path fill="#ffcb59" d="M-14-18H14V18H-14Z" />
+      <path fill="#ff7353" d="M0-18H14V18H0Z" />
+      <path fill="#fff8dc" d="M-17 18Q0 40 17 18Z" />
+      <path fill="none" stroke="#10233d" stroke-width="2" d="M0 21V34" />
+      <circle cx="0" cy="34" r="3" fill="#ff7353" />
+    </g>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#73ccff" />
+      <stop offset="1.0" stop-color="#e0f9ff" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="145" fill="url(#dusk)" />
+  <g transform="translate(32 73.95) scale(1.22)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(890 52.199999999999996) scale(0.87)">
+    <use href="#cloud" />
+  </g>
+  <circle cx="275" cy="99" r="67" fill="#ffe668" />
+  <g transform="translate(0 145)">
+    <path fill="#2a95b5" opacity="0.34" d="M0 0V-71L42-69 111-41 141-43 193-28 213-29 312 0M483 0 615-24 641-22 723-50 757-46 832-73 856-70 900-94V0Z" />
+    <path fill="#3aa587" opacity="0.51" d="M0 0V-43L66-27 90-29 125-14 152-13 202 0M660 0 780-29 827-32 900-51V0Z" />
+  </g>
+  <rect x="0" y="145" width="900" height="155" fill="url(#depth)" />
+  <g transform="translate(0 145)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" d="M0 0H900M10 14H100M68 20H119M183 9H302M331 15H381M490 8H571M620 17H711M810 10H915" />
+  </g>
+  <g transform="translate(0 276)">
+    <path fill="#199eac" opacity="0.4" d="M0-26Q109-11 195-12T396 0T644-6L699-14 760-13Q839-25 900-38V90H0Z" />
+    <path fill="#ffe4a0" d="M0-16 90-2 155-6 222 0 257 9Q354 12 412 21L565 19 621 4 696 0 727-7 791-5 850-26 900-31V86H0Z" />
+    <path fill="#06a081" d="M28 14Q18-10 3-53Q26-35 33 0Q26-33 43-70Q43-32 38-15Q50-44 66-43Q48-26 42 13M844 4Q841-29 827-54Q844-48 851-20Q857-51 873-65L858-9Z" />
+    <circle cx="62" cy="-59" r="4" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="74" cy="-73" r="7" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="65" cy="-91" r="3" fill="none" stroke="white" stroke-width="2" />
+  </g>
+  <g transform="translate(693 47) rotate(16) scale(1.05)">
+    <use href="#sat" />
+  </g>
+  <path fill="none" stroke="#10233d" stroke-width="3" stroke-dasharray="4 8" d="M437 81 683 80" />
+  <g transform="translate(437 145) scale(1.07)">
+    <use href="#buoy" />
+  </g>
+  <path fill="none" stroke="#10233d" stroke-width="2" stroke-dasharray="5 8" opacity="0.6" d="M535 9Q730 33 903 128" />
+  <text x="540" y="54" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Next pass</text>
+  <g transform="translate(124 277)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(124 226) rotate(-11) scale(0.99)">
+    <path fill="none" stroke="#0064a3" stroke-width="4" d="M16-12Q25 0 16 12M31-22Q47 0 31 22M50-33Q71 0 50 33" />
+    <path fill="none" stroke="#0064a3" stroke-width="4" opacity="0.77" d="M72-44Q101 0 72 44" />
+    <path fill="none" stroke="#0064a3" stroke-width="4" opacity="0.47" d="M96-55Q133 0 96 55" />
+  </g>
+  <text x="325" y="232" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Power</text>
+  <g transform="translate(603 267)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(793 261) scale(0.87)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(603 216) scale(0.87)">
+    <path fill="none" stroke="#db4b08" stroke-width="4" d="M18 -17Q32 0 18 17M32 -27Q56 0 32 27M47 -37Q79 0 47 37" />
+  </g>
+  <g transform="translate(793 217) rotate(180) scale(0.87)">
+    <path fill="none" stroke="#0064a3" stroke-width="4" d="M18 -17Q32 0 18 17M32 -27Q56 0 32 27M47 -37Q79 0 47 37" />
+  </g>
+  <text x="697" y="176" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Timing</text>
+</svg>

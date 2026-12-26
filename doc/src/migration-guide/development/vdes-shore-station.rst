@@ -1,6 +1,9 @@
 Renaming a VDES shore station
 =============================
 
+.. image:: ../../chapter-art/photorealistic/vdes-at-the-coast.svg
+   :alt: Replace the VDES shore station type name and keep its connections.
+
 Find the station on land in your VHF Data Exchange System (VDES) network. Its
 type used to be ``VdesBaseStation``. Replace that type with
 :ned:`VdesShoreStation` in imports, submodule declarations, derived types and

@@ -1,10 +1,8 @@
 Follow a reading from seabed to shore
 =====================================
 
-.. image:: ../../../images/brand/ARDORA-emblem.svg
-   :align: right
-   :width: 128px
-   :alt: ARDORA
+.. image:: ../../../doc/src/chapter-art/photorealistic/the-missing-reading.svg
+   :alt: The buoy receives three readings. Just two appear at shore. Where did the other one go?
 
 The buoy receives all three readings from a seabed sensor. The
 operator ashore sees only two. How can you find the missing reading

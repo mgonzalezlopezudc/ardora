@@ -3,6 +3,9 @@
 Acoustic and optical links
 ==========================
 
+.. image:: ../chapter-art/photorealistic/two-ways-through-water.svg
+   :alt: A narrow optical beam must reach the vehicle. An acoustic transmission spreads much more widely.
+
 A seabed sensor has 72 bytes to send to a buoy 150 m above it.
 Sound crosses that distance in a tenth of a second. Why does the
 buoy wait more than a second for the reading? Would an optical

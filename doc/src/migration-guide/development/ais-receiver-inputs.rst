@@ -1,6 +1,9 @@
 Connecting the two AIS listening paths
 ======================================
 
+.. image:: ../../chapter-art/photorealistic/two-listening-paths.svg
+   :alt: The station follows channel A through input 0 and channel B through input 1 to find the two listening radios.
+
 In the Automatic Identification System (AIS) a ship can listen on two
 channels. A coast station can tell the ship to change channels in a particular
 area. Which radio should the medium access controller tune? :ned:`AisMac`

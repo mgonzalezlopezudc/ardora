@@ -3,10 +3,8 @@
 Maritime model architecture
 ===========================
 
-.. image:: ../../../images/brand/ARDORA-emblem.svg
-   :align: right
-   :width: 128px
-   :alt: ARDORA
+.. image:: ../chapter-art/photorealistic/two-witnesses.svg
+   :alt: A local callback at the coast records a broadcast starting. The receiving ship reports delivery later.
 
 A ship receives a broadcast almost 96 ms after the coast station
 has reported success. Which timestamp should a new statistic record?

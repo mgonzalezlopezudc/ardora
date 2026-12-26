@@ -135,6 +135,11 @@ def normalize_svg_figure_widths(app, doctree):
             continue
         if Path(uri).name.startswith("ARDORA-"):
             continue
+        # Chapter panoramas use a few large labels and fill the reading column.
+        if Path(uri).parent.parent.name == "chapter-art":
+            node["classes"].append("chapter-art")
+            node["width"] = "100%"
+            continue
         _, full_path = app.env.relfn2path(uri, docname)
         if not Path(full_path).is_file():
             continue

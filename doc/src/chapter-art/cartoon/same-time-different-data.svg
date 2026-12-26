@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Same time, different data</title>
+  <desc id="description">Both test runs transmit at 11.2 s. The peer decodes data value 42 for a repeat and 20 for an emergency. Timing alone cannot distinguish them.</desc>
+  <defs>
+    <linearGradient id="violet" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#f3eaff" />
+      <stop offset="1.0" stop-color="#cbeefd" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" fill="url(#violet)" />
+  <g transform="translate(0 0)">
+    <path fill="none" stroke="#087799" stroke-width="1.6" opacity="0.17" d="M-100 270C83 132 333 377 628 223S833 149 998 150M-100 278C83 140 333 385 628 231S833 157 998 158M-100 294C83 156 333 401 628 247S833 173 998 174M-100 315C83 177 333 422 628 268S833 194 998 195M-100 340C83 202 333 447 628 293S833 219 998 220" />
+  </g>
+  <text x="458" y="49" fill="#923300" font-size="26" text-anchor="middle" font-weight="700">11.2 s</text>
+  <path fill="none" stroke="#db4b08" stroke-width="2.2" stroke-dasharray="5 7" d="M458 65V264" />
+  <text x="65" y="118" fill="#103453" font-size="26" text-anchor="start" font-weight="700">Repeat</text>
+  <text x="65" y="233" fill="#103453" font-size="26" text-anchor="start" font-weight="700">Emergency</text>
+  <path fill="none" stroke="#0064a3" stroke-width="3" d="M252 110H458M552 110H690" />
+  <g transform="translate(505 110) scale(0.76)">
+    <path fill="none" stroke="#0064a3" stroke-width="3.8" d="M-64 0H-49L-45-8-41 8-36-16-30 20-23-35-16 36-9-24-4 18 2-27 8 30 13-38 19 34 25-18 29 14 33-8 38 7 42 0H64" />
+  </g>
+  <g transform="translate(690 110)">
+    <path fill="#0064a3" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(740 110) scale(1.25)">
+    <circle cx="0" cy="0" r="21" fill="#18d4cd" />
+    <text x="0" y="9" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">42</text>
+  </g>
+  <path fill="none" stroke="#db4b08" stroke-width="3" d="M252 225H458M552 225H690" />
+  <g transform="translate(505 225) scale(0.76)">
+    <path fill="none" stroke="#db4b08" stroke-width="3.8" d="M-64 0H-49L-45-8-41 8-36-16-30 20-23-35-16 36-9-24-4 18 2-27 8 30 13-38 19 34 25-18 29 14 33-8 38 7 42 0H64" />
+  </g>
+  <g transform="translate(690 225)">
+    <path fill="#db4b08" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(740 225) scale(1.25)">
+    <circle cx="0" cy="0" r="21" fill="#ffcb59" />
+    <text x="0" y="9" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">20</text>
+  </g>
+  <text x="740" y="49" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Peer reads</text>
+</svg>

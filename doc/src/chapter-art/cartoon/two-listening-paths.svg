@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Two listening paths</title>
+  <desc id="description">Follow each listening path through the station port to the corresponding tunable radio. Channel A uses input 0 and B uses input 1.</desc>
+  <defs>
+    <g id="ship">
+      <path stroke="#10233d" stroke-width="2.6" fill="#10233d" d="M-97-23H36L50-31H98L75 0H-84ZM-61-23V-49H-46V-36H-23V-58H25L32-36H44V-20Z" />
+      <path fill="#ffffff" d="M-25-40V-55H21L25-40M-41-34H30L34-27H-41Z" />
+      <path fill="#10233d" d="M-19-51H-8V-44H-19ZM-3-51H8V-44H-3ZM13-51H20L22-44H13ZM-33-33H-27V-29H-33ZM-22-33H-16V-29H-22ZM-11-33H-5V-29H-11Z" />
+      <path fill="#ff7353" d="M-61-49H-46V-42H-61ZM-89-11H83L75 0H-84ZM0-83 26-75 0-71Z" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0-57V-90M-11-67H11M-80-24V-32H-40M61-30V-39H83V-30" />
+      <circle cx="56" cy="-20" r="3" fill="#ffcb59" />
+      <circle cx="67" cy="-20" r="3" fill="#ffcb59" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.4" d="M-104 1H85M-121 7H-44M18 7H62" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.4" d="M-93-17H66L95-23" />
+    </g>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#94e8ff" />
+      <stop offset="1.0" stop-color="#fffde0" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="213" fill="url(#dawn)" />
+  <g transform="translate(32 108.63) scale(1.22)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(890 76.67999999999999) scale(0.87)">
+    <use href="#cloud" />
+  </g>
+  <circle cx="663" cy="167" r="67" fill="#ffe668" />
+  <g transform="translate(900 213) scale(-1 1)">
+    <path fill="#0e8ca1" opacity="0.34" d="M0 0V-71L42-69 111-41 141-43 193-28 213-29 312 0M483 0 615-24 641-22 723-50 757-46 832-73 856-70 900-94V0Z" />
+    <path fill="#3aa587" opacity="0.51" d="M0 0V-43L66-27 90-29 125-14 152-13 202 0M660 0 780-29 827-32 900-51V0Z" />
+  </g>
+  <rect x="0" y="213" width="900" height="87" fill="url(#depth)" />
+  <g transform="translate(0 213)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" d="M0 0H900M10 14H100M68 20H119M183 9H302M331 15H381M490 8H571M620 17H711M810 10H915" />
+  </g>
+  <g transform="translate(436 213) scale(1.32)">
+    <use href="#ship" />
+  </g>
+  <path fill="none" stroke="#10233d" stroke-width="4" stroke-dasharray="4 9" d="M53 88H398M844 88H475" />
+  <g transform="translate(397 88)">
+    <path fill="#10233d" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(476 88) rotate(180)">
+    <path fill="#10233d" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <text x="201" y="67" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Channel A</text>
+  <text x="682" y="67" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Channel B</text>
+  <text x="254" y="137" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Input 0</text>
+  <text x="635" y="137" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Input 1</text>
+  <text x="441" y="265" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Tune each radio</text>
+</svg>

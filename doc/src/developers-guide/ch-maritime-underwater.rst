@@ -1,6 +1,9 @@
 Underwater radio and navigation architecture
 ============================================
 
+.. image:: ../chapter-art/photorealistic/before-the-relay-acts.svg
+   :alt: Departure selects channel conditions. After decoding the packet, the moving relay must still decide whether to send it on.
+
 A moving relay decodes a packet and stays silent. The forwarding
 timer, the depth estimate and the radio each have their own view
 of when the packet matters. Which state should you inspect?

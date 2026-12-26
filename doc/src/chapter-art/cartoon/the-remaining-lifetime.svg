@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">The remaining lifetime</title>
+  <desc id="description">A reading sampled at 1 s is offered for bundling at 2.1 s. The observation deadline stays at 4.5 s, leaving just 2.4 s.</desc>
+  <defs>
+    <g id="buoy">
+      <path stroke="#10233d" stroke-width="3" fill="#ffcb59" d="M-31-13H31L22 4H-22Z" />
+      <path fill="#ff7353" d="M-25-4H25L20 4H-20Z" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-15-14-4-55H4L15-14M-10-33 10-17M10-33-10-17M-9-53H9M0-53V-62" />
+      <circle cx="0" cy="-62" r="6" fill="#ff7353" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-37 1H-22M24 1H40M-12 10H15" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0 5V24" />
+      <rect x="-5" y="21" width="10" height="12" stroke="#103453" stroke-width="2.5" fill="#ffcb59" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2" d="M-17-10H11" />
+    </g>
+    <g id="mast">
+      <path stroke="#10233d" stroke-width="2.6" fill="#fff8dc" d="M-45 0V-24H-7V0M-51-24-36-36H-15L-3-24Z" />
+      <path fill="#ff7353" d="M-51-24-36-36H-15L-3-24ZM-38 0V-17H-26V0" />
+      <rect x="-21" y="-17" width="8" height="7" fill="#10233d" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-14 0 3-81 20 0M-7-33 16-9M13-33-10-9M-3-51H10M3-81V-90" />
+      <circle cx="3" cy="-90" r="5" fill="#ff7353" />
+    </g>
+    <g id="birds">
+      <path fill="#10233d" opacity="0.8" d="M0 0Q9-6 19 2Q25-9 37-8Q24-4 20 8Q13 1 0 0M48 13Q54 9 61 14Q67 7 76 8Q65 10 62 19Q56 14 48 13Z" />
+    </g>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#94e8ff" />
+      <stop offset="1.0" stop-color="#fffde0" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="127" fill="url(#dawn)" />
+  <g transform="translate(32 64.77) scale(1.22)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(890 45.72) scale(0.87)">
+    <use href="#cloud" />
+  </g>
+  <circle cx="676" cy="81" r="67" fill="#ffe668" />
+  <g transform="translate(0 127)">
+    <path fill="#0e8ca1" opacity="0.34" d="M0 0V-71L42-69 111-41 141-43 193-28 213-29 312 0M483 0 615-24 641-22 723-50 757-46 832-73 856-70 900-94V0Z" />
+    <path fill="#3aa587" opacity="0.51" d="M0 0V-43L66-27 90-29 125-14 152-13 202 0M660 0 780-29 827-32 900-51V0Z" />
+  </g>
+  <rect x="0" y="127" width="900" height="173" fill="url(#depth)" />
+  <g transform="translate(0 127)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" d="M0 0H900M10 14H100M68 20H119M183 9H302M331 15H381M490 8H571M620 17H711M810 10H915" />
+  </g>
+  <g transform="translate(326 127) scale(1.18)">
+    <use href="#buoy" />
+  </g>
+  <g transform="translate(104 44)">
+    <use href="#birds" />
+  </g>
+  <g transform="translate(792 111) scale(0.91 0.91)">
+    <path fill="#ffcb88" d="M-114 108-94 55-62 48-47 20-18 16-9 0H56L81-13 108-13 155-36 254-26V344H-70Z" />
+    <path fill="#ffa774" d="M-94 55-62 48-47 20-18 16-9 0H56L19 9 7 21-40 30-45 49-76 56-96 82Z" />
+    <path fill="#60c683" d="M-53 26Q-49 15-24 12Q-22-4 17-3H53Q61-24 101-19Q116-39 212-32V29L120 17 89 21 66 8 34 14 6 8-17 23Z" />
+    <g transform="translate(18 0) scale(0.9)">
+      <use href="#mast" />
+    </g>
+  </g>
+  <text x="545" y="91" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">2.4 s left</text>
+  <path fill="none" stroke="#10233d" stroke-width="3" stroke-dasharray="6 8" d="M326 54 808 37" />
+  <g transform="translate(770 38) rotate(-2)">
+    <path fill="#10233d" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <path fill="none" stroke="#0064a3" stroke-width="4" d="M106 181H806" />
+  <path fill="none" stroke="#db4b08" stroke-width="7" d="M326 181H806" />
+  <circle cx="106" cy="181" r="9" fill="#0064a3" />
+  <circle cx="326" cy="181" r="9" fill="#16416d" />
+  <circle cx="806" cy="181" r="9" fill="#ff7353" />
+  <text x="106" y="224" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Sample</text>
+  <text x="106" y="258" fill="#075687" font-size="26" text-anchor="middle" font-weight="700">1 s</text>
+  <text x="326" y="224" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Offer</text>
+  <text x="326" y="258" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">2.1 s</text>
+  <text x="795" y="224" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Deadline</text>
+  <text x="795" y="258" fill="#a52933" font-size="26" text-anchor="middle" font-weight="700">4.5 s</text>
+</svg>

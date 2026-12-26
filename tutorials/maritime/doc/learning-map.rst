@@ -1,6 +1,9 @@
 Learning paths, model choices and glossary
 ==========================================
 
+.. image:: ../../../doc/src/chapter-art/photorealistic/choose-a-question.svg
+   :alt: Choose the path to study. Follow the ship’s radio, the vehicle’s navigation or sound from an instrument to the buoy and then on to shore.
+
 The buoy received a packet promptly, yet the reading was already
 old when it reached shore. Which model should you change? Start
 with the event that would explain the delay. A hydrophone can

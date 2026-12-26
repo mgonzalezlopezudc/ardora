@@ -1,5 +1,7 @@
 # Engineering requirements for a model change
 
+![A sample taken at 4 s reaches the gateway at 5.9 s. With a two-second age limit it expires at 6 s.](../../src/chapter-art/photorealistic/when-the-clock-starts.svg)
+
 A gateway receives a reading at 5.9 s. Its two-second age limit
 expires at 6 s because the sensor sampled at 4 s. A timer started
 from arrival would give the same reading until 7.9 s. The parameter

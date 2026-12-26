@@ -1,6 +1,9 @@
 Observation and bundle delivery architecture
 ============================================
 
+.. image:: ../chapter-art/photorealistic/one-reading-many-wrappers.svg
+   :alt: Follow reading 1 from source 42. A new packet, a stay in the queue or a retry changes neither identifier.
+
 Source 42 sends reading 1. By the time the reading reaches shore, a gateway
 has replaced the packet. A bundle agent may have stored a copy. If the gateway
 tries again, which request does the next callback complete? Which reading

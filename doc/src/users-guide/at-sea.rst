@@ -1,6 +1,9 @@
 Communication above and below the waterline
 ===========================================
 
+.. image:: ../chapter-art/photorealistic/at-the-waterline.svg
+   :alt: A vehicle can collect a reading by light. Sound can carry the same information to a hydrophone near the surface.
+
 A ship passes above a temperature sensor. The crew can pick up position
 reports from ships several kilometres away. Why can't they hear the
 sensor just 15 metres below the bottom of the ship on the same radio?

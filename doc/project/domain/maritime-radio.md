@@ -1,5 +1,7 @@
 # Maritime radio and slot timing
 
+![Two requests reach one transmitter together. Check the actual departure and what the coast station heard.](../../src/chapter-art/photorealistic/who-gets-the-slot.svg)
+
 Two services on one ship request the same instant on different
 frequencies. A free channel can still coincide with a busy
 transmitter. Start with the reservation, find the actual radio

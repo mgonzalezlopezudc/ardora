@@ -1,6 +1,9 @@
 Underwater sound propagation
 ============================
 
+.. image:: ../chapter-art/photorealistic/one-pulse-two-arrivals.svg
+   :alt: One pulse arrives by a direct route and a longer route reflected from the surface.
+
 Lower a transmitter from one boat and an underwater microphone, called a
 hydrophone, from another. Both devices are 10 m below the surface. The boats
 are 150 m apart. Send one short pulse. At 1,500 m/s it should arrive after 100

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">AIS at the coast</title>
+  <desc id="description">The type name changes from AisBaseStation to AisShoreStation. The shore instance and its connections stay in place.</desc>
+  <defs>
+    <g id="mast">
+      <path stroke="#10233d" stroke-width="2.6" fill="#fff8dc" d="M-45 0V-24H-7V0M-51-24-36-36H-15L-3-24Z" />
+      <path fill="#ff7353" d="M-51-24-36-36H-15L-3-24ZM-38 0V-17H-26V0" />
+      <rect x="-21" y="-17" width="8" height="7" fill="#10233d" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-14 0 3-81 20 0M-7-33 16-9M13-33-10-9M-3-51H10M3-81V-90" />
+      <circle cx="3" cy="-90" r="5" fill="#ff7353" />
+    </g>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#73ccff" />
+      <stop offset="1.0" stop-color="#e0f9ff" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="ferry">
+      <path stroke="#10233d" stroke-width="3" fill="#ffffff" d="M-115-24H116L97 0H-101ZM-89-23-80-48H-13V-60H62L73-48H87L101-23Z" />
+      <path fill="#10233d" d="M-115-24H116L97 0H-101ZM-62-48-69-69H-44L-37-48ZM-6-57H56L64-50H-6Z" />
+      <path fill="#ff7353" d="M-106-10H104L97 0H-101ZM-67-64H-42L-40-57H-65Z" />
+      <path fill="none" stroke="#10233d" stroke-width="5" stroke-dasharray="8 5" d="M-71-41H81M-77-31H88" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0-60V-90M-10-72H10M75-49V-56" />
+      <path fill="none" stroke="#ffffff" stroke-width="2.4" d="M-118 1H112M-127 7H-63M50 7H80" />
+    </g>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="198" fill="url(#dusk)" />
+  <g transform="translate(32 100.98) scale(1.22)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(890 71.28) scale(0.87)">
+    <use href="#cloud" />
+  </g>
+  <circle cx="605" cy="152" r="67" fill="#ffe668" />
+  <g transform="translate(900 198) scale(-1 1)">
+    <path fill="#2a95b5" opacity="0.34" d="M0 0V-71L42-69 111-41 141-43 193-28 213-29 312 0M483 0 615-24 641-22 723-50 757-46 832-73 856-70 900-94V0Z" />
+    <path fill="#3aa587" opacity="0.51" d="M0 0V-43L66-27 90-29 125-14 152-13 202 0M660 0 780-29 827-32 900-51V0Z" />
+  </g>
+  <rect x="0" y="198" width="900" height="102" fill="url(#depth)" />
+  <g transform="translate(0 198)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6" d="M0 0H900M10 14H100M68 20H119M183 9H302M331 15H381M490 8H571M620 17H711M810 10H915" />
+  </g>
+  <g transform="translate(780 172) scale(0.98 0.98)">
+    <path fill="#ffcb88" d="M-114 108-94 55-62 48-47 20-18 16-9 0H56L81-13 108-13 155-36 254-26V344H-70Z" />
+    <path fill="#ffa774" d="M-94 55-62 48-47 20-18 16-9 0H56L19 9 7 21-40 30-45 49-76 56-96 82Z" />
+    <path fill="#60c683" d="M-53 26Q-49 15-24 12Q-22-4 17-3H53Q61-24 101-19Q116-39 212-32V29L120 17 89 21 66 8 34 14 6 8-17 23Z" />
+    <g transform="translate(18 0) scale(0.9)">
+      <use href="#mast" />
+    </g>
+  </g>
+  <g transform="translate(132 198) scale(0.88)">
+    <use href="#ferry" />
+  </g>
+  <text x="230" y="52" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">AisBaseStation</text>
+  <path fill="none" stroke="#10233d" stroke-width="3" d="M384 43H495" />
+  <g transform="translate(495 43)">
+    <path fill="#10233d" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <text x="656" y="52" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">AisShoreStation</text>
+  <path fill="none" stroke="#10233d" stroke-width="3" stroke-dasharray="4 10" d="M132 118Q444 65 801 93" />
+  <text x="438" y="256" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Same connections</text>
+</svg>

@@ -1,5 +1,7 @@
 # What a maritime model must preserve
 
+![The controller steers using its estimate. An evaluator can check how far the vehicle really is from the waypoint.](../../src/chapter-art/photorealistic/whose-position.svg)
+
 An underwater vehicle reaches every waypoint, the target positions along its
 route. Would it still reach them if it had to estimate its own position? A
 classroom example can give the controller perfect coordinates. In a navigation

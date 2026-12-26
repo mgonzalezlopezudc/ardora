@@ -1,6 +1,9 @@
 Vessel motion and position reports
 ==================================
 
+.. image:: ../chapter-art/photorealistic/ferry-in-a-crosscurrent.svg
+   :alt: A ferry points north while the current pushes its reported track east.
+
 A ferry casts off from its berth, the place where it was tied up. The bow
 points due north. Half a minute later the coast station plots the ferry 90 m
 east of a line drawn north from the berth. Is the receiver wrong?

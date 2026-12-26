@@ -1,6 +1,9 @@
 Wiring terrestrial VDE data and bulletin receivers
 ==================================================
 
+.. image:: ../../chapter-art/photorealistic/data-before-bulletins.svg
+   :alt: Connect data outputs 2 and 3 to the first two MAC inputs. Bulletin outputs 0 and 1 go to the following pair.
+
 A ship decodes a bulletin but its active data radio goes to sleep. In
 terrestrial VHF data exchange (VDE-TER), a bulletin announces when a station
 can send data. Separate receivers listen for bulletins and for data.

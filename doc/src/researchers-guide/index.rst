@@ -1,6 +1,9 @@
 Researcher’s guide
 ==================
 
+.. image:: ../chapter-art/photorealistic/the-cost-of-listening.svg
+   :alt: Four sensors send to a single receiver. Does the gain from listening justify the energy spent?
+
 Would you spend battery power listening before each transmission?
 In an ARDORA experiment with four sensors, carrier sensing improved
 delivery by **30 percentage points** on average. Is that enough

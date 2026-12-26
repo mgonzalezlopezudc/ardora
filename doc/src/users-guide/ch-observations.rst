@@ -3,6 +3,9 @@
 Marine observations and gateways
 ================================
 
+.. image:: ../chapter-art/photorealistic/three-readings-four-packets.svg
+   :alt: A buoy receives three observations. A retry of observation 1 produces four packets on the shore link.
+
 The sensor sends three identical temperature readings. The buoy retries
 one of them, so four packets reach shore. How many samples should you
 count? Comparing payloads gives one. Counting packets gives four.

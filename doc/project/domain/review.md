@@ -1,5 +1,7 @@
 # Maritime review checks
 
+![Shortening a timer can add a transmission without changing the count of distinct readings. Restore the old delay to test this explanation.](../../src/chapter-art/photorealistic/a-control-for-the-timer.svg)
+
 A relay's transmission count doubles while unique deliveries stay
 constant. Could a changed timer explain both observations? Hold
 geometry and workload fixed and restore the old timer. Check

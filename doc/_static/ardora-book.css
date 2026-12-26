@@ -1583,6 +1583,12 @@ article[role="main"] figure img[src$=".webp"] {
   }
 }
 
+article[role="main"] img.chapter-art {
+  display: block;
+  margin: 1.15rem auto;
+  border-radius: 0.55rem;
+}
+
 article[role="main"] > section > img,
 #ardora-documentation > img {
   display: block;

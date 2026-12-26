@@ -1,5 +1,7 @@
 # Design decisions and their limits
 
+![The channel determines what reaches the receiver. Its decision controls what information the controller can use.](../../src/chapter-art/photorealistic/where-models-meet.svg)
+
 Changing the channel model, the receiver or the controller can
 change a survey result. Which part can you replace while keeping
 the rest of the comparison intact? Three design decisions determine

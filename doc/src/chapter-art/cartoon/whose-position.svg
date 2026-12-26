@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Whose position?</title>
+  <desc id="description">The controller steers from an estimated position. Only the evaluator can compare that estimate with the vehicle’s true position at the waypoint.</desc>
+  <defs>
+    <g id="sub">
+      <path stroke="#10233d" stroke-width="4" fill="#ffcb59" d="M-53-6-64-17-40-13-34-8 25-11Q52-10 56 0Q52 10 25 11L-34 8-40 13-64 17-53 6Z" />
+      <path fill="#ff7353" d="M-54 1H55Q48 11 25 11L-34 8-40 13-64 17Z" />
+      <path fill="#10233d" d="M24-11Q50-11 56 0Q50 11 24 11ZM-30-9H-24V9H-30ZM-1-10 3-19H10V-10ZM-66-6H-53V6H-66Z" />
+      <circle cx="43" cy="-2" r="4" fill="#87f6df" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-19-5H17" />
+      <circle cx="40" cy="0" r="6" fill="#65eaff" />
+      <circle cx="42" cy="-2" r="2" fill="white" />
+    </g>
+    <linearGradient id="chart" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#9ae3f4" />
+      <stop offset="1.0" stop-color="#d6fff5" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" fill="url(#chart)" />
+  <g transform="translate(900 0) scale(-1 1)">
+    <path fill="#e1fbc2" opacity="1" d="M-10-10 214-10C160 46 198 65 84 81S33 150-10 184M576 310C603 224 682 304 722 225S817 187 916 101" />
+    <path fill="none" stroke="#0e99aa" stroke-width="2" opacity="0.43" d="M-10-10 214-10C160 46 198 65 84 81S33 150-10 184M576 310C603 224 682 304 722 225S817 187 916 101" />
+    <path fill="none" stroke="#0e99aa" stroke-width="1.6" opacity="0.18" d="M241-11C185 56 218 74 105 93S55 165-9 208M269-11C214 69 225 90 125 105S69 173-9 234M308-10C247 70 236 107 144 116S85 195-9 262M551 309C580 203 667 290 705 222S773 193 922 70M528 308C559 196 657 268 689 212S748 194 917 48M496 310C531 173 641 257 673 202S714 209 911 25" />
+  </g>
+  <g transform="translate(94 103)">
+    <circle cx="0" cy="0" r="35" fill="none" stroke="#0064a3" stroke-width="1.3" opacity="0.55" />
+    <circle cx="0" cy="0" r="30" fill="none" stroke="#0064a3" stroke-width="5" opacity="0.64" stroke-dasharray="1 6.85" />
+    <path fill="#db4b08" d="M0-43 9 0 0-5-9 0Z" />
+    <path fill="#0b4671" d="M0 28 9 0 0 6-9 0Z" />
+    <text x="0" y="-53" fill="#103453" font-size="21" text-anchor="middle" font-weight="700">N</text>
+  </g>
+  <path fill="none" stroke="#0064a3" stroke-width="4" stroke-dasharray="6 11" d="M80 240Q296 152 480 156T740 80" />
+  <g transform="translate(740 80) scale(1.3)">
+    <circle cx="0" cy="0" r="21" fill="none" stroke="#0064a3" stroke-width="2" />
+    <circle cx="0" cy="0" r="6" fill="#0064a3" />
+    <path fill="none" stroke="#0064a3" stroke-width="3" d="M-27 0H-14M27 0H14M0 27V14M0-27V-14" />
+  </g>
+  <path fill="none" stroke="#db4b08" stroke-width="4" d="M80 240Q296 152 480 156T727 206" />
+  <g transform="translate(734 207) rotate(8) scale(1.25)">
+    <use href="#sub" />
+  </g>
+  <text x="512" y="73" fill="#075687" font-size="26" text-anchor="middle" font-weight="700">Controller estimate</text>
+  <text x="495" y="238" fill="#923300" font-size="26" text-anchor="middle" font-weight="700">True position</text>
+  <path fill="none" stroke="#0b4671" stroke-width="2" stroke-dasharray="4 7" d="M740 125V177" />
+</svg>

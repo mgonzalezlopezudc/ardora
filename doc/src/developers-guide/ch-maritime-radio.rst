@@ -1,6 +1,9 @@
 AIS and VDES station architecture
 =================================
 
+.. image:: ../chapter-art/photorealistic/waiting-for-a-slot.svg
+   :alt: The shore application waits about 653 ms for a slot. The frame occupies the transmitter for another 96 ms.
+
 A shore application has a 100-byte notice ready. Where should
 you put a breakpoint to find out why a ship receives it nearly
 three quarters of a second later?

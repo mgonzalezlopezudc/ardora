@@ -1,5 +1,7 @@
 # Contribute a change
 
+![The sender chooses between an emergency and a repeat due at the same time. Which packet reaches the peer?](../../src/chapter-art/photorealistic/a-choice-at-the-sender.svg)
+
 Two underwater devices use JANUS, a common acoustic signalling format. The
 sender announces that it will repeat a measurement. An emergency message
 reaches the front of the queue just as the repeat is due. Which packet should

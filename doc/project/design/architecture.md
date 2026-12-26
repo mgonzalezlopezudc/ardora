@@ -1,5 +1,7 @@
 # Who owns an event?
 
+![Follow two paths from the coastal radio. It confirms the transfer to the ship and forwards the reading to the shore application.](../../src/chapter-art/photorealistic/two-records-of-one-transfer.svg)
+
 Which module knows whether a reading reached the operator? A ship
 can confirm a transfer even if the last link fails. This chapter
 follows one reading through the station and a second example through

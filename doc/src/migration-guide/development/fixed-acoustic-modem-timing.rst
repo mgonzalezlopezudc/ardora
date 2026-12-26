@@ -1,6 +1,9 @@
 Receiving a fixed-duration acoustic packet
 ==========================================
 
+.. image:: ../../chapter-art/photorealistic/a-single-fixed-interval.svg
+   :alt: Send one complete packet during the fixed 3.9 s interval and use a matching receiver.
+
 A 32-byte report occupies this acoustic modem for 3.9 s.
 :ned:`FixedModemTimingTx` sends the packet in a single interval.
 The receiver must use the same timing. If your network receives those packets

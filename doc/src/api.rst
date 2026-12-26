@@ -1,6 +1,9 @@
 Finding a module and its C++ implementation
 ===========================================
 
+.. image:: chapter-art/photorealistic/beyond-the-last-fix.svg
+   :alt: As a vessel moves beyond its last report the tracker extrapolates only up to the configured horizon.
+
 A ship stops reporting. The shore station keeps drawing its track
 for a while. Which setting controls that behaviour, and where does
 the simulation decide to stop predicting the position?

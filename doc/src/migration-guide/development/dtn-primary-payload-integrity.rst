@@ -1,6 +1,9 @@
 Reporting which bundle blocks a provider protects
 =================================================
 
+.. image:: ../../chapter-art/photorealistic/check-both-blocks.svg
+   :alt: Does protection cover just the payload, or also the primary block?
+
 A bundle’s payload holds the reading. Its primary block identifies the bundle
 and sets its lifetime. A provider can protect the reading without covering
 that second block. Add ``bool protectsPrimary() const`` to implementations of

@@ -1,6 +1,9 @@
 JANUS acoustic signalling and channel access
 ============================================
 
+.. image:: ../chapter-art/photorealistic/the-promised-repeat.svg
+   :alt: One alert reserves a repeat nine seconds after its start. The water can be quiet between frames.
+
 An underwater vehicle needs to alert a buoy whose usual modem it
 cannot use. **JANUS** gives the two devices a common signal for
 announcing their presence and exchanging short messages.

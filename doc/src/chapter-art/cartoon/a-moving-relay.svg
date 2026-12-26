@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">A moving relay</title>
+  <desc id="description">A relay has climbed since its last depth measurement. Its earlier estimate can influence whether it forwards a sensor packet toward the buoy.</desc>
+  <defs>
+    <g id="buoy">
+      <path stroke="#10233d" stroke-width="3" fill="#ffcb59" d="M-31-13H31L22 4H-22Z" />
+      <path fill="#ff7353" d="M-25-4H25L20 4H-20Z" />
+      <path fill="none" stroke="#10233d" stroke-width="4" d="M-15-14-4-55H4L15-14M-10-33 10-17M10-33-10-17M-9-53H9M0-53V-62" />
+      <circle cx="0" cy="-62" r="6" fill="#ff7353" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-37 1H-22M24 1H40M-12 10H15" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0 5V24" />
+      <rect x="-5" y="21" width="10" height="12" stroke="#103453" stroke-width="2.5" fill="#ffcb59" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2" d="M-17-10H11" />
+    </g>
+    <g id="sensor">
+      <path fill="none" stroke="#10233d" stroke-width="5" d="M-26 0-11-29H11L26 0M-31 0H-20M20 0H31M0-26V-51" />
+      <rect x="-17" y="-36" width="34" height="21" fill="#10233d" />
+      <rect x="-14" y="-33" width="28" height="15" fill="#ffcb59" />
+      <rect x="-5" y="-33" width="10" height="9" fill="#10233d" />
+      <circle cx="0" cy="-51" r="8" fill="#10233d" />
+      <circle cx="0" cy="-51" r="5" fill="#ff7353" />
+    </g>
+    <g id="sub">
+      <path stroke="#10233d" stroke-width="4" fill="#ffcb59" d="M-53-6-64-17-40-13-34-8 25-11Q52-10 56 0Q52 10 25 11L-34 8-40 13-64 17-53 6Z" />
+      <path fill="#ff7353" d="M-54 1H55Q48 11 25 11L-34 8-40 13-64 17Z" />
+      <path fill="#10233d" d="M24-11Q50-11 56 0Q50 11 24 11ZM-30-9H-24V9H-30ZM-1-10 3-19H10V-10ZM-66-6H-53V6H-66Z" />
+      <circle cx="43" cy="-2" r="4" fill="#87f6df" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-19-5H17" />
+      <circle cx="40" cy="0" r="6" fill="#65eaff" />
+      <circle cx="42" cy="-2" r="2" fill="white" />
+    </g>
+    <g id="shoal">
+      <path fill="#0683ae" opacity="0.86" d="M0 0L-10-7V7ZM-2 0Q10-12 24 0Q10 12-2 0M38-16 30-22V-10ZM36-16Q48-26 60-16Q48-6 36-16M25 14 18 9V19ZM24 14Q34 5 44 14Q34 23 24 14" />
+      <circle cx="15" cy="-1" r="1.9" fill="#fff8dc" />
+      <circle cx="52" cy="-17" r="1.55" fill="#fff8dc" />
+      <circle cx="37" cy="13" r="1.5" fill="#fff8dc" />
+    </g>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#94e8ff" />
+      <stop offset="1.0" stop-color="#fffde0" />
+    </linearGradient>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#ffffff" opacity="0.9" d="M-65 0Q-63-18-43-15C-44-31-24-36-14-31C-4-65 42-49 39-22Q62-24 64 0Z" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" fill="url(#depth)" />
+  <g transform="translate(0 0)">
+    <path fill="#ffffff" opacity="0.21" d="M-57 234 64 0H113ZM34 300 128 0H155ZM326 0H467L225 297ZM512 0H549L346 269Z" />
+    <path fill="none" stroke="#ffffff" stroke-width="3" opacity="0.4" d="M8 5H114M166 10H237M136 4H194M309 5H490M365 13H407M591 7H695M802 5H908" />
+  </g>
+  <g transform="translate(0 280)">
+    <path fill="#199eac" opacity="0.4" d="M0-26Q109-11 195-12T396 0T644-6L699-14 760-13Q839-25 900-38V90H0Z" />
+    <path fill="#ffe4a0" d="M0-16 90-2 155-6 222 0 257 9Q354 12 412 21L565 19 621 4 696 0 727-7 791-5 850-26 900-31V86H0Z" />
+    <path fill="#06a081" d="M28 14Q18-10 3-53Q26-35 33 0Q26-33 43-70Q43-32 38-15Q50-44 66-43Q48-26 42 13M844 4Q841-29 827-54Q844-48 851-20Q857-51 873-65L858-9Z" />
+    <circle cx="62" cy="-59" r="4" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="74" cy="-73" r="7" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="65" cy="-91" r="3" fill="none" stroke="white" stroke-width="2" />
+  </g>
+  <rect x="0" y="0" width="900" height="55" fill="url(#dawn)" />
+  <path fill="none" stroke="#ffffff" stroke-width="3" d="M0 55H900" />
+  <g transform="translate(0 55)">
+    <path fill="none" stroke="#ffffff" stroke-width="2" opacity="0.5" d="M-3 6H103M35 10H63M241 10H367M295 5H333M571 6H662M744 9H790M857 5H905" />
+  </g>
+  <g transform="translate(45 45) scale(0.6)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(854 48) scale(0.85)">
+    <use href="#cloud" />
+  </g>
+  <g transform="translate(801 55) scale(0.66)">
+    <use href="#buoy" />
+  </g>
+  <g transform="translate(130 277)">
+    <use href="#sensor" />
+  </g>
+  <g transform="translate(130 226) rotate(-19) scale(1.13)">
+    <path fill="none" stroke="#0064a3" stroke-width="4" d="M16-12Q25 0 16 12M31-22Q47 0 31 22M50-33Q71 0 50 33" />
+    <path fill="none" stroke="#0064a3" stroke-width="4" opacity="0.77" d="M72-44Q101 0 72 44" />
+    <path fill="none" stroke="#0064a3" stroke-width="4" opacity="0.47" d="M96-55Q133 0 96 55" />
+  </g>
+  <g transform="translate(359 204) rotate(-17)" opacity="0.45">
+    <use href="#sub" />
+  </g>
+  <path fill="none" stroke="#0b4671" stroke-width="3" stroke-dasharray="4 8" d="M409 188Q461 160 495 143" />
+  <g transform="translate(495 143) rotate(-30)">
+    <path fill="#0b4671" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(572 102) rotate(-15) scale(1.32)">
+    <use href="#sub" />
+  </g>
+  <path fill="none" stroke="#db4b08" stroke-width="3" stroke-dasharray="7 9" d="M652 83H796" />
+  <text x="724" y="121" fill="#923300" font-size="26" text-anchor="middle" font-weight="700">Relay?</text>
+  <text x="345" y="258" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Last fix</text>
+  <text x="521" y="37" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">Now</text>
+  <g transform="translate(758 208) scale(0.88)">
+    <use href="#shoal" />
+  </g>
+</svg>

@@ -1,5 +1,7 @@
 # Diagnose a missing shore delivery
 
+![Three ship confirmations occur in both runs. The listening port delivers all three records to the application. An unbound port delivers none.](../../src/chapter-art/photorealistic/one-port-apart.svg)
+
 The ship reports three successful terrestrial VHF data exchanges
 (VDE-TER). How many readings can you prove reached the shore
 application? This experiment changes one UDP destination port and

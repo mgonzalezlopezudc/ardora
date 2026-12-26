@@ -1,6 +1,9 @@
 From two instruments to one shore station
 ==========================================
 
+.. image:: ../../../doc/src/chapter-art/photorealistic/waiting-for-the-contact.svg
+   :alt: The sensor and vehicle send four readings each. The buoy has all eight before the contact at 18 s.
+
 The buoy can first send to shore at 18 s. Two instruments have
 already delivered all eight readings by then. What can a faster
 underwater link still change?

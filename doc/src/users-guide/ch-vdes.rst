@@ -1,6 +1,9 @@
 VHF Data Exchange System (VDES)
 ===============================
 
+.. image:: ../chapter-art/photorealistic/one-transmitter.svg
+   :alt: A satellite upload and a position report to shore compete for the same transmitter.
+
 A ship is uploading a survey file to a satellite when its next
 position report falls due. Can the two transmissions share the
 ship's equipment if they use different frequencies?

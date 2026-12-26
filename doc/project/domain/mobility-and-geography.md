@@ -1,5 +1,7 @@
 # Mobility and geographic coordinates
 
+![For a vertical axis pointing up, a depth of 150 m corresponds to a height of minus 150 m relative to sea level.](../../src/chapter-art/photorealistic/two-signs-one-location.svg)
+
 A sensor is 150 m below a buoy. If the surface is at zero and the
 vertical axis points up, the sensor has depth 150 m and local
 height −150 m. That height alone cannot locate it on Earth.

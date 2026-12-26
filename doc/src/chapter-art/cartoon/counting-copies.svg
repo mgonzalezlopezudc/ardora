@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+  <title id="title">Counting copies</title>
+  <desc id="description">Two transmissions of the same sample can still produce one unique receipt. Check the relay as well as the final count.</desc>
+  <defs>
+    <g id="sub">
+      <path stroke="#10233d" stroke-width="4" fill="#ffcb59" d="M-53-6-64-17-40-13-34-8 25-11Q52-10 56 0Q52 10 25 11L-34 8-40 13-64 17-53 6Z" />
+      <path fill="#ff7353" d="M-54 1H55Q48 11 25 11L-34 8-40 13-64 17Z" />
+      <path fill="#10233d" d="M24-11Q50-11 56 0Q50 11 24 11ZM-30-9H-24V9H-30ZM-1-10 3-19H10V-10ZM-66-6H-53V6H-66Z" />
+      <circle cx="43" cy="-2" r="4" fill="#87f6df" />
+      <path fill="none" stroke="#fff8dc" stroke-width="2.5" d="M-19-5H17" />
+      <circle cx="40" cy="0" r="6" fill="#65eaff" />
+      <circle cx="42" cy="-2" r="2" fill="white" />
+    </g>
+    <g id="shoal">
+      <path fill="#0683ae" opacity="0.86" d="M0 0L-10-7V7ZM-2 0Q10-12 24 0Q10 12-2 0M38-16 30-22V-10ZM36-16Q48-26 60-16Q48-6 36-16M25 14 18 9V19ZM24 14Q34 5 44 14Q34 23 24 14" />
+      <circle cx="15" cy="-1" r="1.9" fill="#fff8dc" />
+      <circle cx="52" cy="-17" r="1.55" fill="#fff8dc" />
+      <circle cx="37" cy="13" r="1.5" fill="#fff8dc" />
+    </g>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop offset="0.0" stop-color="#92f5ee" />
+      <stop offset="0.5" stop-color="#50e2e4" />
+      <stop offset="1.0" stop-color="#4bc9e2" />
+    </linearGradient>
+    <g id="relay">
+      <path stroke="#10233d" stroke-width="3" fill="#fff8dc" d="M-14-20H14L18-10V10L14 20H-14L-18 10V-10Z" />
+      <rect x="-18" y="-10" width="36" height="19" fill="#10233d" />
+      <circle cx="0" cy="0" r="6" fill="#ffcb59" />
+      <path fill="none" stroke="#10233d" stroke-width="3" d="M0-20V-30M-10 24H10" />
+    </g>
+  </defs>
+  <rect x="0" y="0" width="900" height="300" fill="url(#depth)" />
+  <g transform="translate(0 0)">
+    <path fill="#ffffff" opacity="0.21" d="M-57 234 64 0H113ZM34 300 128 0H155ZM326 0H467L225 297ZM512 0H549L346 269Z" />
+    <path fill="none" stroke="#ffffff" stroke-width="3" opacity="0.4" d="M8 5H114M166 10H237M136 4H194M309 5H490M365 13H407M591 7H695M802 5H908" />
+  </g>
+  <g transform="translate(0 280)">
+    <path fill="#199eac" opacity="0.4" d="M0-26Q109-11 195-12T396 0T644-6L699-14 760-13Q839-25 900-38V90H0Z" />
+    <path fill="#ffe4a0" d="M0-16 90-2 155-6 222 0 257 9Q354 12 412 21L565 19 621 4 696 0 727-7 791-5 850-26 900-31V86H0Z" />
+    <path fill="#06a081" d="M28 14Q18-10 3-53Q26-35 33 0Q26-33 43-70Q43-32 38-15Q50-44 66-43Q48-26 42 13M844 4Q841-29 827-54Q844-48 851-20Q857-51 873-65L858-9Z" />
+    <circle cx="62" cy="-59" r="4" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="74" cy="-73" r="7" fill="none" stroke="white" stroke-width="2" />
+    <circle cx="65" cy="-91" r="3" fill="none" stroke="white" stroke-width="2" />
+  </g>
+  <g transform="translate(161 143) scale(1.28)">
+    <use href="#relay" />
+  </g>
+  <g transform="translate(759 146) scale(-1.23 1.23)">
+    <use href="#sub" />
+  </g>
+  <path fill="none" stroke="#0064a3" stroke-width="3.7" d="M185 135Q406-9 690 146M185 153Q406 298 690 146" />
+  <g transform="translate(673 137) rotate(28)">
+    <path fill="#0064a3" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(673 156) rotate(-28)">
+    <path fill="#0064a3" d="M-16 -8 3 0-16 8-12 0Z" />
+  </g>
+  <g transform="translate(421 66)">
+    <circle cx="0" cy="0" r="21" fill="#ffcb59" />
+    <text x="0" y="9" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">1</text>
+  </g>
+  <g transform="translate(421 222)">
+    <circle cx="0" cy="0" r="21" fill="#ffcb59" />
+    <text x="0" y="9" fill="#10233d" font-size="26" text-anchor="middle" font-weight="700">1</text>
+  </g>
+  <text x="167" y="228" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">Two sends</text>
+  <text x="748" y="225" fill="#103453" font-size="26" text-anchor="middle" font-weight="700">One reading</text>
+  <g transform="translate(704 57) scale(0.8)">
+    <use href="#shoal" />
+  </g>
+</svg>

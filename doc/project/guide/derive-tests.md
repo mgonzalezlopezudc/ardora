@@ -1,5 +1,7 @@
 # Derive tests from a claim
 
+![The follow-up leaves at 11.2 s in both cases. The peer must read 42 for the repeat and 20 for the emergency.](../../src/chapter-art/photorealistic/same-time-different-data.svg)
+
 An underwater transmitter announces a repeat in a JANUS acoustic message. A
 second packet leaves at exactly the promised time. Did it carry the repeated
 measurement or an emergency? This guide shows how to turn that question into a

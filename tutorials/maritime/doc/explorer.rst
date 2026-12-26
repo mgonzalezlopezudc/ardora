@@ -1,6 +1,9 @@
 Interactive maritime physics explorer
 =====================================
 
+.. image:: ../../../doc/src/chapter-art/photorealistic/double-the-range.svg
+   :alt: Follow one pulse across two distances. How much power remains when the range doubles?
+
 Double the range of an acoustic link. Will the receiver lose
 6 dB? A spherical wave spreads over four times the area, giving
 that loss from spreading alone. The result changes if the water

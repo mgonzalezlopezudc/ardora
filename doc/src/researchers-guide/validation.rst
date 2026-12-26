@@ -1,6 +1,9 @@
 Checking a packet receiver against independent references
 =========================================================
 
+.. image:: ../chapter-art/photorealistic/where-a-packet-disappears.svg
+   :alt: Check sensitivity before interpreting packet errors. Even an eligible signal can fail to decode.
+
 A packet is missing. Did too little power reach the antenna, or
 did the receiver reject a signal it could hear? This chapter checks
 the two decisions separately. You will reproduce six ARDORA reference

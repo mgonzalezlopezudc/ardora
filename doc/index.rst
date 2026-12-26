@@ -1,6 +1,9 @@
 ARDORA Maritime Network Simulator
 =================================
 
+.. image:: doc/src/chapter-art/photorealistic/from-the-seabed-to-the-coast.svg
+   :alt: A ship reports its position to shore. A sensor sends a reading through the water to a buoy, which can forward it to the coast.
+
 An instrument on the seabed takes a temperature reading at 1 s. Sound carries
 it to a buoy, a floating station at the surface. The buoy has the reading by
 3.384 s. How long before someone ashore can use it?
@@ -17,9 +20,6 @@ explains the physics and protocols behind the experiments, from the
 :doc:`water column <doc/src/users-guide/water-column>`. The
 :doc:`developer guide <doc/src/developers-guide/ch-maritime>`
 follows the events through the code.
-
-.. image:: showcases/maritime/sea.svg
-   :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
 Choose a first experiment
 -------------------------

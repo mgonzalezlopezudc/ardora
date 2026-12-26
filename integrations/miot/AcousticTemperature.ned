@@ -19,6 +19,11 @@ simple AcousticTemperatureClient extends CoapClient
 {
     parameters:
         @class(AcousticTemperatureClient);
+        int maxResubscriptions = default(0); // Extra Observe GETs per client start after failed registrations or refreshes.
+        double resubscribeDelay @unit(s) = default(1s); // Wait after MIoT ends the failed exchange.
+        double maxSampleAge @unit(s) = default(0s); // At reception, reject older samples. Zero disables the limit.
+        @signal[rejectedSampleAge](type=simtime_t);
+        @statistic[rejectedSampleAge](unit=s; record=count,vector);
         @signal[waterTemperature](type=long);
         @signal[sampleAge](type=simtime_t);
         @statistic[waterTemperature](record=vector,last,count);

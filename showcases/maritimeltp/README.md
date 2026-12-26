@@ -13,6 +13,7 @@ source ./setenv
 make -j2 MODE=release
 python3 tests/maritime/harbour_services.py
 python3 showcases/maritimeltp/check.py --mode release
+MODE=release tests/run-test tests/unit/LtpSegment_1.test
 cd showcases/maritimeltp
 ardora --release -u Qtenv -c Gap -r 0
 ```
@@ -140,7 +141,7 @@ a bounded subset of [RFC 5326](https://www.rfc-editor.org/rfc/rfc5326.html).
 
 | RFC 5326 sections | Modeled behavior | Controls |
 |---|---|---|
-| §§3.1–3.2 | Version 0, variable-length integers, reliable data, reports, acknowledgements and cancellation over UDP | PPP captures and malformed peer reports |
+| §§3.1–3.2 | Version 0, variable-length integers, reliable data, reports, acknowledgements and cancellation over UDP | [Segment byte vectors and size limits](../../tests/unit/LtpSegment_1.test), PPP captures and malformed peer reports |
 | §§6.2–6.8 | Timers, suspension and resumption, checkpoint and report retries | Gap, BriefOutage, ThreeOutages, ReportLoss, AckLoss |
 | §§6.9, 6.11–6.14 | Complete block delivery, synchronous claims, repair, report acknowledgement | Segmented, Repair, Reordered, ConcurrentRepair |
 | §§6.15–6.20, 6.22 | Cancellation requests, acknowledgements, retry and repair limits | CancelRepair, CancelRetry, CancelReport, scripted peer |

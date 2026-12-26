@@ -1,0 +1,66 @@
+%description:
+Check RFC 5326 §§3.1–3.2 segment bytes and ARDORA's bounded all-red profile.
+Reject every incomplete prefix even in optimized builds.
+
+%includes:
+#include "../protocol/ProtocolCheck.h"
+#include "ardora/applications/dtn/LtpSegment.h"
+
+%activity:
+using namespace inet::dtn::ltp;
+// Engine 1, session 7. The report for checkpoint 9 acknowledges the
+// 59-byte block except bytes 16..31. Claim offsets are relative to zero.
+const Bytes reportBytes{8, 1, 7, 0, 5, 9, 59, 0, 2, 0, 16, 32, 27};
+const auto report = Segment::decode(reportBytes, 1);
+PROTOCOL_CHECK(report && report->type == REPORT && report->report == 5 && report->checkpoint == 9);
+PROTOCOL_CHECK(report->claims.size() == 2 && report->claims[0].begin == 0 && report->claims[0].end == 16 &&
+               report->claims[1].begin == 32 && report->claims[1].end == 59);
+PROTOCOL_CHECK(report->encode(1) == reportBytes);
+
+// Session 128 takes two octets. The final control octet is the cancel reason.
+const auto cancel = Segment::decode({12, 1, 0x81, 0, 0, 5}, 1);
+PROTOCOL_CHECK(cancel && cancel->type == CANCEL_SENDER && cancel->session == 128 && cancel->reason == 5);
+PROTOCOL_CHECK(!Segment::decode({12, 1, 7, 0, 6}, 1));
+PROTOCOL_CHECK(!Segment::decode({13, 1, 0, 0}, 1)); // Zero session.
+PROTOCOL_CHECK(!Segment::decode({13, 1, 0x80, 1, 0}, 1)); // Unnecessary leading group.
+PROTOCOL_CHECK(!Segment::decode({13, 1, 0x90, 0x80, 0x80, 0x80, 0, 0}, 1)); // 2^32.
+
+for (auto type : {DATA, CHECKPOINT, CHECKPOINT_END, REPORT, REPORT_ACK,
+                  CANCEL_SENDER, ACK_SENDER, CANCEL_RECEIVER, ACK_RECEIVER}) {
+    Segment s{type, UINT32_MAX};
+    s.offset = 65535 - 1400;
+    s.data.assign(1400, 0x33);
+    s.upper = 65535;
+    s.checkpoint = UINT32_MAX;
+    s.report = type == CHECKPOINT_END ? 0 : UINT32_MAX;
+    s.reason = 5;
+    for (unsigned i = 0; i < 128; ++i)
+        s.claims.push_back({i * 512, i * 512 + 511});
+    auto bytes = s.encode(UINT32_MAX);
+    const auto parsed = Segment::decode(bytes, UINT32_MAX);
+    PROTOCOL_CHECK(bytes.size() <= 1472 && parsed && parsed->encode(UINT32_MAX) == bytes);
+    PROTOCOL_CHECK(!Segment::decode(bytes, UINT32_MAX - 1));
+    bytes.push_back(1);
+    PROTOCOL_CHECK(!Segment::decode(bytes, UINT32_MAX));
+    bytes.pop_back();
+    while (!bytes.empty()) {
+        bytes.pop_back();
+        PROTOCOL_CHECK(!Segment::decode(bytes, UINT32_MAX));
+    }
+    if (type <= CHECKPOINT_END) {
+        ++s.offset;
+        PROTOCOL_CHECK(!Segment::decode(s.encode(1), 1)); // End beyond byte 65534.
+        s.offset = 0;
+        s.data.push_back(7);
+        PROTOCOL_CHECK(!Segment::decode(s.encode(1), 1)); // 1401 client bytes.
+    }
+    if (type == REPORT) {
+        s.claims.back().end = 65533;
+        s.claims.push_back({65534, 65535});
+        PROTOCOL_CHECK(!Segment::decode(s.encode(1), 1)); // 129 disjoint claims.
+    }
+}
+EV << "LTP segment limits passed\n";
+
+%contains: stdout
+LTP segment limits passed

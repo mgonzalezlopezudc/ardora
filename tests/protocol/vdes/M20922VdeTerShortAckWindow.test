@@ -3,6 +3,9 @@ Reject the wrong peer and accept the matching peer at the last ASC opportunity.
 Also schedule ASM data at the exact addressed reply or bulletin slot. Check
 actual deferral, later access and the unopposed ASM transmission control.
 
+In runs 4–6, move the request expiry across the matching ACK reception
+by one simulation tick. Require both ACKs to reach the ship's radio.
+
 %includes:
 #include "VdeTerShortTestSupport.h"
 
@@ -17,9 +20,10 @@ ned-path = ../../fixture
 sim-time-limit = 30s
 cmdenv-event-banners = false
 seed-set = 0
+simtime-resolution = ps
 *.probe.scenario = "shortAckWindow"
-*.probe.variant = ${case=0,1,2,3}
-*.ship.hasAsmApp = ${case} != 0
+*.probe.variant = ${case=0..6}
+*.ship.hasAsmApp = ${case} >= 1 && ${case} <= 3
 *.ship.asmApp.typename = "AsmTrafficApp"
 *.ship.asmApp.sendTime = 6s
 *.ship.asmApp.applicationData = "shared equipment"
@@ -40,4 +44,4 @@ seed-set = 0
 VDE-TER short access observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 7, successful 7

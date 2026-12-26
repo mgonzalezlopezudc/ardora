@@ -93,7 +93,7 @@ tests/module/LossyTwoRayInterference_1.test,0,4,exception+stdout
 tests/module/MarineDtnObservationSink_1.test,0,12,exception+file+stdout
 tests/module/MarineGatewayConfigurationInvalid_1.test,0,0,diagnostic+stdout
 tests/module/MarineGatewayQueueSelection_1.test,0,1,exception+stdout
-tests/module/MarineGatewayQueue_1.test,0,33,exception+file+postrun+stdout
+tests/module/MarineGatewayQueue_1.test,0,39,exception+file+postrun+stdout
 tests/module/MarineObservationBatchAdmission_1.test,0,3,exception+file
 tests/module/MarineObservationBatchWait_1.test,0,0,diagnostic
 tests/module/MarineObservationBatchWait_2.test,0,0,diagnostic
@@ -136,6 +136,7 @@ tests/protocol/acoustic/TLohiPilotContenderCount.test,0,5,exception+stdout
 tests/protocol/acousticfama/SlottedFama.test,0,34,exception+stdout
 tests/protocol/acousticfama/SlottedFamaRetry.test,0,36,exception+stdout
 tests/protocol/ais/AisDecodedBandFallback.test,0,5,exception+postrun+stdout
+tests/protocol/ais/AisFleetContention.test,0,17,exception+stdout
 tests/protocol/ais/AisNmeaEncoding.test,0,1,exception+stdout
 tests/protocol/ais/AisNmeaObservation.test,0,5,exception+postrun+stdout
 tests/protocol/ais/M13716AisAddressedPayloads.test,0,14,exception+stdout
@@ -157,7 +158,7 @@ tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassACourseChange.test,0,32,exception+stdout
-tests/protocol/ais/M13716AisClassAEntry.test,0,12,exception+stdout
+tests/protocol/ais/M13716AisClassAEntry.test,0,25,exception+stdout
 tests/protocol/ais/M13716AisClassAReporting.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisClassAStaticPair.test,0,14,exception+stdout
@@ -167,7 +168,7 @@ tests/protocol/ais/M13716AisClassBCsRelativeAssignment.test,0,17,exception+stdou
 tests/protocol/ais/M13716AisClassBCsReports.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisClassBCsSensing.test,0,35,exception+postrun+stdout
 tests/protocol/ais/M13716AisClassBCsSynchronization.test,0,14,exception+stdout
-tests/protocol/ais/M13716AisClassBCsThreshold.test,0,4,exception+stdout
+tests/protocol/ais/M13716AisClassBCsThreshold.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisClassBSoAssignment.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisClassBSoCongestion.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisClassBSoCongestionThreshold.test,0,10,exception+stdout
@@ -186,6 +187,7 @@ tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,21,exception+postr
 tests/protocol/ais/M13716AisInterrogation.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,22,exception+stdout
+tests/protocol/ais/M13716AisLocalReservations.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisMessage22Regions.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,31,exception+stdout
 tests/protocol/ais/M13716AisMobileSynchronization.test,0,3,exception+stdout
@@ -253,7 +255,7 @@ tests/protocol/maritime/MarineAdaptiveDtn.test,0,1,exception+stdout
 tests/protocol/maritime/MarineAdaptiveOptical.test,0,11,exception+file+diagnostic+stdout
 tests/protocol/maritime/MarineAdaptiveTer.test,0,0,file+stdout
 tests/protocol/maritime/MarineBulkObservation.test,0,3,exception+file+stdout
-tests/protocol/maritime/MarineDtnGateway.test,0,1,exception+file+stdout
+tests/protocol/maritime/MarineDtnGateway.test,0,1,exception+file+postrun+stdout
 tests/protocol/maritime/MarineJanusGateway.test,0,25,exception+stdout
 tests/protocol/maritime/MarineMultiBearerGateway.test,0,20,exception+file+diagnostic+stdout
 tests/protocol/maritime/MarineMultiBearerOptical.test,0,11,exception+file+stdout

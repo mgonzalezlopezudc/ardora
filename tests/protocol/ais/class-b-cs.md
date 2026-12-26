@@ -47,8 +47,23 @@ that limit to the nominal transmission time, which the probe cannot
 observe directly. These runs do not establish the response timing for
 a Message 15 interrogation.
 
-The threshold fixture raises the background power on one band. The older
-minimum ages out while the other band still rejects the same power. A
-stronger interferer tests the upper threshold clamp.
+## When the first candidate is busy
+
+The [threshold fixture](M13716AisClassBCsThreshold.test) uses M.1371-6
+A6-4.3.1.2–3. Run 0 raises the background on one band while the other
+still rejects comparable bursts. It also checks the first two candidate
+slots for seed 0. Runs 1–16 vary the total power at the receiver directly
+so propagation cannot mask a one-step change in power.
+
+| Runs | What changes | When the first slot is busy |
+|---|---|---|
+| 1–3, 4–6, 7–9 | At the lower limit (−107 dBm), ten times the minimum power and the upper limit (−77 dBm), use the adjacent floating-point values below and above the threshold and the threshold itself. | Only the value above the threshold blocks access. |
+| 10–12 | A low background ends one tick before, exactly at or one tick after the start of the rolling 60 s history. | Only the final case retains the old minimum. |
+| 13–16 | Place a one-tick burst on each side of the 833 µs and 1,979 µs edges. | Only the two bursts inside the listening interval block access. |
+
+The probe checks the busy indication at 1,979 µs and a single Message 18
+on AIS 1 at bit 20 of slot 2268 if clear or slot 2299 if busy. These
+slots and the one-picosecond tick belong to this simulation. The
+one-tick pulses test the model's interval arithmetic.
 
 [Class B CS reports](M13716AisClassBCsReports.test) · [Synchronization](M13716AisClassBCsSynchronization.test) · [Carrier sensing](M13716AisClassBCsSensing.test) · [Threshold](M13716AisClassBCsThreshold.test)

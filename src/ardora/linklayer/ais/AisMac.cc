@@ -480,9 +480,15 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
                 positionSlot = next->first;
             }
         }
+        // A shore reservation may have arrived after we announced a
+        // renewal. Reopen this same selection interval before it elapses.
+        if (!assigned && positionSlot >= 0 && slots.hasShoreReservation(frequencies[positionBand], positionSlot, 1))
+            positionNominal = ownSlots[positionBand].at(positionSlot).nominal;
     }
     if (positionSlot >= 0)
         due = atSlot(positionSlot);
+    if (!positionMigration && positionNominal >= 0)
+        due = atSlot(positionNominal - int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / (10 * FRAME_SECONDS)));
     plan.positionDue = due;
     if (profile == SHORE) {
         if (nextReservation < due &&
@@ -707,6 +713,18 @@ void AisMac::scheduleReport()
     }
     else if (pendingRetirement) {
         pendingSlot = retiring;
+    }
+    else if (!positionMigration && plan.positionNominal >= 0) {
+        const auto radius = int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / (10 * FRAME_SECONDS));
+        pendingSlot = selectSlot(SelectionPurpose::CURRENT_REPORT, pendingChannel,
+            std::max(currentSlot + 1, plan.positionNominal - radius), plan.positionNominal + radius, 1);
+        if (pendingSlot < 0) {
+            // With no replacement, replan at the blocked slot as in
+            // transmitReport(). The generic one-second retry would add delay.
+            schedulePlan(atSlot(plan.positionSlot));
+            return;
+        }
+        ownSlots[pendingChannel].erase(plan.positionSlot);
     }
     else if (plan.positionSlot >= 0) {
         pendingSlot = plan.positionSlot;
@@ -1057,7 +1075,10 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
         // renewal and leave a hole in every subsequent frame. Static and
         // application traffic can still use their RATDMA opportunities.
         const bool canAnnounce = position && !migration && !useMigratedReservations && !pendingRetirement && !assigned;
-        if (canAnnounce && !isCarrierSense() && announcedStaticSlot == -1 &&
+        // A regular Class A position must carry its SOTDMA renewal.
+        // Announcing a voyage report here would discard the next recurrence.
+        const bool renewPosition = profile == CLASS_A && ownSlots[pendingChannel].count(pendingSlot);
+        if (canAnnounce && !renewPosition && !isCarrierSense() && announcedStaticSlot == -1 &&
             nominalStatic >= now && nominalStatic < now + positionInterval && pendingChannel == staticChannel) {
             const auto first = std::max(pendingSlot + 2, slotAt(nominalStatic));
             const auto span = id == 1 ? 2 : 1;
@@ -2905,8 +2926,13 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
     if (countdown == 0) {
         const auto nextNominal = nominal + AIS_SLOTS_PER_FRAME;
         const auto margin = int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / (10 * FRAME_SECONDS));
-        const auto first = useMigratedReservations ? nextNominal - margin : slot + AIS_SLOTS_PER_FRAME;
-        const auto last = useMigratedReservations ? nextNominal + margin : slot + AIS_SLOTS_PER_FRAME + 8;
+        // Successive renewals around the last actual slot can drift out of
+        // the nominal selection interval and trigger an extra transmission.
+        const auto recurrence = slot + AIS_SLOTS_PER_FRAME;
+        const bool recenter = useMigratedReservations || (profile == CLASS_A && !assigned &&
+            (recurrence < nextNominal - margin || recurrence + 8 > nextNominal + margin));
+        const auto first = recenter ? nextNominal - margin : recurrence;
+        const auto last = recenter ? nextNominal + margin : recurrence + 8;
         // The renewal offset changes both the FCS and bit stuffing. Draw
         // without replacement within the SI until the promised report fits.
         const auto fitsRenewal = [&](int64_t target) {

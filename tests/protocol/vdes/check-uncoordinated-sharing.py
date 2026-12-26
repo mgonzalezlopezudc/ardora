@@ -66,13 +66,18 @@ def check_trial(number, trial, baseline):
             require(received[i] == end, f"{number}: delivery time differs from RF arrival")
             delays.append(end - submitted)
     lost = set(range(1, 25)) - received.keys()
-    require(lost <= overlaps, f"{number}: terrestrial loss outside satellite overlap")
-    # Receiver regression for these seeded traces. A message acquired before
-    # the interfering burst survives on the 8 µW and 0.8 mW links.
-    if number // 32 in (0, 2):
-        require(not lost & leading, f"{number}: lost a message already in reception")
-    if policy in (0, 3) or number // 32 == 1 or (policy == 2 and number // 32 != 3):
-        require(not lost, f"{number}: unexpected loss on a protected or strong link")
+    # Regression for the four fixed link budgets and seeded arrival intervals.
+    # At full power the two intermediate links retain a packet acquired
+    # before the burst. At 4 µW even those packets fail at both shared powers.
+    profile = number // 32
+    expected_loss = set()
+    if policy in (1, 2) and profile == 3:
+        expected_loss = overlaps
+    elif policy == 1 and profile in (0, 2):
+        expected_loss = overlaps - leading
+    require(lost == expected_loss,
+            f"{number}: unexpected deliveries {sorted(expected_loss - lost)}, "
+            f"unexpected losses {sorted(lost - expected_loss)}")
     streak = max((len(list(group)) for missing, group in groupby(i in lost for i in range(1, 25)) if missing), default=0)
     return lost, overlaps, leading, streak, delays
 

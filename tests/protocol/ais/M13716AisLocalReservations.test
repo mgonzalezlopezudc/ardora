@@ -1,0 +1,230 @@
+%description:
+Two Class A ships enter a nine-slot window. Seven ITDMA reservations
+reach both ships. Vary the last two announcements in content and range.
+Check each ship's decoded traffic, exact candidate set and radio start,
+then distinguish simultaneous loss at shore from local deferral.
+
+%extraargs: -r 0..5
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::physicallayer;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int scenario = 0;
+    int sent = 0;
+    int rejected = 0;
+    std::array<int, 2> decisions{};
+    std::array<int, 2> starts{};
+
+    // Zero denotes an exhausted interval, with no permissible first report.
+    int expectedSlot(int ship) const
+    {
+        static const int slots[][2] = {{2252, 2251}, {2252, 2252}, {2251, 2252},
+                                       {2252, 0}, {0, 2251}, {0, 0}};
+        return slots[scenario][ship];
+    }
+
+    int target(int i) const
+    {
+        if (i < 7)
+            return 2253 + i;
+        if (i == 7)
+            return scenario == 2 ? 2252 : 2251;
+        return scenario == 1 || scenario == 2 ? 2251 : 2252;
+    }
+
+    bool strong(int i) const
+    {
+        return i < 7 || scenario == 5 || (i == 7 && scenario == 3) || (i == 8 && scenario == 4);
+    }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        scenario = par("scenario");
+        auto net = getParentModule();
+        for (int i = 0; i < 2; ++i) {
+            auto ship = net->getSubmodule("ship", i);
+            ship->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+            ship->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        }
+        net->getSubmodule("shore")->getSubmodule("mac")->subscribe("frameRejected", this);
+        timer = new cMessage("ITDMA announcement");
+        scheduleAt(SimTime(56), timer);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        // Omitted positions make the occupied slots unavailable for distance reuse.
+        auto report = makeShared<AisClassAPositionReport>();
+        report->setMessageId(3);
+        report->setMmsi(250000001 + sent);
+        report->setCommunicationState((target(sent) - (2100 + 3 * sent)) << 4);
+        auto packet = new Packet("ITDMA announcement", encodeAisFrame(report));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161975000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(strong(sent) ? 12.5 : 1e-8));
+        auto emitter = getParentModule()->getSubmodule("peer", sent == 8 ? 1 : 0);
+        sendDirect(packet, emitter->getSubmodule("radio")->gate("transmitIn"));
+        if (++sent < 9)
+            scheduleAt(SimTime(56000 + 80 * sent, SIMTIME_MS), timer);
+    }
+
+    using ObservationProbe::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override
+    {
+        if (simTime() >= SimTime(60))
+            ++rejected;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            auto choice = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            if (choice->purpose != AisMac::SelectionPurpose::CURRENT_REPORT)
+                return;
+            int ship = source->getParentModule()->getIndex();
+            AIS_CHECK(choice->frequency == 161975000 && choice->first == 2251 && choice->last == 2259);
+            AIS_CHECK(choice->span == 1);
+            const auto slot = expectedSlot(ship);
+            std::map<int64_t, int> expected;
+            if (slot)
+                expected.emplace(slot, 0);
+            AIS_CHECK(choice->priorities == expected);
+            AIS_CHECK(slot ? choice->selectedSlot == slot : !choice->selectedSlot);
+            ++decisions.at(ship);
+        }
+        else if (signal == registerSignal("transmissionStarted")) {
+            int ship = source->getParentModule()->getParentModule()->getIndex();
+            const auto tx = check_and_cast<const ITransmission *>(value);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto frame = decodeAisFrame(*tx->getPacket());
+            AIS_CHECK(frame && frame->getMmsi() == 244001001u + ship && frame->getMessageId() == 3);
+            AIS_CHECK(analog->getCenterFrequency() == Hz(161975000));
+            AIS_CHECK(tx->getStartTime() == SimTime(expectedSlot(ship) * 2 / 75.));
+            ++starts.at(ship);
+        }
+        else
+            ObservationProbe::receiveSignal(source, signal, value, details);
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(sent == 9);
+        std::set<uint32_t> expectedShore;
+        for (int ship = 0; ship < 2; ++ship) {
+            std::vector<int> heard, expected;
+            for (const auto& event : select(ship ? "ship[1]" : "ship[0]", false, 3, 3)) {
+                if (event.time >= SimTime(60))
+                    continue;
+                auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+                AIS_CHECK(report && event.frequency == 161975000);
+                const int i = int(report->getMmsi()) - 250000001;
+                AIS_CHECK(i >= 0 && i < 9 && report->getCommunicationState() == unsigned((target(i) - (2100 + 3 * i)) << 4));
+                heard.push_back(i);
+            }
+            for (int i = 0; i < 9; ++i)
+                if (strong(i) || i == 7 + ship)
+                    expected.push_back(i);
+            AIS_CHECK(heard == expected);
+            AIS_CHECK(decisions[ship] == 1);
+            AIS_CHECK(starts[ship] == (expectedSlot(ship) ? 1 : 0));
+            if (expectedSlot(ship) && scenario != 1)
+                expectedShore.insert(244001001 + ship);
+        }
+        for (const auto& event : select("shore", false, 1, 3))
+            if (event.time >= SimTime(60)) {
+                const auto removed = expectedShore.erase(event.report->getMmsi());
+                AIS_CHECK(removed == 1 && event.frequency == 161975000);
+            }
+        AIS_CHECK(expectedShore.empty() && rejected == (scenario == 1 ? 2 : 0));
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisStationBase;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int scenario;
+}
+
+module Announcer
+{
+    submodules:
+        mobility: StationaryMobility;
+        radio: ScriptedAisRadio {
+            parameters:
+                mobilityModule = "^.^.^.mobility";
+                radioMediumModule = "^.^.^.radioMedium";
+        }
+    connections allowunconnected:
+}
+
+network LocalReservations
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        peer[2]: Announcer;
+        ship[2]: AisVessel { mmsi = 244001001 + index; }
+        shore: AisStationBase { mmsi = 1234500; mac.profile = "scripted"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LocalReservations
+ned-path = ../../fixture
+sim-time-limit = 60.26s
+cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = 0
+*.observer.scenario = ${case=0..5}
+*.ship[*].reporting.navigationStatus = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship[0].mobility.initialX = 0m
+*.ship[1].mobility.initialX = 2000m
+*.peer[0].mobility.initialX = 10m
+*.peer[1].mobility.initialX = 1990m
+*.shore.mobility.initialX = 1000m
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

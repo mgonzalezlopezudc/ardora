@@ -4,10 +4,15 @@ local gates, two disconnected UDP contacts and the final DTN observation
 sink. Verify exact BP lifetime, immutable relay bytes, duplicate delivery
 suppression, capacity rejection and pending admission accounting.
 
+Runs 10–14 combine delayed admission, storage pressure, contact loss and
+UDP fallback. Follow all five original observations through recovery.
+
 %file: observer.cc
 #define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
 
 #include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/maritimevde/MarineBearerEvent.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -125,7 +130,7 @@ class ObservationDtnMonitor : public cSimpleModule, public cListener
             REQUIRE((handoffs == std::vector<simtime_t>{requestTime - SimTime(1, SIMTIME_NS)}));
         else
             REQUIRE((handoffs == std::vector<simtime_t>{requestTime}));
-        if (mode == 0 || mode == 1 || mode >= 4 && mode != 5)
+        if (mode == 0 || mode == 1 || (mode >= 4 && mode != 5))
             REQUIRE((first == std::vector<simtime_t>{firstTime}));
         else
             REQUIRE(first.empty());
@@ -157,6 +162,189 @@ class ObservationDtnMonitor : public cSimpleModule, public cListener
 
 Define_Module(ObservationDtnMonitor);
 
+class RecoveryMonitor : public cSimpleModule, public cListener
+{
+    using Bytes = std::vector<uint8_t>;
+    using Bearer = marineobservation::BearerId;
+    int mode = 0;
+    cModule *source = nullptr, *gateway = nullptr, *firstCla = nullptr, *relayCla = nullptr;
+    cModule *lastCla = nullptr, *sink = nullptr, *wiredSink = nullptr;
+    std::vector<Bytes> generated;
+    std::map<int, Bytes> bundles;
+    std::map<uint64_t, int> pending;
+    std::vector<int> accepted, offered, completed, forwarded, atRelay, relayed, arrived, delivered, wired;
+    std::vector<simtime_t> relayTimes;
+    int queueExpiries = 0;
+
+    bool limited() const { return mode == 11 || mode >= 13; }
+    bool late() const { return mode >= 12; }
+
+    int sequence(const Bytes& bytes) const
+    {
+        const auto it = std::find(generated.begin(), generated.end(), bytes);
+        REQUIRE(it != generated.end());
+        return it - generated.begin();
+    }
+
+    void observeBearer(const MarineBearerEvent& event, bool completion)
+    {
+        static const int offerMs[] = {2100, 3100, 4100, 5600};
+        // Both paths initially, UDP while admission is pending, then DTN alone.
+        static const int ready[] = {9, 1, 8, 8};
+        REQUIRE(event.sourceId == 42 && event.sequence < 4);
+        const int id = event.sequence;
+        const auto time = SimTime(offerMs[id], SIMTIME_MS);
+        REQUIRE(event.bearer == (id == 1 ? Bearer::UDP : Bearer::DTN));
+        REQUIRE(event.requestId.has_value() == (id != 1));
+        if (completion) {
+            REQUIRE(id != 1 && pending.at(*event.requestId) == id);
+            REQUIRE(simTime() == time + SimTime(1500, SIMTIME_MS));
+            REQUIRE(event.result == (id == 2 && limited() ? BUNDLE_FULL : BUNDLE_ACCEPTED));
+            pending.erase(*event.requestId);
+            completed.push_back(id);
+        }
+        else {
+            REQUIRE(simTime() == time && event.readyMask == ready[id]);
+            REQUIRE(event.wire && sequence(staticPtrCast<const BytesChunk>(event.wire)->getBytes()) == id);
+            if (id == 1)
+                REQUIRE(pending.size() == 1 && pending.begin()->second == 0);
+            else {
+                REQUIRE(pending.empty());
+                pending.emplace(*event.requestId, id);
+            }
+            offered.push_back(id);
+        }
+    }
+
+    void initialize() override
+    {
+        auto net = getParentModule();
+        mode = net->par("mode");
+        source = net->getSubmodule("sensor")->getSubmodule("app", 0);
+        gateway = net->getSubmodule("gateway")->getSubmodule("app", 0);
+        firstCla = net->getSubmodule("gateway")->getSubmodule("app", 1);
+        relayCla = net->getSubmodule("relay")->getSubmodule("app", 0);
+        lastCla = net->getSubmodule("shore")->getSubmodule("app", 0);
+        sink = net->getSubmodule("shore")->getSubmodule("app", 1);
+        wiredSink = net->getSubmodule("wiredShore")->getSubmodule("app", 0);
+        source->subscribe(packetSentSignal, this);
+        gateway->subscribe(packetReceivedSignal, this);
+        gateway->subscribe("expiredInQueue", this);
+        gateway->subscribe("bearerHandoff", this);
+        gateway->subscribe("bearerCompletion", this);
+        firstCla->subscribe("bundleSubmitted", this);
+        relayCla->subscribe("bundleReceived", this);
+        relayCla->subscribe("bundleSubmitted", this);
+        lastCla->subscribe("bundleReceived", this);
+        sink->subscribe(packetReceivedSignal, this);
+        wiredSink->subscribe(packetReceivedSignal, this);
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
+    {
+        REQUIRE(signal == registerSignal("expiredInQueue") && value == 1);
+        REQUIRE(simTime() == SimTime(8500, SIMTIME_MS));
+        ++queueExpiries;
+    }
+
+    void receiveSignal(cComponent *component, simsignal_t signal, cObject *object, cObject *) override
+    {
+        if (component == gateway && signal != packetReceivedSignal) {
+            observeBearer(*check_and_cast<MarineBearerEvent *>(object), signal == registerSignal("bearerCompletion"));
+            return;
+        }
+        const auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (component == source) {
+            const int id = generated.size();
+            REQUIRE(id < 5 && simTime() == SimTime(1 + id));
+            // Build the expected v1 record independently of the gateway codec.
+            Bytes expected(23, 0);
+            expected[0] = 1;
+            expected[4] = 42;
+            expected[12] = id;
+            const uint64_t createdNs = (1 + id) * 1000000000ULL;
+            for (int i = 0; i < 8; ++i)
+                expected[13 + i] = createdNs >> (56 - 8 * i);
+            const std::string payload = "temperature";
+            expected[22] = payload.size();
+            expected.insert(expected.end(), payload.begin(), payload.end());
+            REQUIRE(bytes == expected);
+            generated.push_back(bytes);
+        }
+        else if (component == gateway)
+            accepted.push_back(sequence(bytes));
+        else if (component == sink || component == wiredSink) {
+            const int id = sequence(bytes);
+            REQUIRE(simTime() < SimTime(4500 + 1000 * id, SIMTIME_MS));
+            if (component == sink) {
+                REQUIRE(!arrived.empty() && arrived.back() == id);
+                // The bundle agent can forward before its admission result returns.
+                if (id == 3)
+                    REQUIRE(pending.size() == 1 && pending.begin()->second == id && simTime() < SimTime(7100, SIMTIME_MS));
+                delivered.push_back(id);
+            }
+            else {
+                REQUIRE(simTime() > SimTime(3100, SIMTIME_MS));
+                wired.push_back(id);
+            }
+        }
+        else {
+            const auto bundle = BundleEncoding::decode(bytes, 1000 + simTime().inUnit(SIMTIME_MS));
+            REQUIRE(bundle.status == BundleDecodeStatus::ACCEPTED);
+            const int id = sequence(Bytes(bytes.begin() + bundle.payloadOffset,
+                                          bytes.begin() + bundle.payloadOffset + bundle.payloadLength));
+            if (component == firstCla) {
+                REQUIRE(id == 2 || id == 3);
+                REQUIRE(bundle.primary.source == "dtn://gateway/" && bundle.primary.destination == "dtn://shore/app");
+                REQUIRE(bundle.primary.sequence == 0 && bundle.primary.creationMs == (id == 2 ? 5100 : 6600));
+                REQUIRE(bundle.primary.lifetimeMs == (id == 2 ? 2399 : 1899));
+                REQUIRE(simTime() == SimTime(5900 + 100 * int(forwarded.size()), SIMTIME_MS));
+                bundles.emplace(id, bytes);
+                forwarded.push_back(id);
+            }
+            else {
+                REQUIRE(bytes == bundles.at(id));
+                if (component == relayCla && signal == registerSignal("bundleReceived"))
+                    atRelay.push_back(id);
+                else if (component == relayCla) {
+                    relayTimes.push_back(simTime());
+                    relayed.push_back(id);
+                }
+                else
+                    arrived.push_back(id);
+            }
+        }
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        REQUIRE(generated.size() == 5 && accepted == std::vector<int>({0, 1, 2, 3, 4}));
+        REQUIRE(offered == std::vector<int>({0, 1, 2, 3}) && queueExpiries == 1);
+        REQUIRE(pending.empty() && completed == std::vector<int>({0, 2, 3}));
+        REQUIRE(forwarded == (limited() ? std::vector<int>{3} : std::vector<int>{2, 3}));
+        REQUIRE(atRelay == forwarded);
+        const auto expected = limited() || late() ? std::vector<int>{3} : std::vector<int>{2, 3};
+        REQUIRE(delivered == expected);
+        auto copies = expected;
+        copies.push_back(3); // Second contact replays the only unexpired bundle.
+        REQUIRE(relayed == copies && arrived == copies);
+        std::vector<simtime_t> times{SimTime(late() ? 6500 : 6200, SIMTIME_MS)};
+        if (!late() && !limited())
+            times.push_back(SimTime(6300, SIMTIME_MS));
+        times.push_back(SimTime(6800, SIMTIME_MS));
+        REQUIRE(relayTimes == times);
+        REQUIRE(wired == (mode == 14 ? std::vector<int>{} : std::vector<int>{1}));
+        EV_WARN << "Observation recovery verified for mode " << mode << endl;
+    }
+
+  public:
+    ~RecoveryMonitor() override { unsubscribeAll(); }
+};
+
+Define_Module(RecoveryMonitor);
+
 %file: fixture.ned
 import ardora.applications.dtn.BundleProtocolAgent;
 import inet.common.scenario.ScenarioManager;
@@ -170,6 +358,12 @@ simple ObservationDtnMonitor
     parameters:
         int mode;
         @class(::ObservationDtnMonitor);
+}
+
+simple RecoveryMonitor
+{
+    parameters:
+        @class(::RecoveryMonitor);
 }
 
 module ObservationBundleGatewayHost extends StandardHost
@@ -212,6 +406,8 @@ module ObservationBundleShoreHost extends StandardHost
 
 network MarineDtnGatewayFixture
 {
+    parameters:
+        int mode;
     types:
         channel Wire extends ned.DatarateChannel
         {
@@ -221,7 +417,10 @@ network MarineDtnGatewayFixture
     submodules:
         configurator: Ipv4NetworkConfigurator;
         scenarioManager: ScenarioManager;
-        monitor: ObservationDtnMonitor;
+        monitor: ObservationDtnMonitor if mode < 10 {
+            mode = parent.mode;
+        }
+        recovery: RecoveryMonitor if mode >= 10;
         sensor: StandardHost;
         gateway: ObservationBundleGatewayHost;
         relay: ObservationBundleRelayHost;
@@ -247,15 +446,15 @@ network MarineDtnGatewayFixture
 [General]
 network = MarineDtnGatewayFixture
 cmdenv-stop-batch-on-error = false
-sim-time-limit = 5s
+sim-time-limit = ${mode} >= 10 ? 9s : 5s
 simtime-resolution = ns
 output-scalar-file = "${case}.sca"
 **.arp.typename = "GlobalArp"
 **.checksumMode = "computed"
 **.cmdenv-log-level = WARN
 *.relay.forwarding = false
-*.monitor.mode = ${mode=0,1,2,3,4,5,6,7,8,9 ! case}
-*.scenarioManager.script = xmldoc(${lifecycle="steady.xml","steady.xml","steady.xml","steady.xml","steady.xml","steady.xml","stop.xml","crash.xml","steady.xml","steady.xml" ! case})
+*.mode = ${mode=0..14 ! case}
+*.scenarioManager.script = xmldoc(${mode} == 6 ? "stop.xml" : ${mode} == 7 ? "crash.xml" : "steady.xml")
 *.configurator.config = xml("<config> \
   <interface hosts='sensor' names='eth0' address='10.1.0.1' netmask='255.255.255.0'/> \
   <interface hosts='gateway' names='eth0' address='10.1.0.2' netmask='255.255.255.0'/> \
@@ -273,24 +472,26 @@ output-scalar-file = "${case}.sca"
 *.sensor.app[0].localPort = 1000
 *.sensor.app[1].localPort = 1001
 *.sensor.app[0].startTime = 1s
+*.sensor.app[0].sendInterval = 1s
+*.sensor.app[0].recordCount = ${mode} >= 10 ? 5 : 1
 *.sensor.app[1].startTime = 2.6s
-*.sensor.app[1].recordCount = ${extraRecord=0,0,0,0,1,0,0,0,0,0 ! case}
+*.sensor.app[1].recordCount = ${mode} == 4 ? 1 : 0
 *.sensor.app[*].payload = "temperature"
 *.sensor.app[*].localAddress = "10.1.0.1"
 *.sensor.app[*].destAddress = "10.1.0.2"
 *.sensor.app[*].destPort = 2000
 *.gateway.app[0].typename = "MarineDtnMultiBearerGateway"
 *.gateway.app[0].exactRecordSelection = ${mode} >= 8
-*.gateway.app[0].bearerSelectionMode = ${mode} == 9 ? "adaptive" : "legacy"
-*.gateway.app[0].udpDeliveryProbability = ${mode} == 9 ? 0.9 : -1
-*.gateway.app[0].terDeliveryProbability = ${mode} == 9 ? 0.98 : -1
-*.gateway.app[0].dtnDeliveryProbability = ${mode} == 9 ? 0.95 : -1
-*.gateway.app[0].udpEstimatedDelay = ${mode} == 9 ? 1s : -1s
-*.gateway.app[0].terEstimatedDelay = ${mode} == 9 ? 5s : -1s
-*.gateway.app[0].dtnEstimatedDelay = ${mode} == 9 ? 2s : -1s
-*.gateway.app[0].udpAttemptEnergy = ${mode} == 9 ? 0.1J : -1J
-*.gateway.app[0].terAttemptEnergy = ${mode} == 9 ? 1J : -1J
-*.gateway.app[0].dtnAttemptEnergy = ${mode} == 9 ? 0.5J : -1J
+*.gateway.app[0].bearerSelectionMode = ${mode} >= 9 ? "adaptive" : "legacy"
+*.gateway.app[0].udpDeliveryProbability = ${mode} >= 9 ? 0.9 : -1
+*.gateway.app[0].terDeliveryProbability = ${mode} >= 9 ? 0.98 : -1
+*.gateway.app[0].dtnDeliveryProbability = ${mode} >= 9 ? 0.95 : -1
+*.gateway.app[0].udpEstimatedDelay = ${mode} >= 9 ? 1s : -1s
+*.gateway.app[0].terEstimatedDelay = ${mode} >= 9 ? 5s : -1s
+*.gateway.app[0].dtnEstimatedDelay = ${mode} >= 10 ? 1s : ${mode} == 9 ? 2s : -1s
+*.gateway.app[0].udpAttemptEnergy = ${mode} >= 9 ? 0.1J : -1J
+*.gateway.app[0].terAttemptEnergy = ${mode} >= 9 ? 1J : -1J
+*.gateway.app[0].dtnAttemptEnergy = ${mode} >= 9 ? 0.5J : -1J
 *.gateway.app[0].localAddress = "10.1.0.2"
 *.gateway.app[0].localPort = 2000
 *.gateway.app[0].outputAddress = "10.4.0.1"
@@ -299,14 +500,14 @@ output-scalar-file = "${case}.sca"
 *.gateway.app[0].destPort = 3000
 *.gateway.app[0].egressIpv4Mtu = 1500B
 *.gateway.app[0].shoreStationId = 244000001
-*.gateway.app[0].availability = ${udpWindow="40s 41s","40s 41s","40s 41s","40s 41s","3.1s 3.2s","40s 41s","40s 41s","40s 41s","40s 41s","40s 41s" ! case}
+*.gateway.app[0].availability = ${mode} >= 10 ? "2.1s 3.2s" : ${mode} == 4 ? "3.1s 3.2s" : "40s 41s"
 *.gateway.app[0].vdeAvailability = "40s 41s"
 *.gateway.app[0].serviceInterval = 1s
-*.gateway.app[0].maxRecordAge = ${age=3.5s,3.5005s,3.5s,3.5s,3.5s,1.1009s,3.5s,3.5s,3.5s,3.5s ! case}
+**.app[*].maxRecordAge = ${mode} == 1 ? 3.5005s : ${mode} == 5 ? 1.1009s : 3.5s
 *.gateway.app[0].dtnProducerId = "observations"
 *.gateway.app[0].dtnDestination = "dtn://shore/app"
-*.gateway.app[0].dtnAvailability = ${dtnWindow="2.1s 4s","2.099999999s 4s","2.1s 4s","2.1s 4s","2.1s 4s","2.1001s 2.2s","2.1s 4s","2.1s 4s","2.1s 4s","2.1s 4s" ! case}
-*.gateway.resultDelay = ${responseDelay=0s,0s,0s,0s,1.5s,0s,0.15s,0.15s,0s,0s ! case}
+*.gateway.app[0].dtnAvailability = ${mode} >= 10 ? "2.1s 6s" : ${mode} == 1 ? "2.099999999s 4s" : ${mode} == 5 ? "2.1001s 2.2s" : "2.1s 4s"
+*.gateway.resultDelay = (${mode} == 4 || ${mode} >= 10) ? 1.5s : (${mode} == 6 || ${mode} == 7) ? 0.15s : 0s
 *.gateway.app[1].typename = "BundleUdpCla"
 *.relay.app[0].typename = "BundleUdpCla"
 *.shore.app[0].typename = "BundleUdpCla"
@@ -321,8 +522,12 @@ output-scalar-file = "${case}.sca"
 *.shore.app[0].peers = "10.3.0.1 9020 1500"
 *.gateway.app[1].routes = "dtn://shore/app 0"
 *.relay.app[0].routes = "dtn://shore/app 1"
-*.gateway.app[1].contacts = ${firstContact="0 2.2 2.4","0 2.2 2.4","","0 2.2 2.4","0 2.2 2.4","0 2.2 2.4","0 2.2 2.4","0 2.2 2.4","0 2.2 2.4","0 2.2 2.4" ! case}
-*.relay.app[0].contacts = ${lastContact="1 3.1 3.3 1 3.4 3.6","1 4.5 4.7","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3","1 3.1 3.3" ! case}
+# In recovery runs the first contact opens after record 0 expires.
+# The later relay opening coincides with record 2's exclusive deadline.
+*.gateway.app[1].contacts = ${mode} >= 10 ? "0 5.9 6.1" : ${mode} == 2 ? "" : "0 2.2 2.4"
+*.gateway.app[1].pacingSeconds = ${mode} >= 10 ? "0.1" : "1"
+*.relay.app[0].contacts = ${mode} >= 12 ? "1 6.5 6.7 1 6.8 7" : ${mode} >= 10 ? "1 6.2 6.4 1 6.8 7" : \
+    ${mode} == 0 ? "1 3.1 3.3 1 3.4 3.6" : ${mode} == 1 ? "1 4.5 4.7" : "1 3.1 3.3"
 *.relay.app[0].pacingSeconds = "0.1"
 **.agent.epochOffsetMs = 1000
 *.gateway.agent.sourceEid = "dtn://gateway/"
@@ -332,20 +537,20 @@ output-scalar-file = "${case}.sca"
 *.relay.agent.udpClaModule = "^.app[0]"
 *.shore.agent.udpClaModule = "^.app[0]"
 *.gateway.agent.producerIds = "observations"
-*.gateway.agent.maxStoredBytes = ${storeBytes=1MiB,1MiB,1MiB,40B,1MiB,1MiB,1MiB,1MiB,1MiB,1MiB ! case}
+*.gateway.agent.maxStoredBytes = ${mode} == 3 ? 40B : 1MiB
+*.gateway.agent.maxRecords = (${mode} == 11 || ${mode} >= 13) ? 1 : ${mode} >= 10 ? 2 : 128
 *.shore.agent.localServiceEids = "dtn://shore/app"
 *.shore.app[1].typename = "MarineDtnObservationSink"
 *.shore.app[1].serviceEid = "dtn://shore/app"
-*.shore.app[1].maxRecordAge = ${age}
 *.wiredShore.numApps = 1
 *.wiredShore.app[0].typename = "MarineObservationSink"
-*.wiredShore.app[0].localPort = 3000
-description = "${case=positive,early-expiry,no-contact,full,delayed-result,same-bucket,stop,crash,exact-record,adaptive}"
+*.wiredShore.app[0].localPort = ${mode} == 14 ? 3001 : 3000
+description = "${case=positive,early-expiry,no-contact,full,delayed-result,same-bucket,stop,crash,exact-record,adaptive,recovery,limited,late,both,unbound}"
 
-%extraargs: -r 0..9
+%extraargs: -r 0..14
 
 %contains: stdout
-Run statistics: total 10, successful 10
+Run statistics: total 15, successful 15
 
 %contains: stdout
 Observation DTN path verified for mode 7
@@ -355,6 +560,9 @@ Observation DTN path verified for mode 8
 
 %contains: stdout
 Observation DTN path verified for mode 9
+
+%contains: stdout
+Observation recovery verified for mode 14
 
 %contains: positive.sca
 scalar MarineDtnGatewayFixture.shore.agent duplicates 1
@@ -380,3 +588,41 @@ scalar MarineDtnGatewayFixture.gateway.app[0] dtnAdmitted 1
 %contains: crash.sca
 scalar MarineDtnGatewayFixture.gateway.app[0] dtnUnknown 1
 scalar MarineDtnGatewayFixture.gateway.app[0] dtnStaleResult 1
+
+%postrun-command: python3 check-recovery.py
+
+%file: check-recovery.py
+from pathlib import Path
+
+# Admission, retained copies, transmission and unique delivery count different events.
+# Each tuple gives the capacity refusals, forwarded bundles and unique DTN receipts.
+for case, refused, forwarded, unique in [
+    ("recovery", 0, 2, 2),
+    ("limited", 1, 1, 1),
+    ("late", 0, 2, 1),
+    ("both", 1, 1, 1),
+    ("unbound", 1, 1, 1),
+]:
+    scalars = {}
+    for line in Path(case + ".sca").read_text().splitlines():
+        if line.startswith("scalar MarineDtnGatewayFixture."):
+            _, module, name, value = line.split(maxsplit=3)
+            scalars.setdefault((module.split(".", 1)[1], name), []).append(value)
+
+    def check(module, **expected):
+        for name, count in expected.items():
+            values = scalars.get((module, name), [])
+            if values != [str(count)]:
+                raise SystemExit(f"{case} {module} {name} expected {count}, got {values}")
+
+    udp = 0 if case == "unbound" else 1
+    check("gateway.app[0]", ingress=5, accepted=5, expiredInQueue=1, queued=0, queuedBytes=0,
+          submissionsAttempted=4, submitted=1, socketErrors=1 - udp, localDrop=refused,
+          dtnHandoffs=3, dtnAdmitted=3 - refused, dtnRejected=refused, dtnPending=0, dtnUnknown=0, dtnStaleResult=0)
+    check("gateway.agent", accepted=3 - refused, refused=refused, expired=3 - refused, udpSubmitted=forwarded)
+    check("relay.agent", accepted=forwarded, expired=forwarded, udpSubmitted=unique + 1)
+    check("shore.agent", delivered=unique, duplicates=1)
+    for node in ("gateway", "relay", "shore"):
+        check(node + ".agent", storedRecords=0, storedBytes=0)
+    check("shore.app[1]", unique=unique, uniquePayloadBytes=11 * unique, duplicates=0, expiredAtDestination=0)
+    check("wiredShore.app[0]", unique=udp, uniquePayloadBytes=11 * udp, duplicates=0)

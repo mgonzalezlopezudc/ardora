@@ -116,11 +116,20 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
     std::string scenario;
     int variant = 0;
     int64_t lastShortAckSlot = -1;
+    std::vector<std::pair<uint32_t, simtime_t>> receivedAcks;
+
     bool sawManufacturerReport = false;
     std::set<int64_t> lateBlockSlots;
     std::set<int64_t> liveFreeCandidates;
     static constexpr int tierSlot = 384;
     VdesSlotClock clock;
+
+    // Seed 0, final ASC slot 714, link 17 airtime and 100 m of propagation.
+    // Check this reference against the ship's actual radio output in each run.
+    static simtime_t matchingAckTime()
+    {
+        return SimTime(714 * 2 / 75.) + SimTime(1984 / 76800.) + SimTime(100 / 299792458.);
+    }
 
     void transmitControl(const Ptr<const VdeTerMessage>& message, const char *name)
     {
@@ -203,6 +212,8 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         auto radioMedium = network->getSubmodule("radioMedium");
         medium = check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (scenario == "shortAckWindow")
+            network->getSubmodule("ship")->getSubmodule("terRadio")->subscribe("packetSentToUpper", this);
         action = new cMessage("VDE-TER short fixture action");
         if (scenario == "selection")
             scheduleAt(clock.atSlot(222 + variant), action);
@@ -237,12 +248,13 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                     !coordinator->canAccess(Service::ASM, bulletin, bulletin + tick) &&
                     coordinator->canAccess(Service::AIS, bulletin, bulletin + tick),
                     "Incorrect equipment priority at the start of a terrestrial bulletin slot");
-                if (variant >= 2)
+                if (variant == 2 || variant == 3)
                     return;
                 auto mac = getParentModule()->getSubmodule("shore")->getSubmodule("terMac");
                 auto receiver = check_and_cast<IRadio *>(mac->gate("radioIn", 0)->getPathStartGate()->getOwnerModule());
                 receiver->setRadioMode(IRadio::RADIO_MODE_OFF);
-                ship->submit(controller, 6, true);
+                const auto expiry = variant >= 4 ? matchingAckTime() + SimTime::fromRaw(variant - 5) : SIMTIME_ZERO;
+                ship->submit(controller, 6, true, expiry);
                 return;
             }
             require(ship->outcomes.empty(), "Wrong-peer ACK completed the short-data request");
@@ -350,8 +362,16 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         }
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
+        if (signal != IRadioMedium::signalAddedSignal) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(decodeVdeTerFrame(*packet))) {
+                require(!packet->hasBitError() && ack->getDestinationId() == shipMmsi, "Invalid ACK at ship radio");
+                receivedAcks.emplace_back(ack->getSourceId(), simTime());
+            }
+            return;
+        }
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto module = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
         const auto node = findContainingNode(module);
@@ -420,7 +440,7 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                     "Short data payload length changed on the air");
         }
         else if (scenario == "shortAckWindow") {
-            if (variant) {
+            if (variant >= 1 && variant <= 3) {
                 std::vector<int64_t> slots;
                 for (const auto& burst : bursts)
                     if (burst.node == "ship" && burst.name == "ASM broadcast")
@@ -439,8 +459,16 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
             }
             require(shortData.size() == 1 && replies.size() == 2 && shore->received.empty() &&
                 replies[1].slot == (variant == 1 ? 438 : lastShortAckSlot), "Short-data ACK fixture omitted the two scripted responses");
-            require(ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&
-                ship->outcomes.at(1).second >= replies[1].end, "The matching ASC ACK did not complete the request");
+            require(receivedAcks.size() == 2 && receivedAcks.front().first == controller + 5 &&
+                receivedAcks.back().first == controller, "Missing wrong-peer or matching ACK at ship radio");
+            const auto arrival = receivedAcks.back().second;
+            if (variant != 1)
+                require(arrival == matchingAckTime(), "Final ASC ACK arrival shifted");
+            // A decoded ACK at the deadline precedes the MAC timeout event.
+            const auto expected = variant == 4 ? std::make_pair(VDE_EXPIRED, arrival - SimTime::fromRaw(1)) :
+                std::make_pair(VDE_SUCCESS, arrival);
+            require(ship->outcomes.size() == 1 && ship->outcomes.at(1) == expected,
+                "Incorrect short-data outcome or completion time at ACK deadline");
         }
         else if (scenario == "selection") {
             require(shortData.size() == 1 && replies.empty() && shore->received.size() == 1 &&

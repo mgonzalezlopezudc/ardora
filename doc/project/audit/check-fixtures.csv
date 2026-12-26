@@ -10,7 +10,8 @@ ais,AIS-C-WIRE,tests/protocol/ais/M13716AisVhfFraming.test,0
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0–10
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisPositionBoundaries.test,0
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisBinary8ShortFrame.test,0
-ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassAEntry.test,0–9
+ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassAEntry.test,0–17
+ais,AIS-C-AUTONOMOUS,tests/protocol/ais/AisFleetContention.test,0–2
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisAutonomousReservationMigration.test,0–9
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassBSoCourseChange.test,0–2
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0–21
@@ -35,11 +36,13 @@ ais,AIS-C-SYNC,tests/protocol/ais/M13716AisReceivedStationCount.test,0
 ais,AIS-C-SYNC,tests/protocol/ais/M13716AisShoreSynchronization.test,0
 ais,AIS-C-SYNC,tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0–11
 ais,AIS-C-REUSE,tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0–141
+ais,AIS-C-REUSE,tests/protocol/ais/M13716AisLocalReservations.test,0–5
 ais,AIS-C-REUSE,tests/protocol/ais/M13716AisMixedMobileAllowance.test,0–5
 ais,AIS-C-REUSE,tests/protocol/ais/M13716AisUnusedSlotAging.test,0
 ais,AIS-C-REUSE,tests/protocol/ais/M13716AisRatdmaCandidateMaintenance.test,0–17
 ais,AIS-C-CARRIER-SENSE,tests/protocol/ais/M13716AisClassBCsSensing.test,0–28
 ais,AIS-C-CARRIER-SENSE,tests/protocol/ais/M13716AisClassBCsReports.test,0–6
+ais,AIS-C-CARRIER-SENSE,tests/protocol/ais/M13716AisClassBCsThreshold.test,0–16
 ais,AIS-C-SHORE,tests/protocol/ais/M13716AisShoreReservations.test,0
 ais,AIS-C-SHORE,tests/protocol/ais/M13716AisPendingShoreReservation.test,0–12
 ais,AIS-C-CONTROL,tests/protocol/ais/M13716AisShoreAssignments.test,0
@@ -55,7 +58,7 @@ vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdeTerPriority.test,0
 vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdeTerServiceArea.test,1–3
 vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdesLateAisCommitment.test,0–4
 vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdesAisAsmCandidateRules.test,0–16
-vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdeTerShortAckWindow.test,0–3
+vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdeTerShortAckWindow.test,0–6
 vdes,VDES-C-SHIP,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922AsmFrameEncoding.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922VdeTerFrameBoundaries.test,0

@@ -1,13 +1,12 @@
 %description:
 Verify listen-only startup, Class A entry and regular position deliveries.
-For seeds 5–8 also check sustained reporting on both channels for one hour.
+For seeds 5–8 follow every position reservation, radio start and shore receipt for one hour.
 
 %extraargs: -r 0..17
 
 %includes:
 #include <algorithm>
-#include <array>
-#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "AisCheck.h"
 #include "AisEntryTestSupport.h"
 
 %global:
@@ -16,25 +15,12 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::EntryProbe
 {
-    std::map<simtime_t, int> airFrequencies;
-
-    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
-    {
-        const auto previous = shipFrames.size();
-        EntryProbe::receiveSignal(source, signal, value, details);
-        if (shipFrames.size() != previous) {
-            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
-            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-            airFrequencies.emplace(tx->getStartTime(), int(analog->getCenterFrequency().get()));
-        }
-    }
-
     void verifyChannelSwitching() const
     {
         // A2-3.3.1.2. For every own RF start on either channel, the
         // opposite channel must be silent in the preceding, same and next slot.
         std::map<int64_t, int> occupied;
-        for (const auto& [time, frequency] : airFrequencies) {
+        for (const auto& [time, frequency] : shipFrequencies) {
             const auto slot = std::llround(time.dbl() * 37.5);
             if (!occupied.emplace(slot, frequency).second)
                 throw cRuntimeError("Two ship transmissions occupy slot %lld", (long long)slot);
@@ -72,7 +58,7 @@ class Observer : public inet::aistest::EntryProbe
                 if (event.frequency != frequency)
                     continue;
                 const auto frame = dynamicPtrCast<const AisClassAPositionReport>(shipFrames.at(event.time));
-                if (!frame || frame->getMmsi() != 244001001 || airFrequencies.at(event.time) != frequency)
+                if (!frame || frame->getMmsi() != 244001001 || shipFrequencies.at(event.time) != frequency)
                     throw cRuntimeError("Missing Class A frame at %s", event.time.str().c_str());
                 if (frame->getMessageId() == 1) {
                     continuous = true;
@@ -117,20 +103,96 @@ class Observer : public inet::aistest::EntryProbe
 
     void verifySustainedReporting() const
     {
-        // A liveness control for this isolated vessel. Ignore the first
-        // three minutes of entry and transition to autonomous reporting.
-        std::array<std::array<bool, 2>, 60> seen{};
-        for (const auto& [time, frame] : shipFrames) {
-            if (time < SimTime(180) || time >= SimTime(3600) || frame->getMessageId() != 1)
-                continue;
-            const auto frequency = airFrequencies.at(time);
-            if (frame->getMmsi() != 244001001 || (frequency != 161975000 && frequency != 162025000))
-                throw cRuntimeError("Unexpected autonomous report at %s", time.str().c_str());
-            seen[time.inUnit(SIMTIME_S) / 60][frequency == 162025000] = true;
+        constexpr int64_t frameSlots = 2250;
+        constexpr int64_t limit = 60 * frameSlots;
+        const int64_t interval = par("fast").boolValue() ? 75 : 375;
+        const int64_t radius = interval / 10;
+        // Entry is deterministic in this fixture. Table 16 anchors all
+        // subsequent selection intervals to the first actual ship slot.
+        const auto origin = std::llround(shipFrames.begin()->first.dbl() * 37.5);
+        const auto firstBand = shipFrequencies.at(shipFrames.begin()->first);
+        AIS_CHECK(firstBand == 161975000 || firstBand == 162025000);
+        const auto received = select("shore", false, 1, 3);
+        size_t receipt = 0;
+
+        // A later Message 20 can displace an advertised renewal. Use only
+        // reservations that the ship actually received, on their own band.
+        std::map<std::pair<int, int64_t>, simtime_t> reserved;
+        for (const auto& event : select("ship", false, 20, 20)) {
+            const auto report = CHK(dynamicPtrCast<const AisDataLinkManagement>(event.report));
+            const auto start = std::llround(event.frameStart.dbl() * 37.5);
+            for (size_t i = 0; i < report->getReservationsArraySize(); ++i) {
+                const auto& block = report->getReservations(i);
+                const auto step = block.increment ? block.increment : frameSlots;
+                const auto end = start + block.timeoutMinutes * frameSlots;
+                for (auto slot = start + block.offset; slot < end; slot += step)
+                    for (unsigned j = 0; j < block.slotCount; ++j)
+                        reserved.emplace(std::make_pair(event.frequency, slot + j), event.time);
+            }
         }
-        for (int minute = 3; minute < 60; ++minute)
-            if (!seen[minute][0] || !seen[minute][1])
-                throw cRuntimeError("Missing Class A radio report on one or both channels in minute %d", minute);
+
+        struct Reservation {
+            simtime_t announced;
+            int64_t slot;
+            int timeout;
+        };
+        std::map<int64_t, Reservation> reservations;
+        int voyageReports = 0;
+        int64_t nominal = origin;
+        int frequency = firstBand;
+        for (const auto& [time, frame] : shipFrames) {
+            if (frame->getMessageId() == 5)
+                ++voyageReports;
+            if (frame->getMessageId() < 1 || frame->getMessageId() > 3)
+                continue;
+            const auto slot = std::llround(time.dbl() * 37.5);
+            const auto report = CHK(dynamicPtrCast<const AisClassAPositionReport>(frame));
+            const bool entry = nominal < origin + frameSlots;
+            if (std::abs(slot - nominal) > radius || shipFrequencies.at(time) != frequency)
+                throw cRuntimeError("Expected Class A position at %lld +/- %lld slots on %d Hz, got %lld on %d Hz",
+                    (long long)nominal, (long long)radius, frequency, slot, shipFrequencies.at(time));
+            AIS_CHECK(std::abs((time - SimTime(2 * slot) / 75).raw()) <= 1);
+            AIS_CHECK(!reserved.count({frequency, slot}));
+            AIS_CHECK(report->getMessageId() == (entry ? 3 : 1) && report->getMmsi() == 244001001);
+            const auto state = report->getCommunicationState();
+            const int timeout = (state >> 14) & 7;
+            if (!entry) {
+                const auto& previous = reservations.at(nominal);
+                if (previous.slot != slot) {
+                    const auto block = reserved.find({frequency, previous.slot});
+                    AIS_CHECK(block != reserved.end() && block->second > previous.announced && block->second < time);
+                }
+                if (previous.timeout > 0 && previous.slot == slot)
+                    AIS_CHECK(timeout == previous.timeout - 1);
+                else
+                    AIS_CHECK(timeout >= 3 && timeout <= 7);
+            }
+            // Kept entry slots and positive timeouts recur in one frame.
+            // A zero timeout carries the new relative slot offset.
+            const auto target = slot + (entry || timeout ? frameSlots : state & 0x3fff);
+            if (std::abs(target - nominal - frameSlots) > radius)
+                throw cRuntimeError("Slot %lld announced %lld outside the Class A selection interval %lld +/- %lld",
+                    slot, target, (long long)(nominal + frameSlots), (long long)radius);
+            reservations.emplace(nominal + frameSlots, Reservation{time, target, entry ? 0 : timeout});
+
+            // Both shore receivers sleep during a shore transmission.
+            if (!std::binary_search(shoreStarts.begin(), shoreStarts.end(), time)) {
+                if (receipt == received.size() || received[receipt].frameStart < time ||
+                    received[receipt].frameStart >= time + SimTime(1, SIMTIME_MS))
+                    throw cRuntimeError("Missing or mistimed Class A shore receipt for slot %lld", slot);
+                const auto& event = received[receipt++];
+                const auto peer = CHK(dynamicPtrCast<const AisClassAPositionReport>(event.report));
+                AIS_CHECK(event.frequency == frequency && peer->getMmsi() == report->getMmsi());
+                AIS_CHECK(peer->getMessageId() == report->getMessageId() && peer->getCommunicationState() == state);
+            }
+            frequency = frequency == 161975000 ? 162025000 : 161975000;
+            nominal += interval;
+        }
+        // The last window may straddle the one-hour stop time.
+        AIS_CHECK(nominal + radius >= limit && reservations.at(nominal).slot >= limit);
+        AIS_CHECK(receipt == received.size());
+        // Static traffic must still get its six-minute opportunities.
+        AIS_CHECK(voyageReports == 9);
     }
 
     virtual void verify() const override

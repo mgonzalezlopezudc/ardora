@@ -12,10 +12,12 @@ The [earlier index](tests.csv) identifies 405 fixtures. All 405 SHA-256
 values match the files at `cd91aefa`. At `fe78e844`, 34 files had changed
 and two had been added. Three reviewers examined the 28 changed AIS
 files in separate groups. A separate review covered the other eight files.
-The revisions below also change the Class A entry and optical gain checks.
-The [refresh table](fixture-refresh.csv) identifies the resulting 38
+The revisions below also change Class A entry, optical gain, gateway
+expiry, DTN recovery and the terrestrial VDE acknowledgment window.
+Two new AIS fixtures cover fleet entry and local reservation visibility.
+The [refresh table](fixture-refresh.csv) identifies the resulting 43
 paths, their selections, the observed behavior and the remaining limits.
-The other 369 fixture files still match the earlier index.
+The other 366 fixture files still match the earlier index.
 
 This review covers the differences and targeted counterexamples. It
 retains the [original requirement decisions](requirements.csv) for their
@@ -40,13 +42,44 @@ outcomes do not establish that every internal event occurred in the same order.
 | Omit the damaged Message 8 while preserving all good traffic | Passed | [All six radios](../../tests/protocol/ais/M13716AisBinary8ApplicationReception.test) must deliver the exact damaged bits once to their respective MACs. |
 | Change the unsupported-band count from 1 to 10 | Passed | [The recorder comparison](../../tests/protocol/ais/M13716AisGmskRetune.test) requires a single matching scalar with value 1 and two complete channel B sentences, including checksums and line endings. |
 
-The extended [Class A entry test](../../tests/protocol/ais/M13716AisClassAEntry.test)
-retains seeds 0–4 at 180 s. Seeds 5–8 each run for an hour at 0 and
-14 m/s. After the first three minutes, every complete minute must contain a
-physical Message 1 departure from the configured ship on each channel.
-This gives 912 minute-channel checks in eight runs per build. It detects a
-sustained loss of reporting. A single missed report can still pass, and
-departure does not imply reception at a distant station.
+## Sustained AIS reporting and VDES interference
+
+At `aea1abb2` the [Class A entry test](../../tests/protocol/ais/M13716AisClassAEntry.test)
+accepted a copy of the observations that kept just one Message 1 per
+channel per minute after the first three minutes. This removed 8,065 of
+8,977 radio observations in the eight hour-long runs. The
+[revised comparison](../../tests/protocol/ais/class-a-autonomous-access.md#following-a-position-report-for-an-hour)
+rejected the same thinning procedure in debug and release. Removing one
+shore receipt in release also failed at the expected slot.
+
+The stricter test exposed a scheduling defect. In the 14 m/s run with
+seed 5, slot 26869 announced slot 29126. The ship departed on the same
+channel at both 29114 and 29126. The original scheduler could move a
+renewal beyond its selection interval, then schedule an extra report
+before the promised slot. The [Class A MAC](../../src/ardora/linklayer/ais/AisMac.cc)
+now keeps renewals inside the nominal window. A later shore reservation
+reopens the affected window. A voyage announcement can no longer consume
+the communication state needed to renew a reserved position.
+
+The corrected release traces contain 8,498 position departures including
+entry and 8,486 matching shore receipts. The shore was transmitting in
+the other 12 slots. The test derives expectations from the schedule and
+observed transmissions. These totals describe the eight selected runs.
+
+The [Message 8 fixture](../../tests/protocol/ais/M13716AisBinary8Itdma.test)
+also exercises an exhausted selection interval. An intermediate change
+added a one-second retry delay and shifted the seeded Class A control
+from a 15-slot to a 52-slot increment. Replanning at the blocked slot
+preserved the original 15-slot increment, last-slot conflict and 229-bit
+oversized carrier. The fixture and its inputs remain unchanged.
+
+The [V55 checker](../../tests/protocol/vdes/check-uncoordinated-sharing.py)
+now requires the exact lost message IDs for the [recorded link settings](v55-uncoordinated.md#terrestrial-delivery).
+The prior checker accepted a copy of the release log with every missing
+terrestrial receipt restored at its radio end time. The revised checker
+rejected all 56 restorations together and each one independently.
+These comparisons detect changes in the modeled receiver. V55 remains
+partial for other link budgets and uncoordinated operation.
 
 ## Independent optical comparison
 
@@ -94,7 +127,153 @@ be extrapolated to arbitrary implementation errors. The two missing-frame
 experiments above alter the inputs to the fixtures and are separate from
 the five implementation changes.
 
+## Timing and power boundaries
+
+The gateway and VDE socket handle a deadline tie differently. The
+[gateway](../../tests/module/MarineGatewayQueue_1.test) expires a record
+before service at the same time. The [VDE socket test](../../tests/protocol/vdes/vde-ter-rac.md)
+requires success when the ship decodes a matching acknowledgment at
+the deadline of an already pending request. This is a local scheduling
+rule. It does not establish a general expiry rule for all services.
+
+The [AIS test](../../tests/protocol/ais/class-b-cs.md#when-the-first-candidate-is-busy)
+uses the two nearest representable powers around each of three
+thresholds. It checks the MAC decision against a decoded radio
+transmission. The one-picosecond bursts exercise simulated interval
+boundaries. They provide no evidence about physical receiver precision.
+
+Each unchanged fixture passed in a private release build. Each change
+below independently failed the indicated run.
+
+| Deliberate change | First failure |
+|---|---|
+| Treat power equal to the threshold as busy | AIS run 2 rejected the busy indication at the lower limit. |
+| Retain the minimum at the exact 60 s cutoff | AIS run 11 expected a clear first slot. |
+| Start sensing one tick later | AIS run 14 missed the first tick of energy inside the window. |
+| Reject a record one tick before expiry | Gateway run 5 admitted only one of two eligible records. |
+| Expire queued records one nanosecond early | Gateway run 9 expired a record still valid when service opened. |
+| Reject a matching ACK at the exact request deadline | VDE run 5 reported the wrong socket outcome. |
+
+## Gateway recovery during a contact gap
+
+[Five recovery runs](../../tests/protocol/maritime/marine-dtn-gateway.md#recovery-across-two-disconnected-contacts)
+follow the same sensor's five readings through the gateway and both
+shore applications. Runs 11 and 12 produce identical unique receipts.
+In run 11 the buoy refuses reading 2 because its only bundle slot is
+occupied. In run 12 the relay receives the same reading and the next
+contact opens exactly at expiry. The test checks the admission result,
+the original bytes at the relay and the absence of a stale transmission.
+
+The unchanged release build passed in a private copy. Four independent
+implementation changes each failed the corresponding comparison.
+
+| Deliberate change | Observed failure |
+|---|---|
+| Give subsequent bundles a fresh 3.5 s budget | The first outgoing bundle after the gap had the wrong lifetime. |
+| Omit the completion signal for a full store | The previous request still appeared pending at the next DTN handoff. |
+| Allow another DTN request while admission is pending | The gateway chose DTN instead of UDP at 3.1 s. |
+| Flip the final payload bit in subsequent requests | The first forwarded observation matched none of the source records. |
+
+A separate edit changed the recorded UDP socket error count from 1 to 10
+in run 14. The post-run comparison rejected the complete value.
+
+## Local reservations and fleet entry
+
+In the [two-ship test](../../tests/protocol/ais/fleet-contention.md),
+changing a single low-power announcement moves only ship 1's first report.
+Ship 0 still starts in slot 2252. The result changes from two decoded
+reports to two rejected frames. When both ships instead hear all nine
+reservations, neither transmits in the window. Counting shore deliveries
+alone would miss the difference between collision and deferral.
+
+Two independent changes in private release builds failed at 60 s.
+Copying a decoded reservation from ship 0 into ship 1's slot table
+changed ship 1's candidate set. Ignoring the same announcement on the
+decoding ship changed ship 0's candidate set.
+
+The [fleet probe](../../tests/protocol/ais/AisFleetContention.test)
+compares actual radio starts with the shore receiver and reporting
+module. These counts were observed in release. The test reconstructs
+the expected frames for each run from the transmissions.
+
+| Ships | Seed | Transmissions | Decoded | Rejected | Slots with a successful report on each channel |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 8 | 8 | 0 | 0 |
+| 80 | 1 | 638 | 370 | 268 | 7 |
+| 80 | 2 | 637 | 374 | 263 | 7 |
+
+An initial cutoff at 76 s counted the last three transmissions in
+seed 2 before they reached shore. All three started in slot 2850 on
+AIS 2. Ending at 76.0266 s kept the same departures and let the receiver
+account for all three rejections. The counts describe this short entry
+period under the threshold receiver model.
+
+The unmodified fleet fixture passed in a private release build. Suppressing
+the shore MAC's rejection signal failed the collision count in the first
+80-ship run. In a separate build, allowing only ship 0's reports through
+the shore reporting signal failed the frame comparison in the same run.
+The single-ship control passed with each change.
+
 ## Local verification
+
+### Full replay after the fleet and gateway changes
+
+The complete suite passed in both builds with OMNeT++ 6.5.0 and INET
+4.8.0. Each run log contained one named pass per selected fixture, with
+no skips. All 409 file hashes matched the combined index. The ARDORA and
+INET library hashes stayed unchanged throughout the replay.
+
+| Selection | Debug | Release |
+|---|---:|---:|
+| Unit | 41/41 | 41/41 |
+| Module | 86/86 | 86/86 |
+| Protocol | 282/282 | 282/282 |
+| Separate receiver references | 6/6 | 6/6 |
+
+### Focused checks during development
+
+All 80 AIS protocol fixtures passed in debug and release after adding
+the nine local reservation and fleet runs. Each selected file had one
+named pass per build and zero skips. The combined index matches all
+409 native fixture hashes. This replay covered the AIS protocol suite.
+
+The gateway follow-up passed all 19 maritime and 24 DTN protocol fixtures
+plus four gateway and sink module fixtures in both builds, with zero
+skips. The final relay receipt and pending-result checks passed again
+in both builds. A release comparison of the ten existing gateway cases
+found all 5,740 scalar entries unchanged.
+
+The boundary checks on the working tree based on `5b39443e` passed
+in debug and release. The selection covered all 43 VDES fixtures that
+include the short-data probe directly or indirectly, six Class B CS
+fixtures and both gateway queue fixtures. Each of the 51 fixtures had
+a named pass and zero skips in each build. The release threshold test
+also passed again after adding the decoded radio comparison. The index at that point matched all 407 fixture hashes.
+The earlier 407-file replay below predates the boundary changes.
+
+### Class A and sharing replay
+
+The follow-up on `aea1abb2` passed all 407 native fixtures and six
+receiver references in both modes. Debug ran in one batch. The release
+runner received SIGTERM after 212 passes. The remaining 195 fixtures
+passed in a second batch. The final logs match the indexed paths exactly
+once per build with zero skips.
+
+Substituting the original MAC in private builds failed the stronger entry check in
+debug and release. For example, slot 22166 advertised 24424, five slots
+beyond the upper limit of 24419.
+
+Separate private release builds isolated the four decisions. Both
+unchanged controls passed before the changes below.
+
+| Deliberate scheduler change | Failure observed |
+|---|---|
+| Let Class A renew from the last actual slot without recentering | The announced target exceeded the selection interval. |
+| Allow a static announcement to use the reserved position's communication state | The continuous schedule carried Message 3 where Message 1 was expected. |
+| Skip reselection after a shore reservation displaces a slot | Slot 29634 advertised 31886, two slots beyond the allowed window. |
+| Use the generic one-second retry when the window is exhausted | The original Message 8 control rejected the changed increment at 360.4 s. |
+
+### Earlier replay
 
 On 26 December 2026 the working tree based on `fe78e844` produced a
 passing result for every indexed fixture in both builds. The path and

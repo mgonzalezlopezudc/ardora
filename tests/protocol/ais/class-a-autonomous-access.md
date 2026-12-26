@@ -7,11 +7,11 @@ and observes regular Message 1 and shore delivery. The synchronization test
 starts a vessel with a displaced clock and verifies its transmitted
 synchronization state and phase.
 
-The entry fixture runs seeds 0 through 4 at ten-second and two-second
+The entry fixture runs seeds 0 through 8 at ten-second and two-second
 reporting intervals. It checks three or fifteen kept Message 3 transmissions
 per channel, respectively. Each increment must point to the next observed
 transmission on that frequency. The final increment must be zero before
-Message 1. The [strict check](check-first-frame) runs the same ten cases.
+Message 1. The [strict check](check-first-frame) runs all 18 cases.
 The [earlier mismatch](../../../audit/conformance-full-follow-up/README.md#first-frame-reservations)
 is preserved as a baseline.
 
@@ -22,6 +22,29 @@ later range. [Runs 3 and 9 previously failed](../../../audit/conformance-recheck
 Both now pass. The second channel uses the first nominal start plus one
 nominal increment. This comparison checks the geometry of the chosen
 slots. It cannot establish the probability of choosing each slot.
+
+## Following a position report for an hour
+
+Seeds 5–8 run for an hour at each speed. In these fixed-rate cases the
+first selected slot anchors the schedule. At 14 m/s, nominal positions
+are 75 slots apart and alternate channels. A report may move seven whole
+slots either way under M.1371-6 Table 16. At rest with navigation status
+zero, the spacing is 375 slots and the margin is 37. The test checks each
+radio start against the original schedule through the last complete window.
+
+The keep bit in each entry report reserves that slot again one minute
+later. A positive Message 1 timeout counts down at each recurrence. At
+zero, the offset points to a new slot in the next selection interval.
+The test allows a displaced reservation only if a later Message 20
+received by the vessel reserved that slot on that channel. It also checks
+that the nine scheduled voyage reports still leave the radio.
+
+The shore must receive each position on the matching channel with the
+same identity, message type and communication state within 1 ms of its
+departure. Simultaneous shore transmissions put its receivers to sleep.
+The time bound covers the distances in this scenario.
+
+## Changes of reporting interval
 
 After entry, the [migration fixture](M13716AisAutonomousReservationMigration.test)
 checks a change from two-second to ten-second reports. The old slots that

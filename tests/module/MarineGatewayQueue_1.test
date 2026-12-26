@@ -2,6 +2,8 @@
 Exercise the production observation gateway with a controlled UDP peer.
 Check admission and service at the same tick, non-head expiry, both queue
 limits, disabled expiry, a service-time overflow, and graceful shutdown.
+Bracket the arrival deadline by one tick and the service deadline by one
+nanosecond, the smallest change in a serialized creation timestamp.
 
 %file: probe.cc
 #include "../protocol/ProtocolCheck.h"
@@ -26,6 +28,8 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
     std::map<simsignal_t, std::string> signalNames;
     std::map<std::string, long> totals;
     std::vector<std::pair<simtime_t, uint64_t>> sent;
+    std::vector<simtime_t> queueExpiries;
+    std::vector<simtime_t> arrivalExpiries;
 
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
 
@@ -84,11 +88,15 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
             case 5:
                 // Explicit future and expired-on-arrival controls.
                 scheduleInput(1, 1, 2);
+                scheduleInput(SimTime(4) - SimTime::fromRaw(1), 4, 0);
                 scheduleInput(4, 2, 0);
+                scheduleInput(SimTime(4) + SimTime::fromRaw(1), 5, 0);
                 scheduleInput(4, 3, 4);
                 break;
             case 6:
-                // Expiry consumes no service at the opening boundary.
+            case 8:
+            case 9:
+                // A fresh second record arrives after the opening service event.
                 scheduleInput(2, 1, 1);
                 scheduleInput(5, 2, 5, 2);
                 break;
@@ -107,6 +115,11 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
         // Scenario 3 uses a 4.5-second timestamp.
         if (scenario == 3 && sequence == 2)
             creationNs = 4500000000ULL;
+        // Move only record 1's deadline relative to service at t=5.
+        if (sequence == 1 && scenario == 8)
+            --creationNs;
+        if (sequence == 1 && scenario == 9)
+            ++creationNs;
         const int payloadLength = scenario == 1 && sequence == 2 ? 4 : 3;
         std::vector<uint8_t> bytes(23 + payloadLength, 0);
         bytes[0] = 1;
@@ -170,7 +183,12 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
     {
-        totals[signalNames.at(signal)] += value;
+        const auto& name = signalNames.at(signal);
+        totals[name] += value;
+        if (name == "expiredInQueue")
+            queueExpiries.push_back(simTime());
+        if (name == "expiredOnArrival")
+            arrivalExpiries.push_back(simTime());
     }
 
     using cListener::finish;
@@ -205,14 +223,23 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
                 PROTOCOL_CHECK(totals["discardedAfterStop"] == 1 && sent.empty() && closes == 2);
                 break;
             case 5:
-                PROTOCOL_CHECK(totals["ingress"] == 3 && totals["accepted"] == 1);
-                PROTOCOL_CHECK(totals["malformed"] == 1 && totals["expiredOnArrival"] == 1);
+                PROTOCOL_CHECK(totals["ingress"] == 5 && totals["accepted"] == 2);
+                PROTOCOL_CHECK(totals["malformed"] == 1 && totals["expiredOnArrival"] == 2);
+                PROTOCOL_CHECK((arrivalExpiries == std::vector<simtime_t>{SimTime(4), SimTime(4) + SimTime::fromRaw(1)}));
+                PROTOCOL_CHECK(queueExpiries == std::vector<simtime_t>{SimTime(4)});
                 PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 3}}));
                 break;
             case 6:
+            case 8:
                 PROTOCOL_CHECK(totals["ingress"] == 2 && totals["accepted"] == 2);
-                PROTOCOL_CHECK(totals["expiredInQueue"] == 1);
+                PROTOCOL_CHECK(queueExpiries.size() == 1);
+                PROTOCOL_CHECK(queueExpiries.front() == SimTime(5) - SimTime(scenario == 8 ? 1 : 0, SIMTIME_NS));
                 PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 2}}));
+                break;
+            case 9:
+                PROTOCOL_CHECK(totals["ingress"] == 2 && totals["accepted"] == 2);
+                PROTOCOL_CHECK(queueExpiries.empty());
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}, {6, 2}}));
                 break;
             case 7:
                 PROTOCOL_CHECK(totals["ingress"] == 1 && totals["accepted"] == 1);
@@ -270,8 +297,8 @@ network = MarineGatewayQueueFixture
 simtime-resolution = as
 sim-time-limit = 8.9s
 **.cmdenv-log-level = info
-*.peer.scenario = ${scenario=0..7}
-*.scenarioManager.script = xmldoc(${script="empty.xml","empty.xml","empty.xml","empty.xml","stop.xml","empty.xml","empty.xml","empty.xml" ! scenario})
+*.peer.scenario = ${scenario=0..9}
+*.scenarioManager.script = xmldoc(${script="empty.xml","empty.xml","empty.xml","empty.xml","stop.xml","empty.xml","empty.xml","empty.xml","empty.xml","empty.xml" ! scenario})
 *.gateway.localAddress = "10.1.0.2"
 *.gateway.localPort = 2000
 *.gateway.outputAddress = "10.2.0.1"
@@ -279,14 +306,14 @@ sim-time-limit = 8.9s
 *.gateway.destAddress = "10.2.0.2"
 *.gateway.destPort = 3000
 *.gateway.maxPayloadBytes = 4B
-*.gateway.queueCapacity = ${capacity=2,3,2,2,2,2,2,2 ! scenario}
-*.gateway.queueByteCapacity = ${bytes=52B,52B,100B,100B,100B,100B,100B,100B ! scenario}
-*.gateway.serviceInterval = ${interval=1s,1s,1s,5s,1s,1s,1s,1s ! scenario}
-*.gateway.maxRecordAge = ${age=4s,-1s,-1s,4s,4s,4s,4s,-1s ! scenario}
-*.gateway.availability = ${availability="5s 8s","5s 8s","","5s 8s","8s 8.5s","5s 8s","5s 8s","1s 2s" ! scenario}
+*.gateway.queueCapacity = ${capacity=2,3,2,2,2,2,2,2,2,2 ! scenario}
+*.gateway.queueByteCapacity = ${bytes=52B,52B,100B,100B,100B,100B,100B,100B,100B,100B ! scenario}
+*.gateway.serviceInterval = ${interval=1s,1s,1s,5s,1s,1s,1s,1s,1s,1s ! scenario}
+*.gateway.maxRecordAge = ${age=4s,-1s,-1s,4s,4s,4s,4s,-1s,4s,4s ! scenario}
+*.gateway.availability = ${availability="5s 8s","5s 8s","","5s 8s","8s 8.5s","5s 8s","5s 8s","1s 2s","5s 8s","5s 8s" ! scenario}
 *.gateway.stopOperationTimeout = 1s
 
-%extraargs: -r 0..7
+%extraargs: -r 0..9
 %contains: stdout
 Marine gateway queue scenario 0 verified
 %contains: stdout
@@ -303,6 +330,10 @@ Marine gateway queue scenario 5 verified
 Marine gateway queue scenario 6 verified
 %contains: stdout
 Marine gateway queue scenario 7 verified
+%contains: stdout
+Marine gateway queue scenario 8 verified
+%contains: stdout
+Marine gateway queue scenario 9 verified
 
 %postrun-command: grep "undisposed object:" test.out > test_undisposed.out || true
 %not-contains: test_undisposed.out

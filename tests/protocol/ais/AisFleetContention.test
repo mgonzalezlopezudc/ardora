@@ -1,0 +1,195 @@
+%description:
+Compare a single ship and a compact fleet entering at the two-second
+Class A cadence. Reconstruct the passive shore receiver's expected
+successes and collisions from the actual radio starts on both channels.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "AisCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::physicallayer;
+
+class FleetProbe : public cSimpleModule, public cListener
+{
+    using Key = std::pair<int, int>; // Absolute slot and frequency in Hz.
+    using Bits = std::vector<bool>;
+    std::map<Key, std::vector<Bits>> bursts;
+    std::map<Key, Bits> received;
+    struct Report { int slot; int frequency; int next; };
+    std::vector<std::vector<Report>> departures;
+    std::map<Key, int> errors;
+    int rejected = 0;
+
+    static int slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    void initialize() override
+    {
+        auto net = getParentModule();
+        departures.resize(net->par("ships").intValue());
+        for (size_t i = 0; i < departures.size(); ++i)
+            net->getSubmodule("ship", i)->getSubmodule("radio")
+                ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        auto shore = net->getSubmodule("shore");
+        shore->subscribe("reportReceived", this);
+        shore->subscribe("frameRejected", this);
+        shore->getSubmodule("radio")->subscribe("packetSentToUpper", this);
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, intval_t, cObject *) override { ++rejected; }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("transmissionStarted")) {
+            int ship = source->getParentModule()->getParentModule()->getIndex();
+            const auto tx = check_and_cast<const ITransmission *>(value);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto frame = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+            const auto slot = slotAt(tx->getStartTime());
+            const int frequency = analog->getCenterFrequency().get();
+            AIS_CHECK(frame && frame->getMmsi() == 244001001u + ship);
+            AIS_CHECK(frame->getMessageId() == 3 && (frequency == 161975000 || frequency == 162025000));
+            AIS_CHECK(slot > 2250 && tx->getStartTime() == SimTime(slot * 2 / 75.));
+            // Even the longest flight time in this geometry fits before the next slot.
+            AIS_CHECK(tx->getEndTime() + SimTime(50, SIMTIME_US) < SimTime((slot + 1) * 2 / 75.));
+            AIS_CHECK(tx->getEndTime() + SimTime(50, SIMTIME_US) < SimTime(76026600, SIMTIME_US));
+            const auto state = frame->getCommunicationState();
+            AIS_CHECK((state & 15) == 1);
+            departures.at(ship).push_back({slot, frequency, slot + int((state >> 4) & 8191)});
+            bursts[{slot, frequency}].push_back(tx->getPacket()->peekAtFront<BitsChunk>()->getBits());
+        }
+        else {
+            const auto packet = check_and_cast<Packet *>(value);
+            const int frequency = packet->getTag<SignalBandInd>()->getCenterFrequency().get();
+            const auto start = packet->getTag<SignalTimeInd>()->getStartTime();
+            if (signal == registerSignal("packetSentToUpper")) {
+                if (packet->hasBitError())
+                    ++errors[{slotAt(start), frequency}];
+                return;
+            }
+            const auto bits = encodeAisFrame(packet->peekAtFront<AisMessage>())->getBits();
+            const auto inserted = received.emplace(Key{slotAt(start), frequency}, bits);
+            AIS_CHECK(inserted.second);
+        }
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        int lost = 0;
+        int parallel = 0;
+        std::map<Key, Bits> expected;
+        std::map<Key, int> expectedErrors;
+        for (const auto& [key, frames] : bursts) {
+            if (frames.size() == 1) {
+                expected.emplace(key, frames.front());
+                auto other = bursts.find({key.first, 162025000});
+                if (key.second == 161975000 && other != bursts.end() && other->second.size() == 1)
+                    ++parallel;
+            }
+            else {
+                expectedErrors[key] = frames.size();
+                lost += frames.size();
+            }
+        }
+        EV_INFO << "Fleet " << departures.size() << " unique " << expected.size() << " overlaps " << lost
+            << " parallel " << parallel << " shore " << received.size() << " rejected " << rejected << endl;
+        // With a 75-slot reporting interval, each actual slot lies within
+        // seven whole slots of the same vessel's nominal sequence.
+        for (const auto& reports : departures) {
+            AIS_CHECK(reports.size() >= 7 && reports.size() <= 9);
+            int earliest = 2250, latest = 2325;
+            for (size_t i = 0; i < reports.size(); ++i) {
+                const auto& report = reports[i];
+                const int origin = report.slot - 75 * int(i);
+                earliest = std::max(earliest, origin - 7);
+                latest = std::min(latest, origin + 7);
+                AIS_CHECK(earliest <= latest);
+                AIS_CHECK(report.frequency == (i % 2 == 0 ? 161975000 : 162025000));
+                if (i + 2 < reports.size())
+                    AIS_CHECK(report.next == reports[i + 2].slot);
+                else
+                    AIS_CHECK(report.next > 2850);
+            }
+        }
+        AIS_CHECK(!expected.empty());
+        if (departures.size() == 1)
+            AIS_CHECK(lost == 0);
+        else
+            AIS_CHECK(lost > 0 && parallel > 0);
+        AIS_CHECK(errors == expectedErrors && rejected == lost);
+        AIS_CHECK(received == expected);
+        EV_INFO << "Fleet observations verified" << endl;
+    }
+
+  public:
+    ~FleetProbe() override { unsubscribeAll(); }
+};
+
+Define_Module(FleetProbe);
+
+%activity:
+EV << "Fleet probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisStationBase;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple FleetProbe {}
+
+network FleetContention
+{
+    parameters:
+        int ships;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship[ships]: AisVessel { mmsi = 244001001 + index; }
+        shore: AisStationBase { mmsi = 1234500; mac.profile = "scripted"; }
+        probe: FleetProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = FleetContention
+# Drain slot 2850, including propagation, before slot 2851 starts.
+sim-time-limit = 76.0266s
+cmdenv-event-banners = false
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = ${case=0..2}
+rngmanager-class = "inet::GroupedRngManager"
+rng-grouping = "node"
+*.ships = ${case} == 0 ? 1 : 80
+*.ship[*].mac.randomizeEntryNominalStart = true
+*.ship[*].reporting.navigationStatus = 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.ship[*].mobility.typename = "LinearMobility"
+*.ship[*].mobility.initialMovementHeading = 0deg
+*.ship[*].mobility.updateInterval = 0s
+*.ship[*].mobility.speed = 14mps
+*.ship[*].mobility.initialX = 50m * (ancestorIndex(1) % 10)
+*.ship[*].mobility.initialY = 50m * floor(ancestorIndex(1) / 10)
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 10000m
+
+%contains: stdout
+Fleet observations verified
+
+%contains: stdout
+Run statistics: total 3, successful 3

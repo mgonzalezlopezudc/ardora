@@ -25,8 +25,17 @@ An accepted #0 comes from the current bulletin's controller on its ASC. A nonzer
 | `M20922VdeTerShortData.test` | Two acknowledged sends to one peer and an unacknowledged send use actual RAC and ASC. Both maximum payloads reach the shore application and both oversized submissions fail. |
 | `M20922VdeTerRacRetry.test` | Four insufficient searches end in a single no-access result. An authorized update enables a later legal opportunity in a separate run. |
 | `M20922VdeTerMacOverride.test` | The matching override sets a one-burst quota while retaining the advertised interval. A foreign override leaves the result unchanged. After the maximum override lifetime, multiple actual short-data bursts in a frame confirm restoration of the bulletin quota. |
-| `M20922VdeTerShortAckWindow.test` | ASM access ends at the bulletin slot boundary. AIS retains access during the bulletin and at both reply opportunities, while ASM is blocked. A wrong-peer #13 arrives at the first ASC opportunity and leaves the request pending. The matching peer's #13 at the final ASC opportunity completes it. |
+| `M20922VdeTerShortAckWindow.test` | ASM access ends at the bulletin slot boundary. AIS retains access during the bulletin and at both reply opportunities, while ASM is blocked. A wrong-peer #13 arrives at the first ASC opportunity and leaves the request pending. With expiry disabled, the matching peer's #13 at the final ASC opportunity completes it. Runs 4–6 bracket the socket deadline as described below. |
 | `M20922VdeTerPriority.test` | Actual AIS prevents an overlapping fixed ASM transmission. ASM later uses its disjoint slot, and the same equipment completes a RAC transmission without overlap. |
+
+In [runs 4–6](M20922VdeTerShortAckWindow.test), the ship's radio must
+deliver both acknowledgments. The matching reply starts in slot 714 at
+19.04 s. Link 17 takes 1,984 symbol periods at 76,800 symbols/s and the
+signal travels 100 m. The probe checks the resulting reception time of
+19.065833666897 s. A request expiring one picosecond earlier must complete
+once with `VDE_EXPIRED`. Expiry at reception or one picosecond later
+must produce one `VDE_SUCCESS` at reception. The tie checks ARDORA's
+event ordering for a pending request.
 
 The controlled tests cover the selected simplex request direction. The tier fixture checks classification at a known slot. The [selection fixture](M20922VdeTerRacSelection.test) uses an 18-hexslot
 interval (108 physical slots) and disables data-channel reuse. In each

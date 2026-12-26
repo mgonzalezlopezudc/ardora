@@ -244,6 +244,7 @@
 <li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Automatic Identification System (AIS)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maritime-services.html">When can the ship clear a warning?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
@@ -253,6 +254,7 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Delay-tolerant networking and the Bundle Protocol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
 <li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="measured-links.html">What does a field comparison establish?</a></li>
 </ul>
 </li>
 </ul>
@@ -911,6 +913,20 @@ refused transfer. Cases <code class="docutils literal notranslate"><span class="
 back together. The <a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html"><span class="doc">TCPCL walkthrough</span></a> also covers idle timeouts and
 keepalives.</p>
 </section>
+<section id="when-can-the-sender-know-that-the-bundle-arrived">
+<h2>When can the sender know that the bundle arrived?<a class="headerlink" href="#when-can-the-sender-know-that-the-bundle-arrived" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">Gap</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimeltp</span></code>. The Licklider Transmission
+Protocol (LTP) adapter sends one complete bundle at 2 s. The link closes
+at 2.05 s while the packet is in flight. The sink delivers the reading
+at 2.101 s. Its reception report has to wait until the link reopens
+at 8 s. Compare <code class="docutils literal notranslate"><span class="pre">deliveredAtNs</span></code> at the sink with <code class="docutils literal notranslate"><span class="pre">ltpConfirmedAt</span></code>
+in seconds at the sender.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">UnannouncedGap</span></code> the physical outage is identical. Without advance
+notice the sender keeps its timer running. It submits two more copies
+and never receives confirmation. The sink still delivers the reading
+once. This experimental adapter handles one reliable block and one peer
+per run. The wired test link isolates contact timing.</p>
+</section>
 <section id="what-reaches-the-relay-in-a-protected-transfer">
 <h2>What reaches the relay in a protected transfer?<a class="headerlink" href="#what-reaches-the-relay-in-a-protected-transfer" title="Link to this heading">¶</a></h2>
 <p>Pause the run after the first connection closes. Which parts of
@@ -1030,6 +1046,7 @@ when shore can finally use it.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#reliable-convergence-over-tcp-tcpclv4">Reliable convergence over TCP (TCPCLv4)</a></li>
+<li><a class="reference internal" href="#when-can-the-sender-know-that-the-bundle-arrived">When can the sender know that the bundle arrived?</a></li>
 <li><a class="reference internal" href="#what-reaches-the-relay-in-a-protected-transfer">What reaches the relay in a protected transfer?</a></li>
 </ul>
 </li>

@@ -365,6 +365,28 @@ data burst, 28 × 60 / 2,250 ≈ 0.747 s. A local success confirms only that
 the sender handed the message to the radio. To verify delivery, look for
 ``Received Message 8`` in the receiving application's log.
 
+What does the ship learn about the entrance buoy?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In the :doc:`A Coruña approach </showcases/vdes/coruna/doc/index>`,
+compare ``Arrival`` with ``HarbourReports`` in ``harbour.ini``. The
+ship and shore still exchange berth messages. The shore application
+also submits two kinds of AIS report.
+
+* **Weather and water level** travel in Message 8. The identifiers
+  DAC 1 and FI 31 tell the ship how to read the next 38 bytes.
+  At 235 s the station repeats an earlier zero level. The ship
+  keeps −35 cm because its measurement time is later.
+* **Aid status** travels in Message 21. A fixed station calls
+  ``broadcastAid`` with the mark's identity and 234 body bits.
+  The MAC adds the common 38-bit header. In ``aidReceived``, inspect
+  the UTC second before interpreting the off-position flag. The
+  entrance buoy reports 60 (unknown), then 59 (usable).
+
+Try ``MissedCancellation``. When the mark returns, its next position
+report changes the aid display. The separate navigational warning
+remains active until the ship receives its cancellation.
+
 Choose a receiver model and interpret a vessel track
 ----------------------------------------------------
 

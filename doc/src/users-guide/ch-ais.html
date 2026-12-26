@@ -244,6 +244,7 @@
 <li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Automatic Identification System (AIS)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maritime-services.html">When can the ship clear a warning?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
@@ -253,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant networking and the Bundle Protocol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
 <li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="measured-links.html">What does a field comparison establish?</a></li>
 </ul>
 </li>
 </ul>
@@ -906,6 +908,27 @@ report.</p></li>
 data burst, 28 × 60 / 2,250 ≈ 0.747 s. A local success confirms only that
 the sender handed the message to the radio. To verify delivery, look for
 <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> in the receiving application’s log.</p>
+<section id="what-does-the-ship-learn-about-the-entrance-buoy">
+<h3>What does the ship learn about the entrance buoy?<a class="headerlink" href="#what-does-the-ship-learn-about-the-entrance-buoy" title="Link to this heading">¶</a></h3>
+<p>In the <a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html"><span class="doc">A Coruña approach</span></a>,
+compare <code class="docutils literal notranslate"><span class="pre">Arrival</span></code> with <code class="docutils literal notranslate"><span class="pre">HarbourReports</span></code> in <code class="docutils literal notranslate"><span class="pre">harbour.ini</span></code>. The
+ship and shore still exchange berth messages. The shore application
+also submits two kinds of AIS report.</p>
+<ul class="simple">
+<li><p><strong>Weather and water level</strong> travel in Message 8. The identifiers
+DAC 1 and FI 31 tell the ship how to read the next 38 bytes.
+At 235 s the station repeats an earlier zero level. The ship
+keeps −35 cm because its measurement time is later.</p></li>
+<li><p><strong>Aid status</strong> travels in Message 21. A fixed station calls
+<code class="docutils literal notranslate"><span class="pre">broadcastAid</span></code> with the mark’s identity and 234 body bits.
+The MAC adds the common 38-bit header. In <code class="docutils literal notranslate"><span class="pre">aidReceived</span></code>, inspect
+the UTC second before interpreting the off-position flag. The
+entrance buoy reports 60 (unknown), then 59 (usable).</p></li>
+</ul>
+<p>Try <code class="docutils literal notranslate"><span class="pre">MissedCancellation</span></code>. When the mark returns, its next position
+report changes the aid display. The separate navigational warning
+remains active until the ship receives its cancellation.</p>
+</section>
 </section>
 <section id="choose-a-receiver-model-and-interpret-a-vessel-track">
 <h2>Choose a receiver model and interpret a vessel track<a class="headerlink" href="#choose-a-receiver-model-and-interpret-a-vessel-track" title="Link to this heading">¶</a></h2>
@@ -1169,7 +1192,10 @@ receiver. If the report decoded successfully, check the track-age scalars.</p>
 <li><a class="reference internal" href="#measuring-the-first-two-transmissions">Measuring the first two transmissions</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#schedule-reports-shore-commands-and-binary-broadcasts">Schedule reports, shore commands, and binary broadcasts</a></li>
+<li><a class="reference internal" href="#schedule-reports-shore-commands-and-binary-broadcasts">Schedule reports, shore commands, and binary broadcasts</a><ul>
+<li><a class="reference internal" href="#what-does-the-ship-learn-about-the-entrance-buoy">What does the ship learn about the entrance buoy?</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#choose-a-receiver-model-and-interpret-a-vessel-track">Choose a receiver model and interpret a vessel track</a><ul>
 <li><a class="reference internal" href="#packet-level-reception-models">Packet-level reception models</a></li>
 <li><a class="reference internal" href="#shore-vessel-tracking-and-extrapolation">Shore vessel tracking and extrapolation</a></li>

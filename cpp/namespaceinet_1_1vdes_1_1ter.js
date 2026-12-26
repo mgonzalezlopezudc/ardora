@@ -1,5 +1,16 @@
 var namespaceinet_1_1vdes_1_1ter =
 [
+    [ "anonymous_namespace{MaritimeSafetyApp.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03.html", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03" ],
+    [ "anonymous_namespace{RouteExchangeApp.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03.html", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03" ],
+    [ "service", "namespaceinet_1_1vdes_1_1ter_1_1service.html", [
+      [ "child", "namespaceinet_1_1vdes_1_1ter_1_1service.html#a5d319c705ae83628bbf89f264dc4ccaa", null ],
+      [ "field", "namespaceinet_1_1vdes_1_1ter_1_1service.html#ad1deb22df1b830b5d43445b0ad4c77ab", null ],
+      [ "positiveNumber", "namespaceinet_1_1vdes_1_1ter_1_1service.html#aa7f5a291e0c02e2eba0645465b55c161", null ],
+      [ "readDocument", "namespaceinet_1_1vdes_1_1ter_1_1service.html#aab2c9991e779dde5b385e8b16fd1c9e1", null ],
+      [ "readSegment", "namespaceinet_1_1vdes_1_1ter_1_1service.html#a36da86a03201d9c6785b83aef6b334fa", null ],
+      [ "requiredAttribute", "namespaceinet_1_1vdes_1_1ter_1_1service.html#a90bbb7930bfed0af0d5e3ec533ead627", null ],
+      [ "segmentPath", "namespaceinet_1_1vdes_1_1ter_1_1service.html#a338f809cc4e8083366457ec4754cdeeb", null ]
+    ] ],
     [ "anonymous_namespace{VdeTerAllocation.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerAllocation_8cc_03.html", [
       [ "holdFrames", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerAllocation_8cc_03.html#ae96b9b727cd4c91fd7aaa0482bc4f79d", null ],
       [ "resourceMode", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerAllocation_8cc_03.html#a1a2d099aa5c383635e00c6cf7f60edf2", null ]
@@ -82,6 +93,8 @@ var namespaceinet_1_1vdes_1_1ter =
       [ "maxOutstanding", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerTransmitSession_8cc_03.html#ad0012162d0287d188f36a81947a6502d", null ],
       [ "maxTransmissions", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerTransmitSession_8cc_03.html#a4f1ef48586962b2a21911cc3a34860a5", null ]
     ] ],
+    [ "MaritimeSafetyApp", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp" ],
+    [ "RouteExchangeApp", "classinet_1_1vdes_1_1ter_1_1RouteExchangeApp.html", "classinet_1_1vdes_1_1ter_1_1RouteExchangeApp" ],
     [ "VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp" ],
     [ "VdeSocket", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html", "classinet_1_1vdes_1_1ter_1_1VdeSocket" ],
     [ "VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow" ],
@@ -118,6 +131,8 @@ var namespaceinet_1_1vdes_1_1ter =
     ] ],
     [ "decodeVdeTerFrame", "group__maritime__ter.html#gac79b0282b14a349602929b0c8e59ad5c", null ],
     [ "decodeVdeTerFrames", "group__maritime__ter.html#gabeebfe72ea3909df220beff6e4efe5e7", null ],
+    [ "Define_Module", "namespaceinet_1_1vdes_1_1ter.html#a5278515dbc7baf61af9500d931dffe6e", null ],
+    [ "Define_Module", "namespaceinet_1_1vdes_1_1ter.html#a69dd01ab9a09495fef41bf7ce1ab81b6", null ],
     [ "Define_Module", "namespaceinet_1_1vdes_1_1ter.html#aceb59df07a02f4d7c17fdd211b42a9ee", null ],
     [ "Define_Module", "namespaceinet_1_1vdes_1_1ter.html#ab66a826c3607a8a442ecc695b8a91c4b", null ],
     [ "encodeVdeTerFrame", "group__maritime__ter.html#ga4400409d62dd0dd063732dc93a9a8576", null ],

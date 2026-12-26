@@ -244,6 +244,7 @@
 <li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Automatic Identification System (AIS)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maritime-services.html">When can the ship clear a warning?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
@@ -253,6 +254,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant networking and the Bundle Protocol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
 <li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="measured-links.html">What does a field comparison establish?</a></li>
 </ul>
 </li>
 </ul>
@@ -1024,6 +1026,26 @@ sensitivity, increment neither counter. Compare the <a class="reference internal
 profiles</span></a> before using your
 own sea-trial table.</p>
 </section>
+<section id="how-much-time-does-another-exchange-cost">
+<h2>How much time does another exchange cost?<a class="headerlink" href="#how-much-time-does-another-exchange-cost" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">tests/maritime/acoustic_services.py</span> <span class="pre">--suite</span> <span class="pre">carp</span></code> from
+the ARDORA root after a release build. The Channel-aware Routing
+Protocol (CARP) asks nearby relays to advertise their route quality.
+In <code class="docutils literal notranslate"><span class="pre">DownstreamPulse</span></code>, the source hears relay A acknowledge the
+first sample. The buoy never gets it. Look for the missing
+acknowledgement <strong>at relay A</strong>. Its next reply advertises a lower
+quality, so the source chooses B. Compare the time spent sending
+control packets with the depth-based forwarding run <code class="docutils literal notranslate"><span class="pre">Dbr</span></code>.</p>
+<p>To isolate the cost of asking for a measurement, use the direct
+150 m link in <code class="docutils literal notranslate"><span class="pre">showcases/maritimeiot</span></code>. The optional MIoT integration
+lets the buoy poll every three seconds or register once for CoAP
+Observe notifications. After building MIoT with its SenML codec,
+run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-miot</span></code>. Compare <code class="docutils literal notranslate"><span class="pre">SenmlLoss</span></code> and <code class="docutils literal notranslate"><span class="pre">SenmlDelayed</span></code>.
+Both runs repeat a lost notification. In the second, the sensor
+also waits 1.5 s before publishing the next sample. The buoy sees
+the same number of bytes, but keeps its previous reading for
+1.5 s longer. The trace preserves the original measurement time.</p>
+</section>
 <section id="optical-links-in-ardora">
 <h2>Optical links in ARDORA<a class="headerlink" href="#optical-links-in-ardora" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="../../../ned/ardora.physicallayer.wireless.optical.OpticalPathLoss.html">OpticalPathLoss</a> models the direct beam we used to calculate
@@ -1183,6 +1205,7 @@ first?</p>
 </li>
 <li><a class="reference internal" href="#which-channel-model-fits-your-experiment">Which channel model fits your experiment?</a></li>
 <li><a class="reference internal" href="#choose-a-reception-model">Choose a reception model</a></li>
+<li><a class="reference internal" href="#how-much-time-does-another-exchange-cost">How much time does another exchange cost?</a></li>
 <li><a class="reference internal" href="#optical-links-in-ardora">Optical links in ARDORA</a></li>
 <li><a class="reference internal" href="#modelling-a-moving-vehicle-in-ardora">Modelling a moving vehicle in ARDORA</a></li>
 </ul>

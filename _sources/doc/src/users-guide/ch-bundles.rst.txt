@@ -353,6 +353,22 @@ back together. The :doc:`TCPCL walkthrough
 </showcases/dtncollection/tcpcl/doc/index>` also covers idle timeouts and
 keepalives.
 
+When can the sender know that the bundle arrived?
+--------------------------------------------------
+
+Run ``Gap`` in ``showcases/maritimeltp``. The Licklider Transmission
+Protocol (LTP) adapter sends one complete bundle at 2 s. The link closes
+at 2.05 s while the packet is in flight. The sink delivers the reading
+at 2.101 s. Its reception report has to wait until the link reopens
+at 8 s. Compare ``deliveredAtNs`` at the sink with ``ltpConfirmedAt``
+in seconds at the sender.
+
+In ``UnannouncedGap`` the physical outage is identical. Without advance
+notice the sender keeps its timer running. It submits two more copies
+and never receives confirmation. The sink still delivers the reading
+once. This experimental adapter handles one reliable block and one peer
+per run. The wired test link isolates contact timing.
+
 What reaches the relay in a protected transfer?
 -----------------------------------------------
 

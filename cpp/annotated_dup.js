@@ -10,6 +10,7 @@ var annotated_dup =
         [ "AisNmeaRecorder", "classinet_1_1ais_1_1AisNmeaRecorder.html", "classinet_1_1ais_1_1AisNmeaRecorder" ],
         [ "AisReporting", "classinet_1_1ais_1_1AisReporting.html", "classinet_1_1ais_1_1AisReporting" ],
         [ "AisVesselTracker", "classinet_1_1ais_1_1AisVesselTracker.html", "classinet_1_1ais_1_1AisVesselTracker" ],
+        [ "HarbourReports", "classinet_1_1ais_1_1HarbourReports.html", "classinet_1_1ais_1_1HarbourReports" ],
         [ "AisMeasurementObserver", "classinet_1_1ais_1_1AisMeasurementObserver.html", "classinet_1_1ais_1_1AisMeasurementObserver" ],
         [ "AisClassACadence", "structinet_1_1ais_1_1AisClassACadence.html", "structinet_1_1ais_1_1AisClassACadence" ],
         [ "AisClassBSoCadence", "structinet_1_1ais_1_1AisClassBSoCadence.html", "structinet_1_1ais_1_1AisClassBSoCadence" ],
@@ -113,6 +114,9 @@ var annotated_dup =
           [ "IpnEndpoint", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint" ],
           [ "BundleReader", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader" ]
         ] ],
+        [ "anonymous_namespace{BundleLtpCla.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03.html", [
+          [ "Reader", "structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader.html", "structinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03_1_1Reader" ]
+        ] ],
         [ "anonymous_namespace{BundleTcpTls.cc}", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03.html", [
           [ "OpenSslBundleTcpTls", "classinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03_1_1OpenSslBundleTcpTls.html", "classinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03_1_1OpenSslBundleTcpTls" ]
         ] ],
@@ -123,6 +127,7 @@ var annotated_dup =
         [ "BundleEncoding", "classinet_1_1dtn_1_1BundleEncoding.html", null ],
         [ "BundleErasureCode", "classinet_1_1dtn_1_1BundleErasureCode.html", "classinet_1_1dtn_1_1BundleErasureCode" ],
         [ "BundleExampleEndpoint", "classinet_1_1dtn_1_1BundleExampleEndpoint.html", "classinet_1_1dtn_1_1BundleExampleEndpoint" ],
+        [ "BundleLtpCla", "classinet_1_1dtn_1_1BundleLtpCla.html", "classinet_1_1dtn_1_1BundleLtpCla" ],
         [ "BundleProtocolAgent", "classinet_1_1dtn_1_1BundleProtocolAgent.html", "classinet_1_1dtn_1_1BundleProtocolAgent" ],
         [ "BundleIdentity", "structinet_1_1dtn_1_1BundleIdentity.html", "structinet_1_1dtn_1_1BundleIdentity" ],
         [ "BundleStore", "classinet_1_1dtn_1_1BundleStore.html", "classinet_1_1dtn_1_1BundleStore" ],
@@ -153,32 +158,28 @@ var annotated_dup =
         [ "MarineJanusEventMapper", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper.html", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper" ],
         [ "MarineJanusUdpForwarder", "classinet_1_1maritimejanus_1_1MarineJanusUdpForwarder.html", "classinet_1_1maritimejanus_1_1MarineJanusUdpForwarder" ]
       ] ],
-      [ "maritimevde", "namespaceinet_1_1maritimevde.html", [
-        [ "MarineBearerReadiness", "structinet_1_1maritimevde_1_1MarineBearerReadiness.html", "structinet_1_1maritimevde_1_1MarineBearerReadiness" ]
-      ] ],
-      [ "anonymous_namespace{UnderwaterSensorFusion.cc}", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html", [
-        [ "FusionState", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState.html", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState" ]
-      ] ],
-      [ "anonymous_namespace{CooperativePeerApps.cc}", "namespaceinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03.html", [
-        [ "CooperativePeerApp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1CooperativePeerApp.html", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1CooperativePeerApp" ],
-        [ "DockingPeerApp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp" ]
+      [ "maritimeradio", "namespaceinet_1_1maritimeradio.html", [
+        [ "CoastalBroadcast", "classinet_1_1maritimeradio_1_1CoastalBroadcast.html", "classinet_1_1maritimeradio_1_1CoastalBroadcast" ],
+        [ "CoastalReceiver", "classinet_1_1maritimeradio_1_1CoastalReceiver.html", "classinet_1_1maritimeradio_1_1CoastalReceiver" ],
+        [ "CoastalNotice", "structinet_1_1maritimeradio_1_1CoastalNotice.html", "structinet_1_1maritimeradio_1_1CoastalNotice" ],
+        [ "NavdatReception", "classinet_1_1maritimeradio_1_1NavdatReception.html", "classinet_1_1maritimeradio_1_1NavdatReception" ],
+        [ "RoutineDsc", "classinet_1_1maritimeradio_1_1RoutineDsc.html", "classinet_1_1maritimeradio_1_1RoutineDsc" ],
+        [ "RoutineCall", "structinet_1_1maritimeradio_1_1RoutineCall.html", "structinet_1_1maritimeradio_1_1RoutineCall" ]
       ] ],
       [ "vdes", "namespaceinet_1_1vdes.html", [
-        [ "asm_", "namespaceinet_1_1vdes_1_1asm__.html", [
-          [ "AsmTrafficApp", "classinet_1_1vdes_1_1asm___1_1AsmTrafficApp.html", "classinet_1_1vdes_1_1asm___1_1AsmTrafficApp" ],
-          [ "AsmDeliveryMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmDeliveryMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmDeliveryMessageSerializer" ],
-          [ "AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", "classinet_1_1vdes_1_1asm___1_1AsmMac" ],
-          [ "AsmMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmMessageSerializer" ],
-          [ "AsmFatdmaMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmFatdmaMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmFatdmaMessageSerializer" ],
-          [ "AsmMitdmaMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmMitdmaMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmMitdmaMessageSerializer" ],
-          [ "AsmProtocolDissector", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector" ],
-          [ "AsmProtocolPrinter", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter" ],
-          [ "AsmSocket", "classinet_1_1vdes_1_1asm___1_1AsmSocket.html", "classinet_1_1vdes_1_1asm___1_1AsmSocket" ]
-        ] ],
         [ "ter", "namespaceinet_1_1vdes_1_1ter.html", [
+          [ "anonymous_namespace{MaritimeSafetyApp.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03.html", [
+            [ "Warning", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03_1_1Warning.html", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03_1_1Warning" ]
+          ] ],
+          [ "anonymous_namespace{RouteExchangeApp.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03.html", [
+            [ "Waypoint", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03_1_1Waypoint.html", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03_1_1Waypoint" ],
+            [ "Route", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03_1_1Route.html", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03_1_1Route" ]
+          ] ],
           [ "anonymous_namespace{VdeTerBulletin.cc}", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html", [
             [ "LogicalChannel", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03_1_1LogicalChannel.html", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03_1_1LogicalChannel" ]
           ] ],
+          [ "MaritimeSafetyApp", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp" ],
+          [ "RouteExchangeApp", "classinet_1_1vdes_1_1ter_1_1RouteExchangeApp.html", "classinet_1_1vdes_1_1ter_1_1RouteExchangeApp" ],
           [ "VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp" ],
           [ "VdeSocket", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html", "classinet_1_1vdes_1_1ter_1_1VdeSocket" ],
           [ "VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow" ],
@@ -197,6 +198,17 @@ var annotated_dup =
           [ "VdeTerOpportunity", "structinet_1_1vdes_1_1ter_1_1VdeTerOpportunity.html", "structinet_1_1vdes_1_1ter_1_1VdeTerOpportunity" ],
           [ "VdeTerUnsignedSegment", "structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment.html", "structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment" ]
         ] ],
+        [ "asm_", "namespaceinet_1_1vdes_1_1asm__.html", [
+          [ "AsmTrafficApp", "classinet_1_1vdes_1_1asm___1_1AsmTrafficApp.html", "classinet_1_1vdes_1_1asm___1_1AsmTrafficApp" ],
+          [ "AsmDeliveryMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmDeliveryMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmDeliveryMessageSerializer" ],
+          [ "AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", "classinet_1_1vdes_1_1asm___1_1AsmMac" ],
+          [ "AsmMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmMessageSerializer" ],
+          [ "AsmFatdmaMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmFatdmaMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmFatdmaMessageSerializer" ],
+          [ "AsmMitdmaMessageSerializer", "classinet_1_1vdes_1_1asm___1_1AsmMitdmaMessageSerializer.html", "classinet_1_1vdes_1_1asm___1_1AsmMitdmaMessageSerializer" ],
+          [ "AsmProtocolDissector", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector" ],
+          [ "AsmProtocolPrinter", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter" ],
+          [ "AsmSocket", "classinet_1_1vdes_1_1asm___1_1AsmSocket.html", "classinet_1_1vdes_1_1asm___1_1AsmSocket" ]
+        ] ],
         [ "sat", "namespaceinet_1_1vdes_1_1sat.html", [
           [ "VdeSatBulletin", "structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html", "structinet_1_1vdes_1_1sat_1_1VdeSatBulletin" ],
           [ "VdeSatSegmentRequest", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest.html", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest" ],
@@ -213,6 +225,16 @@ var annotated_dup =
         ] ],
         [ "VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html", "classinet_1_1vdes_1_1VdesSlotClock" ],
         [ "VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", "classinet_1_1vdes_1_1VdesTransmissionCoordinator" ]
+      ] ],
+      [ "maritimevde", "namespaceinet_1_1maritimevde.html", [
+        [ "MarineBearerReadiness", "structinet_1_1maritimevde_1_1MarineBearerReadiness.html", "structinet_1_1maritimevde_1_1MarineBearerReadiness" ]
+      ] ],
+      [ "anonymous_namespace{UnderwaterSensorFusion.cc}", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html", [
+        [ "FusionState", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState.html", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState" ]
+      ] ],
+      [ "anonymous_namespace{CooperativePeerApps.cc}", "namespaceinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03.html", [
+        [ "CooperativePeerApp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1CooperativePeerApp.html", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1CooperativePeerApp" ],
+        [ "DockingPeerApp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp" ]
       ] ],
       [ "anonymous_namespace{AcousticFamaFrameCodec.cc}", "namespaceinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03.html", [
         [ "AcousticFamaHeaderSerializer", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer" ],
@@ -249,6 +271,7 @@ var annotated_dup =
       [ "MarineDtnObservationSink", "classinet_1_1MarineDtnObservationSink.html", "classinet_1_1MarineDtnObservationSink" ],
       [ "MarineDtnMultiBearerGateway", "classinet_1_1MarineDtnMultiBearerGateway.html", "classinet_1_1MarineDtnMultiBearerGateway" ],
       [ "MarineUnifiedMultiBearerGateway", "classinet_1_1MarineUnifiedMultiBearerGateway.html", "classinet_1_1MarineUnifiedMultiBearerGateway" ],
+      [ "BridgeNmeaApp", "classinet_1_1BridgeNmeaApp.html", "classinet_1_1BridgeNmeaApp" ],
       [ "MarineBearerEvent", "classinet_1_1MarineBearerEvent.html", "classinet_1_1MarineBearerEvent" ],
       [ "MarineMultiBearerGateway", "classinet_1_1MarineMultiBearerGateway.html", "classinet_1_1MarineMultiBearerGateway" ],
       [ "MarineSatMultiBearerGateway", "classinet_1_1MarineSatMultiBearerGateway.html", "classinet_1_1MarineSatMultiBearerGateway" ],
@@ -284,6 +307,7 @@ var annotated_dup =
       [ "CooperativeDockApp", "classinet_1_1CooperativeDockApp.html", "classinet_1_1CooperativeDockApp" ],
       [ "CooperativeDockingVehicleApp", "classinet_1_1CooperativeDockingVehicleApp.html", "classinet_1_1CooperativeDockingVehicleApp" ],
       [ "CooperativePositionProbe", "classinet_1_1CooperativePositionProbe.html", "classinet_1_1CooperativePositionProbe" ],
+      [ "UnderwaterCarp", "classinet_1_1UnderwaterCarp.html", "classinet_1_1UnderwaterCarp" ],
       [ "UnderwaterObservationIndication", "classinet_1_1UnderwaterObservationIndication.html", "classinet_1_1UnderwaterObservationIndication" ],
       [ "UnderwaterForwarder", "classinet_1_1UnderwaterForwarder.html", "classinet_1_1UnderwaterForwarder" ],
       [ "UnderwaterRoutingHeaderSerializer", "classinet_1_1UnderwaterRoutingHeaderSerializer.html", "classinet_1_1UnderwaterRoutingHeaderSerializer" ],

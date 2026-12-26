@@ -19,6 +19,14 @@ var namespaceinet =
       [ "VERSION", "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#a911045b15bbd7b9af363fab17a830235", null ]
     ] ],
     [ "maritimejanus", "namespaceinet_1_1maritimejanus.html", "namespaceinet_1_1maritimejanus" ],
+    [ "maritimeradio", "namespaceinet_1_1maritimeradio.html", "namespaceinet_1_1maritimeradio" ],
+    [ "anonymous_namespace{BridgeNmeaApp.cc}", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html", [
+      [ "checksum", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a194e7eebf5d10920646a08fe9383fb1d", null ],
+      [ "validDatagram", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#aa20cad6ae1e24845c91c5aea30101cc1", null ],
+      [ "prefix", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a1939ed234a7a798cdb240575fdf997a1", null ],
+      [ "source", "namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a48a2b972afa32eb6f4b9d481d8633a40", null ]
+    ] ],
+    [ "vdes", "namespaceinet_1_1vdes.html", "namespaceinet_1_1vdes" ],
     [ "maritimevde", "namespaceinet_1_1maritimevde.html", "namespaceinet_1_1maritimevde" ],
     [ "anonymous_namespace{MarineVdeSatObservation.cc}", "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html", [
       [ "readAddress", "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#af3d72fe0e1f9d4ff18d81587128b66b9", null ],
@@ -51,7 +59,6 @@ var namespaceinet =
       [ "vbfCoordinate", "namespaceinet_1_1anonymous__namespace_02UnderwaterForwarder_8cc_03.html#a51ea4aa8ac8f8f2927367cd3eb4b434d", null ],
       [ "MAX_VBF_COORDINATE_MM", "namespaceinet_1_1anonymous__namespace_02UnderwaterForwarder_8cc_03.html#a48aba254a0a0babf9d004a1541e5f1ff", null ]
     ] ],
-    [ "vdes", "namespaceinet_1_1vdes.html", "namespaceinet_1_1vdes" ],
     [ "anonymous_namespace{AcousticFamaFrameCodec.cc}", "namespaceinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03.html", "namespaceinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03" ],
     [ "anonymous_namespace{AcousticFamaMac.cc}", "namespaceinet_1_1anonymous__namespace_02AcousticFamaMac_8cc_03.html", [
       [ "ceilQuotient", "namespaceinet_1_1anonymous__namespace_02AcousticFamaMac_8cc_03.html#a3a42fcf68111e9c1373e32fcf457c689", null ],
@@ -86,6 +93,7 @@ var namespaceinet =
     [ "MarineDtnObservationSink", "classinet_1_1MarineDtnObservationSink.html", "classinet_1_1MarineDtnObservationSink" ],
     [ "MarineDtnMultiBearerGateway", "classinet_1_1MarineDtnMultiBearerGateway.html", "classinet_1_1MarineDtnMultiBearerGateway" ],
     [ "MarineUnifiedMultiBearerGateway", "classinet_1_1MarineUnifiedMultiBearerGateway.html", "classinet_1_1MarineUnifiedMultiBearerGateway" ],
+    [ "BridgeNmeaApp", "classinet_1_1BridgeNmeaApp.html", "classinet_1_1BridgeNmeaApp" ],
     [ "MarineBearerEvent", "classinet_1_1MarineBearerEvent.html", "classinet_1_1MarineBearerEvent" ],
     [ "MarineMultiBearerGateway", "classinet_1_1MarineMultiBearerGateway.html", "classinet_1_1MarineMultiBearerGateway" ],
     [ "MarineSatMultiBearerGateway", "classinet_1_1MarineSatMultiBearerGateway.html", "classinet_1_1MarineSatMultiBearerGateway" ],
@@ -121,6 +129,7 @@ var namespaceinet =
     [ "CooperativeDockApp", "classinet_1_1CooperativeDockApp.html", "classinet_1_1CooperativeDockApp" ],
     [ "CooperativeDockingVehicleApp", "classinet_1_1CooperativeDockingVehicleApp.html", "classinet_1_1CooperativeDockingVehicleApp" ],
     [ "CooperativePositionProbe", "classinet_1_1CooperativePositionProbe.html", "classinet_1_1CooperativePositionProbe" ],
+    [ "UnderwaterCarp", "classinet_1_1UnderwaterCarp.html", "classinet_1_1UnderwaterCarp" ],
     [ "UnderwaterObservationIndication", "classinet_1_1UnderwaterObservationIndication.html", "classinet_1_1UnderwaterObservationIndication" ],
     [ "UnderwaterForwarder", "classinet_1_1UnderwaterForwarder.html", "classinet_1_1UnderwaterForwarder" ],
     [ "UnderwaterRoutingHeaderSerializer", "classinet_1_1UnderwaterRoutingHeaderSerializer.html", "classinet_1_1UnderwaterRoutingHeaderSerializer" ],
@@ -154,6 +163,7 @@ var namespaceinet =
     [ "Define_Module", "namespaceinet.html#a83571a3b3a1cbdfa6712c131f60a7832", null ],
     [ "Define_Module", "namespaceinet.html#a0ac5ee4b603efe683b27b69926ed2210", null ],
     [ "Define_Module", "namespaceinet.html#aa0fc707e3c5305eed54a65e32f6c7e30", null ],
+    [ "Define_Module", "namespaceinet.html#aba9fd60fc40a57fb923664b51f66c0a1", null ],
     [ "Define_Module", "namespaceinet.html#ac44fc6330c2bc59754c436577454841c", null ],
     [ "Define_Module", "namespaceinet.html#a207c415d9f209f83c245d23e51391a9f", null ],
     [ "Define_Module", "namespaceinet.html#a3a090c4a17cad341d84d6bed2f1019c2", null ],
@@ -198,6 +208,7 @@ var namespaceinet =
     [ "Define_Module", "namespaceinet.html#aa606939c697fec3cfbc2d0e885dfbfac", null ],
     [ "Define_Module", "namespaceinet.html#aa9d98ddbe3441b7bdfdb1a80bd107c59", null ],
     [ "Define_Module", "namespaceinet.html#a7bdf8599c4e24e8632dfaad532b36144", null ],
+    [ "Define_Module", "namespaceinet.html#a57d811c317def326cc468921e8fe61a8", null ],
     [ "Define_Module", "namespaceinet.html#a6d14d0074a3f8546cf0ebac13b4f6bcd", null ],
     [ "Define_Module", "namespaceinet.html#a0ffcccb57f0df7155d8f8f94f5b95022", null ],
     [ "Define_Module", "namespaceinet.html#a4cc80916ed0232ab14ae074222ca7a97", null ],

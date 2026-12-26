@@ -1,0 +1,342 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>ShipCall</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">ShipCall</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_maritimeradio">ardora.showcases.maritimeradio</a></p>
+<h2 class="comptitle" style="float: left;">ShipCall</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.maritimeradio.ShipCall-type.png" width="654" height="296" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.applications.maritimeradio.RoutineDsc.html" title="caller : RoutineDsc
+
+One manual routine VHF call between two ships on channel 70.
+
+Source:
+caller: RoutineDsc {
+    @display(&quot;p=120,100&quot;);
+}" alt="caller : RoutineDsc
+
+One manual routine VHF call between two ships on channel 70.
+
+Source:
+caller: RoutineDsc {
+    @display(&quot;p=120,100&quot;);
+}" coords="88,127,160,179">
+<area shape="rect" href="ardora.applications.maritimeradio.RoutineDsc.html" title="callee : RoutineDsc
+
+One manual routine VHF call between two ships on channel 70.
+
+Source:
+callee: RoutineDsc {
+    @display(&quot;p=530,100&quot;);
+}" alt="callee : RoutineDsc
+
+One manual routine VHF call between two ships on channel 70.
+
+Source:
+callee: RoutineDsc {
+    @display(&quot;p=530,100&quot;);
+}" coords="498,127,570,179">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimeradio.ShipCall-usage.png" width="243" height="114" usemap="#ardora.showcases.maritimeradio.ShipCall-usage"/>
+<map id="ardora.showcases.maritimeradio.ShipCall-usage" name="ardora.showcases.maritimeradio.ShipCall-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimeradio.ShipCall.html" target="_parent" title="Network ShipCall" alt="" coords="80,6,154,33"/>
+<area shape="rect" id="node2" href="ardora.applications.maritimeradio.RoutineDsc.html" target="_parent" title="Simple Module RoutineDsc" alt="" coords="6,81,101,109"/>
+<area shape="rect" id="node3" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="125,81,237,109"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=650,250</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.mmsi</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Nine digit ship identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.peerMmsi</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.workingChannel</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Two-digit intership channel, 8 or 72.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.callTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.busyUntil</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>External occupation [0,busyUntil).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.operatorDelay</td>
+      <td>double</td>
+      <td>6s</td>
+      <td>
+<p>Time from decoding RQ to requesting BQ.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.able</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Otherwise reply unable to comply, reason busy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">caller</a>.loseFirstReplies</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>At the calling receiver, discard this many BQs.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.mmsi</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Nine digit ship identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.peerMmsi</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.workingChannel</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Two-digit intership channel, 8 or 72.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.callTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.busyUntil</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>External occupation [0,busyUntil).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.operatorDelay</td>
+      <td>double</td>
+      <td>6s</td>
+      <td>
+<p>Time from decoding RQ to requesting BQ.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.able</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Otherwise reply unable to comply, reason busy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">callee</a>.loseFirstReplies</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>At the calling receiver, discard this many BQs.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ShipCall</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=650,250&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">caller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RoutineDsc</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=120,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">callee</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RoutineDsc</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=530,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">caller</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">callee</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">callee</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; ">us</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">caller</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="showcases-maritimeradio-MaritimeRadio.ned.html">showcases/maritimeradio/MaritimeRadio.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

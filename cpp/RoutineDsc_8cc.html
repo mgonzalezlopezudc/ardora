@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ARDORA: ardora/applications/maritimevde -&gt; linklayer Relation</title>
+<title>ARDORA: ardora/applications/maritimeradio/RoutineDsc.cc File Reference</title>
 <link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
@@ -65,7 +65,7 @@ $(function() {
   </div>
 </div>
 <script type="text/javascript">
-$(function(){initNavTree('dir_542ea1a043833f6405f94a031b2b5b78.html','',''); });
+$(function(){initNavTree('RoutineDsc_8cc.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -90,8 +90,35 @@ $(function(){initNavTree('dir_542ea1a043833f6405f94a031b2b5b78.html','',''); });
 </div>
 </div>
 
+<div class="header">
+  <div class="headertitle"><div class="title">RoutineDsc.cc File Reference</div></div>
+</div><!--header-->
 <div class="contents">
-<h3>maritimevde &rarr; linklayer Relation</h3><table class="dirtab"><tr class="dirtab"><th class="dirtab">File in ardora/applications/maritimevde</th><th class="dirtab">Includes file in ardora/linklayer</th></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineMultiBearerGateway_8h.html">MarineMultiBearerGateway.h</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeSocket_8h.html">VdeSocket.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineSatMultiBearerGateway_8cc.html">MarineSatMultiBearerGateway.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_089cf8268b090bda19c27aa77490da39.html">sat</a>&#160;/&#160;<a class="el" href="VdeSatFrameCodec_8h.html">VdeSatFrameCodec.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineSatMultiBearerGateway_8cc.html">MarineSatMultiBearerGateway.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeTerUnsignedSegment_8h.html">VdeTerUnsignedSegment.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineVdeSatObservation_8cc.html">MarineVdeSatObservation.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_089cf8268b090bda19c27aa77490da39.html">sat</a>&#160;/&#160;<a class="el" href="VdeSatFrameCodec_8h.html">VdeSatFrameCodec.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineVdeSatObservation_8cc.html">MarineVdeSatObservation.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeSocket_8h.html">VdeSocket.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineVdeSatObservation_8cc.html">MarineVdeSatObservation.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeTerUnsignedSegment_8h.html">VdeTerUnsignedSegment.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineVdeTerGateway_8cc.html">MarineVdeTerGateway.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeSocket_8h.html">VdeSocket.h</a></td></tr><tr class="dirtab"><td class="dirtab"><a class="el" href="MarineVdeTerReceiver_8cc.html">MarineVdeTerReceiver.cc</a></td><td class="dirtab"><a class="el" href="dir_524ed7344d9a276f41d9fdac64359359.html">vdes</a>&#160;/&#160;<a class="el" href="dir_6808677687268c920c80e08ac1481521.html">ter</a>&#160;/&#160;<a class="el" href="VdeSocket_8h.html">VdeSocket.h</a></td></tr></table></div><!-- contents -->
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
+<code>#include &quot;inet/common/packet/Packet.h&quot;</code><br />
+<code>#include &quot;inet/common/packet/chunk/BytesChunk.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="RoutineDscCodec_8h_source.html">ardora/applications/maritimeradio/RoutineDscCodec.h</a>&quot;</code><br />
+</div><div class="textblock"><div class="dynheader">
+Include dependency graph for RoutineDsc.cc:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="RoutineDsc_8cc__incl.svg" width="830" height="224"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+</div><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:inet_3A_3Amaritimeradio_3A_3ARoutineDsc" id="r_inet_3A_3Amaritimeradio_3A_3ARoutineDsc"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1maritimeradio_1_1RoutineDsc.html">inet::maritimeradio::RoutineDsc</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:inet" id="r_inet"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet.html">inet</a></td></tr>
+<tr class="memitem:inet_3A_3Amaritimeradio" id="r_inet_3A_3Amaritimeradio"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1maritimeradio.html">inet::maritimeradio</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:afe875bc78fb8d6c9b5ad6242a6820126" id="r_afe875bc78fb8d6c9b5ad6242a6820126"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1maritimeradio.html#afe875bc78fb8d6c9b5ad6242a6820126">inet::maritimeradio::Define_Module</a> (<a class="el" href="classinet_1_1maritimeradio_1_1RoutineDsc.html">RoutineDsc</a>)</td></tr>
+</table>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>
@@ -104,7 +131,7 @@ $(function(){initNavTree('dir_542ea1a043833f6405f94a031b2b5b78.html','',''); });
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_fc07c4d3ef08263668aa3e83b19a291c.html">ardora</a></li><li class="navelem"><a href="dir_8867b25c449c2e7b8541264108379baa.html">applications</a></li><li class="navelem"><a href="dir_542ea1a043833f6405f94a031b2b5b78.html">maritimevde</a></li>
+    <li class="navelem"><a href="dir_fc07c4d3ef08263668aa3e83b19a291c.html">ardora</a></li><li class="navelem"><a href="dir_8867b25c449c2e7b8541264108379baa.html">applications</a></li><li class="navelem"><a href="dir_663aeec15ebd90a69764176e14bd2f9e.html">maritimeradio</a></li><li class="navelem"><a href="RoutineDsc_8cc.html">RoutineDsc.cc</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
   </ul>
 </div>

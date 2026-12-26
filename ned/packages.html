@@ -112,6 +112,14 @@ extend retention without refreshing that position. Set staleAfter, expireAfter
 and retentionTime in nondecreasing order.</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.HarbourReports" href="ardora.applications.ais.HarbourReports.html">HarbourReports</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A fixed station can publish DAC 001/FI 31 observations and <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 21
+reports on behalf of aids. Receivers reconstruct state from decoded bits only.</p>
+</td>
+   </tr>
 </table>
 <span id="ardora_applications_ais_measurement"> </span>
 <h2 class="subtitle">ardora.applications.ais.measurement</h2>
@@ -180,6 +188,14 @@ and nanosecond or finer simulation resolution.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Generates or consumes opaque synthetic records in the wired bundle example.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleLtpCla" href="ardora.applications.dtn.BundleLtpCla.html">BundleLtpCla</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A single unfragmented BPv7 bundle as one all-red LTP block over UDP.
+Both peers know the interval during which the bidirectional link is unavailable.</p>
 </td>
    </tr>
    <tr>
@@ -440,6 +456,78 @@ acknowledgement or a bundle admission is distinct from final shore delivery.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Submits local JANUS observations to the gateway UDP ingress without buffering.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimeradio"> </span>
+<h2 class="subtitle">ardora.applications.maritimeradio</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.CoastalBroadcast" href="ardora.applications.maritimeradio.CoastalBroadcast.html">CoastalBroadcast</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Repeat a single notice on a dedicated, scheduled broadcast service. Each
+output delivers the same bytes to one receiver through a delay-only link.
+The station serializes frames and refuses overlapping schedules.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.CoastalReceiver" href="ardora.applications.maritimeradio.CoastalReceiver.html">CoastalReceiver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Each receiver makes its own coverage, filtering and duplicate decisions.
+packet ordinals are one-based over all repeats heard on the input gate,
+including those sent before entry. Zero disables a scheduled fault.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeradio.RoutineDsc" href="ardora.applications.maritimeradio.RoutineDsc.html">RoutineDsc</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One manual routine VHF call between two ships on channel 70. The output
+carries a complete 640-bit sequence. Use delay-only connections to peers.
+First carrier check is at callTime. A negative callTime selects the callee.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimeservices"> </span>
+<h2 class="subtitle">ardora.applications.maritimeservices</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeservices.BridgeNmeaApp" href="ardora.applications.maritimeservices.BridgeNmeaApp.html">BridgeNmeaApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Experimental IEC 61162-450 bridge profile. A configured recorder makes
+this endpoint a sender. A listener checks each datagram before display.
+Only sentences with a simulation creation time contribute to mean display age.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeservices.MaritimeSafetyApp" href="ardora.applications.maritimeservices.MaritimeSafetyApp.html">MaritimeSafetyApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends complete S-124 exercise datasets over addressed terrestrial VDE segments.
+A request asks a named shore station for its current file using short data.
+The warning register survives a change of shore station.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimeservices.RouteExchangeApp" href="ardora.applications.maritimeservices.RouteExchangeApp.html">RouteExchangeApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Research model of route upload and application acknowledgement.
+Uses an ARDORA XML envelope and terrestrial VDE service. This does
+not implement the IEC REST, discovery or security interfaces.</p>
 </td>
    </tr>
 </table>
@@ -736,6 +824,15 @@ then leaves along the approach leg and releases the reservation.</p>
       <th class="name">Name</th>
       <th class="type">Type</th>
       <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterCarp" href="ardora.applications.underwaterrouting.UnderwaterCarp.html">UnderwaterCarp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Single-source CARP research profile for short acoustic trials. Each node has a
+fixed distance in hops from the sink. Only closer peers answer PING. Supply
+different reply delays for relays sharing a channel. Each train holds one record.</p>
+</td>
    </tr>
    <tr>
       <td><a title="ardora.applications.underwaterrouting.UnderwaterDbr" href="ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a></td>
@@ -2991,6 +3088,73 @@ the same vessel.</p>
 </td>
    </tr>
 </table>
+<span id="ardora_showcases_maritimeltp"> </span>
+<h2 class="subtitle">ardora.showcases.maritimeltp</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeltp.Transfer" href="ardora.showcases.maritimeltp.Transfer.html">Transfer</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Isolate the delay of feedback on a point-to-point IP link.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeltp.TransferApp" href="ardora.showcases.maritimeltp.TransferApp.html">TransferApp</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Same endpoint and bundle agent with one of three convergence layers.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimeradio"> </span>
+<h2 class="subtitle">ardora.showcases.maritimeradio</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeradio.CoastalWarnings" href="ardora.showcases.maritimeradio.CoastalWarnings.html">CoastalWarnings</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeradio.ShipCall" href="ardora.showcases.maritimeradio.ShipCall.html">ShipCall</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimeservices"> </span>
+<h2 class="subtitle">ardora.showcases.maritimeservices</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeservices.BridgeNetwork" href="ardora.showcases.maritimeservices.BridgeNetwork.html">BridgeNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Ship 0 exports its local AIS receptions onto its simulated bridge LAN.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeservices.WarningPassage" href="ardora.showcases.maritimeservices.WarningPassage.html">WarningPassage</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>A western control station and an eastern backup use separate terrestrial
+resources. The vessel starts in the western cell, pauses in the overlap,
+then crosses into the eastern cell.</p>
+</td>
+   </tr>
+</table>
 <span id="ardora_showcases_maritimeswarm"> </span>
 <h2 class="subtitle">ardora.showcases.maritimeswarm</h2>
 <table class="typestable">
@@ -3350,6 +3514,14 @@ delivery to shore.</p>
       <td>
 <p>A passenger ship rounds the Dique Barri&eacute; de la Maza and approaches the
 passenger quay. Both stations use one coordinator for AIS and terrestrial VDE.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.coruna.HarbourApproach" href="ardora.showcases.vdes.coruna.HarbourApproach.html">HarbourApproach</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Capture the reports actually received at the ship, including broadcasts
+unrelated to the inbound ship's own position reporting.</p>
 </td>
    </tr>
 </table>

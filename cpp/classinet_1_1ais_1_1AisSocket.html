@@ -116,6 +116,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9ec555b04efd198bb664179db13a2ed2" id="r_a9ec555b04efd198bb664179db13a2ed2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ec555b04efd198bb664179db13a2ed2">setCallback</a> (<a class="el" href="classinet_1_1ais_1_1AisSocket_1_1Callback.html">Callback</a> *value)</td></tr>
 <tr class="memitem:a57fdd6729902bb883fae1ca3d3c1125f" id="r_a57fdd6729902bb883fae1ca3d3c1125f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57fdd6729902bb883fae1ca3d3c1125f">bind</a> ()</td></tr>
 <tr class="memitem:ab5c6c23c13a0452558640748ecb55c56" id="r_ab5c6c23c13a0452558640748ecb55c56"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5c6c23c13a0452558640748ecb55c56">broadcast</a> (uint32_t dac, uint32_t fi, const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
+<tr class="memitem:a5ea2ab7bc03cdbdb43cf672c0d93e218" id="r_a5ea2ab7bc03cdbdb43cf672c0d93e218"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ea2ab7bc03cdbdb43cf672c0d93e218">broadcastAid</a> (uint32_t aidMmsi, const std::vector&lt; bool &gt; &amp;body)</td></tr>
 <tr class="memitem:a731dfa47b832ac592ba9d6b399ff524d" id="r_a731dfa47b832ac592ba9d6b399ff524d"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a731dfa47b832ac592ba9d6b399ff524d">broadcastSafety</a> (const std::string &amp;text)</td></tr>
 <tr class="memitem:a6df6a33d3c00e5a0ff29183c91274ec7" id="r_a6df6a33d3c00e5a0ff29183c91274ec7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6df6a33d3c00e5a0ff29183c91274ec7">addressedBinary</a> (uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
 <tr class="memitem:a0c120f770f2a15e78d0554d872533617" id="r_a0c120f770f2a15e78d0554d872533617"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c120f770f2a15e78d0554d872533617">addressedSafety</a> (uint32_t destination, uint32_t sequence, const std::string &amp;text)</td></tr>
@@ -234,6 +235,28 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Copy the application bytes with their designated area code and function identifier. Return the ID used by <a class="el" href="classinet_1_1ais_1_1AisSocket_1_1Callback.html#a5491e25053af2adb5d1a7c3cfdb228d1">Callback::broadcastCompleted()</a>. </p>
+
+</div>
+</div>
+<a id="a5ea2ab7bc03cdbdb43cf672c0d93e218" name="a5ea2ab7bc03cdbdb43cf672c0d93e218"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ea2ab7bc03cdbdb43cf672c0d93e218">&#9670;&#160;</a></span>broadcastAid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::ais::AisSocket::broadcastAid </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>aidMmsi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; bool &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>body</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Submit a base-length Message 21 from a fixed station, without the name extension. </p>
 
 </div>
 </div>

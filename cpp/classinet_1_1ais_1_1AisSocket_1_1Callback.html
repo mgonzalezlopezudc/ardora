@@ -99,7 +99,7 @@ $(function(){initNavTree('classinet_1_1ais_1_1AisSocket_1_1Callback.html','','cl
 <div class="dynheader">
 Inheritance diagram for inet::ais::AisSocket::Callback:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1ais_1_1AisSocket_1_1Callback__inherit__graph.svg" width="244" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1ais_1_1AisSocket_1_1Callback__inherit__graph.svg" width="451" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -111,6 +111,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a8a2af7391a33d39c3d87d344ad513ca0" id="r_a8a2af7391a33d39c3d87d344ad513ca0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a2af7391a33d39c3d87d344ad513ca0">addressedCompleted</a> (uint64_t requestId, AisServiceResult result)</td></tr>
 <tr class="memitem:a964dc4078b0a3d41b1e27780ed7b9dfa" id="r_a964dc4078b0a3d41b1e27780ed7b9dfa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a964dc4078b0a3d41b1e27780ed7b9dfa">addressedReceived</a> (const AisAddressedMessage &amp;message, int frequency)</td></tr>
 <tr class="memitem:aff10954d429ade7508b99fcb015a51f5" id="r_aff10954d429ade7508b99fcb015a51f5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff10954d429ade7508b99fcb015a51f5">safetyBroadcastReceived</a> (const AisSafetyBroadcast &amp;message, int frequency)</td></tr>
+<tr class="memitem:a072e108e4b6b5a8fe25f19e6fc3b0168" id="r_a072e108e4b6b5a8fe25f19e6fc3b0168"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a072e108e4b6b5a8fe25f19e6fc3b0168">aidReceived</a> (const AisRelayPayload &amp;message, int frequency)</td></tr>
 <tr class="memitem:a91da69831de41a1e32c105ff226f2000" id="r_a91da69831de41a1e32c105ff226f2000"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91da69831de41a1e32c105ff226f2000">broadcastReceived</a> (const AisBinaryBroadcast &amp;message, int frequency)=0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -199,6 +200,36 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Inspect a borrowed addressed message delivered to this station. </p>
+
+</div>
+</div>
+<a id="a072e108e4b6b5a8fe25f19e6fc3b0168" name="a072e108e4b6b5a8fe25f19e6fc3b0168"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a072e108e4b6b5a8fe25f19e6fc3b0168">&#9670;&#160;</a></span>aidReceived()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::ais::AisSocket::Callback::aidReceived </td>
+          <td>(</td>
+          <td class="paramtype">const AisRelayPayload &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Message 21 retains the logical bit representation used by the relay. </p>
 
 </div>
 </div>

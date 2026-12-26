@@ -2,10 +2,11 @@ var searchData=
 [
   ['quality_0',['quality',['../structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html#aa3e2089c40f4a973892ba4a35be497fd',1,'inet::vdes::ter::VdeTerReceiveSession::Frame']]],
   ['quartercircle_1',['quarterCircle',['../namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#af4b6758eec4cba31f10a0d4d686d0ded',1,'inet::vdes::asm_::anonymous_namespace{AsmDeliveryMessageSerializer.cc}']]],
-  ['queued_2',['QUEUED',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a2a1f09f166e9fbbd4ec93a0a7b958dff',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
-  ['queuedchargelimit_3',['queuedChargeLimit',['../classinet_1_1CooperativeDockApp.html#a2c4b86047223cadf4e177cbaa39081d0',1,'inet::CooperativeDockApp']]],
-  ['queuedrecord_4',['QueuedRecord',['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html',1,'inet::MarineObservationGateway']]],
-  ['queuesignal_5',['queueSignal',['../classinet_1_1CooperativeDockApp.html#a3dcb9ed2b5ac1e54513c64949267dc5b',1,'inet::CooperativeDockApp']]],
-  ['queuetimer_6',['queueTimer',['../classinet_1_1CooperativeDockApp.html#a3cf99e248c844a73420b234655fb4708',1,'inet::CooperativeDockApp']]],
-  ['quotaseconds_7',['quotaSeconds',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a7551045d12921d6f287f2fa0ecc82712',1,'inet::vdes::sat::anonymous_namespace{VdeSatShortAccess.cc}']]]
+  ['query_2',['query',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03.html#a03ec49e8b0364f608a6f037f22083b6d',1,'inet::vdes::ter::anonymous_namespace{MaritimeSafetyApp.cc}']]],
+  ['queued_3',['QUEUED',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a2a1f09f166e9fbbd4ec93a0a7b958dff',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
+  ['queuedchargelimit_4',['queuedChargeLimit',['../classinet_1_1CooperativeDockApp.html#a2c4b86047223cadf4e177cbaa39081d0',1,'inet::CooperativeDockApp']]],
+  ['queuedrecord_5',['QueuedRecord',['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html',1,'inet::MarineObservationGateway']]],
+  ['queuesignal_6',['queueSignal',['../classinet_1_1CooperativeDockApp.html#a3dcb9ed2b5ac1e54513c64949267dc5b',1,'inet::CooperativeDockApp']]],
+  ['queuetimer_7',['queueTimer',['../classinet_1_1CooperativeDockApp.html#a3cf99e248c844a73420b234655fb4708',1,'inet::CooperativeDockApp']]],
+  ['quotaseconds_8',['quotaSeconds',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a7551045d12921d6f287f2fa0ecc82712',1,'inet::vdes::sat::anonymous_namespace{VdeSatShortAccess.cc}']]]
 ];

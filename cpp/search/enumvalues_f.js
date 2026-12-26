@@ -13,10 +13,12 @@ var searchData=
   ['repeat_5fobservation_10',['REPEAT_OBSERVATION',['../classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba543bb00f5f5a56bed089f287b5c3763a',1,'inet::janus::JanusMac']]],
   ['repeat_5fsent_11',['REPEAT_SENT',['../classinet_1_1janus_1_1JanusMac.html#a6cae10bb0600f10a34044afad14212f6a5c5932d106c79e1051ee4e458b0574a0',1,'inet::janus::JanusMac']]],
   ['repeat_5funavailable_12',['REPEAT_UNAVAILABLE',['../classinet_1_1janus_1_1JanusMac.html#a6cae10bb0600f10a34044afad14212f6a2e195d3b1aa398dbc0f4115618470997',1,'inet::janus::JanusMac']]],
-  ['request_13',['REQUEST',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a23932beb24756fe89891c1e6f2b2a541',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
-  ['requested_14',['REQUESTED',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002a09da9412a362459c3297de3e2b15f1ce',1,'inet::CooperativeDockingVehicleApp']]],
-  ['reserved_15',['RESERVED',['../classinet_1_1CooperativeDockApp.html#acf7e9457c33837aeb629f701d7d6d2ada451a6c9526f2ee7a981ba841ea11fc90',1,'inet::CooperativeDockApp']]],
-  ['residual_5fexceeded_16',['RESIDUAL_EXCEEDED',['../classinet_1_1RuntimeRangePositionEstimator.html#a144cd123a009dc762cfe07ef9b382920afe18d670fb64a9b80085ffb3d9a275d4',1,'inet::RuntimeRangePositionEstimator']]],
-  ['routing_5fdeleted_17',['ROUTING_DELETED',['../classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf',1,'inet::dtn::BundleStore']]],
-  ['rts_5fpending_18',['RTS_PENDING',['../classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82aaa71d186eb7752b508c3a1739297e712',1,'inet::AcousticFamaMac']]]
+  ['report_13',['REPORT',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03.html#a7f2b91b22abace724a746577a00346d9af44bd2899a7be9d290d3901790ef069a',1,'inet::dtn::anonymous_namespace{BundleLtpCla.cc}']]],
+  ['report_5fack_14',['REPORT_ACK',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleLtpCla_8cc_03.html#a7f2b91b22abace724a746577a00346d9a5e56659c4721fe096e1fb37b2bd1b313',1,'inet::dtn::anonymous_namespace{BundleLtpCla.cc}']]],
+  ['request_15',['REQUEST',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a23932beb24756fe89891c1e6f2b2a541',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
+  ['requested_16',['REQUESTED',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002a09da9412a362459c3297de3e2b15f1ce',1,'inet::CooperativeDockingVehicleApp']]],
+  ['reserved_17',['RESERVED',['../classinet_1_1CooperativeDockApp.html#acf7e9457c33837aeb629f701d7d6d2ada451a6c9526f2ee7a981ba841ea11fc90',1,'inet::CooperativeDockApp']]],
+  ['residual_5fexceeded_18',['RESIDUAL_EXCEEDED',['../classinet_1_1RuntimeRangePositionEstimator.html#a144cd123a009dc762cfe07ef9b382920afe18d670fb64a9b80085ffb3d9a275d4',1,'inet::RuntimeRangePositionEstimator']]],
+  ['routing_5fdeleted_19',['ROUTING_DELETED',['../classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf',1,'inet::dtn::BundleStore']]],
+  ['rts_5fpending_20',['RTS_PENDING',['../classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82aaa71d186eb7752b508c3a1739297e712',1,'inet::AcousticFamaMac']]]
 ];

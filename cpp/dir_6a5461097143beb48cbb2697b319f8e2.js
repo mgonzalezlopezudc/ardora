@@ -10,5 +10,6 @@ var dir_6a5461097143beb48cbb2697b319f8e2 =
     [ "AisReporting.cc", "AisReporting_8cc.html", "AisReporting_8cc" ],
     [ "AisReporting.h", "AisReporting_8h.html", null ],
     [ "AisVesselTracker.cc", "AisVesselTracker_8cc.html", "AisVesselTracker_8cc" ],
-    [ "AisVesselTracker.h", "AisVesselTracker_8h.html", "AisVesselTracker_8h" ]
+    [ "AisVesselTracker.h", "AisVesselTracker_8h.html", "AisVesselTracker_8h" ],
+    [ "HarbourReports.cc", "HarbourReports_8cc.html", "HarbourReports_8cc" ]
 ];

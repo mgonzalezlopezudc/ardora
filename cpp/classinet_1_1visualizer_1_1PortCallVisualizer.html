@@ -108,6 +108,8 @@ Collaboration diagram for inet::visualizer::PortCallVisualizer:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:ab8df3cffff962f05f6bec7b9e85e8513" id="r_ab8df3cffff962f05f6bec7b9e85e8513"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8df3cffff962f05f6bec7b9e85e8513">initialize</a> () override</td></tr>
+<tr class="memitem:acf46f56c108761e03dfe1b2adf319570" id="r_acf46f56c108761e03dfe1b2adf319570"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf46f56c108761e03dfe1b2adf319570">receiveSignal</a> (cComponent *, simsignal_t signal, const char *text, <a class="el" href="classcObject.html">cObject</a> *) override</td></tr>
+<tr class="memitem:acc2731578fab7b05a5b9eec02614afc2" id="r_acc2731578fab7b05a5b9eec02614afc2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc2731578fab7b05a5b9eec02614afc2">receiveSignal</a> (cComponent *, simsignal_t, intval_t count, <a class="el" href="classcObject.html">cObject</a> *) override</td></tr>
 <tr class="memitem:ada6bd4c2498030a873d429f8b70d6dc9" id="r_ada6bd4c2498030a873d429f8b70d6dc9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada6bd4c2498030a873d429f8b70d6dc9">preDelete</a> (cComponent *root) override</td></tr>
 <tr class="memitem:ac31dee1a691ec3c26e42f0851db0ce3b" id="r_ac31dee1a691ec3c26e42f0851db0ce3b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac31dee1a691ec3c26e42f0851db0ce3b">receiveSignal</a> (cComponent *source, simsignal_t signal, <a class="el" href="classcObject.html">cObject</a> *value, <a class="el" href="classcObject.html">cObject</a> *) override</td></tr>
 <tr class="memitem:ad58383d2386a494cb11104fa62a0a2fa" id="r_ad58383d2386a494cb11104fa62a0a2fa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad58383d2386a494cb11104fa62a0a2fa">refreshDisplay</a> () const override</td></tr>
@@ -163,8 +165,86 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="acf46f56c108761e03dfe1b2adf319570" name="acf46f56c108761e03dfe1b2adf319570"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf46f56c108761e03dfe1b2adf319570">&#9670;&#160;</a></span>receiveSignal() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::visualizer::PortCallVisualizer::receiveSignal </td>
+          <td>(</td>
+          <td class="paramtype">cComponent *</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simsignal_t</td>          <td class="paramname"><span class="paramname"><em>signal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acc2731578fab7b05a5b9eec02614afc2" name="acc2731578fab7b05a5b9eec02614afc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc2731578fab7b05a5b9eec02614afc2">&#9670;&#160;</a></span>receiveSignal() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::visualizer::PortCallVisualizer::receiveSignal </td>
+          <td>(</td>
+          <td class="paramtype">cComponent *</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simsignal_t</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">intval_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac31dee1a691ec3c26e42f0851db0ce3b" name="ac31dee1a691ec3c26e42f0851db0ce3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac31dee1a691ec3c26e42f0851db0ce3b">&#9670;&#160;</a></span>receiveSignal()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac31dee1a691ec3c26e42f0851db0ce3b">&#9670;&#160;</a></span>receiveSignal() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['point_0',['Point',['../namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeCanvasVisualizer_8cc_03.html#a36ea3b4bbdad12ac23fe6d953ff1e0cb',1,'inet::visualizer::anonymous_namespace{MaritimeCanvasVisualizer.cc}']]],
-  ['position_1',['Position',['../structinet_1_1VbfHop.html#a403c2dbe07a9491161effe034ca5bb4c',1,'inet::VbfHop::Position'],['../namespaceinet_1_1anonymous__namespace_02UnderwaterForwarder_8cc_03.html#a2ab9714532077aeef86634eb9983e65d',1,'inet::anonymous_namespace{UnderwaterForwarder.cc}::Position']]]
+  ['matrix_0',['Matrix',['../namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#a285a3206b580ff8aa19f8bb2fca6010e',1,'inet::anonymous_namespace{UnderwaterSensorFusion.cc}']]],
+  ['mitdma_1',['Mitdma',['../namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a9b1c8110c1a6a14716c71f1891423d55',1,'inet::vdes::asm_::anonymous_namespace{AsmMac.cc}']]],
+  ['motion_2',['Motion',['../classinet_1_1ais_1_1AisReporting.html#a3b3429c59c551d7ac948c5aba56beb6b',1,'inet::ais::AisReporting']]]
 ];

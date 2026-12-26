@@ -11,6 +11,8 @@ var dir_8867b25c449c2e7b8541264108379baa =
     [ "maritimedtn", "dir_0bc8db7e4096c5d4d21ca04001cadbe6.html", "dir_0bc8db7e4096c5d4d21ca04001cadbe6" ],
     [ "maritimedtnvde", "dir_9c4a1a9242ba44fd1c6af647a3115683.html", "dir_9c4a1a9242ba44fd1c6af647a3115683" ],
     [ "maritimejanus", "dir_383ecc26cd1745bfe7f07c2da70cb2d0.html", "dir_383ecc26cd1745bfe7f07c2da70cb2d0" ],
+    [ "maritimeradio", "dir_663aeec15ebd90a69764176e14bd2f9e.html", "dir_663aeec15ebd90a69764176e14bd2f9e" ],
+    [ "maritimeservices", "dir_bd3e6271be36368fe59dc706ff0fd217.html", "dir_bd3e6271be36368fe59dc706ff0fd217" ],
     [ "maritimevde", "dir_542ea1a043833f6405f94a031b2b5b78.html", "dir_542ea1a043833f6405f94a031b2b5b78" ],
     [ "maritimevderecording", "dir_21238dc9fea9af04e342f87ec55516b5.html", "dir_21238dc9fea9af04e342f87ec55516b5" ],
     [ "ranging", "dir_f3d27d96de60ce60212dc680f7c74b13.html", "dir_f3d27d96de60ce60212dc680f7c74b13" ],

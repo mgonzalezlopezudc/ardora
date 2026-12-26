@@ -123,5 +123,6 @@ var searchData=
   ['roundstart_120',['roundStart',['../classinet_1_1AcousticToneAccessMac.html#ad1bf379a342193e3eb15457cc1561e76',1,'inet::AcousticToneAccessMac']]],
   ['routingdeletionexpiry_121',['routingDeletionExpiry',['../structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a7aa907ae9e2bbcab18dd05b343399e9e',1,'inet::dtn::BundleProtocolAgent::ForwardingRecord']]],
   ['rows_122',['rows',['../classinet_1_1CooperativeFleetTaskApp.html#a931a486edda776d02d168a8a6f831d65',1,'inet::CooperativeFleetTaskApp::rows'],['../structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a79bfb14f023e491496c00d97a1b9029a',1,'inet::vdes::sat::VdeSatDataSession::rows'],['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html#ab7e2c4522b616742e6fb99738dd7c26a',1,'inet::physicallayer::AcousticChannelData::LoadLimits::rows']]],
-  ['rtsslot_123',['rtsSlot',['../structinet_1_1AcousticFamaMac_1_1Grant.html#a735303086d3002183a1f7ca5c9cb8a6b',1,'inet::AcousticFamaMac::Grant']]]
+  ['rq_123',['RQ',['../namespaceinet_1_1maritimeradio.html#a2ea2eea16582cb2e63988278c34a8671',1,'inet::maritimeradio']]],
+  ['rtsslot_124',['rtsSlot',['../structinet_1_1AcousticFamaMac_1_1Grant.html#a735303086d3002183a1f7ca5c9cb8a6b',1,'inet::AcousticFamaMac::Grant']]]
 ];

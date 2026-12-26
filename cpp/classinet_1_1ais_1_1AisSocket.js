@@ -5,6 +5,7 @@ var classinet_1_1ais_1_1AisSocket =
     [ "addressedSafety", "classinet_1_1ais_1_1AisSocket.html#a0c120f770f2a15e78d0554d872533617", null ],
     [ "bind", "classinet_1_1ais_1_1AisSocket.html#a57fdd6729902bb883fae1ca3d3c1125f", null ],
     [ "broadcast", "classinet_1_1ais_1_1AisSocket.html#ab5c6c23c13a0452558640748ecb55c56", null ],
+    [ "broadcastAid", "classinet_1_1ais_1_1AisSocket.html#a5ea2ab7bc03cdbdb43cf672c0d93e218", null ],
     [ "broadcastSafety", "classinet_1_1ais_1_1AisSocket.html#a731dfa47b832ac592ba9d6b399ff524d", null ],
     [ "close", "classinet_1_1ais_1_1AisSocket.html#ab6bfe1b38f635b7dd6805f2c0c9bc272", null ],
     [ "destroy", "classinet_1_1ais_1_1AisSocket.html#ab738613c388fbe0069ee6dd83d850efc", null ],

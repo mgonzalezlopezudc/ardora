@@ -9,6 +9,13 @@ var namespaceinet_1_1ais =
       [ "retainNonzero", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisVesselTracker_8cc_03.html#aaea0e45c3ad05bbf7c377d334c9c5188", null ],
       [ "retainText", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisVesselTracker_8cc_03.html#af9b6921b5f08f6c0059bb7fef227808e", null ]
     ] ],
+    [ "anonymous_namespace{HarbourReports.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html", [
+      [ "aidBody", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html#a55e649468b5132182f21e18820405254", null ],
+      [ "integer", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html#a3a6366a2152398eb02b4c85078149f7d", null ],
+      [ "number", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html#af5a13221f60c06d8b0139df7ce0613a9", null ],
+      [ "readSignedField", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html#a261d2b5d1a1d61878e715058e465944c", null ],
+      [ "weatherData", "namespaceinet_1_1ais_1_1anonymous__namespace_02HarbourReports_8cc_03.html#af964ae44924bbcbffb219ac584d4860a", null ]
+    ] ],
     [ "anonymous_namespace{AisMeasurementObserver.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMeasurementObserver_8cc_03.html", [
       [ "csv", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMeasurementObserver_8cc_03.html#a20f055b9a951a06ca197f7f104e1eae4", null ],
       [ "frequencyInHz", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMeasurementObserver_8cc_03.html#afc2ef1e453ce62acf4eca42621e7a78c", null ],
@@ -92,6 +99,7 @@ var namespaceinet_1_1ais =
     [ "AisNmeaRecorder", "classinet_1_1ais_1_1AisNmeaRecorder.html", "classinet_1_1ais_1_1AisNmeaRecorder" ],
     [ "AisReporting", "classinet_1_1ais_1_1AisReporting.html", "classinet_1_1ais_1_1AisReporting" ],
     [ "AisVesselTracker", "classinet_1_1ais_1_1AisVesselTracker.html", "classinet_1_1ais_1_1AisVesselTracker" ],
+    [ "HarbourReports", "classinet_1_1ais_1_1HarbourReports.html", "classinet_1_1ais_1_1HarbourReports" ],
     [ "AisMeasurementObserver", "classinet_1_1ais_1_1AisMeasurementObserver.html", "classinet_1_1ais_1_1AisMeasurementObserver" ],
     [ "AisClassACadence", "structinet_1_1ais_1_1AisClassACadence.html", "structinet_1_1ais_1_1AisClassACadence" ],
     [ "AisClassBSoCadence", "structinet_1_1ais_1_1AisClassBSoCadence.html", "structinet_1_1ais_1_1AisClassBSoCadence" ],
@@ -117,6 +125,7 @@ var namespaceinet_1_1ais =
     [ "Define_Module", "namespaceinet_1_1ais.html#a7f11a37b1f472c1b341d40cb6dfb69d0", null ],
     [ "Define_Module", "namespaceinet_1_1ais.html#a4144b81b51daf5b8a427ac959bfb78a3", null ],
     [ "Define_Module", "namespaceinet_1_1ais.html#a110748de95c610a1c33d50e498964e67", null ],
+    [ "Define_Module", "namespaceinet_1_1ais.html#abe05be1c57a2b0f6bb60af20bb828ec2", null ],
     [ "encodeAisFrame", "group__maritime__ais.html#gae2143881d59a367f2bc09f64faec5dc1", null ],
     [ "fitsAisSlots", "group__maritime__ais.html#ga4f7eca9787a24287e156b83c129c99cd", null ],
     [ "Register_Abstract_Class", "namespaceinet_1_1ais.html#af74d86084ba3f9fd900dbf88149bd009", null ],

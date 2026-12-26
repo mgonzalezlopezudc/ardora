@@ -46,6 +46,9 @@ of range. Choose a part of the network to follow.
 * **At the buoy**, learn to :doc:`store data between contacts <ch-bundles>`
   and :doc:`choose a path to shore <ch-observations>`. Finish by
   :doc:`measuring how long the display stays fresh <freshness>`.
+* **In port**, :doc:`follow a warning from issue to cancellation
+  <maritime-services>`. Then :doc:`compare the models with field data
+  <measured-links>` before applying the results elsewhere.
 
 .. toctree::
    :maxdepth: 1
@@ -56,6 +59,7 @@ of range. Choose a part of the network to follow.
    horizon
    ch-ais
    ch-vdes
+   maritime-services
    water-column
    ch-acoustic
    sharing
@@ -65,6 +69,7 @@ of range. Choose a part of the network to follow.
    ch-bundles
    ch-observations
    freshness
+   measured-links
 
 How long did delivery take, and how old is the reading?
 -------------------------------------------------------

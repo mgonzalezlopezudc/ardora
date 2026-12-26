@@ -117,6 +117,14 @@ real-time run.</p>
 sentences received over UDP.</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.coruna.HarbourApproach" href="ardora.showcases.vdes.coruna.HarbourApproach.html">HarbourApproach</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Capture the reports actually received at the ship, including broadcasts
+unrelated to the inbound ship's own position reporting.</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -154,7 +162,7 @@ sentences received over UDP.</p>
       <td>string</td>
       <td>""</td>
       <td>
-<p>Path to the station containing the reporting and mac submodules.</p>
+<p>Path to an AIS or VDES station with reporting and either mac or aisMac.</p>
 </td>
    </tr>
    <tr class="local">
@@ -218,7 +226,7 @@ sentences received over UDP.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisNmeaRecorder</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">stationModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the station containing the reporting and mac submodules.
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">stationModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to an AIS or VDES station with reporting and either mac or aisMac.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">outputFile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional binary output file for the NMEA sentences. Empty keeps signal output only.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">recordOwnReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Include own transmissions as AIVDO sentences alongside received AIVDM sentences.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">ais</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">AisNmeaRecorder</span><span style="color: #1a1a1a; font-style: italic; ">);

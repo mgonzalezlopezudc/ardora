@@ -134,3 +134,32 @@ reply, the timeout allowance, the exercise query and its trigger are
 model choices. The two stations do not transfer the session between
 them. The test makes no claim about continuous service or automatic
 discovery of warnings that the ship has never received.
+
+## Priority under load
+
+The crossing checker also runs `Congested`, `Priority` and their
+`Deadline` variants. The eastern station has only lane 3. Its first
+announcement in frame 162 grants frame 163. After use, ARDORA holds
+the lane through the next three frames for acknowledgement history.
+The next announcement can therefore occur in frame 166 for data in
+167. The 60 s runs use frames 162, 166, 170 and 174, all at slot 72.
+Two grant intervals span eight frames of 2.4 s each.
+
+The shore socket numbers requests on submission. The MAC assigns
+transaction sequences in grant order. In `Priority`, request 4 must
+therefore carry sequence 1. The checker compares the serialized blocks
+and sequence at the ship as well as the request ID completed at shore.
+In the 13 s runs it checks the exact expiry time of each unsent request
+and rejects any extra burst, delivery or change to the warning register.
+
+[The queue fixture](VdeTerDownlinkPriority.test) introduces two expedited
+requests while a grant is outstanding. It checks that this transfer goes
+first and each class keeps its submission order. A ship and a shore
+broadcast each receive an invalid-data result for the expedited mode.
+
+[ITU-R M.2092-2](https://www.itu.int/rec/R-REC-M.2092-2-202602-I/en)
+Annex 4 §5 places priority and congestion handling in the link layer.
+Section 4.28.4 and Figure 35 describe the addressed downlink. The two
+queue classes, reply preference and test deadlines are ARDORA choices.
+No priority field is added to Message 90. Neither the bulletin priority
+nor the equipment's precedence among AIS, ASM and VDE changes.

@@ -136,6 +136,43 @@ a gap with no selected controller do not trigger it. The station
 returns one configured file. A ship with several warnings cannot
 assume that this file covers them all.
 
+Which two transfers get through?
+--------------------------------
+
+In ``CongestedDeadline`` the eastern station has one data lane and
+four requests for the same ship. The first three repeat the original
+warning. The fourth answers the ship's query with the cancellation.
+Each eastern request expires 13 seconds after submission.
+
+Run ``PriorityDeadline`` on the same passage. The only change is
+``*.shore[1].terApp.expediteReplies = true``. The station gives the
+requested file the next available grant. Watch the ship's display
+at 402.666 s, then compare the final station and ship counters.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 34 34
+
+   * - Observation
+     - ``CongestedDeadline``
+     - ``PriorityDeadline``
+   * - Eastern transfers confirmed
+     - 2 of 4
+     - 2 of 4
+   * - Files delivered
+     - Two repeats
+     - One repeat and the cancellation
+   * - Warning at 720 s
+     - Active
+     - Cleared
+
+The same completion count can hide different information aboard.
+With the usual 60-second lifetime, ``Congested`` and ``Priority``
+both finish all four transfers. Priority advances cancellation by
+19.2 seconds and delays two repeats. The policy is off by default.
+It favours the configured reply file whatever its contents, so a
+steady stream of queries could delay other traffic indefinitely.
+
 Check what the bridge received
 ------------------------------
 

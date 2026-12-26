@@ -134,6 +134,41 @@ def handover(directory, mode):
         print(f"{config} queries {queries}, eastern replies {east}, stale for {(cleared or 720) - 280:.3f} s")
 
 
+def congestion(directory, mode):
+    ship = "ship.terApp"
+    east = "shore[1].terApp"
+    size = 3 * (HERE / "issue.gml").stat().st_size + (HERE / "cancel.gml").stat().st_size
+    # Request 4 is the requested cancellation. Verify which submissions
+    # succeeded even when both policies have the same completion count.
+    for config, order, expired, cleared in [
+        ("Congested", [1, 2, 3, 4], [], 421.865834100530),
+        ("Priority", [1, 4, 2, 3], [], 402.665834650644),
+        ("CongestedDeadline", [1, 2], [3, 4], None),
+        ("PriorityDeadline", [1, 4], [2, 3], 402.665834650644),
+        ("Congested-wide", [1, 2, 3, 4], [], 407.492501164361),
+        ("Priority-wide", [1, 4, 2, 3], [], 397.892501468572),
+    ]:
+        options = ["--*.shore[1].terMac.uplinkLanes=5"] if config.endswith("-wide") else []
+        result = run(directory, mode, config, 720, "--cmdenv-log-prefix=%t %M ", *options)
+        compare(result, "shore[0].terApp", requestsSubmitted=2, requestsSucceeded=1)
+        compare(result, east, requestsSubmitted=4, requestsSucceeded=len(order), datasetBytesSubmitted=size)
+        withdrawn = int(cleared is not None)
+        compare(result, ship, queryCount=1, requestsSucceeded=1, warningsAccepted=1,
+                datasetsReceived=1 + len(order), ignoredDatasets=len(order) - withdrawn,
+                warningsActive=1 - withdrawn, cancellationsAccepted=withdrawn,
+                lastProvider=2240002 if withdrawn else 2240001,
+                secondsWithWarning=(cleared or 720) - 123.892500667128)
+        if cleared is None:
+            require((ship, "lastCancellationSeconds") not in result, f"{config} unexpected cancellation")
+        else:
+            compare(result, ship, lastCancellationSeconds=cleared)
+        log = (directory / config / "run.log").read_text().splitlines()
+        outcomes = [line.split() for line in log if "WarningPassage.shore[1].terApp VDE service request " in line]
+        expected = [(i, 0) for i in order] + [(i, 3) for i in expired]
+        require([(int(row[5]), int(row[-1])) for row in outcomes] == expected, f"{config} outcomes {outcomes}")
+        print(f"{config} confirmed {order}, expired {expired}, stale for {(cleared or 720) - 280:.3f} s")
+
+
 def routes(directory, mode):
     for config, receipts in [("Routes", 2), ("NoReceipt", 0)]:
         result = run(directory, mode, config, 190)
@@ -243,10 +278,11 @@ def main():
             etree.XMLSchema(file=str(args.schema)).assertValid(etree.parse(str(path)))
     warnings(directory, args.mode)
     handover(directory, args.mode)
+    congestion(directory, args.mode)
     routes(directory, args.mode)
     bridge(directory, args.mode)
     boundaries(directory, args.mode)
-    print(f"Passed 18 scenarios, the 65535-byte boundary and 2 rejection controls in {args.mode}")
+    print(f"Passed 24 scenarios, the 65535-byte boundary and 2 rejection controls in {args.mode}")
 
 
 if __name__ == "__main__":

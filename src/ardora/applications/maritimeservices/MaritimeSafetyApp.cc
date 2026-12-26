@@ -107,7 +107,7 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback, pu
     int64_t bytes = 0;
     std::string display;
 
-    void submit(uint32_t destination, const std::string& file)
+    void submit(uint32_t destination, const std::string& file, bool expedited = false)
     {
         const simtime_t expiry = simTime() + par("lifetime");
         if (file.empty()) {
@@ -116,7 +116,10 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback, pu
         }
         else {
             auto data = readSegment(file);
-            socket.sendSegment(destination, data, expiry);
+            if (expedited)
+                socket.sendExpeditedDownlink(destination, data, expiry);
+            else
+                socket.sendSegment(destination, data, expiry);
             bytes += data.size();
         }
         submitted++;
@@ -207,7 +210,8 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback, pu
         for (size_t i = 0; i < query.size(); ++i)
             if (data.getPayload(i) != query[i])
                 return;
-        submit(data.getSourceId(), segmentPath(par("latestFile"), par("latestFile").stdstringValue()));
+        submit(data.getSourceId(), segmentPath(par("latestFile"), par("latestFile").stdstringValue()),
+               par("expediteReplies").boolValue());
     }
 
     void segmentReceived(const VdeTerSegmentData& data) override

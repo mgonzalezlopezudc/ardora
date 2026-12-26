@@ -13,6 +13,15 @@ ISSUE = (DATA / "issue.gml").read_bytes()
 CANCEL = (DATA / "cancel.gml").read_bytes()
 QUERY = b"ARDORA GET S124"
 
+# Socket request IDs in expected grant order. In the 13 s runs the
+# remaining two requests expire before the next lane becomes available.
+GRANTS = {
+    "Congested": (1, 2, 3, 4),
+    "Priority": (1, 4, 2, 3),
+    "CongestedDeadline": (1, 2),
+    "PriorityDeadline": (1, 4),
+}
+
 
 def require(condition, reason):
     if not condition:
@@ -96,14 +105,18 @@ class Passage:
         return self.burst(frame, slot, src, dest, pack("!BHIIBHHHBBB", 13, 21, src, dest, 0,
                                                        0, 0, 0, quality, 0, 0))
 
-    def downlink(self, provider, request, submitted, frame, slot, data, active=None, missed=False):
-        self.expect("submit", submitted, provider, request, SHIP, 3, data.hex())
+    def downlink(self, provider, request, submitted, frame, slot, data, active=None, missed=False,
+                 sequence=None, mode=3):
+        self.expect("submit", submitted, provider, request, SHIP, mode, data.hex())
         lane = 1 if provider == WEST else 3
         channel = 2 * lane + 1
         announce = pack("!BHIIIIBI", 90, 24, provider, provider, SHIP, SHIP, 0, 2)
         grant = pack("!BHIIBBBBBB", 4, 17, provider, SHIP, channel, channel + 1, 17, 1, 0, 0)
-        # Each provider starts its own sequence at zero in this scenario.
-        segment = pack("!HH", request - 1, len(data)) + data
+        # The provider assigns sequence numbers at grant time. Socket
+        # request IDs instead follow submission order, even under load.
+        if sequence is None:
+            sequence = request - 1
+        segment = pack("!HH", sequence, len(data)) + data
         parts = [segment[i:i + 215] for i in range(0, len(segment), 215)]
         for attempt in range(2 if missed else 1):
             grant_frame = frame + 2 * attempt
@@ -118,13 +131,13 @@ class Passage:
             # may reach the socket or provoke a reply to the old station.
             self.expect("result", boundary(frame + 4, 0) + PS // 1000, provider, request, 8)
             return
-        self.expect("segment", arrival, SHIP, provider, SHIP, request - 1, data.hex())
+        self.expect("segment", arrival, SHIP, provider, SHIP, sequence, data.hex())
         if active is not None:
             self.expect("active", arrival, SHIP, active)
         ack = self.acknowledgement(frame + 1, lane + 84, SHIP, provider)
         self.expect("result", ack, provider, request, 0)
 
-    def recover(self, automatic, has_file):
+    def query(self, automatic):
         frame = 164 if automatic else 198
         self.expect("submit", boundary(162, 0) if automatic else 470 * PS, SHIP, 1, EAST, 1, QUERY.hex())
         short = pack("!BHIBIB", 92, 13 + len(QUERY), SHIP, 0, EAST, 0) + QUERY
@@ -132,8 +145,25 @@ class Passage:
         self.expect("query", received, EAST, SHIP, EAST, 92, QUERY.hex())
         ack = self.acknowledgement(frame, 72, EAST, SHIP)
         self.expect("result", ack, SHIP, 1, 0)
-        if has_file:
-            self.downlink(EAST, 1, received, frame, 78, CANCEL, active=0)
+        return received
+
+    def congested(self):
+        received = self.query(True)
+        submitted = {1: 389 * PS, 2: 391 * PS, 3: 392 * PS, 4: received}
+        order = GRANTS[self.case]
+        for request, time in submitted.items():
+            reply = request == 4
+            data = CANCEL if reply else ISSUE
+            mode = 5 if reply and self.case.startswith("Priority") else 3
+            if request in order:
+                sequence = order.index(request)
+                # Lane 3 carries data in the next frame and stays reserved
+                # for three further frames. East announces in slot 72.
+                self.downlink(EAST, request, time, 162 + 4 * sequence, 72, data,
+                              active=0 if reply else None, sequence=sequence, mode=mode)
+            else:
+                self.expect("submit", time, EAST, request, SHIP, mode, data.hex())
+                self.expect("result", time + 13 * PS, EAST, request, 3)
 
     def check(self):
         self.downlink(WEST, 1, 120 * PS, 50, 54, ISSUE, active=1)
@@ -142,7 +172,12 @@ class Passage:
         else:
             self.downlink(WEST, 2, 386 * PS, 161, 54, CANCEL, missed=True)
         if self.case in ("Recovery", "Replay", "AutoRecovery", "AutoNoFile"):
-            self.recover(self.case.startswith("Auto"), self.case != "AutoNoFile")
+            automatic = self.case.startswith("Auto")
+            received = self.query(automatic)
+            if self.case != "AutoNoFile":
+                self.downlink(EAST, 1, received, 164 if automatic else 198, 78, CANCEL, active=0)
+        if self.case in GRANTS:
+            self.congested()
         if self.case == "Replay":
             self.downlink(EAST, 2, 560 * PS, 233, 72, CANCEL)
             self.downlink(EAST, 3, 640 * PS, 266, 72, ISSUE)
@@ -158,7 +193,7 @@ class Passage:
 
 def main():
     Passage("Replay", Path(sys.argv[1]).read_text()).check()
-    for case in ("Earlier", "Passage", "Recovery", "AutoRecovery", "AutoEarlier", "AutoNoFile"):
+    for case in ("Earlier", "Passage", "Recovery", "AutoRecovery", "AutoEarlier", "AutoNoFile", *GRANTS):
         result = subprocess.run(["ardora", "-u", "Cmdenv", "-n", ".", "-l", "../probe",
                                  "--network=WarningCrossing", "-c", case, "-r", "0", "omnetpp.ini", "_defaults.ini"],
                                 capture_output=True, text=True, timeout=120)

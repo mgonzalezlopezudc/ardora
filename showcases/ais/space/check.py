@@ -42,27 +42,32 @@ def verify(mode, results):
         "SatelliteOverlap": 1, "SatelliteDiversity": 1, "SatelliteOcculted": 1,
         "FlatSea": 2, "RadioHorizon": 3, "Headland": 2,
     }))
-    for config, (overlaps, received) in {
-        "SatelliteOverlap": (12, 0), "SatelliteDiversity": (0, 12), "SatelliteOcculted": (0, 0),
+    for config, (overlaps, renewals, received) in {
+        "SatelliteOverlap": (12, 2, 0), "SatelliteDiversity": (0, 0, 14), "SatelliteOcculted": (0, 0, 0),
     }.items():
         run, summary = runs[f"{config}-0"]
         sources = {s.station for s in run.records["STATION"] if s.source}
         satellite = next(s for s in run.records["STATION"] if s.path.endswith(".satellite"))
         second = 10 ** -run.scale
-        # Exclude the last second from the TX window to drain all bursts.
+        # Each ship sends six entry reports, then reuses its first slot one frame later.
+        # The final 100 ms cover a single-slot burst and propagation to the satellite.
+        require(run.end == 121 * second, f"{config} observation window")
         require(position_report_overlap(run, satellite.station, 60 * second, 120 * second,
                                         second, sources) == (overlaps, 0), f"{config} overlap")
+        drain = second // 10
+        require(position_report_overlap(run, satellite.station, 120 * second, run.end - drain,
+                                        drain, sources) == (renewals, 0), f"{config} renewal overlap")
         require(summary["per_receiver"] == {
-            "AisFootprint.satellite": received, "AisFootprint.coast[0]": 6,
-            "AisFootprint.coast[1]": 6,
+            "AisFootprint.satellite": received, "AisFootprint.coast[0]": 7,
+            "AisFootprint.coast[1]": 7,
         }, f"{config} receiver counts")
-        require((summary["unique"], summary["duplicates"]) == (12, received), f"{config} fusion")
+        require((summary["offered"], summary["unique"], summary["duplicates"]) == (14, 14, received), f"{config} fusion")
 
     def distant_power(name):
         run = runs[name][0]
         receiver = next(s.station for s in run.records["STATION"] if s.path.endswith(".coast[1]"))
         values = [r.power for r in run.records["RX"] if r.station == receiver]
-        require(len(values) == 6, f"{name} missing power samples")
+        require(len(values) == 7, f"{name} missing power samples")
         return sum(values) / len(values)
 
     require(distant_power("FlatSea-1") < distant_power("FlatSea-0"), "flat-sea reflection")
@@ -70,17 +75,17 @@ def verify(mode, results):
             distant_power("RadioHorizon-2"), "effective Earth radius")
     for index in (0, 1):
         require(runs[f"Headland-{index}"][1]["per_receiver"] == {
-            "AisFootprint.coast[0]": 6, "AisFootprint.coast[1]": 0,
+            "AisFootprint.coast[0]": 7, "AisFootprint.coast[1]": 0,
         }, "headland coverage")
 
     joint = dict(run_series(mode, HERE.parents[1] / "vdes" / "aiscoexistence", results, {
         "Quiet": 1, "Joint": 2, "Hidden": 2, "Busy": 4,
     }))
-    for name, delivered in (("Quiet-0", 6), ("Joint-0", 5), ("Joint-1", 6),
+    for name, delivered in (("Quiet-0", 7), ("Joint-0", 6), ("Joint-1", 7),
                             ("Hidden-0", 0), ("Hidden-1", 0)):
         run, summary = joint[name]
         require(summary["unique"] == delivered, f"{name} co-site delivery")
-        require(summary["offered"] == (12 if name.startswith("Hidden") else 6), f"{name} load")
+        require(summary["offered"] == (14 if name.startswith("Hidden") else 7), f"{name} load")
         require(any(s.receiver and s.path == "VdesAisReception.ship[0]" for s in run.records["STATION"]), f"{name} VDES observer")
 
     def schedule(name):

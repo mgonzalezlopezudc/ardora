@@ -197,6 +197,18 @@ For a different layout, set `INET_ROOT` to the INET checkout and
 The NED reference includes optional modules regardless of the INET features
 selected for simulation.
 
+### Preview manual edits
+
+After the first successful `make docs`, run `make preview-manual` and open
+`out/preview/html/index.html`. Repeat the command after editing a guide,
+tutorial or showcase. Sphinx reads the manual once, then reuses unchanged
+pages. The preview links to the NED and C++ references in `out/docs` and
+leaves the publication tree untouched.
+
+Run `make docs` again after changing the API or before publishing. For a
+fresh preview after removing pages or changing theme templates, delete
+`out/preview` and rerun `make preview-manual`.
+
 ### Publish to GitHub Pages
 
 After a successful `make docs`, review `out/docs/index.html` and run

@@ -2,8 +2,8 @@
 
 **The 405-file audit found 170 of 178 requirements covered within scope.**
 One has partial evidence, six are outside the selected profile and one
-needs licensed source text. The [407-file replay](fixture-refresh.md#local-verification)
-checks the revised suite and retains those requirement decisions.
+needs licensed source text. The [native replays](fixture-refresh.md#local-verification)
+check the revised suite and retain those requirement decisions.
 
 The [seven-requirement reassessment](seven-corrections.md) closes A09,
 A47, V22, V24 and V64 within their tested profiles. All 160 isolated

@@ -112,10 +112,10 @@ python3 tests/maritime/mutations.py --mode debug --output "$work/debug"
 ```
 
 The default campaign injects five faults. Add `--extended` to each command
-to run twenty faults against eleven fixtures. This also covers optical
+to run 24 faults against 12 fixtures. This also covers optical
 attenuation, AIS sensing and fleet reception, VDE acknowledgment timing,
-gateway queue expiry and DTN recovery. Choose a new output directory for
-each invocation.
+gateway queue expiry, DTN recovery and sustained fleet overload.
+Choose a new output directory for each invocation.
 
 Each unmodified control must pass. The runner changes one behavior at a time in a private library, runs the same fixture and requires the expected failure diagnostic. The build logs and fixture output remain in the requested directory. A missing source match, unrelated error or surviving fault stops the campaign. The [review](../../audit/conformance-current/fixture-refresh.md) explains the selected faults and the limits of these results.
 

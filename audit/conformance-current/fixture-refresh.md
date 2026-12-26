@@ -15,7 +15,8 @@ files in separate groups. A separate review covered the other eight files.
 The revisions below also change Class A entry, optical gain, gateway
 expiry, DTN recovery and the terrestrial VDE acknowledgment window.
 Two new AIS fixtures cover fleet entry and local reservation visibility.
-The [refresh table](fixture-refresh.csv) identifies the resulting 43
+One integrated VDES fixture follows all three ships through overload.
+The [refresh table](fixture-refresh.csv) identifies the resulting 44
 paths, their selections, the observed behavior and the remaining limits.
 The other 366 fixture files still match the earlier index.
 
@@ -130,13 +131,14 @@ the five implementation changes.
 ### Extended mutation campaign
 
 With `--extended`, the [mutation runner](../../tests/maritime/mutations.py)
-repeats those five changes and adds fifteen more. The following sections
+repeats those five changes and adds nineteen more. The following sections
 describe six timing and power changes, four DTN recovery changes and
-four AIS reservation and reception changes. The remaining change removes
+four AIS reservation and reception changes. Four further changes target
+sustained fleet load. The remaining change removes
 distance from the optical extinction term. The optical fixture rejects
 the resulting gain even though geometric spreading is unchanged.
 
-All eleven unchanged fixtures passed in each build. Each of the twenty
+All 12 unchanged fixtures passed in each build. Each of the 24
 individual changes then failed with the expected diagnostic in both
 debug and release. The diagnostic was absent from the corresponding
 control log in every case.
@@ -228,6 +230,23 @@ the shore MAC's rejection signal failed the collision count in the first
 the shore reporting signal failed the frame comparison in the same run.
 The single-ship control passed with each change.
 
+## Sustained fleet load
+
+The [integrated fleet test](../../tests/protocol/vdes/fleet-load.md)
+compares sparse traffic with four minutes of overload on AIS, terrestrial
+VDE or both. Each ship still sends six position reports per minute.
+During joint overload the lowest four-minute delivery count for AIS
+binary broadcasts is 69 out of 200 requests. Of those 200 requests,
+80 went on air. The test checks each ship's local service result, radio
+starts and shore deliveries separately.
+
+The extra faults reduce the AIS allowance to 19 slots, permit a second
+VDE transmission in one frame, suppress shore deliveries from ship 2
+and deny that ship every fifth VDE frame while it has a backlog.
+With that last change, ship 2 still delivers 15–17 messages per minute
+in run 4. It passes the per-minute service checks and fails the comparison
+between ships.
+
 ## Reception intervals at shore
 
 The [field comparison](../../tests/maritime/ais-cadence.md) uses a separate
@@ -239,19 +258,25 @@ counts in the fleet probe cannot be checked against it.
 
 ## Local verification
 
-### Full replay after the fleet and gateway changes
+### Full replay with sustained fleet load
 
 The complete suite passed in both builds with OMNeT++ 6.5.0 and INET
 4.8.0. Each run log contained one named pass per selected fixture, with
-no skips. All 409 file hashes matched the combined index. The ARDORA and
+no skips. All 410 file hashes matched the combined index. The ARDORA and
 INET library hashes stayed unchanged throughout the replay.
 
 | Selection | Debug | Release |
 |---|---:|---:|
 | Unit | 41/41 | 41/41 |
 | Module | 86/86 | 86/86 |
-| Protocol | 282/282 | 282/282 |
+| Protocol | 283/283 | 283/283 |
 | Separate receiver references | 6/6 | 6/6 |
+
+The first debug batch excluded the example network imported by
+`VdesFleetLoad`. The [batch runner](../../tests/parallel-fixtures.py)
+now keeps scenario packages available when a protocol fixture imports
+one. Both full batches passed on replay. The eight fleet runs also
+produced identical per-ship minute summaries in debug and release.
 
 ### Focused checks during development
 

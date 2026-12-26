@@ -79,17 +79,20 @@ def launch_arguments(directory):
 
 
 def fixture_exclusions(suite, source, reduced):
-    # Fixtures can reference external scenarios by package name or file path.
+    # Any suite can import a scenario network and its transitive dependencies.
+    scenarios = ("ardora.examples", "ardora.showcases", "ardora.tutorials", "ardora.validation")
+    if any(package + "." in source for package in scenarios):
+        return ""
+    # Module fixtures also load scenarios by file path.
     if suite.name == "module" and re.search(
             r"inet\.node\.inet|inet\.networklayer\.configurator|visualizer|ned-path|"
             r"\b(?:examples|showcases|tutorials|validation)[./]", source, re.I):
         return ""
-    scenarios = "ardora.examples;ardora.showcases;ardora.tutorials;ardora.validation"
     # Plain opp_test activities use the generated Test network alone.
     custom_network = r"\.ned\b|ned-path|cModuleType|cChannelType|^\s*(?:%(?:prerun-command|testprog):|include\s|network\s*=)"
     if "%activity:" in source and not re.search(custom_network, source, re.M):
-        return scenarios + ";inet;ardora"
-    return scenarios + ";" + reduced
+        return ";".join((*scenarios, "inet", "ardora"))
+    return ";".join((*scenarios, reduced))
 
 
 def main():

@@ -228,6 +228,13 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
                            "import ardora.showcases.ais.trafficdensity.AisTrafficDensity;"):
             self.assertEqual(exclusions(suite, dependency, "radio"), "")
 
+    def test_protocol_scenario_imports_keep_the_network_available(self):
+        exclusions = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["fixture_exclusions"]
+        suite = ROOT / "tests/protocol/vdes"
+        fixture = "%activity:\n%file: test.ned\n"
+        self.assertEqual(exclusions(suite, fixture + "import ardora.examples.vdes.VdesHarbor;", "radio"), "")
+        self.assertTrue(exclusions(suite, fixture + "import ardora.node.vdes.VdesVessel;", "radio").endswith(";radio"))
+
     def test_batch_isolates_case_directories_and_reuses_simple_rules(self):
         before = set((ROOT / "tests").glob(".ardora-test.*"))
         result = self.invoke("--jobs", "1", "--batch-generate", "--reuse-probe-rules", "--keep-going",

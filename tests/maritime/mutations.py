@@ -36,6 +36,8 @@ OBSERVATION_GATEWAY = "applications/maritime/MarineObservationGateway.cc"
 QUEUE = "module/MarineGatewayQueue_1"
 DTN_GATEWAY = "applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc"
 RECOVERY = "protocol/maritime/MarineDtnGateway"
+FLEET_LOAD = "protocol/vdes/VdesFleetLoad"
+SHORT_ACCESS = "linklayer/vdes/ter/VdeTerShortAccess.cc"
 EXTENDED_FAULTS = [
     ("optical-extinction", "physicallayer/wireless/optical/OpticalPathLoss.cc",
      "std::exp(-extinctionCoefficient * distance)", "std::exp(-extinctionCoefficient)",
@@ -75,6 +77,18 @@ EXTENDED_FAULTS = [
      "if (record.data->getChunkLength()", RECOVERY, "event.bearer =="),
     ("bundle-payload", DTN_GATEWAY, "request->setAdu(i, bytes[i]);",
      "request->setAdu(i, bytes[i] ^ (i + 1 == bytes.size() && lastRequestId > 1));", RECOVERY, "it != generated.end()"),
+    ("ais-allowance", AIS_MAC, "allowanceUsed + span <= 20", "allowanceUsed + span <= 19",
+     FLEET_LOAD, "transmitted == 20"),
+    ("vde-limit", SHORT_ACCESS, "used < static_cast<unsigned>(getShortDataLimit(map))",
+     "used <= static_cast<unsigned>(getShortDataLimit(map))", FLEET_LOAD, "used.second"),
+    ("vde-sink", "linklayer/vdes/ter/VdeSocket.cc", "callback->shortDataReceived(*packet->peekAtFront<VdeTerShortData>());",
+     "if (simTime() < 180 || simTime() >= 420 || packet->peekAtFront<VdeTerShortData>()->getSourceId() != 244001003) "
+     "callback->shortDataReceived(*packet->peekAtFront<VdeTerShortData>());", FLEET_LOAD, "unexpected shore result in slot"),
+    # Deny every fifth frame only while ship 2 has a backlog. A blanket
+    # restriction would also disturb the sparse control traffic.
+    ("vde-bias", SHORT_ACCESS, "return used < static_cast<unsigned>(getShortDataLimit(map));",
+     "return !(shortQueue.size() > 1 && stationId == 244001003 && simTime() >= 180 && simTime() < 420 && frame % 5 == 0) "
+     "&& used < static_cast<unsigned>(getShortDataLimit(map));", FLEET_LOAD, "5 * least >= 4 * most"),
 ]
 
 

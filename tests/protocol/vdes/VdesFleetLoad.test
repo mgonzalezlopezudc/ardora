@@ -1,0 +1,416 @@
+%description:
+Each of three Class A ships shares its transmitter for position reports, Message 8
+broadcasts and terrestrial VDE Message 93. Check each ship before, during
+and after four minutes of sustained application overload.
+
+%extraargs: -r 0..7
+
+%includes:
+#include <array>
+#include <climits>
+#include <map>
+#include <set>
+
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+#include "../ProtocolCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/vdes/ter/VdeSocket.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::vdes::ter;
+using namespace inet::physicallayer;
+
+// Separate aisApp and terApp instances on every node. The two shore
+// instances compare the radio and socket histories after all runs of
+// the submission timer have finished.
+class FleetApp : public cSimpleModule, public cListener, public AisSocket::Callback, public VdeSocket::Callback
+{
+    static constexpr int ships = 3;
+    static constexpr int first = 120, last = 540;
+    static constexpr uint32_t coast = 244000001, base = 244001001;
+    AisSocket ais;
+    VdeSocket vde;
+    cMessage *timer = nullptr;
+    bool terrestrial = false;
+    bool bound = false;
+    int load = 0;
+    int ship = -1;
+    std::map<uint64_t, int> submitted; // Local request ID to payload timestamp (seconds).
+    std::map<int, bool> completed;
+    std::map<int, simtime_t> sent;
+    std::array<std::map<int, simtime_t>, ships> delivered;
+    std::vector<simtime_t> positions;
+    std::set<int> terrestrialFrames;
+    std::map<int, int> bands; // Absolute slot to center frequency in Hz, including multi-slot reports.
+    std::array<std::map<int, int>, ships> heardPositions;
+
+    static int slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    // Load bit 0 selects AIS Message 8 and bit 1 selects terrestrial Message 93.
+    bool loaded(int second) const
+    {
+        return second >= 180 && second < 420 && (load & (terrestrial ? 2 : 1));
+    }
+
+    bool offered(int second) const
+    {
+        const int offset = second % 60;
+        if (loaded(second))
+            return offset >= 3 && offset < 53;
+        return offset == 3 + 3 * ship || offset == 18 + 3 * ship || offset == 33 + 3 * ship;
+    }
+
+    void initialize() override
+    {
+        auto node = getParentModule();
+        terrestrial = isName("terApp");
+        load = node->getParentModule()->par("load").intValue();
+        const auto config = getEnvir()->getConfigEx();
+        const int run = config->getActiveRunNumber();
+        PROTOCOL_CHECK(load == run / 2 && config->getVariable(CFGVAR_SEEDSET) == std::to_string(run % 2));
+        node->getSubmodule(terrestrial ? "terRadio" : "radio")->getSubmodule("transmitter")
+            ->subscribe("transmissionStarted", this);
+        if (node->isName("ship")) {
+            ship = node->getIndex();
+            timer = new cMessage("submit");
+            scheduleAt(SimTime(first), timer);
+        }
+        else if (!terrestrial)
+            node->getSubmodule("reporting")->subscribe("reportReceived", this);
+        if (terrestrial) {
+            vde.setCallback(this);
+            vde.setOutputGate(gate("socketOut"));
+            vde.bind();
+        }
+        else {
+            ais.setCallback(this);
+            ais.setOutputGate(gate("socketOut"));
+            ais.bind();
+        }
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        PROTOCOL_CHECK(!bound && result == AIS_SUCCESS);
+        bound = true;
+    }
+
+    void socketBound(VdeServiceResult result) override
+    {
+        PROTOCOL_CHECK(!bound && result == VDE_SUCCESS);
+        bound = true;
+    }
+
+    void socketClosed() override {}
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg == timer) {
+            const int second = simTime().inUnit(SIMTIME_S);
+            if (offered(second)) {
+                PROTOCOL_CHECK(bound);
+                std::vector<uint8_t> bytes{uint8_t(ship), uint8_t(second >> 8), uint8_t(second)};
+                const auto id = terrestrial ?
+                    vde.sendShortData(coast, bytes, VDE_SHORT_UNACKNOWLEDGED, simTime() + SimTime(4)) :
+                    ais.broadcast(0, 1, bytes);
+                const auto added = submitted.emplace(id, second);
+                PROTOCOL_CHECK(added.second);
+            }
+            if (second + 1 < last)
+                scheduleAt(simTime() + SimTime(1), timer);
+        }
+        else if (terrestrial)
+            vde.processMessage(msg);
+        else
+            ais.processMessage(msg);
+    }
+
+    void complete(uint64_t id, bool success)
+    {
+        const int second = submitted.at(id);
+        const auto added = completed.emplace(second, success);
+        PROTOCOL_CHECK(added.second && simTime() <= SimTime(second + 5));
+    }
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        PROTOCOL_CHECK(result == AIS_SUCCESS || result == AIS_ALLOWANCE_EXHAUSTED);
+        complete(id, result == AIS_SUCCESS);
+    }
+
+    void sendCompleted(uint64_t id, VdeServiceResult result) override
+    {
+        if (result != VDE_SUCCESS)
+            PROTOCOL_CHECK(result == VDE_EXPIRED && simTime() == SimTime(submitted.at(id) + 4));
+        complete(id, result == VDE_SUCCESS);
+    }
+
+    static int timestamp(const AisBinaryBroadcast& data)
+    {
+        PROTOCOL_CHECK(data.getApplicationDataArraySize() == 3 && data.getMmsi() == base + data.getApplicationData(0));
+        return 256 * data.getApplicationData(1) + data.getApplicationData(2);
+    }
+
+    static int timestamp(const VdeTerShortData& data)
+    {
+        PROTOCOL_CHECK(data.getPayloadArraySize() == 3 && data.getSourceId() == base + data.getPayload(0));
+        PROTOCOL_CHECK(data.getDestinationId() == coast && data.getMessageType() == 93);
+        return 256 * data.getPayload(1) + data.getPayload(2);
+    }
+
+    void record(uint32_t source, int second)
+    {
+        const auto added = delivered.at(source - base).emplace(second, simTime());
+        PROTOCOL_CHECK(added.second);
+    }
+
+    void broadcastReceived(const AisBinaryBroadcast& data, int) override
+    {
+        if (ship < 0)
+            record(data.getMmsi(), timestamp(data));
+    }
+
+    void shortDataReceived(const VdeTerShortData& data) override
+    {
+        PROTOCOL_CHECK(ship < 0);
+        record(data.getSourceId(), timestamp(data));
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<Packet *>(value);
+            auto report = dynamicPtrCast<const AisClassAPositionReport>(packet->peekAtFront<AisMessage>());
+            if (report) {
+                const auto slot = slotAt(packet->getTag<SignalTimeInd>()->getStartTime());
+                const auto band = packet->getTag<SignalBandInd>()->getCenterFrequency().get();
+                const auto added = heardPositions.at(report->getMmsi() - base).emplace(slot, band);
+                PROTOCOL_CHECK(added.second);
+            }
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto start = tx->getStartTime();
+        const int slot = slotAt(start);
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        PROTOCOL_CHECK(std::abs((start - SimTime(2 * slot) / 75).raw()) <= 1);
+        // Include every occupied slot. Even the longest 1200 m propagation
+        // delay fits before the next slot boundary in this layout.
+        const int endSlot = slotAt(tx->getEndTime());
+        PROTOCOL_CHECK(endSlot > slot && tx->getEndTime() + SimTime(5, SIMTIME_US) < SimTime(2 * endSlot) / 75);
+        for (int k = slot; k < endSlot; ++k) {
+            const auto occupied = bands.emplace(k, analog->getCenterFrequency().get());
+            PROTOCOL_CHECK(occupied.second);
+        }
+        if (ship < 0)
+            return;
+        int second;
+        if (terrestrial) {
+            // A 90-slot VDE frame lasts 2.4 s. The shore advertises one burst per frame.
+            const auto used = terrestrialFrames.insert(slot / 90);
+            PROTOCOL_CHECK(used.second);
+            auto data = CHK(dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket())));
+            PROTOCOL_CHECK(data->getSourceId() == base + ship);
+            second = timestamp(*data);
+        }
+        else {
+            auto frame = decodeAisFrame(*tx->getPacket());
+            PROTOCOL_CHECK(frame && frame->getMmsi() == base + ship);
+            if (frame->getMessageId() == 1 || frame->getMessageId() == 3)
+                positions.push_back(start);
+            if (frame->getMessageId() != 8)
+                return;
+            second = timestamp(*CHK(dynamicPtrCast<const AisBinaryBroadcast>(frame)));
+        }
+        PROTOCOL_CHECK(start >= SimTime(second) && start < SimTime(second + 4));
+        const auto inserted = sent.emplace(second, start);
+        PROTOCOL_CHECK(inserted.second);
+    }
+
+    // The ships are equidistant from shore. Co-channel bursts in the same
+    // slot arrive together and fall below the scalar reception threshold.
+    // Shore also cannot receive during its own AIS or VDE transmissions.
+    bool reachesShore(int slot, int frequency) const
+    {
+        const auto shore = getParentModule();
+        for (auto service : {"aisApp", "terApp"})
+            if (check_and_cast<FleetApp *>(shore->getSubmodule(service))->bands.count(slot))
+                return false;
+        int count = 0;
+        for (int i = 0; i < ships; ++i) {
+            auto node = shore->getParentModule()->getSubmodule("ship", i);
+            const auto& occupied = check_and_cast<FleetApp *>(node->getSubmodule(getName()))->bands;
+            if (occupied.count(slot) && occupied.at(slot) == frequency)
+                ++count;
+        }
+        return count == 1;
+    }
+
+    int checkPositions(const FleetApp& app, int minute) const
+    {
+        const auto& received = heardPositions[app.ship];
+        int reports = 0, heard = 0;
+        for (auto time : app.positions) {
+            if (time < minute || time >= minute + 60)
+                continue;
+            ++reports;
+            const int slot = slotAt(time);
+            const int frequency = app.bands.at(slot);
+            const bool expected = reachesShore(slot, frequency);
+            PROTOCOL_CHECK(bool(received.count(slot)) == expected);
+            if (expected) {
+                PROTOCOL_CHECK(received.at(slot) == frequency);
+                ++heard;
+            }
+        }
+        PROTOCOL_CHECK(reports == 6 && heard >= 5);
+        PROTOCOL_CHECK(std::distance(received.lower_bound(minute / 60 * 2250),
+            received.lower_bound((minute / 60 + 1) * 2250)) == heard);
+        return heard;
+    }
+
+    using cListener::finish;
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(bound && simTime() == SimTime(541));
+        if (ship >= 0)
+            return;
+        int least = INT_MAX, most = 0;
+        for (int i = 0; i < ships; ++i) {
+            auto node = getParentModule()->getParentModule()->getSubmodule("ship", i);
+            auto app = check_and_cast<FleetApp *>(node->getSubmodule(getName()));
+            PROTOCOL_CHECK(app->submitted.size() == app->completed.size());
+            if (!terrestrial) {
+                // Successive ten-second windows can differ by up to 37 slots at each end.
+                for (size_t j = 1; j < app->positions.size(); ++j)
+                    if (app->positions[j - 1] >= first && app->positions[j] < last)
+                        PROTOCOL_CHECK(std::abs(slotAt(app->positions[j]) - slotAt(app->positions[j - 1]) - 375) <= 74);
+                // Both services use one transmitter. A static AIS report can span two slots.
+                const auto other = check_and_cast<FleetApp *>(node->getSubmodule("terApp"));
+                for (const auto& burst : other->bands)
+                    PROTOCOL_CHECK(!app->bands.count(burst.first));
+            }
+            int sustained = 0;
+            for (const auto& [second, start] : app->sent) {
+                const auto slot = slotAt(start);
+                if (reachesShore(slot, app->bands.at(slot)) != bool(delivered[i].count(second)))
+                    throw cRuntimeError("%s ship %d submission at %d s, unexpected shore result in slot %d",
+                        getName(), i, second, slot);
+            }
+            for (const auto& [second, arrival] : delivered[i]) {
+                const auto start = app->sent.at(second);
+                PROTOCOL_CHECK(arrival > start && arrival < start + SimTime(27, SIMTIME_MS));
+            }
+            for (int minute = first; minute < last; minute += 60) {
+                int offeredCount = 0, transmitted = 0, received = 0;
+                for (int second = minute; second < minute + 60; ++second) {
+                    if (app->offered(second)) {
+                        ++offeredCount;
+                        PROTOCOL_CHECK(app->completed.at(second) == bool(app->sent.count(second)));
+                    }
+                    else
+                        PROTOCOL_CHECK(!app->completed.count(second) && !app->sent.count(second));
+                    transmitted += app->sent.count(second);
+                    received += delivered[i].count(second);
+                }
+                const int heard = terrestrial ? 0 : checkPositions(*app, minute);
+                if (app->loaded(minute)) {
+                    PROTOCOL_CHECK(offeredCount == 50);
+                    PROTOCOL_CHECK(terrestrial ? transmitted >= 13 && transmitted <= 25 : transmitted == 20);
+                    PROTOCOL_CHECK(4 * received >= 3 * transmitted);
+                    sustained += received;
+                }
+                else {
+                    PROTOCOL_CHECK(offeredCount == 3 && received == transmitted);
+                    // In both joint-load seeds, ship 0 misses only its third
+                    // VDE request after the load drops. It expires at 457 s.
+                    const bool missed = terrestrial && i == 0 && minute == 420 && load == 3;
+                    PROTOCOL_CHECK(transmitted == (missed ? 2 : 3));
+                    if (missed)
+                        PROTOCOL_CHECK(!app->completed.at(453));
+                }
+                EV_INFO << "Fleet " << getName() << " ship " << i << " minute " << minute / 60
+                   << " offered " << offeredCount << " sent " << transmitted << " received " << received
+                   << " positionsHeard " << heard << endl;
+            }
+            least = std::min(least, sustained);
+            most = std::max(most, sustained);
+        }
+        // Local regression bound on the worst/best ship delivery ratio.
+        if (loaded(180))
+            PROTOCOL_CHECK(most > 0 && 5 * least >= 4 * most);
+        EV_INFO << "Verified " << getName() << " fleet\n";
+    }
+
+  public:
+    ~FleetApp() override { cancelAndDelete(timer); }
+};
+
+Define_Module(FleetApp);
+
+%activity:
+EV_INFO << "Fleet application compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import ardora.examples.vdes.VdesHarbor;
+
+simple FleetApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network FleetLoad extends VdesHarbor
+{
+    parameters:
+        int load;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = FleetLoad
+*.load = ${load=0..3}
+seed-set = ${seed=0,1}
+sim-time-limit = 541s
+rngmanager-class = "inet::GroupedRngManager"
+rng-grouping = "node"
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+# A 720/960/1200 triangle gives all ships equal propagation delay to shore.
+*.ship[*].mobility.initialX = (ancestorIndex(1) - 1) * 720m
+*.ship[*].mobility.initialY = ancestorIndex(1) == 1 ? 1200m : 960m
+**.reporting.positionFixingDevice = 1
+**.reporting.navigationStatus = 0
+**.utcEpochSeconds = 946684800
+*.shore.terMac.bulletinShortDataLimit = 1
+*.shore.terMac.bulletinLifetimeMinutes = 15
+*.shore.terMac.bulletinRacInterval = 18
+*.*.*App.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+*.*.enableTer = true
+*.*.hasAisApp = true
+*.*.hasTerApp = true
+*.*.aisApp.typename = "FleetApp"
+*.*.terApp.typename = "FleetApp"
+
+%contains: stdout
+Verified aisApp fleet
+
+%contains: stdout
+Verified terApp fleet
+
+%contains: stdout
+Run statistics: total 8, successful 8

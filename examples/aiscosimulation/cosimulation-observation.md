@@ -37,6 +37,13 @@ its first later position admission to a shore delivery, whose speed, course
 and position are checked against the new segment. The shore delivery is not a
 controller observation because shore is not a controlled receiver.
 
+The operational test uses seed 23. Vessel 1 receives the source report at
+60.957712 s and turns at the 61 s barrier. Its first position report after
+the turn starts at 61.306667 s. At 2 m/s south, the predicted position
+is 0.613 m from the barrier and 0.686 m from where continuing east would
+have put it. Both distances exceed twice the 0.3 m position tolerance, so
+neither stale position could pass the check.
+
 `ClosedLoopBandPolicy` sends a regional channel command and a later position
 on the regional band. The peer receives the physical frequency. A separate
 frequency-only fallback report appears in the measurement file and is omitted

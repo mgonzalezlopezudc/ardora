@@ -30,8 +30,8 @@ from this example directory. Choose new output paths for each run.
 
 ```sh
 python3 run_cosimulation.py --config MotionOnly --seed 0 --output-dir motion-output
-python3 run_cosimulation.py --config ClosedLoopOperational --seed 0 --output-dir record-output --record session.jsonl
-python3 run_cosimulation.py --config ClosedLoopOperational --seed 0 --output-dir replay-output --replay session.jsonl
+python3 run_cosimulation.py --config ClosedLoopOperational --seed 23 --output-dir record-output --record session.jsonl
+python3 run_cosimulation.py --config ClosedLoopOperational --seed 23 --output-dir replay-output --replay session.jsonl
 python3 run_cosimulation.py --compare record-output replay-output
 ```
 

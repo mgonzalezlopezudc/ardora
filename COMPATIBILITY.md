@@ -86,6 +86,14 @@ For live NMEA, run `opp_featuretool enable -r NetworkEmulationSupport`
 in INET before building. Use `MODE=debug` in both projects for the
 co-simulation scripts and loopback tests.
 
+When this feature is enabled, the launcher adds `integrations/aisnmea` to
+the NED path. The two live networks use `AisNmeaLiveUdp`, a subclass of
+INET 4.8.0's `ExtLowerUdp`. In this release a close request removes the
+scheduler callback but leaves the Linux UDP descriptor open. The subclass
+closes it after deregistration and releases any remaining sockets on
+teardown. This keeps the port available to the next run in the same process.
+Recheck descriptor ownership when upgrading INET.
+
 ARDORA builds the maritime models together, including OpenSSL-backed
 bundle security and TCPCL TLS. An older paper may name individual
 maritime features. These refer to groups in the integrated branch.

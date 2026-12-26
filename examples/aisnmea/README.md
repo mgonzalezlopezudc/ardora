@@ -25,7 +25,9 @@ ardora --debug -u Cmdenv -c LoopbackNmea -r 0
 
 Each datagram contains one CRLF-terminated NMEA sentence received by the selected ship. The recorder also writes the sentences to `nmea.txt`. Set distinct local and destination ports for independent bridges. The real-time scheduler requires nanosecond or finer simulation resolution. UDP delivery is best effort.
 
-Run the short loopback checks with `python3 -m unittest discover -s examples/aisnmea -p 'test_nmea_live.py'` from the repository root. The explicit multipart check runs a 130-second real-time simulation and requires pyais 3.3.1:
+Run the short loopback checks with `python3 -m unittest discover -s examples/aisnmea -p 'test_nmea_live.py'` from the repository root. On Linux, install `strace` to check that invalid configurations fail before binding and that `LoopbackStop` closes the bound socket before the simulation finishes. The recorder keeps writing after the UDP export stops at 0.18 s.
+
+The explicit multipart check runs a 130-second real-time simulation and requires pyais 3.3.1:
 
 ```sh
 AIS_NMEA_MULTIPART=1 python3 -m unittest discover -s examples/aisnmea -p 'test_nmea_live.py' -k multipart

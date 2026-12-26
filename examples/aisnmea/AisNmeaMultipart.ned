@@ -4,7 +4,7 @@ import ardora.applications.ais.AisNmeaRecorder;
 import ardora.applications.ais.measurement.AisMeasurementObserver;
 import ardora.applications.aisnmealive.AisNmeaUdpApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.emulation.transportlayer.udp.ExtLowerUdp;
+import ardora.aisnmea.AisNmeaLiveUdp;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
@@ -33,7 +33,7 @@ network AisNmeaMultipart
         app: AisNmeaUdpApp {
             recorderModule = "^.recorder";
         }
-        udp: ExtLowerUdp;
+        udp: AisNmeaLiveUdp;
     connections allowunconnected:
         app.socketOut --> udp.appIn;
         udp.appOut --> app.socketIn;

@@ -113,9 +113,14 @@ sequenceDiagram
 | 10–11 | Submit a shore request with three clear candidates before the next legacy boundary, or omit the request | Run 10 refuses access. Both runs send the next Message 4 on AIS 2 at 20 s. |
 | 12–13 | Start moving at 30 m/s at 132.995 s, with a request at 132.99 s or a no-request control | Sensing at 133 s interrupts the active request before the first candidate. Both runs send the advanced position report on AIS 2 at slot 5063, 135.013333333333 s. |
 
-The [restart fixture](M13716AisBinary8Restart.test) checks shutdown and
-crash while Message 8 work is queued, followed by restart and a fresh
-association.
+The [restart fixture](M13716AisBinary8Restart.test) submits two Message 8
+requests at 132 s. It matches the first candidate slot to a pending MAC
+timer. One simulation tick after shutdown or crash at 132.001 s, the
+[scheduled event check](../MacTimerCheck.h) must find no MAC timers.
+The ship restarts at 134 s. Before the new application binds at 135 s,
+the radio must have no outstanding transmission commitment for the
+remaining listen period. An early request must fail. Only the fresh
+payload submitted at 256 s may go on air.
 
 The fixtures use seed set 1. Application reception runs for 5 simulated
 seconds. The 14 FIFO, admission and lifecycle runs each cover 142 seconds.

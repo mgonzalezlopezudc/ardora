@@ -1,0 +1,246 @@
+%description:
+Replay four seeded sequences of joint UDP and DTN outages. Follow the
+original deadline through recovery, vary the bundle contact delay and
+check how the next bearer choice responds to missing or late receipts.
+
+%extraargs: -c Outages -r 0..3
+%prerun-command: python3 campaign.py prepare
+%postrun-command: python3 campaign.py check
+
+%file: fixture.ned
+import ardora.showcases.maritimegatewayvde.unified.UnifiedObservation;
+import inet.common.scenario.ScenarioManager;
+
+network OutageFixture extends UnifiedObservation
+{
+    submodules:
+        scenarioManager: ScenarioManager;
+}
+
+%inifile: omnetpp.ini
+include ../../../../../showcases/maritimegatewayvde/unified/receipts.ini
+include windows.ini
+
+[Config Outages]
+extends = ReturnUdp
+network = OutageFixture
+*.scenarioManager.script = xmldoc("return-${profile}.xml")
+*.gateway.udp.packetReceived:vector*.vector-recording = true
+sim-time-limit = 151s
+result-dir = .
+output-scalar-file = "case-${profile}.sca"
+snapshot-file = "case-${profile}.sna"
+output-vector-file = "case-${profile}.vec"
+*.recorder.outputFile = "udp-${profile}.csv"
+*.dtnRecorder.outputFile = "dtn-${profile}.csv"
+*.configurator.config = xmldoc("../../../../../showcases/maritimegatewayvde/adaptive/interfaces.xml")
+*.source.app[0].opticalAvailability = "62s 150s"
+*.source.app[0].recordCount = 28
+*.gateway.app[0].vdeAvailability = "160s 161s"
+*.gateway.app[0].satAvailability = "160s 161s"
+*.gateway.app[0].serviceInterval = 100ms
+*.gateway.app[0].bearerUtilityMetric = "energy"
+*.gateway.app[0].feedbackActivePower = 0W
+*.gateway.app[0].feedbackWeight = 0.75
+*.gateway.app[0].feedbackTimeout = 1s
+*.gateway.app[0].udpAttemptEnergy = 1J
+*.gateway.app[0].dtnAttemptEnergy = 2J
+*.gateway.app[0].udpEstimatedDelay = 100ms
+*.gateway.app[0].dtnEstimatedDelay = 200ms
+*.gateway.app[0].maxRecordAge = 5s
+*.shore.app[0].maximumAge = 5s
+*.shore.app[2].maxRecordAge = 5s
+
+%contains: stdout
+Run statistics: total 4, successful 4
+
+%file: campaign.py
+import csv
+import random
+import struct
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+SEEDS = (7, 13, 31, 61)
+MS = 10**9  # Recorder ticks are picoseconds.
+
+
+def episodes(seed):
+    rng = random.Random(seed)
+    losses = [1, 2, 2, 3]
+    outcomes = ["early", "late", "late", "missed"]
+    rng.shuffle(losses)
+    rng.shuffle(outcomes)
+    seq = 0
+    for lost, outcome in zip(losses, outcomes):
+        seq += lost
+        reopen = rng.choice([2000, 2250, 2500])
+        delay = {"early": rng.choice([250, 500, 750]),
+                 "late": rng.choice([1250, 2250, 3750]), "missed": 4000}[outcome]
+        yield seq, reopen, delay
+        seq += 5
+
+
+def generated(seq):
+    return 63000 + 3000 * seq
+
+
+def windows(seed):
+    udp, dtn, contacts, receipts = [], [], [], []
+    script = ["<script>"]
+    for cycle, (seq, reopen, delay) in enumerate(episodes(seed)):
+        start = generated(seq)
+        # Three choices followed by one isolated success on each path.
+        for offset in (reopen, 4000, 8250):
+            both = f"{start + offset}ms {start + offset + 100}ms"
+            udp.append(both)
+            dtn.append(both)
+        dtn.append(f"{start + 11250}ms {start + 11350}ms")
+        udp.append(f"{start + 13000}ms {start + 13100}ms")
+        # Alternately delay and suppress the first confirmation. Restore
+        # normal propagation before any subsequent transmission.
+        if cycle % 2 == 0:
+            for time, value in [(start + reopen - 50, f"{4100 - reopen}ms"), (start + reopen + 50, "50ns")]:
+                script.append(f'<at t="{time}ms"><set-channel-param src-module="shore" '
+                              f'src-gate="ethg$o[0]" par="delay" value="{value}"/></at>')
+        first = start + (reopen if cycle % 2 == 0 else 4000)
+        receipts.append(f"{first}ms {start + 14000}ms")
+        for offset in (4000 + delay, 8500, 11500):
+            contacts.append(f"0 {(start + offset) / 1000:.3f} {(start + offset + 100) / 1000:.3f}")
+    Path(f"return-{seed}.xml").write_text("\n".join(script + ["</script>"]))
+    return [" ".join(parts) for parts in (udp, dtn, contacts, receipts)]
+
+
+def prepare():
+    keys = [("udp", "gateway.app[0].availability"), ("dtn", "gateway.app[0].dtnAvailability"),
+            ("contacts", "gateway.app[1].contacts"), ("receipts", "shore.app[3].availability")]
+    with Path("windows.ini").open("w") as stream:
+        print("[Config Outages]", file=stream)
+        print("seed-set = ${profile=" + ",".join(map(str, SEEDS)) + "}", file=stream)
+        for (variable, parameter), plans in zip(keys, zip(*(windows(seed) for seed in SEEDS))):
+            values = ",".join(f'"{plan}"' for plan in plans)
+            print(f"*.{parameter} = ${{{variable}={values} ! profile}}", file=stream)
+
+
+def verify(seed):
+    def check(label, actual, expected):
+        if actual != expected:
+            raise SystemExit(f"seed {seed} {label} expected {expected}, got {actual}")
+
+    def trace(name):
+        with Path(f"{name}-{seed}.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        check(name + " resolution", {r["scale_exp"] for r in rows}, {"-12"})
+        check(name + " finish", [int(r["time_ticks"]) for r in rows if r["event"] == "finished"], [151000 * MS])
+        for r in rows:
+            if r["event"] in ("sent", "admission", "handoff", "receipt"):
+                i = int(r["sequence"])
+                # Version 1, source 42, sequence, generation time in ns, length and payload.
+                wire = struct.pack("!BIQQH10s", 1, 42, i, generated(i) * 10**6, 10, b"1234567890")
+                check(name + " identity and payload", (r["source_id"], r["wire_hex"]), ("42", wire.hex()))
+        return rows
+
+    udp, dtn = trace("udp"), trace("dtn")
+    check("shared gateway", [r for r in udp if r["event"] not in ("receipt", "sinkTotal")],
+          [r for r in dtn if r["event"] not in ("receipt", "sinkTotal")])
+    check("generation", [(int(r["sequence"]), int(r["time_ticks"])) for r in udp if r["event"] == "sent"],
+          [(i, generated(i) * MS) for i in range(28)])
+    admissions = [(int(r["sequence"]), int(r["time_ticks"])) for r in udp if r["event"] == "admission"]
+    check("admissions", [i for i, _ in admissions], list(range(28)))
+    for i, time in admissions:
+        check(f"arrival {i}", generated(i) * MS < time < (generated(i) + 1) * MS, True)
+
+    # At equal availability the gateway ranks probability per joule.
+    # After an unconfirmed UDP send, DTN wins. Only timely DTN feedback
+    # keeps that preference for the next shared opportunity.
+    handoffs, completions = [], []
+    deliveries = {"udp": [], "dtn": []}
+    probability = {"udp": 1.0, "dtn": 1.0}
+    removals = {i: generated(i) + 5000 for i in range(28)}
+
+    def offer(i, bearer, mask, handoff, delivery, confirmed):
+        removals[i] = handoff
+        ticket = ""
+        if bearer == "dtn":
+            ticket = str(len(completions) + 1)
+            completions.append(("42", i, ticket, "dtn", "0", handoff * MS))
+        handoffs.append((i, bearer, mask, ticket, handoff * MS))
+        if delivery is not None:
+            deliveries[bearer].append((i, delivery))
+        probability[bearer] = (probability[bearer] + 3 * int(confirmed)) / 4
+
+    expected_acks = []
+    for cycle, (seq, reopen, delay) in enumerate(episodes(seed)):
+        start = generated(seq)
+        early = delay < 1000
+        # The delayed UDP receipt reaches the gateway 100 ms into
+        # the DTN confirmation wait, before the earliest contact.
+        if cycle % 2 == 0:
+            expected_acks.append(start + 4100)
+        if delay < 4000:
+            expected_acks.append(start + 4000 + delay)
+        expected_acks.extend([start + (8500 if early else 8250), start + 11500, start + 13000])
+        offer(seq, "udp", 9, start + reopen, start + reopen, False)
+        offer(seq + 1, "dtn", 9, start + 4000, None if delay == 4000 else start + 4000 + delay, early)
+        offer(seq + 2, "dtn" if early else "udp", 9, start + 8250, start + (8500 if early else 8250), True)
+        offer(seq + 3, "dtn", 8, start + 11250, start + 11500, True)
+        offer(seq + 4, "udp", 1, start + 13000, start + 13000, True)
+
+    check("handoffs", [(int(r["sequence"]), r["bearer"], int(r["ready_mask"]), r["request_id"],
+                        int(r["time_ticks"])) for r in udp if r["event"] == "handoff"], handoffs)
+    check("admission replies", [(r["source_id"], int(r["sequence"]), r["request_id"], r["bearer"],
+                                 r["result"], int(r["time_ticks"])) for r in udp if r["event"] == "completion"],
+          completions)
+    # A queue entry must leave on handoff or at its original deadline,
+    # including when expiry and the next service opening share a tick.
+    changes = [(time, 1) for _, time in admissions] + [(time * MS, -1) for time in removals.values()]
+    queue = [(0, 0)]
+    for time, delta in sorted(changes):
+        queue.append((time, queue[-1][1] + delta))
+    check("queue history", [(int(r["time_ticks"]), int(r["result"])) for r in udp if r["event"] == "queue"], queue)
+    for bearer, rows in (("udp", udp), ("dtn", dtn)):
+        received = [(int(r["sequence"]), int(r["time_ticks"])) for r in rows if r["event"] == "receipt"]
+        check(bearer + " deliveries", [i for i, _ in received], [i for i, _ in deliveries[bearer]])
+        for (i, time), (_, departure) in zip(received, deliveries[bearer]):
+            check(f"{bearer} receipt {i}", departure * MS < time < (departure + 1) * MS, True)
+
+    # In this topology the gateway UDP input carries 41-byte sensor
+    # datagrams and 29-byte receipts (21-byte identity plus UDP header).
+    # Check receipt arrivals in their scheduled millisecond, independently
+    # of whether the gateway credited or ignored them.
+    vector = [line.split() for line in Path(f"case-{seed}.vec").read_text().splitlines()]
+    ids = [row[1] for row in vector if row[:1] == ["vector"] and
+           row[2:] == ["OutageFixture.gateway.udp", "packetReceived:vector(packetBytes)", "ETV"]]
+    check("UDP input vectors", len(ids), 1)
+    arrivals = [int(Decimal(row[2]) * 1000) for row in vector
+                if row[:1] == ids and row[3] == "29"]
+    check("return path", arrivals, expected_acks)
+
+    scalars = {}
+    for line in Path(f"case-{seed}.sca").read_text().splitlines():
+        if line.startswith("scalar OutageFixture."):
+            _, path, key, value = line.split(maxsplit=3)
+            scalars.setdefault((path.split(".", 1)[1], key), []).append(value)
+
+    def counts(module, **expected):
+        for key, value in expected.items():
+            check(f"{module} {key}", list(map(float, scalars.get((module, key), []))), [value])
+
+    counts("gateway.app[0]", ingress=28, accepted=28, expiredInQueue=8, overflow=0, queued=0, queuedBytes=0,
+           submissionsAttempted=20, submitted=11, dtnAdmitted=9, dtnRejected=0, dtnPending=0, dtnUnknown=0,
+           timelyReceipts=13, confirmationTimeouts=7, ignoredReceipts=4, ambiguousHandoffs=0,
+           bearer2Probability=probability["udp"], bearer5Probability=probability["dtn"])
+    counts("gateway.agent", accepted=9, udpSubmitted=8, expired=9, storedRecords=0, storedBytes=0)
+    counts("shore.agent", delivered=8, duplicates=0, storedRecords=0, storedBytes=0)
+    counts("shore.app[0]", unique=11, duplicates=0, expiredAtShore=0)
+    counts("shore.app[2]", unique=8, duplicates=0, expiredAtDestination=0)
+    counts("shore.app[3]", receiptsSent=17, receiptsUnavailable=2, receiptErrors=0)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "prepare":
+        prepare()
+    else:
+        for seed in SEEDS:
+            verify(seed)

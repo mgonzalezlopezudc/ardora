@@ -10,6 +10,19 @@ import unittest
 from unittest.mock import patch
 
 from maritime import ROOT, SUITES, Suite, check_batch
+from mutations import EXTENDED_FAULTS, FAULTS
+
+
+class MutationTargetsTest(unittest.TestCase):
+    def test_each_fault_has_one_target_and_a_control(self):
+        for name, file, before, after, fixture, diagnostic in FAULTS + EXTENDED_FAULTS:
+            with self.subTest(fault=name):
+                source = ROOT / "src/ardora" / file
+                self.assertEqual(source.read_text().count(before), 1, f"Expected one match for {before!r} in {file}")
+                self.assertNotEqual(before, after)
+                control = ROOT / "tests" / (fixture + ".test")
+                self.assertTrue(control.is_file(), f"Missing control {control}")
+                self.assertTrue(diagnostic.strip())
 
 
 class NativeRunnerTest(unittest.TestCase):

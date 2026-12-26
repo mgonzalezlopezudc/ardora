@@ -70,16 +70,94 @@ scheduling over synthetic channels. It does not validate the probabilities,
 estimate receiver age from feedback or exercise failover after a service
 refusal.
 
+## Two failed paths and a later bundle contact
+
+The [fallback test](MarineBearerFallback.test) separates radio success
+from delivery to a shore application. Source 42 sends readings 0 and 1
+at 63 and 66 s. Each travels to the gateway over both optical and
+acoustic links. The gateway offers the two copies one microsecond
+apart, before a receipt could confirm the first copy.
+
+At 64 s, direct UDP and terrestrial VDE are ready. The gateway uses
+both. The terrestrial radio transfer succeeds in all six runs, but
+its bridge still has to forward the reading over UDP. An unbound
+destination port at that last hop causes a socket error at the bridge.
+The direct path can fail independently at its own destination port.
+
+At 67 s, direct UDP and DTN are ready for reading 1. The gateway can
+diversify this reading's second copy. It does not retransmit reading 0.
+The table lists the sequence numbers received by each application.
+
+| Run | Unbound shore ports | Second copy of reading 1 | UDP sink | DTN sink |
+|---|---|---|---|---|
+| 0 | Neither | DTN, contacts at 68 and 69 s | 0, 0, 1 | 1 |
+| 1 | Direct UDP | DTN, same contacts | 0 | 1 |
+| 2 | Direct UDP and VDE bridge | DTN, same contacts | None | 1 |
+| 3 | Both | UDP, DTN prediction equals expiry | None | None |
+| 4 | Both | DTN, contact at expiry | None | None |
+| 5 | Both | DTN, contact 1 ms before expiry | None | 1 |
+
+Reading 1 expires at 76 s, ten seconds after generation. At the second
+handoff at 67.000001 s, a predicted DTN delay of 8.999999 s places
+arrival exactly at expiry. Run 3 therefore keeps UDP. The other runs
+shorten the prediction by one picosecond. Runs 4 and 5 then test
+whether the actual contact opens in time to deliver the stored bundle.
+
+In run 0 the UDP sink counts two unique readings and one duplicate.
+In runs 0–2 the destination bundle agent suppresses the repeated bundle
+before the DTN sink sees it. The two applications keep separate histories,
+so both can count reading 1 as unique. A receipt for an observation sent
+twice cannot tell the gateway which copy arrived. The test checks that
+these receipts do not credit either path.
+
+## Learning from receipts after joint outages
+
+The [outage test](MarineBearerOutages.test) follows 28 readings through
+four interruptions of both UDP and DTN service. Each run uses the same
+mix of faults in a different order. Seeds 7, 13, 31 and 61 determine
+how many readings expire during each interruption, when service reopens
+and when the next bundle contact occurs. The gateway chooses one path
+per reading. Terrestrial and satellite VDE stay closed.
+
+The gateway ranks ready paths by estimated delivery probability per
+joule. UDP costs 1 J per attempt and DTN costs 2 J in this test. Each
+probability starts at 1. A timely receipt gives the new observation
+three quarters of the weight and the previous estimate one quarter.
+A timeout leaves one quarter of the old probability. These are test
+settings chosen to make the next decision observable.
+
+For example, seed 7 starts with readings 0, 1 and 2 expiring in the
+queue. Reading 3 is still fresh at reopening.
+
+| Time | Observation | Consequence |
+|---|---|---|
+| 74.25 s | The gateway sends 3 over UDP. Shore receives it within 1 ms. | The return link holds up its receipt for 1.85 s. |
+| 75.25 s | Confirmation of 3 times out. | UDP scores 0.25 per joule. DTN still scores 0.5. |
+| 76 s | The gateway selects DTN for 4. | The bundle agent accepts 4 immediately. Shore has yet to receive it. |
+| 76.10 s, rounded | The receipt for 3 reaches the gateway. | It must leave the pending confirmation for 4 unchanged. |
+| 77 s | Confirmation of 4 times out. | The DTN score falls to 0.125 per joule. |
+| 77.25 s | The bundle contact opens. | Shore receives 4, but its receipt is late. |
+| 80.25 s | Both paths are ready for 5. | UDP wins. A timely receipt for 4 would have kept DTN ahead. |
+
+Each recovery ends with a successful delivery on DTN alone and then
+UDP alone. Two interruptions delay a return packet and two suppress
+it. Across the four recoveries, one first bundle contact is early,
+two are late and one opens at expiry. The test compares queue changes,
+payload bytes, handoffs, admission replies and sink arrivals by identity.
+It checks receipt arrival times from the gateway UDP input vector and
+verifies both final probability estimates. The seeded schedules cover
+specific fault combinations. They do not estimate outage frequencies.
+
 ## Reproduce
 
-With the matching OMNeT++ and INET environments loaded, run from the project
-root. The test uses configuration `FourServices`, run 0, and the generated
-work directory `tests/protocol/maritime/work/MarineUnifiedGateway`.
+From the ARDORA root with both build modes available, run the four-service
+control, the six fallback cases and the four outage sequences.
 
 ```sh
+source ./setenv
 for mode in release debug; do
-    make -C src MODE="$mode" -j4 || exit 1
-    opp_run_protocol_tests --load ./inet.opp -p inet -m "$mode" --no-build \
-      -w '^tests/protocol/maritime$' -f 'MarineUnifiedGateway\.test$' || exit 1
+    MODE="$mode" tests/run-test tests/protocol/maritime/MarineUnifiedGateway.test \
+        tests/protocol/maritime/MarineBearerFallback.test \
+        tests/protocol/maritime/MarineBearerOutages.test || exit 1
 done
 ```

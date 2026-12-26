@@ -1,0 +1,140 @@
+%description:
+Route two copies of each reading while direct UDP and the terrestrial
+VDE bridge lose shore delivery. Check the original deadline at selection
+and at a later bundle contact. Count duplicate arrivals separately at
+the shared UDP sink and at the destination bundle agent.
+
+%extraargs: -c Fallback -r 0..5
+
+%inifile: omnetpp.ini
+include ../../../../../showcases/maritimegatewayvde/unified/multipath.ini
+
+[Config Fallback]
+extends = SplitTer
+result-dir = .
+sim-time-limit = 80s
+output-scalar-file = "case-${case}.sca"
+*.recorder.outputFile = "direct-${case}.csv"
+*.dtnRecorder.outputFile = "bundle-${case}.csv"
+*.configurator.config = xmldoc("../../../../../showcases/maritimegatewayvde/adaptive/interfaces.xml")
+*.source.app[0].recordCount = 2
+*.gateway.app[0].destPort = ${case=0,1,2,3,4,5} == 0 ? 3000 : 3999
+*.terBridge.app[0].destPort = ${case} < 2 ? 3000 : 3998
+*.gateway.app[0].availability = "64s 65s 67s 68s"
+*.gateway.app[0].vdeAvailability = "64s 65s"
+*.gateway.app[0].satAvailability = "124s 125s"
+*.gateway.app[0].dtnAvailability = "67s 68s"
+# At 67.000001 s, a delay of 8.999999 s lands exactly at expiry.
+*.gateway.app[0].dtnEstimatedDelay = ${case} == 3 ? 8.999999s : 8.999998999999s
+*.gateway.app[0].maxRecordAge = 10s
+*.shore.app[0].maximumAge = 10s
+*.shore.app[2].maxRecordAge = 10s
+*.gateway.app[1].contacts = ${case} == 4 ? "0 76 77" : ${case} == 5 ? "0 75.999 77" : "0 68 68.5 0 69 69.5"
+
+%contains: stdout
+Run statistics: total 6, successful 6
+
+%postrun-command: python3 check.py
+
+%file: check.py
+import csv
+import struct
+from pathlib import Path
+
+SECOND = 10**12
+MICROSECOND = 10**6
+# Version 1, source 42, sequence, generation time in ns, length and payload.
+wire = [struct.pack("!BIQQH10s", 1, 42, seq, (63 + 3 * seq) * 10**9, 10, b"1234567890").hex()
+        for seq in range(2)]
+
+
+def check(case, label, actual, expected):
+    if actual != expected:
+        raise SystemExit(f"case {case} {label} expected {expected}, got {actual}")
+
+
+def trace(case, name):
+    with Path(f"{name}-{case}.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    check(case, name + " resolution", {row["scale_exp"] for row in rows}, {"-12"})
+    check(case, name + " finish", [int(row["time_ticks"]) for row in rows if row["event"] == "finished"],
+          [80 * SECOND])
+    for row in rows:
+        if row["event"] in ("sent", "admission", "handoff", "completion", "receipt"):
+            check(case, name + " source", row["source_id"], "42")
+            if row["event"] != "completion":
+                check(case, name + " wire", row["wire_hex"], wire[int(row["sequence"])])
+    return rows
+
+
+def verify(case):
+    direct = trace(case, "direct")
+    bundle = trace(case, "bundle")
+    # Both recorders follow the same gateway but subscribe to different sinks.
+    def upstream(rows):
+        return [r for r in rows if r["event"] not in ("receipt", "sinkTotal")]
+
+    check(case, "gateway traces", upstream(bundle), upstream(direct))
+    check(case, "generation", [(r["sequence"], r["bearer"], int(r["time_ticks"]))
+                               for r in direct if r["event"] == "sent"],
+          [("0", "optical", 63 * SECOND), ("1", "optical", 66 * SECOND)])
+    check(case, "admissions", [r["sequence"] for r in direct if r["event"] == "admission"],
+          ["0", "0", "1", "1"])
+    # Masks 3 and 9 mean UDP + TER and UDP + DTN, respectively. A ready
+    # path can still fail the predicted arrival test for the second copy.
+    dtn = int(case != 3)
+    handoffs = [(r["sequence"], r["bearer"], r["request_id"], r["ready_mask"], int(r["time_ticks"]))
+                for r in direct if r["event"] == "handoff"]
+    check(case, "handoffs", handoffs, [
+        ("0", "udp", "", "3", 64 * SECOND),
+        ("0", "ter", "1", "3", 64 * SECOND + MICROSECOND),
+        ("1", "udp", "", "9", 67 * SECOND),
+        ("1", "dtn" if dtn else "udp", "1" if dtn else "", "9", 67 * SECOND + MICROSECOND),
+    ])
+    completions = [r for r in direct if r["event"] == "completion"]
+    check(case, "terminal results",
+          [(r["sequence"], r["bearer"], r["request_id"], r["result"]) for r in completions],
+          [("0", "ter", "1", "0")] + [("1", "dtn", "1", "0")] * dtn)
+    check(case, "TER completion after handoff", 64 * SECOND + MICROSECOND < int(completions[0]["time_ticks"]) < 67 * SECOND, True)
+    if dtn:
+        check(case, "local DTN admission", int(completions[1]["time_ticks"]), 67 * SECOND + MICROSECOND)
+
+    udp_ids = ["0", "0", "1"] if case == 0 else ["0"] if case == 1 else []
+    deliveries = int(case in (0, 1, 2, 5))
+    submissions = 1 if case == 5 else 2 * deliveries
+    check(case, "UDP receipts", [r["sequence"] for r in direct if r["event"] == "receipt"], udp_ids)
+    receipts = [r for r in bundle if r["event"] == "receipt"]
+    check(case, "DTN receipts", [r["sequence"] for r in receipts], ["1"] * deliveries)
+    if deliveries:
+        opening = 76 * SECOND - 10**9 if case == 5 else 68 * SECOND
+        check(case, "delivery in first contact", opening < int(receipts[0]["time_ticks"]) < opening + 10**9, True)
+
+    scalars = {}
+    for line in Path(f"case-{case}.sca").read_text().splitlines():
+        if line.startswith("scalar UnifiedObservation."):
+            _, path, key, value = line.split(maxsplit=3)
+            scalars.setdefault((path.split(".", 1)[1], key), []).append(value)
+
+    def counts(module, **expected):
+        for key, count in expected.items():
+            check(case, f"{module} {key}", scalars.get((module, key)), [str(count)])
+
+    receipts_sent = len(udp_ids) + deliveries
+    counts("source.app[0]", generated=2, acousticCopies=2)
+    counts("gateway.app[0]", ingress=4, accepted=4, submissionsAttempted=4, queued=0, queuedBytes=0,
+           submitted=3 - dtn, socketErrors=0 if case == 0 else 3 - dtn, localDrop=0,
+           vdeSubmitted=1, vdeCompletedSuccess=1, vdeOutstanding=0, satSubmitted=0,
+           dtnAdmitted=dtn, dtnRejected=0, dtnPending=0, dtnUnknown=0, ambiguousHandoffs=2,
+           ignoredReceipts=receipts_sent, timelyReceipts=0, confirmationTimeouts=0)
+    counts("baseStation.terApp", handedOff=1)
+    counts("terBridge.app[0]", submitted=1, socketErrors=int(case >= 2))
+    counts("gateway.agent", accepted=dtn, udpSubmitted=submissions, expired=dtn, storedRecords=0, storedBytes=0)
+    counts("shore.agent", delivered=deliveries, duplicates=submissions - deliveries, storedRecords=0, storedBytes=0)
+    counts("shore.app[0]", received=len(udp_ids), unique=len(set(udp_ids)), duplicates=int(case == 0),
+           conflicts=0, expiredAtShore=0)
+    counts("shore.app[2]", received=deliveries, unique=deliveries, duplicates=0, expiredAtDestination=0)
+    counts("shore.app[3]", receiptsSent=receipts_sent)
+
+
+for case in range(6):
+    verify(case)

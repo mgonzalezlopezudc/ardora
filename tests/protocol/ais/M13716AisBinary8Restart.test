@@ -1,10 +1,12 @@
 %description:
 Discard an active Message 8 attempt and its queued successor when a vessel
-stops or crashes. Verify fresh socket access after restart and network entry.
+stops or crashes. Check timer cancellation before restarting, then verify
+fresh socket access after network entry.
 
 %extraargs: -r 0..1
 
 %includes:
+#include "../MacTimerCheck.h"
 #include "AisCheck.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -16,12 +18,14 @@ using namespace inet::ais;
 class RestartProbe : public cSimpleModule, public cListener, public AisSocket::Callback
 {
     AisSocket socket;
+    AisMac *mac = nullptr;
     cMessage *stimulus = nullptr;
     simsignal_t candidateSignal;
     simsignal_t transmissionSignal;
     uint64_t freshRequest = 0;
     uint64_t earlyRequest = 0;
-    bool activeBeforeStop = false;
+    simtime_t firstCandidate;
+    bool checkedStop = false;
     bool earlyRefused = false;
     bool success = false;
     int bindings = 0;
@@ -32,7 +36,7 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
     {
         candidateSignal = registerSignal("candidateSetEvaluated");
         transmissionSignal = registerSignal("reportTransmitted");
-        auto mac = getParentModule()->getSubmodule("mac");
+        mac = check_and_cast<AisMac *>(getParentModule()->getSubmodule("mac"));
         mac->subscribe(candidateSignal, this);
         mac->subscribe(transmissionSignal, this);
         stimulus = new cMessage("Message 8 lifecycle stimulus");
@@ -52,9 +56,22 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
         else if (simTime() == SimTime(132)) {
             socket.broadcast(0, 1, {0x11});
             socket.broadcast(0, 1, {0x22});
+            // Observe the active attempt before the scenario stops the node
+            // at 132.001 s and check cleanup one tick after the operation.
+            scheduleAt(SimTime(132) + SimTime::fromRaw(1), stimulus);
+        }
+        else if (simTime() == SimTime(132) + SimTime::fromRaw(1)) {
+            AIS_CHECK(firstCandidate > SimTime(132001, SIMTIME_MS) && firstCandidate < SimTime(194));
+            inet::test::checkMacTimers(mac, firstCandidate);
+            scheduleAt(SimTime(132001, SIMTIME_MS) + SimTime::fromRaw(1), stimulus);
+        }
+        else if (simTime() == SimTime(132001, SIMTIME_MS) + SimTime::fromRaw(1)) {
+            inet::test::checkMacTimers(mac, std::nullopt);
+            checkedStop = true;
             scheduleAt(SimTime(135), stimulus);
         }
         else if (simTime() == SimTime(135)) {
+            AIS_CHECK(!mac->hasEquipmentCommitment(simTime(), SimTime(194)));
             socket.destroy();
             socket.bind();
         }
@@ -68,7 +85,8 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
             const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
             AIS_CHECK(evaluation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
             AIS_CHECK(evaluation->priorities.size() >= 4);
-            activeBeforeStop = true;
+            // Round the absolute boundary once. Integer SimTime division truncates.
+            firstCandidate = SimTime(2.0 * evaluation->priorities.begin()->first / 75);
         }
         if (signal == transmissionSignal) {
             const auto packet = check_and_cast<const Packet *>(value);
@@ -113,7 +131,7 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
 
     void finish() override
     {
-        AIS_CHECK(activeBeforeStop && earlyRefused && success && bindings == 2 && transmissions == 1);
+        AIS_CHECK(checkedStop && earlyRefused && success && bindings == 2 && transmissions == 1);
         EV << "AIS restart clears active and queued Message 8 requests\n";
     }
 
@@ -165,5 +183,7 @@ cmdenv-event-banners = false
 *.ship.app.typename = "RestartProbe"
 *.scenarioManager.script = xml("<scenario><at t='132.001s'><${operation=shutdown,crash} module='ship'/></at><at t='134s'><startup module='ship'/></at></scenario>")
 
+%contains: stdout
+Run statistics: total 2, successful 2
 %contains: stdout
 AIS restart clears active and queued Message 8 requests

@@ -161,7 +161,7 @@ tests/protocol/ais/M13716AisBinary8Lifecycle.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisBinary8MobileAllowance.test,0,21,exception+stdout
 tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,66,exception+stdout
 tests/protocol/ais/M13716AisBinary8Payload.test,0,5,exception+stdout
-tests/protocol/ais/M13716AisBinary8Restart.test,0,11,exception+stdout
+tests/protocol/ais/M13716AisBinary8Restart.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,9,exception+stdout
@@ -263,8 +263,12 @@ tests/protocol/maritime/MarineAdaptiveBackhaul.test,0,29,exception+file+diagnost
 tests/protocol/maritime/MarineAdaptiveDtn.test,0,4,exception+stdout
 tests/protocol/maritime/MarineAdaptiveOptical.test,0,11,exception+file+diagnostic+stdout
 tests/protocol/maritime/MarineAdaptiveTer.test,0,0,file+stdout
+tests/protocol/maritime/MarineBearerFallback.test,0,0,postrun+stdout
+tests/protocol/maritime/MarineBearerOutages.test,0,0,postrun+stdout
 tests/protocol/maritime/MarineBulkObservation.test,0,3,exception+file+stdout
 tests/protocol/maritime/MarineDtnGateway.test,0,63,exception+file+postrun+stdout
+tests/protocol/maritime/MarineDtnGatewayCapacity.test,0,20,exception+postrun+stdout
+tests/protocol/maritime/MarineDtnGatewayRestart.test,0,27,exception+postrun+stdout
 tests/protocol/maritime/MarineJanusGateway.test,0,25,exception+stdout
 tests/protocol/maritime/MarineMultiBearerGateway.test,0,20,exception+file+diagnostic+stdout
 tests/protocol/maritime/MarineMultiBearerOptical.test,0,11,exception+file+stdout
@@ -417,5 +421,6 @@ tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatConstellationHandover.test,0,6,exception+stdout
 tests/protocol/vdes/VdeSatObservationSegment.test,0,0,stdout
 tests/protocol/vdes/VdeTerMotionProvider.test,0,0,stdout
+tests/protocol/vdes/VdeTerRepeatedRestart.test,0,36,exception+stdout
 tests/protocol/vdes/VdesEquipmentScheduling.test,0,3,exception+stdout
 tests/protocol/vdes/VdesFleetLoad.test,0,40,exception+stdout

@@ -103,6 +103,8 @@ Each fixture gets its own temporary directory and C++ probe library when needed.
 
 ### Check whether a defect is detected
 
+`make check-project` checks that each source fragment occurs exactly once and that its control fixture exists. This catches stale targets after a refactor. The simulation runs below establish whether the fixtures detect the injected faults.
+
 After building both modes, run the [mutation checks](mutations.py) in a fresh directory outside `src` and `out`. These checks copy the generated makefile, source and build objects, so leave space for an additional build. Run one mode at a time.
 
 ```bash
@@ -113,9 +115,16 @@ python3 tests/maritime/mutations.py --mode debug --output "$work/debug"
 ```
 
 The default campaign injects five faults. Add `--extended` to each command
-to run 24 faults against 12 fixtures. This also covers optical
+to run 39 faults against 18 fixtures. This also covers optical
 attenuation, AIS sensing and fleet reception, VDE acknowledgment timing,
-gateway queue expiry, DTN recovery and sustained fleet overload.
+gateway queue expiry, [capacity recovery](../protocol/maritime/marine-dtn-gateway.md#reusing-queue-and-store-capacity),
+[DTN recovery after crashes](../protocol/maritime/marine-dtn-gateway.md#repeated-crashes-with-an-admission-result-in-flight),
+[fallback across bearers](../protocol/maritime/marine-unified-gateway.md#two-failed-paths-and-a-later-bundle-contact),
+[feedback after outages](../protocol/maritime/marine-unified-gateway.md#learning-from-receipts-after-joint-outages),
+sustained fleet overload and
+[AIS](../protocol/ais/binary8-application-reception.md) and
+[VDE](../protocol/vdes/vde-ter-sessions.md#interrupting-a-transfer-with-another-request-queued)
+restart behavior.
 Choose a new output directory for each invocation.
 
 Each unmodified control must pass. The runner changes one behavior at a time in a private library, runs the same fixture and requires the expected failure diagnostic. The build logs and fixture output remain in the requested directory. A missing source match, unrelated error or surviving fault stops the campaign. The [review](../../audit/conformance-current/fixture-refresh.md) explains the selected faults and the limits of these results.

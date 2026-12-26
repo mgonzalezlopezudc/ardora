@@ -1,0 +1,222 @@
+%description:
+Repeat five cycles of FIFO overflow, bundle refusal, expiry and recovery.
+Constrain each stage by record count or by serialized bytes, comparing
+exact fits with one byte less. Verify the identities delivered at shore.
+
+%extraargs: -r 0..4
+
+%file: observer.cc
+#include "../ProtocolCheck.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/maritimevde/MarineBearerEvent.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class CapacityMonitor : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    using Bytes = std::vector<uint8_t>;
+    cModule *source, *gateway, *adapter, *sink;
+    std::vector<Bytes> generated;
+    struct Offer {
+        int id;
+        simtime_t handoff;
+        std::optional<simtime_t> departure;
+    };
+    std::vector<Offer> offers, forwarded;
+    size_t admitted = 0, handoffs = 0, completed = 0, submitted = 0, delivered = 0;
+
+    void initialize() override
+    {
+        auto net = getParentModule();
+        source = net->getSubmodule("sensor")->getSubmodule("app", 0);
+        gateway = net->getSubmodule("gateway")->getSubmodule("app", 0);
+        adapter = net->getSubmodule("gateway")->getSubmodule("app", 1);
+        sink = net->getSubmodule("shore")->getSubmodule("app", 1);
+        source->subscribe(packetSentSignal, this);
+        gateway->subscribe(packetReceivedSignal, this);
+        gateway->subscribe("bearerHandoff", this);
+        gateway->subscribe("bearerCompletion", this);
+        adapter->subscribe("bundleSubmitted", this);
+        sink->subscribe(packetReceivedSignal, this);
+
+        // These are the expected sequences for one cycle, independent of
+        // the gateway's counters, its selection logic and the store size API.
+        const int run = net->par("scenario").intValue();
+        const bool twoQueued = run == 2;
+        const bool oneStored = run == 4;
+        for (int base = 0; base < 60; base += 12) {
+            auto expect = [&](int id, int handoffMs, int departureMs = 0) {
+                Offer offer{base + id, SimTime(base) + SimTime(handoffMs, SIMTIME_MS), std::nullopt};
+                if (departureMs) {
+                    offer.departure = SimTime(base) + SimTime(departureMs, SIMTIME_MS);
+                    forwarded.push_back(offer);
+                }
+                offers.push_back(offer);
+            };
+            // A missing departure means the agent must return BUNDLE_FULL.
+            expect(0, 7500, 8750);
+            expect(1, 8000, oneStored ? 0 : 8800);
+            if (!twoQueued)
+                expect(2, 8500);
+            // With two places, 7 moves ahead of the first expiry. Only
+            // observation 8 can use the space released at 9 s in that run.
+            expect(7, twoQueued ? 8500 : 9000, twoQueued ? 0 : 12750);
+            expect(8, 9500, twoQueued ? 12750 : 0);
+            expect(9, 10500, oneStored ? 0 : 12800);
+            expect(10, 11500);
+            expect(11, 12500);
+        }
+    }
+
+    void observeRequest(const MarineBearerEvent& event, bool completion)
+    {
+        PROTOCOL_CHECK(event.sourceId == 42 && event.bearer == marineobservation::BearerId::DTN);
+        PROTOCOL_CHECK(completed < offers.size() && event.requestId == completed + 1);
+        const auto& offer = offers.at(completed);
+        PROTOCOL_CHECK(event.sequence == uint64_t(offer.id));
+        if (completion) {
+            PROTOCOL_CHECK(handoffs == completed + 1 && simTime() == offer.handoff + SimTime(100, SIMTIME_MS));
+            PROTOCOL_CHECK(event.result == (offer.departure ? BUNDLE_ACCEPTED : BUNDLE_FULL));
+            ++completed;
+        }
+        else {
+            PROTOCOL_CHECK(handoffs == completed && simTime() == offer.handoff);
+            PROTOCOL_CHECK(event.wire && staticPtrCast<const BytesChunk>(event.wire)->getBytes() == generated.at(offer.id));
+            ++handoffs;
+        }
+    }
+
+    void receiveSignal(cComponent *component, simsignal_t signal, cObject *object, cObject *) override
+    {
+        if (component == gateway && signal != packetReceivedSignal) {
+            observeRequest(*check_and_cast<MarineBearerEvent *>(object), signal == registerSignal("bearerCompletion"));
+            return;
+        }
+        const auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (component == source) {
+            PROTOCOL_CHECK(bytes.size() == 34 && simTime() == SimTime(1 + int(generated.size())));
+            generated.push_back(bytes);
+        }
+        else if (component == gateway) {
+            PROTOCOL_CHECK(admitted < offers.size() && bytes == generated.at(offers.at(admitted).id));
+            ++admitted;
+        }
+        else if (component == adapter) {
+            PROTOCOL_CHECK(submitted < forwarded.size() && simTime() == forwarded.at(submitted).departure.value());
+            const auto& offer = forwarded.at(submitted);
+            const auto decoded = BundleEncoding::decode(bytes, 1000 + simTime().inUnit(SIMTIME_MS));
+            PROTOCOL_CHECK(bytes.size() == 95 && decoded.status == BundleDecodeStatus::ACCEPTED);
+            PROTOCOL_CHECK(decoded.primary.creationMs == 1000 + offer.handoff.inUnit(SIMTIME_MS));
+            // 1 s epoch offset + (1 + id) s generation + 8 s maximum age.
+            PROTOCOL_CHECK(decoded.primary.creationMs + decoded.primary.lifetimeMs + 1 == 1000 * (10 + offer.id));
+            PROTOCOL_CHECK(Bytes(bytes.begin() + decoded.payloadOffset,
+                                 bytes.begin() + decoded.payloadOffset + decoded.payloadLength) == generated.at(offer.id));
+            ++submitted;
+        }
+        else {
+            PROTOCOL_CHECK(component == sink && delivered < submitted);
+            PROTOCOL_CHECK(bytes == generated.at(forwarded.at(delivered).id));
+            const auto sent = forwarded.at(delivered).departure.value();
+            PROTOCOL_CHECK(simTime() > sent && simTime() < sent + SimTime(100, SIMTIME_MS));
+            ++delivered;
+        }
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(simTime() == SimTime(70) && generated.size() == 60);
+        PROTOCOL_CHECK(admitted == offers.size() && handoffs == admitted && completed == admitted);
+        PROTOCOL_CHECK(submitted == forwarded.size() && delivered == submitted);
+        EV_INFO << "Gateway capacity recovery verified" << endl;
+    }
+
+  public:
+    ~CapacityMonitor() override { unsubscribeAll(); }
+};
+
+Define_Module(CapacityMonitor);
+
+%file: fixture.ned
+simple CapacityMonitor
+{
+    parameters:
+        @class(::CapacityMonitor);
+}
+
+network GatewayCapacity extends ObservationBundleLink
+{
+    parameters:
+        int scenario;
+    submodules:
+        monitor: CapacityMonitor;
+}
+
+%inifile: omnetpp.ini
+include ../../dtn-link/ObservationBundleLink.ini
+
+[General]
+network = GatewayCapacity
+sim-time-limit = 70s
+*.scenario = ${case=0,1,2,3,4}
+output-scalar-file = "capacity-${case}.sca"
+*.sensor.app[0].sendInterval = 1s
+*.sensor.app[0].recordCount = 60
+**.app[*].maxRecordAge = 8s
+*.gateway.resultDelay = 100ms
+*.gateway.app[0].serviceInterval = 500ms
+# The 9 s offer coincides with expiry of the first bundle.
+*.gateway.app[0].dtnAvailability = "7.5s 9.000000001s 9.5s 9.75s 10.5s 10.75s 11.5s 11.75s 12.5s 12.75s \
+    19.5s 21.000000001s 21.5s 21.75s 22.5s 22.75s 23.5s 23.75s 24.5s 24.75s \
+    31.5s 33.000000001s 33.5s 33.75s 34.5s 34.75s 35.5s 35.75s 36.5s 36.75s \
+    43.5s 45.000000001s 45.5s 45.75s 46.5s 46.75s 47.5s 47.75s 48.5s 48.75s \
+    55.5s 57.000000001s 57.5s 57.75s 58.5s 58.75s 59.5s 59.75s 60.5s 60.75s"
+*.gateway.app[1].pacingSeconds = "0.05"
+*.gateway.app[1].contacts = "0 8.75 8.9 0 12.75 12.9 \
+    0 20.75 20.9 0 24.75 24.9 \
+    0 32.75 32.9 0 36.75 36.9 \
+    0 44.75 44.9 0 48.75 48.9 \
+    0 56.75 56.9 0 60.75 60.9"
+# Case 0 limits both stages by count. Vary only one stage at a time.
+*.gateway.app[0].queueCapacity = ${case} == 1 || ${case} == 2 ? 16 : 3
+*.gateway.app[0].queueByteCapacity = ${case} == 1 ? 102B : ${case} == 2 ? 101B : 1KiB
+*.gateway.agent.maxRecords = ${case} >= 3 ? 16 : 2
+*.gateway.agent.maxStoredBytes = ${case} == 3 ? 190B : ${case} == 4 ? 189B : 1KiB
+
+%contains: stdout
+Run statistics: total 5, successful 5
+%contains: stdout
+Gateway capacity recovery verified
+
+%postrun-command: python3 check.py
+
+%file: check.py
+from pathlib import Path
+
+for case in range(5):
+    scalars = {}
+    for line in Path(f"capacity-{case}.sca").read_text().splitlines():
+        if line.startswith("scalar GatewayCapacity."):
+            _, module, name, value = line.split(maxsplit=3)
+            scalars.setdefault((module.split(".", 1)[1], name), []).append(value)
+
+    def check(module, **expected):
+        for name, count in expected.items():
+            values = scalars.get((module, name), [])
+            if values != [str(count)]:
+                raise SystemExit(f"case {case} {module} {name} expected {count}, got {values}")
+
+    queued = 35 if case == 2 else 40
+    stored = 10 if case == 4 else 20
+    check("gateway.app[0]", ingress=60, accepted=queued, overflow=60 - queued,
+          expiredInQueue=0, queued=0, queuedBytes=0, localDrop=queued - stored,
+          dtnHandoffs=queued, dtnPending=0, dtnAdmitted=stored, dtnRejected=queued - stored,
+          dtnUnknown=0, dtnStaleResult=0)
+    check("gateway.agent", accepted=stored, refused=queued - stored, expired=stored,
+          udpSubmitted=stored, storedRecords=0, storedBytes=0)
+    check("shore.agent", delivered=stored, duplicates=0, storedRecords=0, storedBytes=0)
+    check("shore.app[1]", unique=stored, duplicates=0, expiredAtDestination=0)

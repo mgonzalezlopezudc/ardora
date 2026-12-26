@@ -1,0 +1,246 @@
+%description:
+Crash the gateway application and the local bundle agent during four pending
+admissions. Compare volatile and persistent storage with identical contacts.
+Old admission replies arrive both while down and during a newer request.
+
+%extraargs: -r 0..1
+
+%file: observer.cc
+#include "../ProtocolCheck.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/maritimevde/MarineBearerEvent.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class RestartMonitor : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    using Bytes = std::vector<uint8_t>;
+    cModule *source, *gateway, *adapter, *sink;
+    std::vector<Bytes> records;
+    std::vector<int> expected;
+    Bytes firstCopy;
+    uint64_t pending = 0;
+    int handoffs = 0;
+    int completions = 0;
+    size_t submitted = 0;
+    size_t delivered = 0;
+
+    // Even observations are interrupted. Odd observations are fresh
+    // submissions after restart. Each pair starts 30 seconds apart.
+    static int handoff(int id)
+    {
+        const int cycle = id / 2;
+        const int interrupted = cycle % 2 == 0 ? 8 : 2;
+        return 30 * cycle + (id % 2 ? 17 : interrupted);
+    }
+
+    static int contact(int id)
+    {
+        return 30 * (id / 2) + (id % 2 ? 19 : 11);
+    }
+
+    void initialize() override
+    {
+        auto net = getParentModule();
+        source = net->getSubmodule("sensor")->getSubmodule("app", 0);
+        gateway = net->getSubmodule("gateway")->getSubmodule("app", 0);
+        adapter = net->getSubmodule("gateway")->getSubmodule("app", 1);
+        sink = net->getSubmodule("shore")->getSubmodule("app", 1);
+        source->subscribe(packetSentSignal, this);
+        gateway->subscribe("bearerHandoff", this);
+        gateway->subscribe("bearerCompletion", this);
+        adapter->subscribe("bundleSubmitted", this);
+        sink->subscribe(packetReceivedSignal, this);
+        expected = net->par("persistent").boolValue() ?
+            std::vector<int>{0, 1, 3, 4, 5, 7} : std::vector<int>{1, 3, 5, 7};
+    }
+
+    void checkDelayedResult(int id) const
+    {
+        // The gateway lost knowledge of admission. Check the actual result
+        // in flight before interpreting a later delivery as store recovery.
+        const auto events = getSimulation()->getFES();
+        int matches = 0;
+        for (int i = 0; i < events->getLength(); ++i) {
+            const auto result = dynamic_cast<const BundleRequestResult *>(events->get(i));
+            if (result && result->getArrivalModule() == gateway) {
+                PROTOCOL_CHECK(result->getRequestId() == pending && result->getOutcome() == BUNDLE_ACCEPTED);
+                PROTOCOL_CHECK(result->getCreationMs() == 1000 * (1 + handoff(id)));
+                PROTOCOL_CHECK(result->getArrivalTime() == SimTime(handoff(id) + 10));
+                ++matches;
+            }
+        }
+        PROTOCOL_CHECK(matches == 1);
+    }
+
+    void observeRequest(const MarineBearerEvent& event, bool completion)
+    {
+        PROTOCOL_CHECK(event.sourceId == 42 && event.sequence < 8);
+        PROTOCOL_CHECK(event.bearer == marineobservation::BearerId::DTN && event.requestId);
+        const int id = event.sequence;
+        if (completion) {
+            PROTOCOL_CHECK(id == completions && pending && *event.requestId == pending);
+            PROTOCOL_CHECK(simTime() == SimTime(handoff(id) + (id % 2 ? 10 : 1)));
+            PROTOCOL_CHECK(event.result == (id % 2 ? int(BUNDLE_ACCEPTED) : -1));
+            if (id % 2 == 0)
+                checkDelayedResult(id);
+            pending = 0;
+            ++completions;
+        }
+        else {
+            PROTOCOL_CHECK(id == handoffs && !pending && simTime() == SimTime(handoff(id)));
+            PROTOCOL_CHECK(event.wire && staticPtrCast<const BytesChunk>(event.wire)->getBytes() == records.at(id));
+            pending = *event.requestId;
+            PROTOCOL_CHECK(pending == event.sequence + 1);
+            ++handoffs;
+        }
+    }
+
+    void receiveSignal(cComponent *component, simsignal_t signal, cObject *object, cObject *) override
+    {
+        if (component == gateway) {
+            observeRequest(*check_and_cast<MarineBearerEvent *>(object), signal == registerSignal("bearerCompletion"));
+            return;
+        }
+        const auto bytes = check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes();
+        if (component == source) {
+            PROTOCOL_CHECK(simTime() == SimTime(1 + 15 * int(records.size())));
+            records.push_back(bytes);
+        }
+        else if (component == adapter) {
+            PROTOCOL_CHECK(submitted < 2 * expected.size());
+            const int id = expected.at(submitted / 2);
+            PROTOCOL_CHECK(simTime() == SimTime(contact(id) + int(submitted % 2)));
+            const auto decoded = BundleEncoding::decode(bytes, 1000 + simTime().inUnit(SIMTIME_MS));
+            PROTOCOL_CHECK(decoded.status == BundleDecodeStatus::ACCEPTED);
+            PROTOCOL_CHECK(decoded.primary.source == "dtn://gateway/" && decoded.primary.destination == "dtn://shore/app");
+            PROTOCOL_CHECK(decoded.primary.creationMs == 1000 * (1 + handoff(id)));
+            PROTOCOL_CHECK(decoded.primary.lifetimeMs == 1000 * (15 + 15 * id - handoff(id)) - 1);
+            PROTOCOL_CHECK(Bytes(bytes.begin() + decoded.payloadOffset,
+                                 bytes.begin() + decoded.payloadOffset + decoded.payloadLength) == records.at(id));
+            if (submitted % 2 == 0)
+                firstCopy = bytes;
+            else
+                PROTOCOL_CHECK(bytes == firstCopy);
+            ++submitted;
+        }
+        else {
+            PROTOCOL_CHECK(component == sink && delivered < expected.size());
+            const int id = expected.at(delivered);
+            PROTOCOL_CHECK(bytes == records.at(id) && submitted == 2 * delivered + 1);
+            PROTOCOL_CHECK(simTime() > SimTime(contact(id)) && simTime() < SimTime(contact(id) + 1));
+            ++delivered;
+        }
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(simTime() == SimTime(121) && records.size() == 8);
+        PROTOCOL_CHECK(handoffs == 8 && completions == 8 && !pending);
+        PROTOCOL_CHECK(submitted == 2 * expected.size() && delivered == expected.size());
+        EV_INFO << "Gateway crash recovery verified" << endl;
+    }
+
+  public:
+    ~RestartMonitor() override { unsubscribeAll(); }
+};
+
+Define_Module(RestartMonitor);
+
+%file: fixture.ned
+import inet.common.scenario.ScenarioManager;
+
+simple RestartMonitor
+{
+    parameters:
+        @class(::RestartMonitor);
+}
+
+network GatewayRestart extends ObservationBundleLink
+{
+    parameters:
+        bool persistent;
+    submodules:
+        scenarioManager: ScenarioManager;
+        monitor: RestartMonitor;
+}
+
+%file: crashes.xml
+<scenario>
+    <crash t="9s" module="gateway.app[0]"/>
+    <crash t="9s" module="gateway.agent"/>
+    <startup t="10s" module="gateway.agent"/>
+    <startup t="10s" module="gateway.app[0]"/>
+    <crash t="33s" module="gateway.app[0]"/>
+    <crash t="33s" module="gateway.agent"/>
+    <!-- Restart one tick before expiry here and exactly at expiry at 105 s. -->
+    <startup t="44.999999999s" module="gateway.agent"/>
+    <startup t="44.999999999s" module="gateway.app[0]"/>
+    <crash t="69s" module="gateway.app[0]"/>
+    <crash t="69s" module="gateway.agent"/>
+    <startup t="70s" module="gateway.agent"/>
+    <startup t="70s" module="gateway.app[0]"/>
+    <crash t="93s" module="gateway.app[0]"/>
+    <crash t="93s" module="gateway.agent"/>
+    <startup t="105s" module="gateway.agent"/>
+    <startup t="105s" module="gateway.app[0]"/>
+</scenario>
+
+%inifile: omnetpp.ini
+include ../../dtn-link/ObservationBundleLink.ini
+
+[General]
+*.gateway.resultDelay = 10s
+network = GatewayRestart
+sim-time-limit = 121s
+*.persistent = ${persistent=false,true}
+output-scalar-file = "restart-${persistent}.sca"
+*.scenarioManager.script = xmldoc("crashes.xml")
+*.sensor.app[0].sendInterval = 15s
+*.sensor.app[0].recordCount = 8
+*.gateway.app[0].serviceInterval = 1s
+**.app[*].maxRecordAge = 14s
+*.gateway.app[0].dtnAvailability = "8s 9s 17s 18s 32s 33s 47s 48s 68s 69s 77s 78s 92s 93s 107s 108s"
+# Duplicate each usable contact and open a window at each late expiry.
+*.gateway.app[1].contacts = "0 11 11.5 0 12 12.5 0 19 19.5 0 20 20.5 0 45 45.5 0 49 49.5 0 50 50.5 \
+    0 71 71.5 0 72 72.5 0 79 79.5 0 80 80.5 0 105 105.5 0 109 109.5 0 110 110.5"
+*.gateway.agent.maxRecords = 1
+*.gateway.agent.persistentStore = ${persistent}
+
+%contains: stdout
+Run statistics: total 2, successful 2
+%contains: stdout
+Gateway crash recovery verified
+
+%postrun-command: python3 check.py
+
+%file: check.py
+from pathlib import Path
+
+for persistent, unique in [("false", 4), ("true", 6)]:
+    scalars = {}
+    for line in Path(f"restart-{persistent}.sca").read_text().splitlines():
+        if line.startswith("scalar GatewayRestart."):
+            _, module, name, value = line.split(maxsplit=3)
+            scalars.setdefault((module.split(".", 1)[1], name), []).append(value)
+
+    def check(module, **expected):
+        for name, count in expected.items():
+            values = scalars.get((module, name), [])
+            if values != [str(count)]:
+                raise SystemExit(f"{persistent} {module} {name} expected {count}, got {values}")
+
+    check("gateway.app[0]", ingress=8, accepted=8, queued=0, queuedBytes=0, dtnHandoffs=8,
+          dtnPending=0, dtnAdmitted=4, dtnRejected=0, dtnUnknown=4, dtnStaleResult=4)
+    discards = 0 if persistent == "true" else 4
+    check("gateway.agent", accepted=8, refused=0, stoppedDiscards=discards, expired=8 - discards,
+          udpSubmitted=2 * unique, storedRecords=0, storedBytes=0)
+    if persistent == "true":
+        check("gateway.agent", storeRestarts=4, recoveredRecords=3, expiredOffline=1)
+    check("shore.agent", delivered=unique, duplicates=unique, storedRecords=0, storedBytes=0)
+    check("shore.app[1]", unique=unique, duplicates=0, expiredAtDestination=0)

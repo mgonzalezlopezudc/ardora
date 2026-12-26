@@ -1,0 +1,299 @@
+%description:
+Stop a ship after the first fragment with a second segment queued. Alternate
+graceful shutdown and crash four times. Rebind either before the next
+reserved slot or after the old deadlines and deliver only the new payload.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "../MacTimerCheck.h"
+#include <set>
+#include "../ProtocolCheck.h"
+#include "inet/common/lifecycle/LifecycleController.h"
+#include "inet/common/lifecycle/ModuleOperations.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/vdes/ter/VdeSocket.h"
+#include "ardora/linklayer/vdes/ter/VdeTerDataFragment_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::vdes;
+using namespace inet::vdes::ter;
+
+// Keep the test socket listening until all indications at the stop time
+// have arrived. An application shutting down with the ship could miss them.
+class RestartApp : public cSimpleModule, public cListener, public LifecycleController, public VdeSocket::Callback
+{
+    static constexpr int cycles = 4;
+    static constexpr uint32_t vessel = 244001001;
+    static constexpr uint32_t coast = 244000001;
+    enum Action { OFFER, STOP, DOWN, RESTART, RECOVER };
+    enum Phase { IDLE, REQUEST, GRANT, DATA, INTERRUPTING, WAIT_ACK, WAIT_RESULT };
+    Phase phase = IDLE;
+    VdeSocket socket;
+    VdeTerMac *mac = nullptr;
+    VdesSlotClock clock{946684800};
+    cMessage *timer = nullptr;
+    int cycle = 0;
+    int bindings = 0;
+    int renewals = 0;
+    unsigned missingFragments = 0;
+    int deliveries = 0;
+    bool recovering = false;
+    std::set<uint64_t> pending;
+    int64_t frame = -1;
+    int channel = -1;
+    int64_t nextSlot = -1;
+    int64_t replySlot = -1;
+    simtime_t stopped;
+
+    bool graceful() const { return cycle % 2 == 0; }
+
+    void arm(Action action, simtime_t time)
+    {
+        timer->setKind(action);
+        scheduleAt(time, timer);
+    }
+
+    void initialize() override
+    {
+        auto node = getParentModule();
+        mac = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.bind();
+        if (node->isName("ship")) {
+            for (auto peer : {node, node->getParentModule()->getSubmodule("shore")})
+                peer->getSubmodule("terRadio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+            timer = new cMessage("cycle");
+            arm(OFFER, SimTime(10));
+        }
+    }
+
+    void checkReservation(bool active) const
+    {
+        PROTOCOL_CHECK(mac->permitsAssignedData(nextSlot) == active);
+        PROTOCOL_CHECK(mac->hasEquipmentCommitment(clock.atSlot(nextSlot), clock.atSlot(nextSlot + 1)) == active);
+        PROTOCOL_CHECK(mac->protectsReply(clock.atSlot(replySlot), clock.atSlot(replySlot + 1)) == active);
+    }
+
+    void operate(LifecycleOperation *operation)
+    {
+        std::map<std::string, std::string> parameters;
+        operation->initialize(getParentModule(), parameters);
+        initiateOperation(operation);
+    }
+
+    void submit(size_t length, uint8_t tag)
+    {
+        const auto id = socket.sendSegment(coast, std::vector<uint8_t>(length, tag), simTime() + SimTime(30));
+        const auto inserted = pending.insert(id);
+        PROTOCOL_CHECK(inserted.second);
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg != timer) {
+            if (phase == INTERRUPTING)
+                PROTOCOL_CHECK(graceful() && simTime() == stopped);
+            socket.processMessage(msg);
+            return;
+        }
+        switch (msg->getKind()) {
+            case OFFER:
+            case RECOVER:
+                PROTOCOL_CHECK(phase == IDLE && pending.empty() && socket.isOpen() && mac->getActiveBoard());
+                phase = REQUEST;
+                recovering = msg->getKind() == RECOVER;
+                if (recovering) {
+                    PROTOCOL_CHECK(renewals == cycle + 1);
+                    submit(1, cycle);
+                }
+                else {
+                    submit(1200, 0x80 + cycle);
+                    submit(1, 0x40 + cycle);
+                }
+                break;
+            case STOP:
+                PROTOCOL_CHECK(phase == DATA && pending.size() == 2 && simTime() < clock.atSlot(nextSlot));
+                inet::test::checkMacTimers(mac, clock.atSlot(nextSlot));
+                checkReservation(true);
+                phase = INTERRUPTING;
+                stopped = simTime();
+                if (graceful())
+                    operate(new ModuleStopOperation());
+                else
+                    operate(new ModuleCrashOperation());
+                arm(DOWN, stopped + SimTime::fromRaw(1));
+                break;
+            case DOWN:
+                inet::test::checkMacTimers(mac, std::nullopt);
+                PROTOCOL_CHECK(pending.size() == (graceful() ? 0 : 2));
+                pending.clear();
+                socket.destroy();
+                arm(RESTART, stopped + (par("early").boolValue() ? SimTime(1, SIMTIME_MS) : SimTime(31)));
+                break;
+            case RESTART:
+                PROTOCOL_CHECK((simTime() < clock.atSlot(nextSlot)) == par("early").boolValue());
+                operate(new ModuleStartOperation());
+                checkReservation(false);
+                PROTOCOL_CHECK(!mac->getActiveBoard());
+                socket.bind();
+                phase = IDLE;
+                arm(RECOVER, SimTime(120 * cycle + 75));
+                break;
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto messages = decodeVdeTerFrames(*tx->getPacket());
+        PROTOCOL_CHECK(!messages.empty());
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const auto opportunity = getVdeTerOpportunity(VdeTerMap::CONTROLLED_SIMPLEX, slot);
+        // The shore still requests missing fragments on the old reply slot.
+        // This is a real late grant. No vessel request or data may follow
+        // until the new application submission, even on a fast restart.
+        if (messages.size() == 2) {
+            const auto ack = CHK(dynamicPtrCast<const VdeTerAcknowledgment>(messages.front()));
+            const auto renewal = CHK(dynamicPtrCast<const VdeTerResourceAllocation>(messages.back()));
+            PROTOCOL_CHECK(slot == replySlot && renewals == cycle && !recovering);
+            PROTOCOL_CHECK(ack->getSourceId() == coast && ack->getDestinationId() == vessel);
+            PROTOCOL_CHECK(ack->getNackMask(2) == missingFragments);
+            PROTOCOL_CHECK(renewal->getSourceId() == coast && renewal->getDestinationId() == vessel);
+            PROTOCOL_CHECK(renewal->getTransmitChannel() == channel && renewal->getFrameDelay() == 1);
+            ++renewals;
+            return;
+        }
+        for (const auto& message : messages) {
+            if (auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                PROTOCOL_CHECK(phase == GRANT && grant->getSourceId() == coast && grant->getDestinationId() == vessel);
+                frame = opportunity.slot.frame + grant->getFrameDelay();
+                channel = grant->getTransmitChannel();
+                phase = DATA;
+            }
+            else if (auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                PROTOCOL_CHECK(phase == WAIT_ACK && ack->getSourceId() == coast && ack->getDestinationId() == vessel);
+                phase = WAIT_RESULT;
+            }
+            else if (message->getSourceId() == vessel) {
+                if (message->getMessageType() == 90) {
+                    PROTOCOL_CHECK(phase == REQUEST);
+                    phase = GRANT;
+                }
+                else {
+                    const auto fragment = CHK(dynamicPtrCast<const VdeTerDataFragment>(message));
+                    PROTOCOL_CHECK(phase == DATA && fragment->getDestinationId() == coast);
+                    PROTOCOL_CHECK(opportunity.slot.frame == frame && opportunity.logicalChannel == channel);
+                    PROTOCOL_CHECK(fragment->getFragmentNumber() == 0);
+                    if (recovering)
+                        phase = WAIT_ACK;
+                    else {
+                        PROTOCOL_CHECK(fragment->getFramePosition() == 1 && fragment->getFragmentCount() > 1);
+                        missingFragments = (1u << fragment->getFragmentCount()) - 2;
+                        nextSlot = slot + 6;
+                        replySlot = VdeTerSlot::toAbsoluteSlot(frame, opportunity.slot.tdmaChannel, 14);
+                        arm(STOP, tx->getEndTime() + SimTime(1, SIMTIME_US));
+                    }
+                }
+            }
+        }
+    }
+
+    void socketBound(VdeServiceResult result) override
+    {
+        PROTOCOL_CHECK(result == VDE_SUCCESS);
+        ++bindings;
+    }
+
+    void sendCompleted(uint64_t id, VdeServiceResult result) override
+    {
+        const auto erased = pending.erase(id);
+        PROTOCOL_CHECK(erased == 1);
+        if (phase == INTERRUPTING)
+            PROTOCOL_CHECK(graceful() && result == VDE_INTERRUPTED && simTime() == stopped);
+        else {
+            PROTOCOL_CHECK(phase == WAIT_RESULT && result == VDE_SUCCESS && pending.empty());
+            phase = IDLE;
+            ++cycle;
+            if (cycle < cycles)
+                arm(OFFER, SimTime(120 * cycle + 10));
+        }
+    }
+
+    void socketClosed() override { throw cRuntimeError("Unexpected close"); }
+    void shortDataReceived(const VdeTerShortData&) override { throw cRuntimeError("Unexpected short data"); }
+
+    void segmentReceived(const VdeTerSegmentData& segment) override
+    {
+        PROTOCOL_CHECK(!timer && segment.getSourceId() == vessel && segment.getDestinationId() == coast);
+        PROTOCOL_CHECK(segment.getPayloadArraySize() == 1 && segment.getPayload(0) == deliveries);
+        PROTOCOL_CHECK(simTime() > SimTime(120 * deliveries + 75) && simTime() < SimTime(120 * deliveries + 105));
+        ++deliveries;
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(phase == IDLE && pending.empty() && simTime() == SimTime(480));
+        if (timer)
+            PROTOCOL_CHECK(bindings == cycles + 1 && cycle == cycles && renewals == cycles);
+        else
+            PROTOCOL_CHECK(bindings == 1 && deliveries == cycles);
+        EV_INFO << "VDE-TER restart cycles verified" << endl;
+    }
+
+  public:
+    ~RestartApp() override { cancelAndDelete(timer); }
+};
+
+Define_Module(RestartApp);
+
+%activity:
+EV << "Restart probe compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+
+simple RestartApp like IApp
+{
+    parameters:
+        bool early = default(false);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ardora.examples.vdes.VdesHarbor
+*.fleetSize = 1
+sim-time-limit = 480s
+seed-set = 0
+cmdenv-event-banners = false
+**.statistic-recording = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship[*].mobility.initialX = 0m
+*.ship[*].mobility.initialY = 1200m
+**.reporting.positionFixingDevice = 1
+**.utcEpochSeconds = 946684800
+*.shore.terMac.bulletinLifetimeMinutes = 10
+*.ship[*].aisProfile = "scripted"
+*.ship[*].terApp.early = ${early=true,false}
+*.*.terApp.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+*.*.enableTer = true
+*.*.hasTerApp = true
+*.*.terApp.typename = "RestartApp"
+
+%contains: stdout
+Run statistics: total 2, successful 2
+%contains: stdout
+VDE-TER restart cycles verified

@@ -17,9 +17,16 @@ expiry, DTN recovery and the terrestrial VDE acknowledgment window.
 Two new AIS fixtures cover fleet entry and local reservation visibility.
 One integrated VDES fixture follows all three ships through overload.
 Three [long simulations](../../tests/resilience/README.md) run separately from the regular suite.
-The [refresh table](fixture-refresh.csv) identifies the resulting 47
-paths, their selections, the observed behavior and the remaining limits.
-The other 366 fixture files still match the earlier index.
+Two restart probes check MAC timers, queued work and radio commitments.
+A gateway restart fixture compares volatile and persistent bundle storage.
+A capacity fixture follows repeated queue overflow and bundle refusal.
+A fallback fixture follows replicated readings across two failed paths.
+Four seeded sequences test feedback after joint outages.
+The [refresh table](fixture-refresh.csv) records the 53 paths reviewed
+through the joint outage study, their selections and the limits of the
+evidence. At that stage, the other 365 fixture files still matched the
+earlier index. The [local verification](#local-verification) below
+distinguishes subsequent regression runs from that review.
 
 This review covers the differences and targeted counterexamples. It
 retains the [original requirement decisions](requirements.csv) for their
@@ -132,17 +139,26 @@ the five implementation changes.
 ### Extended mutation campaign
 
 With `--extended`, the [mutation runner](../../tests/maritime/mutations.py)
-repeats those five changes and adds nineteen more. The following sections
-describe six timing and power changes, four DTN recovery changes and
+repeats those five changes and adds 34 more. The following sections
+describe six timing and power changes, eight DTN recovery changes and
 four AIS reservation and reception changes. Four further changes target
-sustained fleet load. The remaining change removes
-distance from the optical extinction term. The optical fixture rejects
+sustained fleet load. Five exercise MAC cleanup during restart, three
+affect bearer selection and duplicate handling, and three change how
+the gateway learns from receipts. The remaining
+change removes distance from the optical extinction term. The optical fixture rejects
 the resulting gain even though geometric spreading is unchanged.
 
-All 12 unchanged fixtures passed in each build. Each of the 24
-individual changes then failed with the expected diagnostic in both
-debug and release. The diagnostic was absent from the corresponding
-control log in every case.
+On 26 December 2026, all 18 unmodified controls passed in each build.
+Each of the 39 faults produced its expected diagnostic in both debug and
+release. None of those diagnostics appeared in the corresponding controls.
+For example, suppressing the full-store result left a request pending at
+the next handoff at 5.6 s in both builds.
+
+The DTN gateway now reports acceptance and refusal at the same call site.
+The refusal mutation suppresses only the full-store outcome there.
+`make check-project` checks that every mutation still has a unique source
+match and a control fixture. Detecting the fault requires running the
+mutated model.
 
 ## Timing and power boundaries
 
@@ -259,14 +275,184 @@ counts in the fleet probe cannot be checked against it.
 
 ## Local verification
 
+### Full replay after the gateway and restart additions
+
+On 26 December 2026, all 426 fixtures passed in both builds. The isolated
+snapshot matched the model and fixture files at `3cc4033f` with the local
+test additions. All 418 paths from the earlier review remained present.
+Of those, 148 still matched their recorded hashes and 270 had changed.
+Eight additional paths brought the total to 426. This replay checks
+regressions. The earlier requirement assessments retain their original scope.
+
+| Selection | Release | Debug |
+|---|---:|---:|
+| Unit | 43/43 | 43/43 |
+| Module | 88/88 | 88/88 |
+| Protocol | 292/292 | 292/292 |
+| Long simulations | 3/3 | 3/3 |
+
+The first release batch received SIGTERM before recording a protocol
+result. The entire protocol selection ran again with two workers. For
+each build the accepted logs contain one named pass per path, successful
+exits and zero skips.
+
+Two later additions, `LtpSegment_1` and `M20922VdeTerWarningSession`,
+passed in both builds on a separate snapshot through `978fb963`. All 426
+earlier fixture files retained their hashes. Only the two additions ran
+against the newer LTP implementation.
+
+### Joint outages and delayed receipts
+
+The [outage test](../../tests/protocol/maritime/marine-unified-gateway.md#learning-from-receipts-after-joint-outages)
+produced the same totals for seeds 7, 13, 31 and 61. Of 28 readings,
+eight expired in the queue, one expired in the bundle store and 19
+reached shore. The gateway credited 13 timely receipts and ignored
+four late ones. Shore could not send the other two. Checking only totals
+would miss which readings expired and which bearer carried each survivor.
+
+The unmodified control passed and all three faults below failed in
+private debug and release builds. Each build reused the local object
+cache and recompiled the gateway for each change.
+
+| Injected fault | First difference in seed 7 |
+|---|---|
+| Treat a timeout as success | Reading 4 stayed on UDP at 76 s instead of moving to DTN. |
+| Credit an old receipt to an active attempt | Reading 5 moved to DTN at 80.25 s instead of returning to UDP. |
+| Increase the feedback weight from 0.75 to 0.84375 | The handoffs matched, but the final UDP probability rose from 0.809524 to 0.867659. |
+
+A separate release run shortened the first return delay by 200 ms.
+The receipt still missed its deadline. The UDP input vector exposed
+its arrival at 75.90 s instead of 76.10 s, before the next DTN attempt.
+
+The outage and fallback tests passed in both modes, as did the unified
+gateway, DTN forwarding and two adaptive selection fixtures. The isolated
+index based on `85d800ee` with these additions matched 415 regular files
+and three long simulations. This was a targeted replay.
+
+### Replicated observations during two delivery failures
+
+The [fallback test](../../tests/protocol/maritime/marine-unified-gateway.md#two-failed-paths-and-a-later-bundle-contact)
+checks the gateway decision separately from the outcome at shore.
+In run 2, the terrestrial service completed successfully while the
+direct sender recorded two socket errors and the terrestrial bridge
+recorded one. Reading 0 never reached shore. Reading 1 arrived through
+the bundle contact at 68 s. Its second transmission at 69 s produced
+one duplicate at the destination agent and no second sink delivery.
+
+At the second handoff of reading 1, adding a picosecond to the predicted
+DTN delay placed arrival exactly at expiry and changed the selection
+to UDP. With the earlier prediction, moving the actual contact from
+76 s to 75.999 s restored delivery at 75.99901205 s. The two comparisons
+exercise different decisions with the same original deadline.
+
+Five independent changes to the recorded release results failed the
+post-run comparison. They altered an admitted payload, added a missing
+UDP receipt, duplicated a DTN receipt, removed the last timely DTN
+receipt and changed the bridge socket error count from 1 to 10.
+
+Private debug and release builds each detected three implementation
+faults. Keeping the original bearer for the second copy changed run 0's
+handoffs. Accepting a predicted arrival at expiry changed run 3's last
+handoff to DTN. Treating an identical replay as new raised run 0's UDP
+sink count from two unique readings to three.
+
+The fallback, unified gateway, multi-bearer gateway, DTN forwarding
+and two adaptive selection fixtures passed in debug and release.
+The fallback fixture also passed with the showcase configuration from
+`85d800ee` and the local libraries. An isolated inventory with the
+lifecycle, capacity and fallback changes matched 414 regular fixtures
+and three long simulations. Only the six selected fixtures ran here.
+
+### Reusing capacity after overload
+
+The [capacity fixture](../../tests/protocol/maritime/marine-dtn-gateway.md#reusing-queue-and-store-capacity)
+checks five consecutive overload cycles in each of five runs. Reducing
+the gateway queue by one byte changes five delivered identities without
+changing the total. Removing one byte from the two-bundle store reduces
+unique receipts from 20 to 10.
+
+A separate release check opened individual service windows for the
+first four offers. The control admitted observation 7 at 9 s. Moving
+only that offer one nanosecond earlier failed the expected admission
+result. Requiring a full-store refusal for 7 and delivery of 8 instead
+passed, with the same total at shore.
+
+Both private builds detected the two new faults and the two restart
+faults below. Each new fault left one byte charged after space should
+have been released. In the 102-byte queue run, the second cycle
+lost its third admission. The next accepted reading exposed the sequence
+mismatch just after 20 s. In the 190-byte store run, the first expiry
+left only 94 bytes available. The response at 9.1 s showed that the
+agent had refused observation 7.
+
+The queue, bundle store, forwarding, restart, capacity and long DTN
+recovery fixtures passed in debug and release. A separate inventory
+check on `85d800ee` with the lifecycle and capacity tests matched all
+416 indexed hashes. That selection contains 413 regular fixtures and
+three long simulations. The six-fixture run did not replay the full set.
+
+### Gateway crashes during bundle admission
+
+The [gateway restart test](../../tests/protocol/maritime/marine-dtn-gateway.md#repeated-crashes-with-an-admission-result-in-flight)
+interrupts four admissions after the agent has accepted each bundle.
+The gateway records four unknown outcomes in both runs. Shore receives
+four fresh observations with volatile storage and six observations with
+persistent storage. Of the four interrupted bundles, the persistent
+agent recovers three. Two reach shore and one expires at the next
+contact. The fourth expires while the agent is down.
+
+Six fixtures passed in debug and release on the working tree based on
+`dc794ecf`. They cover gateway restart, DTN forwarding, multi-bearer
+and unified gateway operation, scheduled routing and the long DTN
+recovery scenario. The reviewed index contains 412 regular fixtures
+and three long simulations. All 415 file hashes matched the index.
+Only the six selected fixtures ran in this check.
+
+The unchanged restart test passed in both private builds. Each build
+also detected both new faults. Clearing a newer pending request on a
+stale reply left the monitor waiting for a completion at the next
+handoff. Discarding the persistent store at the first crash caused
+the first submission to miss its expected contact.
+
+Two separate release runs moved one restart by one nanosecond.
+Restarting at 45 s instead of one tick earlier reduced the recovered
+count from three to two. Restarting one tick before 105 s increased
+it to four. The scalar comparison rejected both changes.
+
+### MAC cleanup after shutdown and crash
+
+Seven lifecycle fixtures passed in each build on the working tree based
+on `dc794ecf`. They cover AIS station restart, Message 8 lifecycle and
+restart, ASM queue cleanup, shared AIS and ASM equipment restart, and
+two terrestrial VDE session restart fixtures. This step brought the regular selection to
+411 fixtures and the combined index to 414, including the three long simulations.
+
+The [AIS probe](../../tests/protocol/ais/M13716AisBinary8Restart.test)
+checks a pending access attempt. The [VDE probe](../../tests/protocol/vdes/VdeTerRepeatedRestart.test)
+interrupts eight active transfers across two runs, each with a queued
+successor. Both probes inspect the simulator's future event set before
+interruption and one tick after shutdown or crash. A stale timer can
+therefore fail a run even if a later restart would cancel it.
+
+Both controls passed and all five new faults failed with their expected
+diagnostics in private debug and release builds. Only the five MAC changes were included in this replay.
+
+| Injected fault | Observed failure |
+|---|---|
+| Leave the AIS access timer scheduled | The access timer remained after stop. |
+| Leave the VDE data timer scheduled | The next fragment timer remained after stop. |
+| Send graceful interruption notifications on crash | The application received an unexpected callback. |
+| Omit the queued request's shutdown result | A pending request remained after graceful shutdown. |
+| Retain the queue during shutdown | The restarted vessel requested access before the next submission. |
+
 ### Long simulations and displaced AIS renewals
 
 The [resilience campaign](../../tests/resilience/README.md) passed in
 debug and release on the working tree based on `8f5af204`. The two
 builds also passed all 410 regular fixtures without skips. The regular
 replay used the original 18 Class A entry runs. After adding seed 234,
-the final 20-run fixture passed separately in both builds. The combined
-index matches all 413 fixture files. The [inventory](../../doc/project/audit/fixtures.csv)
+the final 20-run fixture passed separately in both builds. At `dc794ecf`
+the combined index matched all 413 fixture files. The [inventory](../../doc/project/audit/fixtures.csv)
 counts checks written directly in the regular fixtures. The 15 checks
 moved into the [shared observer](../../tests/protocol/ais/ClassAReportingProbe.h)
 still run in the hourly cases.

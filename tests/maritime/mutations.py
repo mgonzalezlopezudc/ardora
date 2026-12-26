@@ -36,8 +36,16 @@ OBSERVATION_GATEWAY = "applications/maritime/MarineObservationGateway.cc"
 QUEUE = "module/MarineGatewayQueue_1"
 DTN_GATEWAY = "applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc"
 RECOVERY = "protocol/maritime/MarineDtnGateway"
+DTN_RESTART = "protocol/maritime/MarineDtnGatewayRestart"
+DTN_CAPACITY = "protocol/maritime/MarineDtnGatewayCapacity"
+FALLBACK = "protocol/maritime/MarineBearerFallback"
+OUTAGES = "protocol/maritime/MarineBearerOutages"
+MULTI_BEARER = "applications/maritimevde/MarineMultiBearerGateway.cc"
 FLEET_LOAD = "protocol/vdes/VdesFleetLoad"
 SHORT_ACCESS = "linklayer/vdes/ter/VdeTerShortAccess.cc"
+AIS_RESTART = "protocol/ais/M13716AisBinary8Restart"
+TER_RESTART = "protocol/vdes/VdeTerRepeatedRestart"
+TER_MAC = "linklayer/vdes/ter/VdeTerMac.cc"
 EXTENDED_FAULTS = [
     ("optical-extinction", "physicallayer/wireless/optical/OpticalPathLoss.cc",
      "std::exp(-extinctionCoefficient * distance)", "std::exp(-extinctionCoefficient)",
@@ -78,6 +86,34 @@ EXTENDED_FAULTS = [
      "if (record.data->getChunkLength()", RECOVERY, "event.bearer =="),
     ("bundle-payload", DTN_GATEWAY, "request->setAdu(i, bytes[i]);",
      "request->setAdu(i, bytes[i] ^ (i + 1 == bytes.size() && lastRequestId > 1));", RECOVERY, "it != generated.end()"),
+    ("stale-admission", DTN_GATEWAY, "if (!dtnPending || dtnPending->requestId != result.getRequestId()) {",
+     "if (!dtnPending || dtnPending->requestId != result.getRequestId()) { dtnPending.reset();",
+     DTN_RESTART, "id == handoffs && !pending"),
+    ("lost-store", "applications/dtn/BundleProtocolAgent.cc", "if (persistentStore)\n        storeOffline = true;",
+     "if (persistentStore && storeRestarts != 0)\n        storeOffline = true;",
+     DTN_RESTART, "simTime() == SimTime(contact(id) + int(submitted % 2))"),
+    ("queue-byte-leak", OBSERVATION_GATEWAY, "queuedBytes -= record.data->getChunkLength().get<B>();",
+     "queuedBytes -= record.data->getChunkLength().get<B>() - 1;",
+     DTN_CAPACITY, "bytes == generated.at(offers.at(admitted).id)"),
+    ("store-byte-leak", "applications/dtn/BundleStore.cc", "byteCount -= entry.wire->size();",
+     "byteCount -= entry.wire->size() - 1;",
+     DTN_CAPACITY, "event.result == (offer.departure ? BUNDLE_ACCEPTED : BUNDLE_FULL)"),
+    ("same-bearer", MULTI_BEARER,
+     "if (alternate)\n                    selected = alternate;",
+     "if (alternate)\n                    selected = prior->second.bearer;", FALLBACK, "case 0 handoffs expected"),
+    ("fallback-deadline", "applications/maritime/MarineBearerSelection.cc",
+     "if (deadline && arrival >= *deadline)", "if (deadline && arrival > *deadline)",
+     FALLBACK, "case 3 handoffs expected"),
+    ("duplicate-delivery", "applications/maritime/MarineObservationSink.cc",
+     "if (inserted) {", "if (inserted || confirmed) {", FALLBACK, "case 0 shore.app[0] unique expected"),
+    ("timeout-success", MULTI_BEARER, "updateEstimate(attempt, false);",
+     "updateEstimate(attempt, true);", OUTAGES, "seed 7 handoffs expected"),
+    ("feedback-weight", MULTI_BEARER, 'const double weight = par("feedbackWeight");',
+     'const double weight = par("feedbackWeight").doubleValue() * 1.125;',
+     OUTAGES, "seed 7 gateway.app[0] bearer2Probability expected"),
+    ("miscredited-receipt", MULTI_BEARER, "ignoredReceipts++;",
+     "for (auto& entry : attempts) if (entry.second.wire) { updateEstimate(entry.second, true); return; }\n"
+     "    ignoredReceipts++;", OUTAGES, "seed 7 handoffs expected"),
     ("ais-allowance", AIS_MAC, "allowanceUsed + span <= 20", "allowanceUsed + span <= 19",
      FLEET_LOAD, "transmitted == 20"),
     ("vde-limit", SHORT_ACCESS, "used < static_cast<unsigned>(getShortDataLimit(map))",
@@ -90,6 +126,16 @@ EXTENDED_FAULTS = [
     ("vde-bias", SHORT_ACCESS, "return used < static_cast<unsigned>(getShortDataLimit(map));",
      "return !(shortQueue.size() > 1 && stationId == 244001003 && simTime() >= 180 && simTime() < 420 && frame % 5 == 0) "
      "&& used < static_cast<unsigned>(getShortDataLimit(map));", FLEET_LOAD, "5 * least >= 4 * most"),
+    ("ais-timer", AIS_MAC, "cancelEvent(scheduler);\n    cancelEvent(radioRelease);",
+     "cancelEvent(radioRelease);", AIS_RESTART, "MAC timer AIS access survived stop"),
+    ("ter-timer", TER_MAC, "cancelEvent(dataSession);", "",
+     TER_RESTART, "MAC timer VDE-TER data session survived stop"),
+    ("ter-crash", TER_MAC, "stop(false);", "stop(true);",
+     TER_RESTART, "graceful() && simTime() == stopped"),
+    ("queue-result", SHORT_ACCESS, "indicate(VDE_SEND, VDE_INTERRUPTED, pending.socket, pending.id);",
+     "continue;", TER_RESTART, "pending.size() == (graceful() ? 0 : 2)"),
+    ("queue-leak", SHORT_ACCESS, "return stopping || request.socket >= 0;",
+     "return !stopping && request.socket >= 0;", TER_RESTART, "phase == REQUEST"),
 ]
 
 
@@ -104,7 +150,7 @@ def run(root, mode, fixture, log, diagnostic=None):
             raise RuntimeError(f"Control did not pass, see {log}")
     else:
         # OMNeT++ classifies a post-run comparison failure as ERROR.
-        verdict = "ERROR" if fixture == RETUNE else "FAIL"
+        verdict = "ERROR" if fixture in (RETUNE, FALLBACK, OUTAGES) else "FAIL"
         if result.returncode != 1 or diagnostic not in output or f"Aggregate result: {verdict}" not in output:
             raise RuntimeError(f"Fault survived or failed unexpectedly, see {log}")
     print(f"{mode} {log.stem} {'detected' if diagnostic else 'passed'}", flush=True)
@@ -115,7 +161,7 @@ def main():
     parser.add_argument("--mode", choices=["debug", "release"], required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--extended", action="store_true",
-                        help="also check optical gain, deadlines, AIS visibility, fleet reception and gateway recovery")
+                        help="also check optical gain, deadlines, AIS visibility, fleet reception, gateway recovery and MAC restarts")
     args = parser.parse_args()
     if os.environ.get("ARDORA_ROOT") != str(ROOT):
         parser.error("Source this checkout's setenv first")

@@ -34,8 +34,31 @@ Segment-only scenarios reject short-data callbacks as well.
 | `M20922VdeTerAckLoss.test` | Radio loss of a final acknowledgment and of a compound acknowledgment/grant. Independently removes either constituent between successful radio reception and MAC processing. Verifies recovery from an older mask, three successive missed acknowledgments, missing-renewal failure and successful fresh access. |
 | `M20922VdeTerSessionConcurrency.test` | Overlapping frames from two vessels on different logical channels with independent payloads and terminal results. |
 | `M20922VdeTerSessionLifecycle.test` | Shuts down or crashes a vessel after actual data RF and restarts it. The incomplete segment expires at the peer and a new request delivers independently. |
+| [VdeTerRepeatedRestart.test](VdeTerRepeatedRestart.test) | Four interruptions on one vessel per run. Restart before the next reserved slot in one run and after both request deadlines in the other. |
 
 The fixtures still need the exact known-AIS reductions from 14 positions to 13 and to one, a ship receiving a competing active grant during its own session, and a later historical `0x3fff` observation after an entirely lost row with a separately issued later grant.
+
+## Interrupting a transfer with another request queued
+
+The [repeated restart fixture](VdeTerRepeatedRestart.test) keeps the shore
+running while the ship alternates between graceful shutdown and crash.
+The ship requests a 1,200-byte segment and queues a second segment. One
+microsecond after the first fragment finishes, the probe checks the next
+transmission timer, the grant, the equipment reservation and the protected
+reply slot. It then stops the ship.
+
+One simulation tick later, the MAC must have no scheduled timers.
+The probe keeps the application socket listening during shutdown so it
+can count exactly one interruption per request. A crash must produce no
+callbacks. In run 0 the vessel restarts after 1 ms, while the next data
+slot is still in the future. In run 1 it waits 31 s, past both deadlines.
+Neither restart may retain the old equipment commitments or bulletin.
+
+The shore still sends a combined acknowledgment and renewal in the
+original reply slot. The probe observes that transmission even when the
+ship is down. The vessel must stay silent until the fresh request.
+Each new segment needs its own request, grant and acknowledgment. Only
+the four fresh payloads may reach the shore application, once each in order.
 
 ## Continuation after 14 fragments
 

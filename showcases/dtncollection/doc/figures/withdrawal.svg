@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="306" viewBox="0 0 840 306" role="img" aria-labelledby="title desc">
+  <title id="title">Who learns that the relay will miss shore?</title>
+  <desc id="desc">The sensor sends at 5 seconds. With recovery disabled and both nodes informed, neither sends to shore. With recovery enabled, the sensor sends at 35 seconds. If the relay receives no notice, it also sends at 25 seconds. Shore delivers the first arrival and ignores the duplicate.</desc>
+  <style>
+    text { font: 15px system-ui, sans-serif; fill: #183b52 }
+    .bold { font-weight: 650 }
+    .head { font-size: 13px; font-weight: 600; fill: #486677 }
+    .ok { fill: #056658; font-weight: 650 }
+    .miss { fill: #924313 }
+    .light { fill: #fff; font-weight: 600 }
+  </style>
+  <rect x="1" y="1" width="838" height="304" rx="14" fill="#f3f8fb" stroke="#cadce6"/>
+  <rect x="18" y="17" width="804" height="44" rx="8" fill="#164861"/>
+  <text x="36" y="45" class="light">5 s</text>
+  <text x="86" y="45" class="light">The sensor sends one bundle to the relay and retains a copy.</text>
+  <g class="head">
+    <text class="head" x="30" y="92">Source recovery</text>
+    <text class="head" x="182" y="92">Notice at 12 s</text>
+    <text class="head" x="342" y="92">Relay at 25 s</text>
+    <text class="head" x="480" y="92">Sensor at 35 s</text>
+    <text class="head" x="633" y="92">Shore application</text>
+  </g>
+  <rect x="18" y="105" width="804" height="45" rx="5" fill="#fff"/>
+  <rect x="18" y="154" width="804" height="45" rx="5" fill="#dff2ec"/>
+  <rect x="18" y="203" width="804" height="45" rx="5" fill="#fff"/>
+  <g transform="translate(0 133)">
+    <text class="bold" x="30">Off</text><text x="182">Both nodes</text>
+    <text x="342">Silent</text><text x="480">Silent</text><text class="miss" x="633">No delivery</text>
+  </g>
+  <g transform="translate(0 182)">
+    <text class="bold" x="30">On</text><text x="182">Both nodes</text>
+    <text x="342">Silent</text><text class="ok" x="480">Sends</text><text class="ok" x="633">35.001752 s</text>
+  </g>
+  <g transform="translate(0 231)">
+    <text class="bold" x="30">On</text><text x="182">Sensor only</text>
+    <text class="ok" x="342">Sends</text><text class="ok" x="480">Sends</text><text class="ok" x="633">25.001752 s</text>
+  </g>
+  <text x="30" y="281">In the last run, shore recognizes the second copy at 35.001752 s and discards it.</text>
+</svg>

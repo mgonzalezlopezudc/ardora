@@ -1,0 +1,67 @@
+%description:
+A coastal profile interpolates total loss in dB. Bound the geometry and
+frequency, test both directions and retain a reception across later lookups.
+
+%includes:
+#include "ardora/physicallayer/wireless/common/pathloss/CoastalTrackPathLoss.h"
+
+%global:
+using namespace inet;
+using namespace inet::physicallayer;
+
+struct TestTrack : CoastalTrackPathLoss {
+    using CoastalTrackPathLoss::loadProfile;
+    using CoastalTrackPathLoss::lookup;
+};
+
+%activity:
+#define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
+auto rejects = [](auto action, const char *reason) {
+    try { action(); }
+    catch (const cRuntimeError& error) {
+        REQUIRE(std::string(error.what()).find(reason) != std::string::npos);
+        return;
+    }
+    throw cRuntimeError("Expected failure for %s", reason);
+};
+
+TestTrack model;
+const std::string header = "<coastalTrack shoreX='0' shoreY='100' shoreZ='20' trackY='0' trackZ='10' lowHz='100' highHz='200'>";
+const std::string first = "<sample x='-5' lowDb='20' highDb='30'/>";
+const std::string middle = "<sample x='5' lowDb='60' highDb='90'/>";
+const std::string last = "<sample x='25' lowDb='40' highDb='50'/>";
+auto load = [&](std::string xml) {
+    model.loadProfile(*getEnvir()->getParsedXMLString((xml + "</coastalTrack>").c_str()));
+};
+load(header + first + middle + last);
+const Coord shore(0, 100, 20);
+auto vessel = [](double x) { return Coord(x, 0, 10); };
+auto db = [](auto path, double hz) { return -10 * std::log10(path->computePathLoss(Hz(hz))); };
+const auto snapshot = model.lookup(vessel(0), shore);
+REQUIRE(std::abs(db(snapshot, 150) - 50) < 1e-10);
+REQUIRE(std::abs(db(model.lookup(shore, vessel(-5)), 100) - 20) < 1e-10);
+REQUIRE(std::abs(db(model.lookup(vessel(5), shore), 200) - 90) < 1e-10);
+REQUIRE(std::abs(db(model.lookup(shore, vessel(25)), 200) - 50) < 1e-10);
+REQUIRE(std::abs(db(model.lookup(shore, vessel(10)), 100) - 55) < 1e-10);
+REQUIRE(db(snapshot, 125) == db(model.lookup(shore, vessel(0)), 125));
+REQUIRE(std::abs(db(snapshot, 125) - 45) < 1e-10);
+for (double frequency : {99.99, 200.01, NaN})
+    rejects([&] { db(snapshot, frequency); }, "outside the coastal profile band");
+for (auto position : {vessel(-5.001), vessel(25.001), Coord(5, 1, 10), Coord(5, 0, 11), vessel(NaN)})
+    rejects([&] { model.lookup(shore, position); }, "outside the coastal profile geometry");
+rejects([&] { model.lookup(vessel(-5), vessel(5)); }, "outside the coastal profile geometry");
+rejects([&] { model.lookup(Coord(0, 100, 21), vessel(0)); }, "outside the coastal profile geometry");
+rejects([&] { load(header + first); }, "at least two");
+rejects([&] { load(header + first + first); }, "strictly increasing");
+rejects([&] { load(header + middle + first); }, "strictly increasing");
+rejects([&] { load(header + first + "<sample x='1' lowDb='-1' highDb='30'/>"); }, "nonnegative loss");
+rejects([&] { load(header + first + "<sample x='1' lowDb='nan' highDb='30'/>"); }, "Invalid coastal profile");
+rejects([&] { load(header + first + "<sample x='1m' lowDb='10' highDb='30'/>"); }, "Invalid coastal profile");
+rejects([&] { load(header + first + "<sample x='1' lowDb='10'/>"); }, "Expected coastal sample");
+rejects([&] { load(std::string(header).replace(header.find("200"), 3, "100") + first + last); }, "increasing frequencies");
+load(header + first + last);
+REQUIRE(std::abs(db(snapshot, 150) - 50) < 1e-10);
+EV << "Coastal track checks passed\n";
+
+%contains: stdout
+Coastal track checks passed

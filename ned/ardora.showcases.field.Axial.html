@@ -75,7 +75,7 @@
 <p>A bottom pressure instrument reaches a surface gateway by sound or wire.
 The two satellite passes and the ground bundle service come from the
 constellation showcase. The gateway's satellite radio lives in ship[0].</p>
-<img src="ardora.showcases.field.Axial-type.png" width="704" height="406" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.field.Axial-type.png" width="800" height="330" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -92,7 +92,7 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
     @display(&quot;p=80,50;is=s&quot;);
-}" coords="-19,78,184,127">
+}" coords="-36,67,167,116">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
 
 Extends the shared VDES medium with satellite path loss.
@@ -107,7 +107,7 @@ Extends the shared VDES medium with satellite path loss.
 Source:
 radioMedium: VdesSatelliteRadioMedium {
     @display(&quot;p=200,50;is=s&quot;);
-}" coords="156,78,249,127">
+}" coords="114,67,207,116">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -124,7 +124,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 Source:
 configurator: Ipv4NetworkConfigurator {
     @display(&quot;p=600,300;is=s&quot;);
-}" coords="559,328,645,377">
+}" coords="433,265,519,314">
 <area shape="rect" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html" title="visualizer : VdesOsgVisualizer
 
 Renders the ship and shore stations of VdesRoadstead.
@@ -139,7 +139,7 @@ Renders the ship and shore stations of VdesRoadstead.
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
     @display(&quot;p=320,50;is=s&quot;);
-}" coords="290,78,354,127">
+}" coords="222,67,286,116">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
@@ -160,7 +160,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." coords="321,83,444,142">
+    @display(&quot;p=380,60,r,140;..." coords="241,70,364,129">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
 
 Source:
@@ -183,7 +183,7 @@ ship[2]: ConstellationVessel {
     hasSatApp = !externalSat;
     aisProfile = &quot;scripted&quot;;
     mobility.initialX = 6378137m;
-    mobility.initia..." coords="148,247,220,299">
+    mobility.initia..." coords="110,200,182,252">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
@@ -198,7 +198,7 @@ Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satel
 Source:
 groundRelay: ConstellationGroundRelay {
     @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
-}" coords="439,233,526,312">
+}" coords="338,186,425,265">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
@@ -215,7 +215,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 source: StandardHost if observationMode {
     @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
-}" coords="79,323,127,402">
+}" coords="58,258,106,337">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
 
 Source:
@@ -226,7 +226,7 @@ gateway: ConstellationGateway if observationMode {
 Source:
 gateway: ConstellationGateway if observationMode {
     @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
-}" coords="194,322,251,403">
+}" coords="147,257,204,338">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
 
 Source:
@@ -237,7 +237,7 @@ groundIngress: ConstellationGroundIngress if observationMode {
 Source:
 groundIngress: ConstellationGroundIngress if observationMode {
     @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
-}" coords="431,331,533,394">
+}" coords="330,266,432,329">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
@@ -252,7 +252,7 @@ Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSi
 Source:
 shore: ConstellationShore {
     @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
-}" coords="602,234,646,311">
+}" coords="472,187,516,264">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -267,7 +267,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 acousticMedium: AcousticRadioMedium {
     @display(&quot;p=295,50;is=s&quot;);
-}" coords="241,78,354,127">
+}" coords="179,67,292,116">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
@@ -288,17 +288,17 @@ recorder: MarineObservationRecorder {
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
     @display(&quot;p=610,50;is=s&quot;);
-}" coords="583,78,642,127">
+}" coords="455,67,514,116">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.field.Axial-usage.png" width="532" height="114" usemap="#ardora.showcases.field.Axial-usage"/>
 <map id="ardora.showcases.field.Axial-usage" name="ardora.showcases.field.Axial-usage">
-<area shape="rect" id="node1" href="ardora.showcases.field.Axial.html" target="_parent" title="Network Axial" alt="" coords="180,6,252,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="6,81,109,109"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="133,81,299,109"/>
-<area shape="rect" id="node4" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="324,81,527,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.field.Axial.html" target="_parent" title="Network Axial" alt="" coords="281,6,353,33"/>
+<area shape="rect" id="node2" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="6,81,209,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="233,81,400,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="424,81,527,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -382,8 +382,11 @@ delivery to shore.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=700,360</td>
-      <td></td>
+      <td>bgb=1008,360</td>
+      <td>
+<p>The sensor and buoy share a map position. Keep the synthetic
+constellation on the left, outside the GMRT relief.</p>
+</td>
    </tr>
 </table>
 <h3 class="subtitle">Unassigned submodule parameters</h3>
@@ -5673,6 +5676,19 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 // constellation showcase. The gateway's satellite radio lives in ship[0].
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">Axial</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdesConstellationDtn</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #a9a9a9; font-style: italic; ">// The sensor and buoy share a map position. Keep the synthetic
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// constellation on the left, outside the GMRT relief.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1008,360&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">chart</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">image</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">image</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;maps/field/axial&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">700</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">308</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">360</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">heading</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">713</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">224</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">60</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">062438</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">726</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">31</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Axial Seamount&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">13</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">siteName</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">726</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">57</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Central Caldera&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">86</span><span style="color: #1a1a1a; ">e8df</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">site</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">oval</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">857</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">181</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">center</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">ffbc48</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">112637</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">station</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">857</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">166</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Sensor and buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">scale</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">polyline</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">717</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">313</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">717</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">318</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">766</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">318</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">766</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">313</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">distance</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">742</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">308</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;2 km&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">credit</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">854</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">351</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;GMRT &middot; CC BY 4.0 &middot; Unsuitable for navigation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">acousticMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,50;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

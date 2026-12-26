@@ -626,11 +626,16 @@ GMRT Synthesis (CC BY 4.0) for the volcano.</p>
 <section id="how-to-read-a-qtenv-capture">
 <span id="field-qtenv"></span><h2>How to read a Qtenv capture<a class="headerlink" href="#how-to-read-a-qtenv-capture" title="Link to this heading">¶</a></h2>
 <p>The screenshots show the running simulator. Each one pauses <strong>before</strong>
-the numbered event. Select the image to enlarge it.</p>
+the numbered event. Select the image to enlarge it. Use the running
+Qtenv view to locate the stations. The static NED preview shows the
+network before Qtenv applies the canyon deployment and projects the
+reef stations onto the lagoon.</p>
 <ol class="arabic simple">
 <li><p>With the <a class="reference internal" href="../../../install.html"><span class="doc">release build</span></a> ready, run <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">./setenv</span></code>
 at the ARDORA root and change to <code class="docutils literal notranslate"><span class="pre">showcases/field</span></code>. Launch the
-configuration given on the page for your chosen place.</p></li>
+configuration given on the page for your chosen place. ARDORA loads
+the maps from <code class="docutils literal notranslate"><span class="pre">images/maps/field</span></code> at the project root. Golden Gate
+loads its satellite image from the local <code class="docutils literal notranslate"><span class="pre">data</span></code> folder with <code class="docutils literal notranslate"><span class="pre">-i</span> <span class="pre">data</span></code>.</p></li>
 <li><p>In the lower log pane select <strong>Message/Packet Traffic</strong>. Press
 <strong>Ctrl+F5</strong> for <strong>Run Until</strong>, choose <strong>Fast (rare updates)</strong> and enter
 the event number. Use the same configuration and run number throughout
@@ -658,8 +663,9 @@ python3<span class="w"> </span>showcases/field/replay.py<span class="w"> </span>
 </div>
 <p>Add <code class="docutils literal notranslate"><span class="pre">--results</span> <span class="pre">/path/to/new-directory</span></code> to keep the logs, scalars,
 vectors and recorder files. The check verifies the input geometry,
-packet paths, comparisons and embedded data. It also checks that
-refreshing a schematic diagram cannot reposition the fixed stations.
+packet paths, comparisons and embedded data. It checks the mooring
+positions on the canyon map and the projection of the reef stations.
+Refreshing the canvas cannot change the simulated station positions.
 Running without <code class="docutils literal notranslate"><span class="pre">--check</span></code> replaces the replay data. The screenshots
 and videos are separate recordings of the documented runs.</p>
 </section>

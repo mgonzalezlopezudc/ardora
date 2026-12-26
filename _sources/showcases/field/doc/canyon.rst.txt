@@ -20,8 +20,10 @@ Follow the first burst
 ----------------------
 
 Launch ``JanuaryWindow`` in ``showcases/field`` and follow the
-:ref:`Qtenv instructions <field-qtenv>`. The drawing is a cross-section.
-The model uses geographic coordinates and modem depths for the ranges.
+:ref:`Qtenv instructions <field-qtenv>`. Find MS1 on the right of the
+seafloor map and follow the canyon west past the relay to MS2. The
+map shows the moorings for the selected deployment. The model uses
+geographic coordinates and modem depths to calculate acoustic ranges.
 
 .. code-block:: bash
 
@@ -122,6 +124,7 @@ holds each mooring at its deployment position.
 The model places modems 65 m above the logged bottom depths and uses
 direct sound at 1,500 m/s. The `USGS and CSUMB relief
 <https://cmgds.marine.usgs.gov/data/csmp/MontereyCanyon/data_catalog_MontereyCanyon.html>`_
-uses earlier surveys. Tap the map to inspect a 5 m grid cell. At the
-September MS1 position the grid reads about 288 m below NAVD 88, while
-the deployment log gives 278 m of water. Grid depth only colours the map.
+uses earlier surveys. Tap the offline replay map to inspect a 5 m grid
+cell. At the September MS1 position the grid reads about 288 m below
+NAVD 88, while the deployment log gives 278 m of water. Grid depth
+only colours the map.

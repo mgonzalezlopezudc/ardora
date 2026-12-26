@@ -74,7 +74,7 @@
 
 <p>The relays compete to forward each broadcast. A failed relay cannot overhear
 or suppress its peer. The crash uses an INET lifecycle operation.</p>
-<img src="ardora.showcases.field.Reef-type.png" width="624" height="446" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.field.Reef-type.png" width="669" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -91,7 +91,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 Source:
 configurator: Ipv4NetworkConfigurator {
     @display(&quot;p=75,38;is=s&quot;);
-}" coords="34,66,120,115">
+}" coords="5,51,91,100">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -106,7 +106,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 acousticMedium: AcousticRadioMedium {
     @display(&quot;p=545,38;is=s&quot;);
-}" coords="491,66,604,115">
+}" coords="281,51,394,100">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv4.RoutingTableRecorder.html" title="recorder : RoutingTableRecorder
 [from inet] ↗
 
@@ -123,7 +123,7 @@ Records changes in the routing tables (~Ipv4RoutingTable) and interface tables (
 Source:
 recorder: RoutingTableRecorder if recordRoutes {
     @display(&quot;p=460,38;is=s&quot;);
-}" coords="433,66,492,115">
+}" coords="256,51,315,100">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source : like INetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -142,7 +142,7 @@ INetworkNode [from inet] ↗: INetworkNode defines the common interface for all 
 Source:
 source: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
     @display(&quot;p=310,338;i=ardora/detailed/sensor&quot;);
-}" coords="289,351,337,430">
+}" coords="169,221,217,300">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="relayA : like INetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -161,7 +161,7 @@ INetworkNode [from inet] ↗: INetworkNode defines the common interface for all 
 Source:
 relayA: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
     @display(&quot;p=195,195;i=ardora/detailed/relay&quot;);
-}" coords="174,209,225,286">
+}" coords="99,134,150,211">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="relayB : like INetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -180,7 +180,7 @@ INetworkNode [from inet] ↗: INetworkNode defines the common interface for all 
 Source:
 relayB: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
     @display(&quot;p=425,235;i=ardora/detailed/relay&quot;);
-}" coords="404,249,455,326">
+}" coords="240,158,291,235">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sink : like INetworkNode
 
 StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
@@ -199,7 +199,7 @@ INetworkNode [from inet] ↗: INetworkNode defines the common interface for all 
 Source:
 sink: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
     @display(&quot;p=310,76;i=ardora/detailed/buoy&quot;);
-}" coords="297,88,331,169">
+}" coords="177,58,211,139">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
 [from inet] ↗
 
@@ -216,15 +216,33 @@ scenario: ScenarioManager {
 Source:
 scenario: ScenarioManager {
     @display(&quot;p=315,38;is=s&quot;);
-}" coords="288,66,346,115">
+}" coords="166,51,224,100">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="projection : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+projection: SceneCanvasVisualizer {
+    @display(&quot;p=775,38;is=s&quot;);
+}" alt="projection : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+projection: SceneCanvasVisualizer {
+    @display(&quot;p=775,38;is=s&quot;);
+}" coords="444,51,514,100">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.field.Reef-usage.png" width="145" height="114" usemap="#ardora.showcases.field.Reef-usage"/>
+<img src="ardora.showcases.field.Reef-usage.png" width="342" height="114" usemap="#ardora.showcases.field.Reef-usage"/>
 <map id="ardora.showcases.field.Reef-usage" name="ardora.showcases.field.Reef-usage">
-<area shape="rect" id="node1" href="ardora.showcases.field.Reef.html" target="_parent" title="Network Reef" alt="" coords="37,6,109,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.field.Reef.html" target="_parent" title="Network Reef" alt="" coords="144,6,216,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="6,81,178,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="202,81,336,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -281,7 +299,7 @@ compare relay selection and duplicate suppression.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=620,400</td>
+      <td>bgb=1080,808</td>
       <td></td>
    </tr>
 </table>
@@ -490,6 +508,161 @@ compare relay selection and duplicate suppression.</p>
       <td>
 </td>
    </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.physicalEnvironmentModule</td>
+      <td>string</td>
+      <td>"physicalEnvironment"</td>
+      <td>
+<p>The physical environment module, refers to a top-level submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.axisLength</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Length of x, y, and z axes, no axis by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.animationSpeed</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Always active animation speed independent of any visualization, the value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMinX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMinY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMinZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMaxX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMaxY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.sceneMaxZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.viewAngle</td>
+      <td>string</td>
+      <td>"x right y down z out"</td>
+      <td>
+<p>View angle is either</p>
+  <ul><li>a valid combination of the words: x, y, z, left/right, up/down, in/out or</li>
+  <li>one of isometric, isometricN (where 0 &lt;= N &lt; 48)</li>
+  <li>3 rotation angles and leftHanded/rightHanded</li></ul>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.viewScale</td>
+      <td>string</td>
+      <td>"1 1"</td>
+      <td>
+<p>The 2D scale is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.viewTranslation</td>
+      <td>string</td>
+      <td>"0 0"</td>
+      <td>
+<p>The 2D translation is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">projection</a>.descriptionFigure</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>If not empty, it should be the name of a text figure; it will display the active configuration's description</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
@@ -497,9 +670,23 @@ compare relay selection and duplicate suppression.</p>
 // or suppress its peer. The crash uses an INET lifecycle operation.
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">Reef</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">UnderwaterRoutingComparison</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1080,808&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #a9a9a9; font-style: italic; ">// Cover the inherited depth bands with a north-up view of the lagoon.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">header</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1080</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">88</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">eaf4fb</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">chart</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">image</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">image</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;maps/field/heron&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">88</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1080</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">720</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">heading</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">18</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">106</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">290</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">80</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">7</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">062438</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">35</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">117</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Heron Reef&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">depths</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">35</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">152</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Relay depths    A  1 m    B  3 m&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">11</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">86</span><span style="color: #1a1a1a; ">e8df</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">scale</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">polyline</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">774</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">780</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">146</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">780</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">146</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">774</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">distance</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">85</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">768</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;500 m&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">font</span><span style="color: #1a1a1a; font-style: italic; ">=,</span><span style="color: #006400; ">11</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">bold</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">white</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">credit</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">label</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1062</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">776</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">se</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Contains modified Copernicus Sentinel data 2026 &middot; Unsuitable for navigation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=315,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">projection</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SceneCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=775,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

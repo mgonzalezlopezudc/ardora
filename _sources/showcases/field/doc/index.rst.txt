@@ -65,11 +65,16 @@ How to read a Qtenv capture
 ---------------------------
 
 The screenshots show the running simulator. Each one pauses **before**
-the numbered event. Select the image to enlarge it.
+the numbered event. Select the image to enlarge it. Use the running
+Qtenv view to locate the stations. The static NED preview shows the
+network before Qtenv applies the canyon deployment and projects the
+reef stations onto the lagoon.
 
 #. With the :doc:`release build </install>` ready, run ``source ./setenv``
    at the ARDORA root and change to ``showcases/field``. Launch the
-   configuration given on the page for your chosen place.
+   configuration given on the page for your chosen place. ARDORA loads
+   the maps from ``images/maps/field`` at the project root. Golden Gate
+   loads its satellite image from the local ``data`` folder with ``-i data``.
 #. In the lower log pane select **Message/Packet Traffic**. Press
    **Ctrl+F5** for **Run Until**, choose **Fast (rare updates)** and enter
    the event number. Use the same configuration and run number throughout
@@ -100,7 +105,8 @@ their measurements with the saved replay.
 
 Add ``--results /path/to/new-directory`` to keep the logs, scalars,
 vectors and recorder files. The check verifies the input geometry,
-packet paths, comparisons and embedded data. It also checks that
-refreshing a schematic diagram cannot reposition the fixed stations.
+packet paths, comparisons and embedded data. It checks the mooring
+positions on the canyon map and the projection of the reef stations.
+Refreshing the canvas cannot change the simulated station positions.
 Running without ``--check`` replaces the replay data. The screenshots
 and videos are separate recordings of the documented runs.

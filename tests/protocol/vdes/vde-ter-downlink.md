@@ -85,3 +85,52 @@ exercise ARDORA's policy. The probe checks both MACs' active bulletin
 identity and expiry and the ship's simplex permissions. It does not
 independently decode bulletin fragments, evaluate channel quality,
 simulate fading or follow the later cell crossing and cancellation.
+
+## Follow the cancellation across stations
+
+A ship can hear every fragment of a cancellation and still have no
+usable transfer. The [crossing fixture](M20922VdeTerWarningRecovery.test)
+uses the same [warning schedules](../../../showcases/maritimeservices/omnetpp.ini)
+as the showcase. Run it alongside the
+[bulletin and reservation checks](vde-ter-warning-handover.md).
+
+```bash
+source ./setenv
+MODE=release tests/run-test tests/protocol/vdes/M20922VdeTerWarning{Handover,Recovery}.test
+MODE=debug tests/run-test tests/protocol/vdes/M20922VdeTerWarning{Handover,Recovery}.test
+```
+
+The main run uses `Replay`. The [checker](check-warning-crossing.py)
+also runs `Earlier`, `Passage`, `Recovery`, `AutoRecovery`, `AutoEarlier`
+and `AutoNoFile` with the same observer. It compares all non-bulletin
+terrestrial bursts at transmission and both receiving radios. An
+overheard packet must not cause an extra delivery. Socket submissions,
+incoming data, completion results and changes to the ship's warning
+register have separate comparisons. The checker uses integer picoseconds
+and zero-based frames and slots from simulation start.
+
+| Case | What the radios exchange | What the ship sees |
+|---|---|---|
+| Earlier and AutoEarlier | West grants in frame 160, slot 54. Twelve fragments follow in frame 161. | The cancellation arrives at 388.213 s, before the controller changes. No query. |
+| Passage | The western grant slips to frame 161. Both groups of twelve arrive at the ship's radio in frames 162 and 164, under east's bulletin. | No delivery at the service socket. No reply to west, which times out at 396.001 s. |
+| Recovery | The ship submits at 470 s. Message 92 goes to east in frame 198, slot 18. East acknowledges in slot 72 and grants in slot 78. | The cancellation from east arrives at 479.466 s. |
+| AutoRecovery | Submission follows the controller change at 388.8 s. The same three messages use frame 164 while west is retrying. | The query succeeds at 395.546 s. The cancellation reaches the socket at 397.866 s. |
+| AutoNoFile | East acknowledges the short request but sends no grant or dataset. | The warning stays active through 720 s. |
+| Replay | East repeats the cancellation and then sends the old issue, with new transaction numbers. | Both reach the socket. Neither changes the display. |
+
+Each downlink uses the announcement, grant and fragment fields described
+above. The 2,383-byte cancellation plus four header bytes requires eleven
+215-byte fragments and a final 22 bytes. West assigns logical channels
+3 and 4, east 7 and 8. The short query uses Message 92 and a Message 13
+reply (M.2092-2 Annex 4 Tables 40 and 38). The checker builds the blocks
+from the original files and fixed field expectations, including the
+CRC. This is separate from the model serializers.
+
+In `Earlier` the ship transmits its assigned reply at 388.667 s. Its
+position is already outside the western area. ARDORA keeps an existing
+assignment until the frame boundary at 388.8 s. At that boundary the
+new controller invalidates the old receive session. This mid-frame
+reply, the timeout allowance, the exercise query and its trigger are
+model choices. The two stations do not transfer the session between
+them. The test makes no claim about continuous service or automatic
+discovery of warnings that the ship has never received.

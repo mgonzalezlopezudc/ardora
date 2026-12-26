@@ -3,10 +3,8 @@
 Maritime networks
 =================
 
-.. image:: ../../../images/brand/ARDORA-emblem.svg
-   :align: right
-   :width: 128px
-   :alt: ARDORA
+.. image:: ../chapter-art/photorealistic/two-journeys-to-shore.svg
+   :alt: A ship reports directly. A reading from the seabed can pause at the buoy before its second hop.
 
 A buoy collects a reading by sound and sends it to shore by radio. How much
 time would a cable from the buoy to shore save? Follow the packet through the

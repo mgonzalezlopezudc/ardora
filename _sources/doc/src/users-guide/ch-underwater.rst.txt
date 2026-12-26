@@ -3,6 +3,9 @@
 Underwater vehicle motion, access and routing
 =============================================
 
+.. image:: ../chapter-art/photorealistic/a-moving-relay.svg
+   :alt: The vehicle climbs between its last fix and the arrival of a packet. Which depth governs its relay decision?
+
 A vehicle rises toward the surface while waiting to relay a packet.
 Which depth explains its forwarding decision?
 

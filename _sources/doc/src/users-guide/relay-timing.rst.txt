@@ -1,6 +1,9 @@
 Relay timers in depth-based routing
 ===================================
 
+.. image:: ../chapter-art/photorealistic/a-race-to-cancel.svg
+   :alt: Both relays hear the same reading. The upper one forwards. Can the lower one cancel its timer in time?
+
 A seabed instrument sends the same measurement to two relays. One
 copy at the buoy would be enough. How can the relays agree which
 one should send it without exchanging any extra messages?

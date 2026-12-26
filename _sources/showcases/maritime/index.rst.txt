@@ -1,10 +1,8 @@
 Maritime network experiments
 ============================
 
-.. image:: ../../images/brand/ARDORA-wordmark-bioluminescence.svg
-   :align: center
-   :width: 42%
-   :alt: ARDORA – Maritime Network Simulator
+.. image:: ../../doc/src/chapter-art/photorealistic/three-experiments-at-sea.svg
+   :alt: A ship reports its position. The buoy has data waiting to reach shore. Where can you observe a delay?
 
 A coast station misses a report, a vehicle misses a turn and
 a buoy misses its chance to send. Which event would you look for

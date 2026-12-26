@@ -1,6 +1,9 @@
 Reporting a reproducible experiment
 ===================================
 
+.. image:: ../chapter-art/photorealistic/what-the-interval-allows.svg
+   :alt: The approximate 95% interval runs from minus 4 to 64 percentage points, including the 10-point target. The five-pair mean is 30.
+
 A reader deciding whether to change the fleet's access protocol
 needs the size of the gain, its uncertainty and the conditions
 that produced it. This chapter uses the :doc:`paired experiment

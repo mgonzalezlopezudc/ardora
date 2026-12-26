@@ -1,6 +1,9 @@
 Updating a gateway queue subclass
 =================================
 
+.. image:: ../../chapter-art/photorealistic/removing-a-record.svg
+   :alt: Removing a record from a full queue releases one slot and the corresponding number of bytes.
+
 A gateway queue has two limits. It can run out of places for records or out of
 bytes. Removing one reading frees a place and the bytes in that reading.
 :ned:`MarineObservationGateway` now keeps those counts together in a private

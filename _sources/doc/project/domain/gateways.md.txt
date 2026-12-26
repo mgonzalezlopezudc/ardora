@@ -1,5 +1,7 @@
 # Gateway admission and delivery
 
+![A record with 90 bytes of data and a 23-byte header exceeds the 100 free bytes by 13.](../../src/chapter-art/photorealistic/what-fits-in-the-queue.svg)
+
 A gateway has one slot free and 100 bytes of spare storage. Can it
 admit a 90-byte payload? The version 1 observation header adds 23
 bytes, bringing the serialized record to 113 bytes. The byte limit

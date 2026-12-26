@@ -1,6 +1,9 @@
 Automatic Identification System (AIS)
 =====================================
 
+.. image:: ../chapter-art/photorealistic/one-broadcast.svg
+   :alt: The ferry broadcasts one position report. Only the left station updates its track.
+
 A ferry broadcasts its position once. Two coast stations are within
 range, yet only one updates its track. Which part of the exchange
 could account for the difference?

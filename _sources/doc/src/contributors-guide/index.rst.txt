@@ -1,6 +1,9 @@
 Contributor’s guide
 ===================
 
+.. image:: ../chapter-art/photorealistic/where-did-the-readings-go.svg
+   :alt: The ship records three confirmations while the shore application sees no receipts. What should the test observe?
+
 A ship reports three successful transfers. The shore application
 receives nothing. Which part of the simulator should you change?
 In the :doc:`gateway experiment </doc/project/guide/experiments>`

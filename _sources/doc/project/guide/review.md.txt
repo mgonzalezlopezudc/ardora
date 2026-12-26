@@ -1,5 +1,7 @@
 # Review a change or audit a model
 
+![The lower vehicle can receive two copies from its peer and still count one unique observation.](../../src/chapter-art/photorealistic/counting-copies.svg)
+
 The sink now receives all three readings. Did the relay send three packets or
 six? If the sink discards duplicates, both runs give the same delivery count.
 Compare the relay’s transmissions as well as the sink’s receipts.

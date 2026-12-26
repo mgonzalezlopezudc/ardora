@@ -1,5 +1,7 @@
 # Delay-tolerant delivery
 
+![The observation clock keeps running. The 1 s sample has just 2.4 s left when offered at 2.1 s for delivery before 4.5 s.](../../src/chapter-art/photorealistic/the-remaining-lifetime.svg)
+
 A sensor reading has a deadline. The buoy holds it in a queue before creating
 a **bundle**, a message that can wait for a link to become available. How much
 time can the bundle spend waiting?

@@ -1,6 +1,9 @@
 Choosing a gateway after depth-based forwarding
 ===============================================
 
+.. image:: ../../chapter-art/photorealistic/now-or-next-contact.svg
+   :alt: A reading from a relay reaches the buoy. Send a datagram now or store the reading until a contact opens.
+
 A depth-based routing (DBR) relay passes a reading to a shallower neighbour
 until it reaches the buoy. The shore link may still be closed. Should the buoy
 send a datagram immediately or store a bundle for the next chance to send?

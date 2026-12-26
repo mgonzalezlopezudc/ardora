@@ -1,6 +1,9 @@
 Three maritime networking labs
 ==============================
 
+.. image:: ../../../doc/src/chapter-art/photorealistic/three-reasons-for-silence.svg
+   :alt: A missing delivery can depend on power at the underwater receiver, overlapping bursts or the wait for a new contact.
+
 A receiver shows no packets. Would you raise the power, change
 the transmission time or wait for the next satellite pass? Each
 of these hour-long labs tests a different explanation.
@@ -9,15 +12,6 @@ Use the :doc:`physics explorer <explorer>` to calculate one expected
 result. Then run the corresponding pair of ARDORA configurations
 in ``Cmdenv``. Check the prediction against the recorded events
 before reading the answer.
-
-.. figure:: labs-scenarios.svg
-   :width: 100%
-   :align: center
-   :alt: Three-panel scenario overview for Lab 1 (acoustic and optical link budgets), Lab 2 (three contending seabed sources and a four-anchor moving AUV), and Lab 3 (BPv7 buoy storage and two-satellite LEO pass handover).
-
-   In the first panel follow the light beam. In the second, look
-   for the places where transmitters can hear one another. In the
-   third, find the node that must store a reading between passes.
 
 What to record for each comparison
 ----------------------------------

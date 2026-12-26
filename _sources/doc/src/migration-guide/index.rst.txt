@@ -1,6 +1,9 @@
 Migration notes
 ===============
 
+.. image:: ../chapter-art/photorealistic/a-new-home-for-the-same-station.svg
+   :alt: The same shore instance now uses an ARDORA station type and the shared services from INET.
+
 An older harbour network imports ``inet.node.ais.AisBaseStation``
 and asks you to enable ``AisExamples``. Which names still belong to
 INET? This guide takes you from the former maritime branch to a

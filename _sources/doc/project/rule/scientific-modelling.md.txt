@@ -1,5 +1,7 @@
 # How far does the evidence reach?
 
+![The packet format comes from a standard and the error rate is assumed. The simulated result still needs a check at sea.](../../src/chapter-art/photorealistic/evidence-at-sea.svg)
+
 Suppose a vehicle reacts to an acoustic alert. Its packet layout
 comes from a standard, its error probability comes from a synthetic
 table and its controller knows its exact position. What does a

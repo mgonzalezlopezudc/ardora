@@ -1,6 +1,9 @@
 Can an autonomous vehicle finish a survey?
 ===========================================
 
+.. image:: ../../../doc/src/chapter-art/photorealistic/beyond-the-planned-route.svg
+   :alt: The four planned sampling sites lie along the dashed route. How close did the vehicle actually get?
+
 A vehicle declares four waypoints reached. Did it sample the four
 sites? A controller can make a perfectly consistent decision from
 a position estimate that has drifted away from the vehicle.

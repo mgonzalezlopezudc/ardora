@@ -1,5 +1,7 @@
 # Change a reference result
 
+![Raising the coastal receiver alters the path. Calculate the received power at both antenna heights.](../../src/chapter-art/photorealistic/before-moving-the-reference.svg)
+
 The same ship now receives less power from shore. Should you change the
 expected result? Check whether the antenna moved, the path loss changed or the
 recorder converted units differently. Keep the old value and the failing

@@ -1,6 +1,9 @@
 Maritime visualization in 2D and 3D
 ===================================
 
+.. image:: ../chapter-art/photorealistic/one-recorded-turn.svg
+   :alt: The same five position samples preserve two turns in both a top-down view and an oblique projection.
+
 Pause a survey in Qtenv and orbit the camera. Should the vehicle's
 trail acquire another point? Now speed up the run until the vehicle
 can turn between two redraws. Should the turn disappear?

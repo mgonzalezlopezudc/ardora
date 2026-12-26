@@ -366,8 +366,24 @@ in seconds at the sender.
 In ``UnannouncedGap`` the physical outage is identical. Without advance
 notice the sender keeps its timer running. It submits two more copies
 and never receives confirmation. The sink still delivers the reading
-once. This experimental adapter handles one reliable block and one peer
-per run. The wired test link isolates contact timing.
+once. The wired test link isolates contact timing.
+
+Which bytes does LTP repeat?
+----------------------------
+
+Compare ``Segmented`` with ``Repair``. The sender splits the 59-byte
+bundle into four segments. The last asks the receiver to report which
+bytes arrived. In ``Repair`` the link corrupts the second frame. The
+receiver claims bytes 0–15 and 32–58. Only bytes 16–31 travel twice.
+Check ``ltpDuplicateBlockBytes`` at the sender and ``ltpDelivered`` at
+the receiver. The latter counts complete blocks handed to BPv7.
+
+In ``ConcurrentRepair`` two bundles travel in separate sessions to the
+same peer. One session finishes while the other repairs two gaps.
+Run ``python3 showcases/maritimeltp/check.py`` from the ARDORA root
+and inspect ``ConcurrentRepair/sensor.pcap`` under the printed directory.
+Follow each session identifier separately. In this experimental
+profile each session carries one complete, reliable bundle.
 
 What reaches the relay in a protected transfer?
 -----------------------------------------------

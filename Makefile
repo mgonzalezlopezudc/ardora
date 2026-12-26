@@ -28,6 +28,7 @@ check: all
 .PHONY: check-services check-miot
 check-services: all
 	python3 tests/maritime/harbour_services.py --mode "$(MODE)"
+	python3 showcases/maritimeltp/check.py --mode "$(MODE)"
 	python3 tests/maritime/acoustic_services.py --suite carp --mode "$(MODE)"
 	python3 showcases/maritimeservices/check.py --mode "$(MODE)"
 	python3 showcases/maritimeradio/check.py --mode "$(MODE)"

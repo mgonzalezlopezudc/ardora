@@ -1,0 +1,8 @@
+<script>
+    <at t="1.5s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="true"/></at>
+    <at t="3s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="false"/></at>
+    <at t="3.05s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="true"/></at>
+    <at t="5s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="false"/></at>
+    <at t="5.05s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="true"/></at>
+    <at t="7s"><set-channel-param src-module="sensor" dest-module="sink" par="disabled" value="false"/></at>
+</script>

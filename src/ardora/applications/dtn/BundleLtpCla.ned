@@ -4,7 +4,7 @@ package ardora.applications.dtn;
 import inet.applications.contract.IApp;
 import inet.common.SimpleModule;
 
-// A single unfragmented BPv7 bundle as one all-red LTP block over UDP.
+// Each unfragmented BPv7 bundle gets its own all-red LTP session over UDP.
 // Both peers know the interval during which the bidirectional link is unavailable.
 simple BundleLtpCla extends SimpleModule like IApp
 {
@@ -14,9 +14,13 @@ simple BundleLtpCla extends SimpleModule like IApp
         int port = default(1113);
         int originator = default(1); // Sending LTP engine ID, identical at both ends.
         bool sender = default(false);
-        double startTime @unit(s) = default(2s); // Offer one retained bundle at this contact.
+        double startTime @unit(s) = default(2s); // Offer the current forwarding records once.
         double timeout @unit(s) = default(1s); // Eligible waiting time for a checkpoint or report.
         double nominalReportDelay @unit(s) = default(101ms); // One-way propagation plus processing and serialization.
+        int segmentBytes = default(1400); // Client bytes per UDP segment, 1..1400.
+        int maxSessions = default(16); // Bound on distinct session identities per run.
+        int maxRepairs = default(4); // Selective repair cycles per block.
+        xml outages = default(xml("<outages/>")); // Ordered gaps replace gapStart and gapEnd.
         int maxRetries = default(2);
         double gapStart @unit(s) = default(0s);
         double gapEnd @unit(s) = default(0s);

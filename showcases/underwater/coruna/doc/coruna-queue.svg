@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="350" viewBox="0 0 912 350" role="img" aria-labelledby="title desc">
+  <title id="title">Two readings sampled at 04:46 in the staggered run</title>
+  <desc id="desc">The ship decodes E4CO after 0.971 seconds and EPCO after 3.762 seconds. The radio acknowledgement for E4CO releases the next request at 8.266 seconds. Application delivery precedes each acknowledgement.</desc>
+  <style>
+    text { font-family: "DejaVu Sans", sans-serif; font-size: 18px; fill: #112e43 }
+    .site { font-size: 21px; font-weight: bold }
+    .label { font-weight: bold; fill: #fff; text-anchor: middle }
+    .guide { stroke: #c4d6de; stroke-width: 1.2 }
+    .handoff { stroke: #933916; stroke-width: 3; fill: none }
+    .arrival { fill: #102837; stroke: #fff; stroke-width: 3 }
+  </style>
+  <rect width="912" height="350" fill="#f3f8fa" rx="8"/>
+  <rect x="22" y="18" width="16" height="16" fill="#7050a6"/><text x="46" y="33">Sensor hold</text>
+  <rect x="185" y="18" width="16" height="16" fill="#087c71"/><text x="209" y="33">Acoustic link</text>
+  <rect x="361" y="18" width="16" height="16" fill="#ad4416"/><text x="385" y="33">Ship queue</text>
+  <rect x="525" y="18" width="16" height="16" fill="#16547d"/><text x="549" y="33">Request to ACK</text>
+  <circle cx="740" cy="26" r="10" class="arrival"/><text x="756" y="33">At shore</text>
+  <!-- The origin is x=104. Each simulated second occupies 86 units. -->
+  <path class="guide" d="M104 52V278 M190 52V278 M276 52V278 M362 52V278 M448 52V278 M534 52V278 M620 52V278 M706 52V278 M792 52V278 M878 52V278"/>
+  <text x="20" y="117" class="site">E4CO</text>
+  <text x="188" y="76" text-anchor="middle">Decoded +0.971 s</text>
+  <rect x="104" y="90" width="83.5" height="40" fill="#087c71"/>
+  <rect x="187.5" y="90" width="627.36" height="40" fill="#16547d"/>
+  <text x="495" y="117" class="label">Waiting for a slot, sending and awaiting the ACK</text>
+  <text x="792" y="76" text-anchor="end">At shore +7.999 s</text>
+  <circle class="arrival" cx="791.93" cy="110" r="9"/>
+  <path class="handoff" d="M815 130V186 M807 176L815 186L823 176"/>
+  <text x="798" y="165" text-anchor="end" style="fill:#933916;font-weight:bold">ACK releases the next request at +8.266 s</text>
+  <text x="20" y="217" class="site">EPCO</text>
+  <rect x="104" y="190" width="172" height="40" fill="#7050a6"/>
+  <rect x="276" y="190" width="151.54" height="40" fill="#087c71"/>
+  <rect x="427.54" y="190" width="387.32" height="40" fill="#ad4416"/>
+  <rect x="814.86" y="190" width="55.04" height="40" fill="#16547d"/>
+  <text x="190" y="217" class="label">Held for 2 s</text>
+  <text x="621" y="217" class="label">Queued for 4.504 s</text>
+  <circle class="arrival" cx="865.32" cy="210" r="9"/>
+  <text x="428" y="259" text-anchor="middle">Decoded +3.762 s</text>
+  <text x="866" y="259" text-anchor="end">At shore +8.853 s</text>
+  <g text-anchor="middle">
+    <text x="104" y="299">0</text><text x="190" y="299">1</text>
+    <text x="276" y="299">2</text><text x="362" y="299">3</text>
+    <text x="448" y="299">4</text><text x="534" y="299">5</text>
+    <text x="620" y="299">6</text><text x="706" y="299">7</text>
+    <text x="792" y="299">8</text><text x="878" y="299">9</text>
+    <text x="491" y="333">Seconds since sampling</text>
+  </g>
+</svg>

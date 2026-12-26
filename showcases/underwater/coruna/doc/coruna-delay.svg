@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="358" viewBox="0 0 912 358" role="img" aria-labelledby="title desc">
+  <title id="title">Time from sampling to delivery on shore</title>
+  <desc id="desc">The third reading spends seven seconds waiting for a VDE slot. The sound travels less than forty milliseconds. All five bursts take 932 milliseconds to transmit.</desc>
+  <style>
+    text { font-family: "DejaVu Sans", sans-serif; font-size: 18px; fill: #112e43 }
+    .clock { font-family: "DejaVu Sans Mono", monospace }
+    .callout { font-weight: bold; fill: white }
+  </style>
+  <rect width="912" height="358" fill="#f3f8fa" rx="8"/>
+  <rect x="22" y="18" width="16" height="16" fill="#16877e"/><text x="47" y="33">Sound travel</text>
+  <rect x="211" y="18" width="16" height="16" fill="#16547d"/><text x="236" y="33">Acoustic burst</text>
+  <rect x="438" y="18" width="16" height="16" fill="#b84c17"/><text x="463" y="33">VDE wait</text>
+  <rect x="608" y="18" width="16" height="16" fill="#452961"/><text x="633" y="33">VDE frame and forwarding</text>
+  <path d="M100 54V293" stroke="#bfd3da"/><text x="100" y="317" text-anchor="middle">0</text>
+  <path d="M186 54V293" stroke="#bfd3da"/><text x="186" y="317" text-anchor="middle">1</text>
+  <path d="M272 54V293" stroke="#bfd3da"/><text x="272" y="317" text-anchor="middle">2</text>
+  <path d="M358 54V293" stroke="#bfd3da"/><text x="358" y="317" text-anchor="middle">3</text>
+  <path d="M444 54V293" stroke="#bfd3da"/><text x="444" y="317" text-anchor="middle">4</text>
+  <path d="M530 54V293" stroke="#bfd3da"/><text x="530" y="317" text-anchor="middle">5</text>
+  <path d="M616 54V293" stroke="#bfd3da"/><text x="616" y="317" text-anchor="middle">6</text>
+  <path d="M702 54V293" stroke="#bfd3da"/><text x="702" y="317" text-anchor="middle">7</text>
+  <path d="M788 54V293" stroke="#bfd3da"/><text x="788" y="317" text-anchor="middle">8</text>
+  <text x="444" y="346" text-anchor="middle">Seconds since sampling</text>
+  <g transform="translate(0 60)">
+    <text class="clock" x="21" y="24">00:35</text>
+    <rect x="100.000" y="0" width="53.605" height="34" fill="#16877e"/>
+    <rect x="153.605" y="0" width="80.152" height="34" fill="#16547d"/>
+    <rect x="233.757" y="0" width="64.616" height="34" fill="#b84c17"/>
+    <rect x="298.373" y="0" width="2.223" height="34" fill="#452961"/>
+    <text class="clock" x="314.60" y="24">2.333 s</text>
+  </g>
+  <g transform="translate(0 109)">
+    <text class="clock" x="21" y="24">02:58</text>
+    <rect x="100.000" y="0" width="22.383" height="34" fill="#16877e"/>
+    <rect x="122.383" y="0" width="80.152" height="34" fill="#16547d"/>
+    <rect x="202.535" y="0" width="35.065" height="34" fill="#b84c17"/>
+    <rect x="237.600" y="0" width="2.223" height="34" fill="#452961"/>
+    <text class="clock" x="253.82" y="24">1.626 s</text>
+  </g>
+  <g transform="translate(0 158)">
+    <text class="clock" x="21" y="24">04:46</text>
+    <rect x="100.000" y="0" width="3.348" height="34" fill="#16877e"/>
+    <rect x="103.348" y="0" width="80.152" height="34" fill="#16547d"/>
+    <rect x="183.500" y="0" width="602.206" height="34" fill="#b84c17"/>
+    <text class="callout" x="484.60" y="24" text-anchor="middle">7.002 s waiting for a slot</text>
+    <rect x="785.707" y="0" width="2.223" height="34" fill="#452961"/>
+    <text class="clock" x="801.93" y="24">7.999 s</text>
+  </g>
+  <g transform="translate(0 207)">
+    <text class="clock" x="21" y="24">06:44</text>
+    <rect x="100.000" y="0" width="22.707" height="34" fill="#16877e"/>
+    <rect x="122.707" y="0" width="80.152" height="34" fill="#16547d"/>
+    <rect x="202.859" y="0" width="9.514" height="34" fill="#b84c17"/>
+    <rect x="212.373" y="0" width="2.223" height="34" fill="#452961"/>
+    <text class="clock" x="228.60" y="24">1.333 s</text>
+  </g>
+  <g transform="translate(0 256)">
+    <text class="clock" x="21" y="24">07:58</text>
+    <rect x="100.000" y="0" width="34.165" height="34" fill="#16877e"/>
+    <rect x="134.165" y="0" width="80.152" height="34" fill="#16547d"/>
+    <rect x="214.317" y="0" width="112.723" height="34" fill="#b84c17"/>
+    <rect x="327.040" y="0" width="2.223" height="34" fill="#452961"/>
+    <text class="clock" x="343.26" y="24">2.666 s</text>
+  </g>
+</svg>

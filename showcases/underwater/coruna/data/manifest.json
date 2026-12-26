@@ -1,0 +1,44 @@
+{
+  "frameId": "coruna-e4co-mbar24-east-south-up",
+  "anchor": {
+    "longitudeDeg": -8.37,
+    "latitudeDeg": 43.363
+  },
+  "originX": -1864.0101207587363,
+  "originY": -1333.6520672439308,
+  "dx": 11.650691025375403,
+  "dy": 11.650691025375403,
+  "nx": 217,
+  "ny": 201,
+  "nodata": "-9999",
+  "surfaceZ": 0,
+  "units": "m",
+  "verticalDatum": "IHM Superficie de Referencia Vertical Hidrográfica (SRVH)",
+  "source": {
+    "dataset": "Instituto Hidrográfico de la Marina, MBAR24 ES400412",
+    "version": "2024",
+    "sha256": "536187c4285c58cd061d09bf33629e278183c2ca1c6092d8c9dbaedf95046ce5",
+    "url": "https://cdihm.cnig.es/CentroDescargasIHM/detalleArchivo?sec=2066",
+    "license": "CC BY-NC 4.0 https://ideihm.covam.es/documentos/LICENCIA_GENERICA_MBAR24_CDIHM.pdf",
+    "preprocessing": "Crop EPSG:3395 at native resolution. Scale horizontal offsets at E4CO. Negate wet elevations.",
+    "firstRow": 2554,
+    "firstColumn": 3528
+  },
+  "abstract": "Local seabed grid for the A Coruña simulation. Obra derivada de MBAR24 2024 CC-BY-NC 4.0 ihm.es",
+  "lineage": "ES400412, 16 m GeoTIFF. Obra derivada de MBAR24 2024 CC-BY-NC 4.0 ihm.es",
+  "accessConstraints": "Noncommercial use only. Unsuitable for navigation. Obra derivada de MBAR24 2024 CC-BY-NC 4.0 ihm.es",
+  "breakwater": {
+    "centreline": [
+      [
+        -8.38528,
+        43.3691
+      ],
+      [
+        -8.374683,
+        43.36505
+      ]
+    ],
+    "sha256": "ed467b3a83c3efc2e10c534e163bac26c2b6d317019edc1db5fa01c47a524061"
+  },
+  "depthSha256": "00aa245511141cc7d071ebe91ba4546972c2356021714622168f408b129acf2a"
+}

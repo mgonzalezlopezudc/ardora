@@ -9,6 +9,6 @@ network MultipathComparison extends AcousticChannelComparison
     submodules:
         measurement: AcousticMultipathMeasurement {
             radioModule = "^.receiver";
-            @display("p=455,80");
+            @display("p=455,35;is=s");
         }
 }

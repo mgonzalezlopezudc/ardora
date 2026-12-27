@@ -19,16 +19,16 @@ import inet.visualizer.canvas.scene.GeoMapCanvasVisualizer;
 network CorunaTelemetry
 {
     parameters:
-        @display("bgb=1120,752,#d9f4e3");
+        @display("bgb=1120,850,#d9f4e3");
         @figure[mapCredit](type=label; pos=1110,744; anchor=se; halo=true; zIndex=5; text="© Instituto Hidrográfico de la Marina  ·  Noncommercial use  ·  Not for navigation");
         @statistic[completion](source=completionResult; record=vector; interpolationmode=none);
         @statistic[slotSearch](source=racCandidateSearchStarted; record=vector; interpolationmode=none);
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-            @display("p=75,800;is=s");
+            @display("p=95,800;is=s");
         }
         chart: GeoMapCanvasVisualizer {
-            @display("p=195,800;is=s");
+            @display("p=215,800;is=s");
         }
         acousticMedium: AcousticRadioMedium {
             @display("p=300,800;is=s");

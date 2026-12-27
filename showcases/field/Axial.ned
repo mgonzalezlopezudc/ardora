@@ -27,13 +27,13 @@ network Axial extends VdesConstellationDtn
         @figure[credit](type=text; pos=854,351; anchor=s; font=,8; halo=true; text="GMRT · CC BY 4.0 · Unsuitable for navigation");
     submodules:
         acousticMedium: AcousticRadioMedium {
-            @display("p=295,50;is=s");
+            @display("p=310,95;is=s");
         }
         recorder: MarineObservationRecorder {
             sourceModules = "^.source.app[0]";
             sinkModule = "^.shore.app[1]";
             relayModules = "^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]";
-            @display("p=610,50;is=s");
+            @display("p=620,105;is=s");
         }
     connections allowunconnected:
         gateway.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 3ms; } <--> groundIngress.ethg++;

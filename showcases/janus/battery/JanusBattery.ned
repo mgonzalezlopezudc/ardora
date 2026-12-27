@@ -10,8 +10,11 @@ import ardora.power.consumer.SignalEpEnergyConsumer;
 network JanusBattery extends JanusNetwork
 {
     submodules:
-        energyStorage: SimpleEpEnergyStorage;
+        energyStorage: SimpleEpEnergyStorage {
+            @display("p=500,200;is=s");
+        }
         decoder: SignalEpEnergyConsumer {
+            @display("p=400,200;is=s");
             deviceModule = "^.node[1].mac";
             powerSignal = "decoderPower";
             initialPower = 0W; // JanusMac announces the detector load during initialization.

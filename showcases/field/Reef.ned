@@ -23,7 +23,7 @@ network Reef extends UnderwaterRoutingComparison
         @figure[credit](type=label; pos=1062,776; anchor=se; halo=true; text="Contains modified Copernicus Sentinel data 2026 · Unsuitable for navigation");
     submodules:
         scenario: ScenarioManager {
-            @display("p=315,38;is=s");
+            @display("p=315,52;is=s");
         }
         projection: SceneCanvasVisualizer {
             @display("p=775,38;is=s");

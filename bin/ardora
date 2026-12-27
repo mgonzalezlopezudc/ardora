@@ -17,6 +17,11 @@ if grep -q '^#define INET_WITH_NETWORKEMULATIONSUPPORT$' "$INET_ROOT/src/inet/fe
     folders+=("$root/integrations/aisnmea")
 fi
 export OMNETPP_IMAGE_PATH="$root/images:$INET_ROOT/images:${OMNETPP_IMAGE_PATH:-}"
+# INET's default command-line option overrides scenario-local image paths.
+# Its icons are already on OMNETPP_IMAGE_PATH above.
+if [[ ${INET_OMNETPP_OPTIONS:-} == "--image-path=$INET_ROOT/images" ]]; then
+    unset INET_OMNETPP_OPTIONS
+fi
 library_path="$INET_ROOT/src"
 # Keep MIoT's protocol registrations and NED imports out of ordinary runs.
 extra=()

@@ -7,9 +7,9 @@ import ardora.visualizer.osg.scene.MaritimeOsgVisualizer;
 
 network OceanSurvey extends SurveyTopology
 {
-    @display("bgb=300,300");
+    @display("bgb=520,360");
     submodules:
         visualizer: MaritimeOsgVisualizer {
-            @display("p=30,30");
+            @display("p=85,40;is=s");
         }
 }

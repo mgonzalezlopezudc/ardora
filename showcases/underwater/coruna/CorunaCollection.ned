@@ -12,6 +12,7 @@ network CorunaCollection extends CorunaTelemetry
         @statistic[wallHits](source=count(obstaclePenetrated); record=vector; interpolationmode=none);
         @statistic[waiting](source=ship.terApp.queueLength; record=vector; interpolationmode=none);
         @statistic[quality](source=minimumSnir(modem.wlan[0].radio.packetSentToUpper); record=vector; interpolationmode=none);
+        @display("bgb=1120,915,#d9f4e3");
     submodules:
         physicalEnvironment: PhysicalEnvironment {
             @display("p=610,866;is=s");

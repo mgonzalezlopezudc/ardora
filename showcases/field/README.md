@@ -8,7 +8,7 @@ arrives. With the page in focus, press Space to pause or resume and the
 arrow keys to step between events. Use the controls above the map to
 compare runs in all four scenes offline.
 
-The [illustrated guide (PDF, 25 MB)](Four-places-at-sea.pdf) has one printable comparison per place on pages 3–6. Pages 7–26 walk through the packet exchanges, one Qtenv capture per page.
+The [illustrated guide (PDF, 22 MB)](Four-places-at-sea.pdf) has one printable comparison per place on pages 3–6. Pages 7–26 walk through the packet exchanges, one Qtenv capture per page.
 
 The [online guide](https://mgonzalezlopezudc.github.io/ardora/showcases/field/doc/) pairs four map videos with the 20 captures. Use the [capture index](doc/qtenv/events.csv) to stop at the same packets in run 0. In Qtenv, select **Message/Packet Traffic** and use **Ctrl+F5** with **Fast (rare updates)**. The event number is the next event to execute. The [data notes](data/README.md) identify the field measurements and scenario choices.
 

@@ -10,6 +10,6 @@ network AcousticSurvey extends SurveyTopology
     @display("bgb=1100,740,#040c1a");
     submodules:
         visualizer: MaritimeCanvasVisualizer {
-            @display("p=30,30");
+            @display("p=85,40;is=s");
         }
 }

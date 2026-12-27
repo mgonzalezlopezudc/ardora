@@ -24,21 +24,33 @@ module MaritimeLinkRadio extends GenericRadio
 //
 network MaritimePropagation
 {
+    parameters:
+        @display("bgb=680,320");
     submodules:
-        geographicCoordinateSystem: <default("Wgs84AnchoredGeographicCoordinateSystem")> like IGeographicCoordinateSystem;
-        radioMedium: ScalarRadioMedium {
-            @display("i=ardora/block/vhf_medium;is=s");
+        geographicCoordinateSystem: <default("Wgs84AnchoredGeographicCoordinateSystem")> like IGeographicCoordinateSystem {
+            @display("p=175,38;is=s");
         }
-        transmitterMobility: StationaryMobility;
-        receiverMobility: StationaryMobility;
-        source: ActivePacketSource;
+        radioMedium: ScalarRadioMedium {
+            @display("p=505,38;i=ardora/block/vhf_medium;is=s");
+        }
+        transmitterMobility: StationaryMobility {
+            @display("p=195,265;is=s");
+        }
+        receiverMobility: StationaryMobility {
+            @display("p=485,265;is=s");
+        }
+        source: ActivePacketSource {
+            @display("p=70,148;is=s");
+        }
         transmitter: MaritimeLinkRadio {
-            @display("i=ardora/detailed/coaststation");
+            @display("p=195,148;i=ardora/detailed/coaststation");
         }
         receiver: MaritimeLinkRadio {
-            @display("i=ardora/detailed/cargo");
+            @display("p=485,148;i=ardora/detailed/cargo");
         }
-        sink: PassivePacketSink;
+        sink: PassivePacketSink {
+            @display("p=610,148;is=s");
+        }
     connections allowunconnected:
         source.out --> transmitter.upperLayerIn;
         receiver.upperLayerOut --> sink.in;

@@ -8,8 +8,11 @@ import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 network AdaptiveAccess extends SmartOceanObservatory
 {
     submodules:
-        primaryMedium: AcousticRadioMedium;
+        primaryMedium: AcousticRadioMedium {
+            @display("p=525,145;is=s");
+        }
         controller: AdaptiveAcousticAccess {
+            @display("p=635,145;is=s");
             sourceModule = "^.source.app[0]";
             sinkModule = "^.gateway.app[0]";
         }

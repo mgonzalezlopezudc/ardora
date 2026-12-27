@@ -18,12 +18,17 @@ network SmartOceanObservatory extends VdesConstellationDtn
         observationMode = default(true);
         bool capture = default(true);
     submodules:
-        acousticMedium: AcousticRadioMedium;
-        opticalMedium: OpticalRadioMedium;
+        acousticMedium: AcousticRadioMedium {
+            @display("p=75,145;is=s");
+        }
+        opticalMedium: OpticalRadioMedium {
+            @display("p=200,145;is=s");
+        }
         auv: StandardHost {
-            @display("p=120,310;i=ardora/detailed/auv");
+            @display("p=350,260;i=ardora/detailed/auv");
         }
         recorder: MarineObservationRecorder if capture {
+            @display("p=330,145;is=s");
             sourceModules = "^.source.app[0] ^.auv.app[0]";
             sinkModule = "^.shore.app[1]";
             relayModules = "^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]";

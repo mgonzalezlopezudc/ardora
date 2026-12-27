@@ -21,17 +21,17 @@ network CooperativeSharedDock
             @display("p=490,40;is=s");
         }
         dock: StandardHost {
-            @display("p=430,170;i=ardora/detailed/underwater_dock");
+            @display("p=410,190;i=ardora/detailed/underwater_dock");
         }
         vehicle[3]: StandardHost {
-            @display("p=150,100,c,70;i=ardora/detailed/auv");
+            @display("p=150,120,column,70;i=ardora/detailed/auv");
         }
         probe[3]: CooperativePositionProbe {
             firstMobility = "^.dock.mobility";
             secondMobility = "^.vehicle[" + string(index) + "].mobility";
-            @display("p=200,50,r,3,100");
+            @display("p=165,40,row,85;is=s");
         }
         scenario: ScenarioManager if lifecycleScenario {
-            @display("p=280,25;is=s");
+            @display("p=365,50;is=s");
         }
 }

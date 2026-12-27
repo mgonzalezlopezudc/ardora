@@ -32,17 +32,17 @@ network AisFootprint
         @display("bgb=570,340");
     submodules:
         geographicCoordinateSystem: <default("Wgs84EcefGeographicCoordinateSystem")> like IGeographicCoordinateSystem {
-            @display("p=60,45;is=s");
+            @display("p=100,35;is=s");
         }
         physicalEnvironment: <default("PhysicalEnvironment")> like IPhysicalEnvironment if hasHeadland {
-            @display("p=175,45;is=s");
+            @display("p=265,35;is=s");
         }
         radioMedium: AisRadioMedium {
-            @display("p=410,45;is=s");
+            @display("p=395,35;is=s");
         }
         satellite: AisSatelliteMonitor if hasSatellite {
             mmsi = 244000003;
-            @display("p=285,100");
+            @display("p=285,115");
         }
         coast[2]: AisFootprintMonitor {
             mmsi = 244000001 + index;
@@ -53,6 +53,6 @@ network AisFootprint
             @display("p=145,270,row,280;i=ardora/detailed/cargo");
         }
         measurement: AisMeasurementObserver {
-            @display("p=520,45;is=s");
+            @display("p=510,35;is=s");
         }
 }

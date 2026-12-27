@@ -144,8 +144,8 @@ measured from each buoy receipt timestamp.
 Measuring the handoff in Qtenv
 ------------------------------
 
-Run ``JanusObservation`` in Qtenv until ``12 s`` to watch the complete
-three-stage packet pipeline for both observations in a single view:
+Run ``JanusObservation`` in Qtenv with ``--sim-time-limit=13s`` and pause
+at 12 s to see all three hops for both observations in the packet log.
 
 .. figure:: media/qtenv-janusgateway-packets.png
    :align: center

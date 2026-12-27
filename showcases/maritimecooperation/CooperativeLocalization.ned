@@ -17,9 +17,9 @@ network CooperativeLocalization
             @display("p=490,40;is=s");
         }
         anchor[4]: StandardHost {
-            @display("p=100,100,r,4,115;i=ardora/detailed/anchor");
+            @display("p=85,130,row,130;i=ardora/detailed/anchor");
         }
         vehicle: StandardHost {
-            @display("p=280,250;i=ardora/detailed/auv");
+            @display("p=280,235;i=ardora/detailed/auv");
         }
 }

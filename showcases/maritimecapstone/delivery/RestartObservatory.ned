@@ -8,5 +8,7 @@ import ardora.showcases.maritimecapstone.SmartOceanObservatory;
 network RestartObservatory extends SmartOceanObservatory
 {
     submodules:
-        scenarioManager: ScenarioManager;
+        scenarioManager: ScenarioManager {
+            @display("p=600,145;is=s");
+        }
 }

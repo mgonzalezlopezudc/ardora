@@ -51,6 +51,6 @@ network AisVesselMobilityShowcase
             parameters:
                 vesselModuleVector = "ship";
                 receiverReportingModule = "^.shore.reporting";
-                @display("p=800,100");
+                @display("p=730,115");
         }
 }

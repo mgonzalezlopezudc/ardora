@@ -11,5 +11,7 @@ import ardora.showcases.ais.trafficdensity.AisTrafficDensity;
 network AisVesselTrackingShowcase extends AisTrafficDensity
 {
     submodules:
-        scenarioManager: ScenarioManager;
+        scenarioManager: ScenarioManager {
+            @display("p=705,55;is=s");
+        }
 }

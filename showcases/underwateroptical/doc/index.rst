@@ -83,10 +83,8 @@ expression selects the logger address belonging to the chosen interface.
    :width: 82%
    :alt: Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium.
 
-   The :ned:`OpticalAcousticSurvey` network in Qtenv. The dual-interface
-   ``surveyor`` and ``logger`` nodes sit 10 m apart near the top-left corner,
-   sharing the scene with ``configurator``, the optical ``radioMedium``, and
-   ``acousticMedium``.
+   In :ned:`OpticalAcousticSurvey`, the dashed lines show the optical beam
+   from ``surveyor`` toward ``logger``. The nodes are 10 m apart.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
@@ -165,8 +163,8 @@ across the full 8 s survey.
 Inspecting optical survey packets in Qtenv
 ------------------------------------------
 
-Run ``OpticalBearer`` in Qtenv to ``20 s`` to inspect the periodic UDP packets
-emitted by ``surveyor`` toward ``logger`` across the optical link:
+To see all seven UDP packets, extend the 8 s survey with
+``--sim-time-limit=21s`` and pause ``OpticalBearer`` at 20 s in Qtenv.
 
 .. figure:: media/qtenv-optical-packets.png
    :align: center

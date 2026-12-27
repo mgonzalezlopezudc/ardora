@@ -94,9 +94,9 @@ STOPS = {
     "gate-11935": ("What has shore confirmed?",
                    "Step to #11936. The service reports VDE_SUCCESS for the question. The crew still needs a "
                    "separate message with the ferry update."),
-    "gate-37882": ("When does the answer arrive?",
+    "gate-37555": ("When does the answer arrive?",
                    "Compare this payload with the type 13 acknowledgement. The answer arrives over seven "
-                   "minutes later. Shore receives its own acknowledgement at #37919."),
+                   "minutes later. Shore receives its own acknowledgement at #37639."),
     "gate-11886": ("Can the sender finish before the receiver?",
                    "Restart with Unconfirmed for this capture. A local success tells you when the ship "
                    "finished sending. In the other direction, the gap grows to 10.7 microseconds."),

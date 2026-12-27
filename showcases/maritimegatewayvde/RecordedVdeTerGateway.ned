@@ -10,5 +10,7 @@ import ardora.applications.maritime.MarineObservationRecorder;
 network RecordedVdeTerGateway extends VdeTerGateway
 {
     submodules:
-        recorder: MarineObservationRecorder;
+        recorder: MarineObservationRecorder {
+            @display("p=295,240;is=s");
+        }
 }

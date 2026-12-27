@@ -15,7 +15,7 @@ import inet.visualizer.canvas.scene.GeoMapCanvasVisualizer;
 network GoldenGate
 {
     parameters:
-        @display("bgb=1200,800");
+        @display("bgb=1200,900");
         @figure[credit](type=label; pos=1190,790; anchor=se; halo=true; zIndex=5; text="Contains modified Copernicus Sentinel data 2025 · Unsuitable for navigation");
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {

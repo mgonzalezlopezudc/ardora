@@ -8,6 +8,8 @@ import ardora.applications.ais.measurement.AisMeasurementObserver;
 // unrelated to the inbound ship's own position reporting.
 network HarbourApproach extends CorunaArrival
 {
+    parameters:
+        @display("bgb=1120,895,#d9f4e3");
     submodules:
         shoreTraffic: AisMeasurementObserver {
             includeVdes = true;

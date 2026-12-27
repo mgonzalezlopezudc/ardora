@@ -30,9 +30,9 @@ network CooperativeVehicles
         probe: CooperativePositionProbe {
             firstMobility = "^.first.mobility";
             secondMobility = "^.second.mobility";
-            @display("p=280,70");
+            @display("p=230,40;is=s");
         }
         scenario: ScenarioManager if lifecycleScenario {
-            @display("p=280,35;is=s");
+            @display("p=360,52;is=s");
         }
 }

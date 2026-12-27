@@ -65,7 +65,7 @@ network MaritimeCapstoneNetwork
             @display("p=360,50;is=s");
         }
         visualizer: MaritimeOsgVisualizer if enable3d {
-            @display("p=520,50;is=s");
+            @display("p=485,50;is=s");
         }
         sensor: StandardHost {
             @display("p=120,310;i=ardora/detailed/sensor");
@@ -77,7 +77,7 @@ network MaritimeCapstoneNetwork
             @display("p=340,130;i=ardora/detailed/buoy");
         }
         shore: CapstoneDtnShore {
-            @display("p=580,112;i=ardora/detailed/dtn_server");
+            @display("p=595,115;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;
@@ -177,19 +177,19 @@ network MaritimeCapstoneLocalizedVbf
             @display("p=360,50;is=s");
         }
         visualizer: MaritimeOsgVisualizer if enable3d {
-            @display("p=520,50;is=s");
+            @display("p=485,50;is=s");
         }
         anchorA: CapstoneRangingAnchor {
-            @display("p=80,150;i=ardora/detailed/anchor");
+            @display("p=75,145;i=ardora/detailed/anchor");
         }
         anchorB: CapstoneRangingAnchor {
-            @display("p=160,150;i=ardora/detailed/anchor");
+            @display("p=185,145;i=ardora/detailed/anchor");
         }
         anchorC: CapstoneRangingAnchor {
-            @display("p=80,220;i=ardora/detailed/anchor");
+            @display("p=75,240;i=ardora/detailed/anchor");
         }
         anchorD: CapstoneRangingAnchor {
-            @display("p=160,220;i=ardora/detailed/anchor");
+            @display("p=185,240;i=ardora/detailed/anchor");
         }
         deepAuv: StandardHost {
             @display("p=120,340;i=ardora/detailed/auv");
@@ -217,13 +217,13 @@ network MaritimeCapstoneContention
             @display("p=240,50;is=s");
         }
         srcA: StandardHost {
-            @display("p=110,330;i=ardora/detailed/sensor");
+            @display("p=80,330;i=ardora/detailed/sensor");
         }
         srcB: StandardHost {
             @display("p=180,350;i=ardora/detailed/sensor");
         }
         srcC: StandardHost {
-            @display("p=250,330;i=ardora/detailed/sensor");
+            @display("p=280,330;i=ardora/detailed/sensor");
         }
         relay: StandardHost {
             @display("p=380,220;i=ardora/detailed/relay");

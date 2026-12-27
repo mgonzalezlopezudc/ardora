@@ -2,6 +2,7 @@
 
 package ardora.showcases.underwatermobility.livepropulsion;
 
+import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 import ardora.mobility.single.UnderwaterMissionMobility;
 import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.storage.SimpleEpEnergyStorage;
@@ -31,11 +32,11 @@ network LivePropulsionSurvey
             missionModule = "^.survey";
             movingPower = 4W;
             dwellPower = 1W;
-            @display("p=205,48;is=s");
+            @display("p=205,45;is=s");
         }
         energyStorage: SimpleEpEnergyStorage {
             nominalCapacity = 500J;
-            @display("p=295,48;is=s");
+            @display("p=295,45;is=s");
         }
         survey: UnderwaterMissionMobility {
             subjectModule = ".";
@@ -54,6 +55,12 @@ network LivePropulsionSurvey
         }
         sampler: UnderwaterSampleCompletionTimer if completeEarly {
             completionDelay = 2s;
-            @display("p=185,108");
+            @display("p=130,45;is=s");
+        }
+        projection: SceneCanvasVisualizer {
+            // Enlarge the short approach and sampling legs at 1x.
+            viewScale = "6 3";
+            viewTranslation = "-180 0";
+            @display("p=60,45;is=s");
         }
 }

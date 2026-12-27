@@ -199,19 +199,18 @@ For example, launch `ardora --release -u Qtenv -c ShoreControl` in `examples/ais
 
 ## Qtenv captures
 
-These captures show the original display symbols. The
-[current vessel legend](../../../showcases/underwater/figures/maritime-icons.svg)
-and [chart exercise](../../../showcases/ais/chart/doc/index.rst) show
-the symbols used in the current examples.
+Use the [vessel legend](../../../showcases/underwater/figures/maritime-icons.svg)
+to identify the ships and shore station. The
+[chart exercise](../../../showcases/ais/chart/doc/index.rst) shows them on a map.
 
-**Passing vessels.** `OpposingTraffic` at 144.212 s, just after the vessels
+**Passing vessels.** `OpposingTraffic` at 145 s, just after the vessels
 pass. The trails show their routes and the white arrows show opposite
 velocities. The packet log includes Message 20 from shore and Message 1 from
 the Class A ship.
 
 ![Qtenv OpposingTraffic just after the two ships pass](ais-implementation/qtenv-opposing-traffic.png)
 
-**Inside a VHF burst.** Double-click the ship-to-shore Message 1 at 144.133 s
+**Inside a VHF burst.** Double-click the ship-to-shore Message 1 at 141.173 s
 in the packet log and expand **encapsulatedPacket → dissected data → decoded
 AIS message**. This report has MMSI 244001001, speed over ground 136 in tenths
 of a knot (13.6 kn), and course over ground 900 in tenths of a degree (90.0°).
@@ -222,7 +221,7 @@ The inspector keeps the 224 encoded frame bits and shows the decoded
 
 **Reporting while stopped.** `HarborManeuver` at 229.947 s. The trail shows
 the east-to-north turn and ends at the stopped ship. The packet log shows
-the ship still sending Message 1 to shore, including the burst at 225.893 s.
+the ship still sending Message 1 to shore, including the burst at 221.467 s.
 
 ![Qtenv HarborManeuver with the stopped ship at the end of its trail](ais-implementation/qtenv-harbor-maneuver.png)
 

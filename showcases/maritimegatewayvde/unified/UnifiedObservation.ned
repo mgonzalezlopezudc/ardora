@@ -51,10 +51,10 @@ network UnifiedObservation
         *.mobility.updateDisplayString = false;
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-            @display("p=70,65;is=s");
+            @display("p=105,65;is=s");
         }
         radioMedium: VdesSatelliteRadioMedium {
-            @display("p=170,65;is=s");
+            @display("p=255,65;is=s");
         }
         acousticMedium: AcousticRadioMedium {
             @display("p=70,175;is=s");
@@ -63,7 +63,7 @@ network UnifiedObservation
             @display("p=170,175;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=270,65;is=s");
+            @display("p=350,65;is=s");
         }
         recorder: MarineBearerRecorder {
             @display("p=390,400;is=s");

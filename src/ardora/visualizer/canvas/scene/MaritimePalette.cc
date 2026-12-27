@@ -8,6 +8,8 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <QtCore/QFileInfo>
+#include <QtCore/QTimer>
 #include <QtGui/QPaintEvent>
 #include <QtWidgets/QApplication>
 #include <QtGui/QActionGroup>
@@ -270,6 +272,22 @@ void setupPalette()
     auto env = qtenv::getQtenv();
     if (!env || !env->getMainWindow())
         return;
+    // Qtenv initially aligns the compound module to the upper left. Wait for
+    // the embedded inspector to finish restoring its zoom and scene bounds.
+    auto network = getSimulation()->getSystemModule();
+    // Some showcases reuse a network declared in the examples tree.
+    auto ini = QFileInfo(getEnvir()->getConfigEx()->getVariable(CFGVAR_INIFILE)).absoluteFilePath();
+    if (network && (opp_stringbeginswith(network->getNedTypeName(), "ardora.showcases.") ||
+                    (opp_stringbeginswith(network->getNedTypeName(), "ardora.examples.") && ini.contains("/showcases/")))) {
+        auto window = env->getMainWindow();
+        QTimer::singleShot(0, window, [window, network]() {
+            for (auto viewer : window->findChildren<qtenv::ModuleCanvasViewer *>()) {
+                auto inspector = qobject_cast<qtenv::ModuleInspector *>(viewer->parentWidget());
+                if (inspector && inspector->getObject() == network && inspector->getZoomFactor() == 1)
+                    viewer->centerOn(viewer->sceneRect().center());
+            }
+        });
+    }
     auto view = env->getMainWindow()->findChild<QMenu *>("menuView");
     if (!view)
         return;

@@ -27,13 +27,15 @@ network CooperativeCollection extends MaritimeSwarmNetwork
             @display("p=500,240;i=ardora/detailed/auv");
         }
         drive[2]: SurveyPropulsionEnergyConsumer {
+            @display("p=210,165,row,305;is=s");
             energySourceModule = index == 0 ? "^.dataMule.energyStorage" : "^.eastMule.energyStorage";
         }
         dock[2]: AlternatingEpEnergyGenerator {
             energySinkModule = index == 0 ? "^.dataMule.energyStorage" : "^.eastMule.energyStorage";
-            @display("i=ardora/detailed/underwater_dock;is=s");
+            @display("p=250,325,row,230;i=ardora/detailed/underwater_dock;is=s");
         }
         recorder: MarineObservationRecorder {
+            @display("p=610,38;is=s");
             sourceModules = "^.sensor.app[0] ^.eastSensor.app[0]";
             sinkModule = "^.shore.app[1]";
             relayModules = "^.dataMule.app[0] ^.eastMule.app[0] ^.buoy.app[0]";

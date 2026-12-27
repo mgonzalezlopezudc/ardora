@@ -7,5 +7,7 @@ import inet.common.scenario.ScenarioManager;
 network InterruptedCollection extends DtnCollection
 {
     submodules:
-        scenarioManager: ScenarioManager;
+        scenarioManager: ScenarioManager {
+            @display("p=310,60;is=s");
+        }
 }

@@ -9,7 +9,7 @@ network SpatialNoiseComparison extends AcousticChannelComparison
 {
     submodules:
         secondSink: PassivePacketSink {
-            @display("p=455,75");
+            @display("p=455,42;is=s");
         }
     connections allowunconnected:
         thirdRadio.upperLayerOut --> secondSink.in;

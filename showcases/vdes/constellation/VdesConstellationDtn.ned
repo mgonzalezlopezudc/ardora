@@ -113,23 +113,23 @@ network VdesConstellationDtn
         @figure[waterline](type=line; points=0,120,700,120; lineColor=#2b7ab0; lineWidth=2; zIndex=-2);
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-            @display("p=80,50;is=s");
+            @display("p=105,40;is=s");
         }
         radioMedium: VdesSatelliteRadioMedium {
-            @display("p=200,50;is=s");
+            @display("p=245,40;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=600,300;is=s");
+            @display("p=615,300;is=s");
         }
         visualizer: VdesOsgVisualizer if enable3d {
-            @display("p=320,50;is=s");
+            @display("p=90,95;is=s");
         }
         sat[numSatellites]: ConstellationSatellite {
             observationMode = parent.observationMode && (index == 0 || (index == 1 && parent.twoPassDelivery));
             utcEpochSeconds = parent.utcEpochSeconds;
             hasSatApp = true;
             mobility.typename = "VdesSatelliteTrajectory";
-            @display("p=380,60,r,140;i=ardora/detailed/satellite");
+            @display("p=410,55,row,160;i=ardora/detailed/satellite");
         }
         ship[2]: ConstellationVessel {
             mmsi = 244001001 + index;
@@ -140,22 +140,22 @@ network VdesConstellationDtn
             aisProfile = "scripted";
             mobility.initialX = 6378137m;
             mobility.initialY = index * 120m;
-            @display("p=180,220,r,120;i=ardora/detailed/cargo");
+            @display("p=185,210,row,120;i=ardora/detailed/cargo");
         }
         groundRelay: ConstellationGroundRelay {
             @display("p=480,220;i=ardora/detailed/ground_station");
         }
         source: StandardHost if observationMode {
-            @display("p=100,310;i=ardora/detailed/sensor");
+            @display("p=60,300;i=ardora/detailed/sensor");
         }
         gateway: ConstellationGateway if observationMode {
-            @display("p=220,310;i=ardora/detailed/buoy");
+            @display("p=185,300;i=ardora/detailed/buoy");
         }
         groundIngress: ConstellationGroundIngress if observationMode {
-            @display("p=480,310;i=ardora/detailed/bridge");
+            @display("p=480,300;i=ardora/detailed/bridge");
         }
         shore: ConstellationShore {
-            @display("p=620,220;i=ardora/detailed/dtn_server");
+            @display("p=615,210;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         groundRelay.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;

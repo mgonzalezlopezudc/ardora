@@ -9,12 +9,13 @@ import inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer;
 network ChartedAisVesselMobilityShowcase extends AisVesselMobilityShowcase
 {
     parameters:
+        @display("bgb=870,805");
         @figure[mapCredit](type=label; text="Chart © OpenSeaMap (CC BY-SA 2.0) · Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright)"; pos=8,8; anchor=nw; halo=true; zIndex=1);
     submodules:
         visualizer: IntegratedCanvasVisualizer {
             parameters:
                 sceneVisualizer.typename = "";
                 mobilityVisualizer.typename = "";
-                @display("p=2050,300");
+                @display("p=760,80;is=s");
         }
 }

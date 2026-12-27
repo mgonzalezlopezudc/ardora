@@ -8,18 +8,30 @@ import ardora.showcases.maritimecapstone.SmartOceanObservatory;
 // contention, radio reception, or battery consumption.
 network FeedbackObservatory extends SmartOceanObservatory
 {
+    parameters:
+        @display("bgb=700,510");
     submodules:
         reportSource: MarineDeliveryFeedback {
+            @display("p=480,425;is=s");
             role = "origin";
             agentModule = "^.groundRelay.agent";
             gates: out[1];
         }
         reportBuoy: MarineDeliveryFeedback {
+            @display("p=260,425;is=s");
             role = "relay";
             gates: out[2];
         }
-        reportSensor: MarineDeliveryFeedback { role = "endpoint"; sourceId = 42; }
-        reportAuv: MarineDeliveryFeedback { role = "endpoint"; sourceId = 202; }
+        reportSensor: MarineDeliveryFeedback {
+            role = "endpoint";
+            sourceId = 42;
+            @display("p=90,390;is=s");
+        }
+        reportAuv: MarineDeliveryFeedback {
+            role = "endpoint";
+            sourceId = 202;
+            @display("p=90,460;is=s");
+        }
     connections allowunconnected:
         reportSource.out[0] --> { delay = 1ms; } --> reportBuoy.in;
         reportBuoy.out[0] --> { delay = 1ms; } --> reportSensor.in;

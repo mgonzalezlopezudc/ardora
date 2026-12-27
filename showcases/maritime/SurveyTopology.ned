@@ -13,21 +13,21 @@ module SurveyTopology
 {
     submodules:
         radioMedium: AcousticRadioMedium {
-            @display("p=140,30");
+            @display("p=260,40;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=250,30");
+            @display("p=435,40;is=s");
         }
         vessel[1]: StandardHost {
-            @display("p=51,183;i=ardora/detailed/research_vessel");
+            @display("p=125,125;i=ardora/detailed/research_vessel");
         }
         buoy[1]: StandardHost {
-            @display("p=231,210;i=ardora/detailed/buoy");
+            @display("p=395,125;i=ardora/detailed/buoy");
         }
         vehicle[1]: StandardHost {
-            @display("p=66,93;i=ardora/detailed/auv");
+            @display("p=260,205;i=ardora/detailed/auv");
         }
         sensor[3]: StandardHost {
-            @display("p=45,265,row,105;i=ardora/detailed/sensor");
+            @display("p=85,295,row,175;i=ardora/detailed/sensor");
         }
 }

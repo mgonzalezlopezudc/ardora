@@ -79,17 +79,19 @@ has no ferry information.
 Find the answer
 ---------------
 
-.. figure:: qtenv/gate-37882.png
+.. figure:: qtenv/gate-37555.png
    :width: 100%
    :alt: The orange arrow points from shore to the ship. The inspector shows a second Message 92 carrying 34 bytes to 366990081.
 
-   **#37882 · Answer.** The source and destination have exchanged
+   **#37555 · Answer.** The source and destination have exchanged
    places. This Message 92 contains the 34-byte text “Two southbound
    ferries in the bay.”
 
 The scenario schedules this reply independently at 670 s. The interval
-between question and reply is a scenario choice. At **#37919**, shore
-gets confirmation for the second text.
+between question and reply is a scenario choice. At **#37639**, shore
+gets confirmation for the second text. This run records confirmation
+at 671.465844 s. The offline replay records it at 671.439177 s. Both
+show the ship receiving the answer at 671.065844 s.
 
 What does success mean without an acknowledgement?
 --------------------------------------------------
@@ -117,7 +119,7 @@ and peer receipt.
      - 671.065844 s
    * - Sender finishes with ACK
      - 246.265838 s
-     - 671.439177 s
+     - 671.465844 s
    * - Sender finishes without ACK
      - 245.332500 s
      - 671.065833 s

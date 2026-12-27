@@ -54,7 +54,7 @@ start at the same instant, as in the video.
 .. figure:: media/qtenv-acousticnetwork.png
    :align: center
    :width: 90%
-   :alt: Qtenv view of the SharedChannel network showing collocated sensorA and sensorB at upper left, sink at top center, radioMedium, and configurator.
+   :alt: Qtenv shows sensorA and sensorB on opposite sides of the seabed, with the sink buoy above them.
 
    Use the mobility coordinates for distances. This run keeps all
    three nodes at the same height and separates the sensors from

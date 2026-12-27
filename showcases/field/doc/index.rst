@@ -9,7 +9,7 @@ Choose a place and pause at the first reception. Name the application that
 needs the message. Keep watching until it can act, or until its opportunity
 passes.
 
-Download the :download:`illustrated guide (PDF, 25 MB) <../Four-places-at-sea.pdf>`
+Download the :download:`illustrated guide (PDF, 22 MB) <../Four-places-at-sea.pdf>`
 to follow the exchanges offline. Print pages 3–6 for one comparison per
 place, or use the event index on page 2 to jump to any of the 20 Qtenv
 captures.

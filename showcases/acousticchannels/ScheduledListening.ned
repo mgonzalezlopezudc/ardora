@@ -12,10 +12,10 @@ network ScheduledListening extends AcousticChannelComparison
         bool scheduled = default(true);
     submodules:
         supply: IdealEpEnergyStorage {
-            @display("p=595,88");
+            @display("p=585,35;is=s");
         }
         schedule: AcousticListenSchedule if scheduled {
             radioModule = "^.receiver";
-            @display("p=455,88");
+            @display("p=455,35;is=s");
         }
 }

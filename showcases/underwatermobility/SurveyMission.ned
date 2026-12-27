@@ -2,6 +2,7 @@
 
 package ardora.showcases.underwatermobility;
 
+import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 import ardora.mobility.single.MarineTraceMobility;
 
 // Replays a survey vehicle's BonnMotion track without a communication stack so the
@@ -15,5 +16,11 @@ network SurveyMission
     submodules:
         survey: MarineTraceMobility {
             @display("i=ardora/detailed/auv;p=50,50");
+        }
+        projection: SceneCanvasVisualizer {
+            // Enlarge the short approach and sampling legs at 1x.
+            viewScale = "6 4";
+            viewTranslation = "-180 -75";
+            @display("p=60,45;is=s");
         }
 }

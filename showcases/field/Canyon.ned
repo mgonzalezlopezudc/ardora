@@ -18,7 +18,7 @@ network Canyon
         int ms1Y;
         int ms2X;
         int ms2Y;
-        @display("bgb=1100,528");
+        @display("bgb=1100,630");
         @figure[chart](type=image; image="maps/field/canyon"; pos=0,0; size=1100,528; anchor=nw; zIndex=-2);
         @figure[heading](type=rectangle; pos=18,18; size=290,80; cornerRadius=7; fillColor=#062438; fillOpacity=0.9; lineOpacity=0);
         @figure[title](type=text; pos=35,29; anchor=nw; text="Monterey Canyon"; font=,16,bold; color=white);

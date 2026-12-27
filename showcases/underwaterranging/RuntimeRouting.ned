@@ -97,13 +97,13 @@ network RuntimeRouting
             @display("p=65,36;is=s");
         }
         acousticMedium: AcousticRadioMedium {
-            @display("p=485,36;is=s");
+            @display("p=450,36;is=s");
         }
         rangingMedium: AcousticRadioMedium {
             @display("p=575,36;is=s");
         }
         scenarioManager: ScenarioManager {
-            @display("p=160,36;is=s");
+            @display("p=190,52;is=s");
         }
         source: StandardHost {
             @display("p=320,330;i=ardora/detailed/sensor");

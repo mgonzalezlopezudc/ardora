@@ -244,9 +244,9 @@ Find three components in the network description.
 
 .. figure:: maritime/ais.webp
    :width: 85%
-   :alt: The LowLoad Qtenv canvas shows 101 vessels around the shore station.
+   :alt: Qtenv shows the shore station above a grid of 101 vessels.
 
-   The ``LowLoad`` topology in ``showcases/ais/trafficdensity`` places one
+   The ``CompareLowLoad`` run in ``showcases/ais/trafficdensity`` places one
    Class B self-organizing vessel among 100 Class A ships around a shore
    station. Because channel occupancy is local to each receiver, a slot that
    looks idle to one vessel can already be busy at shore.

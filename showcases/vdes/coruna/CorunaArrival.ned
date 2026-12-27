@@ -15,7 +15,7 @@ import inet.visualizer.canvas.scene.GeoMapCanvasVisualizer;
 network CorunaArrival
 {
     parameters:
-        @display("bgb=1120,752,#d9f4e3");
+        @display("bgb=1120,840,#d9f4e3");
         @figure[mapCredit](type=label; pos=1110,744; anchor=se; halo=true; zIndex=5; text="© Instituto Hidrográfico de la Marina  ·  Noncommercial use  ·  Not for navigation");
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {

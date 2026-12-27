@@ -69,11 +69,21 @@ module TransferApp like IApp
 // Isolate the delay of feedback on a point-to-point IP link.
 network Transfer
 {
+    parameters:
+        @display("bgb=540,280");
     submodules:
-        configurator: Ipv4NetworkConfigurator;
-        scenario: ScenarioManager;
-        sensor: StandardHost;
-        sink: StandardHost;
+        configurator: Ipv4NetworkConfigurator {
+            @display("p=85,38;is=s");
+        }
+        scenario: ScenarioManager {
+            @display("p=440,60;is=s");
+        }
+        sensor: StandardHost {
+            @display("p=125,175;i=ardora/detailed/sensor");
+        }
+        sink: StandardHost {
+            @display("p=415,175;i=ardora/detailed/dtn_server");
+        }
     connections:
         sensor.pppg++ <--> { datarate = 1Mbps; delay = 100ms; } <--> sink.pppg++;
 }

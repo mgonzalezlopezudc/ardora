@@ -151,7 +151,7 @@ network ScheduledObservation
             @display("p=275,42;is=s");
         }
         scenarioManager: ScenarioManager {
-            @display("p=685,42;is=s");
+            @display("p=675,55;is=s");
         }
         source: StandardHost {
             @display("p=110,355;i=ardora/detailed/sensor");

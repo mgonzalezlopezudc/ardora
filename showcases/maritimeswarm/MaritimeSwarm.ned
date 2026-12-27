@@ -59,7 +59,7 @@ network MaritimeSwarmNetwork
             @display("p=360,50;is=s");
         }
         visualizer: MaritimeOsgVisualizer if enable3d {
-            @display("p=520,50;is=s");
+            @display("p=485,50;is=s");
         }
         sensor: StandardHost {
             @display("p=120,310;i=ardora/detailed/sensor");

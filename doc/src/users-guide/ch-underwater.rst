@@ -48,8 +48,8 @@ In the survey showcase x increases east, y south and z upward from the
 surface. The example's 30 m depth is therefore z = −30 m. A frame with
 a different surface height or downward axis requires a different
 conversion. The hull and an offset acoustic transducer may also move
-differently during a turn. Compare the antenna positions when calculating
-propagation distance.
+differently during a turn. Measure the sound path between the
+transducers at the two ends of the link.
 
 .. figure:: maritime/underwater-chapter-scenario.svg
    :width: 100%

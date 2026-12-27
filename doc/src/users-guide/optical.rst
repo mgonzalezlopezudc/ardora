@@ -26,15 +26,18 @@ the source?
 The Beer–Lambert law describes the first effect. The extinction
 coefficient :math:`c` combines absorption and scattering. Here
 :math:`c` is measured in inverse meters and :math:`d` is the distance
-in meters.
+in meters. Let :math:`P_{\text{beam}}(d)` be the power remaining in
+the direct beam after travelling distance :math:`d`.
 
 .. math::
 
-   P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
-   \quad\Longleftrightarrow\quad
+   \frac{P_{\text{beam}}(d)}{P_{\text{beam}}(0)} = e^{-c d}
+   \qquad
    L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d
 
-The direct-beam attenuation and collection geometry are discussed in
+This ratio accounts for extinction alone. It does not yet include the
+fraction of the beam collected by the receiver. The direct-beam
+attenuation and collection geometry are discussed in
 `Gkoura and colleagues' optical communications review
 <https://doi.org/10.5772/67915>`_. The direct model excludes scattered
 light that could still reach a physical receiver.

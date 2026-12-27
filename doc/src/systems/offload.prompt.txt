@@ -1,0 +1,20 @@
+Draw an editable SVG teaching diagram for Chapter 53 of the ARDORA book.
+Compare ScheduledMule and ScheduledMuleMissed in showcases/maritimeswarm.
+Use a two-row inventory. Label rows by the offload opportunities, 12 to
+before 15 seconds and after the 28-second run. Show three small blue
+numbered records accepted on board in each row. At the end of the run
+place three teal records under At shore in the first case, three orange
+records under Still aboard in the second. Use a zero in each empty cell.
+Group the two final columns under a single heading at 28 seconds.
+Keep the same numbers 1, 2, 3 as visual identifiers, with no implied
+packet IDs or voyage geometry.
+
+Use a 720-unit-wide viewBox with a pale blue (#f3f8fc) rounded canvas,
+at least 24 units of margin and ample space between labels and marks.
+Use left-aligned bold navy (#103550) headings, Arial or a sans-serif
+fallback, 18–23 units for labels. Use deep blue (#2655a0) for a first
+stage, teal (#00746d) for success and burnt orange (#a54417) for a miss
+or deadline. Pair colours with labels, position or distinct shapes.
+Keep the geometry flat, without shadows, decorative textures or logos.
+Use live text, a descriptive title and desc, and no external fonts or
+images. Check text bounds in a browser and inspect at reading width.

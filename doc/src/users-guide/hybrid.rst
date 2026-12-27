@@ -6,13 +6,23 @@ more useful data. Compare the same observations over the same time
 interval, including failed contacts, listening and retransmissions.
 
 During one pass a vehicle moves out of the optical beam and
-back in. The instrument sends three 16-byte readings. The middle
-one falls between the two alignment windows. In the :doc:`survey comparison
+back in. It sends a 16-byte reading at 1, 4 and 7 s. The middle
+reading falls between the two alignment windows. Which readings
+would you expect to reach the logger on each link?
+
+.. figure:: maritime/survey-delivery.svg
+   :width: 100%
+   :alt: The optical link delivers the readings sent at 1 and 7 s. The acoustic link also delivers the reading sent at 4 s.
+
+   The columns give send times. Read down the 4 s column to find
+   the single observation that accounts for the difference.
+
+Over all eight seconds of the :doc:`survey comparison
 </showcases/underwateroptical/doc/index>`, ``OpticalBearer`` delivers
-32 bytes and ``AcousticBearer`` delivers 48 bytes over the eight-second
-survey. These are outcomes for the configured track and offered traffic,
-not universal throughput rankings. Inspect the contact windows and
-packet identities as well as the byte counts.
+32 bytes, or 4 B/s. ``AcousticBearer`` delivers 48 bytes, or 6 B/s.
+These rates depend on the track and the sampling times. If the
+instrument had stayed silent at 4 s, the two runs would have offered
+only the readings that both links delivered.
 
 Suppose a sensor spends 6 J over that interval and delivers three unique
 readings. Its cost is 2 J per delivered reading. If it delivers only two
@@ -26,16 +36,10 @@ spent transmitting and listening. Splitting one report into two adds
 comparison with an optical link must account for both radios' electrical
 power and for the readings actually delivered.
 
-.. figure:: maritime/acoustic-framing-cost.svg
-   :width: 100%
-   :align: center
-   :alt: Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers.
-
-   Compare the purple and orange sections with the green payload.
-   Splitting the report doubles the fixed cost. It might still help
-   if a link drops long frames more often. These runs deliver both
-   halves, so they measure only the cost of the extra framing.
-
+To compare energy per reading in this survey, divide the optical
+energy by two and the acoustic energy by three. The optical link
+would have to use less than two thirds of the acoustic energy to
+win on that measure.
 
 Check your decision
 -------------------

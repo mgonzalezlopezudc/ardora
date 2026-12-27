@@ -45,8 +45,9 @@ treat the bundle as an envelope with a use-by time written on it.
    :alt: A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact.
 
    Cover the link to shore and follow the first arrow. At 15 s,
-   which node must still have a copy? Now uncover the second link.
-   A bundle created at 1 s with a 15 s lifetime has already expired.
+   which node needs a copy for the onward transfer? Now uncover the
+   second link at 25 s. A bundle created at 1 s with a 15 s lifetime
+   has expired before that contact opens.
 
 How often does the ship come by?
 --------------------------------
@@ -87,7 +88,7 @@ available for the remaining four seconds. At least 1,000 bytes must
 wait for the following visit. Over the whole hour the two visits
 offer up to 8,000 bytes for 6,000 bytes of new data if both have the
 same setup cost. Even this apparent surplus cannot prevent a backlog
-after the long gap.
+immediately after the long gap, though the following visit may clear it.
 
 These are illustrative
 upper bounds. The contact schedule tells you when an agent may submit

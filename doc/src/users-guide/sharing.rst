@@ -26,9 +26,13 @@ about a microsecond. Sound takes 200 ms in water. How much of a frame can the
 second sensor send before it even hears the first? That interval matters when
 choosing a medium access control (MAC) protocol.
 
+The ratio :math:`\beta` compares propagation delay between the
+senders, :math:`\tau_{\text{prop}}`, with the time to transmit
+one frame, :math:`T_{\text{tx}}`.
+
 .. math::
 
-   \beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}
+   \beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}.
 
 Place two sensors 300 m apart with a receiver midway between them,
 all at the same depth. At 1,500 m/s sound reaches the receiver in

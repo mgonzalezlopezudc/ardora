@@ -9,9 +9,9 @@
    :alt: Two boats exchange sound through the water.
 
 After the :doc:`maritime services <maritime-services>` above the surface,
-we turn to communication through water. A water column extends from
-the surface to the seabed. Temperature,
-salinity and pressure change with depth and affect sound speed. A
+we turn to communication through water. A **water column** extends
+from the surface to the seabed. Temperature, salinity and pressure
+change with depth and affect sound speed. A
 current transports water and devices. A sound-speed gradient can bend
 a sound path even in still water. The distinction matters when a vehicle
 moves through water whose acoustic properties also vary.
@@ -19,8 +19,7 @@ moves through water whose acoustic properties also vary.
 When the water itself bends the path
 -------------------------------------
 
-A vertical slice from surface to seabed is called the **water column**. A survey
-may measure temperature, salinity and pressure at successive depths
+A survey may measure temperature, salinity and pressure at successive depths
 to estimate how sound speed changes through that column. The resulting
 curve is a **sound-speed profile**.
 

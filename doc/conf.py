@@ -92,7 +92,7 @@ def _svg_metrics(svg_path):
 
 
 def svg_normalized_width(svg_path):
-    """Compute a display width (px) so SVG labels render consistently near 13.5px."""
+    """Compute a display width (px) so SVG labels render consistently near 15.5px."""
     metrics = _svg_metrics(svg_path)
     if not metrics:
         return None
@@ -103,7 +103,7 @@ def svg_normalized_width(svg_path):
     median_fs = statistics.median(sizes)
     if median_fs <= 0:
         return None
-    raw_width = vw * (13.5 / median_fs)
+    raw_width = vw * (15.5 / median_fs)
     if vh > vw * 1.15:
         max_width = 620
     elif ntext < 12:

@@ -309,9 +309,9 @@ Measure what a station actually knows
    :align: center
    :alt: Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage.
 
-   Pick one vessel in the overlap between the coast stations. If only
-   one station decodes its report, the two stations can disagree about
-   both its position and its next transmission slot.
+   Imagine adding a second coast station. Pick a vessel in the
+   overlap. If only one station decodes its report, the two stations
+   can disagree about its position and its next transmission slot.
 
 To record receiver-local observations cleanly without intrusive logging, place
 an :ned:`AisMeasurementObserver` module beside the stations in your network.

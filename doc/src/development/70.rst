@@ -69,6 +69,14 @@ delivery count hides a change in **which observation the ship lost**.
 Inspect the two radio state vectors in the printed results directory
 before looking at the sink count. A count alone cannot identify a collision.
 
+.. figure:: receiver-slots.svg
+   :width: 100%
+   :alt: B1 overlaps A1 in BothEven run 0 and A2 in run 1. Assigned run 1 separates all four arrivals.
+
+   Read each pair of rows as one run. A1 and A2 are A's first
+   and second reports. Follow B1 down the diagram. The table gives
+   radio starts, so add 0.100 s to locate each arrival here.
+
 Now try the same reasoning for ``Slots``. B can use 4 s in run 1. Its frame
 finishes arriving at 5.096 s, 1.004 s before A's second arrival. For these two traffic patterns,
 choose ``Assigned`` if every report matters. Removing half the opportunities

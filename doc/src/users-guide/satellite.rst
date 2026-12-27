@@ -185,8 +185,10 @@ you the length of the gap or whether an upload reached shore.
    :align: center
    :alt: Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules.
 
-   Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
-   beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).
+   The left panel recalls the terrestrial coverage and rate example from
+   :doc:`ch-vdes`. On the right, follow the vessel from one satellite to
+   the next. Visibility of the second satellite does not establish when
+   its bulletin becomes active. Use the vector to measure that gap.
 
 **Plan a pass.** Use the :ref:`explorer <maritime-explorer-vdesat>`
 to estimate a duration and export one illustrative ground contact.

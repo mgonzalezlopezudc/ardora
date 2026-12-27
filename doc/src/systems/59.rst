@@ -12,14 +12,8 @@ A command to change the sampling interval needs a return path too.
 We will test parts of this proposal against separate experiments.
 Their results describe different networks.
 
-.. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
-   :width: 95%
-   :alt: Sensor and vehicle observations wait for a shore contact.
-
-   Read the diagram from left to right. In this experiment the
-   vehicle sends its own readings. The buoy holds both streams
-   until the shore contact opens. A missed visit by a collecting
-   vessel is a separate failure to test.
+Start with a deadline for one reading. Then work backwards from
+shore to find the last time each link could carry it.
 
 Turn the design into a testable service
 ---------------------------------------
@@ -93,6 +87,14 @@ must reach shore by 23 s. The planned contact opens at 18 s.
 If the vessel misses that visit and the next opportunity opens
 at 28 s, the deadline is already lost before transmission begins.
 Holding the report can still help the archive.
+
+.. figure:: warning-deadline.svg
+   :width: 100%
+   :alt: A sample taken at 13 s is due at 23 s. Missing the 18 s visit leaves the next opportunity five seconds too late.
+
+   In this proposed schedule the first visit leaves five seconds
+   for transfer and delivery. A faster transmitter cannot recover
+   those seconds once the visit is missed.
 
 For this deadline, require an alternative path with enough time
 to finish by 23 s. If there is none, show the acquisition time of

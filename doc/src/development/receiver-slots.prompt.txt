@@ -1,0 +1,21 @@
+Draw an editable SVG teaching diagram for Chapter 70 of the ARDORA book.
+Plot three pairs of receiver lanes using access-example/run.sh --compare.
+Use one linear time axis with tick labels at 2.1, 4.1, 6.1, 8.1 and
+10.1 seconds. Add 0.1 seconds of propagation to every radio start.
+Draw 0.996-second bars labelled A1, A2, B1 and B2. A always starts at
+2 and 6. B starts at 2 and 10 (BothEven run 0), 6 and 10 (BothEven
+run 1), then 4 and 8 (Assigned run 1). Highlight coincident arrivals
+with burnt orange and a shared outline around each conflicting pair.
+Use blue for A and teal for B otherwise. Show delivered totals 2 of 4,
+2 of 4 and 4 of 4. Include a short key for the outlines and identify
+the horizontal scale as time at the ship, in seconds.
+
+Use a 720-unit-wide viewBox with a pale blue (#f3f8fc) rounded canvas,
+at least 24 units of margin and ample space between labels and marks.
+Use left-aligned bold navy (#103550) headings, Arial or a sans-serif
+fallback, 18–23 units for labels. Use deep blue (#2655a0) for a first
+stage, teal (#00746d) for success and burnt orange (#a54417) for a miss
+or deadline. Pair colours with labels, position or distinct shapes.
+Keep the geometry flat, without shadows, decorative textures or logos.
+Use live text, a descriptive title and desc, and no external fonts or
+images. Check text bounds in a browser and inspect at reading width.

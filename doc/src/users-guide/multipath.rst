@@ -30,7 +30,7 @@ pulse travels just 1.327 m farther. Its **excess delay** relative
 to the direct pulse is about **0.885 ms**.
 
 Which time matters? The 100 ms determines when the first energy can
-reach the other boat. The 0.885 ms tells you how far one copy of
+reach the receiver. The 0.885 ms tells you how far one copy of
 the signal trails the other. At 100 symbols/s that is less than a
 tenth of a symbol. At 1,000 symbols/s the delay is nearly one symbol
 period, so an echo can overlap the next symbol. The resulting

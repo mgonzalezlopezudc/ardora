@@ -1,0 +1,19 @@
+Draw an editable SVG teaching diagram for Chapter 61 of the ARDORA book.
+Draw the nominal baseline from examples/acousticnetwork, SlottedAloha.
+On a shared time scale show the packet created at 1 s waiting to 2 s,
+the radio transmitting from 2 to 2.996 s, and the signal at the receiver
+from 2.100 to 3.096 s. Use separate labelled lanes. Connect corresponding
+edges of the last two bars with dashed diagonal lines. Label both 0.996 s
+durations and explain the 0.100 s shift over 150 m at 1,500 m/s. Place
+start and finish times outside the bars. Do not equate arrival with
+successful decoding or include timestamps for the modified experiment.
+
+Use a 720-unit-wide viewBox with a pale blue (#f3f8fc) rounded canvas,
+at least 24 units of margin and ample space between labels and marks.
+Use left-aligned bold navy (#103550) headings, Arial or a sans-serif
+fallback, 18–23 units for labels. Use deep blue (#2655a0) for a first
+stage, teal (#00746d) for success and burnt orange (#a54417) for a miss
+or deadline. Pair colours with labels, position or distinct shapes.
+Keep the geometry flat, without shadows, decorative textures or logos.
+Use live text, a descriptive title and desc, and no external fonts or
+images. Check text bounds in a browser and inspect at reading width.

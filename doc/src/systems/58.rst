@@ -46,7 +46,7 @@ bytes and the ordered readings collected by the vehicle.
 
 .. figure:: /showcases/autonomousobservatory/doc/priority.svg
    :width: 100%
-   :alt: At 48 stations in seed 0, the long queue delivers two warm readings too late. Nine arrive on time with the short queue.
+   :alt: At 48 stations in seed 0, the 35-second lifetime delivers two warm readings too late. Nine arrive on time with the 15-second lifetime.
 
    Follow the warm readings in one pair. Count the ones available
    when a decision is due. Then compare the complete delivery totals.
@@ -90,7 +90,7 @@ Read ``trials.csv`` for each run and ``comparison.csv`` for the
 paired effects. In the delivery row at 48 stations the gain is
 0.00390625 as a fraction. The reported interval half-width is about
 0.01035. The interval includes zero even though all eight warning outcomes
-favour the shorter queue. See ``audit/ocean/observatory.md`` for
+favour the shorter lifetime. See ``audit/ocean/observatory.md`` for
 the estimators and the :doc:`research guide
 <../researchers-guide/comparisons>` for the pairing method.
 

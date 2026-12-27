@@ -1,0 +1,19 @@
+Draw an editable SVG teaching diagram for Chapter 59 of the ARDORA book.
+Show the hypothetical missed visit from 59.rst. Use a single linear
+timeline with equally spaced points at 13, 18, 23 and 28 s. Label them
+Sample taken, Missed visit, Deadline and Next visit. Divide the bar at
+23 s, with the ten-second warning budget in teal and the five seconds
+after the deadline in light orange. Cross out the missed visit, use a
+vertical deadline stroke and an open circle at the late visit. Explicitly
+label the final gap as five seconds late even before sending. Avoid any
+suggestion that the scenario is a simulation result.
+
+Use a 720-unit-wide viewBox with a pale blue (#f3f8fc) rounded canvas,
+at least 24 units of margin and ample space between labels and marks.
+Use left-aligned bold navy (#103550) headings, Arial or a sans-serif
+fallback, 18–23 units for labels. Use deep blue (#2655a0) for a first
+stage, teal (#00746d) for success and burnt orange (#a54417) for a miss
+or deadline. Pair colours with labels, position or distinct shapes.
+Keep the geometry flat, without shadows, decorative textures or logos.
+Use live text, a descriptive title and desc, and no external fonts or
+images. Check text bounds in a browser and inspect at reading width.

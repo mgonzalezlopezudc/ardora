@@ -1,0 +1,19 @@
+Restore the illustrated bundle collection diagram for Chapter 40. Start
+from dtn-collection-scenario.svg in ARDORA commit b50224bb. Keep the
+840 × 372 canvas, original colours, line weights, icons, live text and
+two white panels. In the upper panel retain the blue sensor, amber
+relay and teal shore station, each with its address. Keep the first
+contact at 5–10 s and the second at 25–30 s, with 42–44 s identified
+as the late variant. Show that the sensor creates a 59 B bundle at 1 s
+and the relay stores a copy with IPv4 forwarding disabled.
+
+Preserve both lower-panel framing examples. Keep the 20 B IPv4, 8 B UDP
+and 59 B BPv7 blocks and the dashed 6 B of spare capacity in the 93 B
+path MTU. Keep the purple TCPCLv4 segments of 19, 19, 19 and 2 bytes.
+Distinguish two separate cases. With a 19 B segment limit the bundle
+fits in four segments if the whole transfer is allowed. In the red
+callout show “Transfer MRU” over “58 B → 0 segments”. Below the right
+panel's blocks write “A 58 B transfer limit stops the sender before the
+first segment.” The sender must send nothing in this case. Keep the red
+callout in its original position and check that all text fits. See cases
+1 and 5 in showcases/dtncollection/tcpcl/doc/index.rst.

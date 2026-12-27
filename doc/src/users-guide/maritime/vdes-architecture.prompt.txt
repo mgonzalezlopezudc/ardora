@@ -1,0 +1,20 @@
+Restore the illustrated VDES overview for Chapter 10. Use the editable
+vdes-architecture.svg from ARDORA commit b50224bb as the source. Keep
+the original SVG shapes, gradients, icons, letter sizes and coordinates.
+The 840 × 460 canvas has four stacked white panels on the left. Each
+has a coloured edge and a channel badge. Preserve the blue AIS, teal
+ASM, green VDE-TER and purple VDE-SAT sequence, including the channel
+widths, Link IDs and satellite pairs. At upper right retain the ship,
+curved WGS84 surface, satellite and slant path labelled ≤ 3,000 km.
+Keep the ship coordinator and priority order in the lower right panel.
+
+Edit the live text only. Use “VDES Services, Channel Widths and Planning
+Priority” for both the title and visible heading. In the AIS panel replace
+“Protected from local ASM/VDE preemption.” with “First in the ship’s
+transmission plan.” In the coordinator panel use “One transmission at a
+time” and the three bullets “An active burst finishes”, “Overlapping
+requests are rejected” and “Local transmissions can mask reception”.
+Keep the illustration legible when enlarged. Check that the last bullet
+fits in the panel. The diagram describes ARDORA’s planning order and
+must make clear that an active burst can finish even if AIS requests
+the transmitter during that burst.

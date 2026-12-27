@@ -53,11 +53,12 @@ and the bytes still in storage at all three nodes.
 .. figure:: maritime/dtn-collection-scenario.svg
    :width: 100%
    :align: center
-   :alt: Three-node DTN collection scenario from Sensor through Contact 1 (5-10 s) to Relay with IPv4 forwarding off and BundleStore, then through Contact 2 (25-30 s) to Shore Sink, paired with UDP 93 B path MTU and TCPCLv4 19 B Segment MRU framing breakdowns.
+   :alt: The sensor can send to the relay from 5 to 10 s. The relay can send to shore from 25 to 30 s. The lower panel shows how a 59-byte bundle fits in a UDP datagram or crosses a TCPCLv4 session.
 
-   Running scenario in ``showcases/dtncollection`` (top) and the wire framing
-   limits checked along the path for UDP convergence and TCPCLv4 sessions
-   (bottom).
+   Follow the two arrows in panel A. The first contact closes at
+   10 s and the next opens at 25 s. What must the relay keep during
+   those 15 seconds? In panel B, start with the UDP example on the
+   left. We will return to the purple segments when we switch to TCP.
 
 .. code-block:: ini
 

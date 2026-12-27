@@ -146,3 +146,30 @@ unattainable. Do not equate delayed history with a live warning.
 Review this design before implementation. Recheck corrections and record
 any material changes before opening validation results. Keep the existing
 book edits separate. External deployment requires separate authorization.
+
+## Frozen implementation choices
+
+The adaptive detector requires two distinct adjacent peers of the trigger.
+With only one peer it requires both instruments to have flagged the current
+and immediately preceding frame. Run the fixed pair and fixed triple on
+exactly the same stream at each of three endpoints. Pool the adaptive
+rule for the primary VIII outcome. Keep the P9 shore rule unchanged.
+Use 20 minutes per slot for P9 latency and actual modeled minutes in VIII.
+
+The clear VIII case enables a supplementary acoustic receiver and the
+distress channel. A failed high transmission can use that receiver,
+with 12 attempts per sector and frame. During disruptions successful high
+transmissions can also issue a second copy, sharing that limit. An
+unavailable terrestrial service can trigger a four-record-per-minute
+distress service for high records after regular satellite service. These
+are assumed independent resources. Compare neither, receiver alone,
+distress alone and both with the same simultaneous four disruptions.
+Normal acquisitions incur 0.1 mJ extra for expedited processing in VIII.
+
+The VII control executable and its annual output use the unchanged
+source. Only the 16 development masks split the original disruption.
+The baseline panel can run separately while the new model is tested.
+Keep annual outcomes sealed until both panels are complete. The self-review
+and pilots use seed 899. Reject missing pairs, unmatched event calendars,
+invalid custody or joule balances and inconsistent warning records before
+estimating the contrast.

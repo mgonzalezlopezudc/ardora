@@ -5,6 +5,9 @@ years under three policies. The [manual](doc/index.rst) follows one
 collector. The [offline explorer](doc/explorer.html) displays the
 deployment summaries, intervals and a daily reference trace.
 
+The [adaptive alarm comparison](../../audit/ocean/vi/detection/README.md) replays the same
+2,920 events with local and sector temperature baselines.
+
 ## Reproduce the checks
 
 Use the [supported dependencies](../../COMPATIBILITY.md), both ARDORA build

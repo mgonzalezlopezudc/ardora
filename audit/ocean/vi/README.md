@@ -11,6 +11,9 @@ additional event in aggregate. Its effect on detection remains unresolved.
 [Explorer](../../../showcases/observatoryvi/doc/explorer.html) ·
 [Qtenv replay](../../../showcases/observatoryvi/doc/replay/README.md)
 
+The [adaptive alarm comparison](detection/README.md) replays the same
+2,920 events with local and sector temperature baselines.
+
 ## 24 deployments and 8 paired blocks
 
 Each policy faced the same 2,920 moving patches across seeds 900–907,

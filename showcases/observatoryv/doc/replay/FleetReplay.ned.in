@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+simple Snapshot
+{
+    parameters:
+        int slot;
+        @display("i=block/table");
+}
+
+network FleetReplay
+{
+    parameters:
+        @display("bgb=816,392");
+    submodules:
+        archive: Snapshot {
+            @display("p=765,47");
+        }
+}

@@ -299,3 +299,10 @@ cmp "$work"/{release,debug}/observatoryiii/path/results.json
 Select `observatoryiv` for the eight native contact cases and the three-day
 autonomy comparison. The [reproduction guide](../../showcases/observatoryiv/README.md)
 also covers the separate 90-day study and its independent scorer.
+
+## Observatory V
+
+Select `observatoryv` for sensing, moving acoustic links, fleet assignment,
+the independent contact peer and four three-day policy controls. The
+[study guide](../../showcases/observatoryv/README.md) includes the separate
+180-day campaign, offline explorer and Fusion Qtenv replay.

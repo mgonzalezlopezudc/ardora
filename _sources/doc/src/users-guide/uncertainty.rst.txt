@@ -106,3 +106,6 @@ independent pairs address sampling variation. Instrument logs address
 the workload. A comparison with drift enabled addresses a missing
 mechanism. Bring all three questions to :doc:`monitoring-mission`,
 where you will have just one matched pair and a decision to defend.
+
+Before presenting the interval, check the :doc:`reporting guide
+<../researchers-guide/reporting>` for the inputs another group will need.

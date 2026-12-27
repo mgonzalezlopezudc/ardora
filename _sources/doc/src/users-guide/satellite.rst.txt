@@ -108,6 +108,15 @@ For example, if acquisition consumes 60 s of the 510 s pass, no more
 than 450 s remain for the upload and its protocol exchanges. Further
 waiting for allocations or acknowledgments reduces that time again.
 
+Raise the minimum elevation from 10° to 20° while keeping the orbit
+at 600 km. Which ends of the pass disappear? The model assumes an
+overhead crossing. It treats equally spaced satellites as a timing
+exercise. Use the pacing control to see how many submissions could
+start during one window. A start still needs a working onward link.
+
+.. raw:: html
+   :file: ../instruments/vdesat.html
+
 Satellite access and bulletin acquisition
 -----------------------------------------
 

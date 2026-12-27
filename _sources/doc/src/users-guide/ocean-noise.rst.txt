@@ -131,6 +131,15 @@ SNR comparison alone says nothing about which modem can carry
 more bits per second.
 
 
+Hold distance and transmitter power fixed. Increase wind speed and
+watch the noise and signal powers separately. Now double the receiver
+bandwidth from 4 to 8 kHz at 12 kHz. A flat noise spectrum would add
+about 3 dB. Here the calculation integrates a varying spectrum in 10 Hz
+bins. The signal power remains fixed by construction.
+
+.. raw:: html
+   :file: ../instruments/acoustic.html
+
 Check your calculation
 ----------------------
 

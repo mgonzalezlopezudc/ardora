@@ -94,13 +94,21 @@ data. To check how much got through, inspect transfers at the other end.
 Test a route with no continuous path
 -------------------------------------
 
-Start with the contact calculator in the :doc:`physics explorer
-</tutorials/maritime/doc/explorer>`. Draw a window from 10 s to just
+Draw a window from 10 s to just
 before 14 s. A sender can start one transfer per second and has five
 records waiting. Count the starts at 10, 11, 12 and 13 s. The fifth
 record needs another window. How much will it age if the next opening
 is at 40 s? Even if it was created just as the first window opened,
 it will already be 30 s old.
+
+The shaded region is the open window. Each vertical mark is a
+submission. Increase the window to 5 s, then double the spacing to 2 s.
+The opportunities at 10, 12 and 14 s leave two records waiting. The
+diagram counts starts only. It assumes the five records are already
+queued and ignores transfer failures.
+
+.. raw:: html
+   :file: ../instruments/contact.html
 
 In :doc:`tutorial Step 4 </tutorials/maritime/doc/index>` the buoy has
 three records waiting and enough opportunities to send them. The

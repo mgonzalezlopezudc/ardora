@@ -14,6 +14,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
 
@@ -299,8 +300,50 @@
 <li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Part VIII — Maritime systems in operation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../systems/50.html">50. A connected harbour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/51.html">51. Monitoring the coastal environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/52.html">52. Designing an underwater sensor network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/53.html">53. Collecting observations with autonomous vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/54.html">54. Cooperative underwater exploration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/55.html">55. Communication through intermittent surface and satellite contacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/56.html">56. Energy management and underwater charging infrastructure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/57.html">57. Autonomous underwater observatories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/58.html">58. Scaling from individual packets to large fleets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/59.html">59. Designing a resilient maritime monitoring system</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IX — Developing new maritime communication models</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/60.html">60. The architecture of ARDORA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/61.html">61. Following a packet through the simulator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/62.html">62. Implementing a propagation model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/63.html">63. Developing a receiver and error model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/64.html">64. Implementing a medium access protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/65.html">65. Developing an underwater routing protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/66.html">66. Modelling autonomous behaviour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/67.html">67. Developing gateways and maritime applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/68.html">68. Visualizing protocol operation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/69.html">69. Testing, verification and standards conformance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/70.html">70. From a research idea to a reproducible contribution</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/a.html">Appendix A. Maritime terminology and abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/b.html">Appendix B. Units, reference levels and conversions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/c.html">Appendix C. Coordinate systems and geographical calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/d.html">Appendix D. Maritime radio channels and frequency allocations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/e.html">Appendix E. Acoustic and optical model equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/f.html">Appendix F. Standards and implemented coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/g.html">Appendix G. ARDORA configuration and module reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/h.html">Appendix H. Experimental datasets and measurement provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/i.html">Appendix I. Installation, compatibility and migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/j.html">Appendix J. Laboratory solutions and expected results</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../course.html">Course map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../experiments.html">Experiment finder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
@@ -699,6 +742,87 @@ costs 45 dB. Absorption adds about 1.645 dB/km over 999 m, giving
 <strong>46.64 dB</strong> in total (46.6 dB on the display). Doubling the distance adds about 4.52 dB of
 spreading and another 1.645 dB of absorption. Which term would you
 expect to dominate after several more doublings?</p>
+<p>Keep the carrier at 12 kHz. Change only the distance from 1,000 to
+2,000 m, then restore it. Record the transmission loss and travel time
+separately. We will return to the noise controls in <a class="reference internal" href="ocean-noise.html"><span class="doc">16. Ambient noise and interference</span></a>.</p>
+<div class="mpe-panel" id="mpe-panel-acoustic">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
+      <input type="range" id="ac-freq" min="2" max="45" step="0.5" value="12">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-dist">Distance <span class="mpe-val" id="ac-dist-val">1000 m</span></label>
+      <input type="range" id="ac-dist" min="10" max="10000" step="5" value="1000">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-k">Spreading factor (k) <span class="mpe-val" id="ac-k-val">1.50</span></label>
+      <input type="range" id="ac-k" min="1.0" max="2.0" step="0.05" value="1.5">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-ptx">TX power <span class="mpe-val" id="ac-ptx-val">10.0 W</span></label>
+      <input type="range" id="ac-ptx" min="0.5" max="100" step="0.5" value="10">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-bw">Bandwidth <span class="mpe-val" id="ac-bw-val">4000 Hz</span></label>
+      <input type="range" id="ac-bw" min="500" max="8000" step="100" value="4000">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-ship">Shipping activity (s) <span class="mpe-val" id="ac-ship-val">0.50</span></label>
+      <input type="range" id="ac-ship" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-wind">Wind speed <span class="mpe-val" id="ac-wind-val">5.0 m/s</span></label>
+      <input type="range" id="ac-wind" min="0" max="15" step="0.5" value="5">
+    </div>
+  </div>
+  <div id="ac-band-warning" role="alert" hidden>
+    The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">Thorp absorption</div>
+      <div class="mpe-card-value" id="ac-out-alpha">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Transmission loss</div>
+      <div class="mpe-card-value" id="ac-out-tl">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Received power</div>
+      <div class="mpe-card-value" id="ac-out-prx">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Wenz band noise</div>
+      <div class="mpe-card-value" id="ac-out-noise">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Received SNR</div>
+      <div class="mpe-card-value" id="ac-out-snr">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Propagation delay (1500 m/s)</div>
+      <div class="mpe-card-value" id="ac-out-delay">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    Matches <code>AcousticPathLoss::computeTransmissionLoss</code> (with <code>referenceDistance = 1 m</code>) and
+    <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise.html"><code>AcousticBackgroundNoise</code></a> (10 Hz bin integration across <code>[f - B/2, f + B/2]</code>).
+  </div>
+</div>
+<section id="a-coruna-a-short-path-under-the-hull">
+<h3>A Coruña — A short path under the hull<a class="headerlink" href="#a-coruna-a-short-path-under-the-hull" title="Link to this heading">¶</a></h3>
+<p>The harbour instrument is 15 m below the model surface. The ship’s
+modem is 2 m below it. When they are about 57 m apart horizontally,
+the direct path is about 58.4 m. Divide by 1,500 m/s. A hydrophone
+can hear the first disturbance after <strong>39 ms</strong>. Put that time on
+the second row of your voyage log. Leave the time of receipt ashore
+blank.</p>
+<p>Check the geometry in the <a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html"><span class="doc">rotating cross-section</span></a> at <strong>04:46</strong> of simulated
+time. The receiver moves with the vessel. The dashed reflected path
+in the drawing is a teaching aid. The packet run uses only the direct
+path. In the next chapter we work out what a second path could change.</p>
+</section>
 </section>
 <section id="check-your-calculation">
 <h2>Check your calculation<a class="headerlink" href="#check-your-calculation" title="Link to this heading">¶</a></h2>
@@ -770,7 +894,10 @@ lets you check both terms. Follow additional paths in <a class="reference intern
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">14. Underwater acoustic propagation</a><ul>
-<li><a class="reference internal" href="#where-did-the-power-go">Where did the power go?</a></li>
+<li><a class="reference internal" href="#where-did-the-power-go">Where did the power go?</a><ul>
+<li><a class="reference internal" href="#a-coruna-a-short-path-under-the-hull">A Coruña — A short path under the hull</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#check-your-calculation">Check your calculation</a></li>
 </ul>
 </li>
@@ -789,5 +916,6 @@ lets you check both terms. Follow additional paths in <a class="reference intern
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

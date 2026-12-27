@@ -14,6 +14,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
 
@@ -299,8 +300,50 @@
 <li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Part VIII — Maritime systems in operation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../systems/50.html">50. A connected harbour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/51.html">51. Monitoring the coastal environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/52.html">52. Designing an underwater sensor network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/53.html">53. Collecting observations with autonomous vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/54.html">54. Cooperative underwater exploration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/55.html">55. Communication through intermittent surface and satellite contacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/56.html">56. Energy management and underwater charging infrastructure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/57.html">57. Autonomous underwater observatories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/58.html">58. Scaling from individual packets to large fleets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/59.html">59. Designing a resilient maritime monitoring system</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IX — Developing new maritime communication models</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/60.html">60. The architecture of ARDORA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/61.html">61. Following a packet through the simulator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/62.html">62. Implementing a propagation model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/63.html">63. Developing a receiver and error model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/64.html">64. Implementing a medium access protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/65.html">65. Developing an underwater routing protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/66.html">66. Modelling autonomous behaviour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/67.html">67. Developing gateways and maritime applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/68.html">68. Visualizing protocol operation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/69.html">69. Testing, verification and standards conformance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/70.html">70. From a research idea to a reproducible contribution</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/a.html">Appendix A. Maritime terminology and abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/b.html">Appendix B. Units, reference levels and conversions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/c.html">Appendix C. Coordinate systems and geographical calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/d.html">Appendix D. Maritime radio channels and frequency allocations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/e.html">Appendix E. Acoustic and optical model equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/f.html">Appendix F. Standards and implemented coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/g.html">Appendix G. ARDORA configuration and module reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/h.html">Appendix H. Experimental datasets and measurement provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/i.html">Appendix I. Installation, compatibility and migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/j.html">Appendix J. Laboratory solutions and expected results</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../course.html">Course map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../experiments.html">Experiment finder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
@@ -705,6 +748,74 @@ not a prediction for every receiver.</p>
 periodic pair would hide the repeated collisions. Before using the
 <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-mac"><span class="std std-ref">access calculator</span></a>, decide whether
 the senders in your experiment actually choose independent times.</p>
+<p>Set five competing sources to 0.08 attempts per second each.
+At 2 kbit/s, 100 bytes occupy 400 ms in this calculation. Check the
+overlap probability, then double the rate. Which time stays fixed?
+Compare the propagation delay with the guard interval. The reservation
+and pilot outputs refer to the alternatives in <a class="reference internal" href="scheduled-access.html"><span class="doc">23. Reservation protocols and scheduled access</span></a>.</p>
+<div class="mpe-panel" id="mpe-panel-mac">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="mac-n">Nodes in each example (N) <span class="mpe-val" id="mac-n-val">5</span></label>
+      <input type="range" id="mac-n" min="2" max="16" step="1" value="5">
+    </div>
+    <div class="mpe-control">
+      <label for="mac-len">Frame size (L) <span class="mpe-val" id="mac-len-val">100 B</span></label>
+      <input type="range" id="mac-len" min="32" max="512" step="1" value="100">
+    </div>
+    <div class="mpe-control">
+      <label for="mac-rate">Bitrate (R) <span class="mpe-val" id="mac-rate-val">10 kbps</span></label>
+      <input type="range" id="mac-rate" min="1" max="30" step="1" value="10">
+    </div>
+    <div class="mpe-control">
+      <label for="mac-dist">Max link range (D) <span class="mpe-val" id="mac-dist-val">150 m</span></label>
+      <input type="range" id="mac-dist" min="50" max="3000" step="50" value="150">
+    </div>
+    <div class="mpe-control">
+      <label for="mac-guard">Guard time (t_g) <span class="mpe-val" id="mac-guard-val">250 ms</span></label>
+      <input type="range" id="mac-guard" min="50" max="500" step="25" value="250">
+    </div>
+    <div class="mpe-control">
+      <label for="mac-lam">Rate per node (λ) <span class="mpe-val" id="mac-lam-val">0.15 pkt/s</span></label>
+      <input type="range" id="mac-lam" min="0.02" max="0.50" step="0.01" value="0.15">
+    </div>
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">Time to send the bits (no preamble)</div>
+      <div class="mpe-card-value" id="mac-out-tx">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Max propagation (τ_max)</div>
+      <div class="mpe-card-value" id="mac-out-prop">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Pure ALOHA overlap probability</div>
+      <div class="mpe-card-value" id="mac-out-aloha">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">FAMA control slot minimum</div>
+      <div class="mpe-card-value" id="mac-out-fama">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Pilot span including gaps</div>
+      <div class="mpe-card-value" id="mac-out-pilots">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">T-Lohi contention round</div>
+      <div class="mpe-card-value" id="mac-out-cr">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    Pilot centres are 400 Hz apart. Each band is 200 Hz wide.
+    The snippet reserves at least a 120 B MTU, adds header and preamble
+    time when sizing slots, and assigns one pilot per station on a single
+    shared radio medium. At N = 5 it uses the capstone node names.
+    Otherwise it assumes a node array. Check all peer paths and
+    detectability before using these settings.
+    <strong id="mac-warning" role="status"></strong>
+  </div>
+</div>
 </section>
 <section id="a-controlled-comparison">
 <h2>A controlled comparison<a class="headerlink" href="#a-controlled-comparison" title="Link to this heading">¶</a></h2>
@@ -839,5 +950,6 @@ contention with reserved time.</p>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

@@ -127,3 +127,6 @@ The script embeds one copy of each icon so the figure also works when
 opened on its own. Run it again after changing the icons or their source
 artwork. When regenerating a plot, keep its ``<use>`` elements and check
 the placement at the width readers will see in the manual.
+
+For a complete example, reproduce the :doc:`two-sender comparison
+<../development/70>` and trace its checks back to the implementation.

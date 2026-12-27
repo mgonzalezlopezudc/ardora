@@ -315,3 +315,6 @@ Following up a result
 - :doc:`Interactive Maritime Physics Explorer <explorer>`
 - :doc:`Maritime End-to-End Capstone Showcase </showcases/maritimecapstone/doc/index>`
 - :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`
+
+Check your reasoning against :doc:`Appendix J </doc/src/appendices/j>`
+after recording your own predictions and results.

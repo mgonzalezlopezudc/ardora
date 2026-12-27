@@ -158,3 +158,6 @@ period for checking a correction chosen from the first.
 In :doc:`uncertainty` we return to the five fleet comparisons. Would
 running another hundred seeds tell us whether we used the right
 propagation model for the crossing?
+
+Use the :doc:`validation guide <../researchers-guide/validation>` to
+separate observations used for fitting from those used to test a prediction.

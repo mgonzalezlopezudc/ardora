@@ -54,6 +54,29 @@ spreading and another 1.645 dB of absorption. Which term would you
 expect to dominate after several more doublings?
 
 
+Keep the carrier at 12 kHz. Change only the distance from 1,000 to
+2,000 m, then restore it. Record the transmission loss and travel time
+separately. We will return to the noise controls in :doc:`ocean-noise`.
+
+.. raw:: html
+   :file: ../instruments/acoustic.html
+
+A Coruña — A short path under the hull
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The harbour instrument is 15 m below the model surface. The ship's
+modem is 2 m below it. When they are about 57 m apart horizontally,
+the direct path is about 58.4 m. Divide by 1,500 m/s. A hydrophone
+can hear the first disturbance after **39 ms**. Put that time on
+the second row of your voyage log. Leave the time of receipt ashore
+blank.
+
+Check the geometry in the :doc:`rotating cross-section
+</showcases/underwater/coruna/doc/index>` at **04:46** of simulated
+time. The receiver moves with the vessel. The dashed reflected path
+in the drawing is a teaching aid. The packet run uses only the direct
+path. In the next chapter we work out what a second path could change.
+
 Check your calculation
 ----------------------
 

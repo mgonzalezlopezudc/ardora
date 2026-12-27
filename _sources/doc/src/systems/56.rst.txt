@@ -1,0 +1,80 @@
+56. Energy management and underwater charging infrastructure
+============================================================
+
+A charging dock is useful only if a vehicle can reach it, obtain the
+berth, and leave with enough energy for the remaining mission. Budget the
+entire interval, including propulsion, hotel load, radio and reserve.
+Energy at simulation end can differ from energy at return because the
+vehicle continues consuming power after it arrives.
+
+The shared-dock study begins one vehicle at 30 J. In ``EnergyMission`` it
+plans a detour, gets permission and draws 8 W for 6 s: 48 J is supplied.
+The documented end-of-run battery is 16.624 J, versus 18.410 J at return.
+The unaware control depletes its battery. Starting at 70 J instead removes
+the charging stop in the separate sufficient-energy case. These numbers
+belong to this deterministic model and its chosen loads.
+
+.. figure:: ../../../showcases/maritimecooperation/doc/energy-shared-dock-comparison.svg
+   :width: 90%
+   :alt: Battery energy at the end of three energy mission configurations.
+
+   Compare energy at the same time and include both consumed and supplied
+   joules. A successful berth is a communication and scheduling outcome.
+
+Budget the whole mission
+------------------------
+
+The energy balance is initial stored energy plus energy received minus
+energy consumed. A simple estimate sums power multiplied by time for each
+operating state. For a returning vehicle, first calculate the travel time
+and load on the route from the dock to home. Add a reserve for uncertainty
+and a margin required by the mission. The target must remain below usable
+battery capacity and the vehicle must still have enough energy to reach
+the dock in the first place.
+
+In the worked case, the 48 J supplied at the dock is not the final
+battery energy. The battery also powers movement, hotel services and the
+radio during the run. The controller's berth permission matters because
+physical proximity does not itself imply that charging has started. A
+lost grant or confirmation can make an otherwise feasible energy plan
+fail. A shared berth also creates a queue, so one vehicle's reservation can
+delay another vehicle that has a smaller reserve.
+
+The autonomous observatory includes a separate charging sensitivity based
+on selected points digitized from a published tank experiment. Its model
+uses a constant operating point and omits alignment, charging taper and
+additional cell loss. The shared-dock model uses its own specified rate.
+Do not combine their numerical results as if they were measured properties
+of the same charger. For an engineering design, measure or justify each
+load and test sensitivity to travel time, berth delay and transfer loss.
+
+Experiment
+----------
+
+From an activated checkout::
+
+   cd showcases/maritimecooperation
+   results=$(mktemp -d); echo "$results"
+   for cfg in EnergyMissionUnaware EnergyMission EnergyMissionSufficient; do
+       ardora --release -u Cmdenv -f energy-shared-dock.ini -c "$cfg" -r 0 --result-dir="$results"
+   done
+
+Follow the battery, request, confirmation and release events. See
+``showcases/maritimecooperation/doc/energy-shared-dock.rst`` for the
+checker and assumptions. This is an implemented controller with a
+specified charging rate, not a qualification of connectors, alignment,
+cell chemistry or charging safety in seawater.
+
+Test the design
+---------------
+
+If a vehicle must travel 40 m at 2 m/s with a total 2.35 W load,
+calculate travel energy. Add an 8 J reserve and 25 J margin. What other
+loads or uncertainty might change this target?
+
+**Check your reasoning.** Travel takes 20 s and consumes 47 J. Adding 8 J reserve and 25 J
+margin gives 80 J. Currents, maneuvering, waiting for the berth and
+charging losses can change the requirement.
+
+Reconstruct the waiting vehicle’s energy budget in the
+:doc:`shared dock study </showcases/maritimecooperation/doc/energy-shared-dock>`.

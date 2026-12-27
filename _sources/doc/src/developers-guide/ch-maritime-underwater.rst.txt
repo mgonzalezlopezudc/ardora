@@ -208,7 +208,7 @@ the holding timer. ``expire()`` removes an invalidated candidate even if
 another fix is now available. A withdrawal also clears pending work. Check
 ``tests/protocol/ranging/SyntheticMultiAnchorExchange.test`` and
 ``tests/protocol/underwaterrouting/LiveDbrDepth.test``, then compare the
-three runs in :doc:`/doc/src/users-guide/ch-underwater`.
+three runs in :doc:`/doc/src/users-guide/localization`.
 
 Use :ned:`SyntheticRangeReplay` for a prepared input without a live exchange.
 For the live comparison, :ned:`RuntimeRoutingRecorder` records the estimate and

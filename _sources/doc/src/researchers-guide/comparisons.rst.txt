@@ -44,7 +44,9 @@ carrier sense multiple access (CSMA) checks the channel first.
 
    Scenario and paired-seed design for ``SensorFleet``. Running both protocols
    against the same application send times lets the channel access rule
-   change the actual transmission times. Each pair contributes one
+   change the actual transmission times. The interfaces also differ
+   by two bytes of overhead. Interpret the gain as a comparison of the
+   complete interfaces. Each pair contributes one
    difference to the interval.
 
 .. code-block:: bash

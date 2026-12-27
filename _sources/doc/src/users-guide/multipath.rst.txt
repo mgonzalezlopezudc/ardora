@@ -74,6 +74,13 @@ Try moving both instruments deeper in the :ref:`echo experiment
 before touching the slider.
 
 
+At 20 m the spacing should be about 286 Hz. Turn the reflected
+amplitude down to zero. The geometric delay survives, but you can no
+longer infer it from a ripple in received power.
+
+.. raw:: html
+   :file: ../instruments/echo.html
+
 Check your calculation
 ----------------------
 

@@ -1,0 +1,76 @@
+66. Modelling autonomous behaviour
+==================================
+
+A vehicle's mission can change communication opportunities. A sensor report
+may wait until a vehicle enters range, or a gateway may become available only
+when the vehicle surfaces. Model the mission and the communication protocol
+as separate state machines connected by explicit events.
+
+``UnderwaterMissionMobility.ned`` describes a prevalidated approach, sampling
+dwell and departure. Its configured start, sample and completed or timed-out
+endpoints are in the same local Cartesian frame. It emits a phase change and a
+sample request and accepts an ``UnderwaterSampleCompletion`` on a direct input.
+The completion and timeout branches are both part of the model. A request ID
+is local to the module. Do not assume it is a globally unique observation ID.
+Read the implementation before adding a new mission phase, particularly its
+timer cancellation and handling of late completion.
+
+Work an example
+---------------
+
+At t=0 a vehicle begins a 60 s approach. It then waits up to 20 s for a
+sample. If the matching completion arrives after 5 s, the completion branch
+begins at t=65 s. Otherwise the timeout branch begins at t=80 s. Define the
+ordering explicitly when completion and timeout have the same timestamp, and
+test that boundary. These numbers illustrate a scenario. They are not a
+claim about a vehicle's measured performance.
+
+For the access exercise, hold the radio and traffic parameters fixed while
+moving the receiving vehicle. Record position and mission phase alongside
+packet attempts and arrivals. The propagation model may sample positions at
+particular event times, so a continuous trajectory does not imply continuous
+recalculation of an in-flight packet's path. Verify the selected model's
+sampling rule before attributing an outcome to movement.
+
+Extend the mission with a new action only after specifying its duration,
+completion event, timeout and behavior on stop and restart. Test early, late,
+duplicate and wrong-ID completions as well as a nominal completion. Separate
+mission failure from communication failure in the reported results.
+
+Connect control, motion and radio timing
+----------------------------------------
+
+An action completion is an event, not an instantaneous physical explanation.
+A sensor module may model sampling time, success and measurement contents
+separately from the vehicle's motion. The mission component then needs only a
+well-defined completion message and a rule for waiting or timing out. Keep
+that interface narrow enough to substitute a controlled test responder for a
+full sensing model.
+
+The access extension illustrates why the distinction matters. Suppose a
+report is produced at 3 s during an approach. The even-slot policy waits
+until 6 s, independently of whether a later mission event starts a new leg.
+The radio's chosen propagation model determines which endpoint positions it
+samples. If a vehicle moves between packet creation, transmission and arrival,
+these three times can correspond to three different positions. Record enough
+information to tell which was actually used.
+
+For a deterministic test, give the vehicle known endpoints and durations,
+then place a completion at a known time inside the dwell. Assert the resulting
+phase and position at the start and end of each leg. Run the same setup with
+no completion to exercise timeout. Add a completion at the exact timeout and
+inspect the implementation's event priority before deciding the expected
+winner. A test that accepts either branch would hide an ordering regression.
+
+Exercise answer
+---------------
+
+A valid completion after five seconds ends the dwell at 65 s.
+Without it, the timeout ends the dwell at 80 s. At exactly 80 s
+the order matters. In ``UnderwaterMissionMobility.cc`` the phase
+timer has scheduling priority +1. An ordinary priority-zero
+completion already scheduled at the same instant runs first. With
+the matching request ID during the dwell it selects the completed
+branch. A mismatched ID cannot do so. Check the selected endpoint
+as well as the timestamp, because at equality both branches can
+begin at the same time.

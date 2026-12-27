@@ -105,8 +105,10 @@ Choose an experiment
 For the underlying models, see :doc:`Maritime networks </doc/src/users-guide/ch-maritime>`
 in the User’s Guide. Follow the surface path through :doc:`AIS </doc/src/users-guide/ch-ais>`
 and :doc:`VDES </doc/src/users-guide/ch-vdes>`, or the underwater path through
-:doc:`acoustic and optical links </doc/src/users-guide/ch-acoustic>` and
-:doc:`motion, access and routing </doc/src/users-guide/ch-underwater>`.
+:doc:`acoustic and optical links </doc/src/users-guide/hybrid>`,
+:doc:`shared access </doc/src/users-guide/sharing>`,
+:doc:`routing </doc/src/users-guide/geographic-routing>` and
+:doc:`vehicle motion </doc/src/users-guide/vehicle-motion>`.
 
 Browse by topic
 ---------------

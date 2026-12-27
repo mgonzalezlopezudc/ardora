@@ -159,6 +159,27 @@ the commands for the two runs, called ``slow`` and ``queue``. In
 :doc:`ch-maritime` we will calculate the fraction of a second that
 made the difference.
 
+A ship that can hear the seabed
+-------------------------------
+
+Return to the bay with a real chart in mind. The passenger ship
+*Mar de Lúa* is approaching A Coruña, on the Atlantic coast of Spain.
+The ship has a radio above the waterline and an acoustic receiver
+below it. An instrument called E4CO measures water temperature.
+A laboratory on land wants to know the temperature at the instrument.
+
+Start a second page in your notebook for this voyage. Write one row
+for the ship's request for a berth, the place where it can tie up.
+Write another for a temperature measurement. Both use the ship's radio.
+Only one originates aboard the ship. For each row, leave space for
+the time of creation, the first possible transmission, the first
+receipt and the time the sender learns of success.
+
+In the :doc:`harbour replays <../course>` the chart is geographical
+and the exchanges are simulated. We will compare several runs on this
+route. Keep a separate clock for each. A request in one run cannot
+cause a queue to form in another.
+
 Try a different diagnosis
 --------------------------
 

@@ -152,6 +152,16 @@ to rise above the horizon?
 5. Visualize coastal vessels, AIS/VDE-TER links, and LEO satellite sky arcs in
    :doc:`North Light in OpenSceneGraph </showcases/maritime-osg-vdes/doc/index>`.
 
+After the four tracks
+~~~~~~~~~~~~~~~~~~~~~
+
+To combine several links and choose a service deadline, take the
+:doc:`harbour case </doc/src/systems/50>` through the
+:doc:`design review </doc/src/systems/59>`. To change how an instrument
+uses the channel, follow :doc:`one packet </doc/src/development/61>`
+and :doc:`build an access rule </doc/src/development/64>`. Keep the
+:doc:`glossary </doc/src/appendices/a>` open for maritime terms.
+
 ---
 
 Which model answers my question?

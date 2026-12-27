@@ -300,6 +300,32 @@ the receiver, then compare the two rows.
    under way keeps the format it started with.
 
 
+A Coruña — When can the ship use the berth?
+-------------------------------------------
+
+Return to the first row in your notebook. A request for berth status
+leaves the application at 245 s. The ship gets a radio acknowledgement
+at 251.066 s. Would you mark the berth as ready?
+
+.. video:: /showcases/vdes/coruna/doc/coruna-packets.mp4
+   :width: 100%
+   :playsinline:
+   :alt: A ship reports its position, requests berth information and receives a radio acknowledgement followed by the answer.
+
+Pause at **0:26** of the clip. The station has acknowledged the
+request. Play to **0:35** to read the reply. Its text reaches the
+ship at 405.146 s, about **154.08 s after the acknowledgement**.
+The wait for an answer dominates this transaction even though the
+first radio exchange took only about six seconds.
+
+Open the :doc:`arrival replay </showcases/vdes/coruna/doc/index>`
+and follow the acknowledgement in the other direction. Shore learns
+that its answer arrived at 408.826 s. If you measured only the last
+confirmation, you would overstate the crew's wait by 3.68 s.
+
+Chart © Instituto Hidrográfico de la Marina. Noncommercial use only.
+Unsuitable for navigation.
+
 Exercises and sources
 ---------------------
 

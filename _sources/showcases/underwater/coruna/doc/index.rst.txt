@@ -94,8 +94,8 @@ The slot schedule and random selection in this run account for the
      - 1.466 s
    * - 07:58
      - 397 ms
-     - 1.311 s
-     - 2.666 s
+     - 1.471 s
+     - 2.826 s
      - 3.466 s
 
 For **04:46**, add 0.039 s of flight, 0.932 s of transmission, 7.002 s
@@ -181,7 +181,7 @@ and takes the IHM hydrographic reference surface (SRVH) as zero. In
 The section rotates to join the instrument and receiver. Its horizontal
 scale changes with their separation. Each step on the seabed marks a grid
 boundary. The solid line follows the direct acoustic link. The dashed
-line illustrates a :doc:`surface reflection </doc/src/users-guide/water-column>`
+line illustrates a :doc:`surface reflection </doc/src/users-guide/multipath>`
 using the mirror image of the receiver. Only the direct signal enters the
 packet model. The grid supplies the terrain display. The model omits tides,
 seabed interaction and local sound-speed variations.
@@ -230,8 +230,8 @@ is needed for these checks. The :download:`data notes <../data/README.md>`
 describe how to reproduce the extract.
 
 Run ``python3 replay.py`` to refresh the embedded data after an intentional
-change. The video, timing figure and Qtenv captures are separate snapshots
-of run 0.
+change. The video and Qtenv captures show an earlier run. For the
+07:58 observation use the times in the table and the refreshed replay.
 
 The `IHM chart <https://ideihm.covam.es/portal/licencias/>`_ is
 © Instituto Hidrográfico de la Marina, for noncommercial use only.

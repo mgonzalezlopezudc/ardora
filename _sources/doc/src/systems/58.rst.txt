@@ -1,0 +1,157 @@
+58. Scaling from individual packets to large fleets
+===================================================
+
+A packet-level trace explains a failure. Fleet-level design asks how
+often and where such failures change a mission. As nodes increase, more
+senders share airtime, queues hold more observations and simulation cost
+can rise. A useful scale study varies one dimension at a time, retains
+paired random seeds, and reports both delivery and decision outcomes.
+
+Run the same two policies at 3, 12 and 48 stations. Each station
+reports twice, six seconds apart. A 35 s lifetime allows the vehicle
+to retain older readings. A 15 s lifetime can remove them before they
+compete with a new warning. Which policy would you choose for an alarm?
+Would an archive make the same choice?
+
+.. list-table:: Eight pairs per size over a 90 s watch
+   :header-rows: 1
+
+   * - Sites
+     - Warnings, 35 s
+     - Warnings, 15 s
+     - Delivery, 35 s
+     - Delivery, 15 s
+   * - 3
+     - 8/8
+     - 8/8
+     - 83.3%
+     - 41.7%
+   * - 12
+     - 0/8
+     - 8/8
+     - 46.9%
+     - 44.3%
+   * - 48
+     - 0/8
+     - 8/8
+     - 11.6%
+     - 12.0%
+
+A warning is a decision in one run. Delivery counts individual
+readings. At three stations an archive can gain about 41.7 percentage
+points of delivery without sacrificing a warning in these runs.
+At twelve stations, favouring the archive can cost every warning.
+The start-time offsets vary by seed. Each pair shares the offered
+bytes and the ordered readings collected by the vehicle.
+
+.. figure:: /showcases/autonomousobservatory/doc/priority.svg
+   :width: 100%
+   :alt: At 48 stations in seed 0, the long queue delivers two warm readings too late. Nine arrive on time with the short queue.
+
+   Follow the warm readings in one pair. Count the ones available
+   when a decision is due. Then compare the complete delivery totals.
+
+From a small study to a defensible larger model
+-----------------------------------------------
+
+Packet-level simulation resolves individual transmissions, interference,
+queues and protocol states. That detail can be expensive across a large
+fleet. One possible extension is a batch abstraction that replaces a group
+of packet events with a summarized outcome, such as a contact's delivered
+records and delay distribution. The abstraction must preserve the outcome
+needed by the question. A mean delivery rate alone cannot represent a
+burst outage that makes all timely warnings fail, and a model that assumes
+independent losses may miss contention among neighboring stations.
+
+The packet study at 3, 12 and 48 stations gives us a reference for
+testing a proposed abstraction. First
+choose observables including delivery, warning deadline, age distribution,
+energy and simulation resource use. Calibrate only on a documented set of
+packet-level scenarios. Hold out different seeds, loads and contact
+conditions, then compare the abstraction against packet-level runs on
+those unseen cases. Include controls at low and high contention, and
+inspect tail behavior rather than only the mean. Record the domain over
+which disagreement stays within a predeclared tolerance. A failed
+comparison limits the abstraction or motivates a richer state model.
+
+For a fleet study, increase node count in stages and report wall time and
+memory as well as simulated outcomes. Keep routing, offered traffic,
+topology and random seeds explicit.
+The array spacing stays at 0.1 m while the number of sources grows.
+The distance from first to last station therefore changes from 0.2
+to 4.7 m as the workload grows from six to 96 reports. Compare the
+two policies **within each size**. A change across sizes cannot be
+attributed to traffic alone.
+
+Experiment
+----------
+
+From a built and activated checkout, choose a new output directory::
+
+   output=$(mktemp -d)/study; echo "$output"
+   python3 showcases/autonomousobservatory/check.py --mode release --study --jobs 2 --output "$output"
+
+Read ``trials.csv`` for each run and ``comparison.csv`` for the
+paired effects. In the delivery row at 48 stations the gain is
+0.00390625 as a fraction. The reported interval half-width is about
+0.01035. The interval includes zero even though all eight warning outcomes
+favour the shorter queue. See ``audit/ocean/observatory.md`` for
+the estimators and the :doc:`research guide
+<../researchers-guide/comparisons>` for the pairing method.
+
+A second scale, a different decision
+--------------------------------------
+
+Consider a 30-day fleet study with 512 instruments. This worked
+dataset comes from the development report
+``audit/ocean/deployment.md`` (Autonomous Underwater Observatory II).
+The table contains the data needed for this exercise.
+The fleet calculation tracks queues and uses service times for batches.
+The preceding command reproduces only the smaller packet study.
+
+.. list-table:: Eight simulated deployments with 30 events each
+   :header-rows: 1
+
+   * - Policy
+     - Events detected
+     - Map error (°C RMS)
+     - First depletion (days)
+   * - Periodic
+     - 95/240
+     - 1.111
+     - 29.78
+   * - Adaptive
+     - 222/240
+     - 1.083
+     - 26.96
+   * - Resilient
+     - 230/240
+     - 1.116
+     - 26.95
+
+Recovery and failover add eight detections over adaptive sampling,
+one event per deployment on average. Yet the root mean square map
+error rises by 0.033 °C. Imagine an old warm reading arriving after
+the water has cooled. It can confirm an earlier event while degrading
+a display of current temperature. This mechanism is plausible. The
+means alone do not identify its contribution.
+
+Before using the fleet model to choose a policy, replay a small set
+of visits in both models. Hold the sampled values, outages and visit
+times fixed. Compare the identity of the first warning and the policy
+ranking on previously unseen visits. One reversal near a deadline
+can matter more than a close match in total bytes. Neither study
+establishes how often an instrument off A Coruña would warn in time.
+
+Test the design
+---------------
+
+Propose a 24-station follow-up. Specify matched seeds, a primary
+warning deadline, a delivery metric, and a resource metric. How would you
+separate a queue policy effect from increased acoustic contention?
+
+**Check your reasoning.** Use identical seeds and offered samples for both queue policies,
+record whether each warning meets its deadline, and report
+generated, accepted and delivered observations plus memory and wall
+time. Compare an access control with reduced contention to separate
+queue effects from radio losses.

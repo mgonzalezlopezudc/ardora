@@ -109,3 +109,6 @@ your prediction. The :doc:`paired comparison <../researchers-guide/comparisons>`
 extends this design to other fleet sizes. First ask whether the
 channel in these carefully matched runs resembles a real site.
 That question leads to :doc:`measured-links`.
+
+For a worked comparison with multiple traffic patterns, follow
+:doc:`the paired comparisons <../researchers-guide/comparisons>`.

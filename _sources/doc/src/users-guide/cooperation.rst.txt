@@ -87,6 +87,23 @@ Matching assignment counts without checking identities can hide duplicate
 commitments. A bid arriving after the decision cannot explain an earlier
 choice.
 
+Can the fleet agree after losing a round?
+-----------------------------------------
+
+.. video:: /showcases/maritimecooperation/doc/fleet-recovery.mp4
+   :width: 100%
+   :playsinline:
+   :alt: Three vehicles broadcast costs, hold position after a failed round and exchange bids again.
+
+Pause at simulation time **3 s**. Each vehicle has broadcast once.
+Count rows accepted by peers before you assign a task. Noise has
+prevented every peer reception, so all three wait. In the second
+round each of three broadcasts reaches two peers. Check for six
+accepted rows before the **18 s** decision. Use the
+:ref:`fleet log <maritime-fleet-cmdenv>` to recover each vehicle's
+choice. The video gives the steps equal screen time. Read the
+simulation timestamps to measure the delay.
+
 Exercises
 ---------
 

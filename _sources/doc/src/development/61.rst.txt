@@ -1,0 +1,84 @@
+61. Following a packet through the simulator
+============================================
+
+Start with ``examples/acousticnetwork/omnetpp.ini``, configuration
+``SlottedAloha``. The sensor creates one 49-byte UDP payload at 1 s. UDP and
+IPv4 add 28 bytes, giving the configured 77-byte IP limit. The interface uses
+``AcousticSlottedAlohaInterface`` and its MAC shares an epoch of 2 s. The
+packet waits until that boundary. This waiting time belongs to access, not to
+sound propagation.
+
+At the boundary the MAC starts the radio. In the example the 23-byte MAC
+header, 12-byte physical header and 100 ms preamble produce
+``(77 + 23 + 12) * 8 / 1000 + 0.1 = 0.996 s`` of airtime. At 150 m and
+1,500 m/s, the leading and trailing edges arrive 0.1 s after they leave.
+Thus the ideal last-bit arrival is 3.096 s. This arithmetic assumes the
+example's fixed rate and headers. It is not a general acoustic modem model.
+
+Following ownership
+-------------------
+
+Read ``AcousticSlottedMac::handleCanPullPacketChanged`` and
+``handleUpperPacket``. The MAC pulls a packet from the queue, owns it as
+``currentTxFrame``, checks the MTU and any bitrate request, and schedules
+access. ``handleSelfMessage`` either defers it or calls ``startTransmitting``.
+When the radio reports the transition from transmitting to idle,
+``receiveSignal`` deletes the transmitted frame, returns the radio to
+receive mode and asks the queue for another packet. Stop and crash cancel the
+timer. A new policy must preserve these ownership and lifecycle rules.
+
+The medium turns a transmission into an arrival and a reception decision.
+Only a successful decoded packet can continue through the sink's protocol
+stack to UDP. A frame that starts at 2 s is therefore not evidence of
+application delivery. Inspect both radio events and the sink's received packet
+statistics, and retain a packet name or sequence number when tracing multiple
+reports.
+
+Try the baseline from ``examples/acousticnetwork`` after activating ARDORA.
+
+.. code-block:: sh
+
+   ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha
+
+Compare its event times with the arithmetic. Then change the distance in a
+copy of the configuration. Doubling it adds 0.1 s of propagation for a
+constant 1,500 m/s medium, but does not by itself change the sender's slot.
+Inspect the configured propagation model before applying that prediction.
+
+Compare the alternate slot policy
+---------------------------------
+
+The downloadable run in :doc:`64` moves creation to 3 s and keeps the epoch
+at 2 s. The next ordinary boundary is 4 s. The extension selects only even
+slot indices, counted from index zero at 2 s, so its next eligible boundary
+is 6 s. The sender transmits until 6.996 s, and the nominal last-bit arrival
+is 7.096 s at the same 150 m distance. The reference TDMA configuration
+assigns the sender slot zero of a two-slot cycle and has the same start time.
+The reference ALOHA configuration sends at 4 s and ends at 4.996 s.
+
+The observed results from the three configurations are one sink delivery
+apiece. This checks an end-to-end outcome for this simple link, but it does
+not demonstrate that two contending senders can share the channel fairly.
+The single sensor does not exercise collisions or suppression. Moreover,
+matching TDMA in this one configuration does not mean the extension provides
+a complete TDMA system. Every extension instance uses the same slot index.
+
+When tracing, distinguish an event's scheduled timestamp from wall-clock
+execution time. At 3 s, packet creation and protocol processing can involve
+several events at the same simulation time. A timer at 6 s may also coincide
+with a radio state change. Inspect event ordering and scheduling priorities
+before assuming a particular same-time transition. The slotted base gives its
+access timer a scheduling priority and remembers the last slot. Its actual
+implementation, rather than a hand-drawn timeline, defines the boundary.
+
+Exercise answer
+---------------
+
+At twice the distance and constant speed, the travel delay is 0.2 s. The
+ordinary reference still starts at 4 s and its last bit ideally arrives at
+5.196 s. The alternate policy starts at 6 s and its last bit arrives at
+7.196 s. A change to loss or reception conditions can prevent delivery even
+when these timing predictions remain correct.
+
+For a second trace, use the :doc:`radio implementation guide
+<../developers-guide/ch-maritime-radio>` to follow an AIS report across the air interface.

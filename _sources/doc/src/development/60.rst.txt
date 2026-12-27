@@ -1,0 +1,88 @@
+60. The architecture of ARDORA
+==============================
+
+A change in a simulator is an experiment on two systems, the model of the
+world and the software that executes it. This part follows an acoustic sensor
+report from an application to a receiver, then changes its access policy. Which module
+should decide whether to use the next slot? To find it, follow a
+packet from the application down to the transmitter.
+
+A map for a contributor
+-----------------------
+
+``src/ardora`` holds models, NED declarations and message definitions.
+``examples`` contains small scenarios, ``showcases`` contains broader
+comparisons, and ``tests`` contains executable checks. The INET dependency
+provides the host, queues, packets, IPv4 and radio contracts.
+OMNeT++ schedules the events.
+ARDORA adds maritime models around those contracts. Read the selected
+configuration and its NED type before choosing a C++ class. A type name in an
+INI file selects a model, and a default in one compound module may be
+overridden by another.
+
+A report in ``examples/acousticnetwork/PointToPoint.ned`` travels from
+``UdpBasicApp`` through IPv4 and ``wlan[0]`` to a shared
+``AcousticRadioMedium``. The sink runs ``UdpSink``. The interface contains a
+queue, MAC and generic radio. The medium computes propagation and reception.
+The application owns the meaning of the report. The MAC owns access to the
+radio. The receiver decides whether a signal is decoded. No one component
+should silently perform all three jobs.
+
+The exercise
+------------
+
+Take a report generated at 3 s. Slot boundaries fall at 2, 4,
+6 and 8 s. The existing slotted ALOHA reference attempts transmission
+with a configured probability at each boundary. With probability one
+it can send at 4 s. Our alternative permits only even slot indices,
+counting index zero at 2 s. The next eligible boundary is 6 s.
+Both policies must keep the same frame intact while it waits.
+
+Draw the ownership boundary around the application, queue, MAC, radio
+and medium. Which should schedule the extra wait? A two-second delay in
+the channel would also postpone arrival, but would leave the sender's
+transmission and queue times unchanged. Use :doc:`61` to find the two
+timestamps that separate those explanations.
+
+A change traced across the architecture
+---------------------------------------
+
+The downloadable extension in :doc:`64` shows how much infrastructure a small
+policy can reuse. It derives from ``AcousticSlottedMac`` and changes only the
+choice of eligible slot. The inherited base still holds the queued frame,
+coordinates the radio and cancels its timer on shutdown. A NED interface
+selects the new MAC while the network continues to use the same host, IP stack
+and medium. This boundary makes a controlled comparison possible. It does
+not imply that every policy can be implemented by changing one method. A
+protocol requiring acknowledgements or multiple outstanding frames needs a
+different ownership and state design.
+
+The extension, existing slotted ALOHA and existing TDMA are exercised with
+the same report at 3 s. The first and the TDMA reference start at 6 s, while
+ALOHA starts at 4 s. The difference is an access decision. None of those
+start times alone proves a packet was received. We check the sink as well.
+The comparison is explained in :doc:`64` and is a reference for the chapters
+on propagation, receivers, routing and testing.
+
+A useful reading order for any new feature follows the actual data rather
+than the directory tree. Find the parameter that selects it, follow the NED
+composition into the C++ implementation, and then find a test or example
+that observes the outcome. At each boundary ask who creates and deletes the
+message, which clock and units apply, and what happens when the component
+stops. Write down any assumption that comes from a selected configuration
+rather than from the component itself.
+
+Exercise answer
+---------------
+
+The application owns the report until it sends a packet into the network
+stack. The interface queue buffers the outgoing packet, and the MAC takes
+ownership when it pulls the packet. The radio handles transmission, while the
+medium and receiving radio determine the arrival and reception. These are
+logical responsibilities. Individual INET calls may transfer or duplicate
+specific packet objects, so verify ownership in the implementation when
+editing code.
+
+Use the :doc:`architecture reference <../developers-guide/ch-maritime>`
+to locate the owner of each decision and the :doc:`API index <../api>`
+to find its parameters.

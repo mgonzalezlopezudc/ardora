@@ -14,6 +14,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
 
@@ -299,8 +300,50 @@
 <li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Part VIII — Maritime systems in operation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../systems/50.html">50. A connected harbour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/51.html">51. Monitoring the coastal environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/52.html">52. Designing an underwater sensor network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/53.html">53. Collecting observations with autonomous vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/54.html">54. Cooperative underwater exploration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/55.html">55. Communication through intermittent surface and satellite contacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/56.html">56. Energy management and underwater charging infrastructure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/57.html">57. Autonomous underwater observatories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/58.html">58. Scaling from individual packets to large fleets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/59.html">59. Designing a resilient maritime monitoring system</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IX — Developing new maritime communication models</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/60.html">60. The architecture of ARDORA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/61.html">61. Following a packet through the simulator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/62.html">62. Implementing a propagation model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/63.html">63. Developing a receiver and error model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/64.html">64. Implementing a medium access protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/65.html">65. Developing an underwater routing protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/66.html">66. Modelling autonomous behaviour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/67.html">67. Developing gateways and maritime applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/68.html">68. Visualizing protocol operation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/69.html">69. Testing, verification and standards conformance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/70.html">70. From a research idea to a reproducible contribution</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/a.html">Appendix A. Maritime terminology and abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/b.html">Appendix B. Units, reference levels and conversions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/c.html">Appendix C. Coordinate systems and geographical calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/d.html">Appendix D. Maritime radio channels and frequency allocations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/e.html">Appendix E. Acoustic and optical model equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/f.html">Appendix F. Standards and implemented coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/g.html">Appendix G. ARDORA configuration and module reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/h.html">Appendix H. Experimental datasets and measurement provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/i.html">Appendix I. Installation, compatibility and migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/j.html">Appendix J. Laboratory solutions and expected results</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../course.html">Course map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../experiments.html">Experiment finder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
@@ -745,6 +788,68 @@ extinction. Which of the following links clears a 10 µW threshold?</p>
 <p>A change of less than 1 dB takes the second signal below threshold.
 In <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">Lab 1</span></a> two readings use
 light and one uses sound. Predict which one still reaches shore.</p>
+<p>Test the two extinction coefficients with the receiver on the beam
+axis. Keep the 20° half angle fixed. Then reduce that angle and ask
+what would happen if the vehicle turned away. This calculation assumes
+alignment throughout.</p>
+<div class="mpe-panel" id="mpe-panel-optical">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="op-dist">Range <span class="mpe-val" id="op-dist-val">10.0 m</span></label>
+      <input type="range" id="op-dist" min="2" max="60" step="0.5" value="10">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ext">Extinction coeff (c) <span class="mpe-val" id="op-ext-val">0.10 /m</span></label>
+      <input type="range" id="op-ext" min="0.05" max="1.50" step="0.01" value="0.10">
+    </div>
+    <div class="mpe-control">
+      <label for="op-beam">Beam half-angle <span class="mpe-val" id="op-beam-val">20 deg</span></label>
+      <input type="range" id="op-beam" min="5" max="60" step="1" value="20">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ap">Aperture area <span class="mpe-val" id="op-ap-val">0.010 m²</span></label>
+      <input type="range" id="op-ap" min="0.001" max="0.050" step="0.001" value="0.010">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ptx">Emitted power <span class="mpe-val" id="op-ptx-val">1.0 W</span></label>
+      <input type="range" id="op-ptx" min="0.1" max="10.0" step="0.1" value="1.0">
+    </div>
+    <div class="mpe-control">
+      <label for="op-sens">Rx sensitivity <span class="mpe-val" id="op-sens-val">10 uW</span></label>
+      <input type="range" id="op-sens" min="1" max="100" step="1" value="10">
+    </div>
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">Beer-Lambert factor</div>
+      <div class="mpe-card-value" id="op-out-bl">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Total link gain</div>
+      <div class="mpe-card-value" id="op-out-gain">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Received power</div>
+      <div class="mpe-card-value" id="op-out-prx">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Margin vs sensitivity</div>
+      <div class="mpe-card-value" id="op-out-margin">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Link status</div>
+      <div class="mpe-card-value" id="op-out-status">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    Matches <code>OpticalPathLoss::Geometry::computeGain</code> for boresight-aligned transceivers
+    (<code>minimumDistance = 5 m</code>, far-field criterion <code>apertureRadius / distance &le; 0.01</code>).
+    The defaults match Tutorial Step 3. For Lab 1, keep the 10 m range and
+    compare extinction coefficients of 0.32 and 0.34 per metre against
+    the 10 µW sensitivity. The snippet records range in a comment.
+    Node positions and headings in the simulation determine the actual link geometry.
+  </div>
+</div>
 </section>
 <section id="optical-links-in-ardora">
 <h2>Optical links in ARDORA<a class="headerlink" href="#optical-links-in-ardora" title="Link to this heading">¶</a></h2>
@@ -860,5 +965,6 @@ Compare the resulting contact with sound in <a class="reference internal" href="
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

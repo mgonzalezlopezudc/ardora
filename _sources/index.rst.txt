@@ -28,15 +28,42 @@ communication from the beginning. You can work through the calculations
 on paper. For the experiments, check the :doc:`build options <COMPATIBILITY>`
 and :doc:`install ARDORA <install>`.
 
-For the complete course, follow the seven parts in order. Each part
-ends with a practical question. Keep your predictions and measurements
-for the :doc:`final observatory design <doc/src/users-guide/monitoring-mission>`.
+Parts I–VII form a complete course. Keep a log of your predictions
+and measurements for :doc:`the monitoring mission <doc/src/users-guide/monitoring-mission>`.
+In Part VIII, use those methods to :doc:`run a harbour
+<doc/src/systems/50>` and design an observatory. Part IX takes you
+:doc:`inside ARDORA <doc/src/development/60>` to implement and test
+a new access rule.
 
-For a shorter route after Part I, follow the :doc:`radio path <doc/src/users-guide/reception>`
-to a ship's position report or go straight to :doc:`sound in the water
-column <doc/src/users-guide/water-column>`. Both paths lead to the
-:doc:`gateway <doc/src/users-guide/ch-observations>`, where we decide
-which readings can still reach shore in time.
+Choose a course
+~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 31 27 42
+
+   * - Your question
+     - Parts to read
+     - Where to take measurements
+   * - What can a ship learn from shore?
+     - I → II → VI → VII
+     - :doc:`A Coruña arrival <showcases/vdes/coruna/doc/index>`
+   * - How should instruments share the water?
+     - I → III → IV → VI → VII
+     - :doc:`Two stations, one ship <showcases/underwater/coruna/doc/collection>`
+   * - Can a vehicle reach its target?
+     - I → III → IV → V → VII → VIII
+     - :doc:`Autonomous survey <tutorials/maritime/doc/autonomous-survey>`
+   * - Will the system still work after a failure?
+     - I–VIII
+     - :doc:`Design review <doc/src/systems/59>`
+   * - How do I add a protocol?
+     - IV → VII → IX
+     - :doc:`The access exercise <doc/src/development/64>`
+
+The :doc:`course map <doc/src/course>` gives starting points,
+experiments and a way to check each decision. For the complete book,
+start with Chapter 1 and follow the numbered chapters through 70.
 
 In the :doc:`tutorial <tutorials/maritime/doc/index>` you build the path
 in stages and diagnose a missing reading. Use the :doc:`learning map
@@ -130,9 +157,57 @@ design your own.
    doc/src/users-guide/monitoring-mission
 
 .. toctree::
+   :caption: Part VIII — Maritime systems in operation
+   :maxdepth: 1
+
+   doc/src/systems/50
+   doc/src/systems/51
+   doc/src/systems/52
+   doc/src/systems/53
+   doc/src/systems/54
+   doc/src/systems/55
+   doc/src/systems/56
+   doc/src/systems/57
+   doc/src/systems/58
+   doc/src/systems/59
+
+.. toctree::
+   :caption: Part IX — Developing new maritime communication models
+   :maxdepth: 1
+
+   doc/src/development/60
+   doc/src/development/61
+   doc/src/development/62
+   doc/src/development/63
+   doc/src/development/64
+   doc/src/development/65
+   doc/src/development/66
+   doc/src/development/67
+   doc/src/development/68
+   doc/src/development/69
+   doc/src/development/70
+
+.. toctree::
+   :caption: Appendices
+   :maxdepth: 1
+
+   doc/src/appendices/a
+   doc/src/appendices/b
+   doc/src/appendices/c
+   doc/src/appendices/d
+   doc/src/appendices/e
+   doc/src/appendices/f
+   doc/src/appendices/g
+   doc/src/appendices/h
+   doc/src/appendices/i
+   doc/src/appendices/j
+
+.. toctree::
    :caption: Practical work
    :maxdepth: 1
 
+   Course map <doc/src/course>
+   Experiment finder <doc/src/experiments>
    Choosing an INET build <COMPATIBILITY>
    Installation and first run <install>
    Tutorial <tutorials/maritime/doc/index>

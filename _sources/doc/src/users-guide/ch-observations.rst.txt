@@ -131,6 +131,38 @@ clock starts. These examples illustrate three different questions.
   VDE message. The coast station forwards the reading over UDP. The
   shore application must still receive that datagram.
 
+A Coruña — Finish the temperature log
+--------------------------------------
+
+Return to the single-instrument run. E4CO takes its sample at 286 s.
+We accounted for 39 ms of propagation in :doc:`acoustic-loss`.
+At 1,000 bit/s the remaining 832 bits and a 100 ms preamble occupy
+932 ms. The ship can submit the reading at 286.971 s. When should
+the laboratory expect to see it?
+
+.. video:: /showcases/underwater/coruna/doc/coruna-telemetry.mp4
+   :width: 100%
+   :playsinline:
+   :alt: A temperature reading crosses to the ship by sound and waits for a VDE transmission opportunity to the harbour.
+
+At **0:24** pause the clip as the vessel passes the instrument.
+The radio starts at 293.973 s. The shore application receives the
+sample about 26 ms later. Add the four intervals on the same clock.
+
+.. math::
+
+   0.039 + 0.932 + 7.002 + 0.026 = 7.999\ \mathrm{s}.
+
+At **0:44** the ship is farther away. The next reading still
+arrives in only 1.333 s. Which interval shrank? Compare the
+:doc:`five records </showcases/underwater/coruna/doc/index>`.
+At **1:06** look for a successful radio exchange with no delivery
+to the laboratory. Check the destination port before adjusting
+transmit power.
+
+Chart © Instituto Hidrográfico de la Marina. Noncommercial use only.
+Unsuitable for navigation.
+
 Diagnose a silent station
 --------------------------
 

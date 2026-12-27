@@ -1,0 +1,103 @@
+51. Monitoring the coastal environment
+======================================
+
+A monitoring network has two jobs: measure the environment and make a
+usable estimate available at the time a decision is needed. Sampling more
+often does not guarantee a fresher estimate if updates are suppressed or
+lost. A useful specification names the variable, acquisition time, unit,
+location, delivery deadline and what happens when the estimate expires.
+
+Imagine seabed stations outside A Coruña tracking a warm front. The
+following study is a synthetic straight-line experiment, not a deployment
+or a measurement of that coast. The front reaches station 1 at 10 s and
+the simulated reading rises from 12 to 16 °C. In ``Missed``, the threshold
+report is lost. The station compares future readings with its last
+*generated* value, so an unchanged 16 °C does not trigger another report.
+In ``Lost``, periodic reporting sends a new reading at 11 s, reaching the
+buoy at 11.2932 s. A buoy's silence cannot reveal which case occurred.
+
+.. figure:: ../../../showcases/livingocean/media/lost.png
+   :width: 85%
+   :alt: The simulated sensors and buoy during the periodic-reporting case.
+
+   The periodic-reporting scenario displays the source and buoy states.
+   Acquisition and reception are distinct events.
+
+Design the meaning of freshness
+-------------------------------
+
+An environmental measurement has at least three relevant times: when the
+instrument samples, when a gateway receives the report, and when a user
+asks for the estimate. Age at the user is the difference between the last
+time and acquisition time. Measuring only network transit delay misses time
+spent waiting for the next sample. A rapidly changing front may require a
+short sampling interval even on a perfect network, whereas a stable
+variable may tolerate slower sampling but still need periodic confirmation
+that its instrument is operating.
+
+In the threshold example, compare the state maintained by the source with
+the state maintained by the buoy. The source knows that it generated the
+16 °C report. The buoy never received that report and knows only its older
+observation. The application does not have an acknowledgment that would
+make these views agree. Periodic reporting repairs the view in the selected
+run because a later message is delivered. A periodic policy cannot promise
+a bound if every subsequent message is lost.
+
+Before deploying a service, choose a maximum usable age and describe what
+the display shows when that limit is exceeded. Keep an expired observation
+available as history if useful, but do not label it as a current estimate.
+Validate the resulting policy using both an independent reference field and
+packet-level records. The synthetic front is suitable for checking this
+logic because its value is known at every simulated time, while real
+instruments introduce calibration error, sensor response time and
+uncertain spatial coverage.
+
+Experiment
+----------
+
+From an activated, built checkout run the comparison in fresh storage::
+
+   cd showcases/livingocean
+   results=$(mktemp -d); echo "$results"
+   for cfg in Lost Missed; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+   done
+
+Follow timestamps and generated versus received records. The fuller
+checker and documented comparison are in ``showcases/livingocean/README.md``.
+The front and radio conditions are controlled inputs. This demonstrates a
+failure mechanism rather than its field frequency. See also
+:doc:`/doc/src/users-guide/freshness` for the difference between delivery and age.
+
+Watch the missed observation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At 10 s, compare the temperature at station 1 with the value at the
+buoy. Advance the clock by a second. Which participant knows that
+the value has stayed high?
+
+.. video:: /showcases/livingocean/media/missed.mp4
+   :width: 100%
+   :playsinline:
+   :alt: The source observes a higher temperature but the buoy loses the update and the unchanged value triggers no further report.
+
+In ``Missed`` the sensor compares the next value with the one it
+already sent. To test that explanation, compare ``Lost``. A periodic
+reading with the same temperature now reaches the buoy. Use
+:doc:`the source log <../users-guide/representation>` to distinguish
+a missing report from a missing measurement.
+
+Test the design
+---------------
+
+Add a periodic refresh to the threshold policy on paper. Bound
+how long the buoy could remain unaware if one update is lost, and state
+the assumptions about subsequent delivery and sample timing.
+
+**Check your reasoning.** With a refresh every T seconds and one lost update, a later
+successful refresh can arrive roughly T plus its delivery delay
+later. This bound requires a running sensor, bounded delay and
+successful delivery of that next refresh.
+
+Use the :doc:`freshness study </showcases/maritimegateway/freshness/doc/index>`
+to test whether a faster shore link would change your decision.

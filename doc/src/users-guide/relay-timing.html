@@ -14,6 +14,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
 
@@ -299,8 +300,50 @@
 <li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
 </ul>
+<p class="caption" role="heading"><span class="caption-text">Part VIII — Maritime systems in operation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../systems/50.html">50. A connected harbour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/51.html">51. Monitoring the coastal environment</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/52.html">52. Designing an underwater sensor network</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/53.html">53. Collecting observations with autonomous vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/54.html">54. Cooperative underwater exploration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/55.html">55. Communication through intermittent surface and satellite contacts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/56.html">56. Energy management and underwater charging infrastructure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/57.html">57. Autonomous underwater observatories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/58.html">58. Scaling from individual packets to large fleets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systems/59.html">59. Designing a resilient maritime monitoring system</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IX — Developing new maritime communication models</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../development/60.html">60. The architecture of ARDORA</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/61.html">61. Following a packet through the simulator</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/62.html">62. Implementing a propagation model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/63.html">63. Developing a receiver and error model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/64.html">64. Implementing a medium access protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/65.html">65. Developing an underwater routing protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/66.html">66. Modelling autonomous behaviour</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/67.html">67. Developing gateways and maritime applications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/68.html">68. Visualizing protocol operation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/69.html">69. Testing, verification and standards conformance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development/70.html">70. From a research idea to a reproducible contribution</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Appendices</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/a.html">Appendix A. Maritime terminology and abbreviations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/b.html">Appendix B. Units, reference levels and conversions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/c.html">Appendix C. Coordinate systems and geographical calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/d.html">Appendix D. Maritime radio channels and frequency allocations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/e.html">Appendix E. Acoustic and optical model equations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/f.html">Appendix F. Standards and implemented coverage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/g.html">Appendix G. ARDORA configuration and module reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/h.html">Appendix H. Experimental datasets and measurement provenance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/i.html">Appendix I. Installation, compatibility and migration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../appendices/j.html">Appendix J. Laboratory solutions and expected results</a></li>
+</ul>
 <p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../course.html">Course map</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../experiments.html">Experiment finder</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
@@ -768,6 +811,64 @@ With these paths A needs a timer advantage greater than
 lengths, fixed endpoints and successful reception at B. A busy
 channel could delay A. A longer frame would leave B less time.</p>
 </div>
+<p>Try 150 m of upward progress with a 300 m range, 50 m timer scale
+and sound speed 1,500 m/s. Check that the hold is 1.2 s. Double
+the scale, then set progress to zero. A node that cannot advance
+the packet declines to relay it. The vehicle displacement below is a
+separate estimate of how far a position could move between fixes.</p>
+<div class="mpe-panel" id="mpe-panel-dbr">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="dbr-r">Assumed DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
+      <input type="range" id="dbr-r" min="50" max="1000" step="10" value="300">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-prog">Depth progress (Δd) <span class="mpe-val" id="dbr-prog-val">150 m</span></label>
+      <input type="range" id="dbr-prog" min="0" max="300" step="5" value="150">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-delta">DBR timer scale (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
+      <input type="range" id="dbr-delta" min="10" max="200" step="5" value="50">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-c">Sound speed (c) <span class="mpe-val" id="dbr-c-val">1500 m/s</span></label>
+      <input type="range" id="dbr-c" min="1450" max="1550" step="5" value="1500">
+    </div>
+    <div class="mpe-control">
+      <label for="auv-v">AUV speed (v) <span class="mpe-val" id="auv-v-val">2.0 m/s</span></label>
+      <input type="range" id="auv-v" min="0" max="5" step="0.1" value="2.0">
+    </div>
+    <div class="mpe-control">
+      <label for="auv-dt">Sequential round span (ΔT) <span class="mpe-val" id="auv-dt-val">4.0 s</span></label>
+      <input type="range" id="auv-dt" min="0.5" max="15" step="0.5" value="4.0">
+    </div>
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">DBR holding time</div>
+      <div class="mpe-card-value" id="dbr-out-hold">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">One-way travel at range R</div>
+      <div class="mpe-card-value" id="dbr-out-prop">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">AUV travel during round</div>
+      <div class="mpe-card-value" id="auv-out-travel">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Distance from midpoint to either end</div>
+      <div class="mpe-card-value" id="auv-out-drift">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    The timer uses <code>2R(R − Δd)/(cδ)</code> for positive progress.
+    A relay cancels a pending copy only if it receives a qualifying packet
+    before sending. Allow for frame duration as well as propagation.
+    The snippet adjusts an existing DBR configuration. The packet and
+    the relay supply the two depths independently.
+  </div>
+</div>
 </section>
 <section id="configuring-the-holding-time-in-ardora">
 <h2>Configuring the holding time in ARDORA<a class="headerlink" href="#configuring-the-holding-time-in-ardora" title="Link to this heading">¶</a></h2>
@@ -943,5 +1044,6 @@ position estimate and target direction change eligibility.</p></li>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

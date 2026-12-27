@@ -234,7 +234,7 @@ application record. When changing a protection profile, inspect the
 ``IBundleSecurity`` boundary and verify which wire blocks may change at a
 relay.
 
-Run the paired examples in :doc:`/doc/src/users-guide/ch-bundles`. For focused
+Run the paired examples in :doc:`/doc/src/users-guide/scheduling`. For focused
 regression tests start with ``BundleScheduledRouting.test``,
 ``BundleScheduledRetention.test`` and ``BundleTcpSession.test`` in
 ``tests/protocol/dtn``. Use ``MarineAdaptiveBackhaul.test`` and

@@ -1,0 +1,79 @@
+69. Testing, verification and standards conformance
+===================================================
+
+A passing simulation shows that one run completed. It does not establish that
+the implementation conforms to a protocol or predicts the sea. Build an
+evidence chain from requirement to code to a test that can fail when the
+requirement is broken.
+
+For the access exercise, make a small table before coding. Probability zero
+must not start a transmission, while probability one starts at the first eligible
+boundary. An oversize packet is dropped, a stopped module has no active access
+timer, and two concurrent senders can collide. Identify the observable event
+for each claim. Check the existing ``tests/module/AcousticSlotConfiguration_1.test``
+and the acoustic example before writing overlapping tests. Add boundary and
+negative cases when an existing test does not cover the new behavior.
+
+Separate three kinds of evidence
+--------------------------------
+
+* **Functional verification** checks that the implementation follows its
+  stated rules. Use deterministic inputs and expected events, including
+  packet ownership, initialization errors and lifecycle transitions.
+* **Model validation** compares predictions with independent measurements or
+  a justified reference, with units, uncertainty and applicable conditions.
+  A synthetic link budget is not field validation.
+* **Standards conformance** maps each applicable normative requirement in a
+  specified edition to its implementation and a discriminating test. Mark
+  unsupported and untested requirements explicitly. Passing one example is
+  not conformance to a whole standard.
+
+For probabilistic decisions, first test the deterministic endpoints and
+seeded repeatability. Then use independent seeds and an appropriate interval
+for aggregate proportions. Do not select only favorable seeds. For two
+protocols use the same scenario and workload, document random-stream mapping,
+and check whether a supposed paired comparison actually shares the intended
+random inputs.
+
+Finally challenge the tests. Deliberately perturb a boundary or expected
+result in an isolated copy and confirm that the relevant check detects it.
+Review logs, configuration and source together. Record command, version,
+seed, result and any limitation so another contributor can reproduce the
+claim.
+
+A discriminating comparison
+---------------------------
+
+The out-of-tree extension gives a concrete test oracle. A report generated at
+3 s has its first ordinary slot at 4 s and its first even-numbered slot at
+6 s. On the checked reference setup, the ALOHA run starts at 4 s, the
+alternating run and the two-slot TDMA run start at 6 s, and all three sinks
+receive one report. A test should assert both the time and the delivered
+count. Merely checking that the process exits successfully would also pass
+if a configuration sent no traffic.
+
+Now deliberately change the extension's ``scheduleSlot(2, 0)`` to
+``scheduleSlot(2, 1)`` in a disposable copy. The expected start for the same
+input becomes 4 s. The even-slot assertion should fail. Restore the original
+before committing anything. This mutation checks whether the test is
+sensitive to the policy decision, although one mutation cannot prove the
+entire test suite is effective.
+
+The single-sender example does not test contention. Add a second sender with
+known geometry and inspect the arrival intervals at the sink. For equal path
+delays, two instances of the extension have the same eligible slots and can
+transmit simultaneously. A check must observe that both attempts occurred
+and separately observe the receiver's decision. Never infer a particular
+capture or collision outcome without examining the configured receiver.
+
+Exercise answer
+---------------
+
+A requirements table for this example should include the requirement,
+condition, expected event, source and test. For instance, the even-slot rule
+maps to ``scheduleSlot(2, 0)`` and a 6 s start for an input at 3 s. The table
+should say that the rule is a teaching policy with an ideal shared clock. It
+is not evidence of compliance with a named underwater access standard.
+
+Use :doc:`Appendix F <../appendices/f>` to check which edition and
+feature your test can support.

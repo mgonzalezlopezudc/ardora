@@ -194,3 +194,13 @@ Return to the first question in :doc:`network-at-sea`. What did the
 operator know, and when? You can now answer with the history of a
 particular reading, identify the part of its journey that used the
 battery and explain which change could get it to shore sooner.
+
+Where the design goes next
+----------------------------
+
+This concludes the fundamentals. Check the service calculation in
+:doc:`Appendix J <../appendices/j>`. In :doc:`the harbour study
+<../systems/50>` we put a vessel back in motion and ask which parts
+of its track a coast station can reconstruct. If you are developing a
+protocol, start with :doc:`the architecture <../development/60>` and
+take the comparison method with you.

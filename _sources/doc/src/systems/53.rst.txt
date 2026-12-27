@@ -1,0 +1,107 @@
+53. Collecting observations with autonomous vehicles
+====================================================
+
+A mobile collector trades a continuous infrastructure link for a route
+and a rendezvous. Its arrival time determines how long data wait. Its
+speed, link duration and queue determine how much can be collected. A
+route that reaches every station geometrically is insufficient if the
+vehicle cannot accept and carry the observations before their deadlines.
+
+The capstone experiment combines a fixed sensor and a vehicle, a buoy
+and a scheduled shore contact. The sensor samples at 1, 5, 9 and 13 s.
+The vehicle samples at 2.5, 7, 11.5 and 16 s. The buoy holds their eight
+readings until contact opens at 18 s. With one submission every 0.5 s,
+the eighth starts at 21.5 s: there are seven intervals between eight
+starts. It still needs time to cross the link.
+
+.. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
+   :width: 95%
+   :alt: Two sources produce readings before a scheduled shore contact.
+
+   A faster local transfer can reduce waiting at the buoy without changing
+   the time of the first shore contact.
+
+Turn a route into a collection budget
+-------------------------------------
+
+A collector's route affects which station is in range and for how long.
+For each proposed visit, compare the accumulated data volume with the
+usable contact duration after setup, guard time and protocol overhead.
+If the collector cannot empty the queue, specify which records leave first.
+A priority rule that sends a recent warning before a historical sample may
+improve a decision deadline while reducing completeness of the archive.
+The vehicle also needs sufficient battery to complete both the survey and
+its return, so communication and propulsion must share a mission budget.
+
+The capstone keeps the collection question bounded. Its vehicle is a
+moving source rather than a vehicle that physically tours and drains a
+network of seabed queues. The buoy collects both sources and stores their
+records for shore. This makes the example useful for separating local
+bearer choice from a later scheduled contact, but it cannot establish a
+collection route's coverage or capacity. The optical window and acoustic
+parameters are chosen inputs. The first three sensor readings can arrive
+at the buoy sooner with light, yet the shore still waits for the contact.
+
+The end-to-end outcome has several checkpoints: source acquisition, buoy
+admission, bundle submission and unique receipt at shore. Compare all of
+them before calling a run successful. Duplicate arrivals are not extra
+scientific samples. Likewise, a bundle admitted to a queue is not yet a
+delivered observation.
+
+Experiment
+----------
+
+From an activated checkout::
+
+   cd showcases/maritimecapstone
+   results=$(mktemp -d); echo "$results"
+   for cfg in HybridDtnPass AcousticOnlyDtnPass; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+   done
+   python3 analyze_capstone.py "$results"
+
+Use the :doc:`Chapter 49 ledger <../users-guide/monitoring-mission>`
+to recover the source of each record. The vehicle sends its own
+measurements in both runs. The counts alone supply no evidence that
+it collected anything from the fixed sensor.
+
+Turn the vehicle into a relay
+-----------------------------
+
+Start again at the checkout root. The following control gives the
+vehicle a gateway application. It holds position so that contact times
+can be varied without also changing the acoustic path.
+
+.. code-block:: bash
+
+   cd showcases/maritimeswarm
+   results=$(mktemp -d)
+   for cfg in ScheduledMule ScheduledMuleMissed; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+   grep -E 'dataMule.app\[0\] (accepted|submitted|queued) |shore.app\[1\] unique ' "$results"/*.sca
+
+Both runs admit three sensor records aboard the vehicle. With an
+offload window from 12 s up to 15 s, the vehicle submits all three
+and shore receives three. Move that window beyond the 28 s run and
+all three remain aboard. The vehicle has collected the data in
+both cases. Only one mission has returned them.
+
+For the next design, combine that distinction with a route budget.
+In the :doc:`collection planner </showcases/maritimeswarm/doc/index>`,
+require a vehicle to reach the site before the deadline and have
+energy for the return. Add the offload time separately. The planner
+does not include radio service in its travel calculation.
+
+Test the design
+---------------
+
+If the shore window closed at 21 s, how many submission starts
+fit under the same schedule? Explain why that number alone does not prove
+that all of those bundles arrive before closure.
+
+**Check your reasoning.** The contact excludes its closing instant.
+Six starts fit, at 18, 18.5, 19, 19.5, 20 and 20.5 s. These are paced
+UDP submissions by the buoy's bundle adapter. The buoy has already
+handed the records to its local bundle agent. Serialization and
+propagation still determine the final arrival times.

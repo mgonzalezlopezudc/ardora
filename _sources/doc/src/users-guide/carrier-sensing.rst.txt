@@ -63,6 +63,15 @@ periodic pair would hide the repeated collisions. Before using the
 :ref:`access calculator <maritime-explorer-mac>`, decide whether
 the senders in your experiment actually choose independent times.
 
+Set five competing sources to 0.08 attempts per second each.
+At 2 kbit/s, 100 bytes occupy 400 ms in this calculation. Check the
+overlap probability, then double the rate. Which time stays fixed?
+Compare the propagation delay with the guard interval. The reservation
+and pilot outputs refer to the alternatives in :doc:`scheduled-access`.
+
+.. raw:: html
+   :file: ../instruments/mac.html
+
 A controlled comparison
 -----------------------
 

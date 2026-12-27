@@ -9,7 +9,10 @@ percentage points** on average. Look for the run that gained 30 points.
 There isn’t one.
 
 Four sensors sent the same readings at the same times within each pair.
-Only the access rule changed. Before spending battery power on listening,
+Switching interfaces changes both access and frame length. At
+10 kbit/s the two-byte difference accounts for 1.6 ms of airtime.
+See :doc:`the experimental controls <../users-guide/controlled-experiments>`.
+Before spending battery power on listening,
 find out why a change that helped so much on one schedule did nothing on
 another.
 
@@ -21,7 +24,7 @@ A later start can give one sensor a chance to defer. In five
 comparisons, three pairs gained 50 points each and two gained
 nothing. To see the mechanism, move the start of one burst in
 :doc:`../users-guide/sharing`. Then compare how the
-:doc:`access protocols <../users-guide/ch-underwater>` react to a
+:doc:`access protocols <../users-guide/carrier-sensing>` react to a
 busy channel. Keep the application start times fixed when switching
 protocols within a pair.
 
@@ -70,3 +73,6 @@ For a missing observation at shore, trace the
 :doc:`gateway experiment </doc/project/guide/experiments>`.
 When a study leads to a model change, follow the
 :doc:`Contributor’s guide <../contributors-guide/index>`.
+
+Apply these methods to the :doc:`fleet study <../systems/58>` or the
+:doc:`two-sender experiment <../development/70>`.

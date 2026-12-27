@@ -80,6 +80,35 @@ the buoy also changes received powers in a real link. Here we only
 calculate *when* the waves overlap. Whether the receiver can recover
 either packet is a :doc:`separate question <reception>`.
 
+A Coruña — Two instruments and one receiver
+--------------------------------------------
+
+A second instrument, EPCO, now competes with E4CO. At **07:53**
+after the start, their direct paths to the ship are 856.0 and
+583.5 m. At 1,500 m/s the leading edges arrive 182 ms apart.
+Both frames last 932 ms. How much time do they share?
+
+.. video:: /showcases/underwater/coruna/doc/coruna-collection.mp4
+   :width: 100%
+   :playsinline:
+   :alt: The vessel hears overlapping acoustic reports, then collects the same measurements with the second transmission delayed.
+
+The overlap is about **750 ms**. At **0:09** of the video, watch
+the second sender hold its report for two seconds. It keeps its
+original sampling time. Pause at **0:31** and predict which readings
+still fail. Look for an obstructed path when the video reveals the
+result at **0:52**.
+
+Use :doc:`the two-station comparison
+</showcases/underwater/coruna/doc/collection>`. Staggering the
+bursts changes six deliveries into twelve out of fourteen. Only when
+the simulated wall is removed do all fourteen reach shore. Time
+separation cannot open an obstructed path. Keep the two effects
+separate when explaining the last two losses.
+
+Chart © Instituto Hidrográfico de la Marina. Noncommercial use only.
+Unsuitable for navigation.
+
 Exercises and next step
 -----------------------
 

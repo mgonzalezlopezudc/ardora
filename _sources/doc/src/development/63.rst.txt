@@ -1,0 +1,78 @@
+63. Developing a receiver and error model
+=========================================
+
+A receiver answers three distinct questions. Is reception possible, is it
+attempted, and does it succeed? Frequency compatibility and receiver state
+can prevent an attempt before noise or interference determines the outcome.
+For the access exercise, record these stages separately from a collision or
+application delivery. Otherwise a missing packet has several possible causes.
+
+``AcousticPerReceiver`` in ``src/ardora/physicallayer/wireless/acousticper``
+illustrates an empirical packet-error-rate (PER) model. It checks metadata
+against the configured profile, payload, bitrate and SNIR statistic at
+initialization. Reception compatibility also checks the transmission's frame
+length, band and phase durations. The paired medium authorizes the committed
+whole-signal decision. Ordinary decision queries are rejected. This design
+prevents repeated observations from drawing multiple independent outcomes for
+the same reception.
+
+For an attempted reception the receiver looks up PER from the selected SNIR
+statistic. PER zero succeeds without a random draw. PER one fails. An interior
+value is sampled once. It records attempt, failure and out-of-range counts
+and attaches the predicted packet error rate to the result. Those counters
+help distinguish a model extrapolation problem from a protocol problem. The
+special two-band mode has additional fixed profile requirements. It should
+not be treated as a general frequency-selective decoder.
+
+Design and verify a new curve
+-----------------------------
+
+State whether the curve is measured or simulated, its frame size, modulation,
+frequency, bandwidth, SNIR definition and interpolation and endpoint rules.
+Do not apply a curve calibrated for one frame length to arbitrary packets
+without a justified transformation. Test metadata mismatches, exact table
+knots, values outside the domain, PER 0 and 1, and repeatability with a fixed
+seed. For interior PER, check a confidence interval over independent trials.
+One successful packet cannot validate a probability.
+
+In the running example first make the link strong and send one packet so a
+receiver failure is easy to recognize. Then add a controlled interfering
+sender and compare the receiver's decision with the arrival intervals. Two
+transmitters starting together need not overlap at every receiver when their
+propagation delays differ. Explain precisely which receiver and which interval
+was examined.
+
+Follow a decision through an experiment
+----------------------------------------
+
+For a fixed link, first list the outcomes that a packet can encounter. A
+receiver may be on the wrong band, disabled, busy, below sensitivity, or
+subject to interference. The selected receiver may reject the transmission
+before it evaluates an error probability. Record attempted and successful
+receptions separately so that the denominator for a failure ratio is clear.
+An application delivery ratio has a different denominator and includes all
+losses before and after the radio.
+
+In the alternate access run, the radio begins transmitting at 6 s. The
+configured reference receiver delivers the one report in the checked run.
+A later start by itself says nothing about receiver quality. If a second
+sender is added, determine its signal's arrival interval at the sink and
+inspect the actual receiver and medium model. Whether overlapping signals
+cause failure depends on that model's power and interference treatment, not
+on an abstract rule that every overlap must fail.
+
+Suppose a calibrated table gives PER 0.2 at one SNIR. The prediction says
+that, under its calibration assumptions, repeated comparable attempts have a
+20 percent failure probability. It does not mean exactly two of every ten
+packets fail, and it does not license a prediction outside the table's
+calibrated frame and channel conditions. ``AcousticPerReceiver`` counts
+lookups outside the table range, making that limitation observable.
+
+Exercise answer
+---------------
+
+With PER zero, a compatible attempted reception succeeds. With PER one, it
+fails. An incompatible frame may not be attempted at all, so it must not be
+counted as a sampled PER failure. For an interior value, repeat independent
+trials and report the count and interval as well as the seed setup. Check that
+asking for a result twice does not consume two draws or change the result.

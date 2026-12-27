@@ -110,7 +110,7 @@ chosen threshold. A burst that clears the threshold can still be lost
 to interference.
 
 For an illustrative acoustic link, use the same simplified loss model
-as :doc:`ch-acoustic`. Measure distances from a 1 m reference, choose
+as :doc:`acoustic-loss`. Measure distances from a 1 m reference, choose
 spreading factor 1.5 and assume 12 kHz sound. At 1 km, spreading costs
 :math:`10(1.5)\log_{10}(1000/1) = 45` dB. The model's absorption
 coefficient is about 1.645 dB/km, adding 1.64 dB over the 999 m beyond

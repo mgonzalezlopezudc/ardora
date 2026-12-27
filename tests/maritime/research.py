@@ -20,7 +20,7 @@ from evidence import digest
 from execution import execute_isolated
 
 FAMILY = ("ais", "acoustic", "dtncollection", "janus", "maritime", "underwater", "vdes", "scheduledobservation",
-          "nativeocean", "coastalchannel", "oceannavigation", "observatoryiii")
+          "nativeocean", "coastalchannel", "oceannavigation", "observatoryiii", "nativeobservatory")
 
 
 def sequential_interval(values, minimum, maximum, groups=1, alpha=0.05):

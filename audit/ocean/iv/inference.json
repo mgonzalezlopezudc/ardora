@@ -1,0 +1,67 @@
+{
+  "contrasts": [
+    {
+      "direction": "unresolved",
+      "high": 0.9666819142062274,
+      "low": -0.24224476383971505,
+      "mean": 0.3622185751832562,
+      "metric": "fresh",
+      "minus": 0,
+      "policy": 1
+    },
+    {
+      "direction": "unresolved",
+      "high": 0.8118433785677244,
+      "low": -0.39708329947821813,
+      "mean": 0.2073800395447531,
+      "metric": "fresh",
+      "minus": 1,
+      "policy": 2
+    },
+    {
+      "direction": "unresolved",
+      "high": 0.719278153837786,
+      "low": -0.4896485242081564,
+      "mean": 0.11481481481481481,
+      "metric": "hits",
+      "minus": 0,
+      "policy": 1
+    },
+    {
+      "direction": "unresolved",
+      "high": 0.6937225982822305,
+      "low": -0.515204079763712,
+      "mean": 0.08925925925925926,
+      "metric": "hits",
+      "minus": 1,
+      "policy": 2
+    },
+    {
+      "direction": "lower",
+      "high": -0.3955366609770288,
+      "low": -1,
+      "mean": -1.0,
+      "metric": "offline",
+      "minus": 0,
+      "policy": 1
+    },
+    {
+      "direction": "unresolved",
+      "high": 0.6044633390229712,
+      "low": -0.6044633390229712,
+      "mean": 0.0,
+      "metric": "offline",
+      "minus": 1,
+      "policy": 2
+    }
+  ],
+  "coverageAtTwoPercent": 0.978282165456382,
+  "familyMissBoundOnTestDistributions": 0.0019494853913784027,
+  "interruptions": 1,
+  "minimumGridCoverage": 0.9536656423915207,
+  "outage95": [
+    0.0008435709266305098,
+    0.17216945563341263
+  ],
+  "trials": 30
+}

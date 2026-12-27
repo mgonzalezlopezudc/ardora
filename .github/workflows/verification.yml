@@ -322,12 +322,17 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
-            tests/maritime/maritime.py ocean observatoryiii --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
+            tests/maritime/maritime.py ocean observatoryiii observatoryiv --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
       - uses: actions/upload-artifact@v7
         if: always() && matrix.shard != 2
         with:
           name: ocean-${{ matrix.mode }}
           path: |
+            ${{ runner.temp }}/ocean/nativeobservatory.log
+            ${{ runner.temp }}/ocean/nativeobservatory/sites.csv
+            ${{ runner.temp }}/ocean/observatoryiv.log
+            ${{ runner.temp }}/ocean/observatoryiv/runs.csv
+            ${{ runner.temp }}/ocean/observatoryiv/calibration/results.json
             ${{ runner.temp }}/ocean/observatoryiii.log
             ${{ runner.temp }}/ocean/observatoryiii/controls.csv
             ${{ runner.temp }}/ocean/observatoryiii/path/results.json
@@ -521,7 +526,8 @@ jobs:
           path: measurements
       - name: Compare release and debug underwater results
         run: |
-          for f in ocean.json observatoryiii/controls.csv observatoryiii/path/results.json; do
+          for f in ocean.json observatoryiii/controls.csv observatoryiii/path/results.json \
+                   nativeobservatory/sites.csv observatoryiv/runs.csv observatoryiv/calibration/results.json; do
             diff -u "measurements/ocean-release/$f" "measurements/ocean-debug/$f"
           done
       - uses: actions/cache/restore@v5

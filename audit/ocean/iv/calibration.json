@@ -1,0 +1,121 @@
+{
+  "alpha": 0.05,
+  "centers_db": [
+    -2.0,
+    0.0,
+    2.0
+  ],
+  "collection": "u59-synthetic-v1",
+  "controls": {
+    "duplicate_offer": "duplicate offer",
+    "duplicate_outcome": "duplicate outcome",
+    "group_bound_controls": {
+      "10_groups_half_width": 0.4892592228452135,
+      "239_groups_half_width": 0.10007833482854563,
+      "240_groups_half_width": 0.0998696206601183,
+      "300_groups_residual_0.02_rejected": true
+    },
+    "missed_detection_control": {
+      "attempt_failure_rate": 0.4,
+      "attempts": 100,
+      "decodes": 60,
+      "detected_only_failure_rate": 0.25,
+      "detections": 80
+    },
+    "missing_bin": "insufficient bin support",
+    "missing_outcome": "missing or unexpected outcome",
+    "missing_statistic": "invalid statistic",
+    "split_leak": "invalid or leaking group split",
+    "unknown_eligibility": "unknown eligibility",
+    "unknown_outcome": "missing eligible outcome",
+    "wrong_profile": "profile mismatch"
+  },
+  "edges_db": [
+    -3.0,
+    -1.0,
+    1.0,
+    3.0
+  ],
+  "field_screen": {
+    "best_half_width": 0.27350422022515386,
+    "candidate": "SODAC JANUS MF, optimistic 80 independent cycles",
+    "maximum_holdout_groups": 32,
+    "minimum_per_bin": 240,
+    "status": "blocked before decoding; no field outcomes inspected"
+  },
+  "kind": "synthetic only; no empirical profile",
+  "seed": 5901,
+  "sha256": {
+    "inventory.json": "5da327a6cc9e9fd4db7f87126e054a0b43faa2986b78bf0e5df008c9ee13afb5",
+    "outcomes.json": "f2cc86efd7c1f6f3f09cfe19a9f8f4ebaa5660b22e16c186240ebc0d22e7156e"
+  },
+  "synthetic": {
+    "bins": [
+      {
+        "bin": 0,
+        "calibration_attempts": 1260,
+        "calibration_failure_rate": 0.6515873015873016,
+        "effective_groups": 839.9999999999999,
+        "half_width": 0.05338255769389187,
+        "holdout_attempts": 840,
+        "holdout_failure_rate": 0.6392857142857142,
+        "holdout_groups": 840,
+        "interval": [
+          -0.06568414499547919,
+          0.04108097039230456
+        ],
+        "mean_prediction": 0.6515873015873016,
+        "residual": -0.012301587301587317
+      },
+      {
+        "bin": 1,
+        "calibration_attempts": 1260,
+        "calibration_failure_rate": 0.3603174603174603,
+        "effective_groups": 839.9999999999999,
+        "half_width": 0.05338255769389187,
+        "holdout_attempts": 840,
+        "holdout_failure_rate": 0.37857142857142856,
+        "holdout_groups": 840,
+        "interval": [
+          -0.03512858943992364,
+          0.0716365259478601
+        ],
+        "mean_prediction": 0.3603174603174603,
+        "residual": 0.018253968253968234
+      },
+      {
+        "bin": 2,
+        "calibration_attempts": 1260,
+        "calibration_failure_rate": 0.14444444444444443,
+        "effective_groups": 839.9999999999999,
+        "half_width": 0.05338255769389187,
+        "holdout_attempts": 840,
+        "holdout_failure_rate": 0.14523809523809525,
+        "holdout_groups": 840,
+        "interval": [
+          -0.05258890690024105,
+          0.05417620848754269
+        ],
+        "mean_prediction": 0.14444444444444443,
+        "residual": 0.0007936507936508153
+      }
+    ],
+    "counts": {
+      "decoded": 3866,
+      "detected": 5978,
+      "eligible": 6300,
+      "ineligible": 2100,
+      "missed_detections": 322,
+      "scheduled": 8400
+    },
+    "equivalent_on_synthetic_mix": true,
+    "excluded_holdout_outer_half_bins": 0,
+    "groups": {
+      "calibration": 1260,
+      "holdout": 840
+    },
+    "holdout_brier": 0.1968279163517259,
+    "holdout_constant_brier": 0.23739341003891265
+  },
+  "tolerance": 0.1
+}

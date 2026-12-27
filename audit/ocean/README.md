@@ -10,6 +10,8 @@ and [30-day fleet study](deployment.md).
 
 For phases 11–15 see the [packet deployment and qualification decisions](iii/README.md).
 
+For phases 16–20 see the [90-day autonomy study](iv/README.md).
+
 The original review below retains the earlier build hashes.
 
 The review targets the U17–U30 worktree over a10da33c, including untracked

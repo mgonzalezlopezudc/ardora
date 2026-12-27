@@ -293,3 +293,9 @@ done
 cmp "$work"/{release,debug}/observatoryiii/controls.csv
 cmp "$work"/{release,debug}/observatoryiii/path/results.json
 ```
+
+## Observatory IV
+
+Select `observatoryiv` for the eight native contact cases and the three-day
+autonomy comparison. The [reproduction guide](../../showcases/observatoryiv/README.md)
+also covers the separate 90-day study and its independent scorer.

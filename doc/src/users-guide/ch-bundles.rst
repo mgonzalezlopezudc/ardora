@@ -3,6 +3,11 @@
 40. Delay-tolerant networking and the Bundle Protocol
 =====================================================
 
+.. image:: ../chapter-art/users-guide/bundle-relay.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A survey launch passes behind a rocky headland, carrying stored readings out of contact with the buoy.
+
 A survey vessel takes a reading aboard at 5 s. The crew expects
 radio contact at 25 s. What must the vessel keep when the link
 to the buoy closes? It needs the bytes, a destination it can use

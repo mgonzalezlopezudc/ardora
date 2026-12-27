@@ -1,6 +1,11 @@
 53. Collecting observations with autonomous vehicles
 ====================================================
 
+.. image:: ../chapter-art/systems/vehicle-collection.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: An autonomous vehicle pauses above a sensor to collect its observations.
+
 Shore receives eight readings after a vehicle survey. Which of
 them did the vehicle collect from other instruments? The answer changes
 what we know about the route. We will first track a vehicle's own
@@ -31,9 +36,11 @@ the shore contact still opens at 18 s.
 A vehicle that collects *other instruments' readings* has an extra
 constraint. Suppose it can spend 12 s beside a station and needs
 2 s to set up the link. At a useful data rate of 100 bytes/s, the
-visit can transfer at most 1,000 bytes. If 1,200 bytes are waiting,
-which 200 should stay behind? An alarm service and an archive might
-give different answers. This is a planning example. The two runs
+visit can transfer at most 1,000 bytes of useful data. If 1,200 bytes
+are waiting, at least 200 bytes must stay behind. If records cannot be
+split, their sizes may leave some of the capacity unused. An alarm
+service and an archive might choose different records to carry first.
+This is a planning example. The two runs
 below let us isolate the wait for shore.
 
 Experiment

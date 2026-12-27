@@ -3,6 +3,11 @@
 12. Maritime information services and navigational warnings
 ===========================================================
 
+.. image:: ../chapter-art/users-guide/maritime-services.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A buoy tender works alongside a red navigation buoy as seen from the bridge of an approaching vessel.
+
 The :doc:`satellite chapter <satellite>` followed a transfer until a
 message reached its destination. On the bridge of a ship, a more
 difficult question remains. What should the crew believe now?
@@ -314,5 +319,6 @@ caller uncertain even though the other ship acted.
 
 So far we have used the buoy as a marker for ships. Now hang a
 hydrophone beneath it. If two copies of a signal arrive less than a
-millisecond apart, did the sender transmit twice? In :doc:`water-column`
-we use the shape of the sea surface to account for a second arrival.
+millisecond apart, did the sender transmit twice? Start with the
+:doc:`water-column` to see how sound bends, then use the surface
+reflection in :doc:`multipath` to account for a second arrival.

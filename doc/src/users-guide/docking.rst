@@ -1,6 +1,11 @@
 36. Energy management, rendezvous and docking
 =============================================
 
+.. image:: ../chapter-art/users-guide/docking.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A yellow survey vehicle approaches the open guide funnel of an underwater charging dock.
+
 A vehicle has enough energy to reach a survey site but may not have
 enough to return. A dock reservation can change the plan, yet a granted
 berth is not energy in the battery. Follow the request, lease, approach,

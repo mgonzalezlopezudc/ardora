@@ -1,6 +1,11 @@
 46. Designing controlled simulation experiments
 ===============================================
 
+.. image:: ../chapter-art/users-guide/controlled-experiments.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Four matching sensors on the seabed face one buoy in a sheltered, sunlit inlet.
+
 Four seabed instruments send regular reports to a single buoy.
 One loses half its reports when a neighbour starts at nearly the
 same time. Should all four listen before transmitting? Before you

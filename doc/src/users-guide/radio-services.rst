@@ -1,6 +1,11 @@
 7. Maritime radio services and spectrum organization
 ====================================================
 
+.. image:: ../chapter-art/users-guide/radio-services.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A ferry approaches a Galician harbour with a tug nearby and a coastal radio tower on the hill.
+
 A ferry approaching port has three jobs. It should announce its position
 to nearby vessels, arrange a conversation with one ship and receive a
 file from the coast station. The antenna has a clear path to all of

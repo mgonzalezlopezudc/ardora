@@ -1,6 +1,11 @@
 31. Localization from multiple measurements
 ===========================================
 
+.. image:: ../chapter-art/users-guide/localization.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: An underwater vehicle hovers among four acoustic reference stations at different heights.
+
 Each measured range constrains a vehicle to a sphere around a surveyed
 anchor. With multiple anchors, the position estimate is a point that best
 agrees with the spheres. Measurement errors generally prevent a perfect
@@ -18,13 +23,14 @@ the position satisfies
 
 .. math::
 
-   \left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4
+   \left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N, \quad N \ge 4.
 
 Why use four noncoplanar anchors? A point and its reflection across
 the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. If the
-vehicle moves between replies, the ranges may describe different
-positions. Test the geometry first, then introduce motion.
+anchor outside that plane distinguishes the two positions. This assumes
+the anchor coordinates and ranges are known. With noisy measurements,
+look for a best fit. If the vehicle moves between replies, the ranges may
+describe different positions. Test the geometry first, then introduce motion.
 
 The resulting position estimate is called a **fix**.
 Even four anchors can give a poor fix. Picture all four nearly

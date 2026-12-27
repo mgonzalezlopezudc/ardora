@@ -1,6 +1,11 @@
 33. Vehicle motion and environmental disturbances
 =================================================
 
+.. image:: ../chapter-art/users-guide/vehicle-motion.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A yellow autonomous vehicle crosses a tidal stream above a reef with kelp leaning in the current.
+
 The propeller moves a vehicle through the water. The current
 moves that water relative to the seabed. Add those two velocities
 to predict the vehicle's motion over the ground.

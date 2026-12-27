@@ -1,6 +1,11 @@
 45. Choosing the appropriate level of model fidelity
 ====================================================
 
+.. image:: ../chapter-art/users-guide/fidelity.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A rocky headland hides one vessel from a radio mast while another crosses open water below it.
+
 A colleague wants to know whether a new mast will improve reception on
 the far side of the harbour. You have a detailed model of the receiver,
 a chart of the coast and a day of computing time. Which would you use

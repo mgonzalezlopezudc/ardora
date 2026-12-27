@@ -1,6 +1,11 @@
 44. End-to-end reliability and delivery confirmation
 ====================================================
 
+.. image:: ../chapter-art/users-guide/confirmation.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A coastal laboratory operator checks a receiver as a survey ship transmits from outside the harbour.
+
 The vessel reports two successful transmissions. The laboratory has
 no file. Before changing the radios, write the event that caused each
 success counter to advance. Which of those events required the

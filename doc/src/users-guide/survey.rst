@@ -1,6 +1,11 @@
 34. Autonomous survey missions
 ==============================
 
+.. image:: ../chapter-art/users-guide/survey.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A survey vehicle passes just beside a seabed sampling station, illuminating the sand with its lamps.
+
 A controller declares a sampling site reached. The evaluator finds the
 vehicle outside the requested radius. Which result counts? Record both.
 The declaration explains the controller's action, while true distance

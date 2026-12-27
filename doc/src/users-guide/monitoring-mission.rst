@@ -1,6 +1,11 @@
 49. A complete maritime monitoring mission
 ==========================================
 
+.. image:: ../chapter-art/users-guide/monitoring-mission.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A fixed probe and a passing survey vehicle share a buoy that can relay readings to a coastal laboratory.
+
 A coastal laboratory has one instrument on the seabed and another
 on a passing vehicle. Both send measurements to a buoy. The laboratory
 already has acoustic and optical modems at the fixed instrument and

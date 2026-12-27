@@ -1,6 +1,11 @@
 11. Maritime satellite communications
 =====================================
 
+.. image:: ../chapter-art/users-guide/satellite-pass.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A low-orbit satellite passes over the Atlantic and the Galician coast as the sun rises.
+
 A satellite rises above a ship's horizon. Is there enough time to upload
 a survey file before it sets? Predict the answer from geometry first. Then
 account for the bulletin, grant, transmission and acknowledgment. Visibility
@@ -112,7 +117,8 @@ waiting for allocations or acknowledgments reduces that time again.
 
 Raise the minimum elevation from 10° to 20° while keeping the orbit
 at 600 km. Which ends of the pass disappear? The model assumes an
-overhead crossing. It treats equally spaced satellites as a timing
+overhead crossing, so the low-elevation intervals at both the beginning
+and end disappear. It treats equally spaced satellites as a timing
 exercise. Use the pacing control to see how many submissions could
 start during one window. A start still needs a working onward link.
 

@@ -3,6 +3,11 @@
 47. Comparing simulation results with field measurements
 ========================================================
 
+.. image:: ../chapter-art/users-guide/measured-links.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A technician lowers an instrument from a survey vessel to measure the water column.
+
 Suppose a model reproduces the typical signal level across a stretch
 of sea to within a decibel. Would you trust it to predict how often a
 weak, distant transmitter interferes with a ship?

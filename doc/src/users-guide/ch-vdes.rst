@@ -51,6 +51,8 @@ in the same listening band. Look for different evidence in each case.
    Start with the vessel near the coast. It can hear the shore
    station's schedule. Now move offshore. A ship can still talk to
    a neighbour even when shore has disappeared below the horizon.
+   A passing satellite can offer another path. In :doc:`satellite`
+   you will check how much of a pass the ship can actually use.
 
 .. figure:: maritime/vdes-architecture.svg
    :width: 100%

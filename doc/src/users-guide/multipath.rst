@@ -1,6 +1,11 @@
 15. Refraction, reflection and multipath
 ========================================
 
+.. image:: ../chapter-art/users-guide/multipath.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A direct sound path and a longer surface reflection connect two underwater instruments.
+
 A transmitter can send one pulse while a hydrophone hears several
 arrivals. Different path lengths produce different delays. The delays
 and relative amplitudes also shape the frequency response seen by a
@@ -29,7 +34,8 @@ the receiver is :math:`\sqrt{150^2+20^2}=151.327` m. The reflected
 pulse travels just 1.327 m farther. Its **excess delay** relative
 to the direct pulse is about **0.885 ms**.
 
-Which time matters? The 100 ms determines when the first energy can
+At an assumed sound speed of 1,500 m/s, the direct 150 m path takes
+100 ms. Which time matters? That 100 ms determines when the first energy can
 reach the receiver. The 0.885 ms tells you how far one copy of
 the signal trails the other. At 100 symbols/s that is less than a
 tenth of a symbol. At 1,000 symbols/s the delay is nearly one symbol
@@ -76,9 +82,10 @@ Try moving both instruments deeper in the :ref:`echo experiment
 before touching the slider.
 
 
-At 20 m the spacing should be about 286 Hz. Turn the reflected
-amplitude down to zero. The geometric delay survives, but you can no
-longer infer it from a ripple in received power.
+At 20 m depth the longer reflected path increases the excess delay,
+so the minima move closer together. Their spacing falls to about
+286 Hz. Turn the reflected amplitude down to zero. The geometric delay
+survives, but you can no longer infer it from a ripple in received power.
 
 .. raw:: html
    :file: ../instruments/echo.html

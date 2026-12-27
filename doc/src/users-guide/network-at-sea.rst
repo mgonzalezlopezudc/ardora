@@ -1,9 +1,10 @@
 1. A network at sea
 ====================
 
-.. image:: ../chapter-art/photorealistic/three-experiments-at-sea.svg
+.. image:: ../chapter-art/users-guide/network-at-sea.webp
+   :class: chapter-art
    :width: 100%
-   :alt: A ship reports its position. A buoy collects data and waits to send it to shore.
+   :alt: A seabed instrument sends sound to a buoy while a ferry crosses the bay towards a coastal laboratory.
 
 The laboratory has received two of the three temperature readings it
 expected from an instrument on the seabed. A colleague suggests increasing

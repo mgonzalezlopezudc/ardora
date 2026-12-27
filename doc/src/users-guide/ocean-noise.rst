@@ -1,6 +1,11 @@
 16. Ambient noise and interference
 ==================================
 
+.. image:: ../chapter-art/users-guide/ocean-noise.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A hydrophone hangs below the foaming wake of a passing cargo ship as a squall sweeps across the sea.
+
 A receiver hears the wanted signal together with background noise and
 other transmissions. Compare powers in the same bandwidth and at the
 same receiver reference point before forming a ratio.

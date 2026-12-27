@@ -1,6 +1,11 @@
 28. Reliability, retransmissions and energy consumption
 =======================================================
 
+.. image:: ../chapter-art/users-guide/reliability.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A battery-powered seabed instrument sends another pulse toward a buoy in rough water.
+
 A retry can recover a lost reading, but it also consumes time and energy.
 A receiver can get the same reading twice when its acknowledgement is lost.
 Count unique readings at the destination separately from frames transmitted,

@@ -9,10 +9,10 @@
    :width: 100%
    :alt: A seabed instrument sends sound and light to a vehicle.
 
-A communication link must carry a whole frame, not just its leading
-edge. In the sketch, at 1 s a seabed sensor starts sending a 72-byte reading. A buoy
-150 m overhead begins to hear it at 1.100 s, but cannot yet read the
-complete message because most of it is still leaving the sensor.
+At 1 s a seabed sensor starts sending a 72-byte reading. A buoy
+150 m overhead begins to hear it at 1.100 s. How long must the
+buoy wait for the rest of the message? At that instant the sensor
+has only just finished sending the preamble.
 
 Transmission time and propagation delay
 ---------------------------------------
@@ -154,39 +154,44 @@ For three states the calculation is
 Use the electrical power drawn by the modem. The acoustic power
 emitted into the water describes the signal reaching other nodes.
 
-Choose a reception model
-------------------------
+What determines whether the packet arrives intact?
+--------------------------------------------------
 
-A sensitivity threshold can rule out a weak signal, while an SNIR
-threshold adds a rule for noise and interference. A packet error rate
-(PER) table instead gives a probability of failure under specified
-conditions. None of these alone reconstructs a waveform or guarantees
-that an unrepresented modem would perform the same way. Match the
-receiver model to the question your simulation asks:
+A signal can reach the buoy and still be too weak to decode.
+Even a strong signal can be lost when another transmission
+overlaps it. The **signal-to-noise-and-interference ratio** (SNIR)
+compares the wanted signal power with the combined power of noise
+and interference. A receiver can use a threshold on that ratio
+or use it to look up a packet error rate (PER).
 
 .. figure:: maritime/acoustic-model-selection.svg
    :width: 100%
    :align: center
-   :alt: Two-column selection diagram pairing analytical, imported stationary, and mobile/BELLHOP channel models with dimensional threshold, fixed modem timing, and sampled PER reception models.
+   :alt: Three ways to obtain the channel gain and delay, alongside examples of threshold reception, fixed modem airtime and a packet error table.
 
-   How ARDORA composes underwater acoustic experiments: pick a channel model
-   for gain, delay, and noise (left), then pair it with the reception model
-   that matches your study's fidelity needs (right).
+   Start on the left. Where will the gain and travel time come
+   from? Then look on the right. Do you need to predict decoding
+   or to reproduce the time a particular modem occupies the channel?
 
-* **Sensitivity and interference studies:** Use the dimensional threshold
-  receiver (``AcousticThreshold``). Before tuning SNIR thresholds, verify that
-  the transmitted signal band actually overlaps the receiver's listening band.
-* **Fixed modem timing studies:** Run
-  ``Quiet`` in ``showcases/acousticmodems``. The 32-byte modem service occupies
-  3.9 s on the channel, while the cycle initiation interval sits outside that
-  packet duration. A timing model alone isolates latency and scheduling; it
-  makes no claim about bit-error probability.
-* **Sampled packet error rates (PER):** Use ``AcousticPer`` with a matched
-  profile and empirical or synthetic PER lookup table, or use
-  ``AcousticChannelImportPer`` (:ned:`ImportedAcousticPerMedium`) to combine
-  imported channels with table-driven PER sampling. Always verify that frame
-  length, center frequency, bandwidth, profile ID, and the chosen SNIR
-  statistic (frame-mean vs. frame-minimum SNIR) match the table's definition.
+**To study interference**, start with :ned:`AcousticReceiver`.
+First check that the signal falls in the listening band and meets
+the sensitivity requirement. Then compare its SNIR with the
+decoding threshold. A separate energy threshold determines when
+the receiver reports a busy channel. Hearing activity and decoding
+a packet are two different decisions.
+
+**To study scheduling**, run ``Quiet`` in ``showcases/acousticmodems``.
+The :ned:`FixedAcousticModemRadio` example occupies the channel for
+3.9 s per 32-byte service unit. The interval between the starts
+of successive modem cycles is a separate setting. Knowing the
+airtime alone tells us nothing about the chance of a decoding error.
+
+**To study the probability of loss**, use :ned:`AcousticPerReceiver`
+with :ned:`AcousticPerMedium`. For a replayed channel, see
+:ned:`ImportedAcousticPerMedium`. Match the frame length, centre
+frequency, bandwidth and profile ID to the PER table. Check whether
+it expects the minimum or the mean SNIR over the frame. A short
+burst of interference can lower the minimum much more than the mean.
 
 Follow the :doc:`receiver validation guide
 <../researchers-guide/validation>` or run ``SyntheticPer01`` in

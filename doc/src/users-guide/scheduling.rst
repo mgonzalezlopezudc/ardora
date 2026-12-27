@@ -1,6 +1,11 @@
 41. Scheduling contacts and selecting routes
 ============================================
 
+.. image:: ../chapter-art/users-guide/scheduling.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Two vessels on different courses pass a moored buoy near the entrance to a winding Galician harbour.
+
 A vessel is alongside the buoy now. Its next chance to send to shore
 may be too late. Would you still pay for an acoustic upload? Work
 backwards from the delivery deadline and ask what the buoy actually
@@ -131,8 +136,8 @@ the same contact-plan CSV relative to the run directory. The first two rows of
 Read that row as a prediction. A 59-byte bundle plus 28 bytes of
 UDP and IPv4 headers takes 696 microseconds to serialize at 1 Mbit/s.
 Start at 5 s and add 1 ms of one-way travel. The planner predicts
-arrival at **5.001696 s**. A relay contact that ended at 5.001 s
-would already be gone. A route search has to compare arrival with
+arrival at **5.001696 s**. An onward contact from the relay that ended
+at 5.001 s would already be gone. A route search has to compare arrival with
 the next window, even when both links appear on the map.
 
 Follow these modeling rules when authoring contact plans:

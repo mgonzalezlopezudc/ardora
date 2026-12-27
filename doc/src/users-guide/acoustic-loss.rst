@@ -1,6 +1,11 @@
 14. Underwater acoustic propagation
 ===================================
 
+.. image:: ../chapter-art/users-guide/acoustic-loss.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Spreading sound fronts fade between a yellow acoustic beacon and a distant receiver in open water.
+
 Sound spreads as it travels and water absorbs some of its energy. A
 loss budget predicts the received level along a specified path. It does
 not determine whether the modem decodes the resulting frame.
@@ -52,7 +57,9 @@ costs 45 dB. Absorption adds about 1.645 dB/km over 999 m, giving
 **46.64 dB** in total (46.6 dB on the display). Doubling the distance adds about 4.52 dB of
 spreading and another 1.645 dB of absorption. Which term would you
 expect to dominate after several more doublings?
-
+At a fixed frequency, absorption loss in decibels grows linearly with
+distance. Spreading loss grows logarithmically, so absorption eventually
+dominates if the same model still applies at that range.
 
 Keep the carrier at 12 kHz. Change only the distance from 1,000 to
 2,000 m, then restore it. Record the transmission loss and travel time

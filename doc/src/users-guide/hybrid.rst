@@ -1,6 +1,11 @@
 19. Choosing between acoustic and optical links
 ===============================================
 
+.. image:: ../chapter-art/users-guide/hybrid.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A vehicle moves above the optical beam from a seabed instrument while a sound pulse spreads toward it.
+
 A higher bit rate does not by itself determine which link delivers
 more useful data. Compare the same observations over the same time
 interval, including failed contacts, listening and retransmissions.

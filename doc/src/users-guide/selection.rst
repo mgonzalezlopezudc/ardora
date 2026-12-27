@@ -1,6 +1,11 @@
 42. Selecting among multiple communication technologies
 =======================================================
 
+.. image:: ../chapter-art/users-guide/selection.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: An underwater vehicle faces an instrument with an optical port and an acoustic transducer amid drifting particles.
+
 A vehicle can send the same record by sound or light. The acoustic
 link succeeds more often in the model. The optical transmitter needs
 less energy. Which would you choose for a battery-powered survey?
@@ -136,6 +141,17 @@ a positive history limit and record lifetime.
 In ``showcases/maritimegatewayvde/adaptive``, start with ``ShoreSat``
 for one satellite transfer. Then run ``WeightedEnergy`` to see what
 happens when a second reading arrives while the first is in flight.
+From an activated release environment, keep the captures together in
+a fresh directory::
+
+   cd showcases/maritimegatewayvde/adaptive
+   results=$(mktemp -d); echo "$results"
+   for cfg in ShoreSat WeightedEnergy; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+
+The recorder writes ``ShoreSat.csv`` and ``WeightedEnergy.csv`` in that
+directory, alongside the simulation results.
 Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
 1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
 7 means all three are locally ready. The deadline check comes next.

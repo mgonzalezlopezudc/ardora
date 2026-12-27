@@ -1,18 +1,18 @@
 69. Testing, verification and standards conformance
 ===================================================
 
-A passing simulation shows that one run completed. It does not establish that
-the implementation conforms to a protocol or predicts the sea. Build an
-evidence chain from requirement to code to a test that can fail when the
-requirement is broken.
+A broken access rule can still deliver every report in a
+single-sender test. If the radio starts at 4 s instead of 6 s,
+the sink receives the right payload at the wrong time. What would
+a test have to record to catch that error?
 
-For the access exercise, make a small table before coding. Probability zero
-must not start a transmission, while probability one starts at the first eligible
-boundary. An oversize packet is dropped, a stopped module has no active access
-timer, and two concurrent senders can collide. Identify the observable event
-for each claim. Check the existing ``tests/module/AcousticSlotConfiguration_1.test``
-and the acoustic example before writing overlapping tests. Add boundary and
-negative cases when an existing test does not cover the new behavior.
+Keep the two implementations separate. In slotted ALOHA the
+probability controls whether a ready sender tries an eligible
+slot. Test zero and one first. In the alternating MAC the slot
+index determines eligibility. Both inherit frame-size and timer
+checks from the same base. Inspect
+``tests/module/AcousticSlotConfiguration_1.test`` before adding
+cases for oversized packets or a stopped module.
 
 Separate three kinds of evidence
 --------------------------------
@@ -41,10 +41,10 @@ Review logs, configuration and source together. Record command, version,
 seed, result and any limitation so another contributor can reproduce the
 claim.
 
-A discriminating comparison
----------------------------
+Would the test detect the wrong slot?
+--------------------------------------
 
-The out-of-tree extension gives a concrete test oracle. A report generated at
+Use the extension in :doc:`64` as a timing test. A report generated at
 3 s has its first ordinary slot at 4 s and its first even-numbered slot at
 6 s. On the checked reference setup, the ALOHA run starts at 4 s, the
 alternating run and the two-slot TDMA run start at 6 s, and all three sinks
@@ -66,14 +66,14 @@ transmit simultaneously. A check must observe that both attempts occurred
 and separately observe the receiver's decision. Never infer a particular
 capture or collision outcome without examining the configured receiver.
 
-Exercise answer
----------------
+What can we claim?
+------------------
 
-A requirements table for this example should include the requirement,
-condition, expected event, source and test. For instance, the even-slot rule
-maps to ``scheduleSlot(2, 0)`` and a 6 s start for an input at 3 s. The table
-should say that the rule is a teaching policy with an ideal shared clock. It
-is not evidence of compliance with a named underwater access standard.
+The timing test verifies the even-slot rule for a report ready
+at 3 s under an ideal shared clock. It would catch the wrong slot
+even if the sink still received the report. It tells us nothing
+about how stations agree on the clock or divide slots among
+themselves. In :doc:`70` we test that second question directly.
 
 Use :doc:`Appendix F <../appendices/f>` to check which edition and
 feature your test can support.

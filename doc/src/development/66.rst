@@ -18,12 +18,16 @@ timer cancellation and handling of late completion.
 Work an example
 ---------------
 
-At t=0 a vehicle begins a 60 s approach. It then waits up to 20 s for a
-sample. If the matching completion arrives after 5 s, the completion branch
-begins at t=65 s. Otherwise the timeout branch begins at t=80 s. Define the
-ordering explicitly when completion and timeout have the same timestamp, and
-test that boundary. These numbers illustrate a scenario. They are not a
-claim about a vehicle's measured performance.
+The vehicle starts at 0 s and reaches the sampling site at 60 s.
+It waits there for up to 20 s. This stationary interval is the
+**dwell**. Compare three trials on paper.
+
+#. A completion with the current request ID arrives at 65 s.
+#. No completion arrives.
+#. A matching completion and the timeout are both scheduled for 80 s.
+
+Predict the departure time and the branch taken in each trial.
+Why would a log of departure times alone be insufficient?
 
 For the access exercise, hold the radio and traffic parameters fixed while
 moving the receiving vehicle. Record position and mission phase alongside

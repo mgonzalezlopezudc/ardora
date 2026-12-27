@@ -52,8 +52,8 @@ produces only the selected one.
 
 **Imported stationary channels.** To replay a changing channel between
 fixed nodes, run ``TimeIndexedChannel`` in ``examples/acousticchannels``.
-The file gives complex gain and propagation delay for each ordered pair of
-endpoints at specific times and frequencies. Use ``endpointBindings`` to
+Each row gives a transmitter, receiver, time and frequency, followed
+by linear power gain, propagation delay and delay spread. Use ``endpointBindings`` to
 match every endpoint ID to an INET radio module, including silent
 receivers. In ``TimeIndexedChannel``, departures at 1, 6 and 11 s have
 delays of 100, 100 and 120 ms respectively. Check which snapshot the model
@@ -98,14 +98,19 @@ included by its receiver model.
 
 For a controlled comparison, run ``AnalyticFixedReplay`` and
 ``GeneratedFixedReplay`` with ``generated.ini`` in
-``showcases/acousticmobilereplay``. Check the path lengths against
-the :doc:`two-path geometry <multipath>` before you compare gain. If the first arrival
-agrees but the gain differs, inspect the strength and phase of the
-other arrivals in the channel data.
+``showcases/acousticmobilereplay``. Check the first arrival and the power gain separately.
+The generated replay takes the earliest arrival for timing and
+adds the individual ray powers. It discards relative phase.
 
-The :doc:`modem example <ch-acoustic>` also spans 150 m, this time
-vertically. It shares the direct travel time, but the surface-reflection
-geometry has changed.
+Recall the :doc:`two-path calculation <multipath>`. There we added
+pressures before calculating power, so an echo could cancel the direct
+signal. In this replay a second ray contributes nonnegative power.
+The delay can agree with the direct-path model even when the gain
+differs. You cannot reconstruct a cancellation from the replay table.
+
+The :doc:`modem example <ch-acoustic>` also uses a 150 m direct
+path. Match the endpoints' depths as well as their separation
+before comparing a surface reflection.
 
 Modelling a moving vehicle in ARDORA
 ------------------------------------
@@ -118,7 +123,7 @@ transmission. Add one effect at a time.
 - **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set
   ``*.acousticMedium.propagation.typename = "AcousticSspPropagation"`` and
   select ``profile = "linear"`` (thermocline gradient ``soundSpeedGradient``)
-  or ``profile = "munk"`` (canonical deep-ocean SOFAR channel with minimum
+  or ``profile = "munk"`` (deep sound channel with minimum
   sound speed at ``munkAxisDepth = 1300m``). Slant-path travel time is computed
   via 8-point Gauss-Legendre slowness integration :math:`\int ds / c(z(s))`.
   With a linear profile, ``refract = true`` and a positive ``bottomDepth``

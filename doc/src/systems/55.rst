@@ -1,25 +1,23 @@
 55. Communication through intermittent surface and satellite contacts
 =====================================================================
 
-A contact is an opportunity to transmit, not an assurance of delivery.
-When endpoints are disconnected, a store can retain an observation until
-an appropriate contact opens. The observation's lifetime and available
-contact capacity limit this strategy: a perfect later contact is useless
-if the bundle expires first.
+A sensor makes a one-byte observation at 1 s. Its first chance
+to send to a relay comes at 5 s. The relay can send to shore at
+25 s. How long must the observation remain valid?
 
-The disconnected collection example has a source generate one record at
-1 s, reach a relay at 5 s, and offer a relay-to-shore contact at 25 s.
-In ``Delivered`` the observation arrives at 25.001752 s. In ``Expired``
-the retained copy expires before its later opportunity. The payload is
-one byte. The submitted bundle is 59 bytes, before UDP, IPv4 and PPP
-framing. Capacity planning based on payload alone would be misleading.
+In ``Delivered``, shore receives it at 25.001752 s. That is
+24.001752 s after acquisition. In ``Expired`` the lifetime is 15 s.
+The relay can receive the observation, but its copy expires while
+it waits. Receiving a copy does not restart its lifetime.
 
 .. figure:: ../../../showcases/dtncollection/doc/figures/late.svg
    :width: 90%
    :alt: A later contact opens after a bundle has expired.
 
-   Contact timing must be compared with the lifetime of the particular
-   stored record, not merely the existence of a future route.
+   This diagram previews the final exercise. It keeps the 40 s
+   lifetime and moves the second contact to 42 s. In the first
+   experiment below, the contact stays at 25 s and the lifetime
+   changes instead.
 
 Plan capacity and expiry on each leg
 ------------------------------------
@@ -32,20 +30,18 @@ lifetime expires. Queue occupancy matters as well: several valid records
 can compete for the same short contact. Replication may improve the chance
 that one copy reaches shore, but consumes more link and storage capacity.
 
-Here the one-byte observation becomes a 59-byte bundle. The example's
-UDP, IPv4 and PPP framing bring an actual transmission to 94 bytes.
-These are the chosen protocol and payload sizes in this demonstration.
-The right ratio will differ for larger observations or other convergence
-layers. The ``Late`` policy comparison in the showcase also shows why a
-scheduler that knows a late contact can make a different choice from a
-static next hop. The schedule is supplied as input, rather than discovered
-from the environment.
+One byte takes 1.752 ms on the last hop. Why?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A satellite system would add its own pass geometry, access protocol,
-link budget and service constraints. The contact abstraction can be a
-useful input to a larger design if those windows are derived and checked
-independently. It cannot alone validate those satellite assumptions. The
-separate satellite chapter explains the geometry and its modeling scope.
+The one-byte observation becomes a 59-byte bundle. UDP, IPv4 and
+PPP framing bring the transmitted size to 94 bytes. At 1 Mbit/s,
+94 × 8 = 752 bits occupy the link for 0.752 ms. The wired link
+adds 1 ms of propagation. A start at 25 s therefore puts the last
+bit at shore at **25.001752 s**.
+
+Both links use the Point-to-Point Protocol (PPP). We supply
+the windows to isolate waiting and expiry. The next experiment
+adds satellite passes.
 
 Experiment
 ----------
@@ -59,12 +55,10 @@ From an activated checkout::
        python3 summarize.py "$results/$cfg-#0.sca"
    done
 
-Compare delivered and expired bytes, storage and age coverage. No delivery
-means mean age is undefined, not zero. The physical links here are wired
-PPP. Scheduled windows emulate intermittent opportunities. This does not
-simulate a satellite orbit or qualify a satellite modem. See
-``showcases/dtncollection/README.md`` and :doc:`/doc/src/users-guide/satellite`
-for the separate satellite geometry.
+Compare the counts of delivered and expired records in the
+summaries. If no record arrives, there is no mean arrival age
+to report. Check the :doc:`relay timeline </showcases/dtncollection/doc/index>`
+before moving on.
 
 Put a satellite in the path
 ----------------------------
@@ -91,15 +85,15 @@ before attributing any gap to loss of satellite coverage.
 Test the design
 ---------------
 
-With a 41.001 s expiry and a second contact at 42 s, explain
-why a schedule-aware source might retain or redirect a bundle. What
-additional knowledge and buffer capacity does its decision require?
+Return to the relay example. In the separate ``Late`` comparison
+the record is created at 1 s and stays valid for 40 s. Age is
+checked in milliseconds and equality is allowed. Can a relay use
+a contact that opens at 42 s? What could a source that knows the
+schedule do differently at 5 s?
 
-**Check your reasoning.** The relay contact opens 0.999 s after expiry, so that route cannot
-deliver a live copy. Redirection requires a known alternative
-contact before expiry, a retained copy and enough space and capacity
-for that attempt.
-
-Follow the stored records through :doc:`a later contact
-</showcases/dtncollection/doc/index>`. Identify the first node that can
-prove receipt at the destination.
+**Check your reasoning.** The last valid instant is 41.000 s.
+The first expired tick is 41.001 s, 0.999 s before the contact.
+A source that knows the schedule can avoid sending a doomed copy
+to the relay. To deliver by another route it needs a retained copy,
+space to keep it and a route with enough time and capacity before
+expiry.

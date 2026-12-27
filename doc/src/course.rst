@@ -16,10 +16,11 @@ networks so that a single change has a visible effect.
 Choose a starting point
 ------------------------
 
-Read :doc:`the first network <users-guide/network-at-sea>` and work
-the :doc:`25 m acoustic link <users-guide/at-sea>` before choosing
-a route. In Chapter 4 account for the difference between flight time
-and application delay. The :doc:`installation guide <appendices/i>`
+Start with :doc:`the first network <users-guide/network-at-sea>`.
+Use :doc:`the chart <users-guide/chart>` to locate the equipment.
+For the :doc:`25 m acoustic link <users-guide/at-sea>` calculate
+when the first bit arrives. In :doc:`Chapter 4 <users-guide/ch-maritime>`
+explain why the application waits longer for the complete reading. The :doc:`installation guide <appendices/i>`
 explains which optional features the practical work needs.
 
 A watch on the bridge

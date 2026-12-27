@@ -62,8 +62,8 @@ the next one is due.
 Suppose the ferry reports that it is moving north at 5 m/s. Thirty
 seconds later, the station projects it 150 m north. If the ferry turned
 east immediately after reporting and maintained its speed, it is now
-150 m east. The two positions are about 212 m apart. Both calculations
-use an idealized instantaneous turn. The station needs a new observation to detect the turn.
+150 m east. The two positions are about 212 m apart. The example assumes an idealized instantaneous turn. The station needs
+a new observation to detect it.
 
 The survey vehicle declares arrival
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -165,7 +165,8 @@ A ship that can hear the seabed
 Return to the bay with a real chart in mind. The passenger ship
 *Mar de Lúa* is approaching A Coruña, on the Atlantic coast of Spain.
 The ship has a radio above the waterline and an acoustic receiver
-below it. An instrument called E4CO measures water temperature.
+below it. A simulated instrument at sampling site E4CO measures water
+temperature.
 A laboratory on land wants to know the temperature at the instrument.
 
 Start a second page in your notebook for this voyage. Write one row

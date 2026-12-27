@@ -254,10 +254,13 @@ Ask an offshore station for a profile
 
 From ``examples/janus`` run
 ``ardora --release -u Cmdenv -f environmental.ini -c Bathy -r 0``.
-The requester sends an 008-50 baseline at 2.2 s. After 1.1 s on air
-and 0.1 s of propagation the station records ``environmentalSelection``
-as 8 for a bathythermal observation. Repeat with ``Velo`` for a sound
-velocity profile (1) or ``Both`` (9). The station reports the choice
+At 2.2 s the requester sends a JANUS baseline packet. The label
+**008-50** identifies class user ID 8 and application type 50.
+After 1.1 s on air and 0.1 s of travel, the station records
+``environmentalSelection``. The value 8 requests a bathythermal
+profile, showing how temperature varies with depth. Run ``Velo``
+for the sound speed profile (flag 1). In ``Both`` the two flags
+combine to give 8 + 1 = 9. The station reports the choice
 and stays silent. There is no profile upload.
 
 Set ``environmentalRole`` to ``"requester"`` or ``"station"`` on the

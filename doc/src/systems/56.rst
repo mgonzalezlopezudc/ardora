@@ -1,18 +1,19 @@
 56. Energy management and underwater charging infrastructure
 ============================================================
 
-A charging dock is useful only if a vehicle can reach it, obtain the
-berth, and leave with enough energy for the remaining mission. Budget the
-entire interval, including propulsion, hotel load, radio and reserve.
-Energy at simulation end can differ from energy at return because the
-vehicle continues consuming power after it arrives.
+A vehicle leaves with 30 J, receives 48 J at a dock and returns
+home with 18.410 J. Where did the other 59.590 J go?
 
-The shared-dock study begins one vehicle at 30 J. In ``EnergyMission`` it
-plans a detour, gets permission and draws 8 W for 6 s: 48 J is supplied.
-The documented end-of-run battery is 16.624 J, versus 18.410 J at return.
-The unaware control depletes its battery. Starting at 70 J instead removes
-the charging stop in the separate sufficient-energy case. These numbers
-belong to this deterministic model and its chosen loads.
+In ``EnergyMission`` the battery powers propulsion, the radio and
+the **hotel load**, the equipment that keeps the vehicle running
+even when it is stationary. Charging supplies 8 W for 6 s. The
+vehicle continues drawing power after it gets home, so its final
+reading is only 16.624 J. Always attach a time to a battery reading.
+
+Predict how the mission changes if the vehicle skips the dock.
+The controller that ignores its energy budget runs out of charge
+with 30 J initially. In a separate run, starting with 70 J lets
+the vehicle finish without charging.
 
 .. figure:: ../../../showcases/maritimecooperation/doc/energy-shared-dock-comparison.svg
    :width: 90%
@@ -24,21 +25,24 @@ belong to this deterministic model and its chosen loads.
 Budget the whole mission
 ------------------------
 
-The energy balance is initial stored energy plus energy received minus
-energy consumed. A simple estimate sums power multiplied by time for each
-operating state. For a returning vehicle, first calculate the travel time
-and load on the route from the dock to home. Add a reserve for uncertainty
-and a margin required by the mission. The target must remain below usable
-battery capacity and the vehicle must still have enough energy to reach
-the dock in the first place.
+Run the same calculation at two instants in ``EnergyMission``.
 
-In the worked case, the 48 J supplied at the dock is not the final
-battery energy. The battery also powers movement, hotel services and the
-radio during the run. The controller's berth permission matters because
-physical proximity does not itself imply that charging has started. A
-lost grant or confirmation can make an otherwise feasible energy plan
-fail. A shared berth also creates a queue, so one vehicle's reservation can
-delay another vehicle that has a smaller reserve.
+* At **32.855 s** the vehicle reaches home. Its equipment has
+  drawn 30 + 48 − 18.410 = **59.590 J**.
+* At **40 s** the simulation stops. Total consumption has risen
+  to 30 + 48 − 16.624 = **61.376 J**. The difference, 1.786 J,
+  was spent after the return.
+
+When planning a journey, do the calculation in the opposite
+direction. Start with the energy you want left at home and add
+what the return trip will consume. That gives the minimum battery
+level at departure from the dock. Check that the battery can hold
+that much. Then check whether the vehicle can reach the berth
+and wait for its turn on its initial charge.
+
+A reservation alone supplies no energy. The dock confirms arrival
+before charging starts. Compare the lost confirmation in
+:doc:`../users-guide/docking` with the successful detour here.
 
 The autonomous observatory includes a separate charging sensitivity based
 on selected points digitized from a published tank experiment. Its model

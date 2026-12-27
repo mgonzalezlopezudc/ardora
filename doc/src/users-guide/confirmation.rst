@@ -49,15 +49,19 @@ object. In the other two cases it cannot. Now reverse the question.
 If the sender sees no confirmation, can it conclude that the object
 failed to arrive?
 
-When can the sender know that the bundle arrived?
---------------------------------------------------
+What can the sender prove?
+--------------------------
 
 Run ``Gap`` in ``showcases/maritimeltp``. The Licklider Transmission
-Protocol (LTP) adapter sends one complete bundle at 2 s. The link closes
-at 2.05 s while the packet is in flight. The sink delivers the reading
-at 2.101 s. Its reception report has to wait until the link reopens
-at 8 s. Compare ``deliveredAtNs`` at the sink with ``ltpConfirmedAt``
-in seconds at the sender.
+Protocol (LTP) adapter sends a bundle at 2 s. The link closes at
+2.05 s while the packet is in flight. The sink delivers the reading
+at **2.100888 s**. The peer's reception report waits for the link
+to reopen at 8 s and reaches the sender at **8.100464 s**.
+
+Compare ``deliveredAtNs`` at the sink, in nanoseconds, with
+``ltpConfirmedAt`` at the sender, in seconds. The report confirms
+reception of the LTP block at the peer. To prove that the destination
+application accepted the reading, we needed the sink's own record.
 
 In ``UnannouncedGap`` the physical outage is identical. Without advance
 notice the sender keeps its timer running. It submits two more copies

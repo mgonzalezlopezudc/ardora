@@ -363,7 +363,7 @@ shown below the question. Switch to ``Cmdenv`` for batch runs. Check the iterati
 variables before combining runs. Run 1 may change a parameter as well
 as the random seed.
 
-Which coastal stations can hear a ship?
+Which ships can the coast station hear?
    ``examples/ais``, ``MixedFleet``
 
 Can a ship exchange data both directly with shore and via satellite?

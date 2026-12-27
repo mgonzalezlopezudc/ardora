@@ -37,11 +37,12 @@ A development recipe
 4. Couple the result to the intended path-loss and analog models. Check that
    caches and filters cannot exclude a valid long-delay arrival.
 
-For a worked extension, predict the arrival in :doc:`61` for 300 m, then
-configure the baseline to use that geometry and inspect the event. Next
-compare a variable profile to the constant case with the same endpoints. Do
-not interpret the difference as measured ocean performance without a
-validated environmental profile and field comparison.
+Use the 300 m run from :doc:`61` as the constant-speed control.
+Before changing the profile, check both endpoints' depths. They
+are equal in this example. Along a straight horizontal path a
+profile that varies only with depth is sampled at just one depth.
+To test integration through several layers, place one endpoint
+deeper and recompute the slant distance for the control.
 
 Integrate without confusing timing and power
 --------------------------------------------
@@ -62,20 +63,21 @@ configured coherence bandwidth. This is a simplified penalty, not a waveform
 simulation. If a replacement uses a reflected path, its distance for loss
 must refer to the same image geometry that produced its delay.
 
-For the extension in :doc:`64`, the sender starts at 6 s. With a fixed
-150 m path, a constant-speed model schedules the leading arrival at 6.1 s.
-Changing only the access policy cannot change that 0.1 s travel delay.
-Changing the propagation model can change the arrival while leaving the
-6 s departure intact. This is a useful diagnostic comparison when the sink
-result changes.
+For a timing check on paper, keep the 300 m horizontal path
+and let the transmitter start at 6 s, as in the even-slot case in
+:doc:`64`. At 1,500 m/s, when should the leading and trailing edges
+reach the receiver? Which of those times would you compare with a
+packet delivery event?
 
 Exercise answer
 ---------------
 
 For 300 m, 300 / 1500 is 0.2 s. A 6 s departure therefore has a 6.2 s
 leading arrival and, with 0.996 s airtime and no time scaling, a 7.196 s
-trailing arrival. A variable sound-speed profile can produce a different
-answer. Its value requires integration along the selected path, and the
+trailing arrival. Compare a complete packet delivery with the
+**trailing** edge. In this example decoding needs the whole frame.
+Any further processing can delay application delivery beyond that
+edge. A variable sound-speed profile can produce a different answer. Its value requires integration along the selected path, and the
 straight-path and refracted-ray options need not represent the same path.
 
 Compare the inputs your model needs with the :doc:`underwater model

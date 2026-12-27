@@ -58,9 +58,10 @@ Which equipment is on board?
 
 Think of a **transponder** as the ship's automatic reporting station.
 A Class A station sends regular position reports. The Class B stations
-in the examples use one of two access methods. A Class B SO station
-plans its slots with its neighbours in mind. A Class B CS station
-listens for a clear opportunity before sending. These labels describe
+in the examples use one of two access methods. A Class B **SO** (self-organizing)
+station plans its slots with its neighbours in mind. A Class B
+**CS** (carrier-sense) station listens for a clear opportunity
+before sending. These labels describe
 the equipment and its access rules. The same hull can appear in
 different runs with different equipment.
 
@@ -116,6 +117,12 @@ channel or the channel of the only vessel it heard. The station falls back
 to the configured channel for broadcasts, for targets it has never heard
 and for pairs last heard on different channels.
 
+In time division multiple access (TDMA), stations take turns.
+Each minute on one AIS channel contains 2,250 transmission
+opportunities called **slots**. Each lasts about 26.667 ms.
+A request specifying a reply 40 slots later therefore gives
+the vessel about 1.067 s.
+
 A shore station can send a Message 15 interrogation using the same XML
 interface. Payload ``3c004b59103a2ca3a52028`` asks vessel 244001001
 for Message 18 at an offset of 40 slots. The response uses the poll
@@ -147,15 +154,18 @@ four AIS six-bit characters. The request ID links the call to
 A receiving application gets the text through ``safetyBroadcastReceived``.
 
 The access methods and the slot duration are explained in
-:doc:`ais-access`. The following choices apply to the ARDORA model.
+:doc:`ais-access`. In brief, random access chooses an opportunity from
+a local slot map, while a reservation announces future use to other
+stations. The following choices apply to the ARDORA model.
 
-* A mobile station normally uses **RATDMA**. It chooses up to three
+* A mobile station normally uses random access TDMA (**RATDMA**). It chooses up to three
   consecutive slots. The MAC setting ``preferReservedBroadcastAccess``
   defaults to ``false``.
 * Set ``preferReservedBroadcastAccess = true`` to use a reservation.
-  A mobile station can announce a later **ITDMA** burst in a suitable
-  position report. A shore station can use a **FATDMA** block it has
-  already advertised, with up to five consecutive slots.
+  With incremental TDMA (**ITDMA**), a mobile station announces a
+  later burst in a suitable position report. With fixed TDMA
+  (**FATDMA**), a shore station uses a block it has already
+  advertised, with up to five consecutive slots.
 * On a Class B carrier-sense vessel, set ``mac.receiveBinaryBroadcasts = true``
   to deliver single-slot binary broadcasts to applications. This is off
   by default. A bound application can receive single-slot safety broadcasts
@@ -186,7 +196,10 @@ What does the ship learn about the entrance buoy?
 In the :doc:`A Coruña approach </showcases/vdes/coruna/doc/index>`,
 compare ``Arrival`` with ``HarbourReports`` in ``harbour.ini``. The
 ship and shore still exchange berth messages. The shore application
-also submits two kinds of AIS report.
+also submits three kinds of AIS report. The entrance buoy is an
+**aid to navigation**, a mark that helps a crew find the channel.
+Its off-position flag tells listeners whether it has moved away
+from its assigned location.
 
 * **Weather and water level** travel in Message 8. The identifiers
   DAC 1 and FI 31 tell the ship how to read the next 38 bytes.
@@ -197,6 +210,10 @@ also submits two kinds of AIS report.
   The MAC adds the common 38-bit header. In ``aidReceived``, inspect
   the UTC second before interpreting the off-position flag. The
   entrance buoy reports 60 (unknown), then 59 (usable).
+* **Safety text** travels in Message 14. At 210 s shore sends
+  ``ENTRANCE BUOY OFF POSITION``. A crew can read that sentence,
+  but it has no identifier for cancelling the separate navigational
+  warning in :doc:`maritime-services`.
 
 Try ``MissedCancellation``. When the mark returns, its next position
 report changes the aid display. The separate navigational warning
@@ -255,16 +272,18 @@ at 20 s is marked unavailable. At 25 s the station last heard from
 the ship five seconds ago, but its last usable position is already
 15 seconds old. The tracker ages those observations separately.
 
-With ``predictionMode = "constantVelocity"``, take the last valid
-position at time :math:`t_0`. Form the velocity vector from the
-reported speed and course over ground. Up to the prediction horizon
-the tracker projects that position forward by
+Set ``predictionMode = "constantVelocity"``. Here :math:`t_0` is
+when the station **received** the last usable position. Time spent
+in transit is absent from the tracker's age. The tracker follows
+a path on a sphere using the reported speed and initial course over
+ground. For a short leg you can approximate that calculation in local
+east and north coordinates using velocity :math:`\mathbf{v}`.
 
 .. math::
 
    \hat{\mathbf{p}}(t) = \mathbf{p}(t_0) + \mathbf{v}(t_0)\,(t - t_0)
 
-The ``TrackedOpposingTraffic`` showcase visualizes both the shore station's
+In ``showcases/ais/vesselmobility``, ``TrackedOpposingTraffic`` shows both the shore station's
 observed positions and its constant-velocity predictions.
 
 Antenna mast offsets and over-water propagation
@@ -334,7 +353,8 @@ decodes, or compare the two to find gaps in coverage.
 * **Export NMEA 0183 sentences.** In ``examples/ais`` run
   ``ardora --debug -u Cmdenv -c NmeaHarbor`` to write ``shore.nmea``.
   The recorder writes decoded incoming reports as ``!AIVDM`` sentences.
-  It uses ``!AIVDO`` for messages the station itself submits to the MAC.
+  It uses ``!AIVDO`` for the station’s own reports when its MAC hands
+  them to the radio.
   It omits unverified bands and channels outside AIS 1 and AIS 2.
   For live UDP output on Linux, see the loopback example below.
 * **Compare receivers.** The exporter in ``showcases/ais/analysis`` writes
@@ -365,8 +385,9 @@ licensed sentence definitions remains open.
 **Display a report on a chart.** In ``examples/aisnmea``, start a
 local UDP listener on port ``40001`` before launching ``LoopbackNmea``.
 Compare the sentences from ``AisNmeaLive`` with the file ``nmea.txt``.
-A single multi-slot binary broadcast can span several NMEA sentences.
-Count complete reports when comparing the two outputs.
+Switch to ``LoopbackMultipart`` for the long Message 8 and the
+chart exercise. One broadcast can span several NMEA sentences.
+Reassemble them before counting complete reports.
 
 Run ``LoopbackStop`` to stop the UDP stream while the file is still
 growing. Then try ``LoopbackLoss``. This time the receiver decodes

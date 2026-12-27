@@ -108,13 +108,14 @@ The actual position error requires a comparison with simulated truth.
    anchors. Inspect ``vehicle.endpoint.requestAnchor``
    in both runs. Only ``InformationWaypoint`` also records
    ``anchorSelectionReason`` in this pair.
-3. **Whether to accept arrival.** The controller adds 1.5 times the
-   uncertainty to the estimated 3D distance. At 0.60 m distance the sum
-   is 1.20 m, outside the 1.10 m tolerance. At 0.45 m with the same
-   uncertainty the sum is 1.05 m and the controller accepts the waypoint.
-   Compare ``estimatedDistance``, ``arrivalMargin`` and ``completedWaypoint``.
+3. **Whether to accept arrival.** Once the controller is free to
+   move, it adds a margin to the estimated 3D distance. For 0.40 m
+   of uncertainty, ``arrivalMargin`` is 1.5 × 0.40 = 0.60 m.
+   At a distance of 0.60 m the sum is 1.20 m, outside the 1.10 m
+   tolerance. At 0.45 m the sum is 1.05 m, inside tolerance.
+   Compare ``estimatedDistance``, ``arrivalMargin`` and
+   ``completedWaypoint``.
 
-A ranging outage and a silent estimator lead to different behavior.
 In ``waypoint-navigation.ini``, ``GuardedOutage`` disables the anchors
 temporarily. Motion and depth still update the estimate. The vehicle
 holds if uncertainty reaches 0.85 m and resumes at or below 0.55 m.
@@ -169,8 +170,9 @@ Exercises
 ---------
 
 1. With estimated distance 0.6 m and uncertainty 0.4 m, the controller's
-   margin is 0.6 + 1.5 × 0.4 = **1.2 m**. It does not accept a 1.1 m
-   tolerance. At 0.45 m it accepts, since the margin is **1.05 m**.
+   margin stays at **0.6 m**. The largest estimated distance that
+   meets a 1.1 m tolerance is 1.1 − 0.6 = **0.5 m**. A distance
+   of 0.45 m passes this test once the uncertainty hold clears.
 2. Run ``Timeout`` and ``EarlyCompletion`` in ``livepropulsion.ini``.
    The model's respective 63 J and 62 J differ by one second of 1 W
    station holding. Radio and propulsion are different consumers.

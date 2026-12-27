@@ -32,9 +32,11 @@ to the direct pulse is about **0.885 ms**.
 Which time matters? The 100 ms determines when the first energy can
 reach the other boat. The 0.885 ms tells you how far one copy of
 the signal trails the other. At 100 symbols/s that is less than a
-tenth of a symbol. At 1,000 symbols/s the echo of the previous symbol
-lasts through much of the next one. This is how a link with ample
-received power can still suffer **intersymbol interference**. A modem
+tenth of a symbol. At 1,000 symbols/s the delay is nearly one symbol
+period, so an echo can overlap the next symbol. The resulting
+**intersymbol interference** also depends on the pulse shape and echo
+strength. A link can therefore have ample received power and still suffer
+decoding errors. A modem
 may estimate the channel and equalize the received signal. Its success
 depends on the echo amplitudes, delays and how fast they change.
 

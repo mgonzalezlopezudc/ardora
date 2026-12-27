@@ -172,7 +172,9 @@ different limits on what happens between reports.
 
 Suppose a fresh fix arrives and no update follows. After 17 s the
 track is stale but the prediction can still advance. The horizon
-limits extrapolation to 20 s. At 25 s the position expires.
+allows prediction through 20 s after receipt. At 21 s the
+station still stores the position but returns no prediction. At
+25 s the position itself expires.
 The tracker can retain the vessel entry longer, up to its separate
 ``retentionTime`` limit measured from the last reception.
 Increasing the horizon lets the marker move farther along the old

@@ -6,6 +6,11 @@ Choose the edition and feature first, then inspect the model and its
 validation evidence for that feature. A successful demonstration of one
 message or path is not a conformance claim for the complete standard.
 
+For example, a ship may decode an AIS position report correctly
+even if its transmitter chooses an occupied slot for its own report.
+Check the message fields and the access decision separately.
+The table points to the first experiment to inspect for each claim.
+
 .. list-table:: Starting points for supported areas
    :header-rows: 1
    :widths: 20 30 27 23

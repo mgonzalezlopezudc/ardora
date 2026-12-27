@@ -10,7 +10,7 @@
    :alt: A seabed instrument sends sound and light to a vehicle.
 
 A communication link must carry a whole frame, not just its leading
-edge. At 1 s a seabed sensor starts sending a 72-byte reading. A buoy
+edge. In the sketch, at 1 s a seabed sensor starts sending a 72-byte reading. A buoy
 150 m overhead begins to hear it at 1.100 s, but cannot yet read the
 complete message because most of it is still leaving the sensor.
 
@@ -82,7 +82,13 @@ changing how sound propagates between them.
 Two hosts on one medium
 -----------------------
 
-Run ``PointToPoint`` in ``examples/acousticnetwork``. Run 0 uses
+Run ``PointToPoint`` in ``examples/acousticnetwork``. Both hosts
+are at z = 0 m, with 150 m between them horizontally. The sketch
+put the receiver above the sensor. The direct travel time is the
+same because both paths are 150 m long and sound speed is constant.
+A depth-dependent profile could break that equivalence.
+
+Run 0 uses
 :ned:`AcousticInterface` (immediate transmit), while run 1 switches to
 :ned:`AcousticCsmaInterface` (carrier-sense access). Both hosts need compatible
 radio parameters, a shared :ned:`AcousticRadioMedium`, and IPv4 routes (the
@@ -198,8 +204,13 @@ Run ``python3 showcases/acousticchannels/check_reception_end.py release``
 from the activated project root. With ``policy = "receptionEnd"`` the
 transmitter adds fast-frame airtime and ``oneWayDelayBound`` to the age
 of the last successful measurement. The estimate expires at equality.
-In ``EndEqual`` it expires at 1.85 s, so the second frame stays robust.
-One extra nanosecond in ``EndAbove`` admits the faster mode. Configure the
+In ``EndEqual`` the measurement was made at 1.366666667 s.
+At 3 s the sender considers a fast frame. Allow 0.150 s for
+airtime and 0.066666667 s for travel. The predicted reception
+ends at 3.216666667 s. Subtract the measurement time to get
+**1.85 s of age**. That equals the lifetime, so the sender keeps
+the robust mode. Adding one nanosecond to the lifetime in
+``EndAbove`` admits the faster mode. Configure the
 bound for your link. Its default of zero includes no propagation allowance.
 
 To study unequal band powers run

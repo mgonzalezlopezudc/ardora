@@ -1,11 +1,11 @@
 50. A connected harbour
 =======================
 
-A harbour is a system of partial views. A ship may continue to transmit
-while a headland hides it from a shore receiver. A missing position report
-is therefore evidence of a communication gap, not proof that the ship
-stopped. Around A Coruña, terrain, traffic and station placement must be
-considered together before turning that gap into an operational warning.
+A ship is moving east at 5 m/s. Its symbol on the harbour display
+has stayed in the same place for a minute. Has the ship stopped?
+At its previous speed it could have travelled 300 m. Before calling
+the crew, check the time of the last position report and which shore
+station received it.
 
 .. figure:: ../../../showcases/maritimecoast/crossing.svg
    :width: 85%
@@ -14,52 +14,48 @@ considered together before turning that gap into an operational warning.
    The same moving ship has nine reports below the selected threshold
    on the ridge path. All 26 clear it on the open-water path.
 
-A controlled example uses a ship moving along a straight track and a
-fixed receiver 10 km away. The coordinates near A Coruña supply climate
-inputs. The ridge is invented, not a mapped harbour obstruction. With the
-chosen receiver threshold, 17 of 26 reports are decoded behind the ridge,
-against 26 on the open path. The longest interval between decoded reports
-is 99.813 s, including the wait for the next transmission. It is not the
-duration of a single radio fade.
+In this experiment the ship sails along a straight track. The shore
+receiver lies 10 km from the track at its closest point. Climate
+inputs come from near A Coruña. The ridge is an invented obstruction.
 
 From a report to a decision
 ---------------------------
 
-A harbour operator does not observe a vessel continuously. The vessel
-reports a position and time, and the receiving station either decodes that
-report or does not. A display can show the last decoded position, but that
-position becomes older while the vessel moves. At 5 m/s, a ship travels
-150 m in 30 s. That distance is only an illustration of the consequences
-of age, not a prediction of a vessel's course or of where it is after a
-lost report.
+Shore decodes 26 of 26 reports over open water and 17 of 26 with
+the ridge in the path. In the longest gap, **99.813 s** separate
+successive decodes. Part of that time can be spent waiting for the
+next scheduled report even after reception becomes possible again.
+You cannot read the duration of a radio fade from the gap alone.
 
-The system designer can place another receiver, choose a different site,
-or make the display show age and uncertainty. These measures address
-different causes. A second receiver only helps if its own path is usable
-and the reports are brought together. A stale indication is still useful
-when all receivers lose sight of a ship, but it does not restore the
-missing positions. The simulated ridge helps isolate this relationship
+Two changes could help the operator in different ways. A second
+station on the other side of the ridge might fill the gap if it
+shares what it hears. An age indicator warns the operator when
+neither station has a recent fix.
+
+The experiment isolates the effect of terrain
 because the sender and transmission schedule stay fixed while path loss
 changes. It deliberately omits many reasons for missed reports, including
-other ships' collisions and receiver outages.
+interference from other ships and receiver outages.
 
-Use the accompanying ``TrackSensitive`` control before concluding that
-terrain alone determines an outcome. Its receiver threshold changes while
-the ridge remains. It recovers the reports in this particular setup. A
-real receiver's sensitivity cannot simply be adjusted without considering
-interference and the performance of its complete receiver chain.
+Predict what will happen if the ridge stays in place and the
+receiver can decode weaker signals. In ``TrackSensitive`` the threshold
+falls from −80 to −90 dBm. Does that restore all nine missing reports?
 
 Experiment
 ----------
 
 After building ARDORA and sourcing ``./setenv`` at the repository root,
-run the two cases with separate result files::
+run all three cases::
 
    cd showcases/maritimecoast
    results=$(mktemp -d); echo "$results"
-   for cfg in TrackOpen TrackRidge; do
+   for cfg in TrackOpen TrackRidge TrackSensitive; do
        ardora --release -u Cmdenv -f crossing.ini -c "$cfg" -r 0 --result-dir="$results"
    done
+
+``TrackSensitive`` recovers all nine. This isolates the effect of
+the threshold in the model. In a harbour, interference and receiver
+design also limit which signals a station can decode.
 
 Compare decoded counts and time gaps in the scalar and vector files. For
 the computed link budget and its threshold controls see

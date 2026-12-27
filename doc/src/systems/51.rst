@@ -1,20 +1,20 @@
 51. Monitoring the coastal environment
 ======================================
 
-A monitoring network has two jobs: measure the environment and make a
-usable estimate available at the time a decision is needed. Sampling more
-often does not guarantee a fresher estimate if updates are suppressed or
-lost. A useful specification names the variable, acquisition time, unit,
-location, delivery deadline and what happens when the estimate expires.
+A warm front passes a line of seabed stations. At 10 s station 1
+measures a rise from 12 to 16 °C. Its report is lost. A second later
+the instrument reads 16 °C again. Should it transmit?
 
-Imagine seabed stations outside A Coruña tracking a warm front. The
-following study is a synthetic straight-line experiment, not a deployment
-or a measurement of that coast. The front reaches station 1 at 10 s and
-the simulated reading rises from 12 to 16 °C. In ``Missed``, the threshold
-report is lost. The station compares future readings with its last
-*generated* value, so an unchanged 16 °C does not trigger another report.
-In ``Lost``, periodic reporting sends a new reading at 11 s, reaching the
-buoy at 11.2932 s. A buoy's silence cannot reveal which case occurred.
+* In ``Missed``, the station reports a change of at least 1 °C from
+  its last **generated** report. Its local reference is already
+  16 °C. The difference is zero, so it stays silent.
+* In ``Lost``, the station reports every sample. The 11 s reading
+  reaches the buoy at 11.2932 s.
+
+The buoy sees the same loss at 10 s in both cases. What happens next
+depends on what the instrument remembers. The front and the straight
+line of stations are synthetic. Think of them as a way to test a
+reporting policy before considering a real site off A Coruña.
 
 .. figure:: ../../../showcases/livingocean/media/lost.png
    :width: 85%
@@ -26,22 +26,14 @@ buoy at 11.2932 s. A buoy's silence cannot reveal which case occurred.
 Design the meaning of freshness
 -------------------------------
 
-An environmental measurement has at least three relevant times: when the
-instrument samples, when a gateway receives the report, and when a user
-asks for the estimate. Age at the user is the difference between the last
-time and acquisition time. Measuring only network transit delay misses time
-spent waiting for the next sample. A rapidly changing front may require a
-short sampling interval even on a perfect network, whereas a stable
-variable may tolerate slower sampling but still need periodic confirmation
-that its instrument is operating.
+At 12 s in ``Lost``, the newest reading from station 1 is **1 s old**.
+It spent 0.2932 s in transit and another 0.7068 s on display.
+Measure age from acquisition to the instant someone consults the
+display. Measuring only the time in transit misses the second interval.
 
-In the threshold example, compare the state maintained by the source with
-the state maintained by the buoy. The source knows that it generated the
-16 °C report. The buoy never received that report and knows only its older
-observation. The application does not have an acknowledgment that would
-make these views agree. Periodic reporting repairs the view in the selected
-run because a later message is delivered. A periodic policy cannot promise
-a bound if every subsequent message is lost.
+In ``Missed`` the buoy has no confirmation of the rise. The instrument
+has no acknowledgement to tell it to try again. Taking more samples
+of the same warm water leaves the two views just as far apart.
 
 Before deploying a service, choose a maximum usable age and describe what
 the display shows when that limit is exceeded. Keep an expired observation
@@ -90,14 +82,16 @@ a missing report from a missing measurement.
 Test the design
 ---------------
 
-Add a periodic refresh to the threshold policy on paper. Bound
-how long the buoy could remain unaware if one update is lost, and state
-the assumptions about subsequent delivery and sample timing.
+Suppose a change persists until the next report. The instrument
+samples at intervals of at most S seconds. Its first report of the
+change is lost. It sends a refresh within T seconds of that report,
+and the refresh arrives within D seconds of transmission. How long
+can the change go unnoticed at the buoy?
 
-**Check your reasoning.** With a refresh every T seconds and one lost update, a later
-successful refresh can arrive roughly T plus its delivery delay
-later. This bound requires a running sensor, bounded delay and
-successful delivery of that next refresh.
+**Check your reasoning.** Allow S seconds to detect the change,
+T to send the refresh and D for delivery. The bound is S + T + D
+from the physical change, or T + D from the lost report. A second
+loss invalidates this bound.
 
 Use the :doc:`freshness study </showcases/maritimegateway/freshness/doc/index>`
 to test whether a faster shore link would change your decision.

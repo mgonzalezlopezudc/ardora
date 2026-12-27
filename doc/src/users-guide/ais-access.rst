@@ -1,9 +1,9 @@
 9. Sharing the AIS channel
 ==========================
 
-Two ships send reports in the same slot. One coast station hears both,
-while another hears only one. Predict what each station can learn, then
-ask whether either ship could have known about the other before sending.
+Two ships send reports in the same slot. Both signals reach one coast
+station, while only one reaches another. Predict what each station can
+decode. Could either ship have known about the other before sending?
 A common clock gives them the same slot boundaries. It does not give them
 the same view of the channel. The report contents and their use in tracking
 were introduced in :doc:`ch-ais`.
@@ -11,9 +11,11 @@ were introduced in :doc:`ch-ais`.
 How AIS organizes time and channels
 -----------------------------------
 
-How can ships share a channel without a central scheduler? Each ship
-uses a clock synchronized to Coordinated Universal Time (UTC) to
-identify transmission slots. In **time division multiple access**
+How can ships share a channel without a central scheduler? The slot grid
+follows Coordinated Universal Time (UTC). Ships can learn its timing
+in different ways. In ``MixedFleet`` the Class B carrier-sense station
+``ship[2]`` cannot use a direct UTC source. It can align its clock
+by listening to other stations. In **time division multiple access**
 (TDMA), different stations take turns on the same frequency.
 Terrestrial AIS uses two 25 kHz VHF channels. **AIS 1** is centred
 at 161.975 MHz and **AIS 2** at 162.025 MHz. Both use Gaussian
@@ -27,9 +29,9 @@ of slots to find the duration of one slot.
 
 That interval spans 256 bit periods at 9,600 bit/s. Only part of it
 carries the report. The transmitter needs time to ramp up, the receiver
-needs a training sequence and frame boundaries, and the burst includes
-a checksum and a guard interval. A routine position report fits in
-one slot. A longer binary broadcast in these examples can occupy
+needs a training sequence and frame boundaries, and the frame includes
+a checksum. A guard interval leaves time between bursts.
+A routine position report fits in one slot. A longer binary broadcast in these examples can occupy
 up to three consecutive slots from a ship or five from shore. A
 sender needing two adjacent slots cannot join two isolated gaps.
 

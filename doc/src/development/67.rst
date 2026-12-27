@@ -1,10 +1,14 @@
 67. Developing gateways and maritime applications
 =================================================
 
-A gateway converts between domains with different timing, addressing and
-failure semantics. Receiving an underwater report is not the same as
-delivering it over a maritime bearer. Give the report an identity and an age,
-then record each handoff and outcome separately.
+A buoy accepts observation 42 at 10 s. Its next opportunity to
+forward a report is at 50 s. The maximum record age is 40 s. Is there still time?
+
+We need one more timestamp. The sensor made the observation at
+0 s. The record will be **50 s old** when the link opens, even
+though it will have waited only 40 s at the buoy. A gateway must
+preserve the original identity and acquisition time when it changes
+packet format.
 
 ``MarineDbrObservationAdapter`` connects the underwater forwarder to a
 colocated observation gateway. Its initialization checks the source gate,
@@ -18,13 +22,11 @@ exact parameters and ownership before modifying this path.
 Design an integration
 ---------------------
 
-Suppose a sensor creates observation 42 at t=0. A buoy receives it at t=10,
-but its onward bearer is unavailable until t=50. With a 40 s lifetime, the
-observation's original creation time matters. Forwarding it at t=50 would
-violate the intended lifetime even if the buoy received it only 40 s ago.
-Specify whether equality at the expiry boundary is accepted and test the
-actual implementation's rule. Keep creation time, original identity and
-payload intact across conversion. Do not silently reset the clock.
+The gateway has to make two decisions. Is the record still valid
+when it arrives? Will it still be valid when service begins? For
+observation 42, predict which component records the expiry if the
+record reaches the adapter at 10 s. Then move arrival to exactly
+40 s and predict again.
 
 For a new bearer, define the mapping from observation to packet, maximum size,
 queue capacity, retry and expiry policy, and feedback from the onward service.
@@ -45,13 +47,9 @@ a durable identity unless the application defines them that way. Decide
 whether duplicate suppression belongs before or after a gateway queue and how
 long its remembered identifiers remain valid.
 
-The existing adapter checks that the two connected components use matching
-age limits. That does not by itself prove a report will reach its final
-consumer. A handoff can be accepted locally while the onward bearer is down,
-a queue is full, or the observation expires before transmission. Counters at
-each stage allow those cases to be distinguished. If the gateway emits a
-feedback event, inspect its exact success semantics rather than treating every
-feedback event as remote delivery.
+A gateway can accept a record while its onward link is down.
+A full queue can prevent admission altogether. Look for an admission
+event before attributing a missing delivery to expiry in the queue.
 
 In the alternate slot example, the sender starts at 6 s and the ideal last
 bit reaches the sink at 7.096 s. If a gateway then forwards the report, its
@@ -63,15 +61,16 @@ observation format. The supplied access example itself has no gateway.
 Exercise answer
 ---------------
 
-The t=50 report in the earlier example is already 50 s old if created at
-t=0. It is past a 40 s lifetime even though it spent only 40 s at the buoy.
-At a 40 s age limit the adapter refuses an indication whose
-expiry equals the current simulation time. The gateway also rejects
-an expired arrival and removes a queued record when its deadline
-is reached. Trace ``MarineDbrObservationAdapter::handleMessageWhenUp``
-and ``MarineObservationGateway::expireDueRecords``. A record
-refused upstream cannot increment a downstream expiry counter.
-Test one simulation tick before, at and after the threshold.
+At 10 s the adapter can pass the record on. If the gateway
+admits it and no service occurs, the queued record expires at
+40 s. If it first reaches the adapter at exactly 40 s, the
+adapter refuses it. The gateway then has no copy to expire.
+
+Trace ``MarineDbrObservationAdapter::handleMessageWhenUp`` and
+``MarineObservationGateway::expireDueRecords``. Test one simulation
+tick before, at and after the threshold. This gateway rejects
+equality. The bundle example in :doc:`../systems/55` uses a different
+rule and a millisecond clock.
 
 Trace the remaining handoffs in the :doc:`delivery implementation guide
 <../developers-guide/ch-maritime-delivery>`.

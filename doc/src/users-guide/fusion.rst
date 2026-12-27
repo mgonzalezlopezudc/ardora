@@ -46,13 +46,19 @@ The moving relay in the
 uses three settings together.
 
 1. On :ned:`SyntheticRangingEndpoint`, ``timestampAtMidpoint = true``
-   dates the range halfway between the start of the request and the
-   start of the returning reply.
+   dates the range halfway between the **start** of request
+   transmission and the arrival of the first reply bit at the
+   requester. This timestamp places the measurement on the track.
+   For distance, the round-trip interval instead begins at the
+   **end** of request transmission, as in :doc:`ranging`.
 2. On :ned:`RuntimeRangePositionEstimator`, ``motionCompensation = true``
    accounts for movement between measurements. The estimator uses the
    simulated mobility model to estimate that displacement.
 3. With ``deadReckoningFusion = true``, the estimator can combine a new
    fix with the previous valid fix advanced by the estimated motion.
+   Advancing a known position this way is **dead reckoning**.
+   Here ``drFusionAlpha = 0.85`` gives the new fix 85% of the weight
+   and the advanced position 15% when both are available.
 
 Connect :ned:`RuntimePositionAdapter` to :ned:`UnderwaterForwarder`
 and set ``useLivePosition = true`` on the forwarder. Hop-by-hop vector

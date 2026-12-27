@@ -67,7 +67,8 @@ Integrating over 1,000 Hz gives about 0.650 nW, or **−61.9 dBm**.
 The conversion implicitly uses a unit area. Predicting electrical
 power at a real hydrophone would also require its response and the
 receiver electronics. The actual noise model sums the components in
-linear units in 10 Hz bins, so the spectrum can vary across the band.
+linear units in 10 Hz bins from 1 to 50 kHz, so the spectrum can vary
+across the band. Keep the receiver band within this modelled range.
 
 With other transmitters active, include their in-band interference
 too. Divide wanted power by the sum of noise and interference powers
@@ -145,7 +146,7 @@ Check your calculation
 
 If wanted power is 10 nW, noise is 1 nW and interference is 4 nW,
 the signal-to-noise-and-interference ratio is 10/(1+4) = 2, or about
-3.01 dB. Adding the 0 dBm values of individual powers would not give
+3.01 dB. Adding the dBm values of individual powers would not give
 the correct denominator. These are simultaneous in-band powers at one
 receiver. Next, :doc:`ch-acoustic` uses a receiver model to turn
 channel conditions into a packet decision.

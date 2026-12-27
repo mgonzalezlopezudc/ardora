@@ -125,7 +125,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a70e8c99c0a28df8614e04dbb6bcc107b" id="r_a70e8c99c0a28df8614e04dbb6bcc107b"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70e8c99c0a28df8614e04dbb6bcc107b">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:a82c11dc5c87d7672dbb999c4746c88d2" id="r_a82c11dc5c87d7672dbb999c4746c88d2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82c11dc5c87d7672dbb999c4746c88d2">processStart</a> () override</td></tr>
 <tr class="memitem:a68c87a4467225201110dfa7e6cc2ccdb" id="r_a68c87a4467225201110dfa7e6cc2ccdb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68c87a4467225201110dfa7e6cc2ccdb">setState</a> (<a class="el" href="#acf7e9457c33837aeb629f701d7d6d2ad">State</a> value)</td></tr>
-<tr class="memitem:a57c65c389363b875295fa249fcd938d8" id="r_a57c65c389363b875295fa249fcd938d8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57c65c389363b875295fa249fcd938d8">sendPacket</a> () override</td></tr>
+<tr class="memitem:a5278eb9ffd0a6f096d73704958ec5bde" id="r_a5278eb9ffd0a6f096d73704958ec5bde"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5278eb9ffd0a6f096d73704958ec5bde">processSend</a> () override</td></tr>
 <tr class="memitem:af2b19ca20d7042917a7a37442fccd6a9" id="r_af2b19ca20d7042917a7a37442fccd6a9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2b19ca20d7042917a7a37442fccd6a9">updateQueue</a> ()</td></tr>
 <tr class="memitem:a23d15943ef97a1660fb3cdbc12c01a2d" id="r_a23d15943ef97a1660fb3cdbc12c01a2d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23d15943ef97a1660fb3cdbc12c01a2d">grant</a> (const <a class="el" href="structinet_1_1CooperativeDockApp_1_1PendingRequest.html">PendingRequest</a> &amp;request)</td></tr>
 <tr class="memitem:aa5a1c1ac0f590a2e42a5f4668857704a" id="r_aa5a1c1ac0f590a2e42a5f4668857704a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5a1c1ac0f590a2e42a5f4668857704a">scheduleGrant</a> ()</td></tr>
@@ -336,6 +336,31 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a5278eb9ffd0a6f096d73704958ec5bde" name="a5278eb9ffd0a6f096d73704958ec5bde"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5278eb9ffd0a6f096d73704958ec5bde">&#9670;&#160;</a></span>processSend()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::CooperativeDockApp::processSend </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a82c11dc5c87d7672dbb999c4746c88d2" name="a82c11dc5c87d7672dbb999c4746c88d2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a82c11dc5c87d7672dbb999c4746c88d2">&#9670;&#160;</a></span>processStart()</h2>
 
@@ -405,31 +430,6 @@ Protected Attributes</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a57c65c389363b875295fa249fcd938d8" name="a57c65c389363b875295fa249fcd938d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a57c65c389363b875295fa249fcd938d8">&#9670;&#160;</a></span>sendPacket()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void inet::CooperativeDockApp::sendPacket </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

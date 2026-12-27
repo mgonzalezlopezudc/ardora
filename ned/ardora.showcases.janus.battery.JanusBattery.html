@@ -115,26 +115,31 @@ node[numNodes]: JanusNode;" alt="node[numNodes] : JanusNode
 Half-duplex JANUS node with an unbounded FIFO by default.
 
 Source:
-node[numNodes]: JanusNode;" coords="256,238,377,313">
+node[numNodes]: JanusNode;" coords="243,241,364,316">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
 [from inet] ↗
 
 This energy storage model maintains a residual energy capacity by integrating the difference...
 
 Source:
-energyStorage: SimpleEpEnergyStorage;" alt="energyStorage : SimpleEpEnergyStorage
+energyStorage: SimpleEpEnergyStorage {
+    @display(&quot;p=500,200;is=s&quot;);
+}" alt="energyStorage : SimpleEpEnergyStorage
 [from inet] ↗
 
 This energy storage model maintains a residual energy capacity by integrating the difference...
 
 Source:
-energyStorage: SimpleEpEnergyStorage;" coords="104,54,204,115">
+energyStorage: SimpleEpEnergyStorage {
+    @display(&quot;p=500,200;is=s&quot;);
+}" coords="452,228,552,277">
 <area shape="rect" href="ardora.power.consumer.SignalEpEnergyConsumer.html" title="decoder : SignalEpEnergyConsumer
 
 Integrates piecewise constant device loads with an EP energy source.
 
 Source:
 decoder: SignalEpEnergyConsumer {
+    @display(&quot;p=400,200;is=s&quot;);
     deviceModule = &quot;^.node[1].mac&quot;;
     powerSignal = &quot;decoderPower&quot;;
     initialPower = 0W; // JanusMac announces the detector load during initialization.
@@ -144,19 +149,20 @@ Integrates piecewise constant device loads with an EP energy source.
 
 Source:
 decoder: SignalEpEnergyConsumer {
+    @display(&quot;p=400,200;is=s&quot;);
     deviceModule = &quot;^.node[1].mac&quot;;
     powerSignal = &quot;decoderPower&quot;;
     initialPower = 0W; // JanusMac announces the detector load during initialization.
-}" coords="424,298,480,359">
+}" coords="374,228,430,277">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.janus.battery.JanusBattery-usage.png" width="400" height="114" usemap="#ardora.showcases.janus.battery.JanusBattery-usage"/>
 <map id="ardora.showcases.janus.battery.JanusBattery-usage" name="ardora.showcases.janus.battery.JanusBattery-usage">
-<area shape="rect" id="node1" href="ardora.showcases.janus.battery.JanusBattery.html" target="_parent" title="Network JanusBattery" alt="" coords="150,6,255,33"/>
-<area shape="rect" id="node2" href="ardora.power.consumer.SignalEpEnergyConsumer.html" target="_parent" title="Simple Module SignalEpEnergyConsumer" alt="" coords="6,81,194,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="218,81,395,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.janus.battery.JanusBattery.html" target="_parent" title="Network JanusBattery" alt="" coords="145,6,249,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="6,81,183,109"/>
+<area shape="rect" id="node3" href="ardora.power.consumer.SignalEpEnergyConsumer.html" target="_parent" title="Simple Module SignalEpEnergyConsumer" alt="" coords="207,81,395,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -501,8 +507,11 @@ applications and positions to vary offered load and propagation delay.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusBattery</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusNetwork</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SimpleEpEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">energyStorage</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SimpleEpEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=500,200;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">decoder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SignalEpEnergyConsumer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,200;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">deviceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.node[1].mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">powerSignal</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;decoderPower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">initialPower</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// JanusMac announces the detector load during initialization.

@@ -248,7 +248,7 @@ A passive packet sink which is pushed with packets by the connected packet produ
 
 Source:
 secondSink: PassivePacketSink {
-    @display(&quot;p=455,75&quot;);
+    @display(&quot;p=455,42;is=s&quot;);
 }" alt="secondSink : PassivePacketSink
 [from inet] ↗
 
@@ -256,17 +256,17 @@ A passive packet sink which is pushed with packets by the connected packet produ
 
 Source:
 secondSink: PassivePacketSink {
-    @display(&quot;p=455,75&quot;);
-}" coords="418,95,496,160">
+    @display(&quot;p=455,42;is=s&quot;);
+}" coords="418,70,496,119">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.acousticchannels.SpatialNoiseComparison-usage.png" width="282" height="114" usemap="#ardora.showcases.acousticchannels.SpatialNoiseComparison-usage"/>
 <map id="ardora.showcases.acousticchannels.SpatialNoiseComparison-usage" name="ardora.showcases.acousticchannels.SpatialNoiseComparison-usage">
-<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.SpatialNoiseComparison.html" target="_parent" title="Network SpatialNoiseComparison" alt="" coords="41,6,223,33"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,81,112,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="137,81,277,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.SpatialNoiseComparison.html" target="_parent" title="Network SpatialNoiseComparison" alt="" coords="58,6,240,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="6,81,146,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="171,81,277,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -924,7 +924,7 @@ configurations.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">secondSink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PassivePacketSink</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,75&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,42;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">thirdRadio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">secondSink</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;

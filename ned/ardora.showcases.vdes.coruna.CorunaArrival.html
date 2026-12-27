@@ -74,7 +74,7 @@
 
 <p>A passenger ship rounds the Dique Barri&eacute; de la Maza and approaches the
 passenger quay. Both stations use one coordinator for AIS and terrestrial VDE.</p>
-<img src="ardora.showcases.vdes.coruna.CorunaArrival-type.png" width="744" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.vdes.coruna.CorunaArrival-type.png" width="667" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -91,7 +91,7 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
     @display(&quot;p=120,797;is=s&quot;);
-}" coords="-20,555,183,604">
+}" coords="-28,500,175,549">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
 
 Provides a shared VHF medium for AIS, ASM and VDE.
@@ -106,7 +106,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=330,797;is=s&quot;);
-}" coords="174,555,267,604">
+}" coords="151,500,244,549">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.GeoMapCanvasVisualizer.html" title="chart : GeoMapCanvasVisualizer
 [from inet] ↗
 
@@ -123,7 +123,7 @@ Draws a 2D world map on the OMNeT++ canvas: a background map image stretched to 
 Source:
 chart: GeoMapCanvasVisualizer {
     @display(&quot;p=490,797;is=s&quot;);
-}" coords="309,555,344,604">
+}" coords="275,500,310,549">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -144,7 +144,7 @@ measurement: AisMeasurementObserver {
     sources = &quot;ship&quot;;
     receivers = &quot;shore&quot;;
     @display(&quot;p=705,797;is=s&quot;);
-}" coords="420,555,516,604">
+}" coords="371,500,467,549">
 <area shape="rect" href="ardora.visualizer.canvas.vdes.PortCallVisualizer.html" title="exchanges : PortCallVisualizer
 
 Show the last Class A fix decoded at shore and terrestrial short data and acknowledgements decoded...
@@ -163,7 +163,7 @@ exchanges: PortCallVisualizer {
     shipModule = &quot;^.ship&quot;;
     shoreModule = &quot;^.shore&quot;;
     @display(&quot;p=925,797;is=s&quot;);
-}" coords="577,555,649,604">
+}" coords="513,500,585,549">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -178,7 +178,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="323,279,363,356">
+}" coords="287,279,327,356">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -193,21 +193,21 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship: VdesVessel {
     @display(&quot;i=ardora/detailed/passenger;it=92&quot;);
-}" coords="161,50,190,141">
+}" coords="143,48,172,139">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.vdes.coruna.CorunaArrival-usage.png" width="1333" height="114" usemap="#ardora.showcases.vdes.coruna.CorunaArrival-usage"/>
+<img src="ardora.showcases.vdes.coruna.CorunaArrival-usage.png" width="1332" height="114" usemap="#ardora.showcases.vdes.coruna.CorunaArrival-usage"/>
 <map id="ardora.showcases.vdes.coruna.CorunaArrival-usage" name="ardora.showcases.vdes.coruna.CorunaArrival-usage">
-<area shape="rect" id="node1" href="ardora.showcases.vdes.coruna.CorunaArrival.html" target="_parent" title="Network CorunaArrival" alt="" coords="731,6,842,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,293,109"/>
-<area shape="rect" id="node3" href="ardora.visualizer.canvas.vdes.PortCallVisualizer.html" target="_parent" title="Simple Module PortCallVisualizer" alt="" coords="317,81,453,109"/>
-<area shape="rect" id="node4" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="478,81,668,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.GeoMapCanvasVisualizer.html" target="_parent" title="Simple Module GeoMapCanvasVisualizer [from inet] ↗" alt="" coords="693,81,880,109"/>
-<area shape="rect" id="node6" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="904,81,1048,109"/>
-<area shape="rect" id="node7" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="1072,81,1208,109"/>
-<area shape="rect" id="node8" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="1232,81,1328,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.vdes.coruna.CorunaArrival.html" target="_parent" title="Network CorunaArrival" alt="" coords="639,6,750,33"/>
+<area shape="rect" id="node2" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="6,81,101,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.GeoMapCanvasVisualizer.html" target="_parent" title="Simple Module GeoMapCanvasVisualizer [from inet] ↗" alt="" coords="125,81,312,109"/>
+<area shape="rect" id="node4" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="337,81,527,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="551,81,838,109"/>
+<area shape="rect" id="node6" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="862,81,999,109"/>
+<area shape="rect" id="node7" href="ardora.visualizer.canvas.vdes.PortCallVisualizer.html" target="_parent" title="Simple Module PortCallVisualizer" alt="" coords="1022,81,1159,109"/>
+<area shape="rect" id="node8" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="1183,81,1326,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -247,7 +247,7 @@ unrelated to the inbound ship's own position reporting.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1120,752,#d9f4e3</td>
+      <td>bgb=1120,840,#d9f4e3</td>
       <td></td>
    </tr>
 </table>
@@ -2101,7 +2101,7 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CorunaArrival</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1120,752,#d9f4e3&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1120,840,#d9f4e3&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">mapCredit</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">label</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1110</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">744</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">se</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;&copy; Instituto Hidrogr&aacute;fico de la Marina  &middot;  Noncommercial use  &middot;  Not for navigation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Wgs84EcefGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; "> {

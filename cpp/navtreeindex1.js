@@ -1,5 +1,9 @@
 var NAVTREEINDEX1 =
 {
+"JanusPerProfile_8h.html":[3,0,0,4,0,10,0],
+"JanusPerProfile_8h_source.html":[3,0,0,4,0,10,0],
+"JanusPerRadio_8cc.html":[3,0,0,4,0,10,1],
+"JanusPerRadio_8h.html":[3,0,0,4,0,10,2],
 "JanusPerRadio_8h_source.html":[3,0,0,4,0,10,2],
 "JanusPerReceiver_8cc.html":[3,0,0,4,0,10,3],
 "JanusPerReceiver_8h.html":[3,0,0,4,0,10,4],
@@ -18,9 +22,9 @@ var NAVTREEINDEX1 =
 "JanusTransmitter_8cc.html":[3,0,0,4,0,9,5],
 "JanusTransmitter_8h.html":[3,0,0,4,0,9,6],
 "JanusTransmitter_8h_source.html":[3,0,0,4,0,9,6],
-"LossyTwoRayInterference_8cc.html":[3,0,0,4,0,7,0,0],
-"LossyTwoRayInterference_8h.html":[3,0,0,4,0,7,0,1],
-"LossyTwoRayInterference_8h_source.html":[3,0,0,4,0,7,0,1],
+"LossyTwoRayInterference_8cc.html":[3,0,0,4,0,7,0,2],
+"LossyTwoRayInterference_8h.html":[3,0,0,4,0,7,0,3],
+"LossyTwoRayInterference_8h_source.html":[3,0,0,4,0,7,0,3],
 "LtpSegment_8h.html":[3,0,0,0,3,17],
 "LtpSegment_8h_source.html":[3,0,0,0,3,17],
 "MarineBearerEvent_8h.html":[3,0,0,0,13,0],
@@ -142,9 +146,9 @@ var NAVTREEINDEX1 =
 "ServiceXml_8h.html":[3,0,0,0,12,3],
 "ServiceXml_8h_source.html":[3,0,0,0,12,3],
 "SignalEpEnergyConsumer_8cc.html":[3,0,0,5,0,0],
-"SphericalEarthDiffractionPathLoss_8cc.html":[3,0,0,4,0,7,0,2],
-"SphericalEarthDiffractionPathLoss_8h.html":[3,0,0,4,0,7,0,3],
-"SphericalEarthDiffractionPathLoss_8h_source.html":[3,0,0,4,0,7,0,3],
+"SphericalEarthDiffractionPathLoss_8cc.html":[3,0,0,4,0,7,0,4],
+"SphericalEarthDiffractionPathLoss_8h.html":[3,0,0,4,0,7,0,5],
+"SphericalEarthDiffractionPathLoss_8h_source.html":[3,0,0,4,0,7,0,5],
 "SurveyPropulsionEnergyConsumer_8cc.html":[3,0,0,5,0,1],
 "SyntheticRangeObservationGroup_8h.html":[3,0,0,0,15,4],
 "SyntheticRangeObservationGroup_8h_source.html":[3,0,0,0,15,4],
@@ -245,9 +249,5 @@ var NAVTREEINDEX1 =
 "VdeTerSlotMap_8h_source.html":[3,0,0,1,5,2,32],
 "VdeTerTransmitSession_8cc.html":[3,0,0,1,5,2,33],
 "VdeTerUnsignedSegment_8cc.html":[3,0,0,1,5,2,34],
-"VdeTerUnsignedSegment_8h.html":[3,0,0,1,5,2,35],
-"VdeTerUnsignedSegment_8h_source.html":[3,0,0,1,5,2,35],
-"VdeTrafficApp_8cc.html":[3,0,0,0,19,1],
-"VdesBandNoise_8cc.html":[3,0,0,4,0,13,5],
-"VdesBandNoise_8h.html":[3,0,0,4,0,13,6]
+"VdeTerUnsignedSegment_8h.html":[3,0,0,1,5,2,35]
 };

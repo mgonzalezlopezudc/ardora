@@ -87,6 +87,7 @@ var annotated_dup =
         [ "AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html", "classinet_1_1physicallayer_1_1AisGmskSamples" ],
         [ "AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", "classinet_1_1physicallayer_1_1AisTransmitter" ],
         [ "AisTunableRadio", "classinet_1_1physicallayer_1_1AisTunableRadio.html", "classinet_1_1physicallayer_1_1AisTunableRadio" ],
+        [ "CoastalTrackPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss" ],
         [ "LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", "classinet_1_1physicallayer_1_1LossyTwoRayInterference" ],
         [ "SphericalEarthDiffractionPathLoss", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss" ],
         [ "InductionPathLoss", "classinet_1_1physicallayer_1_1InductionPathLoss.html", "classinet_1_1physicallayer_1_1InductionPathLoss" ],

@@ -9,7 +9,9 @@ var UnderwaterSensorFusion_8cc =
     [ "inet::Define_Module", "namespaceinet.html#a4cc80916ed0232ab14ae074222ca7a97", null ],
     [ "inet::Define_Module", "namespaceinet.html#af7f4b11949e752374b315649d9a99217", null ],
     [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::positive", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#a0336b40322510b73f3344d5125b19e47", null ],
+    [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::projectMeasurement", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#a93c6fc0e98588c7c7b549f76bf0dcd91", null ],
     [ "inet::Register_Class", "namespaceinet.html#a59ac59cde60b9c7bff32381fa012dad6", null ],
     [ "inet::Register_Class", "namespaceinet.html#abebb1d253115a17f4173d9282d54d8ee", null ],
-    [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::square", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#a870afd3b2fcee32beb95c675aa18c248", null ]
+    [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::square", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#a870afd3b2fcee32beb95c675aa18c248", null ],
+    [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::transformCovariance", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html#af3a7309a85785fe109bd2a0a95d6f01b", null ]
 ];

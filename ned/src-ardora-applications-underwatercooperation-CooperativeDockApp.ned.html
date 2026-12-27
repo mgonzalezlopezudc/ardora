@@ -77,7 +77,8 @@
       <td><a title="ardora.applications.underwatercooperation.CooperativeDockApp" href="ardora.applications.underwatercooperation.CooperativeDockApp.html">CooperativeDockApp</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>One stationary berth grants time-limited reservations to configured vehicles.</p>
+<p>One stationary berth grants time-limited reservations to configured vehicles.
+The inherited sendInterval supplies the default startTime. The dock has no periodic sender.</p>
 </td>
    </tr>
 </table>
@@ -90,6 +91,7 @@
 </span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">udpapp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">UdpBasicApp</span><span style="color: #1a1a1a; font-style: italic; ">;
 
 </span><span style="color: #a9a9a9; font-style: italic; ">// One stationary berth grants time-limited reservations to configured vehicles.
+// The inherited sendInterval supplies the default startTime. The dock has no periodic sender.
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CooperativeDockApp</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">UdpBasicApp</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:

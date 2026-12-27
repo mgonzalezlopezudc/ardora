@@ -8,6 +8,7 @@ var classinet_1_1dtn_1_1BundleUdpCla =
     [ "handleCrashOperation", "classinet_1_1dtn_1_1BundleUdpCla.html#aaf4bc10c87eed2fa4cbf3084a65723d8", null ],
     [ "handleMessageWhenDown", "classinet_1_1dtn_1_1BundleUdpCla.html#a263256fcc8d299072829cb9cb5dcefdb", null ],
     [ "handleMessageWhenUp", "classinet_1_1dtn_1_1BundleUdpCla.html#a46a53bd1037a4b28aae3e3076469649f", null ],
+    [ "handleParameterChange", "classinet_1_1dtn_1_1BundleUdpCla.html#acf6ab7965107280dd5d7b895a140f144", null ],
     [ "handleStartOperation", "classinet_1_1dtn_1_1BundleUdpCla.html#acb86ed18e5066b80b7245506b7a451c6", null ],
     [ "handleStopOperation", "classinet_1_1dtn_1_1BundleUdpCla.html#a29c1e94daad9c17f6b4acf02420015ee", null ],
     [ "initialize", "classinet_1_1dtn_1_1BundleUdpCla.html#aa447ebb158ba3e2796b75356238f94f8", null ],

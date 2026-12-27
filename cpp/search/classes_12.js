@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['sample_0',['Sample',['../structinet_1_1MarineObservationSource_1_1Sample.html',1,'inet::MarineObservationSource']]],
+  ['sample_0',['Sample',['../structinet_1_1MarineObservationSource_1_1Sample.html',1,'inet::MarineObservationSource::Sample'],['../structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html',1,'inet::physicallayer::CoastalTrackPathLoss::Sample']]],
   ['scalarmediumanalogmodel_1',['ScalarMediumAnalogModel',['../classScalarMediumAnalogModel.html',1,'']]],
   ['scheduledobservationrecorder_2',['ScheduledObservationRecorder',['../classinet_1_1ScheduledObservationRecorder.html',1,'inet']]],
   ['scheduledsnapshot_3',['ScheduledSnapshot',['../structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html',1,'inet::dtn::BundleProtocolAgent']]],

@@ -3,7 +3,7 @@ What does a field comparison establish?
 
 Start with the quantity the instrument measured. A field-strength
 record, a tide gauge and a sound-speed cast answer different questions.
-The three exercises below use separate locations. Each reproduction
+The exercises below use separate locations. Each reproduction
 recipe pins its inputs and runs locally after download.
 
 How strong was the radio signal?
@@ -39,6 +39,25 @@ recompute the fields from ITU-R Study Group 3 record 200534. The
 terrain profile is 235.1 km long, compared with 234.3 km in the
 archive. Terrain and terminal heights are approximate. One fixed
 broadcast link cannot predict AIS packet delivery to a moving vessel.
+
+What caused the gap in AIS reports?
+------------------------------------
+
+To explore a moving vessel, use the synthetic crossing in
+``showcases/maritimecoast/crossing.ini``. Run
+``python3 tests/maritime/harbour_services.py`` from the ARDORA root
+and open ``crossing.csv`` in the printed directory. Compare
+``TrackOpen`` with ``TrackRidge``. Both runs transmit the same 26
+reports. With the ridge, shore misses nine in a row.
+
+Find the transmission at 120.400 s. :ned:`CoastalTrackPathLoss`
+uses the vessel position and carrier frequency to look up a loss of
+121.716 dB. Subtract it from the transmitted 40.969 dBm. The resulting
+−80.747 dBm falls below the chosen −80 dBm sensitivity. Repeat the
+comparison with ``TrackSensitive``. Lowering the threshold to −90 dBm
+lets shore decode this report and the other eight. This comparison
+isolates the effect of receiver sensitivity for the invented terrain.
+The Irish Sea record above provides no calibration for this voyage.
 
 Did the gauge reading survive transmission?
 --------------------------------------------

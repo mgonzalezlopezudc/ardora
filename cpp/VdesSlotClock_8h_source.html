@@ -100,59 +100,85 @@ $(function(){initNavTree('VdesSlotClock_8h_source.html','',''); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#define __INET_VDESSLOTCLOCK_H</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;cmath&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;inet/common/INETDefs.h&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1vdes.html">inet::vdes</a> {</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
-<div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html">   18</a></span><span class="keyword">class </span><a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">VdesSlotClock</a></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    int64_t epochSeconds;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">   24</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">SLOTS_PER_MINUTE</a> = 2250;</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">   26</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">VdesSlotClock</a>(int64_t epochSeconds = 0) : epochSeconds(epochSeconds) {}</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span></div>
-<div class="foldopen" id="foldopen00032" data-start="{" data-end="}">
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">   32</a></span>    simtime_t <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(int64_t slot)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="comment">// M.2092-2 A3-4.3.4. One slot is exactly 2/75 seconds.</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        <span class="keyword">const</span> <span class="keyword">auto</span> remainder = (slot % 75 + 75) % 75;</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        <span class="keyword">const</span> <span class="keyword">auto</span> scale = SimTime::getScale();</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        <span class="keyword">const</span> <span class="keyword">auto</span> ticks = 2 * remainder * (scale / 75) +</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>                           (2 * remainder * (scale % 75) + 37) / 75;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="keyword">const</span> <span class="keyword">auto</span> seconds = 2 * ((slot - remainder) / 75) - epochSeconds;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">return</span> SimTime(seconds, SIMTIME_S) + SimTime::fromRaw(ticks);</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    }</div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;inet/common/INETDefs.h&quot;</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1vdes.html">inet::vdes</a> {</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span></div>
+<div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html">   20</a></span><span class="keyword">class </span><a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">VdesSlotClock</a></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    int64_t epochSeconds;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">static</span> std::pair&lt;int64_t, int64_t&gt; splitSlot(int64_t slot)</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    {</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="comment">// M.2092-2 A3-4.3.4. One slot is exactly 2/75 seconds.</span></div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keyword">const</span> <span class="keyword">auto</span> remainder = (slot % 75 + 75) % 75;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        <span class="keyword">const</span> <span class="keyword">auto</span> scale = SimTime::getScale();</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keyword">const</span> <span class="keyword">auto</span> ticks = 2 * remainder * (scale / 75) +</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>                           (2 * remainder * (scale % 75) + 37) / 75;</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        <span class="keywordflow">return</span> {2 * (slot / 75 - (slot % 75 &lt; 0)), ticks};</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    }</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span> </div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">   36</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">int</span> <a class="code hl_variable" href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">SLOTS_PER_MINUTE</a> = 2250;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">   38</a></span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">VdesSlotClock</a>(int64_t epochSeconds = 0) : epochSeconds(epochSeconds) {}</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
+<div class="foldopen" id="foldopen00044" data-start="{" data-end="}">
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">   44</a></span>    simtime_t <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(int64_t slot)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        <span class="keyword">const</span> <span class="keyword">auto</span> [seconds, ticks] = splitSlot(slot);</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keywordflow">return</span> SimTime(seconds - epochSeconds, SIMTIME_S) + SimTime::fromRaw(ticks);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    }</div>
 </div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span></div>
-<div class="foldopen" id="foldopen00047" data-start="{" data-end="}">
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">   47</a></span>    int64_t <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">slotAt</a>(simtime_t time)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keyword">const</span> <span class="keyword">auto</span> elapsedSeconds = time.inUnit(SIMTIME_S);</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        <span class="keyword">const</span> <span class="keyword">auto</span> seconds = epochSeconds + elapsedSeconds;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        <span class="keyword">const</span> <span class="keyword">auto</span> fraction = time - SimTime(elapsedSeconds, SIMTIME_S);</div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keyword">auto</span> slot = (seconds / 2) * 75 + <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(std::floor((seconds % 2 + fraction.dbl()) * 37.5));</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(slot + 1) &lt;= time)</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>            ++slot;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(slot) &gt; time)</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>            --slot;</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <span class="keywordflow">return</span> slot;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    }</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span></div>
+<div class="foldopen" id="foldopen00051" data-start="{" data-end="}">
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a37729897307886a176828ef5b9d8f34c">   51</a></span>    std::optional&lt;simtime_t&gt; <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a37729897307886a176828ef5b9d8f34c">timerAtSlot</a>(int64_t slot)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        <span class="keyword">auto</span> [seconds, ticks] = splitSlot(slot);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        <span class="comment">// A 75-slot group spans two seconds. Normalize before checking both</span></div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <span class="comment">// ends of the clock range, including the last fractional second.</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keyword">const</span> <span class="keyword">auto</span> scale = SimTime::getScale();</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        seconds += ticks / scale;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        ticks %= scale;</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        <span class="keywordflow">if</span> (seconds &lt; epochSeconds)</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>            <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <span class="keyword">const</span> <span class="keyword">auto</span> elapsed = uint64_t(seconds) - uint64_t(epochSeconds);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <span class="keywordflow">if</span> (elapsed &gt; uint64_t((INT64_MAX - ticks) / scale))</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>            <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <span class="keywordflow">return</span> SimTime::fromRaw(elapsed * scale + ticks);</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    }</div>
 </div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>};</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span></div>
+<div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">   71</a></span>    int64_t <a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">slotAt</a>(simtime_t time)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keyword">const</span> <span class="keyword">auto</span> elapsedSeconds = time.inUnit(SIMTIME_S);</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        <span class="keyword">const</span> <span class="keyword">auto</span> seconds = epochSeconds + elapsedSeconds;</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keyword">const</span> <span class="keyword">auto</span> fraction = time - SimTime(elapsedSeconds, SIMTIME_S);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keyword">auto</span> slot = (seconds / 2) * 75 + <span class="keyword">static_cast&lt;</span>int64_t<span class="keyword">&gt;</span>(std::floor((seconds % 2 + fraction.dbl()) * 37.5));</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(slot + 1) &lt;= time)</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>            ++slot;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">atSlot</a>(slot) &gt; time)</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>            --slot;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordflow">return</span> slot;</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    }</div>
 </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>} <span class="comment">// namespace inet::vdes</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a11b8a057a65c8985253640888036bcde"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">inet::vdes::VdesSlotClock::SLOTS_PER_MINUTE</a></div><div class="ttdeci">static constexpr int SLOTS_PER_MINUTE</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:24</div></div>
-<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a12ba4378f3d45535974433d258440d31"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">inet::vdes::VdesSlotClock::atSlot</a></div><div class="ttdeci">simtime_t atSlot(int64_t slot) const</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:32</div></div>
-<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a44c7d85e5f2fdf7cc7157067ab8ea2d3"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">inet::vdes::VdesSlotClock::slotAt</a></div><div class="ttdeci">int64_t slotAt(simtime_t time) const</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:47</div></div>
-<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a9b5870ba5e926da0b2cba92818569458"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">inet::vdes::VdesSlotClock::VdesSlotClock</a></div><div class="ttdeci">VdesSlotClock(int64_t epochSeconds=0)</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:26</div></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>};</div>
+</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>} <span class="comment">// namespace inet::vdes</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a11b8a057a65c8985253640888036bcde"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a11b8a057a65c8985253640888036bcde">inet::vdes::VdesSlotClock::SLOTS_PER_MINUTE</a></div><div class="ttdeci">static constexpr int SLOTS_PER_MINUTE</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:36</div></div>
+<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a12ba4378f3d45535974433d258440d31"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31">inet::vdes::VdesSlotClock::atSlot</a></div><div class="ttdeci">simtime_t atSlot(int64_t slot) const</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:44</div></div>
+<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a37729897307886a176828ef5b9d8f34c"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a37729897307886a176828ef5b9d8f34c">inet::vdes::VdesSlotClock::timerAtSlot</a></div><div class="ttdeci">std::optional&lt; simtime_t &gt; timerAtSlot(int64_t slot) const</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:51</div></div>
+<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a44c7d85e5f2fdf7cc7157067ab8ea2d3"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3">inet::vdes::VdesSlotClock::slotAt</a></div><div class="ttdeci">int64_t slotAt(simtime_t time) const</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:71</div></div>
+<div class="ttc" id="aclassinet_1_1vdes_1_1VdesSlotClock_html_a9b5870ba5e926da0b2cba92818569458"><div class="ttname"><a href="classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458">inet::vdes::VdesSlotClock::VdesSlotClock</a></div><div class="ttdeci">VdesSlotClock(int64_t epochSeconds=0)</div><div class="ttdef"><b>Definition</b> VdesSlotClock.h:38</div></div>
 <div class="ttc" id="anamespaceinet_1_1vdes_html"><div class="ttname"><a href="namespaceinet_1_1vdes.html">inet::vdes</a></div><div class="ttdef"><b>Definition</b> MaritimeSafetyApp.cc:11</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

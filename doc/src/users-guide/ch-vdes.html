@@ -904,6 +904,12 @@ slots, and assignable data lanes</strong> so their control traffic never collide
 Addressed segments carry up to <strong>65,535 application bytes</strong> across multiple
 fragments; broadcast segments fit within one assigned frame of up to
 <strong>3,006 bytes</strong>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">VdeSocket::sendExpeditedDownlink()</span></code> submits an addressed segment at
+a terrestrial shore station. The allocator considers eligible expedited
+transfers before ordinary queued segments. It preserves arrival order
+among equally eligible requests in each class. This local policy leaves
+active grants and the over-the-air format unchanged. See the
+<a class="reference internal" href="maritime-services.html"><span class="doc">warning recovery example</span></a>.</p></li>
 <li><p>A shore-controlled ship-to-ship segment traverses two independent links via
 the shore station: the sending ship receives the completion status of the
 first hop, while shore records the outcome of the relay hop.</p></li>

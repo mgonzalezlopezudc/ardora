@@ -7,6 +7,7 @@ var classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp =
     [ "handleStartOperation", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#a101162edb9324cfbb33c74130d74b907", null ],
     [ "handleStopOperation", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#ac67914e639764be0e6b18fbb8e7e1136", null ],
     [ "initialize", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#a9687032a7e7bd7461638c61e0f73f80b", null ],
+    [ "receiveSignal", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#a589a76635fc7294a509787513f460ec2", null ],
     [ "refreshDisplay", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#a5d9dc484f5588d8437de151f091706ec", null ],
     [ "segmentReceived", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#aab15e0afda1182f3f96c4b9e0bb0a515", null ],
     [ "sendCompleted", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html#aeb5b0e01f5f1b0abb875d1f43854a011", null ],

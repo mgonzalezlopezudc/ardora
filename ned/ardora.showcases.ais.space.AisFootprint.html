@@ -82,7 +82,7 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84EcefGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,45;is=s&quot;);
+    @display(&quot;p=100,35;is=s&quot;);
 }" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84EcefGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
@@ -91,8 +91,8 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84EcefGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,45;is=s&quot;);
-}" coords="-39,73,164,122">
+    @display(&quot;p=100,35;is=s&quot;);
+}" coords="1,63,204,112">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.environment.common.PhysicalEnvironment.html" title="physicalEnvironment : like IPhysicalEnvironment
 
 PhysicalEnvironment [from inet] ↗: The propagation of communication signals, the movement of communicating agents, or battery...
@@ -101,7 +101,7 @@ IPhysicalEnvironment [from inet] ↗: Module interface for physical environment 
 
 Source:
 physicalEnvironment: &lt;default(&quot;PhysicalEnvironment&quot;)&gt; like IPhysicalEnvironment if hasHeadland {
-    @display(&quot;p=175,45;is=s&quot;);
+    @display(&quot;p=265,35;is=s&quot;);
 }" alt="physicalEnvironment : like IPhysicalEnvironment
 
 PhysicalEnvironment [from inet] ↗: The propagation of communication signals, the movement of communicating agents, or battery...
@@ -110,23 +110,23 @@ IPhysicalEnvironment [from inet] ↗: Module interface for physical environment 
 
 Source:
 physicalEnvironment: &lt;default(&quot;PhysicalEnvironment&quot;)&gt; like IPhysicalEnvironment if hasHeadland {
-    @display(&quot;p=175,45;is=s&quot;);
-}" coords="106,74,249,121">
+    @display(&quot;p=265,35;is=s&quot;);
+}" coords="196,64,339,111">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=410,45;is=s&quot;);
+    @display(&quot;p=395,35;is=s&quot;);
 }" alt="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=410,45;is=s&quot;);
-}" coords="366,73,459,122">
+    @display(&quot;p=395,35;is=s&quot;);
+}" coords="351,63,444,112">
 <area shape="rect" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" title="satellite : AisSatelliteMonitor
 
 The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
@@ -134,7 +134,7 @@ The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
 Source:
 satellite: AisSatelliteMonitor if hasSatellite {
     mmsi = 244000003;
-    @display(&quot;p=285,100&quot;);
+    @display(&quot;p=285,115&quot;);
 }" alt="satellite : AisSatelliteMonitor
 
 The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
@@ -142,8 +142,8 @@ The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
 Source:
 satellite: AisSatelliteMonitor if hasSatellite {
     mmsi = 244000003;
-    @display(&quot;p=285,100&quot;);
-}" coords="255,122,323,183">
+    @display(&quot;p=285,115&quot;);
+}" coords="255,137,323,198">
 <area shape="rect" href="ardora.showcases.ais.space.AisFootprintMonitor.html" title="coast[2] : AisFootprintMonitor
 
 Each receiver has its own MMSI in the observation file.
@@ -184,29 +184,29 @@ Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver {
-    @display(&quot;p=520,45;is=s&quot;);
+    @display(&quot;p=510,35;is=s&quot;);
 }" alt="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver {
-    @display(&quot;p=520,45;is=s&quot;);
-}" coords="474,73,570,122">
+    @display(&quot;p=510,35;is=s&quot;);
+}" coords="464,63,560,112">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.space.AisFootprint-usage.png" width="1237" height="114" usemap="#ardora.showcases.ais.space.AisFootprint-usage"/>
+<img src="ardora.showcases.ais.space.AisFootprint-usage.png" width="1238" height="114" usemap="#ardora.showcases.ais.space.AisFootprint-usage"/>
 <map id="ardora.showcases.ais.space.AisFootprint-usage" name="ardora.showcases.ais.space.AisFootprint-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="514,6,614,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.environment.contract.IPhysicalEnvironment.html" target="_parent" title="Module Interface IPhysicalEnvironment [from inet] ↗" alt="" coords="6,81,168,109"/>
-<area shape="rect" id="node3" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="192,81,275,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="299,81,445,109"/>
-<area shape="rect" id="node5" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="469,81,659,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="684,81,903,109"/>
-<area shape="rect" id="node7" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="928,81,1059,109"/>
-<area shape="rect" id="node8" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="1083,81,1232,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="612,6,712,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,225,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="250,81,381,109"/>
+<area shape="rect" id="node4" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="405,81,596,109"/>
+<area shape="rect" id="node5" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="620,81,704,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.environment.contract.IPhysicalEnvironment.html" target="_parent" title="Module Interface IPhysicalEnvironment [from inet] ↗" alt="" coords="727,81,890,109"/>
+<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="913,81,1059,109"/>
+<area shape="rect" id="node8" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="1083,81,1233,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -1014,17 +1014,17 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=570,340&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Wgs84EcefGeographicCoordinateSystem&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=60,45;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">physicalEnvironment</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;PhysicalEnvironment&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IPhysicalEnvironment</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hasHeadland</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=175,45;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=265,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=410,45;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=395,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">satellite</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisSatelliteMonitor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hasSatellite</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244000003</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=285,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=285,115&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">coast</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AisFootprintMonitor</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244000001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -1035,7 +1035,7 @@ Unresolved types are missing from the diagram.</p>
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=145,270,row,280;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=520,45;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=510,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

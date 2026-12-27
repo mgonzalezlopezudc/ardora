@@ -107,6 +107,8 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a870afd3b2fcee32beb95c675aa18c248" id="r_a870afd3b2fcee32beb95c675aa18c248"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a870afd3b2fcee32beb95c675aa18c248">square</a> (double value)</td></tr>
+<tr class="memitem:a93c6fc0e98588c7c7b549f76bf0dcd91" id="r_a93c6fc0e98588c7c7b549f76bf0dcd91"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="#a07e45af24d8805c6a3833268a492927f">Vector</a>, double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93c6fc0e98588c7c7b549f76bf0dcd91">projectMeasurement</a> (const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;covariance, const <a class="el" href="#a07e45af24d8805c6a3833268a492927f">Vector</a> &amp;jacobian, double variance)</td></tr>
+<tr class="memitem:af3a7309a85785fe109bd2a0a95d6f01b" id="r_af3a7309a85785fe109bd2a0a95d6f01b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3a7309a85785fe109bd2a0a95d6f01b">transformCovariance</a> (const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;covariance, const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;transform)</td></tr>
 <tr class="memitem:a0336b40322510b73f3344d5125b19e47" id="r_a0336b40322510b73f3344d5125b19e47"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0336b40322510b73f3344d5125b19e47">positive</a> (cModule *module, const char *name, bool allowZero=false)</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
@@ -165,6 +167,32 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a93c6fc0e98588c7c7b549f76bf0dcd91" name="a93c6fc0e98588c7c7b549f76bf0dcd91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93c6fc0e98588c7c7b549f76bf0dcd91">&#9670;&#160;</a></span>projectMeasurement()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::pair&lt; <a class="el" href="#a07e45af24d8805c6a3833268a492927f">Vector</a>, double &gt; inet::anonymous_namespace{UnderwaterSensorFusion.cc}::projectMeasurement </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>covariance</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a07e45af24d8805c6a3833268a492927f">Vector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>variance</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a870afd3b2fcee32beb95c675aa18c248" name="a870afd3b2fcee32beb95c675aa18c248"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a870afd3b2fcee32beb95c675aa18c248">&#9670;&#160;</a></span>square()</h2>
 
@@ -176,6 +204,27 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af3a7309a85785fe109bd2a0a95d6f01b" name="af3a7309a85785fe109bd2a0a95d6f01b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3a7309a85785fe109bd2a0a95d6f01b">&#9670;&#160;</a></span>transformCovariance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> inet::anonymous_namespace{UnderwaterSensorFusion.cc}::transformCovariance </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>covariance</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a285a3206b580ff8aa19f8bb2fca6010e">Matrix</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>transform</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

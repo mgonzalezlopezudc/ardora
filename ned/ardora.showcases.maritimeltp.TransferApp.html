@@ -189,13 +189,13 @@ tcp: BundleTcpCla if transport == &quot;tcp&quot; {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.maritimeltp.TransferApp-usage.png" width="904" height="114" usemap="#ardora.showcases.maritimeltp.TransferApp-usage"/>
 <map id="ardora.showcases.maritimeltp.TransferApp-usage" name="ardora.showcases.maritimeltp.TransferApp-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.TransferApp.html" target="_parent" title="Compound Module TransferApp" alt="" coords="381,6,479,33"/>
-<area shape="rect" id="node2" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="6,81,119,109"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="142,81,249,109"/>
-<area shape="rect" id="node4" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="273,81,430,109"/>
-<area shape="rect" id="node5" href="ardora.applications.dtn.tcpcl.BundleTcpCla.html" target="_parent" title="Simple Module BundleTcpCla" alt="" coords="455,81,563,109"/>
-<area shape="rect" id="node6" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="587,81,767,109"/>
-<area shape="rect" id="node7" href="ardora.applications.dtn.BundleLtpCla.html" target="_parent" title="Simple Module BundleLtpCla" alt="" coords="791,81,899,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.TransferApp.html" target="_parent" title="Compound Module TransferApp" alt="" coords="362,6,460,33"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,81,112,109"/>
+<area shape="rect" id="node3" href="ardora.applications.dtn.tcpcl.BundleTcpCla.html" target="_parent" title="Simple Module BundleTcpCla" alt="" coords="137,81,245,109"/>
+<area shape="rect" id="node4" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="269,81,382,109"/>
+<area shape="rect" id="node5" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="406,81,586,109"/>
+<area shape="rect" id="node6" href="ardora.applications.dtn.BundleLtpCla.html" target="_parent" title="Simple Module BundleLtpCla" alt="" coords="610,81,718,109"/>
+<area shape="rect" id="node7" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="741,81,899,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -762,7 +762,23 @@ Unresolved types are missing from the diagram.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use the static contact-plan research routing profile.</p>
+<p>Use the contact-plan research routing profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">udp</a>.withdrawnContacts</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Local view of unavailable plan <a class="externaltype" title="inet.linklayer.ieee80211.mac.contract.IDs [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.ieee80211.mac.contract.IDs.html">IDs</a>, separated by spaces. Replace the list to restore contacts.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">udp</a>.recoverWithdrawnRoute</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Allow one alternate source handoff if an onward contact is withdrawn before opening.</p>
 </td>
    </tr>
    <tr>

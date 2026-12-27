@@ -122,14 +122,14 @@ radio: GenericRadio {
 }" coords="457,228,497,289">
 <area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
 
-Static laboratory two-way timing with directly connected whole-frame radios.
+Measures two-way travel time with directly connected whole-frame radios.
 
 Source:
 endpoint: SyntheticRangingEndpoint {
     responderId = parent.anchorId;
 }" alt="endpoint : SyntheticRangingEndpoint
 
-Static laboratory two-way timing with directly connected whole-frame radios.
+Measures two-way travel time with directly connected whole-frame radios.
 
 Source:
 endpoint: SyntheticRangingEndpoint {
@@ -141,13 +141,13 @@ endpoint: SyntheticRangingEndpoint {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage.png" width="767" height="190" usemap="#ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage"/>
 <map id="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage" name="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.scheduledobservation.ScheduledRangingAnchor.html" target="_parent" title="Compound Module ScheduledRangingAnchor" alt="" coords="304,81,491,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.scheduledobservation.ScheduledRangingAnchor.html" target="_parent" title="Compound Module ScheduledRangingAnchor" alt="" coords="263,81,449,109"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="6,157,147,185"/>
 <area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="171,157,277,185"/>
-<area shape="rect" id="node4" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="301,157,494,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="518,157,626,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="650,157,761,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.scheduledobservation.ScheduledObservation.html" target="_parent" title="Network ScheduledObservation" alt="" coords="314,6,481,33"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="302,157,410,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="434,157,545,185"/>
+<area shape="rect" id="node6" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="569,157,762,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.scheduledobservation.ScheduledObservation.html" target="_parent" title="Network ScheduledObservation" alt="" coords="273,6,440,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -591,7 +591,7 @@ bundle contacts to shore. A separate medium carries the relay's ranging exchange
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Stamp valid range observations at the request-end/reply-start midpoint for moving platforms.</p>
+<p>For moving platforms, stamp valid ranges halfway between request transmission start and reply reception start.</p>
 </td>
    </tr>
    <tr>

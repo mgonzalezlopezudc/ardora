@@ -308,6 +308,12 @@ Applications interact with VDE-TER through ``VdeSocket``:
   Addressed segments carry up to **65,535 application bytes** across multiple
   fragments; broadcast segments fit within one assigned frame of up to
   **3,006 bytes**.
+* ``VdeSocket::sendExpeditedDownlink()`` submits an addressed segment at
+  a terrestrial shore station. The allocator considers eligible expedited
+  transfers before ordinary queued segments. It preserves arrival order
+  among equally eligible requests in each class. This local policy leaves
+  active grants and the over-the-air format unchanged. See the
+  :doc:`warning recovery example <maritime-services>`.
 * A shore-controlled ship-to-ship segment traverses two independent links via
   the shore station: the sending ship receives the completion status of the
   first hop, while shore records the outcome of the relay hop.

@@ -110,7 +110,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a4133836018cda734b7fa2af2666a8a78" id="r_a4133836018cda734b7fa2af2666a8a78"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4133836018cda734b7fa2af2666a8a78">deadline</a> (uint64_t expiryMs, uint64_t epochOffsetMs, int64_t ticksPerMs)</td></tr>
 <tr class="memitem:a8ea30475a65b90fadc89e162751b586d" id="r_a8ea30475a65b90fadc89e162751b586d"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ea30475a65b90fadc89e162751b586d">eligible</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a> &amp;decoded, bool rewritePending)</td></tr>
 <tr class="memitem:a57e122eb1cb29c76596d45c22bb6e57c" id="r_a57e122eb1cb29c76596d45c22bb6e57c"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57e122eb1cb29c76596d45c22bb6e57c">fitsPeer</a> (size_t wireBytes, size_t maxBundleBytes, size_t pathMtu)</td></tr>
-<tr class="memitem:aef817832a802ab00f264819eb840ad43" id="r_aef817832a802ab00f264819eb840ad43"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleContactRouting_1_1Route.html">Route</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef817832a802ab00f264819eb840ad43">route</a> (const std::vector&lt; <a class="el" href="structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html">Contact</a> &gt; &amp;contacts, const std::string &amp;local, const std::string &amp;destination, simtime_t now, simtime_t expiry, size_t budgetBytes, const std::map&lt; std::string, simtime_t &gt; &amp;cursors, std::optional&lt; simtime_t &gt; pace, const std::set&lt; std::string &gt; &amp;eligibleFirstContacts)</td></tr>
+<tr class="memitem:a439ccb21b92d9f1b22bfad4554cda3f0" id="r_a439ccb21b92d9f1b22bfad4554cda3f0"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleContactRouting_1_1Route.html">Route</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a439ccb21b92d9f1b22bfad4554cda3f0">route</a> (const std::vector&lt; <a class="el" href="structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html">Contact</a> &gt; &amp;contacts, const std::string &amp;local, const std::string &amp;destination, simtime_t now, simtime_t expiry, size_t budgetBytes, const std::map&lt; std::string, simtime_t &gt; &amp;cursors, std::optional&lt; simtime_t &gt; pace, const std::set&lt; std::string &gt; &amp;eligibleFirstContacts, const std::set&lt; std::string &gt; &amp;withdrawn={}, const std::string &amp;avoidNode={})</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Searches a directed contact plan for a feasible first hop before expiry. The search accounts for transmission time and propagation, and leaves reservation of the selected contact to the caller. </p>
@@ -292,8 +292,8 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aef817832a802ab00f264819eb840ad43" name="aef817832a802ab00f264819eb840ad43"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aef817832a802ab00f264819eb840ad43">&#9670;&#160;</a></span>route()</h2>
+<a id="a439ccb21b92d9f1b22bfad4554cda3f0" name="a439ccb21b92d9f1b22bfad4554cda3f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a439ccb21b92d9f1b22bfad4554cda3f0">&#9670;&#160;</a></span>route()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -344,7 +344,17 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>eligibleFirstContacts</em></span>&#160;)</td>
+          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>eligibleFirstContacts</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::set&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>withdrawn</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>avoidNode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -353,7 +363,7 @@ Static Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p>Find the earliest arrival strictly before expiry. The first hop must be eligible and respect the local pacing time and contact cursor. No pacing time means no route. </p>
+<p>Find the earliest arrival strictly before expiry. The first hop must be eligible and respect the local pacing time and contact cursor. No pacing time means no route. Exclude withdrawn contacts throughout the path. A recovery search also avoids the first relay that may already have the bundle in its store. </p>
 
 </div>
 </div>

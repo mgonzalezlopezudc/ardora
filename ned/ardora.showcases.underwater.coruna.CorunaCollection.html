@@ -73,7 +73,7 @@
 </span><div style="clear: both;"/>
 
 <p>The two instruments share one listening modem and one shipboard VDE queue.</p>
-<img src="ardora.showcases.underwater.coruna.CorunaCollection-type.png" width="744" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.underwater.coruna.CorunaCollection-type.png" width="613" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -81,7 +81,7 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-    @display(&quot;p=75,800;is=s&quot;);
+    @display(&quot;p=95,800;is=s&quot;);
 }" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -89,8 +89,8 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-    @display(&quot;p=75,800;is=s&quot;);
-}" coords="-50,557,153,606">
+    @display(&quot;p=95,800;is=s&quot;);
+}" coords="-48,463,155,512">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.GeoMapCanvasVisualizer.html" title="chart : GeoMapCanvasVisualizer
 [from inet] ↗
 
@@ -98,7 +98,7 @@ Draws a 2D world map on the OMNeT++ canvas: a background map image stretched to 
 
 Source:
 chart: GeoMapCanvasVisualizer {
-    @display(&quot;p=195,800;is=s&quot;);
+    @display(&quot;p=215,800;is=s&quot;);
 }" alt="chart : GeoMapCanvasVisualizer
 [from inet] ↗
 
@@ -106,8 +106,8 @@ Draws a 2D world map on the OMNeT++ canvas: a background map image stretched to 
 
 Source:
 chart: GeoMapCanvasVisualizer {
-    @display(&quot;p=195,800;is=s&quot;);
-}" coords="113,557,148,606">
+    @display(&quot;p=215,800;is=s&quot;);
+}" coords="101,463,136,512">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -122,7 +122,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 acousticMedium: AcousticRadioMedium {
     @display(&quot;p=300,800;is=s&quot;);
-}" coords="144,557,257,606">
+}" coords="109,463,222,512">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
 
 Provides a shared VHF medium for AIS, ASM and VDE.
@@ -137,7 +137,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=410,800;is=s&quot;);
-}" coords="227,557,320,606">
+}" coords="179,463,272,512">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -154,7 +154,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 Source:
 configurator: Ipv4NetworkConfigurator {
     @display(&quot;p=510,800;is=s&quot;);
-}" coords="296,557,382,606">
+}" coords="236,463,322,512">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
@@ -175,7 +175,7 @@ recorder: MarineObservationRecorder {
     relayModules = &quot;^.modem.app[0] ^.ship.terApp ^.station.terApp ^.bridge.app[0]&quot;;
     sinkModule = &quot;^.shore.app[0]&quot;;
     @display(&quot;p=610,800;is=s&quot;);
-}" coords="376,557,435,606">
+}" coords="304,463,363,512">
 <area shape="rect" href="ardora.visualizer.canvas.vdes.PortCallVisualizer.html" title="exchanges : PortCallVisualizer
 
 Show the last Class A fix decoded at shore and terrestrial short data and acknowledgements decoded...
@@ -194,7 +194,7 @@ exchanges: PortCallVisualizer {
     shipModule = &quot;^.ship&quot;;
     shoreModule = &quot;^.station&quot;;
     @display(&quot;p=710,800;is=s&quot;);
-}" coords="435,557,507,606">
+}" coords="352,463,424,512">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sensor : StandardHost
 [from inet] ↗
 
@@ -211,7 +211,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 sensor: StandardHost {
     @display(&quot;i=ardora/detailed/sensor&quot;);
-}" coords="320,280,366,355">
+}" coords="259,280,305,355">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="modem : StandardHost
 [from inet] ↗
 
@@ -228,7 +228,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 modem: StandardHost {
     @display(&quot;p=820,800;i=ardora/block/acoustic_nic;is=s&quot;);
-}" coords="517,557,571,606">
+}" coords="421,463,475,512">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -243,7 +243,7 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship: VdesVessel {
     @display(&quot;i=ardora/detailed/passenger;it=92&quot;);
-}" coords="161,50,190,141">
+}" coords="130,47,159,138">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="station : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -258,7 +258,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 station: VdesShoreStation {
     @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="474,346,521,423">
+}" coords="386,347,433,424">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="bridge : StandardHost
 [from inet] ↗
 
@@ -275,7 +275,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 bridge: StandardHost {
     @display(&quot;p=940,800;i=ardora/detailed/bridge;is=s&quot;);
-}" coords="601,557,646,607">
+}" coords="491,463,536,513">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="shore : StandardHost
 [from inet] ↗
 
@@ -292,7 +292,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 shore: StandardHost {
     @display(&quot;p=1050,800;i=ardora/detailed/shore;is=s&quot;);
-}" coords="677,552,716,611">
+}" coords="554,458,593,517">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.environment.common.PhysicalEnvironment.html" title="physicalEnvironment : PhysicalEnvironment
 [from inet] ↗
 
@@ -309,7 +309,7 @@ The propagation of communication signals, the movement of communicating agents, 
 Source:
 physicalEnvironment: PhysicalEnvironment {
     @display(&quot;p=610,866;is=s&quot;);
-}" coords="334,601,477,648">
+}" coords="262,500,405,547">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="epco : StandardHost
 [from inet] ↗
 
@@ -326,7 +326,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 Source:
 epco: StandardHost {
     @display(&quot;i=ardora/detailed/sensor&quot;);
-}" coords="656,212,697,287">
+}" coords="537,211,578,286">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -375,7 +375,7 @@ applications exchange the same observation locally after acoustic reception.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1120,752,#d9f4e3</td>
+      <td>bgb=1120,915,#d9f4e3</td>
       <td></td>
    </tr>
 </table>
@@ -5064,6 +5064,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">wallHits</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">obstaclePenetrated</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">none</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">waiting</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">terApp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">queueLength</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">none</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">quality</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">minimumSnir</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">modem</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">wlan</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">].</span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">packetSentToUpper</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">none</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1120,915,#d9f4e3&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">physicalEnvironment</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PhysicalEnvironment</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=610,866;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

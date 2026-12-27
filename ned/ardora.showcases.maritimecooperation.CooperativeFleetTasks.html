@@ -72,31 +72,39 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
-<img src="ardora.showcases.maritimecooperation.CooperativeFleetTasks-type.png" width="650" height="383" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.maritimecooperation.CooperativeFleetTasks-type.png" width="644" height="366" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
 Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
-configurator: Ipv4NetworkConfigurator;" alt="configurator : Ipv4NetworkConfigurator
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=65,38;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
 Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
-configurator: Ipv4NetworkConfigurator;" coords="165,212,251,273">
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=65,38;is=s&quot;);
+}" coords="24,66,110,115">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-radioMedium: AcousticRadioMedium;" alt="radioMedium : AcousticRadioMedium
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=575,38;is=s&quot;);
+}" alt="radioMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-radioMedium: AcousticRadioMedium;" coords="-14,54,79,115">
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=575,38;is=s&quot;);
+}" coords="531,66,624,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="vehicle[fleetSize] : StandardHost
 [from inet] ↗
 
@@ -104,7 +112,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 vehicle[fleetSize]: StandardHost {
-    @display(&quot;i=ardora/detailed/auv&quot;);
+    @display(&quot;p=160,150,ring,160,44;i=ardora/detailed/auv&quot;);
 }" alt="vehicle[fleetSize] : StandardHost
 [from inet] ↗
 
@@ -112,47 +120,53 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 vehicle[fleetSize]: StandardHost {
-    @display(&quot;i=ardora/detailed/auv&quot;);
-}" coords="312,269,426,313">
+    @display(&quot;p=160,150,ring,160,44;i=ardora/detailed/auv&quot;);
+}" coords="265,179,379,227">
 <area shape="rect" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" title="probe[fleetSize == 4 ? 6 : 3] : CooperativePositionProbe
 
 Sample vehicle trajectories and separation independently of the controllers.
 
 Source:
 probe[fleetSize == 4 ? 6 : 3]: CooperativePositionProbe {
+    @display(&quot;p=210,38,m,3,110,62;is=s&quot;);
     firstMobility = index == 2 || index == 4 ? &quot;^.vehicle[1].mobility&quot; : index == 5 ? &quot;^.vehicle[2].mobility&quot; : &quot;^.vehicle[0].mobility&quot;;
-    secondMobility = index == 0 ? &quot;^.vehicle[1].mobility&quot; : index &lt; 3 ? &quot;^.vehicle[2].mobility&quot; : &quot;^.v..." alt="probe[fleetSize == 4 ? 6 : 3] : CooperativePositionProbe
+    secondMobility = index == 0 ? &quot;^.vehicle[1].mobility&quot; : ..." alt="probe[fleetSize == 4 ? 6 : 3] : CooperativePositionProbe
 
 Sample vehicle trajectories and separation independently of the controllers.
 
 Source:
 probe[fleetSize == 4 ? 6 : 3]: CooperativePositionProbe {
+    @display(&quot;p=210,38,m,3,110,62;is=s&quot;);
     firstMobility = index == 2 || index == 4 ? &quot;^.vehicle[1].mobility&quot; : index == 5 ? &quot;^.vehicle[2].mobility&quot; : &quot;^.vehicle[0].mobility&quot;;
-    secondMobility = index == 0 ? &quot;^.vehicle[1].mobility&quot; : index &lt; 3 ? &quot;^.vehicle[2].mobility&quot; : &quot;^.v..." coords="466,163,648,224">
+    secondMobility = index == 0 ? &quot;^.vehicle[1].mobility&quot; : ..." coords="121,66,303,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenario: ScenarioManager if lifecycleScenario;" alt="scenario : ScenarioManager
+scenario: ScenarioManager if lifecycleScenario {
+    @display(&quot;p=320,268;is=s&quot;);
+}" alt="scenario : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenario: ScenarioManager if lifecycleScenario;" coords="223,310,281,371">
+scenario: ScenarioManager if lifecycleScenario {
+    @display(&quot;p=320,268;is=s&quot;);
+}" coords="293,296,351,345">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage.png" width="890" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage"/>
+<img src="ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage.png" width="891" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage"/>
 <map id="ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage" name="ardora.showcases.maritimecooperation.CooperativeFleetTasks-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeFleetTasks.html" target="_parent" title="Network CooperativeFleetTasks" alt="" coords="357,6,526,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
-<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="347,81,536,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="560,81,726,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeFleetTasks.html" target="_parent" title="Network CooperativeFleetTasks" alt="" coords="339,6,508,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="195,81,305,109"/>
+<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="329,81,518,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="542,81,726,109"/>
 <area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="751,81,885,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
@@ -186,6 +200,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=640,320</td>
       <td></td>
    </tr>
 </table>
@@ -922,17 +941,26 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifecycleScenario</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=640,320&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">water</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">640</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">320</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">bfe3f6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=65,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=575,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">vehicle</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=160,150,ring,160,44;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">probe</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">6</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">CooperativePositionProbe</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=210,38,m,3,110,62;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">firstMobility</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> || </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.vehicle[1].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.vehicle[2].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;^.vehicle[0].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">secondMobility</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.vehicle[1].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> &lt; </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.vehicle[2].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;^.vehicle[3].mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         }
-        </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifecycleScenario</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifecycleScenario</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,268;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="showcases-maritimecooperation-CooperativeFleetTasks.ned.html">showcases/maritimecooperation/CooperativeFleetTasks.ned</a>

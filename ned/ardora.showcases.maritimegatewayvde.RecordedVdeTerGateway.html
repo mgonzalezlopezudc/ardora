@@ -262,12 +262,16 @@ shore: StandardHost {
 Records observation packet signals and independent totals for one final sink.
 
 Source:
-recorder: MarineObservationRecorder;" alt="recorder : MarineObservationRecorder
+recorder: MarineObservationRecorder {
+    @display(&quot;p=295,240;is=s&quot;);
+}" alt="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
 
 Source:
-recorder: MarineObservationRecorder;" coords="292,244,351,305">
+recorder: MarineObservationRecorder {
+    @display(&quot;p=295,240;is=s&quot;);
+}" coords="268,268,327,317">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -4260,7 +4264,9 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RecordedVdeTerGateway</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeTerGateway</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineObservationRecorder</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineObservationRecorder</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,240;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="showcases-maritimegatewayvde-RecordedVdeTerGateway.ned.html">showcases/maritimegatewayvde/RecordedVdeTerGateway.ned</a>

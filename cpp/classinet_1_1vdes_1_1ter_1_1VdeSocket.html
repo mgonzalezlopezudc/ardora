@@ -120,6 +120,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad9dfa7753d69cd57ebfa17e60663d034" id="r_ad9dfa7753d69cd57ebfa17e60663d034"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9dfa7753d69cd57ebfa17e60663d034">page</a> (uint32_t ship, simtime_t expiry=SIMTIME_ZERO)</td></tr>
 <tr class="memitem:a645c93050c30b77e10a81b9faf26e7b5" id="r_a645c93050c30b77e10a81b9faf26e7b5"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a645c93050c30b77e10a81b9faf26e7b5">requestUplink</a> (uint32_t controller, simtime_t expiry=SIMTIME_ZERO)</td></tr>
 <tr class="memitem:a1e97460f2d6a7ad075f936e468c99559" id="r_a1e97460f2d6a7ad075f936e468c99559"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e97460f2d6a7ad075f936e468c99559">sendSegment</a> (uint32_t destination, const std::vector&lt; uint8_t &gt; &amp;payload, simtime_t expiry=SIMTIME_ZERO, uint32_t source=0)</td></tr>
+<tr class="memitem:ad60121c3d4d183bd875d7b9551e67454" id="r_ad60121c3d4d183bd875d7b9551e67454"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad60121c3d4d183bd875d7b9551e67454">sendExpeditedDownlink</a> (uint32_t destination, const std::vector&lt; uint8_t &gt; &amp;payload, simtime_t expiry=SIMTIME_ZERO)</td></tr>
 <tr class="memitem:acc86c264bf9513bff960ccb1cb61fd0a" id="r_acc86c264bf9513bff960ccb1cb61fd0a"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc86c264bf9513bff960ccb1cb61fd0a">isOpen</a> () const override</td></tr>
 <tr class="memitem:a89221f59bf36b72f80e3bbb9b080bacd" id="r_a89221f59bf36b72f80e3bbb9b080bacd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89221f59bf36b72f80e3bbb9b080bacd">send</a> (Packet *packet) override</td></tr>
 <tr class="memitem:a1624bb1aa8875c47ab7f6b64a7c45d4a" id="r_a1624bb1aa8875c47ab7f6b64a7c45d4a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1624bb1aa8875c47ab7f6b64a7c45d4a">close</a> () override</td></tr>
@@ -318,6 +319,33 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Generic packet submission is unsupported and throws. Use the typed service requests instead. </p>
+
+</div>
+</div>
+<a id="ad60121c3d4d183bd875d7b9551e67454" name="ad60121c3d4d183bd875d7b9551e67454"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad60121c3d4d183bd875d7b9551e67454">&#9670;&#160;</a></span>sendExpeditedDownlink()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::vdes::ter::VdeSocket::sendExpeditedDownlink </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>payload</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simtime_t</td>          <td class="paramname"><span class="paramname"><em>expiry</em></span><span class="paramdefsep"> = </span><span class="paramdefval">SIMTIME_ZERO</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Submit an addressed segment at a terrestrial shore station. Select it before ordinary waiting segments when eligible. Active grants continue unchanged. </p>
 
 </div>
 </div>

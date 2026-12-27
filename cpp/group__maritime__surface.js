@@ -25,6 +25,31 @@ var group__maritime__surface =
       [ "maxSpeed", "classinet_1_1ExternalSegmentMobility.html#a37bd1f1e672fa74ac597153409837f52", null ],
       [ "segment", "classinet_1_1ExternalSegmentMobility.html#ad2e7fb8e98528be12fbbabb07beb9a61", null ]
     ] ],
+    [ "inet::physicallayer::CoastalTrackPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html", [
+      [ "Sample", "structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html", [
+        [ "highDb", "structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html#ae0dfeb960f374a40401dbd93d75af5b9", null ],
+        [ "lowDb", "structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html#a850e46aac33216094a0e51259285bd69", null ],
+        [ "x", "structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html#ab0f7c8119249a81a7b75b2f69d2833b1", null ]
+      ] ],
+      [ "ReceptionPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1ReceptionPathLoss.html", [
+        [ "ReceptionPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1ReceptionPathLoss.html#a7de2e21b34a243dd4b26e0a9b1845886", null ],
+        [ "computePathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1ReceptionPathLoss.html#af259fa8b2aa4b3fc5e69b3f5b86280a7", null ],
+        [ "printToStream", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1ReceptionPathLoss.html#a6955bd211631216fb8d4b315c16541e5", null ]
+      ] ],
+      [ "computeDistancePathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a2b604a6a9bbb50ff175c39a3cdf0c13b", null ],
+      [ "computeRange", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a8319a1ffe453da8cdca502237716fa3f", null ],
+      [ "computeReceptionPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a00e77f2646e90fc881d30031d217df77", null ],
+      [ "initialize", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a32f3bd7fd547100ad1accae880db329b", null ],
+      [ "loadProfile", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#aecf2df87c755b57e0b10239672fdc993", null ],
+      [ "lookup", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a7820e948869fd91160172ede48a709c6", null ],
+      [ "printToStream", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a2ae9a9d77d8b9f37e43e255ac245568f", null ],
+      [ "highHz", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a6a571049a9b0e7594297a5f909d56ed1", null ],
+      [ "lowHz", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a85b7353b6e494c461f2ed6f715bd859c", null ],
+      [ "samples", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a3932b5795fd028fe11e951384401dfc2", null ],
+      [ "shore", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#ae8160a99de0b5190a620ad4abd11114a", null ],
+      [ "trackY", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a18ef5e2c44adb019180cf3d92089e30c", null ],
+      [ "trackZ", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a3b15094d9cd30bd9839432c96947f9ee", null ]
+    ] ],
     [ "inet::physicallayer::LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", [
       [ "ReceptionPathLoss", "classinet_1_1physicallayer_1_1LossyTwoRayInterference_1_1ReceptionPathLoss.html", [
         [ "ReceptionPathLoss", "classinet_1_1physicallayer_1_1LossyTwoRayInterference_1_1ReceptionPathLoss.html#a5ab003bcf69f108c04cb09cfb2ffa091", null ],

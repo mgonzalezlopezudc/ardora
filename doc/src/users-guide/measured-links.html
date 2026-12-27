@@ -607,7 +607,7 @@
 <h1>What does a field comparison establish?<a class="headerlink" href="#what-does-a-field-comparison-establish" title="Link to this heading">¶</a></h1>
 <p>Start with the quantity the instrument measured. A field-strength
 record, a tide gauge and a sound-speed cast answer different questions.
-The three exercises below use separate locations. Each reproduction
+The exercises below use separate locations. Each reproduction
 recipe pins its inputs and runs locally after download.</p>
 <section id="how-strong-was-the-radio-signal">
 <h2>How strong was the radio signal?<a class="headerlink" href="#how-strong-was-the-radio-signal" title="Link to this heading">¶</a></h2>
@@ -649,6 +649,23 @@ recompute the fields from ITU-R Study Group 3 record 200534. The
 terrain profile is 235.1 km long, compared with 234.3 km in the
 archive. Terrain and terminal heights are approximate. One fixed
 broadcast link cannot predict AIS packet delivery to a moving vessel.</p>
+</section>
+<section id="what-caused-the-gap-in-ais-reports">
+<h2>What caused the gap in AIS reports?<a class="headerlink" href="#what-caused-the-gap-in-ais-reports" title="Link to this heading">¶</a></h2>
+<p>To explore a moving vessel, use the synthetic crossing in
+<code class="docutils literal notranslate"><span class="pre">showcases/maritimecoast/crossing.ini</span></code>. Run
+<code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">tests/maritime/harbour_services.py</span></code> from the ARDORA root
+and open <code class="docutils literal notranslate"><span class="pre">crossing.csv</span></code> in the printed directory. Compare
+<code class="docutils literal notranslate"><span class="pre">TrackOpen</span></code> with <code class="docutils literal notranslate"><span class="pre">TrackRidge</span></code>. Both runs transmit the same 26
+reports. With the ridge, shore misses nine in a row.</p>
+<p>Find the transmission at 120.400 s. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.common.pathloss.CoastalTrackPathLoss.html">CoastalTrackPathLoss</a>
+uses the vessel position and carrier frequency to look up a loss of
+121.716 dB. Subtract it from the transmitted 40.969 dBm. The resulting
+−80.747 dBm falls below the chosen −80 dBm sensitivity. Repeat the
+comparison with <code class="docutils literal notranslate"><span class="pre">TrackSensitive</span></code>. Lowering the threshold to −90 dBm
+lets shore decode this report and the other eight. This comparison
+isolates the effect of receiver sensitivity for the invented terrain.
+The Irish Sea record above provides no calibration for this voyage.</p>
 </section>
 <section id="did-the-gauge-reading-survive-transmission">
 <h2>Did the gauge reading survive transmission?<a class="headerlink" href="#did-the-gauge-reading-survive-transmission" title="Link to this heading">¶</a></h2>
@@ -754,6 +771,7 @@ cannot tell us how long the sensor waits before sending.</p>
             <ul>
 <li><a class="reference internal" href="#">What does a field comparison establish?</a><ul>
 <li><a class="reference internal" href="#how-strong-was-the-radio-signal">How strong was the radio signal?</a></li>
+<li><a class="reference internal" href="#what-caused-the-gap-in-ais-reports">What caused the gap in AIS reports?</a></li>
 <li><a class="reference internal" href="#did-the-gauge-reading-survive-transmission">Did the gauge reading survive transmission?</a></li>
 <li><a class="reference internal" href="#how-much-time-did-the-sound-spend-in-water">How much time did the sound spend in water?</a></li>
 <li><a class="reference internal" href="#when-does-the-buoy-learn-of-a-change">When does the buoy learn of a change?</a></li>

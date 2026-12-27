@@ -690,6 +690,13 @@ rebuild with an OSG-capable OMNeT++.</p>
 <p>For live NMEA, run <code class="docutils literal notranslate"><span class="pre">opp_featuretool</span> <span class="pre">enable</span> <span class="pre">-r</span> <span class="pre">NetworkEmulationSupport</span></code>
 in INET before building. Use <code class="docutils literal notranslate"><span class="pre">MODE=debug</span></code> in both projects for the
 co-simulation scripts and loopback tests.</p>
+<p>When this feature is enabled, the launcher adds <code class="docutils literal notranslate"><span class="pre">integrations/aisnmea</span></code> to
+the NED path. The two live networks use <code class="docutils literal notranslate"><span class="pre">AisNmeaLiveUdp</span></code>, a subclass of
+INET 4.8.0’s <code class="docutils literal notranslate"><span class="pre">ExtLowerUdp</span></code>. In this release a close request removes the
+scheduler callback but leaves the Linux UDP descriptor open. The subclass
+closes it after deregistration and releases any remaining sockets on
+teardown. This keeps the port available to the next run in the same process.
+Recheck descriptor ownership when upgrading INET.</p>
 <p>ARDORA builds the maritime models together, including OpenSSL-backed
 bundle security and TCPCL TLS. An older paper may name individual
 maritime features. These refer to groups in the integrated branch.

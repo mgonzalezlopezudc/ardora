@@ -73,7 +73,7 @@
 </span><div style="clear: both;"/>
 
 <p>Adds a geographic chart to the vessel motion and reporting display.</p>
-<img src="ardora.showcases.ais.vesselmobility.ChartedAisVesselMobilityShowcase-type.png" width="800" height="482" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.ais.vesselmobility.ChartedAisVesselMobilityShowcase-type.png" width="541" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -94,7 +94,7 @@ Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
     parameters:
         @display(&quot;p=350,30&quot;);
-}" coords="232,48,435,113">
+}" coords="117,38,320,103">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
@@ -111,7 +111,7 @@ Source:
 radioMedium: AisRadioMedium {
     parameters:
         @display(&quot;p=100,30&quot;);
-}" coords="50,48,143,113">
+}" coords="17,38,110,103">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -130,7 +130,7 @@ shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
         @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="349,246,389,323">
+}" coords="229,279,269,356">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[fleetSize] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -149,7 +149,7 @@ ship[fleetSize]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
         @display(&quot;i=ardora/detailed/cargo&quot;);
-}" coords="144,77,240,125">
+}" coords="82,71,178,119">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
 [from inet] ↗
 
@@ -172,7 +172,7 @@ sceneVisualizer: SceneCanvasVisualizer {
         viewScale = default(&quot;0.38 0.38&quot;);
         viewTranslation = default(&quot;40 75&quot;);
         @display(&quot;p=550,30&quot;);
-}" coords="471,48,576,113">
+}" coords="289,38,394,103">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html" title="mobilityVisualizer : MobilityCanvasVisualizer
 [from inet] ↗
 
@@ -191,7 +191,7 @@ Source:
 mobilityVisualizer: MobilityCanvasVisualizer {
     parameters:
         @display(&quot;p=720,30&quot;);
-}" coords="623,48,745,113">
+}" coords="385,38,507,103">
 <area shape="rect" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html" title="vesselTooltipVisualizer : AisVesselTooltipVisualizer
 
 Shows each vessel's current motion beside its last position report at a receiver.
@@ -201,7 +201,7 @@ vesselTooltipVisualizer: AisVesselTooltipVisualizer {
     parameters:
         vesselModuleVector = &quot;ship&quot;;
         receiverReportingModule = &quot;^.shore.reporting&quot;;
-        @display(&quot;p=800,100&quot;);
+        @display(&quot;p=730,115&quot;);
 }" alt="vesselTooltipVisualizer : AisVesselTooltipVisualizer
 
 Shows each vessel's current motion beside its last position report at a receiver.
@@ -211,8 +211,8 @@ vesselTooltipVisualizer: AisVesselTooltipVisualizer {
     parameters:
         vesselModuleVector = &quot;ship&quot;;
         receiverReportingModule = &quot;^.shore.reporting&quot;;
-        @display(&quot;p=800,100&quot;);
-}" coords="683,114,837,179">
+        @display(&quot;p=730,115&quot;);
+}" coords="376,91,530,156">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html" title="visualizer : IntegratedCanvasVisualizer
 [from inet] ↗
 
@@ -223,7 +223,7 @@ visualizer: IntegratedCanvasVisualizer {
     parameters:
         sceneVisualizer.typename = &quot;&quot;;
         mobilityVisualizer.typename = &quot;&quot;;
-        @display(&quot;p=2050,300&quot;);
+        @display(&quot;p=760,80;is=s&quot;);
 }" alt="visualizer : IntegratedCanvasVisualizer
 [from inet] ↗
 
@@ -234,8 +234,8 @@ visualizer: IntegratedCanvasVisualizer {
     parameters:
         sceneVisualizer.typename = &quot;&quot;;
         mobilityVisualizer.typename = &quot;&quot;;
-        @display(&quot;p=2050,300&quot;);
-}" coords="1913,304,1977,369">
+        @display(&quot;p=760,80;is=s&quot;);
+}" coords="439,77,503,126">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -300,7 +300,7 @@ receiver. Tooltips help compare current motion with the last received report.</p
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=840,460,#3e7891</td>
+      <td>bgb=870,805</td>
       <td></td>
    </tr>
 </table>
@@ -1642,12 +1642,6 @@ receiver. Tooltips help compare current motion with the last received report.</p
       <td></td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
-      <td>string</td>
-      <td></td>
-      <td></td>
-   </tr>
-   <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationTargetModule</td>
       <td>string</td>
       <td></td>
@@ -1655,6 +1649,12 @@ receiver. Tooltips help compare current motion with the last received report.</p
    </tr>
    <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
       <td>string</td>
       <td></td>
       <td></td>
@@ -1667,13 +1667,14 @@ receiver. Tooltips help compare current motion with the last received report.</p
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ChartedAisVesselMobilityShowcase</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisVesselMobilityShowcase</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=870,805&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">mapCredit</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">label</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Chart &copy; OpenSeaMap (CC BY-SA 2.0) &middot; Map data &copy; OpenStreetMap contributors (ODbL, openstreetmap.org/copyright)&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">IntegratedCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">sceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
                 </span><span style="color: #1a1a1a; ">mobilityVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=2050,300&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=760,80;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

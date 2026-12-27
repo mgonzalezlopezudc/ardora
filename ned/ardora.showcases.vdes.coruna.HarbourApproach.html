@@ -74,7 +74,7 @@
 
 <p>Capture the reports actually received at the ship, including broadcasts
 unrelated to the inbound ship's own position reporting.</p>
-<img src="ardora.showcases.vdes.coruna.HarbourApproach-type.png" width="744" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.vdes.coruna.HarbourApproach-type.png" width="626" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -91,7 +91,7 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
     @display(&quot;p=120,797;is=s&quot;);
-}" coords="-20,555,183,604">
+}" coords="-33,471,170,520">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
 
 Provides a shared VHF medium for AIS, ASM and VDE.
@@ -106,7 +106,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=330,797;is=s&quot;);
-}" coords="174,555,267,604">
+}" coords="139,471,232,520">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.GeoMapCanvasVisualizer.html" title="chart : GeoMapCanvasVisualizer
 [from inet] ↗
 
@@ -123,7 +123,7 @@ Draws a 2D world map on the OMNeT++ canvas: a background map image stretched to 
 Source:
 chart: GeoMapCanvasVisualizer {
     @display(&quot;p=490,797;is=s&quot;);
-}" coords="309,555,344,604">
+}" coords="257,471,292,520">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -144,7 +144,7 @@ measurement: AisMeasurementObserver {
     sources = &quot;ship&quot;;
     receivers = &quot;shore&quot;;
     @display(&quot;p=705,797;is=s&quot;);
-}" coords="420,555,516,604">
+}" coords="346,471,442,520">
 <area shape="rect" href="ardora.visualizer.canvas.vdes.PortCallVisualizer.html" title="exchanges : PortCallVisualizer
 
 Show the last Class A fix decoded at shore and terrestrial short data and acknowledgements decoded...
@@ -163,7 +163,7 @@ exchanges: PortCallVisualizer {
     shipModule = &quot;^.ship&quot;;
     shoreModule = &quot;^.shore&quot;;
     @display(&quot;p=925,797;is=s&quot;);
-}" coords="577,555,649,604">
+}" coords="480,471,552,520">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -178,7 +178,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="323,279,363,356">
+}" coords="268,279,308,356">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -193,7 +193,7 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship: VdesVessel {
     @display(&quot;i=ardora/detailed/passenger;it=92&quot;);
-}" coords="161,50,190,141">
+}" coords="133,47,162,138">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="shoreTraffic : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -214,7 +214,7 @@ shoreTraffic: AisMeasurementObserver {
     sources = &quot;shore&quot;;
     receivers = &quot;ship&quot;;
     @display(&quot;p=950,850;is=s&quot;);
-}" coords="590,590,671,639">
+}" coords="490,500,571,549">
 <area shape="rect" href="ardora.applications.ais.AisNmeaRecorder.html" title="logbook : AisNmeaRecorder
 
 Converts received AIS reports to NMEA AIVDM sentences and optionally records own transmissions as...
@@ -233,7 +233,7 @@ logbook: AisNmeaRecorder {
     stationModule = &quot;^.ship&quot;;
     recordOwnReports = false;
     @display(&quot;p=1030,797;is=s&quot;);
-}" coords="655,555,712,604">
+}" coords="546,471,603,520">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -282,7 +282,7 @@ passenger quay. Both stations use one coordinator for AIS and terrestrial VDE.</
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1120,752,#d9f4e3</td>
+      <td>bgb=1120,895,#d9f4e3</td>
       <td></td>
    </tr>
 </table>
@@ -2191,6 +2191,8 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 // unrelated to the inbound ship's own position reporting.
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">HarbourApproach</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CorunaArrival</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1120,895,#d9f4e3&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">shoreTraffic</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">includeVdes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;

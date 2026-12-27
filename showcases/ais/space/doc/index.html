@@ -605,19 +605,21 @@
         <article role="main" id="furo-main-content">
           <section id="satellite-and-coastal-ais-reception">
 <h1>Satellite and coastal AIS reception<a class="headerlink" href="#satellite-and-coastal-ais-reception" title="Link to this heading">¶</a></h1>
-<p>Each coast station decodes six reports from the ship nearby. Put a receiver
+<p>Each coast station decodes seven reports from the ship nearby. Put a receiver
 in low Earth orbit (LEO), where it can hear both ships, and in one run it
-decodes <strong>none of the twelve</strong>. What did the coast stations gain by being
+decodes <strong>none of the fourteen</strong>. What did the coast stations gain by being
 unable to hear each other’s ships?</p>
 <p>Each ship is only 1.1 km from its own coast station. The ships
 are 222 km apart, so the distant ship falls below the local
 receiver’s sensitivity. From orbit the two paths are both about
 610 km long. The same slot can now carry two signals of nearly
 equal power.</p>
-<p>In this 121 s ARDORA experiment, matching slot choices in
-<code class="docutils literal notranslate"><span class="pre">SatelliteOverlap</span></code> give <strong>0 of 12</strong> satellite decodes. Separate
+<p>Each ship sends six position reports between 60 and 120 s. Its first
+slot recurs one minute later, so a seventh report arrives before the
+simulation ends at 121 s. Matching slot choices in
+<code class="docutils literal notranslate"><span class="pre">SatelliteOverlap</span></code> give <strong>0 of 14</strong> satellite decodes. Separate
 the slots in <code class="docutils literal notranslate"><span class="pre">SatelliteDiversity</span></code> and the satellite decodes <strong>all
-12</strong>. Use the blocked path in the figure to distinguish interference
+14</strong>. Use the blocked path in the figure to distinguish interference
 from loss of visibility.</p>
 <p>The <strong>footprint</strong> is the part of Earth visible to a receiver in orbit. In
 <a class="reference external" href="../../../../ned/ardora.showcases.ais.space.AisFootprint.html">AisFootprint</a> each <a class="reference external" href="../../../../ned/ardora.node.ais.AisVessel.html">AisVessel</a> broadcasts once per scheduled
@@ -627,7 +629,7 @@ same broadcasts through <a class="reference external" href="../../../../ned/ardo
 by side. If only the satellite misses it, inspect which other bursts reached
 that receiver at the same time.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/satellite-ais-footprint.svg"><img alt="Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 12 in SatelliteDiversity, and Earth occultation blocks all 12 in SatelliteOcculted." src="../../../../_images/satellite-ais-footprint.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../../_images/satellite-ais-footprint.svg"><img alt="Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 14 in SatelliteDiversity, and Earth occultation blocks all 14 in SatelliteOcculted." src="../../../../_images/satellite-ais-footprint.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Pass geometry (left) and reception counts across the three satellite controls
@@ -665,24 +667,24 @@ AIS application.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>SatelliteOverlap</p></td>
-<td><p>6</p></td>
-<td><p>6</p></td>
+<td><p>7</p></td>
+<td><p>7</p></td>
 <td><p>0</p></td>
-<td><p>12</p></td>
+<td><p>14</p></td>
 <td><p>0</p></td>
 </tr>
 <tr class="row-odd"><td><p>SatelliteDiversity</p></td>
-<td><p>6</p></td>
-<td><p>6</p></td>
-<td><p>12</p></td>
-<td><p>12</p></td>
-<td><p>12</p></td>
+<td><p>7</p></td>
+<td><p>7</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
+<td><p>14</p></td>
 </tr>
 <tr class="row-even"><td><p>SatelliteOcculted</p></td>
-<td><p>6</p></td>
-<td><p>6</p></td>
+<td><p>7</p></td>
+<td><p>7</p></td>
 <td><p>0</p></td>
-<td><p>12</p></td>
+<td><p>14</p></td>
 <td><p>0</p></td>
 </tr>
 </tbody>
@@ -729,13 +731,13 @@ At 10 km the received power decreases in this particular geometry.</p></li>
 <li><p><strong>RadioHorizon</strong> uses spherical-Earth diffraction over a roughly
 40 km path and sweeps the effective radius factor through 1, 4/3
 and 2 as a sensitivity study of atmospheric refraction. Compare
-the recorded powers, as all three runs still deliver six reports.</p></li>
+the recorded powers, as all three runs still deliver seven reports.</p></li>
 </ul>
 </section>
 <section id="ais-on-shared-vdes-equipment">
 <h2>AIS on shared VDES equipment<a class="headerlink" href="#ais-on-shared-vdes-equipment" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/vdes/aiscoexistence</span></code>, <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> and both <code class="docutils literal notranslate"><span class="pre">Joint</span></code> runs
-use the same six legacy position reports. A vessel receives these
+use the same seven legacy position reports. A vessel receives these
 reports while its other radios send an allocated 1200-byte VDE-TER
 segment and an ASM broadcast. The VDE transfer finishes before the
 first position report. At 71.36 s the vessel’s own ASM transmission
@@ -752,18 +754,18 @@ while ideal cross-service isolation preserves it.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Quiet</p></td>
-<td><p>6 / 6</p></td>
-<td><p>5.11 s</p></td>
+<td><p>7 / 7</p></td>
+<td><p>5.03 s</p></td>
 <td><p>98.6%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Joint, shared</p></td>
-<td><p>5 / 6</p></td>
-<td><p>6.95 s</p></td>
-<td><p>82.2%</p></td>
+<td><p>6 / 7</p></td>
+<td><p>6.72 s</p></td>
+<td><p>83.5%</p></td>
 </tr>
 <tr class="row-even"><td><p>Joint, isolated</p></td>
-<td><p>6 / 6</p></td>
-<td><p>5.11 s</p></td>
+<td><p>7 / 7</p></td>
+<td><p>5.03 s</p></td>
 <td><p>98.6%</p></td>
 </tr>
 </tbody>
@@ -771,12 +773,12 @@ while ideal cross-service isolation preserves it.</p>
 </div>
 <p>These are source-age metrics over [60, 121) s with an 11 s threshold.
 The CSV also records the station’s reception-age tracker every 100 ms.
-<code class="docutils literal notranslate"><span class="pre">Hidden</span></code> adds a second hidden transmitter that reuses the same six slots.
-Neither isolation setting recovers any of the twelve co-channel reports.
+<code class="docutils literal notranslate"><span class="pre">Hidden</span></code> adds a second hidden transmitter that reuses the same seven slots.
+Neither isolation setting recovers any of the fourteen co-channel reports.
 <code class="docutils literal notranslate"><span class="pre">Busy</span></code> adds 10 or 40 Class A vessels and pairs each workload across both
 isolation settings. With ten additional vessels the receiving ship
-decodes 60 of 67 reports using shared equipment and 61 with isolation.
-With 40 additional vessels it decodes 157 and 158 of 249, respectively.
+decodes 68 of 77 reports using shared equipment and 69 with isolation.
+With 40 additional vessels it decodes 164 and 165 of 285, respectively.
 The one extra delivery in each pair illustrates how much loss remains
 even after removing the local overlap. The experiment uses the VDES
 equipment coordinator’s overlap rule and provides no adjacent-channel

@@ -77,9 +77,9 @@
       <td><a title="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html">AcousticToneObserver</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Observes a dedicated contention band and returns a binary result for each tone round.
-The data radio can mask measurements during local transmission. Connect the result to
-the tone access MAC.</p>
+<p>Reports a busy round when it detects a tone. Otherwise, a missed sample makes
+the round incomplete and a fully observed round is quiet. With pilot bins
+enabled, the MAC also receives the number of distinct remote pilots detected.</p>
 </td>
    </tr>
 </table>
@@ -89,9 +89,9 @@ the tone access MAC.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">
 </span><span style="color: #8b0000; font-weight: bold; ">package</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">physicallayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">wireless</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">acoustictone</span><span style="color: #1a1a1a; font-style: italic; ">;
 
-</span><span style="color: #a9a9a9; font-style: italic; ">// Observes a dedicated contention band and returns a binary result for each tone round.
-// The data radio can mask measurements during local transmission. Connect the result to
-// the tone access MAC.
+</span><span style="color: #a9a9a9; font-style: italic; ">// Reports a busy round when it detects a tone. Otherwise, a missed sample makes
+// the round incomplete and a fully observed round is quiet. With pilot bins
+// enabled, the MAC also receives the number of distinct remote pilots detected.
 //
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticToneObserver</span><span style="color: #1a1a1a; font-style: italic; ">
 {

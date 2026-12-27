@@ -73,70 +73,86 @@
 </span><div style="clear: both;"/>
 
 <p>Isolate the delay of feedback on a point-to-point IP link.</p>
-<img src="ardora.showcases.maritimeltp.Transfer-type.png" width="509" height="295" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.maritimeltp.Transfer-type.png" width="544" height="326" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
 Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
-configurator: Ipv4NetworkConfigurator;" alt="configurator : Ipv4NetworkConfigurator
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=85,38;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
 Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
-configurator: Ipv4NetworkConfigurator;" coords="165,212,251,273">
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=85,38;is=s&quot;);
+}" coords="44,66,130,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenario: ScenarioManager;" alt="scenario : ScenarioManager
+scenario: ScenarioManager {
+    @display(&quot;p=440,60;is=s&quot;);
+}" alt="scenario : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenario: ScenarioManager;" coords="3,54,61,115">
+scenario: ScenarioManager {
+    @display(&quot;p=440,60;is=s&quot;);
+}" coords="413,88,471,137">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sensor : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sensor: StandardHost;" alt="sensor : StandardHost
+sensor: StandardHost {
+    @display(&quot;p=125,175;i=ardora/detailed/sensor&quot;);
+}" alt="sensor : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sensor: StandardHost;" coords="460,202,506,263">
+sensor: StandardHost {
+    @display(&quot;p=125,175;i=ardora/detailed/sensor&quot;);
+}" coords="104,188,152,267">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sink : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sink: StandardHost;" alt="sink : StandardHost
+sink: StandardHost {
+    @display(&quot;p=415,175;i=ardora/detailed/dtn_server&quot;);
+}" alt="sink : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-sink: StandardHost;" coords="424,222,464,283">
+sink: StandardHost {
+    @display(&quot;p=415,175;i=ardora/detailed/dtn_server&quot;);
+}" coords="397,189,441,266">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimeltp.Transfer-usage.png" width="642" height="114" usemap="#ardora.showcases.maritimeltp.Transfer-usage"/>
+<img src="ardora.showcases.maritimeltp.Transfer-usage.png" width="643" height="114" usemap="#ardora.showcases.maritimeltp.Transfer-usage"/>
 <map id="ardora.showcases.maritimeltp.Transfer-usage" name="ardora.showcases.maritimeltp.Transfer-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.Transfer.html" target="_parent" title="Network Transfer" alt="" coords="304,6,377,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
-<area shape="rect" id="node4" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="347,81,478,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="503,81,637,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimeltp.Transfer.html" target="_parent" title="Network Transfer" alt="" coords="286,6,360,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="6,81,115,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="139,81,323,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="348,81,482,109"/>
+<area shape="rect" id="node5" href="ned.DatarateChannel.html" target="_parent" title="Channel DatarateChannel" alt="" coords="507,81,638,109"/>
 </map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -148,6 +164,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=540,280</td>
       <td></td>
    </tr>
 </table>
@@ -1388,11 +1409,21 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 <span style="color: #a9a9a9; font-style: italic; ">// Isolate the delay of feedback on a point-to-point IP link.
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">Transfer</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=540,280&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=85,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=440,60;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=125,175;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=415,175;i=ardora/detailed/dtn_server&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">pppg</span><span style="color: #1a1a1a; font-style: italic; ">++;
 }

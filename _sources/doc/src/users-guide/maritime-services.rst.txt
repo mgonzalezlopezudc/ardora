@@ -100,6 +100,82 @@ arrives at 479.466 s. In ``Replay``, an old issue follows the cancellation.
 Check that the old issue cannot reopen the warning. In ``TwoAgencies``,
 a different authority's notice with the same number survives.
 
+Ask when the controller changes
+-------------------------------
+
+Compare ``Recovery`` with ``AutoRecovery``. In the first exercise
+the ship waits for a preset time. In the second it asks the new
+station as soon as the terrestrial VDE controller changes and a warning
+is still active. The same ship clears the warning **81.6 s earlier**
+on this track.
+
+.. figure:: warning-handover.svg
+   :width: 100%
+   :alt: The western grant becomes unusable at the change of station. East acknowledges the query at 395.546 s and delivers the cancellation at 397.866 s.
+
+   The ship hears the western fragments after the change. The western
+   grant belonged to the previous controller. East needs a fresh grant
+   to send the cancellation.
+
+From ``showcases/maritimeservices``, run
+``ardora --release -u Qtenv -c AutoRecovery -r 0``. Watch the ship's
+application while the two shore stations transmit. At 388.8 s the ship
+queues the query. It first goes on air at 394.08 s. The reply at
+395.546 s acknowledges the query. The ship clears the warning only
+when it receives the matching cancellation at 397.866 s.
+
+Try ``AutoNoFile`` next. East acknowledges the request but has no
+dataset to return. The warning stays active at 720 s. In
+``AutoEarlier``, west submits the cancellation one second earlier.
+The ship clears it before changing station and sends no query.
+
+Enable this application policy with
+``*.ship.terApp.queryOnHandover = true``. It applies to a direct
+change between controllers. Initial acquisition and reception after
+a gap with no selected controller do not trigger it. The station
+returns one configured file. A ship with several warnings cannot
+assume that this file covers them all.
+
+Which two transfers get through?
+--------------------------------
+
+In ``CongestedDeadline`` the eastern station has one data lane and
+four requests for the same ship. The first three repeat the original
+warning. The fourth answers the ship's query with the cancellation.
+Each eastern request expires 13 seconds after submission.
+
+Run ``PriorityDeadline`` on the same passage. The only change is
+``*.shore[1].terApp.expediteReplies = true``. The station gives the
+requested file the next available grant. Watch the ship's display
+at 402.666 s, then compare the final station and ship counters.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 34 34
+
+   * - Observation
+     - ``CongestedDeadline``
+     - ``PriorityDeadline``
+   * - Eastern transfers confirmed
+     - 2 of 4
+     - 2 of 4
+   * - Files delivered
+     - Two repeats
+     - One repeat and the cancellation
+   * - Warning at 720 s
+     - Active
+     - Cleared
+
+The same completion count can hide different information aboard.
+With the usual 60-second lifetime, ``Congested`` and ``Priority``
+both finish all four transfers. Priority advances cancellation by
+19.2 seconds and delays two repeats. The policy is off by default.
+It favours the configured reply file whatever its contents, so a
+steady stream of queries could delay other traffic indefinitely.
+
+Check what the bridge received
+------------------------------
+
 The ``Routes`` exercise asks whether the bridge opened a route upload.
 Look at the route edition and the opening receipt separately. In
 ``NoReceipt`` the receiver installs edition 2 while the sender sees no

@@ -74,7 +74,7 @@
 
 <p>Service links explicitly model reverse-path propagation. They do not model
 contention, radio reception, or battery consumption.</p>
-<img src="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-type.png" width="704" height="406" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-type.png" width="684" height="542" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -82,7 +82,7 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-    @display(&quot;p=80,50;is=s&quot;);
+    @display(&quot;p=105,40;is=s&quot;);
 }" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -90,23 +90,23 @@ Provides an accurate geographic coordinate system in which the scene coordinate 
 
 Source:
 geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-    @display(&quot;p=80,50;is=s&quot;);
-}" coords="-19,78,184,127">
+    @display(&quot;p=105,40;is=s&quot;);
+}" coords="3,66,206,115">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
 
 Extends the shared VDES medium with satellite path loss.
 
 Source:
 radioMedium: VdesSatelliteRadioMedium {
-    @display(&quot;p=200,50;is=s&quot;);
+    @display(&quot;p=245,40;is=s&quot;);
 }" alt="radioMedium : VdesSatelliteRadioMedium
 
 Extends the shared VDES medium with satellite path loss.
 
 Source:
 radioMedium: VdesSatelliteRadioMedium {
-    @display(&quot;p=200,50;is=s&quot;);
-}" coords="156,78,249,127">
+    @display(&quot;p=245,40;is=s&quot;);
+}" coords="194,66,287,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -114,7 +114,7 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=600,300;is=s&quot;);
+    @display(&quot;p=615,300;is=s&quot;);
 }" alt="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -122,23 +122,23 @@ Assigns IPv4 addresses and sets up static routing for an IPv4 network.
 
 Source:
 configurator: Ipv4NetworkConfigurator {
-    @display(&quot;p=600,300;is=s&quot;);
-}" coords="559,328,645,377">
+    @display(&quot;p=615,300;is=s&quot;);
+}" coords="557,319,643,368">
 <area shape="rect" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html" title="visualizer : VdesOsgVisualizer
 
 Renders the ship and shore stations of VdesRoadstead.
 
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
-    @display(&quot;p=320,50;is=s&quot;);
+    @display(&quot;p=90,95;is=s&quot;);
 }" alt="visualizer : VdesOsgVisualizer
 
 Renders the ship and shore stations of VdesRoadstead.
 
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
-    @display(&quot;p=320,50;is=s&quot;);
-}" coords="290,78,354,127">
+    @display(&quot;p=90,95;is=s&quot;);
+}" coords="57,120,121,169">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
@@ -149,7 +149,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." alt="sat[numSatellites] : ConstellationSatellite
+    @display(&quot;p=410,55,row,16..." alt="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
 
@@ -159,7 +159,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." coords="321,83,444,142">
+    @display(&quot;p=410,55,row,16..." coords="339,76,462,135">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
 
 Source:
@@ -182,7 +182,7 @@ ship[2]: ConstellationVessel {
     hasSatApp = !externalSat;
     aisProfile = &quot;scripted&quot;;
     mobility.initialX = 6378137m;
-    mobility.initia..." coords="148,247,220,299">
+    mobility.initia..." coords="147,231,219,283">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
@@ -197,7 +197,7 @@ Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satel
 Source:
 groundRelay: ConstellationGroundRelay {
     @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
-}" coords="439,233,526,312">
+}" coords="425,227,512,306">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
@@ -205,7 +205,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 source: StandardHost if observationMode {
-    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+    @display(&quot;p=60,300;i=ardora/detailed/sensor&quot;);
 }" alt="source : StandardHost
 [from inet] ↗
 
@@ -213,67 +213,75 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 source: StandardHost if observationMode {
-    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
-}" coords="79,323,127,402">
+    @display(&quot;p=60,300;i=ardora/detailed/sensor&quot;);
+}" coords="37,304,85,383">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
 
 Source:
 gateway: ConstellationGateway if observationMode {
-    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+    @display(&quot;p=185,300;i=ardora/detailed/buoy&quot;);
 }" alt="gateway : ConstellationGateway
 
 Source:
 gateway: ConstellationGateway if observationMode {
-    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
-}" coords="194,322,251,403">
+    @display(&quot;p=185,300;i=ardora/detailed/buoy&quot;);
+}" coords="153,303,210,384">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
 
 Source:
 groundIngress: ConstellationGroundIngress if observationMode {
-    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+    @display(&quot;p=480,300;i=ardora/detailed/bridge&quot;);
 }" alt="groundIngress : ConstellationGroundIngress
 
 Source:
 groundIngress: ConstellationGroundIngress if observationMode {
-    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
-}" coords="431,331,533,394">
+    @display(&quot;p=480,300;i=ardora/detailed/bridge&quot;);
+}" coords="417,312,519,375">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
+    @display(&quot;p=615,210;i=ardora/detailed/dtn_server&quot;);
 }" alt="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
-}" coords="602,234,646,311">
+    @display(&quot;p=615,210;i=ardora/detailed/dtn_server&quot;);
+}" coords="580,218,624,295">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=75,145;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-acousticMedium: AcousticRadioMedium;" coords="225,255,338,316">
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=75,145;is=s&quot;);
+}" coords="18,169,131,218">
 <area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
 
 Combines constant-speed propagation through water and directional optical path loss.
 
 Source:
-opticalMedium: OpticalRadioMedium;" alt="opticalMedium : OpticalRadioMedium
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=200,145;is=s&quot;);
+}" alt="opticalMedium : OpticalRadioMedium
 
 Combines constant-speed propagation through water and directional optical path loss.
 
 Source:
-opticalMedium: OpticalRadioMedium;" coords="91,54,194,115">
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=200,145;is=s&quot;);
+}" coords="145,169,248,218">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="auv : StandardHost
 [from inet] ↗
 
@@ -281,7 +289,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
+    @display(&quot;p=350,260;i=ardora/detailed/auv&quot;);
 }" alt="auv : StandardHost
 [from inet] ↗
 
@@ -289,14 +297,15 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
-}" coords="90,339,158,387">
+    @display(&quot;p=350,260;i=ardora/detailed/auv&quot;);
+}" coords="310,281,378,329">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
 
 Source:
 recorder: MarineObservationRecorder if capture {
+    @display(&quot;p=330,145;is=s&quot;);
     sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
@@ -306,16 +315,18 @@ Records observation packet signals and independent totals for one final sink.
 
 Source:
 recorder: MarineObservationRecorder if capture {
+    @display(&quot;p=330,145;is=s&quot;);
     sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
-}" coords="352,350,411,411">
+}" coords="294,169,353,218">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportSource : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
 
 Source:
 reportSource: MarineDeliveryFeedback {
+    @display(&quot;p=480,425;is=s&quot;);
     role = &quot;origin&quot;;
     agentModule = &quot;^.groundRelay.agent&quot;;
     gates:
@@ -326,17 +337,19 @@ Experimental reverse notification over explicitly connected links.
 
 Source:
 reportSource: MarineDeliveryFeedback {
+    @display(&quot;p=480,425;is=s&quot;);
     role = &quot;origin&quot;;
     agentModule = &quot;^.groundRelay.agent&quot;;
     gates:
         out[1];
-}" coords="371,177,461,238">
+}" coords="423,441,513,490">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportBuoy : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
 
 Source:
 reportBuoy: MarineDeliveryFeedback {
+    @display(&quot;p=260,425;is=s&quot;);
     role = &quot;relay&quot;;
     gates:
         out[2];
@@ -346,10 +359,11 @@ Experimental reverse notification over explicitly connected links.
 
 Source:
 reportBuoy: MarineDeliveryFeedback {
+    @display(&quot;p=260,425;is=s&quot;);
     role = &quot;relay&quot;;
     gates:
         out[2];
-}" coords="338,202,416,263">
+}" coords="215,441,293,490">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportSensor : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -358,6 +372,7 @@ Source:
 reportSensor: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 42;
+    @display(&quot;p=90,390;is=s&quot;);
 }" alt="reportSensor : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -366,7 +381,8 @@ Source:
 reportSensor: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 42;
-}" coords="295,174,385,235">
+    @display(&quot;p=90,390;is=s&quot;);
+}" coords="44,407,134,456">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportAuv : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -375,6 +391,7 @@ Source:
 reportAuv: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 202;
+    @display(&quot;p=90,460;is=s&quot;);
 }" alt="reportAuv : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -383,7 +400,8 @@ Source:
 reportAuv: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 202;
-}" coords="347,249,415,310">
+    @display(&quot;p=90,460;is=s&quot;);
+}" coords="55,475,123,524">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -482,7 +500,7 @@ use their own Earth-fixed coordinates, coupled only by the service gates.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=700,360</td>
+      <td>bgb=700,510</td>
       <td></td>
    </tr>
 </table>
@@ -6432,14 +6450,18 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 // contention, radio reception, or battery consumption.
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">FeedbackObservatory</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SmartOceanObservatory</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=700,510&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">reportSource</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineDeliveryFeedback</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=480,425;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;origin&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">agentModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.groundRelay.agent&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">];
         }
         </span><span style="color: #1a1a1a; ">reportBuoy</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineDeliveryFeedback</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=260,425;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">];
@@ -6447,10 +6469,12 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #1a1a1a; ">reportSensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineDeliveryFeedback</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;endpoint&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">42</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=90,390;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">reportAuv</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineDeliveryFeedback</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;endpoint&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">202</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=90,460;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">reportSource</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">] </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportBuoy</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;

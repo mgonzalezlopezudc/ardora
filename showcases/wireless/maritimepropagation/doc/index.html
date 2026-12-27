@@ -673,15 +673,15 @@ the figure. A useful cross-check is to double the horizontal range
 in the free-space case. The power should fall to approximately
 one quarter. The same test with a reflected ray can give a very
 different ratio as the relative phase changes.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config FreeSpaceLink]</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.*.receiver.energyDetection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-150dBm</span>
+
+<span class="k">[Config FreeSpaceLink]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Configure free-space spreading on the stationary maritime link"</span>
 <span class="na">abstract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.radioMedium.pathLoss.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"FreeSpacePathLoss"</span>
 
 <span class="k">[Config LossyFlatSeaLink]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Configure lossy two-ray interference on the stationary maritime link"</span>
-<span class="na">abstract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<span class="na">*.radioMedium.pathLoss.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"LossyTwoRayInterference"</span>
 </pre></div>
 </div>
 <p>Both configurations select a path loss module inside the radio

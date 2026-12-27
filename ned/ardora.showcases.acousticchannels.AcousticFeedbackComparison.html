@@ -246,15 +246,15 @@ Dimensional medium for direct-path underwater acoustic links.
 
 Source:
 feedbackMedium: AcousticRadioMedium {
-    @display(&quot;p=320,75;is=s&quot;);
+    @display(&quot;p=170,38;is=s&quot;);
 }" alt="feedbackMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
 feedbackMedium: AcousticRadioMedium {
-    @display(&quot;p=320,75;is=s&quot;);
-}" coords="263,103,382,152">
+    @display(&quot;p=170,38;is=s&quot;);
+}" coords="113,66,232,115">
 <area shape="rect" href="ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource.html" title="feedbackSource : AcousticFeedbackSource
 
 Generate one measured report per completed forward reception.
@@ -264,7 +264,7 @@ feedbackSource: AcousticFeedbackSource {
     dataReceiver = &quot;^.receiver&quot;;
     dataTransmitter = &quot;^.transmitter&quot;;
     returnTransmitter = &quot;^.returnTransmitter&quot;;
-    @display(&quot;p=570,205&quot;);
+    @display(&quot;p=570,205;is=s&quot;);
 }" alt="feedbackSource : AcousticFeedbackSource
 
 Generate one measured report per completed forward reception.
@@ -274,8 +274,8 @@ feedbackSource: AcousticFeedbackSource {
     dataReceiver = &quot;^.receiver&quot;;
     dataTransmitter = &quot;^.transmitter&quot;;
     returnTransmitter = &quot;^.returnTransmitter&quot;;
-    @display(&quot;p=570,205&quot;);
-}" coords="518,225,627,290">
+    @display(&quot;p=570,205;is=s&quot;);
+}" coords="518,233,627,282">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" title="returnTransmitter : GenericRadio
 [from inet] ↗
 
@@ -285,7 +285,7 @@ Source:
 returnTransmitter: GenericRadio {
     antenna.mobilityModule = &quot;^.^.buoyPosition&quot;;
     radioMediumModule = &quot;feedbackMedium&quot;;
-    @display(&quot;p=455,210&quot;);
+    @display(&quot;p=410,205;is=s&quot;);
 }" alt="returnTransmitter : GenericRadio
 [from inet] ↗
 
@@ -295,8 +295,8 @@ Source:
 returnTransmitter: GenericRadio {
     antenna.mobilityModule = &quot;^.^.buoyPosition&quot;;
     radioMediumModule = &quot;feedbackMedium&quot;;
-    @display(&quot;p=455,210&quot;);
-}" coords="396,230,518,295">
+    @display(&quot;p=410,205;is=s&quot;);
+}" coords="351,233,473,282">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" title="returnReceiver : GenericRadio
 [from inet] ↗
 
@@ -306,7 +306,7 @@ Source:
 returnReceiver: GenericRadio {
     antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
     radioMediumModule = &quot;feedbackMedium&quot;;
-    @display(&quot;p=165,220&quot;);
+    @display(&quot;p=236,232;is=s&quot;);
 }" alt="returnReceiver : GenericRadio
 [from inet] ↗
 
@@ -316,8 +316,8 @@ Source:
 returnReceiver: GenericRadio {
     antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
     radioMediumModule = &quot;feedbackMedium&quot;;
-    @display(&quot;p=165,220&quot;);
-}" coords="117,240,217,305">
+    @display(&quot;p=236,232;is=s&quot;);
+}" coords="188,260,288,309">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" title="feedbackSink : PassivePacketSink
 [from inet] ↗
 
@@ -325,7 +325,7 @@ A passive packet sink which is pushed with packets by the connected packet produ
 
 Source:
 feedbackSink: PassivePacketSink {
-    @display(&quot;p=65,220&quot;);
+    @display(&quot;p=65,255;is=s&quot;);
 }" alt="feedbackSink : PassivePacketSink
 [from inet] ↗
 
@@ -333,20 +333,20 @@ A passive packet sink which is pushed with packets by the connected packet produ
 
 Source:
 feedbackSink: PassivePacketSink {
-    @display(&quot;p=65,220&quot;);
-}" coords="22,240,113,305">
+    @display(&quot;p=65,255;is=s&quot;);
+}" coords="22,283,113,332">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage.png" width="811" height="114" usemap="#ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage"/>
+<img src="ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage.png" width="812" height="114" usemap="#ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage"/>
 <map id="ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage" name="ardora.showcases.acousticchannels.AcousticFeedbackComparison-usage">
-<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.AcousticFeedbackComparison.html" target="_parent" title="Network AcousticFeedbackComparison" alt="" coords="305,6,521,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource.html" target="_parent" title="Simple Module AcousticFeedbackSource" alt="" coords="6,81,188,109"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="212,81,318,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="343,81,483,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="507,81,615,109"/>
-<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="639,81,805,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.AcousticFeedbackComparison.html" target="_parent" title="Network AcousticFeedbackComparison" alt="" coords="306,6,522,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="196,81,336,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="361,81,467,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="492,81,600,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource.html" target="_parent" title="Simple Module AcousticFeedbackSource" alt="" coords="624,81,807,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1017,26 +1017,26 @@ configurations.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">feedbackMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,75;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=170,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">feedbackSource</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticFeedbackSource</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">dataReceiver</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.receiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">dataTransmitter</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.transmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">returnTransmitter</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.returnTransmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=570,205&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=570,205;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">returnTransmitter</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.buoyPosition&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;feedbackMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,210&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=410,205;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">returnReceiver</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.sourcePosition&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;feedbackMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=165,220&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=236,232;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">feedbackSink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PassivePacketSink</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=65,220&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=65,255;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">feedbackSource</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">returnTransmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;

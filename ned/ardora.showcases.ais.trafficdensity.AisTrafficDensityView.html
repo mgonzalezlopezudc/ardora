@@ -74,7 +74,7 @@
 
 <p>Adds a canvas scene to the traffic density experiment for visual inspection of the
 fleet.</p>
-<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-type.png" width="734" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-type.png" width="304" height="246" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -83,7 +83,7 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,35&quot;);
+    @display(&quot;p=125,40;is=s&quot;);
 }" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -92,23 +92,23 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,35&quot;);
-}" coords="-56,45,147,110">
+    @display(&quot;p=125,40;is=s&quot;);
+}" coords="26,68,229,117">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=180,35&quot;);
+    @display(&quot;p=335,40;is=s&quot;);
 }" alt="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=180,35&quot;);
-}" coords="87,45,180,110">
+    @display(&quot;p=335,40;is=s&quot;);
+}" coords="291,68,384,117">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -117,7 +117,7 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=ardora/detailed/coaststation&quot;);
+        @display(&quot;p=895,40;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -126,8 +126,8 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="318,279,358,356">
+        @display(&quot;p=895,40;i=ardora/detailed/coaststation&quot;);
+}" coords="877,52,921,133">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -136,6 +136,9 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
+        canvasX = 31 + 62 * (index % parent.columns);
+        canvasY = 120 + 38 * int(floor(index / parent.columns)) + (index &gt;= 100 ? parent.groupGap : 0);
+        @display(&quot;p=$canvasX,$canvasY&quot;);
 }" alt="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -144,22 +147,25 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
-}" coords="129,123,225,156">
+        canvasX = 31 + 62 * (index % parent.columns);
+        canvasY = 120 + 38 * int(floor(index / parent.columns)) + (index &gt;= 100 ? parent.groupGap : 0);
+        @display(&quot;p=$canvasX,$canvasY&quot;);
+}" coords="102,176,198,209">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver if detailed {
-    @display(&quot;p=300,35&quot;);
+    @display(&quot;p=555,40;is=s&quot;);
 }" alt="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver if detailed {
-    @display(&quot;p=300,35&quot;);
-}" coords="173,45,269,110">
+    @display(&quot;p=555,40;is=s&quot;);
+}" coords="509,68,605,117">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
 [from inet] ↗
 
@@ -170,7 +176,7 @@ sceneVisualizer: SceneCanvasVisualizer {
     parameters:
         viewScale = default(&quot;0.7 0.7&quot;);
         viewTranslation = &quot;55 100&quot;;
-        @display(&quot;p=800,35&quot;);
+        @display(&quot;p=720,40;is=s&quot;);
 }" alt="sceneVisualizer : SceneCanvasVisualizer
 [from inet] ↗
 
@@ -181,8 +187,8 @@ sceneVisualizer: SceneCanvasVisualizer {
     parameters:
         viewScale = default(&quot;0.7 0.7&quot;);
         viewTranslation = &quot;55 100&quot;;
-        @display(&quot;p=800,35&quot;);
-}" coords="534,45,639,110">
+        @display(&quot;p=720,40;is=s&quot;);
+}" coords="670,68,775,117">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -233,6 +239,34 @@ measurements to relate receiver observations to individual transmissions.</p>
 </td>
    </tr>
    <tr class="inherited">
+      <td>columns</td>
+      <td>int</td>
+      <td>fleetSize <= 120 ? 16 : 25</td>
+      <td>
+<p>Keep the compact study's 25-vessel rows for large fleets.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>canvasWidth</td>
+      <td>int</td>
+      <td>columns * 62</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>groupGap</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Extra canvas space before the distant group.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>canvasHeight</td>
+      <td>int</td>
+      <td>max(300, 120 + 38 * int(ceil(fleetSize / columns)) + groupGap)</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
       <td>detailed</td>
       <td>bool</td>
       <td>false</td>
@@ -255,7 +289,7 @@ measurements to relate receiver observations to individual transmissions.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1000,680,#d9eaf4</td>
+      <td>bgb=$canvasWidth,$canvasHeight,#d9eaf4</td>
       <td></td>
    </tr>
 </table>
@@ -1021,13 +1055,13 @@ measurements to relate receiver observations to individual transmissions.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisTrafficDensityView</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisTrafficDensity</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1000,680,#d9eaf4&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=$canvasWidth,$canvasHeight,#d9eaf4&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">sceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SceneCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">viewScale</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;0.7 0.7&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
                 </span><span style="color: #1a1a1a; ">viewTranslation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;55 100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=800,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=720,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

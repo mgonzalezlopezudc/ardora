@@ -72,7 +72,8 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 
-<p>Unicast research interface. Configure static address resolution.</p>
+<p>Configure static address resolution for unicast. Set mac.allowBroadcast
+to enable one-hop broadcast DATA in addition to the default unicast service.</p>
 <img src="ardora.linklayer.acousticfama.AcousticFamaInterface-type.png" width="328" height="463" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
 [from inet] ↗
@@ -522,7 +523,8 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #a9a9a9; font-style: italic; ">// Unicast research interface. Configure static address resolution.
+<span style="color: #a9a9a9; font-style: italic; ">// Configure static address resolution for unicast. Set mac.allowBroadcast
+// to enable one-hop broadcast DATA in addition to the default unicast service.
 </span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticFamaInterface</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">WirelessInterface</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:

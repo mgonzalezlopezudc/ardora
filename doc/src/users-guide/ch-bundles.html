@@ -871,12 +871,45 @@ exact simulation seconds.</p></li>
 <li><p>The scheduler budgets logical service time over the encoded bundle plus 28
 bytes of UDP/IPv4 headers. A transfer may finish right at <code class="docutils literal notranslate"><span class="pre">close_s</span></code>, but
 predicted arrival at the destination must strictly precede bundle expiry.</p></li>
-<li><p>Each downstream agent recomputes its route upon receipt, and attempts at most
-one local handoff per retained bundle identity (even after downstream loss).</p></li>
+<li><p>Each agent recomputes its route upon receipt. By default it submits each
+retained identity to UDP at most once, even after downstream loss.</p></li>
 <li><p>Scheduled routing currently requires synchronized clocks and unprotected,
 unfragmented bundles without mutable forwarding extensions, with TCPCL,
-replication, static deletion, and residence limits disabled.</p></li>
+blind replication, Spray-and-Wait, static deletion and residence limits disabled.</p></li>
 </ul>
+<section id="when-a-planned-contact-disappears">
+<h3>When a planned contact disappears<a class="headerlink" href="#when-a-planned-contact-disappears" title="Link to this heading">¶</a></h3>
+<p>Suppose a vessel has collected a reading and the sensor learns that
+the vessel will miss its shore contact. The sensor still has the
+original bundle. Should it spend another contact sending a copy?</p>
+<p>In <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a>, set <code class="docutils literal notranslate"><span class="pre">withdrawnContacts</span></code> to the space-separated
+IDs of the contacts this node considers unavailable. A change replaces
+the entire list and immediately revises the plan for waiting bundles.
+An empty string restores all contacts. For example, a ScenarioManager
+event can withdraw the onward contact named <code class="docutils literal notranslate"><span class="pre">deliver</span></code> at the sensor.</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;set-param</span><span class="w"> </span><span class="na">t=</span><span class="s">"12s"</span><span class="w"> </span><span class="na">module=</span><span class="s">"sensor.app[0].cla"</span>
+<span class="w">           </span><span class="na">par=</span><span class="s">"withdrawnContacts"</span><span class="w"> </span><span class="na">value=</span><span class="s">"deliver"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>This event changes only the sensor’s view. Give the relay its own
+event if it also learns of the cancellation. The model accepts these
+notices as scenario inputs and does not transmit them over the network.</p>
+<p>Before the first handoff, the scheduler can select any remaining
+feasible path. After handoff, enable one extra attempt at the source
+with <code class="docutils literal notranslate"><span class="pre">*.sensor.app[0].cla.recoverWithdrawnRoute</span> <span class="pre">=</span> <span class="pre">true</span></code>. The
+source must have learned of a withdrawal on the planned onward path
+<strong>before that contact opened</strong>. The withdrawal must still apply when
+the source sends. Restoring it can cancel a pending recovery.</p>
+<p>The alternate path excludes the original first relay, which may
+already hold the bundle and suppress a duplicate. The source sends
+the same bytes with the original expiry. It still has to meet the
+pacing, capacity and peer size limits. A second handoff consumes the
+opportunity even if the transfer fails. An ordinary UDP loss without
+a withdrawal triggers no recovery.</p>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">scheduledRecoveries</span></code> at the source with <code class="docutils literal notranslate"><span class="pre">delivered</span></code> and
+<code class="docutils literal notranslate"><span class="pre">duplicates</span></code> at the destination in the <a class="reference internal" href="../../../showcases/dtncollection/doc/index.html"><span class="doc">collection showcase</span></a>. A redundant submission can
+cost a full transmission without improving delivery time.</p>
+</section>
 </section>
 <section id="bound-storage-fragmentation-and-status-reports">
 <h2>Bound storage, fragmentation, and status reports<a class="headerlink" href="#bound-storage-fragmentation-and-status-reports" title="Link to this heading">¶</a></h2>
@@ -1078,7 +1111,10 @@ when shore can finally use it.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#choose-a-forwarding-policy">Choose a forwarding policy</a></li>
-<li><a class="reference internal" href="#scheduled-bundle-forwarding-with-a-contact-plan">Scheduled bundle forwarding with a contact plan</a></li>
+<li><a class="reference internal" href="#scheduled-bundle-forwarding-with-a-contact-plan">Scheduled bundle forwarding with a contact plan</a><ul>
+<li><a class="reference internal" href="#when-a-planned-contact-disappears">When a planned contact disappears</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#bound-storage-fragmentation-and-status-reports">Bound storage, fragmentation, and status reports</a><ul>
 <li><a class="reference internal" href="#storage-quotas-and-residence-limits">Storage quotas and residence limits</a></li>
 <li><a class="reference internal" href="#status-reports-and-bundle-fragmentation">Status reports and bundle fragmentation</a></li>

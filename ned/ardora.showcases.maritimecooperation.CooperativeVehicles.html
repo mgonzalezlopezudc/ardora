@@ -147,7 +147,7 @@ Source:
 probe: CooperativePositionProbe {
     firstMobility = &quot;^.first.mobility&quot;;
     secondMobility = &quot;^.second.mobility&quot;;
-    @display(&quot;p=280,70&quot;);
+    @display(&quot;p=230,40;is=s&quot;);
 }" alt="probe : CooperativePositionProbe
 
 Sample vehicle trajectories and separation independently of the controllers.
@@ -156,8 +156,8 @@ Source:
 probe: CooperativePositionProbe {
     firstMobility = &quot;^.first.mobility&quot;;
     secondMobility = &quot;^.second.mobility&quot;;
-    @display(&quot;p=280,70&quot;);
-}" coords="262,90,306,155">
+    @display(&quot;p=230,40;is=s&quot;);
+}" coords="212,68,253,117">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
 [from inet] ↗
 
@@ -165,7 +165,7 @@ probe: CooperativePositionProbe {
 
 Source:
 scenario: ScenarioManager if lifecycleScenario {
-    @display(&quot;p=280,35;is=s&quot;);
+    @display(&quot;p=360,52;is=s&quot;);
 }" alt="scenario : ScenarioManager
 [from inet] ↗
 
@@ -173,19 +173,19 @@ scenario: ScenarioManager if lifecycleScenario {
 
 Source:
 scenario: ScenarioManager if lifecycleScenario {
-    @display(&quot;p=280,35;is=s&quot;);
-}" coords="253,63,311,112">
+    @display(&quot;p=360,52;is=s&quot;);
+}" coords="333,80,391,129">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimecooperation.CooperativeVehicles-usage.png" width="890" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeVehicles-usage"/>
+<img src="ardora.showcases.maritimecooperation.CooperativeVehicles-usage.png" width="891" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeVehicles-usage"/>
 <map id="ardora.showcases.maritimecooperation.CooperativeVehicles-usage" name="ardora.showcases.maritimecooperation.CooperativeVehicles-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html" target="_parent" title="Network CooperativeVehicles" alt="" coords="365,6,519,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
-<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="347,81,536,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="560,81,726,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html" target="_parent" title="Network CooperativeVehicles" alt="" coords="346,6,501,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="195,81,305,109"/>
+<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="329,81,518,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="542,81,726,109"/>
 <area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="751,81,885,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
@@ -1497,10 +1497,10 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #1a1a1a; ">probe</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">CooperativePositionProbe</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">firstMobility</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.first.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">secondMobility</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.second.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,70&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=230,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifecycleScenario</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=280,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=360,52;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

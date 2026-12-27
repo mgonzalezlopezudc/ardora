@@ -672,16 +672,16 @@ was at a given instant. The ship reports a fix. The shore station
 receives it later. Finally, an observer samples the tracker once a
 second. The observer may first notice a change almost a second after
 it happened.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">360s</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.radioMedium.rangeFilter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+<span class="na">*.radioMedium.neighborCache.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+
+<span class="k">[Config Track]</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Enable shore tracking with constant-velocity prediction"</span>
+<span class="na">abstract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Geographic</span>
+<span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">360s</span>
 <span class="na">*.shore.enableTracker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.shore.tracker.predictionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"constantVelocity"</span>
-<span class="na">*.shore.tracker.staleAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">15s</span>
-<span class="na">*.shore.tracker.expireAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">25s</span>
-<span class="na">*.shore.tracker.predictionHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20s</span>
-<span class="na">*.measurement.trackerSampleInterval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1s</span>
-<span class="na">*.ship[0].mobility.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"GnssTrackMobility"</span>
-<span class="na">*.ship[0].mobility.updateInterval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1s</span>
-<span class="na">*.ship[0].reporting.navigationStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
 </pre></div>
 </div>
 <p>For a concrete example, find the <code class="docutils literal notranslate"><span class="pre">TRACK</span></code> row at 141 s in

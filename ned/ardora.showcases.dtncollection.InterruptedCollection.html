@@ -148,13 +148,17 @@ receiver: StandardHost {
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+scenarioManager: ScenarioManager {
+    @display(&quot;p=310,60;is=s&quot;);
+}" alt="scenarioManager : ScenarioManager
 [from inet] ↗
 
 ~ScenarioManager is for setting up and controlling simulation experiments.
 
 Source:
-scenarioManager: ScenarioManager;" coords="206,152,325,213">
+scenarioManager: ScenarioManager {
+    @display(&quot;p=310,60;is=s&quot;);
+}" coords="253,88,372,137">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -167,11 +171,28 @@ Unresolved types are missing from the diagram.</p>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.dtncollection.InterruptedCollection-inheritance.png" width="169" height="114" usemap="#ardora.showcases.dtncollection.InterruptedCollection-inheritance"/>
+<img src="ardora.showcases.dtncollection.InterruptedCollection-inheritance.png" width="171" height="190" usemap="#ardora.showcases.dtncollection.InterruptedCollection-inheritance"/>
 <map id="ardora.showcases.dtncollection.InterruptedCollection-inheritance" name="ardora.showcases.dtncollection.InterruptedCollection-inheritance">
-<area shape="rect" id="node1" href="ardora.showcases.dtncollection.InterruptedCollection.html" target="_parent" title="Network InterruptedCollection" alt="" coords="6,81,164,109"/>
-<area shape="rect" id="node2" href="ardora.showcases.dtncollection.DtnCollection.html" target="_parent" title="Network DtnCollection" alt="" coords="30,6,139,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.InterruptedCollection.html" target="_parent" title="Network InterruptedCollection" alt="" coords="7,81,165,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.dtncollection.WithdrawalCollection.html" target="_parent" title="Network WithdrawalCollection" alt="" coords="6,157,166,185"/>
+<area shape="rect" id="node2" href="ardora.showcases.dtncollection.DtnCollection.html" target="_parent" title="Network DtnCollection" alt="" coords="31,6,140,33"/>
 </map>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.WithdrawalCollection" href="ardora.showcases.dtncollection.WithdrawalCollection.html">WithdrawalCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Keep both relay links. The sensor can also reach shore at a later
+contact on its second PPP interface.</p>
+</td>
+   </tr>
+</table>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>
@@ -1970,7 +1991,9 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">InterruptedCollection</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">DtnCollection</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=310,60;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
 }
 </span></pre>
 File: <a href="showcases-dtncollection-InterruptedCollection.ned.html">showcases/dtncollection/InterruptedCollection.ned</a>

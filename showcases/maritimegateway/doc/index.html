@@ -675,7 +675,9 @@ checks the observation. If there is room for both the entry and its bytes,
 the gateway adds it to a first-in, first-out queue. A separate socket
 sends a new datagram on the shore subnet when the service window opens. An
 ordinary IP router would forward the datagram immediately.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config DirectPathUdp]</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">**.mobility.constraintAreaMaxZ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0m</span>
+
+<span class="k">[Config DirectPathUdp]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Separated acoustic arrivals and continuous shore service"</span>
 <span class="na">*.sensor.app[0].startTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4s</span>
 <span class="na">*.*.mobility.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"StationaryMobility"</span>
@@ -688,7 +690,6 @@ ordinary IP router would forward the datagram immediately.</p>
 <span class="k">[Config BufferedSurface]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">DirectPathUdp</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Separated acoustic arrivals and delayed shore service"</span>
-<span class="na">*.buoy.app[0].availability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"20s 34s"</span>
 </pre></div>
 </div>
 </section>

@@ -74,7 +74,7 @@
 
 <p>Compares surface propagation models on a direct link between independently positioned
 antennas. The geographic coordinate system supplies the Earth reference.</p>
-<img src="ardora.showcases.wireless.maritimepropagation.MaritimePropagation-type.png" width="615" height="343" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.wireless.maritimepropagation.MaritimePropagation-type.png" width="684" height="366" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -82,14 +82,18 @@ Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate ge
 IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
 
 Source:
-geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem;" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=175,38;is=s&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
 
 IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
 
 Source:
-geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem;" coords="112,206,315,267">
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=175,38;is=s&quot;);
+}" coords="76,66,279,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" title="radioMedium : ScalarRadioMedium
 [from inet] ↗
 
@@ -97,7 +101,7 @@ Radio medium model that uses scalar representation for signal power.
 
 Source:
 radioMedium: ScalarRadioMedium {
-    @display(&quot;i=ardora/block/vhf_medium;is=s&quot;);
+    @display(&quot;p=505,38;i=ardora/block/vhf_medium;is=s&quot;);
 }" alt="radioMedium : ScalarRadioMedium
 [from inet] ↗
 
@@ -105,104 +109,120 @@ Radio medium model that uses scalar representation for signal power.
 
 Source:
 radioMedium: ScalarRadioMedium {
-    @display(&quot;i=ardora/block/vhf_medium;is=s&quot;);
-}" coords="-14,62,79,107">
+    @display(&quot;p=505,38;i=ardora/block/vhf_medium;is=s&quot;);
+}" coords="461,66,554,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="transmitterMobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-transmitterMobility: StationaryMobility;" alt="transmitterMobility : StationaryMobility
+transmitterMobility: StationaryMobility {
+    @display(&quot;p=195,265;is=s&quot;);
+}" alt="transmitterMobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-transmitterMobility: StationaryMobility;" coords="304,262,436,323">
+transmitterMobility: StationaryMobility {
+    @display(&quot;p=195,265;is=s&quot;);
+}" coords="131,293,263,342">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="receiverMobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-receiverMobility: StationaryMobility;" alt="receiverMobility : StationaryMobility
+receiverMobility: StationaryMobility {
+    @display(&quot;p=485,265;is=s&quot;);
+}" alt="receiverMobility : StationaryMobility
 [from inet] ↗
 
 Mobility module for stationary nodes.
 
 Source:
-receiverMobility: StationaryMobility;" coords="504,166,613,227">
+receiverMobility: StationaryMobility {
+    @display(&quot;p=485,265;is=s&quot;);
+}" coords="433,293,542,342">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html" title="source : ActivePacketSource
 [from inet] ↗
 
 An active packet source which pushes packets into the connected module.
 
 Source:
-source: ActivePacketSource;" alt="source : ActivePacketSource
+source: ActivePacketSource {
+    @display(&quot;p=70,148;is=s&quot;);
+}" alt="source : ActivePacketSource
 [from inet] ↗
 
 An active packet source which pushes packets into the connected module.
 
 Source:
-source: ActivePacketSource;" coords="39,150,85,211">
+source: ActivePacketSource {
+    @display(&quot;p=70,148;is=s&quot;);
+}" coords="49,176,95,225">
 <area shape="rect" href="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html" title="transmitter : MaritimeLinkRadio
 
 Records minimum desired signal power at the end of each reception for comparing propagation models.
 
 Source:
 transmitter: MaritimeLinkRadio {
-    @display(&quot;i=ardora/detailed/coaststation&quot;);
+    @display(&quot;p=195,148;i=ardora/detailed/coaststation&quot;);
 }" alt="transmitter : MaritimeLinkRadio
 
 Records minimum desired signal power at the end of each reception for comparing propagation models.
 
 Source:
 transmitter: MaritimeLinkRadio {
-    @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="67,139,144,216">
+    @display(&quot;p=195,148;i=ardora/detailed/coaststation&quot;);
+}" coords="159,160,236,241">
 <area shape="rect" href="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html" title="receiver : MaritimeLinkRadio
 
 Records minimum desired signal power at the end of each reception for comparing propagation models.
 
 Source:
 receiver: MaritimeLinkRadio {
-    @display(&quot;i=ardora/detailed/cargo&quot;);
+    @display(&quot;p=485,148;i=ardora/detailed/cargo&quot;);
 }" alt="receiver : MaritimeLinkRadio
 
 Records minimum desired signal power at the end of each reception for comparing propagation models.
 
 Source:
 receiver: MaritimeLinkRadio {
-    @display(&quot;i=ardora/detailed/cargo&quot;);
-}" coords="2,257,70,305">
+    @display(&quot;p=485,148;i=ardora/detailed/cargo&quot;);
+}" coords="453,175,525,227">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" title="sink : PassivePacketSink
 [from inet] ↗
 
 A passive packet sink which is pushed with packets by the connected packet producer.
 
 Source:
-sink: PassivePacketSink;" alt="sink : PassivePacketSink
+sink: PassivePacketSink {
+    @display(&quot;p=610,148;is=s&quot;);
+}" alt="sink : PassivePacketSink
 [from inet] ↗
 
 A passive packet sink which is pushed with packets by the connected packet producer.
 
 Source:
-sink: PassivePacketSink;" coords="59,254,99,315">
+sink: PassivePacketSink {
+    @display(&quot;p=610,148;is=s&quot;);
+}" coords="598,176,628,225">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.wireless.maritimepropagation.MaritimePropagation-usage.png" width="1207" height="114" usemap="#ardora.showcases.wireless.maritimepropagation.MaritimePropagation-usage"/>
 <map id="ardora.showcases.wireless.maritimepropagation.MaritimePropagation-usage" name="ardora.showcases.wireless.maritimepropagation.MaritimePropagation-usage">
-<area shape="rect" id="node1" href="ardora.showcases.wireless.maritimepropagation.MaritimePropagation.html" target="_parent" title="Network MaritimePropagation" alt="" coords="461,6,619,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="6,81,147,109"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="171,81,277,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html" target="_parent" title="Compound Module MaritimeLinkRadio" alt="" coords="301,81,446,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="470,81,610,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html" target="_parent" title="Simple Module ActivePacketSource [from inet] ↗" alt="" coords="634,81,782,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="807,81,1026,109"/>
-<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="1050,81,1201,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.wireless.maritimepropagation.MaritimePropagation.html" target="_parent" title="Network MaritimePropagation" alt="" coords="497,6,655,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="6,81,146,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="170,81,312,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="336,81,442,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="466,81,685,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html" target="_parent" title="Simple Module ActivePacketSource [from inet] ↗" alt="" coords="710,81,858,109"/>
+<area shape="rect" id="node7" href="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html" target="_parent" title="Compound Module MaritimeLinkRadio" alt="" coords="882,81,1027,109"/>
+<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.medium.ScalarRadioMedium.html" target="_parent" title="Compound Module ScalarRadioMedium [from inet] ↗" alt="" coords="1051,81,1202,109"/>
 </map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -214,6 +234,11 @@ Unresolved types are missing from the diagram.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=680,320</td>
       <td></td>
    </tr>
 </table>
@@ -671,21 +696,33 @@ Unresolved types are missing from the diagram.</p>
 //
 </span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MaritimePropagation</span><span style="color: #1a1a1a; font-style: italic; ">
 {
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=680,320&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/block/vhf_medium;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=175,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">transmitterMobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">receiverMobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ActivePacketSource</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScalarRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=505,38;i=ardora/block/vhf_medium;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">transmitterMobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=195,265;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">receiverMobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=485,265;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ActivePacketSource</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=70,148;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeLinkRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=195,148;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeLinkRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=485,148;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PassivePacketSink</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">PassivePacketSink</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=610,148;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;

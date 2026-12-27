@@ -310,6 +310,7 @@ var NAVTREE =
         [`AisTunableRadio`, `ardora.physicallayer.wireless.ais.AisTunableRadio.html`, null],
       ] ],
       [`ardora.physicallayer.wireless.common.pathloss`, `packages.html#ardora_physicallayer_wireless_common_pathloss`, [
+        [`CoastalTrackPathLoss`, `ardora.physicallayer.wireless.common.pathloss.CoastalTrackPathLoss.html`, null],
         [`LossyTwoRayInterference`, `ardora.physicallayer.wireless.common.pathloss.LossyTwoRayInterference.html`, null],
         [`SphericalEarthDiffractionPathLoss`, `ardora.physicallayer.wireless.common.pathloss.SphericalEarthDiffractionPathLoss.html`, null],
       ] ],
@@ -408,6 +409,7 @@ var NAVTREE =
         [`DtnCollection`, `ardora.showcases.dtncollection.DtnCollection.html`, null],
         [`DtnCollectionApp`, `ardora.showcases.dtncollection.DtnCollectionApp.html`, null],
         [`InterruptedCollection`, `ardora.showcases.dtncollection.InterruptedCollection.html`, null],
+        [`WithdrawalCollection`, `ardora.showcases.dtncollection.WithdrawalCollection.html`, null],
       ] ],
       [`ardora.showcases.field`, `packages.html#ardora_showcases_field`, [
         [`Axial`, `ardora.showcases.field.Axial.html`, null],
@@ -706,6 +708,7 @@ var NAVTREE =
       [`VdesSatelliteShowcase`, `ardora.showcases.vdes.VdesSatelliteShowcase.html`, null],
       [`VdeTerGateway`, `ardora.showcases.maritimegatewayvde.VdeTerGateway.html`, null],
       [`WarningPassage`, `ardora.showcases.maritimeservices.WarningPassage.html`, null],
+      [`WithdrawalCollection`, `ardora.showcases.dtncollection.WithdrawalCollection.html`, null],
     ] ],
     [`Modules`, null, [
       [`AcousticAdaptiveTransmitter`, `ardora.physicallayer.wireless.acousticthreshold.AcousticAdaptiveTransmitter.html`, null],
@@ -784,6 +787,7 @@ var NAVTREE =
       [`ChartedSurveyMobility`, `ardora.showcases.maritimegateway.ChartedSurveyMobility.html`, null],
       [`CoastalBroadcast`, `ardora.applications.maritimeradio.CoastalBroadcast.html`, null],
       [`CoastalReceiver`, `ardora.applications.maritimeradio.CoastalReceiver.html`, null],
+      [`CoastalTrackPathLoss`, `ardora.physicallayer.wireless.common.pathloss.CoastalTrackPathLoss.html`, null],
       [`CollectionMobility`, `ardora.showcases.maritimeswarm.CollectionMobility.html`, null],
       [`ConstellationGateway`, `ardora.showcases.vdes.constellation.ConstellationGateway.html`, null],
       [`ConstellationGroundIngress`, `ardora.showcases.vdes.constellation.ConstellationGroundIngress.html`, null],
@@ -1228,6 +1232,7 @@ var NAVTREE =
       [`showcases/ais/vesseltracking/AisVesselTrackingShowcase.ned`, `showcases-ais-vesseltracking-AisVesselTrackingShowcase.ned.html`, null],
       [`showcases/dtncollection/DtnCollection.ned`, `showcases-dtncollection-DtnCollection.ned.html`, null],
       [`showcases/dtncollection/InterruptedCollection.ned`, `showcases-dtncollection-InterruptedCollection.ned.html`, null],
+      [`showcases/dtncollection/WithdrawalCollection.ned`, `showcases-dtncollection-WithdrawalCollection.ned.html`, null],
       [`showcases/field/Axial.ned`, `showcases-field-Axial.ned.html`, null],
       [`showcases/field/Canyon.ned`, `showcases-field-Canyon.ned.html`, null],
       [`showcases/field/GoldenGate.ned`, `showcases-field-GoldenGate.ned.html`, null],
@@ -1463,6 +1468,7 @@ var NAVTREE =
       [`src/ardora/physicallayer/wireless/ais/AisScalarMediumAnalogModel.ned`, `src-ardora-physicallayer-wireless-ais-AisScalarMediumAnalogModel.ned.html`, null],
       [`src/ardora/physicallayer/wireless/ais/AisTransmitter.ned`, `src-ardora-physicallayer-wireless-ais-AisTransmitter.ned.html`, null],
       [`src/ardora/physicallayer/wireless/ais/AisTunableRadio.ned`, `src-ardora-physicallayer-wireless-ais-AisTunableRadio.ned.html`, null],
+      [`src/ardora/physicallayer/wireless/common/pathloss/CoastalTrackPathLoss.ned`, `src-ardora-physicallayer-wireless-common-pathloss-CoastalTrackPathLoss.ned.html`, null],
       [`src/ardora/physicallayer/wireless/common/pathloss/LossyTwoRayInterference.ned`, `src-ardora-physicallayer-wireless-common-pathloss-LossyTwoRayInterference.ned.html`, null],
       [`src/ardora/physicallayer/wireless/common/pathloss/SphericalEarthDiffractionPathLoss.ned`, `src-ardora-physicallayer-wireless-common-pathloss-SphericalEarthDiffractionPathLoss.ned.html`, null],
       [`src/ardora/physicallayer/wireless/induction/InductionPathLoss.ned`, `src-ardora-physicallayer-wireless-induction-InductionPathLoss.ned.html`, null],

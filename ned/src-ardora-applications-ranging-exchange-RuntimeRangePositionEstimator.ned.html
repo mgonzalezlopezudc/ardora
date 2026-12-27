@@ -77,7 +77,8 @@
       <td><a title="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Static laboratory position from range measurements in one configured frame.</p>
+<p>Estimates a static 3D position by default. For moving platforms, enable
+motionCompensation to align ranges taken at different times.</p>
 </td>
    </tr>
 </table>
@@ -89,7 +90,8 @@
 
 </span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">common</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">;
 
-</span><span style="color: #a9a9a9; font-style: italic; ">// Static laboratory position from range measurements in one configured frame.
+</span><span style="color: #a9a9a9; font-style: italic; ">// Estimates a static 3D position by default. For moving platforms, enable
+// motionCompensation to align ranges taken at different times.
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RuntimeRangePositionEstimator</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:

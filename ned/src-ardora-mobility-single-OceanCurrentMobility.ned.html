@@ -79,7 +79,12 @@
       <td>
 <p>3D underwater mobility model combining commanded vehicle propulsion with a
 depth-stratified ocean current field (surface Ekman-like exponential shear,
-deep background flow, and optional tidal oscillation).</p>
+deep background flow, and optional tidal oscillation).
+Tidal displacement integrates the X sine and Y cosine over elapsed time.
+The surface current uses depth at the start of each step. For changing
+depth, check convergence as the interval between samples decreases.
+Constraint walls reflect the combined track of propulsion and drift.
+At a wall contact the reported velocity points back into the area.</p>
 </td>
    </tr>
 </table>
@@ -94,6 +99,11 @@ deep background flow, and optional tidal oscillation).</p>
 </span><span style="color: #a9a9a9; font-style: italic; ">// 3D underwater mobility model combining commanded vehicle propulsion with a
 // depth-stratified ocean current field (surface Ekman-like exponential shear,
 // deep background flow, and optional tidal oscillation).
+// Tidal displacement integrates the X sine and Y cosine over elapsed time.
+// The surface current uses depth at the start of each step. For changing
+// depth, check convergence as the interval between samples decreases.
+// Constraint walls reflect the combined track of propulsion and drift.
+// At a wall contact the reported velocity points back into the area.
 //
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">OceanCurrentMobility</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MovingMobilityBase</span><span style="color: #1a1a1a; font-style: italic; ">
 {

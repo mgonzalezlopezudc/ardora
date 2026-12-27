@@ -74,7 +74,7 @@
 
 <p>Varies the number of reporting vessels sharing two AIS channels. Enable detailed
 measurements to relate receiver observations to individual transmissions.</p>
-<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-type.png" width="442" height="339" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-type.png" width="304" height="246" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -83,7 +83,7 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,35&quot;);
+    @display(&quot;p=125,40;is=s&quot;);
 }" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -92,23 +92,23 @@ IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate
 
 Source:
 geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
-    @display(&quot;p=60,35&quot;);
-}" coords="-39,55,164,120">
+    @display(&quot;p=125,40;is=s&quot;);
+}" coords="26,68,229,117">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=180,35&quot;);
+    @display(&quot;p=335,40;is=s&quot;);
 }" alt="radioMedium : AisRadioMedium
 
 Provides a shared scalar medium for AIS stations.
 
 Source:
 radioMedium: AisRadioMedium {
-    @display(&quot;p=180,35&quot;);
-}" coords="136,55,229,120">
+    @display(&quot;p=335,40;is=s&quot;);
+}" coords="291,68,384,117">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -117,7 +117,7 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=ardora/detailed/coaststation&quot;);
+        @display(&quot;p=895,40;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -126,8 +126,8 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=ardora/detailed/coaststation&quot;);
-}" coords="400,249,440,326">
+        @display(&quot;p=895,40;i=ardora/detailed/coaststation&quot;);
+}" coords="877,52,921,133">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -136,6 +136,9 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
+        canvasX = 31 + 62 * (index % parent.columns);
+        canvasY = 120 + 38 * int(floor(index / parent.columns)) + (index &gt;= 100 ? parent.groupGap : 0);
+        @display(&quot;p=$canvasX,$canvasY&quot;);
 }" alt="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -144,34 +147,37 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
-}" coords="194,154,290,187">
+        canvasX = 31 + 62 * (index % parent.columns);
+        canvasY = 120 + 38 * int(floor(index / parent.columns)) + (index &gt;= 100 ? parent.groupGap : 0);
+        @display(&quot;p=$canvasX,$canvasY&quot;);
+}" coords="102,176,198,209">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver if detailed {
-    @display(&quot;p=300,35&quot;);
+    @display(&quot;p=555,40;is=s&quot;);
 }" alt="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
 measurement: AisMeasurementObserver if detailed {
-    @display(&quot;p=300,35&quot;);
-}" coords="254,55,350,120">
+    @display(&quot;p=555,40;is=s&quot;);
+}" coords="509,68,605,117">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage.png" width="849" height="114" usemap="#ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage"/>
 <map id="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage" name="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="284,6,414,33"/>
-<area shape="rect" id="node2" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" target="_parent" title="Compound Module TrafficShore" alt="" coords="6,81,103,109"/>
-<area shape="rect" id="node3" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="127,81,229,109"/>
-<area shape="rect" id="node4" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="254,81,444,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="469,81,688,109"/>
-<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="713,81,844,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="377,6,507,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="6,81,108,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="132,81,352,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="376,81,508,109"/>
+<area shape="rect" id="node5" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="532,81,723,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" target="_parent" title="Compound Module TrafficShore" alt="" coords="747,81,844,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -223,6 +229,34 @@ the fleet change over time.</p>
 </td>
    </tr>
    <tr class="local">
+      <td>columns</td>
+      <td>int</td>
+      <td>fleetSize <= 120 ? 16 : 25</td>
+      <td>
+<p>Keep the compact study's 25-vessel rows for large fleets.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>canvasWidth</td>
+      <td>int</td>
+      <td>columns * 62</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>groupGap</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Extra canvas space before the distant group.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>canvasHeight</td>
+      <td>int</td>
+      <td>max(300, 120 + 38 * int(ceil(fleetSize / columns)) + groupGap)</td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>detailed</td>
       <td>bool</td>
       <td>false</td>
@@ -241,6 +275,11 @@ the fleet change over time.</p>
    <tr>
       <td>isNetwork</td>
       <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=$canvasWidth,$canvasHeight</td>
       <td></td>
    </tr>
 </table>
@@ -860,25 +899,34 @@ the fleet change over time.</p>
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Number of vessels in the simulated fleet.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">detailed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable the observer that records individual AIS events.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// Keep the compact study's 25-vessel rows for large fleets.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">columns</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; "> &lt;= </span><span style="color: #006400; ">120</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">16</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of labels per row at 1x.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">canvasWidth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">columns</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #006400; ">62</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">groupGap</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Extra canvas space before the distant group.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">canvasHeight</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b008b; ">max</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">300</span><span style="color: #1a1a1a; font-style: italic; ">, </span><span style="color: #006400; ">120</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #006400; ">38</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b008b; ">ceil</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; "> / </span><span style="color: #1a1a1a; ">columns</span><span style="color: #1a1a1a; font-style: italic; ">)) + </span><span style="color: #1a1a1a; ">groupGap</span><span style="color: #1a1a1a; font-style: italic; ">));
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=$canvasWidth,$canvasHeight&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">detailed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable the observer that records individual AIS events.
 </span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=60,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=125,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=180,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=335,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">TrafficShore</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=895,40;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">TrafficVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">canvasX</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">31</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #006400; ">62</span><span style="color: #1a1a1a; font-style: italic; "> * (</span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> % </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">columns</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; ">canvasY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">120</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #006400; ">38</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b008b; ">floor</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> / </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">columns</span><span style="color: #1a1a1a; font-style: italic; ">)) + (</span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> &gt;= </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">groupGap</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=$canvasX,$canvasY&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">detailed</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=555,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 

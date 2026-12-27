@@ -154,6 +154,7 @@ var hierarchy =
       [ "inet::power::SurveyPropulsionEnergyConsumer", "classinet_1_1power_1_1SurveyPropulsionEnergyConsumer.html", null ],
       [ "inet::vdes::asm_::AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", null ],
       [ "inet::vdes::sat::VdeSatMac", "classinet_1_1vdes_1_1sat_1_1VdeSatMac.html", null ],
+      [ "inet::vdes::ter::MaritimeSafetyApp", "classinet_1_1vdes_1_1ter_1_1MaritimeSafetyApp.html", null ],
       [ "inet::vdes::ter::VdeTerMac", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html", null ],
       [ "inet::visualizer::MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", [
         [ "inet::visualizer::MaritimeCanvasVisualizer", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html", null ],
@@ -338,11 +339,13 @@ var hierarchy =
       [ "inet::UnderwaterMissionMobility", "classinet_1_1UnderwaterMissionMobility.html", null ]
     ] ],
     [ "IPathLoss", "classIPathLoss.html", [
+      [ "inet::physicallayer::CoastalTrackPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html", null ],
       [ "inet::physicallayer::LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", null ],
       [ "inet::physicallayer::SphericalEarthDiffractionPathLoss", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html", null ]
     ] ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::IpnEndpoint", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html", null ],
     [ "IReceptionPathLoss", "classIReceptionPathLoss.html", [
+      [ "inet::physicallayer::CoastalTrackPathLoss::ReceptionPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1ReceptionPathLoss.html", null ],
       [ "inet::physicallayer::ImportedAcousticPathLoss::ReceptionPathLoss", "classinet_1_1physicallayer_1_1ImportedAcousticPathLoss_1_1ReceptionPathLoss.html", null ],
       [ "inet::physicallayer::LossyTwoRayInterference::ReceptionPathLoss", "classinet_1_1physicallayer_1_1LossyTwoRayInterference_1_1ReceptionPathLoss.html", null ],
       [ "inet::physicallayer::OpticalPathLoss::ReceptionPathLoss", "classinet_1_1physicallayer_1_1OpticalPathLoss_1_1ReceptionPathLoss.html", null ],
@@ -378,6 +381,7 @@ var hierarchy =
     ] ],
     [ "Module", "classModule.html", [
       [ "inet::physicallayer::AcousticBackgroundNoise", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise.html", null ],
+      [ "inet::physicallayer::CoastalTrackPathLoss", "classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html", null ],
       [ "inet::physicallayer::LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", null ],
       [ "inet::physicallayer::SphericalEarthDiffractionPathLoss", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html", null ]
     ] ],
@@ -458,6 +462,7 @@ var hierarchy =
     [ "inet::maritimeradio::RoutineCall", "structinet_1_1maritimeradio_1_1RoutineCall.html", null ],
     [ "inet::vdes::sat::VdeSatDataSession::Row", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Row.html", null ],
     [ "inet::MarineObservationSource::Sample", "structinet_1_1MarineObservationSource_1_1Sample.html", null ],
+    [ "inet::physicallayer::CoastalTrackPathLoss::Sample", "structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html", null ],
     [ "ScalarMediumAnalogModel", "classScalarMediumAnalogModel.html", [
       [ "inet::physicallayer::AisScalarMediumAnalogModel", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel.html", null ]
     ] ],

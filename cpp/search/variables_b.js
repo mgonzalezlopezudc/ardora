@@ -39,6 +39,8 @@ var searchData=
   ['longitude_36',['longitude',['../structinet_1_1ais_1_1AisVesselTracker_1_1DynamicObservation.html#a03de3c1d37b1f0228bebaa34c0186bc1',1,'inet::ais::AisVesselTracker::DynamicObservation::longitude'],['../structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02RouteExchangeApp_8cc_03_1_1Waypoint.html#a9fc919618ad5571a60811c4946a22b38',1,'inet::vdes::ter::anonymous_namespace{RouteExchangeApp.cc}::Waypoint::longitude'],['../structinet_1_1ais_1_1AisStationMotion.html#a929a3fa0b72e66505c57434a5e10c000',1,'inet::ais::AisStationMotion::longitude']]],
   ['lookahead_37',['lookahead',['../classinet_1_1CooperativeObservationApp.html#aa6675f52a49ebcb63ba7601852eb00a6',1,'inet::CooperativeObservationApp']]],
   ['lossperbit_38',['lossPerBit',['../namespaceinet_1_1physicallayer_1_1aisgmsk.html#a686f0d258465b19bce35ef2036ebf9ae',1,'inet::physicallayer::aisgmsk']]],
-  ['lowerchannels_39',['lowerChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#ad1a2c498c4787c17c89af41c9fb066bb',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
-  ['lowfrequencyhz_40',['lowFrequencyHz',['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#ae067d31ef0ddba297b6523b14129bc65',1,'inet::physicallayer::AcousticChannelData::Dataset']]]
+  ['lowdb_39',['lowDb',['../structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html#a850e46aac33216094a0e51259285bd69',1,'inet::physicallayer::CoastalTrackPathLoss::Sample']]],
+  ['lowerchannels_40',['lowerChannels',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03.html#ad1a2c498c4787c17c89af41c9fb066bb',1,'inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}']]],
+  ['lowfrequencyhz_41',['lowFrequencyHz',['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#ae067d31ef0ddba297b6523b14129bc65',1,'inet::physicallayer::AcousticChannelData::Dataset']]],
+  ['lowhz_42',['lowHz',['../classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a85b7353b6e494c461f2ed6f715bd859c',1,'inet::physicallayer::CoastalTrackPathLoss']]]
 ];

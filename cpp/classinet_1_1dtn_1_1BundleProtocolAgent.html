@@ -137,10 +137,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6939f39ef48cacacba287e097671d76b" id="r_a6939f39ef48cacacba287e097671d76b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6939f39ef48cacacba287e097671d76b">admitCreditOffer</a> (const std::vector&lt; uint8_t &gt; &amp;wire, uint16_t credits, simtime_t expires)</td></tr>
 <tr class="memitem:a937f30c3f8271009f5fecbb1b5e6abe6" id="r_a937f30c3f8271009f5fecbb1b5e6abe6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a937f30c3f8271009f5fecbb1b5e6abe6">debitCredits</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, uint16_t credits)</td></tr>
 <tr class="memitem:a8687bc10d19b6ac859254ca312f8d84c" id="r_a8687bc10d19b6ac859254ca312f8d84c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8687bc10d19b6ac859254ca312f8d84c">isStoreOffline</a> () const</td></tr>
-<tr class="memitem:aadcfa31d40d9a3acbb1a0f2afb1ef4d7" id="r_aadcfa31d40d9a3acbb1a0f2afb1ef4d7"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html">ScheduledSnapshot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadcfa31d40d9a3acbb1a0f2afb1ef4d7">getScheduledSnapshot</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity) const</td></tr>
-<tr class="memitem:a18e84cd493cf44922d21f6f1e9f56d1d" id="r_a18e84cd493cf44922d21f6f1e9f56d1d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18e84cd493cf44922d21f6f1e9f56d1d">markUdpAttempt</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity)</td></tr>
+<tr class="memitem:acf460698e6d16d0e93cbdba8cee32a36" id="r_acf460698e6d16d0e93cbdba8cee32a36"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html">ScheduledSnapshot</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acf460698e6d16d0e93cbdba8cee32a36">getScheduledSnapshot</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, bool recovery=false) const</td></tr>
+<tr class="memitem:ae5609c9415bab6e757300a2f6520eef5" id="r_ae5609c9415bab6e757300a2f6520eef5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5609c9415bab6e757300a2f6520eef5">markUdpAttempt</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, const std::string &amp;firstRelay={}, const std::vector&lt; std::string &gt; &amp;onwardContacts={})</td></tr>
 <tr class="memitem:a164dc39b5f1751a6f51a34acfda1a798" id="r_a164dc39b5f1751a6f51a34acfda1a798"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a164dc39b5f1751a6f51a34acfda1a798">countUdpAttemptedRecords</a> () const</td></tr>
 <tr class="memitem:a88561687fe2dce2e26327268030a9e6a" id="r_a88561687fe2dce2e26327268030a9e6a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88561687fe2dce2e26327268030a9e6a">recordUdpDisposition</a> (bool submitted)</td></tr>
+<tr class="memitem:a8b18cfaf4156642270d2b2f0c3302f55" id="r_a8b18cfaf4156642270d2b2f0c3302f55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b18cfaf4156642270d2b2f0c3302f55">recordLtpSubmission</a> ()</td></tr>
 <tr class="memitem:ac4ccf57554e6ce4c816fa983a3aeb4d1" id="r_ac4ccf57554e6ce4c816fa983a3aeb4d1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4ccf57554e6ce4c816fa983a3aeb4d1">hasRetentionConstraint</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5">BundleStore::Constraint</a> constraint) const</td></tr>
 <tr class="memitem:a51a40bf0fd24108eb9b9fc334e0048b5" id="r_a51a40bf0fd24108eb9b9fc334e0048b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51a40bf0fd24108eb9b9fc334e0048b5">recordTcpProgress</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="#a065f422b7024a87f652cf507bd00b06e">TcpProgress</a> progress)</td></tr>
 <tr class="memitem:a919ccc629404f7e5da332ac20d1bfbc6" id="r_a919ccc629404f7e5da332ac20d1bfbc6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a919ccc629404f7e5da332ac20d1bfbc6">recordTcpForwarding</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity)</td></tr>
@@ -423,8 +424,8 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aadcfa31d40d9a3acbb1a0f2afb1ef4d7" name="aadcfa31d40d9a3acbb1a0f2afb1ef4d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aadcfa31d40d9a3acbb1a0f2afb1ef4d7">&#9670;&#160;</a></span>getScheduledSnapshot()</h2>
+<a id="acf460698e6d16d0e93cbdba8cee32a36" name="acf460698e6d16d0e93cbdba8cee32a36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf460698e6d16d0e93cbdba8cee32a36">&#9670;&#160;</a></span>getScheduledSnapshot()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -432,12 +433,16 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="memname">std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html">BundleProtocolAgent::ScheduledSnapshot</a> &gt; inet::dtn::BundleProtocolAgent::getScheduledSnapshot </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span></td><td>)</td>
-          <td> const</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>recovery</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;) const</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Only unattempted bundles eligible for scheduled UDP forwarding have a snapshot. </p>
+<p>A recovery snapshot requires an attempted local bundle with a retained onward path. </p>
 
 </div>
 </div>
@@ -707,8 +712,8 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a18e84cd493cf44922d21f6f1e9f56d1d" name="a18e84cd493cf44922d21f6f1e9f56d1d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a18e84cd493cf44922d21f6f1e9f56d1d">&#9670;&#160;</a></span>markUdpAttempt()</h2>
+<a id="ae5609c9415bab6e757300a2f6520eef5" name="ae5609c9415bab6e757300a2f6520eef5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5609c9415bab6e757300a2f6520eef5">&#9670;&#160;</a></span>markUdpAttempt()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -716,8 +721,17 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void inet::dtn::BundleProtocolAgent::markUdpAttempt </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>firstRelay</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>onwardContacts</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -735,6 +749,23 @@ Protected Member Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span></td><td>)</td>
           <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8b18cfaf4156642270d2b2f0c3302f55" name="a8b18cfaf4156642270d2b2f0c3302f55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b18cfaf4156642270d2b2f0c3302f55">&#9670;&#160;</a></span>recordLtpSubmission()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::dtn::BundleProtocolAgent::recordLtpSubmission </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">

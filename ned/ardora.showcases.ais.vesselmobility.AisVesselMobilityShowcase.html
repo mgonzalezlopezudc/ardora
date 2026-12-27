@@ -202,7 +202,7 @@ vesselTooltipVisualizer: AisVesselTooltipVisualizer {
     parameters:
         vesselModuleVector = &quot;ship&quot;;
         receiverReportingModule = &quot;^.shore.reporting&quot;;
-        @display(&quot;p=800,100&quot;);
+        @display(&quot;p=730,115&quot;);
 }" alt="vesselTooltipVisualizer : AisVesselTooltipVisualizer
 
 Shows each vessel's current motion beside its last position report at a receiver.
@@ -212,22 +212,22 @@ vesselTooltipVisualizer: AisVesselTooltipVisualizer {
     parameters:
         vesselModuleVector = &quot;ship&quot;;
         receiverReportingModule = &quot;^.shore.reporting&quot;;
-        @display(&quot;p=800,100&quot;);
-}" coords="683,114,837,179">
+        @display(&quot;p=730,115&quot;);
+}" coords="616,129,770,194">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase-usage.png" width="1264" height="114" usemap="#ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase-usage"/>
 <map id="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase-usage" name="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase.html" target="_parent" title="Network AisVesselMobilityShowcase" alt="" coords="502,6,703,33"/>
-<area shape="rect" id="node2" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="6,81,130,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="154,81,326,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html" target="_parent" title="Simple Module MobilityCanvasVisualizer [from inet] ↗" alt="" coords="351,81,537,109"/>
-<area shape="rect" id="node5" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="561,81,644,109"/>
-<area shape="rect" id="node6" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html" target="_parent" title="Simple Module AisVesselTooltipVisualizer" alt="" coords="669,81,859,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="883,81,1103,109"/>
-<area shape="rect" id="node8" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1127,81,1259,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase.html" target="_parent" title="Network AisVesselMobilityShowcase" alt="" coords="610,6,811,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html" target="_parent" title="Simple Module MobilityCanvasVisualizer [from inet] ↗" alt="" coords="6,81,192,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="216,81,435,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="460,81,591,109"/>
+<area shape="rect" id="node5" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html" target="_parent" title="Simple Module AisVesselTooltipVisualizer" alt="" coords="616,81,806,109"/>
+<area shape="rect" id="node6" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="830,81,954,109"/>
+<area shape="rect" id="node7" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="978,81,1062,109"/>
+<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="1086,81,1258,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1332,7 +1332,7 @@ Unresolved types are missing from the diagram.</p>
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">vesselModuleVector</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;ship&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
                 </span><span style="color: #1a1a1a; ">receiverReportingModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.shore.reporting&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=800,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=730,115&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

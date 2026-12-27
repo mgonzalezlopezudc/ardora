@@ -106,6 +106,7 @@ Collaboration diagram for inet::vdes::VdesSlotClock:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9b5870ba5e926da0b2cba92818569458" id="r_a9b5870ba5e926da0b2cba92818569458"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b5870ba5e926da0b2cba92818569458">VdesSlotClock</a> (int64_t epochSeconds=0)</td></tr>
 <tr class="memitem:a12ba4378f3d45535974433d258440d31" id="r_a12ba4378f3d45535974433d258440d31"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12ba4378f3d45535974433d258440d31">atSlot</a> (int64_t slot) const</td></tr>
+<tr class="memitem:a37729897307886a176828ef5b9d8f34c" id="r_a37729897307886a176828ef5b9d8f34c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37729897307886a176828ef5b9d8f34c">timerAtSlot</a> (int64_t slot) const</td></tr>
 <tr class="memitem:a44c7d85e5f2fdf7cc7157067ab8ea2d3" id="r_a44c7d85e5f2fdf7cc7157067ab8ea2d3"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44c7d85e5f2fdf7cc7157067ab8ea2d3">slotAt</a> (simtime_t time) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
@@ -190,6 +191,32 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 <p>Find the slot containing time. An instant exactly on a rounded boundary belongs to the new slot. </p>
+
+</div>
+</div>
+<a id="a37729897307886a176828ef5b9d8f34c" name="a37729897307886a176828ef5b9d8f34c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37729897307886a176828ef5b9d8f34c">&#9670;&#160;</a></span>timerAtSlot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; simtime_t &gt; inet::vdes::VdesSlotClock::timerAtSlot </td>
+          <td>(</td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>slot</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Return a timer boundary only if it lies in the nonnegative simulation time range. </p>
 
 </div>
 </div>

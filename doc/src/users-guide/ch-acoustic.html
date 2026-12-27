@@ -1070,6 +1070,20 @@ Both runs repeat a lost notification. In the second, the sensor
 also waits 1.5 s before publishing the next sample. The buoy sees
 the same number of bytes, but keeps its previous reading for
 1.5 s longer. The trace preserves the original measurement time.</p>
+<p>What happens when the buoy misses the subscription itself?
+In <code class="docutils literal notranslate"><span class="pre">Blackout</span></code>, both attempts to reach the sensor fail. With no
+subscriber on record, the sensor sends nothing when the link clears.
+In <code class="docutils literal notranslate"><span class="pre">Reconnect</span></code>, the buoy asks again at 8 s. It receives 14 °C at
+8.473 s. The measurement is already 3.473 s old. Setting
+<code class="docutils literal notranslate"><span class="pre">maxSampleAge</span></code> to 2 s in <code class="docutils literal notranslate"><span class="pre">FreshOnly</span></code> rejects it and leaves the
+subscription open for the 13 °C update at 9.240 s.</p>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">Reconnect</span></code> with <code class="docutils literal notranslate"><span class="pre">PacedReconnect</span></code> in
+<code class="docutils literal notranslate"><span class="pre">integrations/miot/experiments.ini</span></code>. Look at the times when the buoy
+starts a request and when it sends a packet. At MIoT’s default probe
+rate, the new request waits until 26 s to leave the buoy. By then the
+sensor can only report the last sample. The faster probe rate in
+<code class="docutils literal notranslate"><span class="pre">Reconnect</span></code> is a scenario choice. Both resubscription and age
+filtering are off by default.</p>
 </section>
 <section id="optical-links-in-ardora">
 <h2>Optical links in ARDORA<a class="headerlink" href="#optical-links-in-ardora" title="Link to this heading">¶</a></h2>

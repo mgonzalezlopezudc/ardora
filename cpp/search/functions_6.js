@@ -82,7 +82,7 @@ var searchData=
   ['getreflectionpower_79',['getReflectionPower',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a4d79a724adb1e243447ea232aba10111',1,'inet::physicallayer::AcousticSspPropagation']]],
   ['getresult_80',['getResult',['../classinet_1_1RuntimeRangePositionEstimator.html#a8aee4613452d914d2e25842f427b8534',1,'inet::RuntimeRangePositionEstimator']]],
   ['getsamples_81',['getSamples',['../classinet_1_1physicallayer_1_1ImportedAcousticPathLoss_1_1ReceptionPathLoss.html#ae551e1263392ade8514f36416e14f630',1,'inet::physicallayer::ImportedAcousticPathLoss::ReceptionPathLoss']]],
-  ['getscheduledsnapshot_82',['getScheduledSnapshot',['../classinet_1_1dtn_1_1BundleProtocolAgent.html#aadcfa31d40d9a3acbb1a0f2afb1ef4d7',1,'inet::dtn::BundleProtocolAgent']]],
+  ['getscheduledsnapshot_82',['getScheduledSnapshot',['../classinet_1_1dtn_1_1BundleProtocolAgent.html#acf460698e6d16d0e93cbdba8cee32a36',1,'inet::dtn::BundleProtocolAgent']]],
   ['getshiptype_83',['getShipType',['../classinet_1_1ais_1_1AisReporting.html#ad1f62d91c029e76f811a90b0a6273206',1,'inet::ais::AisReporting']]],
   ['getslotmap_84',['getSlotMap',['../classinet_1_1vdes_1_1sat_1_1VdeSatMac.html#aa8a19276cf38721bb72928005c5659b7',1,'inet::vdes::sat::VdeSatMac']]],
   ['getsnapshot_85',['getSnapshot',['../classinet_1_1physicallayer_1_1ImportedAcousticArrival.html#a762d98e943663a98431c05c3c3a8224c',1,'inet::physicallayer::ImportedAcousticArrival']]],

@@ -127,15 +127,15 @@ A trackball scene with animated water and an illustrative seabed.
 
 Source:
 visualizer: MaritimeOsgVisualizer if enable3d {
-    @display(&quot;p=520,50;is=s&quot;);
+    @display(&quot;p=485,50;is=s&quot;);
 }" alt="visualizer : MaritimeOsgVisualizer
 
 A trackball scene with animated water and an illustrative seabed.
 
 Source:
 visualizer: MaritimeOsgVisualizer if enable3d {
-    @display(&quot;p=520,50;is=s&quot;);
-}" coords="490,78,554,127">
+    @display(&quot;p=485,50;is=s&quot;);
+}" coords="455,78,519,127">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sensor : StandardHost
 [from inet] ↗
 
@@ -232,6 +232,7 @@ Uses a prescribed survey power timeline or live underwater mission phases.
 
 Source:
 drive[2]: SurveyPropulsionEnergyConsumer {
+    @display(&quot;p=210,165,row,305;is=s&quot;);
     energySourceModule = index == 0 ? &quot;^.dataMule.energyStorage&quot; : &quot;^.eastMule.energyStorage&quot;;
 }" alt="drive[2] : SurveyPropulsionEnergyConsumer
 
@@ -239,8 +240,9 @@ Uses a prescribed survey power timeline or live underwater mission phases.
 
 Source:
 drive[2]: SurveyPropulsionEnergyConsumer {
+    @display(&quot;p=210,165,row,305;is=s&quot;);
     energySourceModule = index == 0 ? &quot;^.dataMule.energyStorage&quot; : &quot;^.eastMule.energyStorage&quot;;
-}" coords="320,226,372,287">
+}" coords="186,193,238,242">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.generator.AlternatingEpEnergyGenerator.html" title="dock[2] : AlternatingEpEnergyGenerator
 [from inet] ↗
 
@@ -249,7 +251,7 @@ This energy generator model alternates between two modes called generation and s
 Source:
 dock[2]: AlternatingEpEnergyGenerator {
     energySinkModule = index == 0 ? &quot;^.dataMule.energyStorage&quot; : &quot;^.eastMule.energyStorage&quot;;
-    @display(&quot;i=ardora/detailed/underwater_dock;is=s&quot;);
+    @display(&quot;p=250,325,row,230;i=ardora/detailed/underwater_dock;is=s&quot;);
 }" alt="dock[2] : AlternatingEpEnergyGenerator
 [from inet] ↗
 
@@ -258,14 +260,15 @@ This energy generator model alternates between two modes called generation and s
 Source:
 dock[2]: AlternatingEpEnergyGenerator {
     energySinkModule = index == 0 ? &quot;^.dataMule.energyStorage&quot; : &quot;^.eastMule.energyStorage&quot;;
-    @display(&quot;i=ardora/detailed/underwater_dock;is=s&quot;);
-}" coords="128,58,179,111">
+    @display(&quot;p=250,325,row,230;i=ardora/detailed/underwater_dock;is=s&quot;);
+}" coords="227,349,278,406">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
 
 Source:
 recorder: MarineObservationRecorder {
+    @display(&quot;p=610,38;is=s&quot;);
     sourceModules = &quot;^.sensor.app[0] ^.eastSensor.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.dataMule.app[0] ^.eastMule.app[0] ^.buoy.app[0]&quot;;
@@ -275,21 +278,22 @@ Records observation packet signals and independent totals for one final sink.
 
 Source:
 recorder: MarineObservationRecorder {
+    @display(&quot;p=610,38;is=s&quot;);
     sourceModules = &quot;^.sensor.app[0] ^.eastSensor.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.dataMule.app[0] ^.eastMule.app[0] ^.buoy.app[0]&quot;;
-}" coords="385,315,444,376">
+}" coords="583,66,642,115">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.maritimeswarm.CooperativeCollection-usage.png" width="859" height="114" usemap="#ardora.showcases.maritimeswarm.CooperativeCollection-usage"/>
 <map id="ardora.showcases.maritimeswarm.CooperativeCollection-usage" name="ardora.showcases.maritimeswarm.CooperativeCollection-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimeswarm.CooperativeCollection.html" target="_parent" title="Network CooperativeCollection" alt="" coords="310,6,475,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.generator.AlternatingEpEnergyGenerator.html" target="_parent" title="Simple Module AlternatingEpEnergyGenerator [from inet] ↗" alt="" coords="6,81,225,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="249,81,358,109"/>
-<area shape="rect" id="node4" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="382,81,585,109"/>
-<area shape="rect" id="node5" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" target="_parent" title="Simple Module SurveyPropulsionEnergyConsumer" alt="" coords="609,81,854,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimeswarm.CooperativeCollection.html" target="_parent" title="Network CooperativeCollection" alt="" coords="282,6,447,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="6,81,115,109"/>
+<area shape="rect" id="node3" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="139,81,342,109"/>
+<area shape="rect" id="node4" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" target="_parent" title="Simple Module SurveyPropulsionEnergyConsumer" alt="" coords="366,81,611,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.generator.AlternatingEpEnergyGenerator.html" target="_parent" title="Simple Module AlternatingEpEnergyGenerator [from inet] ↗" alt="" coords="635,81,854,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -4944,13 +4948,15 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=500,240;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">drive</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">SurveyPropulsionEnergyConsumer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=210,165,row,305;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.dataMule.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;^.eastMule.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
         }
         </span><span style="color: #1a1a1a; ">dock</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AlternatingEpEnergyGenerator</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">energySinkModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;^.dataMule.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;^.eastMule.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/underwater_dock;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,325,row,230;i=ardora/detailed/underwater_dock;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineObservationRecorder</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=610,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
             </span><span style="color: #1a1a1a; ">sourceModules</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.sensor.app[0] ^.eastSensor.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">sinkModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.shore.app[1]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">relayModules</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.dataMule.app[0] ^.eastMule.app[0] ^.buoy.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;

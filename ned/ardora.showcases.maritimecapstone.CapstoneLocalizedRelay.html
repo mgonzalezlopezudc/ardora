@@ -671,14 +671,14 @@ rangingRadio: GenericRadio {
 }" coords="443,197,536,262">
 <area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
 
-Static laboratory two-way timing with directly connected whole-frame radios.
+Measures two-way travel time with directly connected whole-frame radios.
 
 Source:
 endpoint: SyntheticRangingEndpoint {
     @display(&quot;p=1100,310&quot;);
 }" alt="endpoint : SyntheticRangingEndpoint
 
-Static laboratory two-way timing with directly connected whole-frame radios.
+Measures two-way travel time with directly connected whole-frame radios.
 
 Source:
 endpoint: SyntheticRangingEndpoint {
@@ -686,14 +686,14 @@ endpoint: SyntheticRangingEndpoint {
 }" coords="458,157,520,222">
 <area shape="rect" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" title="estimator : RuntimeRangePositionEstimator
 
-Static laboratory position from range measurements in one configured frame.
+Estimates a static 3D position by default.
 
 Source:
 estimator: RuntimeRangePositionEstimator {
     @display(&quot;p=1100,220&quot;);
 }" alt="estimator : RuntimeRangePositionEstimator
 
-Static laboratory position from range measurements in one configured frame.
+Estimates a static 3D position by default.
 
 Source:
 estimator: RuntimeRangePositionEstimator {
@@ -718,16 +718,16 @@ positionAdapter: RuntimePositionAdapter {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage.png" width="1110" height="190" usemap="#ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage"/>
+<img src="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage.png" width="1109" height="190" usemap="#ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage"/>
 <map id="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage" name="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay.html" target="_parent" title="Compound Module CapstoneLocalizedRelay" alt="" coords="413,81,593,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.OscillatorBasedClock.html" target="_parent" title="Compound Module OscillatorBasedClock [from inet] ↗" alt="" coords="136,157,296,185"/>
-<area shape="rect" id="node4" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="320,157,512,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="537,157,645,185"/>
-<area shape="rect" id="node6" href="ardora.applications.ranging.runtime.RuntimePositionAdapter.html" target="_parent" title="Simple Module RuntimePositionAdapter" alt="" coords="669,157,848,185"/>
-<area shape="rect" id="node7" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" target="_parent" title="Simple Module RuntimeRangePositionEstimator" alt="" coords="872,157,1104,185"/>
-<area shape="rect" id="node8" href="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf.html" target="_parent" title="Network MaritimeCapstoneLocalizedVbf" alt="" coords="391,6,615,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay.html" target="_parent" title="Compound Module CapstoneLocalizedRelay" alt="" coords="382,81,563,109"/>
+<area shape="rect" id="node2" href="ardora.applications.ranging.runtime.RuntimePositionAdapter.html" target="_parent" title="Simple Module RuntimePositionAdapter" alt="" coords="6,157,185,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="209,157,315,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="340,157,448,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.OscillatorBasedClock.html" target="_parent" title="Compound Module OscillatorBasedClock [from inet] ↗" alt="" coords="472,157,631,185"/>
+<area shape="rect" id="node6" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" target="_parent" title="Simple Module RuntimeRangePositionEstimator" alt="" coords="655,157,887,185"/>
+<area shape="rect" id="node7" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="911,157,1103,185"/>
+<area shape="rect" id="node8" href="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf.html" target="_parent" title="Network MaritimeCapstoneLocalizedVbf" alt="" coords="360,6,585,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1777,7 +1777,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Stamp valid range observations at the request-end/reply-start midpoint for moving platforms.</p>
+<p>For moving platforms, stamp valid ranges halfway between request transmission start and reply reception start.</p>
 </td>
    </tr>
    <tr>

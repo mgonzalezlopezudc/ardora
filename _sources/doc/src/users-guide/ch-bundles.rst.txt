@@ -281,11 +281,52 @@ Follow these modeling rules when authoring contact plans:
 * The scheduler budgets logical service time over the encoded bundle plus 28
   bytes of UDP/IPv4 headers. A transfer may finish right at ``close_s``, but
   predicted arrival at the destination must strictly precede bundle expiry.
-* Each downstream agent recomputes its route upon receipt, and attempts at most
-  one local handoff per retained bundle identity (even after downstream loss).
+* Each agent recomputes its route upon receipt. By default it submits each
+  retained identity to UDP at most once, even after downstream loss.
 * Scheduled routing currently requires synchronized clocks and unprotected,
   unfragmented bundles without mutable forwarding extensions, with TCPCL,
-  replication, static deletion, and residence limits disabled.
+  blind replication, Spray-and-Wait, static deletion and residence limits disabled.
+
+When a planned contact disappears
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose a vessel has collected a reading and the sensor learns that
+the vessel will miss its shore contact. The sensor still has the
+original bundle. Should it spend another contact sending a copy?
+
+In :ned:`BundleUdpCla`, set ``withdrawnContacts`` to the space-separated
+IDs of the contacts this node considers unavailable. A change replaces
+the entire list and immediately revises the plan for waiting bundles.
+An empty string restores all contacts. For example, a ScenarioManager
+event can withdraw the onward contact named ``deliver`` at the sensor.
+
+.. code-block:: xml
+
+   <set-param t="12s" module="sensor.app[0].cla"
+              par="withdrawnContacts" value="deliver"/>
+
+This event changes only the sensor's view. Give the relay its own
+event if it also learns of the cancellation. The model accepts these
+notices as scenario inputs and does not transmit them over the network.
+
+Before the first handoff, the scheduler can select any remaining
+feasible path. After handoff, enable one extra attempt at the source
+with ``*.sensor.app[0].cla.recoverWithdrawnRoute = true``. The
+source must have learned of a withdrawal on the planned onward path
+**before that contact opened**. The withdrawal must still apply when
+the source sends. Restoring it can cancel a pending recovery.
+
+The alternate path excludes the original first relay, which may
+already hold the bundle and suppress a duplicate. The source sends
+the same bytes with the original expiry. It still has to meet the
+pacing, capacity and peer size limits. A second handoff consumes the
+opportunity even if the transfer fails. An ordinary UDP loss without
+a withdrawal triggers no recovery.
+
+Compare ``scheduledRecoveries`` at the source with ``delivered`` and
+``duplicates`` at the destination in the :doc:`collection showcase
+</showcases/dtncollection/doc/index>`. A redundant submission can
+cost a full transmission without improving delivery time.
 
 Bound storage, fragmentation, and status reports
 ------------------------------------------------

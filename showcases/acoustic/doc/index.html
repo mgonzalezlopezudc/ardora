@@ -699,7 +699,6 @@ changes:</p>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Analytical ambient noise at 12 kHz over 1 km"</span>
 <span class="na">*.radioMedium.backgroundNoise.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticBackgroundNoise"</span>
 <span class="na">*.radioMedium.backgroundNoise.shippingActivity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.5</span>
-<span class="na">*.radioMedium.backgroundNoise.windSpeed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5mps</span>
 </pre></div>
 </div>
 <p>The fixed reference has the same density at every frequency. In
@@ -719,7 +718,6 @@ lower frequencies.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config FrequencyResolved]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">CenterFrequency</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Frequency-resolved attenuation at 45 kHz over 10 km"</span>
-<span class="na">*.radioMedium.analogModel.attenuateWithCenterFrequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
 </pre></div>
 </div>
 <p>With frequency-resolved attenuation, the medium evaluates loss across ten

@@ -72,7 +72,8 @@
     <span class="mdl-chip__text">simple module</span>
 </span><div style="clear: both;"/>
 
-<p>Static laboratory position from range measurements in one configured frame.</p>
+<p>Estimates a static 3D position by default. For moving platforms, enable
+motionCompensation to align ranges taken at different times.</p>
 <img src="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator-type.png" width="267" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" title="" alt="" coords="0,35,267,75">
 </map>
@@ -283,7 +284,8 @@ feed the local solution into depth-based forwarding.</p>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
-<span style="color: #a9a9a9; font-style: italic; ">// Static laboratory position from range measurements in one configured frame.
+<span style="color: #a9a9a9; font-style: italic; ">// Estimates a static 3D position by default. For moving platforms, enable
+// motionCompensation to align ranges taken at different times.
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RuntimeRangePositionEstimator</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:

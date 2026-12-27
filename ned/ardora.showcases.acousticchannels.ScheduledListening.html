@@ -248,7 +248,7 @@ This energy storage model stores an infinite amount of energy.
 
 Source:
 supply: IdealEpEnergyStorage {
-    @display(&quot;p=595,88&quot;);
+    @display(&quot;p=585,35;is=s&quot;);
 }" alt="supply : IdealEpEnergyStorage
 [from inet] ↗
 
@@ -256,8 +256,8 @@ This energy storage model stores an infinite amount of energy.
 
 Source:
 supply: IdealEpEnergyStorage {
-    @display(&quot;p=595,88&quot;);
-}" coords="575,108,621,173">
+    @display(&quot;p=585,35;is=s&quot;);
+}" coords="565,63,610,112">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" title="schedule : AcousticListenSchedule
 
 Issues timed receive and sleep commands to a dedicated acoustic receiver.
@@ -265,7 +265,7 @@ Issues timed receive and sleep commands to a dedicated acoustic receiver.
 Source:
 schedule: AcousticListenSchedule if scheduled {
     radioModule = &quot;^.receiver&quot;;
-    @display(&quot;p=455,88&quot;);
+    @display(&quot;p=455,35;is=s&quot;);
 }" alt="schedule : AcousticListenSchedule
 
 Issues timed receive and sleep commands to a dedicated acoustic receiver.
@@ -273,17 +273,17 @@ Issues timed receive and sleep commands to a dedicated acoustic receiver.
 Source:
 schedule: AcousticListenSchedule if scheduled {
     radioModule = &quot;^.receiver&quot;;
-    @display(&quot;p=455,88&quot;);
-}" coords="427,108,488,173">
+    @display(&quot;p=455,35;is=s&quot;);
+}" coords="427,63,488,112">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.acousticchannels.ScheduledListening-usage.png" width="374" height="114" usemap="#ardora.showcases.acousticchannels.ScheduledListening-usage"/>
 <map id="ardora.showcases.acousticchannels.ScheduledListening-usage" name="ardora.showcases.acousticchannels.ScheduledListening-usage">
-<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.ScheduledListening.html" target="_parent" title="Network ScheduledListening" alt="" coords="115,6,262,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" target="_parent" title="Simple Module AcousticListenSchedule" alt="" coords="6,81,180,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.IdealEpEnergyStorage.html" target="_parent" title="Simple Module IdealEpEnergyStorage [from inet] ↗" alt="" coords="204,81,368,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.ScheduledListening.html" target="_parent" title="Network ScheduledListening" alt="" coords="110,6,257,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.IdealEpEnergyStorage.html" target="_parent" title="Simple Module IdealEpEnergyStorage [from inet] ↗" alt="" coords="6,81,170,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" target="_parent" title="Simple Module AcousticListenSchedule" alt="" coords="194,81,368,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -942,11 +942,11 @@ configurations.</p>
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">scheduled</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">supply</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">IdealEpEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=595,88&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=585,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">schedule</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticListenSchedule</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">scheduled</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.receiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,88&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,35;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

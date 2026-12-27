@@ -700,6 +700,11 @@ both receptions complete cleanly within the 5 s window.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">include ../../examples/acousticenergy/omnetpp.ini</span>
 
 <span class="k">[General]</span>
+<span class="na">AcousticEnergy.display-string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"bgb=540,280"</span>
+<span class="na">*.configurator.display-string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"p=85,38;is=s"</span>
+<span class="na">*.radioMedium.display-string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"p=455,38;is=s"</span>
+<span class="c1"># The canvas is a schematic. Keep its coordinates independent of mobility.</span>
+<span class="na">**.mobility.updateDisplayString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
 <span class="na">network</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ardora.examples.acousticenergy.AcousticEnergy</span>
 <span class="na">**.energyStorage.powerConsumption.result-recording-modes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">vector,timeavg</span>
 

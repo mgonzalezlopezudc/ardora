@@ -661,14 +661,16 @@ observations at a timestamp, including explicitly unavailable readings.</p>
       <td><a title="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Static laboratory position from range measurements in one configured frame.</p>
+<p>Estimates a static 3D position by default. For moving platforms, enable
+motionCompensation to align ranges taken at different times.</p>
 </td>
    </tr>
    <tr>
       <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Static laboratory two-way timing with directly connected whole-frame radios.</p>
+<p>Measures two-way travel time with directly connected whole-frame radios.
+The default observation time is the end of the request transmission.</p>
 </td>
    </tr>
    <tr>
@@ -770,7 +772,8 @@ vehicle may hold and resume based on predicted separation from its peer.</p>
       <td><a title="ardora.applications.underwatercooperation.CooperativeDockApp" href="ardora.applications.underwatercooperation.CooperativeDockApp.html">CooperativeDockApp</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>One stationary berth grants time-limited reservations to configured vehicles.</p>
+<p>One stationary berth grants time-limited reservations to configured vehicles.
+The inherited sendInterval supplies the default startTime. The dock has no periodic sender.</p>
 </td>
    </tr>
    <tr>
@@ -1340,7 +1343,8 @@ epoch. Assign distinct slot indices to avoid scheduled overlap.</p>
       <td><a title="ardora.linklayer.acousticfama.AcousticFamaInterface" href="ardora.linklayer.acousticfama.AcousticFamaInterface.html">AcousticFamaInterface</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Unicast research interface. Configure static address resolution.</p>
+<p>Configure static address resolution for unicast. Set mac.allowBroadcast
+to enable one-hop broadcast DATA in addition to the default unicast service.</p>
 </td>
    </tr>
    <tr>
@@ -1536,7 +1540,12 @@ transmission. The fixture role accepts scripted traffic for isolated tests.</p>
       <td>
 <p>3D underwater mobility model combining commanded vehicle propulsion with a
 depth-stratified ocean current field (surface Ekman-like exponential shear,
-deep background flow, and optional tidal oscillation).</p>
+deep background flow, and optional tidal oscillation).
+Tidal displacement integrates the X sine and Y cosine over elapsed time.
+The surface current uses depth at the start of each step. For changing
+depth, check convergence as the interval between samples decreases.
+Constraint walls reflect the combined track of propulsion and drift.
+At a wall contact the reported velocity points back into the area.</p>
 </td>
    </tr>
    <tr>
@@ -1787,8 +1796,8 @@ profile uses the exact direct circular ray inside one water column.</p>
       <td>
 <p>Loads effective path data and binds dataset endpoints to radios. Fixed paths and
 prepared mobile tracks use the same departure time for selecting delay and
-attenuation. Configure a separate directed link for each direction used by the
-experiment.</p>
+attenuation. Both dataset versions require links in both directions for every
+pair of distinct endpoints, even if traffic flows only one way.</p>
 </td>
    </tr>
    <tr>
@@ -1987,9 +1996,9 @@ and sensitivity. Energy detection is independent of the decoding threshold.</p>
       <td><a title="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html">AcousticToneObserver</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Observes a dedicated contention band and returns a binary result for each tone round.
-The data radio can mask measurements during local transmission. Connect the result to
-the tone access MAC.</p>
+<p>Reports a busy round when it detects a tone. Otherwise, a missed sample makes
+the round incomplete and a fully observed round is quiet. With pilot bins
+enabled, the MAC also receives the number of distinct remote pilots detected.</p>
 </td>
    </tr>
    <tr>
@@ -2069,6 +2078,16 @@ to keep radio tuning synchronized with access decisions.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="ardora.physicallayer.wireless.common.pathloss.CoastalTrackPathLoss" href="ardora.physicallayer.wireless.common.pathloss.CoastalTrackPathLoss.html">CoastalTrackPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Replays basic transmission loss between a fixed station and a vessel
+following a straight track parallel to the scene X axis. Interpolates
+total loss in dB over position and frequency. Use an unrestricted medium.
+The table must cover the entire route and frequency band.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.physicallayer.wireless.common.pathloss.LossyTwoRayInterference" href="ardora.physicallayer.wireless.common.pathloss.LossyTwoRayInterference.html">LossyTwoRayInterference</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
@@ -2120,7 +2139,7 @@ voltage gives an ideal resistive load estimate. Use unity antenna gains.</p>
       <td><a title="ardora.physicallayer.wireless.janus.JanusRadio" href="ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Abstract radio for the original JANUS band and an unextended baseline packet.</p>
+<p>Models baseline packets, wake tones and encoded cargo in the original JANUS band.</p>
 </td>
    </tr>
    <tr>
@@ -2701,6 +2720,14 @@ endpoint role selects production, consumption or relay-only operation.</p>
       <td><i>network</i></td>
       <td>
 <p>Interrupt just the relay's bundle agent after the collection contact.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.WithdrawalCollection" href="ardora.showcases.dtncollection.WithdrawalCollection.html">WithdrawalCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Keep both relay links. The sensor can also reach shore at a later
+contact on its second PPP interface.</p>
 </td>
    </tr>
 </table>

@@ -115,6 +115,7 @@ var group__maritime__vdes =
       [ "processMessage", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a5da825672c3f76505e80092e5bf58841", null ],
       [ "requestUplink", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a645c93050c30b77e10a81b9faf26e7b5", null ],
       [ "send", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a89221f59bf36b72f80e3bbb9b080bacd", null ],
+      [ "sendExpeditedDownlink", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#ad60121c3d4d183bd875d7b9551e67454", null ],
       [ "sendSegment", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a1e97460f2d6a7ad075f936e468c99559", null ],
       [ "sendShortData", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a77f4b7f8b3ce9c1f041f036baf7f43f2", null ],
       [ "setCallback", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a1f128dfc69b0d7702381c381f600405e", null ],
@@ -123,7 +124,8 @@ var group__maritime__vdes =
     [ "inet::vdes::VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html", [
       [ "VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458", null ],
       [ "atSlot", "classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31", null ],
-      [ "slotAt", "classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3", null ]
+      [ "slotAt", "classinet_1_1vdes_1_1VdesSlotClock.html#a44c7d85e5f2fdf7cc7157067ab8ea2d3", null ],
+      [ "timerAtSlot", "classinet_1_1vdes_1_1VdesSlotClock.html#a37729897307886a176828ef5b9d8f34c", null ]
     ] ],
     [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", [
       [ "TransmissionInterval", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1TransmissionInterval.html", [

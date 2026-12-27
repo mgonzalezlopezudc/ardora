@@ -731,7 +731,7 @@ bundle in storage until Contact 2 opens at <code class="docutils literal notrans
 <p>Expand <code class="docutils literal notranslate"><span class="pre">bundle</span></code> in Qtenv. Start at the outside and count 7 bytes for PPP, 20
 for IPv4 and 8 for UDP. The remaining 59 bytes form the CBOR-encoded BPv7
 bundle. In its primary block find the destination endpoint identifier
-(<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>), creation time (<code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code>) and lifetime. The payload
+(<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>), creation time (<code class="docutils literal notranslate"><span class="pre">2000</span> <span class="pre">ms</span></code> on the DTN clock, or 1 s of simulation time) and lifetime. The payload
 block follows.</p>
 </section>
 <section id="four-ways-to-spend-the-first-contact">
@@ -807,6 +807,41 @@ saving link capacity and storage at the relay.</p>
 <span class="k">done</span>
 </pre></div>
 </div>
+</section>
+<section id="can-the-sensor-recover-after-pickup">
+<h2>Can the sensor recover after pickup?<a class="headerlink" href="#can-the-sensor-recover-after-pickup" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">withdrawal.ini</span></code>, the ship collects the reading at 5 s. A direct
+sensor-to-shore link opens at 35 s. This gives the sensor a second
+way to reach shore if the ship loses its planned contact at 25 s.
+All three links use wired PPP. The scenario changes the agents’
+knowledge of contact availability while the physical links stay up.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../../_images/withdrawal.svg"><img alt="With both nodes informed, source recovery restores delivery at 35.001752 seconds. With only the sensor informed, the later copy is a duplicate." src="../../../_images/withdrawal.svg" style="width: 872px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">In all three runs the sensor submits the same bundle at 5 s.
+The notice at 12 s reaches the nodes shown in the second column.
+Compare the two shore arrivals in the last row with the single
+delivery to the application.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code>, run the comparison or open one case
+in Qtenv.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>check_withdrawal.py<span class="w"> </span>--mode<span class="w"> </span>release
+ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-f<span class="w"> </span>withdrawal.ini<span class="w"> </span>-c<span class="w"> </span>WithdrawalRecovery<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+</pre></div>
+</div>
+<p>Start with <code class="docutils literal notranslate"><span class="pre">WithdrawalDisabled</span></code>. Both nodes hear the news at 12 s.
+The relay cancels its send and the sensor has already used its one
+attempt. In <code class="docutils literal notranslate"><span class="pre">WithdrawalRecovery</span></code>, enable
+<code class="docutils literal notranslate"><span class="pre">recoverWithdrawnRoute</span></code> at the sensor. The direct link carries the
+retained copy at 35 s. Shore receives it at 35.001752 s.</p>
+<p>Now try <code class="docutils literal notranslate"><span class="pre">WithdrawalFalseAlarm</span></code>. The relay receives no notice and
+sends at 25 s. The sensor still sends at 35 s. The receiver’s UDP
+adapter counts two arrivals. The bundle agent remembers the first
+identity and delivers the reading once. Finally, <code class="docutils literal notranslate"><span class="pre">WithdrawalExpiry</span></code>
+shortens the lifetime to 30 s. The original bundle expires at
+31.001 s and cannot use the direct link.</p>
 <p>Next, follow <a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">two observations sharing a contact</span></a>.</p>
 <p>The README explains the per-hop accounting:
 <a class="reference download internal" download="" href="../../../_downloads/d6aff1ad91d01fc74b76610721e737dc/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
@@ -879,6 +914,7 @@ saving link capacity and storage at the relay.</p>
 <li><a class="reference internal" href="#running-the-showcase">Running the showcase</a></li>
 <li><a class="reference internal" href="#results">Results</a></li>
 <li><a class="reference internal" href="#can-the-source-avoid-a-wasted-transmission">Can the source avoid a wasted transmission?</a></li>
+<li><a class="reference internal" href="#can-the-sensor-recover-after-pickup">Can the sensor recover after pickup?</a></li>
 </ul>
 </li>
 </ul>

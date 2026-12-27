@@ -120,11 +120,15 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a78a9a0a247dcbc5dc20fd9c5e7e58067" id="r_a78a9a0a247dcbc5dc20fd9c5e7e58067"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78a9a0a247dcbc5dc20fd9c5e7e58067">setInitialPosition</a> () override</td></tr>
 <tr class="memitem:a8a632d78628087632fe13fd556ed6348" id="r_a8a632d78628087632fe13fd556ed6348"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a632d78628087632fe13fd556ed6348">orient</a> () override</td></tr>
 <tr class="memitem:acd4c81e17c6a560011fc3c3e26f24ff1" id="r_acd4c81e17c6a560011fc3c3e26f24ff1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd4c81e17c6a560011fc3c3e26f24ff1">move</a> () override</td></tr>
+<tr class="memitem:ad5d07a0b9d6305521084c6e1d038eab7" id="r_ad5d07a0b9d6305521084c6e1d038eab7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5d07a0b9d6305521084c6e1d038eab7">updateMotion</a> ()</td></tr>
+<tr class="memitem:ab0227994d16e0dc140c29f3db23e2ad6" id="r_ab0227994d16e0dc140c29f3db23e2ad6"><td class="memItemLeft" align="right" valign="top">Coord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0227994d16e0dc140c29f3db23e2ad6">steadyCurrent</a> (double depthMeters) const</td></tr>
+<tr class="memitem:a8fe0d0ec5a8e47ee7e44145f2e82eb77" id="r_a8fe0d0ec5a8e47ee7e44145f2e82eb77"><td class="memItemLeft" align="right" valign="top">Coord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fe0d0ec5a8e47ee7e44145f2e82eb77">tidalCurrent</a> (double phase) const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:ad647f32ed17425bac3ed0d7b5b55d74a" id="r_ad647f32ed17425bac3ed0d7b5b55d74a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad647f32ed17425bac3ed0d7b5b55d74a">speed</a> = 0.0</td></tr>
 <tr class="memitem:a6e511ac36cf5f1ba8738708c73bf791b" id="r_a6e511ac36cf5f1ba8738708c73bf791b"><td class="memItemLeft" align="right" valign="top">Coord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e511ac36cf5f1ba8738708c73bf791b">commandedVelocity</a> = Coord::ZERO</td></tr>
+<tr class="memitem:a1009916d65b16c427348c9d6838ddc83" id="r_a1009916d65b16c427348c9d6838ddc83"><td class="memItemLeft" align="right" valign="top">Coord&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1009916d65b16c427348c9d6838ddc83">unfoldedPosition</a></td></tr>
 <tr class="memitem:a646396bb7a8ce55813173db0ea62b469" id="r_a646396bb7a8ce55813173db0ea62b469"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a646396bb7a8ce55813173db0ea62b469">surfaceZ</a> = 0.0</td></tr>
 <tr class="memitem:a3d9acbee3aecd0c79dc840c1e3a8833f" id="r_a3d9acbee3aecd0c79dc840c1e3a8833f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d9acbee3aecd0c79dc840c1e3a8833f">surfaceCurrentX</a> = 0.0</td></tr>
 <tr class="memitem:a82c421f4ff76b6c5ae788f690ca92c49" id="r_a82c421f4ff76b6c5ae788f690ca92c49"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82c421f4ff76b6c5ae788f690ca92c49">surfaceCurrentY</a> = 0.0</td></tr>
@@ -333,6 +337,81 @@ Protected Attributes</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab0227994d16e0dc140c29f3db23e2ad6" name="ab0227994d16e0dc140c29f3db23e2ad6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0227994d16e0dc140c29f3db23e2ad6">&#9670;&#160;</a></span>steadyCurrent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Coord inet::OceanCurrentMobility::steadyCurrent </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>depthMeters</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8fe0d0ec5a8e47ee7e44145f2e82eb77" name="a8fe0d0ec5a8e47ee7e44145f2e82eb77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8fe0d0ec5a8e47ee7e44145f2e82eb77">&#9670;&#160;</a></span>tidalCurrent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Coord inet::OceanCurrentMobility::tidalCurrent </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>phase</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad5d07a0b9d6305521084c6e1d038eab7" name="ad5d07a0b9d6305521084c6e1d038eab7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5d07a0b9d6305521084c6e1d038eab7">&#9670;&#160;</a></span>updateMotion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::OceanCurrentMobility::updateMotion </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -637,6 +716,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">double inet::OceanCurrentMobility::tidalPeriod = 44714.0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1009916d65b16c427348c9d6838ddc83" name="a1009916d65b16c427348c9d6838ddc83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1009916d65b16c427348c9d6838ddc83">&#9670;&#160;</a></span>unfoldedPosition</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Coord inet::OceanCurrentMobility::unfoldedPosition</td>
         </tr>
       </table>
   </td>

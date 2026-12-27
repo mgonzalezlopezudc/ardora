@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="implementing-a-propagation-model">
 <h1>62. Implementing a propagation model<a class="headerlink" href="#implementing-a-propagation-model" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/propagation-path.webp"><img alt="Light falls through layers of water between a shallow acoustic source and a receiver lower on the slope." class="chapter-art" src="../../../_images/propagation-path.webp" style="width: 100%;" />
+</a>
 <p>Propagation answers when a transmitted signal arrives. Path loss answers how
 much power remains. A model that changes both needs to keep their geometry
 consistent. In the exercise, a constant-speed 150 m path takes 0.1 s at
@@ -733,21 +736,46 @@ trailing edge moves by the same delay if the model assumes no time scaling.</p><
 <li><p>Couple the result to the intended path-loss and analog models. Check that
 caches and filters cannot exclude a valid long-delay arrival.</p></li>
 </ol>
-<p>Use the 300 m run from <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> as the constant-speed control.
-Before changing the profile, check both endpoints’ depths. They
-are equal in this example. Along a straight horizontal path a
-profile that varies only with depth is sampled at just one depth.
-To test integration through several layers, place one endpoint
-deeper and recompute the slant distance for the control.</p>
 </section>
-<section id="integrate-without-confusing-timing-and-power">
-<h2>Integrate without confusing timing and power<a class="headerlink" href="#integrate-without-confusing-timing-and-power" title="Link to this heading">¶</a></h2>
-<p>The selected medium is a composition of submodels. A new propagation NED
-type needs to be selected by the medium used in the scenario. It is not
-enough to compile a C++ class if the running configuration still selects the
-old type. Print or inspect the resolved configuration and run the same
-one-packet case with the two models. Record start and end of both transmission
-and arrival, not just packet reception at the application.</p>
+<section id="change-the-depth-while-keeping-the-distance-fixed">
+<h2>Change the depth while keeping the distance fixed<a class="headerlink" href="#change-the-depth-while-keeping-the-distance-fixed" title="Link to this heading">¶</a></h2>
+<p>The 300 m run in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> uses <code class="docutils literal notranslate"><span class="pre">ConstantSpeedPropagation</span></code>.
+Simply selecting a depth-dependent model on the same horizontal
+path would sample just one depth. Instead, leave the source at the
+surface and move the sink 240 m horizontally and 180 m down.
+The straight path is still <span class="math notranslate nohighlight">\(\sqrt{240^2 + 180^2} = 300\)</span> m.</p>
+<p>Use <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a> for both runs below. In the first,
+sound travels at 1,500 m/s everywhere. In the second, its speed
+falls by 0.05 m/s per metre of depth, reaching 1,491 m/s at the
+sink. Predict which frame arrives later. Run these commands from
+<code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code> in an activated release environment.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>profile<span class="w"> </span><span class="k">in</span><span class="w"> </span>constant<span class="w"> </span>linear<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>SlottedAloha<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s1">'--*.sink.mobility.initialX=240m'</span><span class="w"> </span><span class="s1">'--*.sink.mobility.initialZ=-180m'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s1">'--*.radioMedium.propagation.typename="AcousticSspPropagation"'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s2">"--*.radioMedium.propagation.profile=\"</span><span class="nv">$profile</span><span class="s2">\""</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$profile</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">    </span>awk<span class="w"> </span>-v<span class="w"> </span><span class="nv">profile</span><span class="o">=</span><span class="s2">"</span><span class="nv">$profile</span><span class="s2">"</span><span class="w"> </span><span class="s1">'</span>
+<span class="s1">        /^vector .*\.sink\.app\[0\] packetReceived:vector\(packetBytes\)/ {id=$2}</span>
+<span class="s1">        id &amp;&amp; $1==id {print profile, $3, "s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$profile</span><span class="s2">"</span>/*.vec
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>The sink application receives the frame at <strong>3.196 s</strong> with constant
+speed and <strong>3.196602411 s</strong> with the linear profile. The difference
+is about <strong>0.602 ms</strong>. The last bit still leaves at 2.996 s.
+Subtract that time from each receipt time to recover the two travel
+times in this example. With added receiver processing you would
+need the radio arrival events to isolate propagation.</p>
+<p>This comparison keeps the ray straight. The model adds the time
+spent along each part of the path, where a metre in slower water
+takes longer to cross. Enabling refraction changes the geometry
+too. See <a class="reference internal" href="../users-guide/channel-models.html"><span class="doc">20. Measured channels and propagation models</span></a> before combining
+the two effects.</p>
+</section>
+<section id="keep-the-power-calculation-consistent">
+<h2>Keep the power calculation consistent<a class="headerlink" href="#keep-the-power-calculation-consistent" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">AcousticPathLoss.cc</span></code>, spreading loss grows with the logarithm of
 distance and absorption depends on frequency. The code converts its
 empirical absorption coefficient from dB/km to dB/m, then turns total dB loss
@@ -769,8 +797,7 @@ leading arrival and, with 0.996 s airtime and no time scaling, a 7.196 s
 trailing arrival. Compare a complete packet delivery with the
 <strong>trailing</strong> edge. In this example decoding needs the whole frame.
 Any further processing can delay application delivery beyond that
-edge. A variable sound-speed profile can produce a different answer. Its value requires integration along the selected path, and the
-straight-path and refracted-ray options need not represent the same path.</p>
+edge.</p>
 <p>Compare the inputs your model needs with the <a class="reference internal" href="../developers-guide/ch-maritime-underwater.html"><span class="doc">underwater model
 interfaces</span></a> before adding a parameter.</p>
 </section>
@@ -836,7 +863,8 @@ interfaces</span></a> before adding a parameter.</p>
             <ul>
 <li><a class="reference internal" href="#">62. Implementing a propagation model</a><ul>
 <li><a class="reference internal" href="#a-development-recipe">A development recipe</a></li>
-<li><a class="reference internal" href="#integrate-without-confusing-timing-and-power">Integrate without confusing timing and power</a></li>
+<li><a class="reference internal" href="#change-the-depth-while-keeping-the-distance-fixed">Change the depth while keeping the distance fixed</a></li>
+<li><a class="reference internal" href="#keep-the-power-calculation-consistent">Keep the power calculation consistent</a></li>
 <li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
 </ul>
 </li>
@@ -853,6 +881,7 @@ interfaces</span></a> before adding a parameter.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>

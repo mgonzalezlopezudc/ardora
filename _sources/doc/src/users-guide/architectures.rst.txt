@@ -1,6 +1,11 @@
 25. Underwater network architectures
 ====================================
 
+.. image:: ../chapter-art/users-guide/architectures.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A seabed sensor, a hovering vehicle and a gateway buoy form a path toward a coastal laboratory.
+
 A seabed instrument must deliver a reading to a shore laboratory. A buoy
 is at the surface, and a vehicle can visit the instrument. Which path should
 you provision? First decide when the reading must arrive and which contacts

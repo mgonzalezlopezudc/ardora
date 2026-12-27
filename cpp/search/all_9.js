@@ -50,6 +50,6 @@ var searchData=
   ['janustransmitter_2eh_47',['JanusTransmitter.h',['../JanusTransmitter_8h.html',1,'']]],
   ['job_48',['Job',['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job.html',1,'inet::anonymous_namespace{Fleet.cc}::Job'],['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job.html#a3d2378f2d567b535affd31947bc715b5',1,'inet::anonymous_namespace{Fleet.cc}::Job::Job()']]],
   ['join_49',['JOIN',['../namespaceinet_1_1anonymous__namespace_02Fleet_8cc_03.html#a5f3cedd85ef7fd21297eb759901ee434aaffd0fd6c91dffc7dfc0e729f54fa350',1,'inet::anonymous_namespace{Fleet.cc}']]],
-  ['joules_50',['joules',['../structinet_1_1survey_1_1Battery.html#a45aed87d3a6e39af122e3cb769d7dbfa',1,'inet::survey::Battery::joules'],['../structobv_1_1Outcome.html#a8e561ccd4971ba3de6e8b97f0eebb7cf',1,'obv::Outcome::joules'],['../structobv_1_1Fleet.html#aeabdcf3d8794a709089427d80c8f44c9',1,'obv::Fleet::joules']]],
+  ['joules_50',['joules',['../structinet_1_1survey_1_1Battery.html#a45aed87d3a6e39af122e3cb769d7dbfa',1,'inet::survey::Battery::joules'],['../structobv_1_1Outcome.html#a8e561ccd4971ba3de6e8b97f0eebb7cf',1,'obv::Outcome::joules'],['../structobv_1_1Fleet.html#aeabdcf3d8794a709089427d80c8f44c9',1,'obv::Fleet::joules'],['../structobvi_1_1Battery.html#aef0a875f6e88682bdf0e29dcbc2218c7',1,'obvi::Battery::joules']]],
   ['json_51',['Json',['../namespaceinet_1_1physicallayer.html#a9388c413aca38fb2ca4ff08a9a628dbd',1,'inet::physicallayer']]]
 ];

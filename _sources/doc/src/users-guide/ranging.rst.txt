@@ -1,6 +1,11 @@
 30. Acoustic ranging
 ====================
 
+.. image:: ../chapter-art/users-guide/ranging.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A survey vehicle and an anchored acoustic transponder exchange pulses across a sandy channel.
+
 The first bit of a reply reaches a vehicle 240 ms after it finishes
 sending a request. The responder waited
 40 ms. How far away is it? At a constant sound speed of 1,500 m/s and
@@ -38,7 +43,10 @@ overstate the duration of its interval.
 
 With round-trip interval :math:`T`, responder wait :math:`w`, and sound
 speed :math:`c`, the stationary equal-leg approximation is
-:math:`r=c(T-w)/2`. All times must refer to the stated packet boundaries.
+:math:`r=c(T-w)/2`. In this model, :math:`T` runs from the end of
+request transmission to the start of reply reception. The wait runs from
+the end of request reception to the start of reply transmission. These
+boundaries exclude request and reply airtime from the travel-time estimate.
 A 10 ms error in the subtracted wait changes this range by 7.5 m at
 1,500 m/s. The factor of two matters here. An extra 10 ms in the
 round trip changes the inferred one-way travel time by 5 ms.

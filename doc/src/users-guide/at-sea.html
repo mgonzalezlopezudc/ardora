@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -708,6 +709,11 @@ Would you use radio, sound, light, a cable or a visiting vehicle?
 Which options can you rule out from the geometry alone? For the others,
 list what you would need to know about the equipment, the water and
 the time at which the laboratory needs the reading.</p>
+<p>Sound, light and a cable are all possible at this distance. To choose
+among them, check the equipment and installation.
+A vehicle can collect stored data without maintaining that path. The
+marine very high frequency (VHF) radio used above the surface is a poor
+choice for the submerged leg because of attenuation in seawater.</p>
 <section id="where-can-each-medium-reach">
 <span id="why-change-links-at-the-surface"></span><h2>Where can each medium reach?<a class="headerlink" href="#where-can-each-medium-reach" title="Link to this heading">¶</a></h2>
 <p>The surface divides two very different paths. Marine very high frequency
@@ -854,6 +860,8 @@ by sound. Each optical burst takes 0.000768 s at 2.5 W. Its extra
 energy above idle is (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. Predict
 the total by adding two of these increments and one acoustic increment
 to the same 2.70 J. Which cost now dominates?</p>
+<p>Of the <strong>4.454 J</strong> total, idle consumption accounts for 2.70 J,
+more than the extra energy of the three transmissions combined.</p>
 </section>
 <section id="try-the-choices-in-ardora">
 <span id="the-sensor-and-buoy-in-ardora"></span><h2>Try the choices in ARDORA<a class="headerlink" href="#try-the-choices-in-ardora" title="Link to this heading">¶</a></h2>

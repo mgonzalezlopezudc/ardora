@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="developing-a-receiver-and-error-model">
 <h1>63. Developing a receiver and error model<a class="headerlink" href="#developing-a-receiver-and-error-model" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/receiver-noise.webp"><img alt="A submerged hydrophone listens for an acoustic signal as a ferry passes above." class="chapter-art" src="../../../_images/receiver-noise.webp" style="width: 100%;" />
+</a>
 <p>A receiver answers three distinct questions. Is reception possible, is it
 attempted, and does it succeed? Frequency compatibility and receiver state
 can prevent an attempt before noise or interference determines the outcome.
@@ -708,25 +711,46 @@ application delivery. Otherwise a missing packet has several possible causes.</p
 <p>Suppose the application sends 100 packets. The receiver attempts
 80 and fails to decode 16 of those. The observed failure fraction
 among attempts is <strong>16/80 = 20%</strong>. If all 64 decoded packets reach
-the application, the delivery fraction is <strong>64/100 = 64%</strong>. The fractions have different
-denominators. To account for all 100 packets, add 20 with no
-attempt, 16 failed attempts and 64 deliveries.</p>
+the application, the delivery fraction is <strong>64/100 = 64%</strong>. To account
+for all 100 packets, add 20 with no attempt, 16 failed attempts and
+64 deliveries.</p>
 <section id="how-the-receiver-makes-one-decision">
 <h2>How the receiver makes one decision<a class="headerlink" href="#how-the-receiver-makes-one-decision" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver</span></code> in <code class="docutils literal notranslate"><span class="pre">src/ardora/physicallayer/wireless/acousticper</span></code>
-uses a table of packet error rate (PER) against the signal-to-noise-and-interference
-ratio (SNIR). At initialization it checks that the
-profile agrees with the configured payload, bitrate and choice of
-SNIR statistic. During reception it also checks frame length, band
-and phase durations.</p>
-<p>For a compatible attempt, the receiver looks up PER. At 0 or 1
-the outcome is certain. Between those limits it samples once. The
-paired medium authorizes that decision for the complete signal.
-Ordinary decision queries are rejected so a second observer cannot
-give the same packet another chance to succeed.</p>
-<p>The receiver counts attempts, failures and lookups outside the
-table’s range. It attaches the predicted PER to the result. The
-two-band mode requires its own fixed profile.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> example in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> uses the threshold
+receiver <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver.html">AcousticReceiver</a>. To study a probability of error
+we need a different experiment. The following one uses
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>, with a
+40-bit test payload in place of the earlier UDP report.</p>
+<p><a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a> looks up the packet error rate (PER)
+for the signal-to-noise-and-interference ratio (SNIR). At startup
+it checks the payload size, bit rate and SNIR statistic against the
+profile. During reception it also checks frame length, frequency
+band and phase durations.</p>
+<p>For a compatible attempt, a PER of zero means success and a PER
+of one means failure. Between those limits the receiver draws one
+random outcome. Only the paired medium can request that decision.
+A second observer cannot give the same packet another chance.</p>
+</section>
+<section id="check-a-known-probability-first">
+<h2>Check a known probability first<a class="headerlink" href="#check-a-known-probability-first" title="Link to this heading">¶</a></h2>
+<p>Before testing a curve, use a flat table. In <code class="docutils literal notranslate"><span class="pre">per01.csv</span></code> every
+SNIR in the table gives PER 0.1. In <code class="docutils literal notranslate"><span class="pre">per05.csv</span></code> it gives 0.5.
+For 10,000 attempts, predict the expected number of failures in
+each case. From an activated checkout root run</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tests/validation/acoustic
+<span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>SyntheticPer01<span class="w"> </span>SyntheticPer05<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'\.receiver\.receiver "PER (attempts|failures)"'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$cfg</span><span class="s2">"</span>-*.sca
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>With seed 42 the receiver records 1,022 and 5,011 failures in
+10,000 attempts each. The expected counts are 1,000 and 5,000.
+A random experiment need not produce either count exactly.
+These flat tables let you check the sampling rule. They cannot
+reveal a mistake in the SNIR calculation because changing SNIR
+leaves the predicted probability unchanged.</p>
 </section>
 <section id="design-and-verify-a-new-curve">
 <h2>Design and verify a new curve<a class="headerlink" href="#design-and-verify-a-new-curve" title="Link to this heading">¶</a></h2>
@@ -737,32 +761,19 @@ without a justified transformation. Test metadata mismatches, exact table
 knots, values outside the domain, PER 0 and 1, and repeatability with a fixed
 seed. For interior PER, check a confidence interval over independent trials.
 One successful packet cannot validate a probability.</p>
-<p>In the running example first make the link strong and send one packet so a
-receiver failure is easy to recognize. Then add a controlled interfering
-sender and compare the receiver’s decision with the arrival intervals. Two
-transmitters starting together need not overlap at every receiver when their
-propagation delays differ. Explain precisely which receiver and which interval
-was examined.</p>
 </section>
 <section id="follow-a-decision-through-an-experiment">
 <h2>Follow a decision through an experiment<a class="headerlink" href="#follow-a-decision-through-an-experiment" title="Link to this heading">¶</a></h2>
-<p>Keep the denominators from the opening example in your log.
-Record which signals the receiver attempted to decode, then check
-how many reached the destination application. A disabled receiver
-or a frequency mismatch can prevent an attempt altogether.</p>
-<p>In the alternate access run, the radio begins transmitting at 6 s. The
-configured reference receiver delivers the one report in the checked run.
-A later start by itself says nothing about receiver quality. If a second
-sender is added, determine its signal’s arrival interval at the sink and
-inspect the actual receiver and medium model. Whether overlapping signals
-cause failure depends on that model’s power and interference treatment, not
-on an abstract rule that every overlap must fail.</p>
-<p>Suppose a calibrated table gives PER 0.2 at one SNIR. The prediction says
-that, under its calibration assumptions, repeated comparable attempts have a
-20 percent failure probability. It does not mean exactly two of every ten
-packets fail, and it does not license a prediction outside the table’s
-calibrated frame and channel conditions. <code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver</span></code> counts
-lookups outside the table range, making that limitation observable.</p>
+<p>Now return to the single-sender access example. Its radio
+starts at 6 s under the even-slot policy, and the sink receives
+one report. To test interference, add a second sender as in
+<a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a>. Calculate both arrival intervals <strong>at the sink</strong>.
+Different travel times can separate frames that started together.</p>
+<p>If the arrivals overlap, check the power and interference at
+the receiver. Did the receiver attempt to decode each frame?
+Did either attempt succeed? Trace the successful packets through
+to the sink application. This gives you the three counts in the
+opening example.</p>
 </section>
 <section id="check-your-reasoning">
 <h2>Check your reasoning<a class="headerlink" href="#check-your-reasoning" title="Link to this heading">¶</a></h2>
@@ -835,6 +846,7 @@ frame conditions. The extra 20 attempts may have changed the mix.</p>
             <ul>
 <li><a class="reference internal" href="#">63. Developing a receiver and error model</a><ul>
 <li><a class="reference internal" href="#how-the-receiver-makes-one-decision">How the receiver makes one decision</a></li>
+<li><a class="reference internal" href="#check-a-known-probability-first">Check a known probability first</a></li>
 <li><a class="reference internal" href="#design-and-verify-a-new-curve">Design and verify a new curve</a></li>
 <li><a class="reference internal" href="#follow-a-decision-through-an-experiment">Follow a decision through an experiment</a></li>
 <li><a class="reference internal" href="#check-your-reasoning">Check your reasoning</a></li>

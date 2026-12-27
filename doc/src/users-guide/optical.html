@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-optical-communications">
 <h1>18. Underwater optical communications<a class="headerlink" href="#underwater-optical-communications" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/optical.webp"><img alt="A blue-green optical beam crosses clear water from a seabed transmitter to a vehicle’s receiver." class="chapter-art" src="../../../_images/optical.webp" style="width: 100%;" />
+</a>
 <p>Light can carry short, fast underwater transfers, but water clarity and
 pointing determine whether a receiver sees the beam. Calculate extinction
 and geometry separately before choosing a sensitivity threshold.</p>
@@ -776,9 +779,9 @@ of the surrounding sky the cone covers, in steradians. This area
 describes the spreading of power with range. The flat circle in the
 previous calculation helped us test whether the receiver was inside
 the beam.</p>
-<p>For a uniform beam and a small, directly facing aperture of area
-<span class="math notranslate nohighlight">\(A\)</span>, the receiver collects a fraction <span class="math notranslate nohighlight">\(A/(\Omega d^2)\)</span>
-of the surviving power. In the far field used here,</p>
+<p>If the transmitter distributes power uniformly per unit solid angle,
+a small, directly facing aperture of area <span class="math notranslate nohighlight">\(A\)</span> collects approximately
+<span class="math notranslate nohighlight">\(A/(\Omega d^2)\)</span> of the surviving power. In the far field used here,</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[P_{\text{rx}} = P_{\text{tx}}\,\frac{A}{\Omega d^2}\,e^{-cd}.\]</div>

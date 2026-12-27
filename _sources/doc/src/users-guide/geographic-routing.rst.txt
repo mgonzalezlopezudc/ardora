@@ -1,6 +1,11 @@
 27. Geographic and link-aware routing
 =====================================
 
+.. image:: ../chapter-art/users-guide/geographic-routing.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A source and several moored relays stand at different depths along a steep underwater ridge.
+
 A relay hears a packet but estimates that it lies just outside the forwarding
 corridor. Should it transmit? Geographic forwarding uses an estimated position
 to restrict who may relay. This can save transmissions, but a position error

@@ -1,6 +1,11 @@
 62. Implementing a propagation model
 ====================================
 
+.. image:: ../chapter-art/development/propagation-path.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Light falls through layers of water between a shallow acoustic source and a receiver lower on the slope.
+
 Propagation answers when a transmitted signal arrives. Path loss answers how
 much power remains. A model that changes both needs to keep their geometry
 consistent. In the exercise, a constant-speed 150 m path takes 0.1 s at
@@ -37,22 +42,50 @@ A development recipe
 4. Couple the result to the intended path-loss and analog models. Check that
    caches and filters cannot exclude a valid long-delay arrival.
 
-Use the 300 m run from :doc:`61` as the constant-speed control.
-Before changing the profile, check both endpoints' depths. They
-are equal in this example. Along a straight horizontal path a
-profile that varies only with depth is sampled at just one depth.
-To test integration through several layers, place one endpoint
-deeper and recompute the slant distance for the control.
+Change the depth while keeping the distance fixed
+--------------------------------------------------
 
-Integrate without confusing timing and power
---------------------------------------------
+The 300 m run in :doc:`61` uses ``ConstantSpeedPropagation``.
+Simply selecting a depth-dependent model on the same horizontal
+path would sample just one depth. Instead, leave the source at the
+surface and move the sink 240 m horizontally and 180 m down.
+The straight path is still :math:`\sqrt{240^2 + 180^2} = 300` m.
 
-The selected medium is a composition of submodels. A new propagation NED
-type needs to be selected by the medium used in the scenario. It is not
-enough to compile a C++ class if the running configuration still selects the
-old type. Print or inspect the resolved configuration and run the same
-one-packet case with the two models. Record start and end of both transmission
-and arrival, not just packet reception at the application.
+Use :ned:`AcousticSspPropagation` for both runs below. In the first,
+sound travels at 1,500 m/s everywhere. In the second, its speed
+falls by 0.05 m/s per metre of depth, reaching 1,491 m/s at the
+sink. Predict which frame arrives later. Run these commands from
+``examples/acousticnetwork`` in an activated release environment.
+
+.. code-block:: bash
+
+   results=$(mktemp -d)
+   for profile in constant linear; do
+       ardora --release -u Cmdenv -c SlottedAloha -r 0 \
+           '--*.sink.mobility.initialX=240m' '--*.sink.mobility.initialZ=-180m' \
+           '--*.radioMedium.propagation.typename="AcousticSspPropagation"' \
+           "--*.radioMedium.propagation.profile=\"$profile\"" \
+           --result-dir="$results/$profile" || break
+       awk -v profile="$profile" '
+           /^vector .*\.sink\.app\[0\] packetReceived:vector\(packetBytes\)/ {id=$2}
+           id && $1==id {print profile, $3, "s"}' "$results/$profile"/*.vec
+   done
+
+The sink application receives the frame at **3.196 s** with constant
+speed and **3.196602411 s** with the linear profile. The difference
+is about **0.602 ms**. The last bit still leaves at 2.996 s.
+Subtract that time from each receipt time to recover the two travel
+times in this example. With added receiver processing you would
+need the radio arrival events to isolate propagation.
+
+This comparison keeps the ray straight. The model adds the time
+spent along each part of the path, where a metre in slower water
+takes longer to cross. Enabling refraction changes the geometry
+too. See :doc:`../users-guide/channel-models` before combining
+the two effects.
+
+Keep the power calculation consistent
+--------------------------------------
 
 In ``AcousticPathLoss.cc``, spreading loss grows with the logarithm of
 distance and absorption depends on frequency. The code converts its
@@ -77,8 +110,7 @@ leading arrival and, with 0.996 s airtime and no time scaling, a 7.196 s
 trailing arrival. Compare a complete packet delivery with the
 **trailing** edge. In this example decoding needs the whole frame.
 Any further processing can delay application delivery beyond that
-edge. A variable sound-speed profile can produce a different answer. Its value requires integration along the selected path, and the
-straight-path and refracted-ray options need not represent the same path.
+edge.
 
 Compare the inputs your model needs with the :doc:`underwater model
 interfaces <../developers-guide/ch-maritime-underwater>` before adding a parameter.

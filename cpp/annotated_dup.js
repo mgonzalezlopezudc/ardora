@@ -370,6 +370,7 @@ var annotated_dup =
       [ "FleetGateway", "classinet_1_1FleetGateway.html", null ],
       [ "WatchStation", "classinet_1_1WatchStation.html", "classinet_1_1WatchStation" ],
       [ "PacketCollector", "classinet_1_1PacketCollector.html", null ],
+      [ "ObservatoryViReadingService", "classinet_1_1ObservatoryViReadingService.html", "classinet_1_1ObservatoryViReadingService" ],
       [ "DistanceAccess", "classinet_1_1DistanceAccess.html", null ],
       [ "LiveAccess", "classinet_1_1LiveAccess.html", null ],
       [ "LiveRoute", "classinet_1_1LiveRoute.html", null ],
@@ -461,6 +462,17 @@ var annotated_dup =
       [ "Report", "structobv_1_1Report.html", "structobv_1_1Report" ],
       [ "Sensor", "structobv_1_1Sensor.html", "structobv_1_1Sensor" ],
       [ "Shore", "structobv_1_1Shore.html", "structobv_1_1Shore" ]
+    ] ],
+    [ "obvi", "namespaceobvi.html", [
+      [ "Contact", "structobvi_1_1Contact.html", "structobvi_1_1Contact" ],
+      [ "Transfer", "structobvi_1_1Transfer.html", "structobvi_1_1Transfer" ],
+      [ "Bundle", "structobvi_1_1Bundle.html", "structobvi_1_1Bundle" ],
+      [ "Backhaul", "classobvi_1_1Backhaul.html", "classobvi_1_1Backhaul" ],
+      [ "Environment", "structobvi_1_1Environment.html", "structobvi_1_1Environment" ],
+      [ "Budget", "structobvi_1_1Budget.html", "structobvi_1_1Budget" ],
+      [ "Battery", "structobvi_1_1Battery.html", "structobvi_1_1Battery" ],
+      [ "Duty", "structobvi_1_1Duty.html", "structobvi_1_1Duty" ],
+      [ "Shore", "structobvi_1_1Shore.html", "structobvi_1_1Shore" ]
     ] ],
     [ "AckingMac", "classAckingMac.html", null ],
     [ "ApplicationBase", "classApplicationBase.html", null ],

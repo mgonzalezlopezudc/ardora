@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="maritime-satellite-communications">
 <h1>11. Maritime satellite communications<a class="headerlink" href="#maritime-satellite-communications" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/satellite-pass.webp"><img alt="A low-orbit satellite passes over the Atlantic and the Galician coast as the sun rises." class="chapter-art" src="../../../_images/satellite-pass.webp" style="width: 100%;" />
+</a>
 <p>A satellite rises above a ship’s horizon. Is there enough time to upload
 a survey file before it sets? Predict the answer from geometry first. Then
 account for the bulletin, grant, transmission and acknowledgment. Visibility
@@ -799,7 +802,8 @@ than 450 s remain for the upload and its protocol exchanges. Further
 waiting for allocations or acknowledgments reduces that time again.</p>
 <p>Raise the minimum elevation from 10° to 20° while keeping the orbit
 at 600 km. Which ends of the pass disappear? The model assumes an
-overhead crossing. It treats equally spaced satellites as a timing
+overhead crossing, so the low-elevation intervals at both the beginning
+and end disappear. It treats equally spaced satellites as a timing
 exercise. Use the pacing control to see how many submissions could
 start during one window. A start still needs a working onward link.</p>
 <div class="mpe-panel" id="mpe-panel-vdesat">

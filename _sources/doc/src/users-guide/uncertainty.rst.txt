@@ -1,6 +1,11 @@
 48. Understanding uncertainty and model limitations
 ===================================================
 
+.. image:: ../chapter-art/users-guide/uncertainty.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A lone instrument buoy rides the boundary between a passing squall and clear morning light.
+
 The buoy heard every report with carrier sensing. With immediate
 access it missed 60 of 200. Would you promise an improvement of at
 least ten percentage points on the next deployment? Three questions

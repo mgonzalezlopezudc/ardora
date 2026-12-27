@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="collecting-observations-with-autonomous-vehicles">
 <h1>53. Collecting observations with autonomous vehicles<a class="headerlink" href="#collecting-observations-with-autonomous-vehicles" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/vehicle-collection.webp"><img alt="An autonomous vehicle pauses above a sensor to collect its observations." class="chapter-art" src="../../../_images/vehicle-collection.webp" style="width: 100%;" />
+</a>
 <p>Shore receives eight readings after a vehicle survey. Which of
 them did the vehicle collect from other instruments? The answer changes
 what we know about the route. We will first track a vehicle’s own
@@ -724,9 +727,11 @@ the shore contact still opens at 18 s.</p>
 <p>A vehicle that collects <em>other instruments’ readings</em> has an extra
 constraint. Suppose it can spend 12 s beside a station and needs
 2 s to set up the link. At a useful data rate of 100 bytes/s, the
-visit can transfer at most 1,000 bytes. If 1,200 bytes are waiting,
-which 200 should stay behind? An alarm service and an archive might
-give different answers. This is a planning example. The two runs
+visit can transfer at most 1,000 bytes of useful data. If 1,200 bytes
+are waiting, at least 200 bytes must stay behind. If records cannot be
+split, their sizes may leave some of the capacity unused. An alarm
+service and an archive might choose different records to carry first.
+This is a planning example. The two runs
 below let us isolate the wait for shore.</p>
 </section>
 <section id="experiment">

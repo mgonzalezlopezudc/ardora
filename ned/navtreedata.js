@@ -114,6 +114,9 @@ var NAVTREE =
         [`SurveyVehicle`, `ardora.applications.observatoryfleet.SurveyVehicle.html`, null],
         [`WatchStation`, `ardora.applications.observatoryfleet.WatchStation.html`, null],
       ] ],
+      [`ardora.applications.observatoryvinative`, `packages.html#ardora_applications_observatoryvinative`, [
+        [`ReadingService`, `ardora.applications.observatoryvinative.ReadingService.html`, null],
+      ] ],
       [`ardora.applications.oceanaccess`, `packages.html#ardora_applications_oceanaccess`, [
         [`DistanceAccess`, `ardora.applications.oceanaccess.DistanceAccess.html`, null],
         [`LiveAccess`, `ardora.applications.oceanaccess.LiveAccess.html`, null],
@@ -1033,6 +1036,7 @@ var NAVTREE =
       [`OpticalTrackingMobility`, `ardora.physicallayer.wireless.optical.OpticalTrackingMobility.html`, null],
       [`PacketCollector`, `ardora.applications.observatoryfleet.PacketCollector.html`, null],
       [`PortCallVisualizer`, `ardora.visualizer.canvas.vdes.PortCallVisualizer.html`, null],
+      [`ReadingService`, `ardora.applications.observatoryvinative.ReadingService.html`, null],
       [`RMac`, `ardora.linklayer.oceanmac.RMac.html`, null],
       [`RMacInterface`, `ardora.linklayer.oceanmac.RMacInterface.html`, null],
       [`RouteExchangeApp`, `ardora.applications.maritimeservices.RouteExchangeApp.html`, null],
@@ -1549,6 +1553,8 @@ var NAVTREE =
       [`src/ardora/applications/observatoryfleet/Fleet.ned`, `src-ardora-applications-observatoryfleet-Fleet.ned.html`, null],
       [`src/ardora/applications/observatoryfleet/package.ned`, `src-ardora-applications-observatoryfleet-package.ned.html`, null],
       [`src/ardora/applications/observatoryfleet/PacketCollector.ned`, `src-ardora-applications-observatoryfleet-PacketCollector.ned.html`, null],
+      [`src/ardora/applications/observatoryvinative/package.ned`, `src-ardora-applications-observatoryvinative-package.ned.html`, null],
+      [`src/ardora/applications/observatoryvinative/ReadingService.ned`, `src-ardora-applications-observatoryvinative-ReadingService.ned.html`, null],
       [`src/ardora/applications/oceanaccess/DistanceAccess.ned`, `src-ardora-applications-oceanaccess-DistanceAccess.ned.html`, null],
       [`src/ardora/applications/oceanaccess/LiveAccess.ned`, `src-ardora-applications-oceanaccess-LiveAccess.ned.html`, null],
       [`src/ardora/applications/oceanaccess/LiveRoute.ned`, `src-ardora-applications-oceanaccess-LiveRoute.ned.html`, null],

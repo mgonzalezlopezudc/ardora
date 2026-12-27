@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -925,12 +926,12 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'expiredI
 </pre></div>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><img alt="With five seconds between submissions the buoy sends at 1.193, 6.193 and 11.193 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.193 s." src="../../../_images/queue-deadlines.svg" style="width: 654px;" />
+<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><img alt="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." src="../../../_images/queue-deadlines.svg" style="width: 654px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Each row starts when a sample is taken. Follow the second row in
-each panel. Its deadline comes 193 ms before the next transmission
-opportunity. The buoy discards it without using that opportunity.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Follow record 1 in both panels. In A the buoy sends it at 6.1935 s.
+In B it expires at 6 s, about 193.5 ms before the next opportunity.
+The green dots mark submissions by the buoy.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>With the original 20 s limit all three readings arrive. With the

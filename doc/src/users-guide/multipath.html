@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="refraction-reflection-and-multipath">
 <h1>15. Refraction, reflection and multipath<a class="headerlink" href="#refraction-reflection-and-multipath" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/multipath.webp"><img alt="A direct sound path and a longer surface reflection connect two underwater instruments." class="chapter-art" src="../../../_images/multipath.webp" style="width: 100%;" />
+</a>
 <p>A transmitter can send one pulse while a hydrophone hears several
 arrivals. Different path lengths produce different delays. The delays
 and relative amplitudes also shape the frequency response seen by a
@@ -725,7 +728,8 @@ speed. The strength of the reflected wave is a separate question.</p>
 the receiver is <span class="math notranslate nohighlight">\(\sqrt{150^2+20^2}=151.327\)</span> m. The reflected
 pulse travels just 1.327 m farther. Its <strong>excess delay</strong> relative
 to the direct pulse is about <strong>0.885 ms</strong>.</p>
-<p>Which time matters? The 100 ms determines when the first energy can
+<p>At an assumed sound speed of 1,500 m/s, the direct 150 m path takes
+100 ms. Which time matters? That 100 ms determines when the first energy can
 reach the receiver. The 0.885 ms tells you how far one copy of
 the signal trails the other. At 100 symbols/s that is less than a
 tenth of a symbol. At 1,000 symbols/s the delay is nearly one symbol
@@ -767,9 +771,10 @@ The half-amplitude echo is a teaching choice. A rough surface, a
 moving boat and reflections from sediment would all change the curve.
 Try moving both instruments deeper in the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-echo"><span class="std std-ref">echo experiment</span></a>. Predict which way the minima will move
 before touching the slider.</p>
-<p>At 20 m the spacing should be about 286 Hz. Turn the reflected
-amplitude down to zero. The geometric delay survives, but you can no
-longer infer it from a ripple in received power.</p>
+<p>At 20 m depth the longer reflected path increases the excess delay,
+so the minima move closer together. Their spacing falls to about
+286 Hz. Turn the reflected amplitude down to zero. The geometric delay
+survives, but you can no longer infer it from a ripple in received power.</p>
 <div class="mpe-panel" id="echo-panel">
   <div class="mpe-grid">
     <div class="mpe-control">

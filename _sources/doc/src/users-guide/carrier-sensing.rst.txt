@@ -1,6 +1,11 @@
 22. Random access and carrier sensing
 =====================================
 
+.. image:: ../chapter-art/users-guide/carrier-sensing.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Sound from a distant transmitter travels toward a listening instrument on a rocky ledge.
+
 A sensor hears silence. Is it safe to send? The answer depends on what
 could already be travelling towards it. Carrier sensing observes the
 sender's local channel, while success depends on the arrivals at a receiver.

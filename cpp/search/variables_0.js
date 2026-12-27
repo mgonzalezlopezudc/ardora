@@ -47,7 +47,7 @@ var searchData=
   ['ais_5fslots_5fper_5fframe_44',['AIS_SLOTS_PER_FRAME',['../namespaceinet_1_1ais.html#a5db3104e692504f5900c6c3874ad5e43',1,'inet::ais']]],
   ['aisframeprotocol_45',['aisFrameProtocol',['../namespaceinet_1_1ais.html#a10d381c834e51407e1c4540d5dc10cbf',1,'inet::ais']]],
   ['aisprotocol_46',['aisProtocol',['../namespaceinet_1_1ais.html#af34510d9f3e4b60bfa547b745eee02c4',1,'inet::ais']]],
-  ['alerts_47',['alerts',['../classinet_1_1OceanSensor.html#aa0c9bb0de99aaf610d13012530d25fcd',1,'inet::OceanSensor']]],
+  ['alerts_47',['alerts',['../classinet_1_1OceanSensor.html#aa0c9bb0de99aaf610d13012530d25fcd',1,'inet::OceanSensor::alerts'],['../structobvi_1_1Shore.html#aa7df4f2bd3564b5329639d625f581050',1,'obvi::Shore::alerts']]],
   ['allocationbytes_48',['allocationBytes',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerResourceMessageSerializer_8cc_03.html#afcdf6641c5c9aefcf341ec38ddcd9bf5',1,'inet::vdes::ter::anonymous_namespace{VdeTerResourceMessageSerializer.cc}']]],
   ['allocator_49',['allocator',['../structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html#af00163bc5a3bf1ce51e2f6d55b2f1ce4',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}::IpnEndpoint']]],
   ['allowbroadcast_50',['allowBroadcast',['../classinet_1_1AcousticFamaMac.html#af573beaa021661eae03bc3babf2d86e6',1,'inet::AcousticFamaMac']]],

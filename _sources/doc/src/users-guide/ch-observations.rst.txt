@@ -54,10 +54,12 @@ no expiry or drops the backlog grows by two per cycle. More storage
 buys time during a short outage. For sustained traffic you must also
 reduce the offered load or increase the service rate.
 
-Now impose a two-second age limit. Suppose each reading takes 0.1935 s
-to reach the buoy and the first leaves at 1.1935 s. A sample taken
-at 4 s expires at 6 s. The next transmission opportunity is at
-6.1935 s. Even an infinite buffer would lose this reading. In
+Now impose a two-second age limit. Suppose the first sample is taken
+at 1 s, each reading takes 0.1935 s to reach the buoy and the first
+leaves at 1.1935 s. The next sample is taken at 4 s and expires at
+6 s. The next transmission opportunity is at 6.1935 s, when that
+sample would already be 2.1935 s old. Even an infinite buffer would
+lose this reading. In
 :doc:`Step 2 </tutorials/maritime/doc/index>`, check whether discarding
 it also costs the next reading its turn.
 

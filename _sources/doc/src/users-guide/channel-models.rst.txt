@@ -1,6 +1,11 @@
 20. Measured channels and propagation models
 ============================================
 
+.. image:: ../chapter-art/users-guide/channel-models.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: An oceanographer lowers a ring of sampling bottles over the side of a research vessel.
+
 A channel file is evidence only when its origin, geometry and validity
 are known. A solver output is a model prediction, while a sea-trial
 measurement describes the conditions and instruments of that trial.

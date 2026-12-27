@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="sharing-the-ais-channel">
 <h1>9. Sharing the AIS channel<a class="headerlink" href="#sharing-the-ais-channel" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/ais-access.webp"><img alt="Two vessels approach opposite sides of a rocky headland below a hilltop radio station." class="chapter-art" src="../../../_images/ais-access.webp" style="width: 100%;" />
+</a>
 <p>Two ships send reports in the same slot. Both signals reach one coast
 station, while only one reaches another. Predict what each station can
 decode. Could either ship have known about the other before sending?
@@ -863,7 +866,10 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 The vessels are listening while they learn about other stations.
 In run 0, <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code> starts transmitting at 60.080 s, <code class="docutils literal notranslate"><span class="pre">ship[2]</span></code>
 at 60.269 s and <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> at 61.013 s. Pause just as the last of
-these starts. Can shore have decoded the whole report yet?</p>
+these starts. Can shore have decoded the whole report yet?
+Shore may already have the first two reports. To obtain a position
+from the third, it must receive and decode the complete frame and
+find a usable position in it.</p>
 <p>To follow the same vessel across logs, record both its name in the
 simulation and its <strong>Maritime Mobile Service Identity</strong> (MMSI).
 The nine-digit MMSI travels in the message. The module index stays

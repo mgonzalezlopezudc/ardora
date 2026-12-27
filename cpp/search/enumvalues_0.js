@@ -5,7 +5,7 @@ var searchData=
   ['ack_5freceiver_2',['ACK_RECEIVER',['../namespaceinet_1_1dtn_1_1ltp.html#a4d3a45cfdbdd86f743c1317cc006a8cfa82a9949a29ff0df590557600617fef79',1,'inet::dtn::ltp']]],
   ['ack_5fsender_3',['ACK_SENDER',['../namespaceinet_1_1dtn_1_1ltp.html#a4d3a45cfdbdd86f743c1317cc006a8cfa4c653ed6b3699941139f61cb940e99aa',1,'inet::dtn::ltp']]],
   ['acoustic_4',['ACOUSTIC',['../group__maritime__observations.html#gga8af7cf6fff96be977dceb6464a398f46ac4427650fb01f092bd42cc7c82c5f957',1,'inet::marineobservation']]],
-  ['acoustic_5',['Acoustic',['../namespaceinet_1_1survey.html#a80d57b5d22dbadb9a7b95fe7a5f7ff9ba4c5b57c415207a5f0ed41c60605eaa27',1,'inet::survey']]],
+  ['acoustic_5',['Acoustic',['../namespaceobvi.html#a5b1008dfd4efdb922c39cf61a24d9f6faad98d13a6f380959ce0a1c7ef7510c81',1,'obvi::Acoustic'],['../namespaceinet_1_1survey.html#a80d57b5d22dbadb9a7b95fe7a5f7ff9ba4c5b57c415207a5f0ed41c60605eaa27',1,'inet::survey::Acoustic']]],
   ['acquiring_6',['ACQUIRING',['../classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba132b5ca69274e5395c51b8fa29fcb78f',1,'inet::janus::JanusMac']]],
   ['ais_7',['AIS',['../classinet_1_1physicallayer_1_1IVdesOwnTransmissionState.html#a25ad853a1d7e70a709012dd8a6419338a181cc67f3d6fe6bc003cdbd813a3222f',1,'inet::physicallayer::IVdesOwnTransmissionState']]],
   ['alert_8',['ALERT',['../namespaceinet_1_1ocean.html#a1d9ee7e7fc5f9df99cfbe97a2c773864ac043c74701e9cc16475a46e28d2f6f41',1,'inet::ocean']]],

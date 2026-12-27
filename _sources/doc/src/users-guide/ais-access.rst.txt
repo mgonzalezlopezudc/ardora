@@ -1,6 +1,11 @@
 9. Sharing the AIS channel
 ==========================
 
+.. image:: ../chapter-art/users-guide/ais-access.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Two vessels approach opposite sides of a rocky headland below a hilltop radio station.
+
 Two ships send reports in the same slot. Both signals reach one coast
 station, while only one reaches another. Predict what each station can
 decode. Could either ship have known about the other before sending?
@@ -180,6 +185,9 @@ The vessels are listening while they learn about other stations.
 In run 0, ``ship[1]`` starts transmitting at 60.080 s, ``ship[2]``
 at 60.269 s and ``ship[0]`` at 61.013 s. Pause just as the last of
 these starts. Can shore have decoded the whole report yet?
+Shore may already have the first two reports. To obtain a position
+from the third, it must receive and decode the complete frame and
+find a usable position in it.
 
 To follow the same vessel across logs, record both its name in the
 simulation and its **Maritime Mobile Service Identity** (MMSI).

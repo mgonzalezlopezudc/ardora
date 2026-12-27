@@ -66,11 +66,11 @@ times. Averaging the speeds first would give too little weight to the
 time spent in slower water. Integrating reciprocal speed along the
 straight segment follows this principle without tracing bent rays.
 
-Now let a current carry the receiver towards the source. It meets
-successive wave crests a little sooner, so the frequency it hears
-increases. This **Doppler shift** depends on the component of velocity
-along the line between the two nodes. At 12 kHz a closing speed of
-2.5 m/s in water with a sound speed of 1,500 m/s gives a shift of
+Now hold the source stationary in still water and move the receiver
+towards it. The receiver meets successive wave crests a little sooner,
+so the frequency it hears increases. This **Doppler shift** depends on
+the component of velocity along the line between the two nodes. At 12 kHz a closing speed of
+2.5 m/s relative to the source, with sound travelling at 1,500 m/s, gives a shift of
 about :math:`12{,}000 \times 2.5/1{,}500 = 20` Hz. A receiver moving
 sideways at the same speed has zero shift at that instant.
 

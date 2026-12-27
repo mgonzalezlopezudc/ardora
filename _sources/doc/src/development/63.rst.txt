@@ -1,6 +1,11 @@
 63. Developing a receiver and error model
 =========================================
 
+.. image:: ../chapter-art/development/receiver-noise.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A submerged hydrophone listens for an acoustic signal as a ferry passes above.
+
 A receiver answers three distinct questions. Is reception possible, is it
 attempted, and does it succeed? Frequency compatibility and receiver state
 can prevent an attempt before noise or interference determines the outcome.
@@ -10,29 +15,53 @@ application delivery. Otherwise a missing packet has several possible causes.
 Suppose the application sends 100 packets. The receiver attempts
 80 and fails to decode 16 of those. The observed failure fraction
 among attempts is **16/80 = 20%**. If all 64 decoded packets reach
-the application, the delivery fraction is **64/100 = 64%**. The fractions have different
-denominators. To account for all 100 packets, add 20 with no
-attempt, 16 failed attempts and 64 deliveries.
+the application, the delivery fraction is **64/100 = 64%**. To account
+for all 100 packets, add 20 with no attempt, 16 failed attempts and
+64 deliveries.
 
 How the receiver makes one decision
 -----------------------------------
 
-``AcousticPerReceiver`` in ``src/ardora/physicallayer/wireless/acousticper``
-uses a table of packet error rate (PER) against the signal-to-noise-and-interference
-ratio (SNIR). At initialization it checks that the
-profile agrees with the configured payload, bitrate and choice of
-SNIR statistic. During reception it also checks frame length, band
-and phase durations.
+The ``SlottedAloha`` example in :doc:`61` uses the threshold
+receiver :ned:`AcousticReceiver`. To study a probability of error
+we need a different experiment. The following one uses
+:ned:`AcousticPerRadio` and :ned:`AcousticPerMedium`, with a
+40-bit test payload in place of the earlier UDP report.
 
-For a compatible attempt, the receiver looks up PER. At 0 or 1
-the outcome is certain. Between those limits it samples once. The
-paired medium authorizes that decision for the complete signal.
-Ordinary decision queries are rejected so a second observer cannot
-give the same packet another chance to succeed.
+:ned:`AcousticPerReceiver` looks up the packet error rate (PER)
+for the signal-to-noise-and-interference ratio (SNIR). At startup
+it checks the payload size, bit rate and SNIR statistic against the
+profile. During reception it also checks frame length, frequency
+band and phase durations.
 
-The receiver counts attempts, failures and lookups outside the
-table's range. It attaches the predicted PER to the result. The
-two-band mode requires its own fixed profile.
+For a compatible attempt, a PER of zero means success and a PER
+of one means failure. Between those limits the receiver draws one
+random outcome. Only the paired medium can request that decision.
+A second observer cannot give the same packet another chance.
+
+Check a known probability first
+-------------------------------
+
+Before testing a curve, use a flat table. In ``per01.csv`` every
+SNIR in the table gives PER 0.1. In ``per05.csv`` it gives 0.5.
+For 10,000 attempts, predict the expected number of failures in
+each case. From an activated checkout root run
+
+.. code-block:: bash
+
+   cd tests/validation/acoustic
+   results=$(mktemp -d)
+   for cfg in SyntheticPer01 SyntheticPer05; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+       grep -E '\.receiver\.receiver "PER (attempts|failures)"' "$results/$cfg"-*.sca
+   done
+
+With seed 42 the receiver records 1,022 and 5,011 failures in
+10,000 attempts each. The expected counts are 1,000 and 5,000.
+A random experiment need not produce either count exactly.
+These flat tables let you check the sampling rule. They cannot
+reveal a mistake in the SNIR calculation because changing SNIR
+leaves the predicted probability unchanged.
 
 Design and verify a new curve
 -----------------------------
@@ -45,35 +74,20 @@ knots, values outside the domain, PER 0 and 1, and repeatability with a fixed
 seed. For interior PER, check a confidence interval over independent trials.
 One successful packet cannot validate a probability.
 
-In the running example first make the link strong and send one packet so a
-receiver failure is easy to recognize. Then add a controlled interfering
-sender and compare the receiver's decision with the arrival intervals. Two
-transmitters starting together need not overlap at every receiver when their
-propagation delays differ. Explain precisely which receiver and which interval
-was examined.
-
 Follow a decision through an experiment
 ----------------------------------------
 
-Keep the denominators from the opening example in your log.
-Record which signals the receiver attempted to decode, then check
-how many reached the destination application. A disabled receiver
-or a frequency mismatch can prevent an attempt altogether.
+Now return to the single-sender access example. Its radio
+starts at 6 s under the even-slot policy, and the sink receives
+one report. To test interference, add a second sender as in
+:doc:`70`. Calculate both arrival intervals **at the sink**.
+Different travel times can separate frames that started together.
 
-In the alternate access run, the radio begins transmitting at 6 s. The
-configured reference receiver delivers the one report in the checked run.
-A later start by itself says nothing about receiver quality. If a second
-sender is added, determine its signal's arrival interval at the sink and
-inspect the actual receiver and medium model. Whether overlapping signals
-cause failure depends on that model's power and interference treatment, not
-on an abstract rule that every overlap must fail.
-
-Suppose a calibrated table gives PER 0.2 at one SNIR. The prediction says
-that, under its calibration assumptions, repeated comparable attempts have a
-20 percent failure probability. It does not mean exactly two of every ten
-packets fail, and it does not license a prediction outside the table's
-calibrated frame and channel conditions. ``AcousticPerReceiver`` counts
-lookups outside the table range, making that limitation observable.
+If the arrivals overlap, check the power and interference at
+the receiver. Did the receiver attempt to decode each frame?
+Did either attempt succeed? Trace the successful packets through
+to the sink application. This gives you the three counts in the
+opening example.
 
 Check your reasoning
 --------------------

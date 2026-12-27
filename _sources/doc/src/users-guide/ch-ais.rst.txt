@@ -201,8 +201,9 @@ also submits three kinds of AIS report. The entrance buoy is an
 Its off-position flag tells listeners whether it has moved away
 from its assigned location.
 
-* **Weather and water level** travel in Message 8. The identifiers
-  DAC 1 and FI 31 tell the ship how to read the next 38 bytes.
+* **Weather and water level** travel in Message 8. The designated
+  area code (DAC) 1 and function identifier (FI) 31 tell the ship
+  how to read the next 38 bytes.
   At 235 s the station repeats an earlier zero level. The ship
   keeps −35 cm because its measurement time is later.
 * **Aid status** travels in Message 21. A fixed station calls

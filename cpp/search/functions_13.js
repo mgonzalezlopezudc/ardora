@@ -6,7 +6,7 @@ var searchData=
   ['unitcode_3',['unitCode',['../classinet_1_1MarineNumericReading.html#a6e28a1204103e85dc039eb4ba046cd6c',1,'inet::MarineNumericReading']]],
   ['unpack_4',['unpack',['../namespaceinet_1_1survey.html#adf9559f4e63535c8384e600413f2927e',1,'inet::survey']]],
   ['unwrap_5',['unwrap',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerReceiveSession_8cc_03.html#a2ce0b4460353965283f440628defb090',1,'inet::vdes::ter::anonymous_namespace{VdeTerReceiveSession.cc}']]],
-  ['update_6',['update',['../classinet_1_1janus_1_1JanusBackgroundEstimator.html#a9f41d36243f3379e7c5e6d125b6fa82f',1,'inet::janus::JanusBackgroundEstimator']]],
+  ['update_6',['update',['../structobvi_1_1Battery.html#aed5b7226cf1fda20f52e9aa3ea2dc248',1,'obvi::Battery::update()'],['../classinet_1_1janus_1_1JanusBackgroundEstimator.html#a9f41d36243f3379e7c5e6d125b6fa82f',1,'inet::janus::JanusBackgroundEstimator::update()']]],
   ['updatedecoderpower_7',['updateDecoderPower',['../classinet_1_1janus_1_1JanusMac.html#a63fbdd72ce0d9222341989f2f90572bf',1,'inet::janus::JanusMac']]],
   ['updatedisplaystringfrommobilitystate_8',['updateDisplayStringFromMobilityState',['../classinet_1_1VesselTrackMobility.html#ae95f376653dd5a3d66e901a302720322',1,'inet::VesselTrackMobility']]],
   ['updatedtnoverlays_9',['updateDtnOverlays',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#a4c994ee873e4ac981e40892572529de9',1,'inet::visualizer::MaritimeOsgVisualizer']]],

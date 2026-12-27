@@ -1,6 +1,11 @@
 64. Implementing a medium access protocol
 =========================================
 
+.. image:: ../chapter-art/development/slot-timing.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A research buoy listens to a pair of underwater beacons, one transmitting while the other waits.
+
 Build the policy in stages. Select a boundary, decide whether to transmit,
 then allow INET's radio to transmit the queued frame. The tracked reference is
 ``src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc``. Its base

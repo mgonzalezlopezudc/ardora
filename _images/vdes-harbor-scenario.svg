@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="340" viewBox="0 0 840 340" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-<title>VDES Scenario: Coastal Harbor, Autonomous Zone &amp; LEO Satellite Footprint</title>
+<title>VDES links near the coast and offshore</title>
 <defs>
   <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#fafdff" />
@@ -51,8 +51,8 @@
   </marker>
 </defs>
 <rect x="0.75" y="0.75" width="838.5" height="338.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
-<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">VDES Scenario: Coastal Harbor, Autonomous Zone &amp; LEO Satellite Footprint</text>
-<text x="24" y="53" fill="#4b6b82" font-size="12">Ships switch seamlessly between shore-granted VDE-TER, autonomous peer links, and VDE-SAT passes.</text>
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">VDES links near the coast and offshore</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">A ship needs a usable schedule before it can transmit on a satellite link.</text>
 
 <rect x="22" y="72" width="796" height="252" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="34" y="84" width="772" height="186" rx="8" fill="url(#mm-sky-bg)" stroke="#b6d6e8"/>
@@ -71,13 +71,13 @@
   <rect x="-6" y="-7" width="12" height="14" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/>
   <path d="M-3,7 Q0,12 3,7" fill="none" stroke="#475569" stroke-width="1.4"/>
 </g>
-<rect x="234" y="88" width="244" height="20" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#c4b5fd"/>
-<text x="356" y="102" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">VdesSatellite (LEO Pass · d ≤ 3,000 km)</text>
+<rect x="52" y="90" width="225" height="20" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#c4b5fd"/>
+<text x="164" y="104" fill="#5d3f8f" font-size="12" font-weight="700" text-anchor="middle">VdesSatellite · range ≤ 3,000 km</text>
 
 <!-- Coastal bulletin boundary -->
 <path d="M402,162 Q430,218 402,268" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="5 3"/>
-<text x="506" y="258" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Shore VDE-TER Service Area</text>
-<text x="216" y="258" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">Beyond Shore (Autonomous VDE-TER &amp; VDE-SAT)</text>
+<text x="508" y="258" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Shore grants available</text>
+<text x="132" y="258" fill="#5d3f8f" font-size="12" font-weight="700" text-anchor="middle">Peer links and satellite passes</text>
 
 <!-- Open ocean ship -->
 <g transform="translate(132,212) scale(0.95,0.95)">
@@ -87,7 +87,7 @@
   <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
   <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
 </g>
-<text x="132" y="242" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">VdesVessel (Offshore)</text>
+<text x="132" y="242" fill="#0c2d48" font-size="12" font-weight="700" text-anchor="middle">VdesVessel (Offshore)</text>
 
 <!-- Coastal ship -->
 <g transform="translate(484,212) scale(0.95,0.95)">
@@ -97,7 +97,7 @@
   <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
   <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
 </g>
-<text x="484" y="242" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">VdesVessel (Coastal)</text>
+<text x="484" y="242" fill="#0c2d48" font-size="12" font-weight="700" text-anchor="middle">VdesVessel (Coastal)</text>
 
 <!-- Shore station -->
 <g transform="translate(664,190) scale(0.95)">
@@ -108,25 +108,25 @@
   <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
   <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
 </g>
-<text x="698" y="186" fill="#0c2d48" font-size="11" font-weight="700">VdesShoreStation</text>
-<text x="698" y="201" fill="#4b6b82" font-size="9.5">AIS + ASM FATDMA</text>
-<text x="698" y="214" fill="#4b6b82" font-size="9.5">VDE-TER Bulletin</text>
+<text x="686" y="186" fill="#0c2d48" font-size="11" font-weight="700">VdesShoreStation</text>
+<text x="686" y="201" fill="#103550" font-size="11">AIS + ASM FATDMA</text>
+<text x="686" y="214" fill="#103550" font-size="11">VDE-TER Bulletin</text>
 
 <!-- Links -->
 <line x1="150" y1="200" x2="334" y2="124" stroke="#6b46c1" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
-<text x="214" y="156" fill="#5d3f8f" font-size="10" font-weight="700" text-anchor="middle">VDE-SAT Pair A</text>
+<text x="186" y="154" fill="#5d3f8f" font-size="11.5" font-weight="700" text-anchor="middle">VDE-SAT Pair A</text>
 
 <line x1="472" y1="198" x2="378" y2="126" stroke="#6b46c1" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-purple)"/>
-<text x="466" y="158" fill="#5d3f8f" font-size="9.5" font-weight="700" text-anchor="middle">Pair C yields to shore</text>
+<text x="477" y="163" fill="#5d3f8f" font-size="11.5" font-weight="700" text-anchor="middle">Pair C</text>
 
 <line x1="510" y1="208" x2="646" y2="196" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
-<text x="578" y="192" fill="#00776f" font-size="10" font-weight="700" text-anchor="middle">VDE-TER + AIS/ASM</text>
+<text x="578" y="189" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">VDE-TER + AIS/ASM</text>
 
 <line x1="382" y1="120" x2="648" y2="180" stroke="#d98218" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>
-<text x="556" y="140" fill="#ad501d" font-size="10" font-weight="700" text-anchor="middle">Feeder / Ground Pass</text>
+<text x="584" y="143" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">Feeder link</text>
 
 <!-- Bottom strip -->
-<text x="420" y="294" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">One shared VHF front end per vessel — Equipment Coordinator enforces: AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT</text>
-<text x="420" y="311" fill="#4b6b82" font-size="11" text-anchor="middle">All stations share VdesRadioMedium (or VdesSatelliteRadioMedium + WGS84 ECEF) and one common UTC epoch.</text>
+<text x="420" y="294" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">One transmitter per ship · Planning order   AIS › ASM › VDE-TER › VDE-SAT</text>
+<text x="420" y="311" fill="#4b6b82" font-size="12" text-anchor="middle">VdesRadioMedium for local links · VdesSatelliteRadioMedium for satellite passes in WGS84 coordinates</text>
 
 </svg>

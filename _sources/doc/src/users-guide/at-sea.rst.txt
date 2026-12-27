@@ -15,6 +15,12 @@ Which options can you rule out from the geometry alone? For the others,
 list what you would need to know about the equipment, the water and
 the time at which the laboratory needs the reading.
 
+Sound, light and a cable are all possible at this distance. To choose
+among them, check the equipment and installation.
+A vehicle can collect stored data without maintaining that path. The
+marine very high frequency (VHF) radio used above the surface is a poor
+choice for the submerged leg because of attenuation in seawater.
+
 .. _why-change-links-at-the-surface:
 
 Where can each medium reach?
@@ -171,6 +177,9 @@ by sound. Each optical burst takes 0.000768 s at 2.5 W. Its extra
 energy above idle is (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. Predict
 the total by adding two of these increments and one acoustic increment
 to the same 2.70 J. Which cost now dominates?
+
+Of the **4.454 J** total, idle consumption accounts for 2.70 J,
+more than the extra energy of the three transmissions combined.
 
 .. _the-sensor-and-buoy-in-ardora:
 

@@ -31,5 +31,6 @@ var searchData=
   ['vdetermac_28',['VdeTerMac',['../classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#af73eb4dbe43a91b88c9fedb30b6258f4',1,'inet::vdes::ter::VdeTerMac']]],
   ['vdeterprotocol_29',['vdeTerProtocol',['../namespaceinet_1_1vdes_1_1ter.html#a061f828339a77ee1ba6e3c922273b708',1,'inet::vdes::ter']]],
   ['verify_30',['verify',['../classinet_1_1dtn_1_1IBundleSecurity.html#ae6add4fdf805698ace1ff748da472a4e',1,'inet::dtn::IBundleSecurity::verify()'],['../classinet_1_1dtn_1_1BundleSecurity.html#a082fd51b5bad227f88d66d5565fd900c',1,'inet::dtn::BundleSecurity::verify()'],['../classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html#a977bc85cf831c731acd1ca2d5b09a559',1,'inet::vdes::ter::VdeTerMac::BulletinVerifier::verify()']]],
-  ['vessel_31',['vessel',['../namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e',1,'inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}']]]
+  ['vessel_31',['vessel',['../namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e',1,'inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}']]],
+  ['voltage_32',['voltage',['../structobvi_1_1Battery.html#aedf623b2699025ff895fcb69bf69cc2f',1,'obvi::Battery']]]
 ];

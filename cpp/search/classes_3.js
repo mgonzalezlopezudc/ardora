@@ -10,5 +10,6 @@ var searchData=
   ['dtncustodybeacon_7',['DtnCustodyBeacon',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['dtnsubmission_8',['DtnSubmission',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnSubmission.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['dtntransfer_9',['DtnTransfer',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnTransfer.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
-  ['dynamicobservation_10',['DynamicObservation',['../structinet_1_1ais_1_1AisVesselTracker_1_1DynamicObservation.html',1,'inet::ais::AisVesselTracker']]]
+  ['duty_10',['Duty',['../structobvi_1_1Duty.html',1,'obvi']]],
+  ['dynamicobservation_11',['DynamicObservation',['../structinet_1_1ais_1_1AisVesselTracker_1_1DynamicObservation.html',1,'inet::ais::AisVesselTracker']]]
 ];

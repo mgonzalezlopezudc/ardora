@@ -9,7 +9,7 @@ var searchData=
   ['candidatesetevaluatedsignal_6',['candidateSetEvaluatedSignal',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a497d7dbd587c6e2429327b5f05fddbe1',1,'inet::ais::anonymous_namespace{AisMac.cc}']]],
   ['canrelay_7',['canRelay',['../structinet_1_1VbfHop.html#aa30e2c1b853a8811503bbc68ea7d916b',1,'inet::VbfHop']]],
   ['capabilities_8',['capabilities',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMessageSerializer_8cc_03.html#a8f4a8289452c3e15babf4f39eec1a4ab',1,'inet::vdes::sat::anonymous_namespace{VdeSatMessageSerializer.cc}']]],
-  ['capacity_9',['capacity',['../structinet_1_1survey_1_1Battery.html#a6e769adc1e6bdc2ce0ec5e1dd2d77a6d',1,'inet::survey::Battery::capacity'],['../structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Fragment.html#acb13b4c61172c84a0e23c909f504c723',1,'inet::vdes::ter::VdeTerReceiveSession::Fragment::capacity']]],
+  ['capacity_9',['capacity',['../structinet_1_1survey_1_1Battery.html#a6e769adc1e6bdc2ce0ec5e1dd2d77a6d',1,'inet::survey::Battery::capacity'],['../structobvi_1_1Battery.html#a0f33b266098159baaa21a63d028def86',1,'obvi::Battery::capacity'],['../structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Fragment.html#acb13b4c61172c84a0e23c909f504c723',1,'inet::vdes::ter::VdeTerReceiveSession::Fragment::capacity']]],
   ['cargo_10',['cargo',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Vehicle.html#a42bbb91d35eec886b45d8a977dae40a2',1,'inet::anonymous_namespace{CoastalStudy.cc}::Vehicle::cargo'],['../namespaceinet_1_1janus_1_1experiment.html#a854c511ae1eb3b18cae8c1201be2303e',1,'inet::janus::experiment::cargo']]],
   ['carrierepisode_11',['carrierEpisode',['../classinet_1_1AcousticFamaMac.html#aac8267f25ccb93c422ef7cc4e7a4796a',1,'inet::AcousticFamaMac']]],
   ['celsius_12',['CELSIUS',['../classinet_1_1MarineNumericReading.html#ac25e31c066e68a7223d5e909d65c38e2',1,'inet::MarineNumericReading']]],
@@ -66,7 +66,7 @@ var searchData=
   ['controller_63',['controller',['../structinet_1_1vdes_1_1ter_1_1VdeTerAssignment.html#a9a3948a1b9df16ebef4741612ce6c7ef',1,'inet::vdes::ter::VdeTerAssignment']]],
   ['controlpayload_64',['controlPayload',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatMessageSerializer_8cc_03.html#a2ace87ed9b8690aec9375bd51a810430',1,'inet::vdes::sat::anonymous_namespace{VdeSatMessageSerializer.cc}']]],
   ['controlssent_65',['controlsSent',['../classinet_1_1OceanSensor.html#ae4c5aaee8ab1b8a19cc7801882ff9f06',1,'inet::OceanSensor']]],
-  ['conversion_66',['conversion',['../structinet_1_1survey_1_1Battery.html#a62fcdda70d89bb3f02a2fe743eb001b0',1,'inet::survey::Battery']]],
+  ['conversion_66',['conversion',['../structinet_1_1survey_1_1Battery.html#a62fcdda70d89bb3f02a2fe743eb001b0',1,'inet::survey::Battery::conversion'],['../structobvi_1_1Budget.html#aa18666623b7287bf0d09637d2adc6955',1,'obvi::Budget::conversion']]],
   ['coordinatesystem_67',['coordinateSystem',['../classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#a765dc7b7541d46ec37cc0b5257c5819d',1,'inet::physicallayer::SphericalEarthDiffractionPathLoss']]],
   ['corruptgrantidentitysignal_68',['corruptGrantIdentitySignal',['../namespaceinet_1_1anonymous__namespace_02AcousticFamaMac_8cc_03.html#a61c9e6b024f7c438fd949392abe431f3',1,'inet::anonymous_namespace{AcousticFamaMac.cc}']]],
   ['cosine_69',['cosine',['../classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html#a2ab6d76ab34aeedf1af2d9aee26df090',1,'inet::visualizer::MaritimeCanvasVisualizer']]],
@@ -90,6 +90,7 @@ var searchData=
   ['ctsscheduled_87',['ctsScheduled',['../structinet_1_1AcousticFamaMac_1_1Grant.html#ad7db3030e23f8804181f0c41ecd3736c',1,'inet::AcousticFamaMac::Grant']]],
   ['currentdecaydepth_88',['currentDecayDepth',['../classinet_1_1OceanCurrentMobility.html#abd35baeaad7b88f50028854ca3ad0f9c',1,'inet::OceanCurrentMobility']]],
   ['currentstep_89',['currentStep',['../classinet_1_1MaritimeCoSimulationCoordinator.html#aa93aa0760d7ef57e072369103a10d3b2',1,'inet::MaritimeCoSimulationCoordinator']]],
-  ['cycle_90',['cycle',['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Load.html#a4c3cd645f83479f0d24bc7876276a8e1',1,'inet::anonymous_namespace{Fleet.cc}::Load::cycle'],['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job.html#a2fff90e418487aba3ec0823017bee56f',1,'inet::anonymous_namespace{Fleet.cc}::Job::cycle'],['../namespaceinet_1_1autonomy.html#a1faedbb46f45d4ac85992936b480735f',1,'inet::autonomy::cycle']]],
-  ['cyclicframe_91',['cyclicFrame',['../structinet_1_1vdes_1_1ter_1_1VdeTerSlot.html#a2ba15ec8f4118b4df4d35c90c4e9dbfe',1,'inet::vdes::ter::VdeTerSlot']]]
+  ['cutoff_90',['cutoff',['../structobvi_1_1Battery.html#a8b6cb0cd912bbfd8a5ff64b9db4db829',1,'obvi::Battery']]],
+  ['cycle_91',['cycle',['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Load.html#a4c3cd645f83479f0d24bc7876276a8e1',1,'inet::anonymous_namespace{Fleet.cc}::Load::cycle'],['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job.html#a2fff90e418487aba3ec0823017bee56f',1,'inet::anonymous_namespace{Fleet.cc}::Job::cycle'],['../namespaceinet_1_1autonomy.html#a1faedbb46f45d4ac85992936b480735f',1,'inet::autonomy::cycle']]],
+  ['cyclicframe_92',['cyclicFrame',['../structinet_1_1vdes_1_1ter_1_1VdeTerSlot.html#a2ba15ec8f4118b4df4d35c90c4e9dbfe',1,'inet::vdes::ter::VdeTerSlot']]]
 ];

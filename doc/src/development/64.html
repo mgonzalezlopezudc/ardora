@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="implementing-a-medium-access-protocol">
 <h1>64. Implementing a medium access protocol<a class="headerlink" href="#implementing-a-medium-access-protocol" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/slot-timing.webp"><img alt="A research buoy listens to a pair of underwater beacons, one transmitting while the other waits." class="chapter-art" src="../../../_images/slot-timing.webp" style="width: 100%;" />
+</a>
 <p>Build the policy in stages. Select a boundary, decide whether to transmit,
 then allow INET’s radio to transmit the queued frame. The tracked reference is
 <code class="docutils literal notranslate"><span class="pre">src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc</span></code>. Its base

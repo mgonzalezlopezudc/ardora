@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="selecting-among-multiple-communication-technologies">
 <h1>42. Selecting among multiple communication technologies<a class="headerlink" href="#selecting-among-multiple-communication-technologies" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/selection.webp"><img alt="An underwater vehicle faces an instrument with an optical port and an acoustic transducer amid drifting particles." class="chapter-art" src="../../../_images/selection.webp" style="width: 100%;" />
+</a>
 <p>A vehicle can send the same record by sound or light. The acoustic
 link succeeds more often in the model. The optical transmitter needs
 less energy. Which would you choose for a battery-powered survey?
@@ -830,6 +833,17 @@ a positive history limit and record lifetime.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code>, start with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code>
 for one satellite transfer. Then run <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> to see what
 happens when a second reading arrives while the first is in flight.
+From an activated release environment, keep the captures together in
+a fresh directory:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd showcases/maritimegatewayvde/adaptive
+results=$(mktemp -d); echo "$results"
+for cfg in ShoreSat WeightedEnergy; do
+    ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+done
+</pre></div>
+</div>
+<p>The recorder writes <code class="docutils literal notranslate"><span class="pre">ShoreSat.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code> in that
+directory, alongside the simulation results.
 Read the <code class="docutils literal notranslate"><span class="pre">ready_mask</span></code> column of the gateway’s <code class="docutils literal notranslate"><span class="pre">handoff</span></code> rows. Add
 1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
 7 means all three are locally ready. The deadline check comes next.</p>

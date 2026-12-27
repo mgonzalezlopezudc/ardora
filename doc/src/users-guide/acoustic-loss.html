@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-acoustic-propagation">
 <h1>14. Underwater acoustic propagation<a class="headerlink" href="#underwater-acoustic-propagation" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/acoustic-loss.webp"><img alt="Spreading sound fronts fade between a yellow acoustic beacon and a distant receiver in open water." class="chapter-art" src="../../../_images/acoustic-loss.webp" style="width: 100%;" />
+</a>
 <p>Sound spreads as it travels and water absorbs some of its energy. A
 loss budget predicts the received level along a specified path. It does
 not determine whether the modem decodes the resulting frame.</p>
@@ -745,7 +748,10 @@ at 12 kHz over 1 km. With <span class="math notranslate nohighlight">\(k=1.5\)</
 costs 45 dB. Absorption adds about 1.645 dB/km over 999 m, giving
 <strong>46.64 dB</strong> in total (46.6 dB on the display). Doubling the distance adds about 4.52 dB of
 spreading and another 1.645 dB of absorption. Which term would you
-expect to dominate after several more doublings?</p>
+expect to dominate after several more doublings?
+At a fixed frequency, absorption loss in decibels grows linearly with
+distance. Spreading loss grows logarithmically, so absorption eventually
+dominates if the same model still applies at that range.</p>
 <p>Keep the carrier at 12 kHz. Change only the distance from 1,000 to
 2,000 m, then restore it. Record the transmission loss and travel time
 separately. We will return to the noise controls in <a class="reference internal" href="ocean-noise.html"><span class="doc">16. Ambient noise and interference</span></a>.</p>

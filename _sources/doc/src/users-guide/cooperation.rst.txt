@@ -1,6 +1,11 @@
 35. Cooperation between underwater vehicles
 ===========================================
 
+.. image:: ../chapter-art/users-guide/cooperation.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Three autonomous vehicles exchange acoustic signals above a rocky shelf before separating to explore.
+
 A fleet can agree on the rules and still disagree about the information
 it has received. Before accepting a task assignment, reconstruct each
 vehicle's received bid set at its decision time. A count of three

@@ -142,6 +142,7 @@ var searchData=
   ['rows_139',['rows',['../classinet_1_1CooperativeFleetTaskApp.html#a931a486edda776d02d168a8a6f831d65',1,'inet::CooperativeFleetTaskApp::rows'],['../structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a79bfb14f023e491496c00d97a1b9029a',1,'inet::vdes::sat::VdeSatDataSession::rows'],['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html#ab7e2c4522b616742e6fb99738dd7c26a',1,'inet::physicallayer::AcousticChannelData::LoadLimits::rows']]],
   ['rq_140',['RQ',['../namespaceinet_1_1maritimeradio.html#a2ea2eea16582cb2e63988278c34a8671',1,'inet::maritimeradio']]],
   ['rtsslot_141',['rtsSlot',['../structinet_1_1AcousticFamaMac_1_1Grant.html#a735303086d3002183a1f7ca5c9cb8a6b',1,'inet::AcousticFamaMac::Grant']]],
-  ['rx_142',['rx',['../structobv_1_1Link.html#aab20423bd244df69343ca5efd9273481',1,'obv::Link::rx'],['../structobv_1_1channel__detail_1_1Event.html#a480248b5d580ed0e01f26f10a1d67283',1,'obv::channel_detail::Event::rx']]],
-  ['ry_143',['ry',['../structobv_1_1Link.html#a372afc7a58f015b2bd1b98194307d7c6',1,'obv::Link::ry'],['../structobv_1_1channel__detail_1_1Event.html#a20b0b8997fbead6d6641be86d8eb22e6',1,'obv::channel_detail::Event::ry']]]
+  ['running_142',['running',['../structobvi_1_1Battery.html#a28202e5f6fa4d5f8bc3cc11af53d79c8',1,'obvi::Battery']]],
+  ['rx_143',['rx',['../structobv_1_1Link.html#aab20423bd244df69343ca5efd9273481',1,'obv::Link::rx'],['../structobv_1_1channel__detail_1_1Event.html#a480248b5d580ed0e01f26f10a1d67283',1,'obv::channel_detail::Event::rx']]],
+  ['ry_144',['ry',['../structobv_1_1Link.html#a372afc7a58f015b2bd1b98194307d7c6',1,'obv::Link::ry'],['../structobv_1_1channel__detail_1_1Event.html#a20b0b8997fbead6d6641be86d8eb22e6',1,'obv::channel_detail::Event::ry']]]
 ];

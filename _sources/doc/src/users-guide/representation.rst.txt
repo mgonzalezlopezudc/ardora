@@ -1,6 +1,11 @@
 38. Marine observations and their representation
 ================================================
 
+.. image:: ../chapter-art/users-guide/representation.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: An oceanographer inspects a caged temperature probe on a research vessel, with a buoy and coast station beyond.
+
 A buoy receives a temperature reading by sound and sends it on by
 radio. The coast station puts the reading in a new UDP datagram.
 A survey vessel later arrives with a stored copy of the same reading.

@@ -35,8 +35,9 @@ Optical direct beam
 
 At distance :math:`d`, extinction coefficient :math:`c_e` in m⁻¹ gives
 power factor :math:`e^{-c_e d}` and loss :math:`4.343c_e d` dB. For a
-uniform beam with half-angle :math:`\theta`, solid angle
-:math:`\Omega=2\pi(1-\cos\theta)` and a small facing aperture :math:`A`,
+beam with power uniform per unit solid angle, half-angle :math:`\theta`,
+solid angle :math:`\Omega=2\pi(1-\cos\theta)` and a small facing aperture
+:math:`A`,
 
 .. math::
 

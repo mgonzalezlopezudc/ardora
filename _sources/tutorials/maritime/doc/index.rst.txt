@@ -259,11 +259,11 @@ with a 2 s age limit. Which of the three readings will disappear?
 
 .. figure:: queue-deadlines.svg
    :width: 100%
-   :alt: With five seconds between submissions the buoy sends at 1.193, 6.193 and 11.193 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.193 s.
+   :alt: With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s.
 
-   Each row starts when a sample is taken. Follow the second row in
-   each panel. Its deadline comes 193 ms before the next transmission
-   opportunity. The buoy discards it without using that opportunity.
+   Follow record 1 in both panels. In A the buoy sends it at 6.1935 s.
+   In B it expires at 6 s, about 193.5 ms before the next opportunity.
+   The green dots mark submissions by the buoy.
 
 With the original 20 s limit all three readings arrive. With the
 short limit the first reading leaves immediately at 1.1935 s. The

@@ -1,6 +1,11 @@
 18. Underwater optical communications
 =====================================
 
+.. image:: ../chapter-art/users-guide/optical.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A blue-green optical beam crosses clear water from a seabed transmitter to a vehicle’s receiver.
+
 Light can carry short, fast underwater transfers, but water clarity and
 pointing determine whether a receiver sees the beam. Calculate extinction
 and geometry separately before choosing a sensitivity threshold.
@@ -87,9 +92,9 @@ describes the spreading of power with range. The flat circle in the
 previous calculation helped us test whether the receiver was inside
 the beam.
 
-For a uniform beam and a small, directly facing aperture of area
-:math:`A`, the receiver collects a fraction :math:`A/(\Omega d^2)`
-of the surviving power. In the far field used here,
+If the transmitter distributes power uniformly per unit solid angle,
+a small, directly facing aperture of area :math:`A` collects approximately
+:math:`A/(\Omega d^2)` of the surviving power. In the far field used here,
 
 .. math::
 

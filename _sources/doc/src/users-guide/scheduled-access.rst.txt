@@ -1,6 +1,11 @@
 23. Reservation protocols and scheduled access
 ==============================================
 
+.. image:: ../chapter-art/users-guide/scheduled-access.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: Three seabed stations share a receiver beneath a surface buoy, with only one transmitting.
+
 A clock and a reservation solve different problems. A common clock tells
 stations where boundaries lie. An assignment tells one station that a
 particular opportunity belongs to it. Neither guarantees reception if

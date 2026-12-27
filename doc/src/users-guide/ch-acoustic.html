@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -702,10 +703,10 @@
 <span id="ug-cha-acoustic"></span><span id="acoustic-and-optical-links"></span><h1>17. Acoustic modems and packet reception<a class="headerlink" href="#acoustic-modems-and-packet-reception" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-acoustic.webp"><img alt="A seabed instrument sends sound and light to a vehicle." class="chapter-art" src="../../../_images/ch-acoustic.webp" style="width: 100%;" />
 </a>
-<p>A communication link must carry a whole frame, not just its leading
-edge. In the sketch, at 1 s a seabed sensor starts sending a 72-byte reading. A buoy
-150 m overhead begins to hear it at 1.100 s, but cannot yet read the
-complete message because most of it is still leaving the sensor.</p>
+<p>At 1 s a seabed sensor starts sending a 72-byte reading. A buoy
+150 m overhead begins to hear it at 1.100 s. How long must the
+buoy wait for the rest of the message? At that instant the sensor
+has only just finished sending the preamble.</p>
 <section id="transmission-time-and-propagation-delay">
 <h2>Transmission time and propagation delay<a class="headerlink" href="#transmission-time-and-propagation-delay" title="Link to this heading">¶</a></h2>
 <p><strong>Propagation delay</strong> is the time a signal takes to travel between
@@ -833,39 +834,40 @@ For three states the calculation is
 Use the electrical power drawn by the modem. The acoustic power
 emitted into the water describes the signal reaching other nodes.</p>
 </section>
-<section id="choose-a-reception-model">
-<h2>Choose a reception model<a class="headerlink" href="#choose-a-reception-model" title="Link to this heading">¶</a></h2>
-<p>A sensitivity threshold can rule out a weak signal, while an SNIR
-threshold adds a rule for noise and interference. A packet error rate
-(PER) table instead gives a probability of failure under specified
-conditions. None of these alone reconstructs a waveform or guarantees
-that an unrepresented modem would perform the same way. Match the
-receiver model to the question your simulation asks:</p>
+<section id="what-determines-whether-the-packet-arrives-intact">
+<h2>What determines whether the packet arrives intact?<a class="headerlink" href="#what-determines-whether-the-packet-arrives-intact" title="Link to this heading">¶</a></h2>
+<p>A signal can reach the buoy and still be too weak to decode.
+Even a strong signal can be lost when another transmission
+overlaps it. The <strong>signal-to-noise-and-interference ratio</strong> (SNIR)
+compares the wanted signal power with the combined power of noise
+and interference. A receiver can use a threshold on that ratio
+or use it to look up a packet error rate (PER).</p>
 <figure class="align-center" id="id4">
-<a class="reference internal image-reference" href="../../../_images/acoustic-model-selection.svg"><img alt="Two-column selection diagram pairing analytical, imported stationary, and mobile/BELLHOP channel models with dimensional threshold, fixed modem timing, and sampled PER reception models." src="../../../_images/acoustic-model-selection.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/acoustic-model-selection.svg"><img alt="Three ways to obtain the channel gain and delay, alongside examples of threshold reception, fixed modem airtime and a packet error table." src="../../../_images/acoustic-model-selection.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">How ARDORA composes underwater acoustic experiments: pick a channel model
-for gain, delay, and noise (left), then pair it with the reception model
-that matches your study’s fidelity needs (right).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Start on the left. Where will the gain and travel time come
+from? Then look on the right. Do you need to predict decoding
+or to reproduce the time a particular modem occupies the channel?</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<ul class="simple">
-<li><p><strong>Sensitivity and interference studies:</strong> Use the dimensional threshold
-receiver (<code class="docutils literal notranslate"><span class="pre">AcousticThreshold</span></code>). Before tuning SNIR thresholds, verify that
-the transmitted signal band actually overlaps the receiver’s listening band.</p></li>
-<li><p><strong>Fixed modem timing studies:</strong> Run
-<code class="docutils literal notranslate"><span class="pre">Quiet</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmodems</span></code>. The 32-byte modem service occupies
-3.9 s on the channel, while the cycle initiation interval sits outside that
-packet duration. A timing model alone isolates latency and scheduling; it
-makes no claim about bit-error probability.</p></li>
-<li><p><strong>Sampled packet error rates (PER):</strong> Use <code class="docutils literal notranslate"><span class="pre">AcousticPer</span></code> with a matched
-profile and empirical or synthetic PER lookup table, or use
-<code class="docutils literal notranslate"><span class="pre">AcousticChannelImportPer</span></code> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium.html">ImportedAcousticPerMedium</a>) to combine
-imported channels with table-driven PER sampling. Always verify that frame
-length, center frequency, bandwidth, profile ID, and the chosen SNIR
-statistic (frame-mean vs. frame-minimum SNIR) match the table’s definition.</p></li>
-</ul>
+<p><strong>To study interference</strong>, start with <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver.html">AcousticReceiver</a>.
+First check that the signal falls in the listening band and meets
+the sensitivity requirement. Then compare its SNIR with the
+decoding threshold. A separate energy threshold determines when
+the receiver reports a busy channel. Hearing activity and decoding
+a packet are two different decisions.</p>
+<p><strong>To study scheduling</strong>, run <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmodems</span></code>.
+The <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a> example occupies the channel for
+3.9 s per 32-byte service unit. The interval between the starts
+of successive modem cycles is a separate setting. Knowing the
+airtime alone tells us nothing about the chance of a decoding error.</p>
+<p><strong>To study the probability of loss</strong>, use <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a>
+with <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>. For a replayed channel, see
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium.html">ImportedAcousticPerMedium</a>. Match the frame length, centre
+frequency, bandwidth and profile ID to the PER table. Check whether
+it expects the minimum or the mean SNIR over the frame. A short
+burst of interference can lower the minimum much more than the mean.</p>
 <p>Follow the <a class="reference internal" href="../researchers-guide/validation.html"><span class="doc">receiver validation guide</span></a> or run <code class="docutils literal notranslate"><span class="pre">SyntheticPer01</span></code> in
 <code class="docutils literal notranslate"><span class="pre">tests/validation/acoustic</span></code>. Read <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">failures</span></code> and <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">attempts</span></code>
 on <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code>. Run 0 (seed 42) gives 1,022 failures in 10,000
@@ -1005,7 +1007,7 @@ across the frame and no access wait. Next, compare light in
 <li><a class="reference internal" href="#acoustic-links-in-ardora">Acoustic links in ARDORA</a></li>
 <li><a class="reference internal" href="#two-hosts-on-one-medium">Two hosts on one medium</a></li>
 <li><a class="reference internal" href="#measuring-the-cost-of-the-second-preamble">Measuring the cost of the second preamble</a></li>
-<li><a class="reference internal" href="#choose-a-reception-model">Choose a reception model</a></li>
+<li><a class="reference internal" href="#what-determines-whether-the-packet-arrives-intact">What determines whether the packet arrives intact?</a></li>
 <li><a class="reference internal" href="#can-the-modem-still-use-the-last-report">Can the modem still use the last report?</a></li>
 <li><a class="reference internal" href="#how-much-time-does-another-exchange-cost">How much time does another exchange cost?</a></li>
 <li><a class="reference internal" href="#check-your-calculation">Check your calculation</a></li>

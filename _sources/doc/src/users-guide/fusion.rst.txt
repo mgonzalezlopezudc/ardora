@@ -1,6 +1,11 @@
 32. Dead reckoning and sensor fusion
 ====================================
 
+.. image:: ../chapter-art/users-guide/fusion.webp
+   :class: chapter-art
+   :width: 100%
+   :alt: A glider drifts across a current while an acoustic beacon sends a new position reference.
+
 A vehicle keeps moving while it waits for acoustic replies. A position
 fix becomes stale unless some estimate of motion advances it. The model
 can then use a new range or depth observation to correct the prediction.

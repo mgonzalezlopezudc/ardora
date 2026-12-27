@@ -411,6 +411,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryvi/doc/index.html">What happens when the batteries run low?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -700,6 +701,8 @@
         <article role="main" id="furo-main-content">
           <section id="localization-from-multiple-measurements">
 <h1>31. Localization from multiple measurements<a class="headerlink" href="#localization-from-multiple-measurements" title="Link to this heading">¶</a></h1>
+<a class="chapter-art reference internal image-reference" href="../../../_images/localization.webp"><img alt="An underwater vehicle hovers among four acoustic reference stations at different heights." class="chapter-art" src="../../../_images/localization.webp" style="width: 100%;" />
+</a>
 <p>Each measured range constrains a vehicle to a sphere around a surveyed
 anchor. With multiple anchors, the position estimate is a point that best
 agrees with the spheres. Measurement errors generally prevent a perfect
@@ -715,13 +718,14 @@ surveyed anchors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</sp
 the position satisfies</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4\]</div>
+\[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N, \quad N \ge 4.\]</div>
 </div>
 <p>Why use four noncoplanar anchors? A point and its reflection across
 the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. If the
-vehicle moves between replies, the ranges may describe different
-positions. Test the geometry first, then introduce motion.</p>
+anchor outside that plane distinguishes the two positions. This assumes
+the anchor coordinates and ranges are known. With noisy measurements,
+look for a best fit. If the vehicle moves between replies, the ranges may
+describe different positions. Test the geometry first, then introduce motion.</p>
 <p>The resulting position estimate is called a <strong>fix</strong>.
 Even four anchors can give a poor fix. Picture all four nearly
 overhead. Moving sideways changes their ranges very little, so a small

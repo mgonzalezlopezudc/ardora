@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['gain_0',['gain',['../namespaceobv_1_1channel__detail.html#a955c7e9d3baf5b5d58d17b3c115673b9',1,'obv::channel_detail']]],
+  ['gain_0',['gain',['../structobvi_1_1Environment.html#a5a100e826935f26f403d89c7a5ac0317',1,'obvi::Environment::gain(int site, double range) const'],['../structobvi_1_1Environment.html#a0749b508d2d805914af4b077a239659e',1,'obvi::Environment::gain(int site, double range, double vertical) const'],['../namespaceobv_1_1channel__detail.html#a955c7e9d3baf5b5d58d17b3c115673b9',1,'obv::channel_detail::gain()']]],
   ['gainat_1',['gainAt',['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#a9b50d4fe8eec5d4d7cbe525d0dddc622',1,'inet::physicallayer::AcousticChannelData::Dataset']]],
   ['gateway_2',['gateway',['../namespaceinet_1_1traffic.html#a8e044f744fdc47e9d9d3cd6d8cfef80c',1,'inet::traffic']]],
   ['geometry_3',['Geometry',['../classinet_1_1physicallayer_1_1OpticalPathLoss_1_1Geometry.html#addfeff0aed179335a22ef948c680c4b4',1,'inet::physicallayer::OpticalPathLoss::Geometry']]],

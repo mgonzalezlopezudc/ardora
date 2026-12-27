@@ -9,7 +9,7 @@ var searchData=
   ['sensor_6',['Sensor',['../structobv_1_1Sensor.html',1,'obv']]],
   ['service_7',['Service',['../structobv_1_1Service.html',1,'obv']]],
   ['servicedecision_8',['ServiceDecision',['../structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html',1,'inet::MarineMultiBearerGateway']]],
-  ['shore_9',['Shore',['../structobv_1_1Shore.html',1,'obv']]],
+  ['shore_9',['Shore',['../structobv_1_1Shore.html',1,'obv::Shore'],['../structobvi_1_1Shore.html',1,'obvi::Shore']]],
   ['signalepenergyconsumer_10',['SignalEpEnergyConsumer',['../classinet_1_1power_1_1SignalEpEnergyConsumer.html',1,'inet::power']]],
   ['simplemodule_11',['SimpleModule',['../classSimpleModule.html',1,'']]],
   ['singlerepeat_12',['SingleRepeat',['../structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html',1,'inet::janus::JanusMac']]],

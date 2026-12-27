@@ -20,7 +20,7 @@ var searchData=
   ['cobject_17',['cObject',['../classcObject.html',1,'']]],
   ['conflict_18',['Conflict',['../structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1Conflict.html',1,'inet::vdes::VdesTransmissionCoordinator']]],
   ['constantspeedpropagation_19',['ConstantSpeedPropagation',['../classConstantSpeedPropagation.html',1,'']]],
-  ['contact_20',['Contact',['../structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html',1,'inet::dtn::BundleContactRouting::Contact'],['../structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Contact.html',1,'inet::visualizer::MaritimeCanvasVisualizer::Contact'],['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1Contact.html',1,'inet::visualizer::MaritimeOsgVisualizer::Contact']]],
+  ['contact_20',['Contact',['../structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html',1,'inet::dtn::BundleContactRouting::Contact'],['../structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Contact.html',1,'inet::visualizer::MaritimeCanvasVisualizer::Contact'],['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1Contact.html',1,'inet::visualizer::MaritimeOsgVisualizer::Contact'],['../structobvi_1_1Contact.html',1,'obvi::Contact']]],
   ['control_21',['Control',['../structinet_1_1ocean_1_1Control.html',1,'inet::ocean']]],
   ['cooperativeavoidanceapp_22',['CooperativeAvoidanceApp',['../classinet_1_1CooperativeAvoidanceApp.html',1,'inet']]],
   ['cooperativedockapp_23',['CooperativeDockApp',['../classinet_1_1CooperativeDockApp.html',1,'inet']]],

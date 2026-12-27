@@ -114,7 +114,8 @@ jobs:
             /*
             !/doc/*
             /doc/project/enforcement/models.py
-            !/audit/
+            !/audit/*
+            /audit/ocean/iv/window/sites.csv
             !/plan/
       - uses: actions/checkout@v6
         id: tools

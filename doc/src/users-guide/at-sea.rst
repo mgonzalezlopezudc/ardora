@@ -1,177 +1,231 @@
-Communication above and below the waterline
-===========================================
+.. _communication-above-and-below-the-waterline:
+
+3. Choosing a communication medium
+==================================
 
 .. image:: ../chapter-art/users-guide/at-sea.webp
    :class: chapter-art
    :width: 100%
    :alt: A fishing boat broadcasts its position above a seabed sensor. The radio signal stays above the waterline.
 
-From the deck you can hear ships several kilometres away on the radio. A
-temperature sensor is just 15 metres below the hull, well beyond the reach
-of that same radio. How do you get a reading across those last few metres?
+The observatory needs a seabed reading at shore. A buoy floats 20 m
+horizontally from the instrument, which is 15 m below the surface.
+Would you use radio, sound, light, a cable or a visiting vehicle?
+Which options can you rule out from the geometry alone? For the others,
+list what you would need to know about the equipment, the water and
+the time at which the laboratory needs the reading.
 
-The instrument can send a sound pulse, flash a light or wait for a vehicle
-to collect the reading. For the acoustic link, a side view of the sensor
-and buoy gives you enough information to predict the travel time. To
-predict when the buoy can forward the packet, you also need to know how
-long the sensor takes to send it.
+.. _why-change-links-at-the-surface:
 
-Why change links at the surface?
---------------------------------
+Where can each medium reach?
+----------------------------
 
-The ship's antenna sends electromagnetic waves through air. Seawater
-conducts electricity. At the very high frequencies (VHF) used by
-marine radio, currents induced in the water dissipate energy rapidly.
-The instrument needs another way to reach the surface.
+The surface divides two very different paths. Marine very high frequency
+(VHF) radio can connect a vessel or buoy to a coastal station through
+open air. Seawater conducts electricity and attenuates that same radio
+signal rapidly, so the submerged instrument needs another path. This
+observation concerns VHF in seawater, not every possible radio frequency.
 
-Imagine recovering that temperature reading. A **mooring** holds the
-instrument in place with a line and an anchor. You could run a cable
-up the line to a buoy. But what if the crew also needs readings from
-a vehicle that swims freely past the mooring?
+.. _what-happens-above-the-surface:
 
-Three ways to cross the water
------------------------------
+A **gateway** can bridge the two paths. For example, a buoy receives
+sound through a submerged transducer, then forwards the reading by
+radio through an antenna above the waves. Forwarding introduces its own
+waiting time and energy cost. A radio path to shore also needs suitable
+antennas and coverage, or an available satellite contact.
 
-**Sound carries a pressure disturbance.** A transmitting transducer
-vibrates the water. A hydrophone, the underwater counterpart of a
-microphone, converts pressure fluctuations back into an electrical
-signal. A buoy can carry a hydrophone below the surface and a radio
-antenna above the waves. It acts as a **gateway** when it takes the
-reading out of one packet and sends it on using another service.
+.. _three-ways-to-cross-the-water:
 
-Sound can reach far enough for widely separated instruments to talk.
-The price is time. At 1,500 m/s a signal takes one second to travel
-1.5 km. Even an instantaneous reply would take another second to come
-back. A distant transmitter can therefore be active while the local
-hydrophone still hears silence. Remember this when you meet
-:doc:`carrier sensing <ch-underwater>`.
+.. list-table:: Choices for carrying a reading
+   :header-rows: 1
+   :widths: 23 38 39
 
-**Light can move many bits during a short encounter.** Water passes
-some wavelengths more readily than others. In clear water a blue-green
-beam can carry a burst of data to a nearby vehicle. Suspended particles
-scatter light out of the beam, and a pitching vehicle can turn its
-receiver away. A beam wide enough to tolerate more pointing error
-spreads the same power over a larger area. A vehicle might use sound to
-arrange a rendezvous and light to download a stored survey. See the
-`Woods Hole hybrid modem demonstration
+   * - Medium
+     - When to use it
+     - What can limit it
+   * - Sound
+     - Separated underwater nodes
+     - Travel time, noise and listening energy
+   * - Light
+     - Fast transfers at close range
+     - Water clarity and alignment
+   * - Cable
+     - Fixed sites needing continuous access
+     - Installation and maintenance
+   * - Vehicle
+     - Stored data that can wait
+     - Time between visits
+   * - Radio
+     - Above the surface
+     - Coverage and channel access
+
+A mooring is a line and anchor that hold an instrument in place. A cable
+can follow that line to a buoy, but it does not follow a freely moving
+vehicle. An autonomous underwater vehicle, or **AUV**, can instead
+collect readings and surface. If it visits hourly, a reading sampled just
+after departure waits nearly an hour. Doubling a download rate that
+already empties the queue in seconds changes that wait very little.
+
+Sound and light make different compromises. A transducer launches a
+pressure disturbance that a submerged receiver detects. At an assumed
+1,500 m/s, sound takes one second to travel 1.5 km. Light can carry a
+fast burst over a nearby path, but suspended particles scatter it and
+movement can turn the receiver out of the beam. A wider beam tolerates
+more pointing error while spreading the transmitted power over a larger
+area. A hybrid system can use sound to arrange a rendezvous and light
+to transfer data. The `Woods Hole hybrid modem demonstration
 <https://www.whoi.edu/press-room/news-release/nereus-optical-modem/>`_
-for an example at sea.
+illustrates this idea at sea.
 
-**A vehicle can carry the bits itself.** An autonomous underwater
-vehicle (AUV) can collect readings, store them and surface later to
-transmit by radio. Imagine that it visits every hour and empties the
-sensor's queue in seconds. A sample taken just after departure waits
-almost an hour. Even doubling the download rate would barely change
-its age at shore. Moving the visit closer to sampling time could.
+.. _read-a-cross-section-of-the-sea:
 
-Read a cross-section of the sea
--------------------------------
+How long is the underwater path?
+---------------------------------
 
-A chart gives horizontal position. Sound travels in three dimensions.
-In the tutorial the buoy is 20 m from the sensor horizontally and the
-sensor sits 15 m below the surface. The straight path is the hypotenuse
-of a right triangle, so its **slant range** is
-:math:`\sqrt{20^2 + 15^2} = 25` m.
+A chart shows horizontal separation, but the sound travels in three
+dimensions. With 20 m horizontally and 15 m vertically, the straight
+line or **slant range** is :math:`\sqrt{20^2 + 15^2} = 25` m.
 
 .. figure:: slant-range.svg
    :width: 100%
    :alt: A 20 m horizontal separation and a 15 m depth difference give 25 m slant range. Moving directly over the sensor leaves a 15 m vertical link.
 
-   Move the buoy directly over the sensor. On a chart the markers now
-   coincide. In the water the signal still travels for 10 ms at 1,500 m/s.
+   The cross-section is a right triangle. Even directly overhead, the
+   buoy is 15 m from the sensor.
 
-Depth increases downwards. With the vertical axis pointing up, depth
-equals the surface height minus the instrument's height. A seabed map
-gives **bathymetry**, the shape of the bottom. Over a 40 m bottom an AUV
-at 15 m depth has 25 m of clearance directly below it. Hold depth
-constant as the bottom rises to 20 m and only 5 m remain. A controller
-following the bottom would have to change depth.
+At 1,500 m/s the 25 m path takes 16.7 ms. Moving the buoy overhead
+reduces the travel time to 10 ms, a saving of 6.7 ms. This straight-line
+estimate does not account for sound bending as its speed changes with
+depth or for reflected paths. The :doc:`acoustic link chapter
+<ch-acoustic>` explains those models.
 
-The straight line is a first estimate. Temperature and pressure change
-sound speed with depth, bending the path. Reflections from the surface
-and seabed can bring several copies of a signal to one hydrophone.
-The :doc:`link chapter <ch-acoustic>` explains which of
-these effects enter a simulation.
+Will enough signal reach the receiver?
+--------------------------------------
 
-Propagation time and frame duration
------------------------------------
+Distance affects more than travel time. **Spreading** distributes
+energy over a growing wavefront. **Absorption** removes energy along
+the path. A receiver must then detect and decode the remaining signal.
+The receiver in our example will only attempt reception above a
+chosen threshold. A burst that clears the threshold can still be lost
+to interference.
 
-Predict the first result of the tutorial. Suppose the sensor starts a
-frame at 1 s. The sound takes 25 / 1,500 = 0.0167 s to travel to the
-buoy. That puts the **start** of reception at 1.0167 s. The receiver
-still needs the rest of the frame.
+For an illustrative acoustic link, use the same simplified loss model
+as :doc:`ch-acoustic`. Measure distances from a 1 m reference, choose
+spreading factor 1.5 and assume 12 kHz sound. At 1 km, spreading costs
+:math:`10(1.5)\log_{10}(1000/1) = 45` dB. The model's absorption
+coefficient is about 1.645 dB/km, adding 1.64 dB over the 999 m beyond
+the reference. Total loss is approximately **46.64 dB**.
 
-* The application supplies 48 bytes. The simulated protocols and modem
-  add 63 bytes. Sending 111 × 8 bits at 10,000 bit/s takes 88.8 ms.
-* A 100 ms preamble lets the receiver detect and synchronize with the
-  transmission. The transmitter occupies the channel for 188.8 ms.
-* The trailing edge takes the same 16.7 ms to travel. The complete
-  frame arrives at about **1.2055 s**, a delay of **205.5 ms**.
+Suppose the received signal at the reference distance is -40 dBm in
+this model. Subtracting the loss gives **-86.64 dBm** at 1 km. A
+receiver with a -90 dBm sensitivity has 3.36 dB of power margin. A
+-80 dBm sensitivity fails this check by 6.64 dB. These values are
+illustrative model powers. The unit dBm refers to a milliwatt. An
+acoustic source level given in decibels relative to a pressure needs
+a conversion before it can enter this calculation. The reference
+power and spreading factor here are assumptions.
 
-.. figure:: arrival.svg
-   :width: 100%
-   :alt: The sensor sends a preamble from 0 to 100 ms and frame bits until 188.8 ms. Both intervals shift by 16.7 ms at the buoy, ending at 205.5 ms.
+At 2 km, the same model adds about 4.52 dB of spreading and 1.65 dB
+of absorption. The predicted power falls to about -92.81 dBm, below
+both thresholds. A threshold crossing can turn a longer delay into a
+missing packet. Noise, interference, multipath and decoding requirements
+can still prevent reception above the threshold. For the equations and
+model boundaries see :doc:`ch-acoustic`.
 
-   Times are relative to the start of transmission. The sensor is still
-   sending when the buoy begins receiving. Add the travel time once to
-   the total time on the channel.
+.. _propagation-time-and-frame-duration:
 
-.. admonition:: Moving the buoy or increasing the bit rate
+What costs energy and time?
+---------------------------
 
-   Which change saves more time here? Moving directly overhead saves
-   6.7 ms. Doubling the bit rate saves 44.4 ms if the preamble stays
-   fixed. Neither change could save a second on this link. If you see a
-   delay of several seconds, look for a queue, a retry or a longer path.
+A bit rate tells us how quickly the modem sends frame bits, not how
+quickly the application receives a reading. A preamble helps a receiver
+detect and synchronize with the transmission. Headers add bits to the
+application payload. Travel time, waiting and retries can add further
+delay.
 
-What happens above the surface?
---------------------------------
+In the :doc:`first acoustic experiment <ch-maritime>` a 100 ms preamble
+precedes every data frame. On the 25 m path the preamble alone lasts
+six times as long as sound takes to cross the water. For a fixed number
+of frame bits, what part of the wait can a faster modem remove?
 
-A ship sends a short position report so that other vessels and coast
-stations can maintain a **track**, a history of where the ship was
-observed. These broadcasts share radio channels. A common time grid
-lets ships announce future transmissions. Each listener builds its own
-picture from the announcements it heard. Two stations can agree on
-the time and disagree about which slots are free.
+Energy requires a time interval and a boundary. Power in watts multiplied
+by time in seconds gives joules. Sending faster may shorten a burst, but
+idle listening, receive power, retries and propulsion can dominate the
+whole mission. Count successful unique readings as well as energy, so
+that a failed low-energy transmission does not look like a saving.
 
-A buoy uploading sensor data has a different problem. A terrestrial
-radio link depends on antenna heights and the path over the sea.
-Farther offshore, the buoy might use a satellite in low Earth orbit
-(LEO). The satellite moves across the local sky. The interval in which
-it is visible is a **pass**. Discovering the service and obtaining
-permission to transmit may consume part of that interval.
+To compare sound and light, move the two endpoints to the same depth
+of 5 m, face them towards each other and separate them by 10 m. This
+is the geometry of tutorial Step 3. Keep both modems powered throughout
+the 18 s experiment. The sensor draws 0.05 W for idle optical listening and 0.10 W
+for idle acoustic listening, or 2.70 J if both stayed idle for
+the entire run. Replacing idle acoustic listening with three 0.1768 s
+bursts at 10 W gives
 
-Suppose the first reading reaches the buoy at 1.2055 s and a shore
-link opens at 10 s. The reading has already waited about 8.8 s at
-the buoy. If it was sampled at 1 s, it is now **9 s old**. A second
-sample taken at 7 s could arrive in the same transfer and still be
-six seconds fresher. These times combine a tutorial link with an
-illustrative wait. Later tutorial steps change the underwater geometry.
+.. math::
 
-The sensor and buoy in ARDORA
---------------------------------
+   E = 2.70 + 3(10 - 0.10)(0.1768) = 7.95096\ \mathrm{J}.
 
-OMNeT++ advances a simulation clock from event to event. INET supplies
-the network stack. ARDORA adds the underwater interface and medium.
-Open ``Step1AcousticLink`` in ``tutorials/maritime``. Its network
-description (NED) connects the nodes. The ``Step1`` configuration
-in ``omnetpp.ini`` supplies these settings.
+Now let the sensor send the first two readings by light and the last
+by sound. Each optical burst takes 0.000768 s at 2.5 W. Its extra
+energy above idle is (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. Predict
+the total by adding two of these increments and one acoustic increment
+to the same 2.70 J. Which cost now dominates?
 
-.. code-block:: ini
+.. _the-sensor-and-buoy-in-ardora:
 
-   **.wlan[0].typename = "AcousticInterface"
-   **.wlan[0].bitrate = 10kbps
-   *.sensor.app[0].messageLength = 48B
-   *.buoy.app[0].typename = "UdpSink"
+Try the choices in ARDORA
+-------------------------
 
-The sensor passes 48 bytes to the protocol stack. The
-:ned:`AcousticInterface` on each node sees a larger frame by the
-time the headers have been added. Look for the first arrival at
-``buoy.app[0]`` about **205.5 ms** after the sensor starts.
-The animation speed has no effect on the event timestamps.
+From the ARDORA root with a :doc:`release build </install>`, run the
+two configurations in a fresh Bash shell. Both use the same equipment.
+In the hybrid run (``Step3``), the source can choose light from 0 to
+6 s. It ranks the available links using configured estimates of
+delivery probability and energy per attempt. It chooses light at 1
+and 4 s. At 7 s only sound is available. The control (``acoustic``)
+moves the optical window beyond the run.
 
-Follow :doc:`/install` and :doc:`Step 1 </tutorials/maritime/doc/index>`
-to check the prediction. Keep a log with four columns for each
-reading. Enter the sampling time and buoy arrival first. Leave
-departure from the buoy and acceptance ashore blank until Step 2
-adds those events. To see what can go wrong before the second
-column, continue to :doc:`reception`.
+Compare that decision with what the two radios actually draw in the
+simulation. Read time-average power at the battery and count distinct
+readings at the laboratory before comparing joules.
+
+.. code-block:: bash
+
+   source ./setenv
+   cd tutorials/maritime
+   results=$(mktemp -d)
+   ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/Step3"
+   ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
+     '--*.sensor.app[0].opticalAvailability="40s 41s"'
+   for run in Step3 acoustic; do
+       echo "$run"
+       awk '/shore.app\[0\] unique / {print "Delivered", $NF}
+            /energyStorage powerConsumption:timeavg / {
+                printf "%s  %.5f J\n", $2, 18 * $NF
+            }' "$results/$run"/*.sca
+   done
+
+Both runs deliver three readings. The hybrid run uses 4.45408 J at
+the sensor and 1.97058 J at the buoy. The acoustic control uses
+7.95096 J and 2.80608 J respectively. If you obtain a smaller value, check the
+end time of the last battery sample. The time average includes the
+quiet interval after the last packet. See :doc:`Step 3
+</tutorials/maritime/doc/index>` for the battery trace.
+
+Check your choice
+-----------------
+
+* **Change the objective.** Divide each sensor energy by the number of
+  readings delivered to shore. The hybrid costs about 1.48 J per reading
+  and the control 2.65 J. Would you make the same choice if a vehicle had to spend
+  an extra 5 J manoeuvring into alignment? The two underwater nodes
+  together saved about 4.33 J, less than that illustrative extra cost.
+* **Change the path.** Return to the original 25 m diagonal. Can you
+  promise the same savings? The 10 m comparison established delivery
+  with aligned modems in one set of water conditions. Check the receiver
+  angle and the power after attenuation at 25 m before using those
+  numbers for the observatory.
+
+Sound remains a candidate for the diagonal link. We know the travel
+time of a pulse. In :doc:`ch-maritime` we will predict the arrival of
+a complete packet and measure which part of the delay we can reduce.

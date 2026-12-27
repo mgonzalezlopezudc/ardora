@@ -1,21 +1,25 @@
-Radio propagation over the sea
-==============================
+.. _radio-propagation-over-the-sea:
+
+6. Antenna height, diffraction and the radio horizon
+====================================================
 
 .. image:: ../chapter-art/users-guide/horizon.webp
    :class: chapter-art
    :width: 100%
    :alt: A hilltop antenna overlooks a shorter antenna on the quay and a distant ship near the horizon.
 
-A ship is 30 km out. Its antenna is 5 m above sea level. The coast station
-can put its antenna on a 5 m pole at the quay or take it up a hill 100 m
-above the sea. How much is the hill worth?
+Follow the ferry from :doc:`chart` out of the harbour. At first the
+crew can see the buildings ashore. As the ferry recedes, the waterfront
+disappears while the hill behind it remains visible. What can we infer
+about radio contact from that view?
 
-Try a smaller move first. In the diffraction example, raising the shore
-antenna from 25 to 26 m clears the model’s radio horizon. The gain is just
-**0.38 dB**. What’s still in the way?
-
-Draw the straight path, then work out how much room the wave needs around
-it. Check both before buying a more powerful transmitter.
+Suppose the ferry is now 30 km offshore. Its antenna is 5 m above sea
+level. The coast station can put its antenna on a 5 m pole at the quay
+or on a hill 100 m above the sea. First work out whether a straight
+line between the antennas clears the water. Then ask how much space
+the radio wave needs around that line. The second question explains
+why, in one experiment, raising an antenna just enough to clear the
+radio horizon gains only 0.38 dB.
 
 Draw the horizon from both ends
 -------------------------------
@@ -55,6 +59,16 @@ Two 5 m antennas give about 16 km. Raise one to 20 m as in the
 figure and the total becomes 24 km. To double one antenna's
 contribution you must **quadruple its height**. The hill gives
 about 44 km, enough for a straight path across our 30 km of sea.
+Try the inverse problem before allowing for the atmosphere. How high
+must the shore antenna be to reach 30 km with the ship antenna at 5 m?
+Subtract the ship's contribution before squaring.
+
+.. math::
+
+   h_{\rm shore} \approx (30/3.57 - \sqrt{5})^2 \simeq 38\ \mathrm{m}.
+
+At this height the straight path just grazes the sea. We have allowed
+no clearance for the wave and made no prediction about received power.
 
 Why the radio horizon moves
 ----------------------------
@@ -84,7 +98,8 @@ See `ITU-R P.834 on atmospheric refraction
 Clearance around the direct path
 --------------------------------
 
-A wave occupies space around the line joining the antennas.
+A radio field is affected by the space around the line joining the
+antennas, not just by obstacles on that line.
 Imagine a point slightly to one side of that line. Add the distances
 from the ship to the point and from the point to shore. If the detour
 is half a wavelength longer than the direct path, the extra travel
@@ -173,8 +188,23 @@ Which explanation fits a missing report?
   Check who else transmits in the same slot. A higher antenna can
   bring more competing ships into view as well as the one you want.
 
+Check your calculation
+----------------------
+
+A ship and a shore station each have an antenna 20 m above the sea.
+Estimate their geometric horizon with no atmospheric correction. Is a
+40 km path geometrically clear? Repeat using an effective Earth radius
+of :math:`4R/3`. Would either answer alone establish packet reception?
+
+The geometric rule gives :math:`3.57(\sqrt{20}+\sqrt{20})`, or
+about 31.9 km, so 40 km is beyond that horizon. Multiplication by
+:math:`\sqrt{4/3}` gives about 36.9 km, still short of 40 km.
+Diffraction can carry energy beyond the horizon, and reception also
+depends on the budget, interference and receiver. Neither horizon
+calculation alone establishes whether a packet arrives.
+
 The example assumes a smooth sea and isotropic antennas. Before
 applying it to a scenario, check which propagation model the radio
 medium actually uses. A curved coastline on the display adds no
-diffraction by itself. Next, follow :doc:`one report <ch-ais>` to
-two coast stations that hear different neighbours.
+diffraction by itself. Next, choose a service and channel in :doc:`radio-services` before
+following an AIS report to coast stations that hear different neighbours.

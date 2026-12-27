@@ -121,7 +121,7 @@ independent observations in different conditions.
 Separate travel time from packet delay
 --------------------------------------
 
-In the :doc:`opening example <../users-guide/at-sea>` the frame took
+In the :doc:`first acoustic experiment <../users-guide/ch-maritime>` the frame took
 188.8 ms to send. A useful test is to recover that value from the
 receiver without consulting the transmitter. Vary range and sound
 speed independently, subtract the predicted travel time and look

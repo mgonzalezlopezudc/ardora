@@ -1,13 +1,29 @@
-What does a field comparison establish?
-=======================================
+.. _what-does-a-field-comparison-establish:
 
-Start with the quantity the instrument measured. A field-strength
-record, a tide gauge and a sound-speed cast answer different questions.
-The exercises below use separate locations. Each reproduction
-recipe pins its inputs and runs locally after download.
+47. Comparing simulation results with field measurements
+========================================================
+
+Suppose a model reproduces the typical signal level across a stretch
+of sea to within a decibel. Would you trust it to predict how often a
+weak, distant transmitter interferes with a ship?
+
+An occasional strong signal matters more to that question than a typical
+one. We need a measurement of the upper part of the distribution. The
+first comparison below shows how different the answer can be when we
+change the fraction of time we examine.
+
+For each comparison, identify what the instrument observed, what we
+calculated from it and what quantity the simulation predicts. The radio,
+water level and sound speed records come from different sites. Each
+recipe identifies its inputs and runs locally after download.
 
 How strong was the radio signal?
 --------------------------------
+
+Radio field strength is the electric field at the receiving site.
+Here the reference for 0 dBµV/m is one microvolt per metre. Read a
+**time exceeded** of 1% as the field level surpassed during approximately
+one hundredth of the observation time. That row describes strong signals.
 
 On the Kippure–Dalton crossing of the Irish Sea, the measured field
 exceeded 19 dBµV/m for half the observation period. The P.1812-8
@@ -33,6 +49,11 @@ compare the stronger signals that occur less often.
      - 19
      - 18.143
      - −0.857
+
+Subtract the measurement from the prediction in each row. At 50%
+the model is low by less than 1 dB. At 10% it is high by almost
+19 dB. Applying a constant correction to fit the median would make
+the latter discrepancy larger.
 
 Use the recipe in ``showcases/maritimecoast/MEASUREMENTS.md`` to
 recompute the fields from ITU-R Study Group 3 record 200534. The
@@ -62,6 +83,12 @@ The Irish Sea record above provides no calibration for this voyage.
 Did the gauge reading survive transmission?
 --------------------------------------------
 
+A tide gauge records water height relative to a local reference
+level, or **datum**. Mean lower low water averages the lower of the
+daily low waters over a reference period. A positive height above
+that datum tells us where the surface lies. We still need the seabed
+elevation to determine water depth.
+
 The San Francisco gauge measured 1.265 m above mean lower low water at
 00:18 UTC on 1 July 2023. The exercise rounds ties away from zero.
 The fourth AIS weather message should therefore carry **127 cm**.
@@ -78,6 +105,11 @@ site with a compatible height reference.
 
 How much time did the sound spend in water?
 --------------------------------------------
+
+A **cast** records conditions as an instrument moves through the
+water column. For a vertical ray, a layer of thickness :math:`h` and
+constant sound speed :math:`c` contributes :math:`h/c` seconds. Slower
+layers take more time to cross than equally thick faster layers.
 
 Follow ``showcases/maritimecoast/acoustic/README.md`` to run a vertical
 link through the depth range of a HydrOffice cast. For each of 79
@@ -106,3 +138,23 @@ Holding the next sample at the sensor for 1.5 s increases the total
 time displaying old values from 2.943 to 4.443 s. The measured
 quantity is now the :doc:`freshness` of the display. The cast above
 cannot tell us how long the sensor waits before sending.
+
+
+From measurements to an experiment
+-----------------------------------
+
+Return to the :doc:`25 m path <at-sea>`. A stopwatch at the application
+includes the preamble and frame bits. A sound-speed profile can help
+predict the travel time of the leading edge. To check that prediction,
+compare the starts of transmission and reception. To decide whether
+the reading arrived in time to use, keep the application timestamps too.
+
+Try correcting every predicted field level by adding 0.857 dB.
+Which residual vanishes? The median now matches exactly, while the
+10% residual grows to +19.825 dB. A fit at the median can make the
+strong-signal prediction worse. Reserve a second path or observation
+period for checking a correction chosen from the first.
+
+In :doc:`uncertainty` we return to the five fleet comparisons. Would
+running another hundred seeds tell us whether we used the right
+propagation model for the crossing?

@@ -4,18 +4,28 @@ Learning paths, model choices and glossary
 .. image:: ../../../doc/src/chapter-art/photorealistic/choose-a-question.svg
    :alt: Choose the path to study. Follow the ship’s radio, the vehicle’s navigation or sound from an instrument to the buoy and then on to shore.
 
-A reading reaches the buoy in barely a second. Nine seconds after sampling,
-the operator ashore is still waiting. Which part of the simulator would you
-open first?
+Choose a route through the book by deciding what you want to explain.
+A late temperature reading and an underwater vehicle that misses its
+target might both depend on how long sound takes to travel. They need
+different evidence.
 
-Start with the event you need to explain. A hydrophone can tell you when
-the signal arrived. To find out how long the reading waited for a
-connection, open the gateway log.
+For the temperature, find the sample time and the first receipt at the
+buoy. If the reading crossed the water in one second but has yet to
+reach shore nine seconds after sampling, inspect the buoy's queue and
+next contact. For the vehicle, compare its estimated position with its
+actual position at the moment it declared arrival. Even a perfectly
+decoded reply describes a journey that took time.
 
-Choose one of the four questions below and follow it to a worked experiment.
-The model tables help you select an ARDORA configuration. The glossary
-explains what each instrument measures, how to read a chart and which units to
-use when combining examples.
+All four paths end with a decision. Use :doc:`model fidelity
+</doc/src/users-guide/fidelity>` to choose which details matter,
+:doc:`a controlled comparison </doc/src/users-guide/controlled-experiments>`
+to test a prediction and :doc:`uncertainty </doc/src/users-guide/uncertainty>`
+to decide how far the result travels. Bring your measurements to the
+:doc:`final monitoring mission </doc/src/users-guide/monitoring-mission>`.
+
+The four paths below lead from a physical question to an experiment.
+Use the model tables to choose which effects to include and the glossary
+to check chart conventions, instruments and units.
 
 .. contents:: On this page
    :local:
@@ -41,7 +51,8 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 1. Follow one reading to shore
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. Start with :doc:`/doc/src/users-guide/at-sea`. Build a seabed-to-shore network step by step in
+1. Start with :doc:`/doc/src/users-guide/network-at-sea`. Work through
+   :doc:`/doc/src/users-guide/ch-maritime` and extend the network in
    :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`.
 2. Experiment with live underwater path loss, noise, and DBR timers in
    :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
@@ -51,7 +62,7 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 4. Explore coastal marine gateways and freshness policies in
    :doc:`Maritime Gateway </showcases/maritimegateway/doc/index>` and
    :doc:`Gateway Freshness </showcases/maritimegateway/freshness/doc/index>`.
-5. Predict :doc:`the wait for a visit </doc/src/users-guide/ch-bundles>`,
+5. Predict :doc:`the wait for a visit </doc/src/users-guide/contacts>`,
    inspect :doc:`DTN collection </showcases/dtncollection/doc/index>`
    and calculate :doc:`time with a fresh reading </doc/src/users-guide/freshness>`.
 6. See all tiers working together in the
@@ -62,11 +73,11 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 2. Share an underwater channel
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Begin with :doc:`/doc/src/users-guide/reception`. A weak signal and a
-busy channel can both leave the sink empty. First predict what reaches
-one receiver, then add a second transmitter and ask who should wait.
-Use :doc:`/doc/src/users-guide/water-column` to work out how even a
-single transmitter can produce two arrivals.
+Begin with :doc:`sound in seawater </doc/src/users-guide/water-column>`.
+Trace :doc:`two paths from one transmitter </doc/src/users-guide/multipath>`
+to explain a second arrival. Then add a second transmitter and ask
+who should wait. For a comparison above water, see :doc:`sea reflection
+</doc/src/users-guide/reception>`.
 
 1. Compare analytical absorption and noise with ray tracing in
    :doc:`Acoustic Channels </showcases/acousticchannels/doc/index>` and
@@ -115,8 +126,11 @@ Then predict :ref:`which beacon to ask next <ug:underwater:guidance>`.
 Begin with :doc:`the ferry's course </doc/src/users-guide/chart>`.
 Predict where the next report should put the ship. Estimate
 :doc:`how far the coast station can hear </doc/src/users-guide/horizon>`
-before following a report in
-:doc:`/doc/src/users-guide/ch-ais` and :doc:`/doc/src/users-guide/ch-vdes`.
+and :doc:`choose a radio service </doc/src/users-guide/radio-services>`.
+Follow :doc:`a position report </doc/src/users-guide/ch-ais>` into
+:doc:`its transmission slot </doc/src/users-guide/ais-access>`. Compare
+:doc:`a data transfer </doc/src/users-guide/ch-vdes>` with
+:doc:`a satellite pass </doc/src/users-guide/satellite>`.
 How does the wait for a free slot differ from the wait for a satellite
 to rise above the horizon?
 
@@ -142,6 +156,12 @@ to rise above the horizon?
 
 Which model answers my question?
 ---------------------------------
+
+Choose models by the mechanism in the question, and add detail when that
+mechanism needs it. For example, an isolated link budget predicts power but
+cannot represent a competing transmission. A collision model needs both
+senders and a receiver model. Validate the selected assumptions for the
+ranges, environments and traffic you intend to study.
 
 Suppose an instrument falls silent as a ship sails away. Start with
 the simplest model that can explain the change. Path loss can explain
@@ -512,7 +532,7 @@ Units and coordinate conventions
 - **Power and spectral density.** A receiver threshold such as
   ``-130dBm`` is a power. A noise density in ``WpHz`` is power per
   hertz. Integrate it over the receiver band before comparing the two.
-  See :doc:`the acoustic noise example </doc/src/users-guide/ch-acoustic>`
+  See :doc:`the acoustic noise example </doc/src/users-guide/ocean-noise>`
   for the conversion from pressure to power in this model.
 - **Optical extinction.** ARDORA writes inverse metres as ``per_m``.
   With ``extinctionCoefficient = 0.1per_m`` a 10 m path leaves

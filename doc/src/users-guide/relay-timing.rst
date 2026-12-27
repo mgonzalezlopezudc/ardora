@@ -1,22 +1,28 @@
-Relay timers in depth-based routing
-===================================
+.. _relay-timers-in-depth-based-routing:
+
+26. Flooding and depth-based routing
+====================================
 
 .. image:: ../chapter-art/users-guide/relay-timing.webp
    :class: chapter-art
    :width: 100%
    :alt: A shallow relay forwards a packet. Its acoustic signal spreads toward a deeper relay that has yet to transmit.
 
-Two relays pick up the same reading from the seabed. The shallower relay
-has less water left to cross. The deeper one has an advantage of its own.
-It heard the reading first.
+A receiver can relay a packet toward a surface sink. In depth-based routing
+(DBR), positive upward progress makes a relay eligible.
+When several receivers qualify, forwarding every copy wastes airtime and
+can cause interference. A timer can give the relay making the most progress
+a chance to forward first.
 
-Both start a timer. If one hears the other forward the packet before its
-own turn, it can cancel its copy. That’s **suppression**. How much of a
-head start does the shallower relay need when its clock starts late?
+Two relays pick up the same seabed reading. The shallower relay has less
+water left to cross, but the deeper one hears the reading first and starts
+its timer earlier. If a relay hears a suitable forwarded copy before its
+own deadline, it can cancel its transmission. This is **suppression**.
 
-Draw both arrival intervals. Predict when the relays will both transmit and
-when the two copies will collide at the buoy. Change one parameter in
-ARDORA’s ``DbrDense`` experiment to test both predictions.
+The example follows both local deadlines and the copies' arrivals at the
+buoy. It shows why failure to suppress a relay does not necessarily mean
+the copies collide, and uses ARDORA's ``DbrDense`` experiment to test the
+timing predictions.
 
 Two listeners start different clocks
 -------------------------------------
@@ -42,7 +48,9 @@ Starting both at the source's transmission time would erase that lead.
 How depth turns into a delay
 -----------------------------
 
-Depth-based routing (DBR) favours upward progress. Subtract the
+Depth-based routing (DBR) favours upward progress. It uses depth as a
+local proxy for progress towards a surface sink. It does not by itself
+guarantee that a complete route to that sink exists. Subtract the
 relay's own depth from the depth in the incoming packet. A gains
 100 m toward the surface, B only 70 m. In this experiment the
 advertised depths agree with the physical depths.
@@ -80,7 +88,9 @@ The relays are 40 m apart horizontally and 30 m vertically. Sound takes 33.33
 ms to cross that 50 m path. B also needs the full 50 ms frame before it can
 identify a copy. A must therefore start at least **83.33 ms** ahead of B.
 
-Here B has another 97.21 ms to spare. It recognises the source and sequence
+The suppression condition is local to B. A's complete copy must arrive
+before B's deadline. A's arrival at the buoy does not itself tell B to
+cancel. Here B has another 97.21 ms to spare. It recognises the source and sequence
 number, sees that A is shallower and cancels its own transmission. The buoy
 receives the reading at 1.556295 s.
 
@@ -176,12 +186,34 @@ another.
 Where would you look next?
 ---------------------------
 
+The counters answer different questions. A unique delivery measures
+useful sink reception. A duplicate measures another accepted copy of a
+reading already received. Neither alone identifies every relay decision.
+
 Zero duplicates can mean that suppression worked perfectly or that
 the sink heard nothing useful. Read the unique count alongside it.
 To explain why B stayed silent, check ``cancelled``. If B never
 started a timer, check its reception and its depth input.
 
-The :doc:`ranging experiment </showcases/underwaterranging/doc/index>`
-now changes the depths **inside the calculation** while leaving
-the acoustic paths alone. Or continue with :doc:`ch-janus` to see
-how a modem can announce a future transmission explicitly.
+Flooding offers another baseline. Each relay forwards the first copy once.
+In the dense routing example this sends nine frames for three readings,
+while DBR sends six and still delivers three unique readings. The additional
+flooding copies cost airtime but can provide a backup when one path fails.
+The result depends on the geometry and does not establish that DBR is always
+more reliable. See the :doc:`routing experiment
+</showcases/underwaterrouting/doc/index>` for sparse, dense and void controls.
+
+Exercises and next step
+-----------------------
+
+1. A source at 200 m depth sends to relays at 100 and 130 m. Their upward
+   progress is 100 and 70 m. Both qualify if the permitted range includes
+   them. The 100 m relay gets the shorter hold in the example.
+2. In the 60 m timer-scale run, B forwards three times and the sink gets
+   three unique readings and three extra copies. At 150 m, B still forwards
+   three times but the sink gets none. A zero duplicate count alone therefore
+   cannot show successful suppression.
+3. Run the four timer scales above and compare ``cancelled`` with the sink's
+   unique and duplicate counts. Inspect the relay arrival timeline if a
+   count differs. The :doc:`geographic-routing` chapter next asks how a
+   position estimate and target direction change eligibility.

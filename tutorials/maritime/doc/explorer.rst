@@ -4,20 +4,23 @@ Interactive maritime physics explorer
 .. image:: ../../../doc/src/chapter-art/photorealistic/double-the-range.svg
    :alt: Follow one pulse across two distances. How much power remains when the range doubles?
 
-Move a hydrophone twice as far from a transmitter. You predict a loss of 6
-dB. Someone else gets a different answer using exactly the same distance.
-Before comparing calculators, ask what happened to the sound on the way.
+Double the distance between an acoustic transmitter and a hydrophone.
+How much power do you lose? If the same energy spreads over a sphere
+of twice the radius, it covers four times the area. The intensity
+falls by :math:`10\log_{10}4 \approx 6` dB.
 
-A spherical wave spreads over four times the area. That accounts for the 6
-dB. Absorption can take more energy out of the wave, and a reflection can
-bring a second copy to the hydrophone.
+Keep that answer as a reference. A real path may lose additional
+energy to absorption. If absorption costs :math:`a` dB per kilometre,
+doubling a 1 km path adds :math:`a` dB of absorption. Doubling a 100 m
+path adds only :math:`0.1a` dB. The spreading penalty is the same in
+both comparisons under the spherical assumption.
 
-Use the seven calculators to predict a travel time, a power level
-or a transmission opportunity before running ARDORA. Start with
-the 25 m tutorial link. Change one input and explain the result
-using the diagram or equation in the linked chapter. Where a panel
-offers an INI fragment, check which effects the calculation includes
-before transferring the settings.
+Use the first calculator to try the two distances at the same frequency.
+Set the spreading factor to 2 for spherical spreading. Then restore
+the default of 1.5 before continuing.
+In the other six calculators, make one prediction before moving a
+control. Where a panel offers an INI fragment, transfer it only after
+checking which effects the corresponding ARDORA model includes.
 
 .. raw:: html
 
@@ -130,6 +133,11 @@ before transferring the settings.
 1. How much sound reaches the hydrophone?
 -----------------------------------------
 
+A hydrophone converts underwater pressure variations into an electrical
+signal. As a sound wave spreads, its energy reaches a larger area.
+Absorption removes additional energy along the path. Both affect received
+power, while distance and sound speed determine travel time.
+
 A signal travels 25 m at 1,500 m/s in **16.7 ms**. Set the
 distance to 25 m and check the delay. The :doc:`tutorial <index>`
 times a complete frame as well, so the buoy's application has to
@@ -236,6 +244,11 @@ the modem can decode.
 2. How clear must the water be for light?
 -----------------------------------------
 
+Particles and dissolved substances in water scatter and absorb light. The
+extinction coefficient combines these losses in this calculation. A larger
+coefficient means less power survives each metre. Alignment is a separate
+requirement.
+
 Here the receiver collects a fraction of a light beam. Doubling
 the range reduces that fraction and also doubles the length of
 water the light has to cross. Isolate the second effect by changing
@@ -312,6 +325,11 @@ A positive margin assumes the beam still reaches the aperture.
 
 3. How long can a relay or a moving vehicle wait?
 -------------------------------------------------
+
+Depth-based routing (DBR) favours a relay that has made more upward
+progress toward a surface sink. Relays wait before forwarding so that a
+better-positioned relay can transmit first and the others can hear it and
+cancel. Propagation delay limits how quickly that cancellation can arrive.
 
 Use the :doc:`two-relay experiment </doc/src/users-guide/relay-timing>`
 to check the timer. Set the range to 150 m, the scale to 30 m and
@@ -391,6 +409,10 @@ scale. Actual position error depends on the directions to the anchors.
 4. Will a reading survive until the next pass?
 ----------------------------------------------
 
+Elevation is the angle of a satellite above the observer’s local horizon.
+A higher minimum excludes low passes or their ends, where the path through
+the atmosphere and the distance to the satellite are greater.
+
 Raise the minimum elevation. You exclude the part of the pass
 closest to the horizon, shortening both the longest radio path and
 the time available to send. Compare the gap between passes with the
@@ -400,13 +422,13 @@ At the defaults, a sample taken just as one pass ends must wait
 about 938 s for the next. A 900 s age limit is already too short.
 Increase the limit to 960 s. How much time can the queue, uplink
 and ground relay share? About 22 s. Check the
-:doc:`pass diagram </doc/src/users-guide/ch-vdes>` before changing
+:doc:`pass diagram </doc/src/users-guide/satellite>` before changing
 the elevation limit.
 
 This estimate assumes evenly spaced satellites passing directly
 overhead on a circular orbit around a spherical Earth. It uses the
 elevation limit alone. Check the additional 3,000 km range limit and
-bulletin timing in :doc:`/doc/src/users-guide/ch-vdes` before treating
+bulletin timing in :doc:`/doc/src/users-guide/satellite` before treating
 a visible interval as a service opportunity. Pacing limits submissions.
 The receiving application can accept fewer records.
 
@@ -582,12 +604,16 @@ Five assigned pilots do not imply five simultaneous senders.
 6. How do depth and motion change the signal?
 ---------------------------------------------
 
+Temperature, salinity and pressure affect sound speed in seawater. A change
+in speed with depth can bend sound paths. It is different from a current,
+which transports water and can move a vehicle relative to the seabed.
+
 A sound-speed profile (SSP) describes how fast a disturbance
 travels at each depth. A current moves the water itself. Change
 depth to compare these two speeds, then vary the component of
 vehicle velocity along the acoustic path. Only that radial component
 enters the Doppler estimate here. See the
-:doc:`link chapter </doc/src/users-guide/ch-acoustic>` for the assumptions
+:doc:`link chapter </doc/src/users-guide/channel-models>` for the assumptions
 behind the sound channel and the power penalty.
 
 .. raw:: html
@@ -1077,10 +1103,15 @@ behind the sound channel and the power penalty.
 7. Can a second path make the signal weaker?
 --------------------------------------------
 
+A receiver can hear a direct wave and a delayed reflection of the same
+transmission. Their pressure amplitudes add with a phase difference. At some
+frequencies the reflection reinforces the direct wave, while at others it
+partly cancels it. Power therefore need not increase when another path exists.
+
 Two instruments hang at equal depth, 150 m apart. The sea surface
 returns an inverted copy of the signal. Start at 10 m depth with
 the echo at half the direct pressure amplitude, as in
-:doc:`/doc/src/users-guide/water-column`. The curve gives power at
+:doc:`/doc/src/users-guide/multipath`. The curve gives power at
 each frequency relative to the direct path alone. The dashed line
 marks a ratio of one.
 

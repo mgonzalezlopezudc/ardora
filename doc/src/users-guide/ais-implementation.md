@@ -1,10 +1,15 @@
 # Following an AIS position report through ARDORA
 
-A vessel has already turned. The harbour display still shows its old
-course. To find out where the update is waiting, follow one fix from the
-mobility model to the ship’s reporting module. Record the slot the ship
-selects and the data the receiver decodes. Compare the ships in the same
-harbour using the inspector views and recorded results.
+Imagine watching a ship turn from east to north. You can see the turn
+in Qtenv while the harbour display still shows an eastbound ship. Which
+clock would you check first?
+
+A **fix** is a position determined at a particular time. Trace one fix
+through the simulator and record three times. When did the reporting
+module sample the ship's motion? When did the radio transmit? When did
+the receiving station decode the report? A report sampled before the
+turn can be perfectly accurate for its time and already misleading when
+it reaches the display.
 
 The Automatic Identification System (AIS) carries identity and motion
 reports over VHF. Shore stations can reserve slots and assign reporting
@@ -14,10 +19,10 @@ connects these behaviours to protocol tests.
 
 See the [AIS chapter](ch-ais.rst) for the slot arithmetic and receiver
 measurements. The [developer walkthrough](../developers-guide/ch-maritime-radio.rst)
-explains callback ownership, lifecycle and test selection. This note
-retains the original inspector views and measurements.
+explains callback ownership, lifecycle and test selection. Use the inspector views below to identify
+the fields in one report before comparing whole fleets.
 
-## Architecture
+## Where does the ship’s position enter the packet?
 
 Place one or more `AisVessel` nodes and an optional `AisShoreStation` on a
 shared `AisRadioMedium`. Give each station a distinct Maritime Mobile Service
@@ -228,6 +233,12 @@ the ship still sending Message 1 to shore, including the burst at 221.467 s.
 ## Measured performance
 
 ### Shore delivery as the fleet grows
+
+Predict two quantities separately. Adding vessels creates more reports
+to hear and more chances for overlapping transmissions. The station can
+therefore decode more reports in total while hearing a smaller fraction
+of those sent. Which column in the table would you use to size the
+shore archive? Which would you use to judge delivery reliability?
 
 The 12-vessel run delivered a smaller share of reports than the 2-vessel run
 in all ten matched seeds. The mean fell by 5.61 percentage points, while the

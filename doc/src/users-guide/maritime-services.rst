@@ -1,11 +1,32 @@
-When can the ship clear a warning?
-===================================
+.. _when-can-the-ship-clear-a-warning:
 
-A buoy drifts, the port warns approaching ships and a crew puts the buoy
-back. At 385.662 s the ship receives the restored position. **Should the
-warning disappear?** The port has yet to withdraw it. ARDORA keeps two
-records aboard, one for the mark's position and one for the authority's
-warning.
+12. Maritime information services and navigational warnings
+===========================================================
+
+The :doc:`satellite chapter <satellite>` followed a transfer until a
+message reached its destination. On the bridge of a ship, a more
+difficult question remains. What should the crew believe now?
+
+A buoy marks the edge of a channel into port. A mariner can use it
+to judge where to steer. Such a marker is an **aid to navigation**.
+If it drifts away from its assigned position, a ship following the
+marker could stray outside the channel.
+
+The port authority issues a navigational warning. A crew puts the buoy
+back. At 385.662 s the ship receives the restored position. Should
+the warning disappear from the display on the **bridge**, the part of
+the ship from which the crew navigates?
+
+Draw two rows in the ship's log. In the first, enter the last position
+reported for the buoy over :doc:`AIS <ch-ais>`. In the second, enter
+the last notice received from the authority over the :doc:`data service
+<ch-vdes>`. The new position changes the first row. The second still
+contains an active warning until the ship receives the corresponding
+cancellation in this exercise.
+
+Now imagine the ship misses that one message. Even if every later
+position report arrives, the crew's display can disagree with the
+authority's record. We can measure the duration of that disagreement.
 
 .. figure:: warning-times.svg
    :width: 100%
@@ -14,6 +35,42 @@ warning.
    In the :doc:`A Coruña exercise </showcases/vdes/coruna/doc/index>`,
    the broadcast about the buoy and the cancellation travel separately.
    The orange intervals measure how long each display lags the authority.
+
+Read a warning as a sequence of events
+--------------------------------------
+
+Think of a warning as a record with an issuing authority, an identifier
+and a history. A later notice can cancel it. A position report describes
+a physical object and follows a different history. In the example the
+ship receives an S-124 dataset, a structured file for navigational
+warnings. Keep the two histories side by side.
+
+.. list-table:: Seconds from the start of the A Coruña exercise
+   :header-rows: 1
+
+   * - Time
+     - Authority or mark
+     - What the ship can infer
+   * - 240
+     - Authority issues a warning
+     - Nothing until the file arrives
+   * - 248.693
+     - Warning still current
+     - Ship accepts the warning
+   * - 385.662
+     - Buoy back in position
+     - Position updated, warning still active
+   * - 400
+     - Authority withdraws notice
+     - No change until cancellation arrives
+   * - 407.413
+     - Notice withdrawn
+     - Only the ship receiving the cancellation clears it
+
+Cover the last row. At 405 s, would a second position report help?
+A new position can confirm where the buoy is. It carries no instruction
+to remove a particular warning. To test that distinction, suppress the
+transfer of the cancellation while keeping the position reports.
 
 Reconstruct the display
 -----------------------
@@ -64,6 +121,11 @@ point. The final delay is still unknown.
 Did the ship get the warning?
 -----------------------------
 
+A large warning may be divided into fragments for transmission. The
+receiver must collect the required fragments before it can reconstruct
+the whole file. A reply can identify missing fragments, or confirm that
+the receiver obtained them. The reply itself must also traverse a link.
+
 A timeout at the port leaves two possibilities. The ship may have
 missed the warning, or the port may have missed the ship's reply.
 To see the difference, follow the first western transmission in
@@ -91,6 +153,13 @@ where the receiver can report several missing byte ranges, see
 
 Recover across two stations
 ---------------------------
+
+As a ship moves along the coast, it may change which shore station
+controls its VDE-TER service. A new station's radio coverage alone does
+not update the ship's warning. The ship needs a current dataset from an
+authority, and a cancellation must identify the notice it replaces.
+Ordering and authority identity matter because an old issue or an
+unrelated agency's notice can have the same number.
 
 In ``showcases/maritimeservices``, run ``ardora --release -u Qtenv -c
 Recovery -r 0``. This exercise uses a different clock. The port withdraws
@@ -176,6 +245,10 @@ steady stream of queries could delay other traffic indefinitely.
 Check what the bridge received
 ------------------------------
 
+A route upload gives its equipment a planned path. A receipt that the
+route was opened describes a later action by the recipient. Delivery,
+installation and opening are distinct outcomes.
+
 The ``Routes`` exercise asks whether the bridge opened a route upload.
 Look at the route edition and the opening receipt separately. In
 ``NoReceipt`` the receiver installs edition 2 while the sender sees no
@@ -187,6 +260,13 @@ events. They cannot establish IEC interoperability.
 Listen for the next broadcast
 -----------------------------
 
+Not every maritime service is a two-way data session. NAVTEX periodically
+broadcasts maritime safety information as text. NAVDAT is a digital
+broadcast service that can carry files. A receiver joining coverage partway
+through a broadcast may have to wait for enough information to be sent
+again. The following comparison uses the schedules and link assumptions
+of these scenarios, rather than a universal latency for either service.
+
 From the project root run ``python3 showcases/maritimeradio/check.py``.
 The second receiver enters coverage late. Its first complete NAVTEX
 text arrives at 184.521 s. With the NAVDAT digital file it arrives at
@@ -195,10 +275,39 @@ receiver also misses part of the file. The two receivers then finish
 together. The difference depends on the chosen payload, schedule and
 airtime assumptions.
 
-For a two-way comparison open ``LostReply`` in the same directory.
-Digital selective calling (DSC) lets one station call another. The
-called station selects a working channel, yet the caller hears no
-answer. In ``WrongAddress`` the intended recipient is someone else.
-Read both station states before inferring why the caller waited.
-These exercises model routine traffic on controlled links. They omit
-distress procedures and radio acquisition.
+Part II practical work — Two gaps in a log
+------------------------------------------
+
+First return to the :doc:`vessel tracking experiment
+</showcases/ais/vesseltracking/doc/index>`. In ``TrackingOutage`` the
+ship stops transmitting at 150 s and restarts at 240 s. Use the same
+linear reference track as ``ReliableTracking``. On a one-second grid,
+mark the first missing prediction at 161 s and the first new one at
+301 s. Why are 140 predictions missing after only 90 seconds of silence?
+
+The last fix supports prediction for a while after shutdown. After
+restart the transmitter still has to enter the channel and report.
+The 300 samples include one common blank, so compare 299 available
+predictions with 159. The mean errors of about 0.193 and 0.195 m
+cover only the available predictions. Neither mean describes the
+time for which the operator has no prediction.
+
+Then put the ferry log aside. In the independent A Coruña runs,
+calculate how long the authority and ship disagree between 240 and
+480 s. Count both the late issue and the late withdrawal. You should
+obtain 8.693 + 7.413 = **16.106 s** for ``ConnectedPort`` and
+8.693 + 80 = **88.693 s** for ``MissedCancellation`` through the
+checkpoint. We do not know the eventual clearance time in the second
+case. The comparison measures stale information even when the receiver
+continues to hear the buoy.
+
+Write down one event that would restore each display. For the track,
+look for a newly decoded usable fix. For the warning, identify the
+matching cancellation. For the converse example, revisit the
+:doc:`routine call <radio-services>` where a missing reply left the
+caller uncertain even though the other ship acted.
+
+So far we have used the buoy as a marker for ships. Now hang a
+hydrophone beneath it. If two copies of a signal arrive less than a
+millisecond apart, did the sender transmit twice? In :doc:`water-column`
+we use the shape of the sea surface to account for a second arrival.

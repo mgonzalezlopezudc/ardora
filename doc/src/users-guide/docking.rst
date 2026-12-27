@@ -1,0 +1,100 @@
+36. Energy management, rendezvous and docking
+=============================================
+
+A vehicle has enough energy to reach a survey site but may not have
+enough to return. A dock reservation can change the plan, yet a granted
+berth is not energy in the battery. Follow the request, lease, approach,
+confirmation and actual charging interval separately.
+
+For a simple budget suppose outbound travel costs 12 J, the return costs
+12 J, sampling costs 4 J and the desired reserve is 5 J. The mission needs
+33 J before losses. A 30 J battery is short by 3 J even though reaching
+the site is feasible. A real decision must add waiting, communication,
+charging losses and the energy required to reach a dock.
+
+To see the last distinction, compare these runs with the same initial
+battery and berth geometry.
+
+.. code-block:: bash
+
+   results=$(mktemp -d)
+   echo "$results"
+   for cfg in Docking DockingLostConfirmation DockingCrashCharging; do
+       ardora --release -u Cmdenv -f formation-docking.ini -c "$cfg" -r 0 \
+           --result-dir="$results" || break
+   done
+   grep -F 'second.energyStorage residualEnergyCapacity:last' "$results"/*.sca
+
+In the nominal case 3 W for 5 s raises stored energy from 25 to 40 J.
+Losing the confirmation leaves 25 J. A crash at 9 s interrupts charging
+at about 31.435 J. These runs model packet-controlled permission and
+energy transfer. They do not model mechanical capture. For a lost grant
+with retransmission, compare the
+:doc:`reliable docking controls </showcases/maritimecooperation/doc/adaptive-reliable-dock>`.
+
+
+Compare whole missions
+----------------------
+
+In ``energy-shared-dock.ini``, ``EnergyMissionUnaware`` and
+``EnergyMission`` both begin with 30 J. In the model the energy-aware
+vehicle first visits a berth and receives 8 W for 6 s, or 48 J, then
+returns at 32.855 s with 18.410 J. It continues to draw idle power,
+leaving 16.624 J at the common 40 s horizon. The direct vehicle depletes
+its battery. ``EnergyMissionSufficient`` starts with 70 J and needs no
+charging stop. These outcomes use a particular synthetic route and loads.
+
+.. figure:: /showcases/maritimecooperation/doc/survey-energy.svg
+   :width: 100%
+   :alt: Charging enables a return with remaining energy while the direct mission depletes its battery.
+
+   The curves compare stored energy over the same 40 s horizon. The
+   return marker occurs before the final energy balance.
+
+For the energy-aware run, 30 + 48 − 61.376 = **16.624 J**. Reconcile
+consumption, generation and storage at a common horizon, including
+capacity clipping and shutdown when present. A failed mission may use
+less energy simply because it stopped. Report return status, time and
+unfinished tasks alongside joules.
+
+At a shared berth, compare ``SharedDockFifo`` and ``SharedDockPriority``.
+Vehicle 2's wait falls from 23.741 to 10.870 s under the priority
+configuration, while vehicle 1's rises from 11.871 to 28.030 s. These
+queue-only runs measure service and do not establish survey completion.
+See the :doc:`energy and shared dock study
+</showcases/maritimecooperation/doc/energy-shared-dock>` for commands
+and the accounting method.
+
+Exercises
+---------
+
+1. A charger supplies 3 W for 5 s. Ignoring losses and capacity limits,
+   the stored energy rises by **15 J**. The nominal docking example
+   goes from 25 to 40 J.
+2. Compare ``DockingLostConfirmation`` with ``Docking``. The reported
+   final energies are **25 J** and **40 J**, respectively. A grant does
+   not establish that charging began.
+3. Run the energy-aware and unaware configurations at the same 40 s
+   horizon. Check both return status and the balance above, including the
+   idle draw after return. These models do not simulate mechanical capture
+   or battery ageing.
+
+Part V practical work — Did the vehicle reach the site?
+-------------------------------------------------------
+
+Use the moving relay in :doc:`Lab 2 </tutorials/maritime/doc/labs>`
+first. Count missing position estimates and unique readings separately.
+With motion compensation the relay has a usable estimate on all three
+occasions. Does an available position have to be accurate?
+
+In the :doc:`autonomous survey </tutorials/maritime/doc/autonomous-survey>`
+mark each declared arrival on the estimated track. At the same instant,
+mark the simulated position and draw the site's tolerance circle.
+Only the evaluator may use that second mark to score the visit.
+A controller that declares four arrivals can reach just one site
+within tolerance. Record the sites reached, the return outcome and
+remaining energy for the relevant comparisons. Each pair starts
+afresh, so avoid adding their energy bills into one voyage.
+
+Continue to :doc:`ch-observations` to follow an underwater observation
+through a surface gateway.

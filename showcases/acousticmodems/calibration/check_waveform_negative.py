@@ -34,6 +34,19 @@ def main():
         except ValueError as exc:
             if 'power disagrees' not in str(exc): raise
         else: raise AssertionError('altered power sample accepted')
-    print('Altered PER and power observations rejected')
+        lines = a.vec.read_text().splitlines()
+        storage, = [line.split()[1] for line in lines if line.startswith('vector ') and
+                    'WaveformPerEnergy.energyStorage residualEnergyCapacity:vector ' in line]
+        for i, line in enumerate(lines):
+            fields = line.split()
+            if len(fields) == 4 and fields[0] == storage:
+                lines[i] = '\t'.join(fields[:3] + ['nan'])
+                break
+        bad_vec.write_text('\n'.join(lines)+'\n')
+        try: check(a.sca, bad_vec, a.table)
+        except ValueError as exc:
+            if 'invalid observation' not in str(exc): raise
+        else: raise AssertionError('nonfinite battery sample accepted')
+    print('Altered PER, power and battery observations rejected')
 
 if __name__ == '__main__': main()

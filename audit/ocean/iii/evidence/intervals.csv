@@ -1,0 +1,79 @@
+metric,policy,model,margin,mean,low,high,decision,rank
+recall,fixed-periodic,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,fixed-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,fixed-energy,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,central-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,auction-periodic,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,auction-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,auction-energy,fast-packet,0.03,0.0,,,inconclusive-constant,
+recall,auction-threshold minus fixed-threshold,packet,0,0.01222222222222222,0.002222222222222222,0.024444444444444442,inconclusive-coverage,open
+recall,auction-threshold minus fixed-threshold,fast,0,0.01222222222222222,0.002222222222222222,0.024444444444444442,inconclusive-coverage,open
+recall,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+recall,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+recall,auction-energy minus auction-threshold,packet,0,-0.001111111111111111,,,inconclusive-sparse,open
+recall,auction-energy minus auction-threshold,fast,0,-0.001111111111111111,,,inconclusive-sparse,open
+delivery,fixed-periodic,fast-packet,0.03,-1.0211476783202518e-05,-6.436847968386478e-05,3.951798322058444e-05,inconclusive-coverage,
+delivery,fixed-threshold,fast-packet,0.03,2.8716682550100624e-05,-6.284893864652374e-05,0.0001236808851378841,inconclusive-coverage,
+delivery,fixed-energy,fast-packet,0.03,2.034401760002691e-05,-5.942370379271306e-05,0.00010202871786994309,inconclusive-coverage,
+delivery,central-threshold,fast-packet,0.03,4.4411468772909134e-05,-4.745030300802828e-05,0.0001442947455395075,inconclusive-coverage,
+delivery,auction-periodic,fast-packet,0.03,-1.9895064929975613e-05,-7.304491729731853e-05,3.5419774419070314e-05,inconclusive-coverage,
+delivery,auction-threshold,fast-packet,0.03,4.4411468772909134e-05,-4.745030300802828e-05,0.0001442947455395075,inconclusive-coverage,
+delivery,auction-energy,fast-packet,0.03,3.748145696716998e-05,-3.671024504281429e-05,0.0001196751306326367,inconclusive-coverage,
+delivery,auction-threshold minus fixed-threshold,packet,0,0.0335663533092274,0.02870743649412849,0.038668498664306314,inconclusive-coverage,open
+delivery,auction-threshold minus fixed-threshold,fast,0,0.03358204809545021,0.028698559060065052,0.0386982111013908,inconclusive-coverage,open
+delivery,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+delivery,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+delivery,auction-energy minus auction-threshold,packet,0,0.00019779231719956324,-0.00017212261100128638,0.0006134270597345723,inconclusive-coverage,open
+delivery,auction-energy minus auction-threshold,fast,0,0.00019086230539382408,-0.000206303707469294,0.0006373205011751726,inconclusive-coverage,open
+coverage,fixed-periodic,fast-packet,0.03,0.00015938464506171462,0.00010778356481479326,0.0002114679783950561,inconclusive-coverage,
+coverage,fixed-threshold,fast-packet,0.03,0.00020182291666666629,0.00014539922827139882,0.0002582465277777761,inconclusive-coverage,
+coverage,fixed-energy,fast-packet,0.03,0.00013551311728396225,1.3261959876542658e-05,0.00022907029333354973,inconclusive-coverage,
+coverage,central-threshold,fast-packet,0.03,0.00023075810185186525,0.00017795131160475624,0.0002866994598765456,inconclusive-coverage,
+coverage,auction-periodic,fast-packet,0.03,0.00018711419753086878,0.00013286072530866626,0.0002476369598765405,inconclusive-coverage,
+coverage,auction-threshold,fast-packet,0.03,0.00023075810185186525,0.00017795131160475624,0.0002866994598765456,inconclusive-coverage,
+coverage,auction-energy,fast-packet,0.03,0.00017216435185185563,4.026813271607402e-05,0.00028043016975308016,inconclusive-coverage,
+coverage,auction-threshold minus fixed-threshold,packet,0,0.05460985725308641,0.052936437729379344,0.05637586828740798,inconclusive-coverage,open
+coverage,auction-threshold minus fixed-threshold,fast,0,0.05463879243827162,0.05295572831654105,0.05641107260814836,inconclusive-coverage,open
+coverage,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+coverage,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+coverage,auction-energy minus auction-threshold,packet,0,0.008223861882716055,-0.005288147069261425,0.022214748226792463,inconclusive-coverage,open
+coverage,auction-energy minus auction-threshold,fast,0,0.008165268132716045,-0.005352048385441411,0.02218605409086631,inconclusive-coverage,open
+depletion,fixed-periodic,fast-packet,0.03,-0.0005208333333333333,,,inconclusive-sparse,
+depletion,fixed-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+depletion,fixed-energy,fast-packet,0.03,0.0,,,inconclusive-constant,
+depletion,central-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+depletion,auction-periodic,fast-packet,0.03,-0.0005208333333333333,,,inconclusive-sparse,
+depletion,auction-threshold,fast-packet,0.03,0.0,,,inconclusive-constant,
+depletion,auction-energy,fast-packet,0.03,0.0,,,inconclusive-constant,
+depletion,auction-threshold minus fixed-threshold,packet,0,0.013541666666666667,0.005729166666666667,0.02239583333333333,inconclusive-coverage,open
+depletion,auction-threshold minus fixed-threshold,fast,0,0.013541666666666667,0.005729166666666667,0.02239583333333333,inconclusive-coverage,open
+depletion,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+depletion,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+depletion,auction-energy minus auction-threshold,packet,0,-0.015104166666666667,-0.024479166666666666,-0.00625,inconclusive-coverage,open
+depletion,auction-energy minus auction-threshold,fast,0,-0.015104166666666667,-0.024479166666666666,-0.00625,inconclusive-coverage,open
+rmse,fixed-periodic,fast-packet,0.1,0.0002408648043275304,-9.773280869636735e-05,0.0012690061279967465,inconclusive-coverage,
+rmse,fixed-threshold,fast-packet,0.1,-0.0008701750248552982,-0.004331536373569623,0.00210291095012725,inconclusive-coverage,
+rmse,fixed-energy,fast-packet,0.1,0.0008571789975151327,-0.0014715810896679558,0.0036035840833843363,inconclusive-coverage,
+rmse,central-threshold,fast-packet,0.1,-0.0017415061319615713,-0.00672697420459979,0.002817348293436451,inconclusive-coverage,
+rmse,auction-periodic,fast-packet,0.1,-0.0002561875567581288,-0.0013379487770192372,0.00015056434563932004,inconclusive-coverage,
+rmse,auction-threshold,fast-packet,0.1,-0.0017415061319615713,-0.00672697420459979,0.002817348293436451,inconclusive-coverage,
+rmse,auction-energy,fast-packet,0.1,0.00031336324086352155,-0.0019519010211894016,0.002701136813163093,inconclusive-coverage,
+rmse,auction-threshold minus fixed-threshold,packet,0,0.047620210207442566,0.030279623118630798,0.06388591463952946,inconclusive-coverage,open
+rmse,auction-threshold minus fixed-threshold,fast,0,0.046748879100336295,0.02953784495013161,0.06296626455138853,inconclusive-coverage,open
+rmse,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+rmse,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+rmse,auction-energy minus auction-threshold,packet,0,-0.06363148794119398,-0.09044589451445638,-0.03823129911544044,inconclusive-coverage,open
+rmse,auction-energy minus auction-threshold,fast,0,-0.06157661856836889,-0.08884450725286294,-0.036824020465393084,inconclusive-coverage,open
+perDelivery,fixed-periodic,fast-packet,0.1,-7.980887680331981e-05,-0.00011849450243293908,-4.324855434645557e-05,inconclusive-coverage,
+perDelivery,fixed-threshold,fast-packet,0.1,-0.00021102141831191515,-0.00030144851555937395,-0.00012924140317934293,inconclusive-coverage,
+perDelivery,fixed-energy,fast-packet,0.1,-0.0002006607872277787,-0.000283110466117432,-0.0001254271017273111,inconclusive-coverage,
+perDelivery,central-threshold,fast-packet,0.1,-0.0002355410628825665,-0.000339078399925131,-0.00015135270147665784,inconclusive-coverage,
+perDelivery,auction-periodic,fast-packet,0.1,-7.083579778822128e-05,-0.00011292550496171613,-3.5416187457898475e-05,inconclusive-coverage,
+perDelivery,auction-threshold,fast-packet,0.1,-0.0002355410628825665,-0.000339078399925131,-0.00015135270147665784,inconclusive-coverage,
+perDelivery,auction-energy,fast-packet,0.1,-0.00021740845582065598,-0.0002892051977266029,-0.0001511659863399547,inconclusive-coverage,
+perDelivery,auction-threshold minus fixed-threshold,packet,0,104.0376350042168,93.44014744849119,114.3611238946181,inconclusive-coverage,open
+perDelivery,auction-threshold minus fixed-threshold,fast,0,103.97750527741958,93.36446675468008,114.32596823243513,inconclusive-coverage,open
+perDelivery,auction-threshold minus central-threshold,packet,0,0.0,,,inconclusive-constant,open
+perDelivery,auction-threshold minus central-threshold,fast,0,0.0,,,inconclusive-constant,open
+perDelivery,auction-energy minus auction-threshold,packet,0,101.35698080345291,98.63522919679488,104.05874494285769,inconclusive-coverage,open
+perDelivery,auction-energy minus auction-threshold,fast,0,101.36348010541018,98.66398040129972,104.06264560690312,inconclusive-coverage,open

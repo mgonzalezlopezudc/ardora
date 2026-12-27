@@ -292,3 +292,5 @@ See the [offline algorithm comparisons](pilots.md) for U31–U33 clock correctio
 For over-the-air clock, wake, reservation and routing controls, run the
 [live acoustic trials](live.md). The [observatory](../autonomousobservatory/README.md)
 uses the clock exchange to decide whether the vehicle can offload.
+
+For a two-level hierarchy with refresh and INET clock discipline, see the [MU-Sync experiment](musync.md).

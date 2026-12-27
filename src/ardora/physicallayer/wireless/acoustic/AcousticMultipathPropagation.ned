@@ -14,6 +14,10 @@ module AcousticMultipathPropagation extends PropagationBase
         double bottomDepth @unit(m);
         double surfacePower = default(0);
         double bottomPower = default(0);
+        string replayFile = default(""); // Optional bounded, normalized measured-tap and phase excerpt.
+        double replayStart @unit(s) = default(0s);
+        double replayPeriod @unit(s) = default(1s);
+        bool compensateReplayPhase = default(false); // Previous-window linear phase prediction.
         @class(AcousticMultipathPropagation);
         @display("i=ardora/block/ssp_propagation");
 }

@@ -1,0 +1,253 @@
+{
+  "ReturnUdp": {
+    "timely": 1
+  },
+  "SurveyAtomic": {
+    "counts": {
+      "gateway.confirmationTimeouts": 1,
+      "gateway.ignoredReceipts": 0,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 1,
+      "shore.conflicts": 1,
+      "shore.duplicates": 0,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 1,
+      "shore.unique": 2,
+      "shore.uniquePayloadBytes": 72
+    },
+    "receipts": [
+      [
+        "64.0000249",
+        "512",
+        "30064771075",
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "SurveyBatchConflict": {
+    "counts": {
+      "gateway.confirmationTimeouts": 1,
+      "gateway.ignoredReceipts": 0,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 1,
+      "shore.conflicts": 1,
+      "shore.duplicates": 0,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 1,
+      "shore.unique": 2,
+      "shore.uniquePayloadBytes": 72
+    },
+    "receipts": [
+      [
+        "64.0000249",
+        "512",
+        "30064771075",
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "SurveyBatchEpoch": {
+    "counts": {
+      "gateway.confirmationTimeouts": 0,
+      "gateway.ignoredReceipts": 2,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 2,
+      "shore.conflicts": 0,
+      "shore.duplicates": 0,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 4,
+      "shore.unique": 4,
+      "shore.uniquePayloadBytes": 144
+    },
+    "receipts": [
+      [
+        "67.0000249",
+        "512",
+        "30064771075",
+        "1",
+        "1"
+      ],
+      [
+        "67.5000249",
+        "512",
+        "30064771075",
+        "1",
+        "0"
+      ],
+      [
+        "69.001336944364",
+        "512",
+        "34359738371",
+        "2",
+        "1"
+      ],
+      [
+        "69.501336944364",
+        "512",
+        "34359738371",
+        "2",
+        "0"
+      ]
+    ]
+  },
+  "SurveyBatchRetry": {
+    "counts": {
+      "gateway.confirmationTimeouts": 0,
+      "gateway.ignoredReceipts": 1,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 1,
+      "gateway.timelyReceipts": 1,
+      "shore.conflicts": 0,
+      "shore.duplicates": 2,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 2,
+      "shore.unique": 2,
+      "shore.uniquePayloadBytes": 72
+    },
+    "receipts": [
+      [
+        "67.0000249",
+        "512",
+        "30064771075",
+        "1",
+        "0"
+      ],
+      [
+        "69.052525569433",
+        "512",
+        "30064771075",
+        "2",
+        "1"
+      ]
+    ]
+  },
+  "SurveyConflict": {
+    "counts": {
+      "gateway.confirmationTimeouts": 1,
+      "gateway.ignoredReceipts": 0,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 1,
+      "shore.conflicts": 1,
+      "shore.duplicates": 0,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 1,
+      "shore.unique": 1,
+      "shore.uniquePayloadBytes": 36
+    },
+    "receipts": [
+      [
+        "64.00001914",
+        "512",
+        "30064771075",
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "SurveyEpoch": {
+    "counts": {
+      "gateway.confirmationTimeouts": 0,
+      "gateway.ignoredReceipts": 2,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 2,
+      "shore.conflicts": 0,
+      "shore.duplicates": 0,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 4,
+      "shore.unique": 2,
+      "shore.uniquePayloadBytes": 72
+    },
+    "receipts": [
+      [
+        "67.00001914",
+        "512",
+        "30064771075",
+        "1",
+        "1"
+      ],
+      [
+        "67.50001914",
+        "512",
+        "30064771075",
+        "1",
+        "0"
+      ],
+      [
+        "69.001043184364",
+        "512",
+        "34359738371",
+        "2",
+        "1"
+      ],
+      [
+        "69.501043184364",
+        "512",
+        "34359738371",
+        "2",
+        "0"
+      ]
+    ]
+  },
+  "SurveyMalformed": {
+    "counts": {
+      "gateway.confirmationTimeouts": 1,
+      "gateway.ignoredReceipts": 0,
+      "gateway.malformed": 1,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 0,
+      "gateway.timelyReceipts": 0,
+      "shore.conflicts": 0,
+      "shore.duplicates": 0,
+      "shore.malformed": 1,
+      "shore.receiptsSent": 0,
+      "shore.unique": 0,
+      "shore.uniquePayloadBytes": 0
+    },
+    "receipts": []
+  },
+  "SurveyRetry": {
+    "counts": {
+      "gateway.confirmationTimeouts": 0,
+      "gateway.ignoredReceipts": 1,
+      "gateway.malformed": 0,
+      "gateway.queued": 0,
+      "gateway.supersededAttempts": 1,
+      "gateway.timelyReceipts": 1,
+      "shore.conflicts": 0,
+      "shore.duplicates": 1,
+      "shore.malformed": 0,
+      "shore.receiptsSent": 2,
+      "shore.unique": 1,
+      "shore.uniquePayloadBytes": 36
+    },
+    "receipts": [
+      [
+        "67.00001914",
+        "512",
+        "30064771075",
+        "1",
+        "0"
+      ],
+      [
+        "69.052519809433",
+        "512",
+        "30064771075",
+        "2",
+        "1"
+      ]
+    ]
+  }
+}

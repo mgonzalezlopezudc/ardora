@@ -27,6 +27,7 @@ class INET_API MarineMultiBearerGateway : public MarineObservationGateway, publi
         simtime_t timeout;
         simtime_t deadline;
         Ptr<const BytesChunk> wire;
+        uint32_t surveyAttempt = 0;
     };
     std::map<std::pair<uint32_t, uint64_t>, Attempt> attempts;
     cMessage *feedbackTimer = nullptr;
@@ -36,6 +37,8 @@ class INET_API MarineMultiBearerGateway : public MarineObservationGateway, publi
     int64_t ambiguousHandoffs = 0;
     int64_t ignoredReceipts = 0;
     int feedbackPort = 0;
+    bool surveyRecords = false;
+    int64_t superseded = 0;
     virtual void socketDataArrived(UdpSocket *socket, Packet *packet) override;
     void trackHandoff(const QueuedRecord& record, marineobservation::BearerId bearer);
     void updateEstimate(Attempt& attempt, bool success);

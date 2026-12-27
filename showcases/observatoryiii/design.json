@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "budgets": {"seconds": 180, "rssKiB": 1048576, "bytes": 16777216},
+  "scale": {"sites": [32,128,256,512], "hours": [1,24,720], "seed": 77},
+  "fit": {"seeds": [100,104], "route": 0, "sites": 32, "hours": 72},
+  "development": {"seeds": [200,220], "route": 1, "sites": 48, "hours": 720},
+  "holdout": {"seeds": [500,530], "route": 2, "sites": 64, "hours": 720},
+  "policies": ["fixed-periodic","fixed-threshold","fixed-energy","central-threshold","auction-periodic","auction-threshold","auction-energy"],
+  "pairs": [["auction-threshold","fixed-threshold"],["auction-threshold","central-threshold"],["auction-energy","auction-threshold"]],
+  "margins": {"recall":0.03,"delivery":0.03,"coverage":0.03,"depletion":0.03,"rmse":0.1,"perDelivery":0.1},
+  "bootstrap": {"seed": 481510, "minimumNonzero": 5, "tailDraws": 100, "coverageTrials": 1000, "minimumCoverage": 0.95},
+  "deployment": {"gateways":2,"docks":2,"sectorsPerVehicle":1,"clock":"reference ns, mapping 1","faults":"faults","manifest":"README.md"}
+}

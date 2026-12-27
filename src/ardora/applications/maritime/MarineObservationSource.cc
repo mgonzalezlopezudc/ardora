@@ -2,6 +2,8 @@
 
 #include "ardora/applications/maritime/MarineObservationSource.h"
 
+#include <sstream>
+#include "ardora/applications/maritime/MarineSurvey.h"
 #include <charconv>
 #include <fstream>
 #include <limits>
@@ -72,6 +74,37 @@ void MarineObservationSource::initialize(int stage)
         if (liveSensor && trace)
             throw cRuntimeError("A live sensor cannot also replay a trace");
         numericWorkload = liveSensor || trace;
+        if (*par("surveyOffers").stringValue()) {
+            if (numericWorkload || payload || par("replicateOnAcoustic").boolValue())
+                throw cRuntimeError("Survey replay requires one explicit attempt per transmission");
+            std::istringstream input(par("surveyOffers").stringValue());
+            std::string row;
+            uint32_t previous = 0;
+            while (std::getline(input, row, ';')) {
+                std::istringstream fields(row);
+                uint32_t attempt;
+                if (!(fields >> attempt) || attempt <= previous)
+                    throw cRuntimeError("Expected increasing survey attempt IDs");
+                previous = attempt;
+                std::vector<survey::Reading> items;
+                while (!(fields >> std::ws).eof()) {
+                    survey::Reading item{sourceId, 0, 0, 0, 0};
+                    if (!(fields >> item.epoch >> item.sequence >> item.stampNs >> item.milliC))
+                        throw cRuntimeError("Invalid survey reading");
+                    items.push_back(item);
+                }
+                survey::Bytes data;
+                survey::put(data, attempt);
+                auto batch = survey::batch(items);
+                data.insert(data.end(), batch.begin(), batch.end());
+                auto time = MarineObservationCodec::decodeTimestamp(items.front().stampNs);
+                if (!time || data.size() > size_t(lengthLimit))
+                    throw cRuntimeError("Survey record exceeds timestamp or payload budget");
+                surveyOffers.push_back({marineobservation::surveySequence(items.front()), *time, makeShared<BytesChunk>(data)});
+            }
+            if (surveyOffers.size() != size_t(remaining))
+                throw cRuntimeError("Survey offers must match recordCount");
+        }
         auto itemLimit = par("maxBatchItems").intValue();
         if (itemLimit < 0 || itemLimit > std::numeric_limits<uint16_t>::max() || (itemLimit > 0 && !numericWorkload))
             throw cRuntimeError("Batching requires a numeric trace and a valid item limit");
@@ -348,7 +381,14 @@ void MarineObservationSource::handleMessageWhenUp(cMessage *message)
     if (numericWorkload)
         processSample();
     else {
-        sendObservation(payload);
+        if (surveyOffers.empty())
+            sendObservation(payload);
+        else {
+            auto& offer = surveyOffers.at(nextSequence);
+            if (offer.created > simTime())
+                throw cRuntimeError("Survey offer predates creation");
+            sendObservation(offer.payload, offer.created);
+        }
         if (remaining > 0 && sendInterval <= SimTime::getMaxTime() - simTime())
             scheduleAfter(sendInterval, sendTimer);
     }
@@ -371,7 +411,8 @@ void MarineObservationSource::sendObservation(const Ptr<const BytesChunk>& obser
         throw cRuntimeError("Observation creation time or next sequence is outside the wire format");
     auto header = makeShared<MarineObservationHeader>();
     header->setSourceId(sourceId);
-    header->setSequence(nextSequence++);
+    header->setSequence(surveyOffers.empty() ? nextSequence : surveyOffers.at(nextSequence).sequence);
+    nextSequence++;
     header->setCreationTimeNs(*creationTime);
     header->setPayloadLength(observationPayload ? observationPayload->getChunkLength().get<B>() : 0);
     auto packet = std::make_unique<Packet>("observation", header);

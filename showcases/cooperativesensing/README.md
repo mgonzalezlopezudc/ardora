@@ -78,6 +78,10 @@ reads 5000 ms, requests 2000 ms, attempts to write read-only status, and
 reads 2000 ms. Response codes are 2.05, 2.04, 4.05 and 2.05; the sensor
 changes interval once and samples at 0, 5, 10, 12, 14, 16, 18 and 20 s.
 
+In `MismatchedRead`, the bridge swaps the message IDs and tokens of the
+two GET responses. The client accepts only the replies to requests 2 and
+3. A plausible value alone cannot complete the pending request.
+
 The wire subset uses the [CoAP message, token and option format](https://www.rfc-editor.org/rfc/rfc7252#section-3)
 and [GET and PUT method codes](https://www.rfc-editor.org/rfc/rfc7252#section-5.8).
 The bridge supports only one in-flight request, a single Uri-Path option,

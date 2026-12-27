@@ -19,7 +19,8 @@ from maritime import HERE, ROOT, TUTORIAL, Suite, Results, require
 from evidence import digest
 from execution import execute_isolated
 
-FAMILY = ("ais", "acoustic", "dtncollection", "janus", "maritime", "underwater", "vdes", "scheduledobservation")
+FAMILY = ("ais", "acoustic", "dtncollection", "janus", "maritime", "underwater", "vdes", "scheduledobservation",
+          "nativeocean", "coastalchannel", "oceannavigation", "observatoryiii")
 
 
 def sequential_interval(values, minimum, maximum, groups=1, alpha=0.05):

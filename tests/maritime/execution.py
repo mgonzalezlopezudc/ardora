@@ -43,6 +43,14 @@ def stage(ini, root, work):
         for item in path.parent.iterdir():
             if item.name not in ignored and item.is_file() and not (destination / item.name).exists():
                 shutil.copy2(item, destination / item.name)
+        # A channel can load non-INI files relative to the simulation cwd.
+        # Keep these explicit inputs inside the checkout and preserve layout.
+        for name in re.findall(r'(?m)^# stage-file: ([^\s#]+)', path.read_text()):
+            source = (path.parent / name).resolve()
+            target = work / source.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if not target.exists():
+                shutil.copy2(source, target)
         for name in re.findall(r'(?m)^\s*include\s+([^\s#]+)', path.read_text()):
             dependency = path.parent / name.strip('"')
             if not dependency.is_file():

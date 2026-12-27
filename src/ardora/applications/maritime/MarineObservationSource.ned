@@ -40,6 +40,7 @@ simple MarineObservationSource extends SimpleModule like IApp
         int recordCount = default(1); // Maximum number of records to generate. Each batch counts as one record.
         double startTime @unit(s) = default(1s); // Used for periodic observations.
         double sendInterval @unit(s) = default(1s); // Used for periodic observations.
+        string surveyOffers = default(""); // Semicolon-separated attempts. Each starts with attempt ID followed by groups of epoch, sequence, stampNs and milliC.
         string sampleTrace = default(""); // Optional CSV with absolute timeNs and valueC.
         int maxSampleRows = default(100000); // Upper bound on input samples accepted from the trace.
         double changeThreshold = default(1); // Absolute change in the selected unit since the last generated record.

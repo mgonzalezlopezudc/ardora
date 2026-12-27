@@ -15,7 +15,7 @@ class OceanPeer : public ApplicationBase, public UdpSocket::ICallback
   protected:
     enum Type : uint8_t {
         BEACON = 1, QUERY, RESPONSE, SLOT, PULSE, REPORT,
-        HELLO, ESCAPE, PATH, SAMPLE, RTS, CTS, WARNING, DATA
+        HELLO, ESCAPE, PATH, SAMPLE, RTS, CTS, WARNING, DATA, MU_REF, MU_REPLY, MU_FIT
     };
     struct Frame {
         Type type;

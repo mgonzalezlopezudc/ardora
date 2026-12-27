@@ -39,6 +39,23 @@ class ExecutionTest(unittest.TestCase):
             self.assertEqual((scenario / capture).read_text(), "old")
             self.assertFalse((sibling / "output.txt").exists())
 
+    def test_declared_grid_input(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / "checkout"
+            scenario = root / "scenario"
+            scenario.mkdir(parents=True)
+            ini = scenario / "omnetpp.ini"
+            ini.write_text("# stage-file: ../depth.csv\n")
+            (root / "depth.csv").write_text("12")
+            command = [sys.executable, "-c", "from pathlib import Path; print(Path('../depth.csv').read_text())"]
+            result = execute_isolated(command, ini, root, root / "local", 10)
+            self.assertEqual(result["status"], 0)
+            self.assertEqual((root / "local/simulation.log").read_text().strip(), "12")
+            ini.write_text("# stage-file: ../../outside.csv\n")
+            result = execute_isolated(command, ini, root, root / "escape", 10)
+            self.assertEqual(result["status"], 1)
+            self.assertIn("Cannot stage", (root / "escape/simulation.log").read_text())
+
     def test_missing_include_and_timeout(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirty days at sea | ARDORA</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:4vw 5vw;background:#f2f6f7;color:#153247;font:16px/1.5 system-ui}
+header{border-top:5px solid #137069;padding-top:1rem}small{font-weight:bold;letter-spacing:.13em;color:#136a64}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:.6em 0}h2{font-size:1.25rem}
+form{display:flex;flex-wrap:wrap;gap:1em;margin:2em 0}select{font:inherit;display:block;margin-top:.25em;padding:.5em;border:1px solid #92aab3;border-radius:4px;background:white;color:inherit}
+section{padding:1em 4%;background:white;border:1px solid #cddde0;border-radius:8px;overflow:auto}
+.row{display:grid;grid-template-columns:5em 1fr 5.2em;align-items:center;gap:.7em;margin:1.3em 0}
+.track{background:#edf2f2}i{display:block;height:1.35em}strong,td{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}td,th{padding:.5em;border-bottom:1px solid #d6e0e3;text-align:right}th:first-child{text-align:left}
+footer{font-size:.92em;color:#40586b}p{max-width:70ch}
+</style>
+<header><small>ARDORA &nbsp; / &nbsp; AUTONOMOUS UNDERWATER OBSERVATORY II</small>
+<h1>Thirty days at sea</h1>
+<p>How many warm fronts reach the shore team’s attention? Compare the same deployment with scheduled sampling, extra readings at threshold crossings and recovery during vehicle and radio outages.</p></header>
+<form>
+<label>Instruments<select id="size"><option>128</option><option>256</option><option selected>512</option></select></label>
+<label>Outcome<select id="metric"></select></label>
+<label>Deployment<select id="seed"><option value="-1">Eight-seed mean</option></select></label>
+</form>
+<section aria-live="polite"><h2 id="heading"></h2><div id="chart"></div><p id="unit"></p>
+<table><thead><tr><th>Seed</th><th>Periodic</th><th>Adaptive</th><th>Resilient</th></tr></thead><tbody></tbody></table>
+<p id="delta"></p></section>
+<footer><p>Periodic samples every three hours. Adaptive also checks every 20 minutes and queues changes across 15 °C. Resilient adds reassignment and backup communications. Each seed has 30 simulated events. A fresh detection can arrive after the front has passed.</p>
+<p>These simulated service times and battery budgets describe this scenario only. Energy per delivery includes vehicle and instrument loads. It excludes charger losses, gateways and shore.</p></footer>
+<script>
+const data=/*DATA*/;
+const metrics={
+ detection:['Events detected','%','higher'],delivery:['Reports delivered','%','higher'],
+ coverage:['Fresh map coverage','%','higher'],age_h:['Mean report age','h','lower'],
+ rmse_C:['Temperature RMSE','°C','lower'],completion:['Tasks completed','%','higher'],
+ depleted:['Depleted instruments','sites','lower'],J_per_delivery:['Load per delivered report','J','lower']
+};
+const find=id=>document.getElementById(id);
+for(const [key,[name]] of Object.entries(metrics)) find('metric').add(new Option(name,key));
+for(let i=0;i<8;i++) find('seed').add(new Option('Seed '+i,i));
+function draw(){
+ const n=+find('size').value, key=find('metric').value, seed=+find('seed').value;
+ const [name,unit,direction]=metrics[key], percent=unit==='%';
+ const rows=data.filter(r=>r.stations===n && (seed<0||r.seed===seed));
+ const names=['Periodic','Adaptive','Resilient'], colors=['#36639c','#117567','#9e521c'];
+ const series=names.map(p=>rows.filter(r=>r.policy===p).sort((a,b)=>a.seed-b.seed).map(r=>r[key]*(percent?100:1)));
+ const means=series.map(a=>a.reduce((x,y)=>x+y)/a.length), max=percent?100:Math.max(...series.flat());
+ const fmt=x=>x.toFixed(key==='rmse_C'?3:2);
+ find('heading').textContent=name+' ('+unit+')';
+ find('unit').textContent='Scale from 0 to '+fmt(max)+' '+unit+'. A '+direction+' value is preferable for this outcome.';
+ find('chart').innerHTML=names.map((p,i)=>'<div class="row">'+p+'<div class="track"><i style="background:'+colors[i]+';width:'+100*means[i]/(max||1)+'%"></i></div><strong>'+fmt(means[i])+'</strong></div>').join('');
+ document.querySelector('tbody').innerHTML=series[0].map((_,i)=>'<tr><th scope="row">'+(seed<0?i:seed)+'</th>'+series.map(a=>'<td>'+fmt(a[i])+'</td>').join('')+'</tr>').join('');
+ find('delta').textContent='Resilient minus Adaptive = '+fmt(means[2]-means[1])+' '+(percent?'percentage points':unit)+'.';
+}
+document.querySelector('form').addEventListener('change',draw);
+draw();
+</script></html>

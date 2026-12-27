@@ -304,6 +304,20 @@ class Suite:
             result.check("groundRelay.agent", "expired", 1)
             result.check("shore.app[1]", "unique", 0)
 
+    def observatoryiii(self):
+        """Deterministic packet path and mission controls used in CI."""
+        folder = ROOT / "showcases" / "observatoryiii"
+        run_command([sys.executable, "check.py", "--mode", self.mode, "--jobs", str(self.jobs),
+                     "--output", str(self.output / folder.name)], folder, self.output / "observatoryiii.log")
+
+    def coastal(self):
+        """Run the specialist studies and observatory controls together."""
+        for name, script in [("nativeocean", "check.py"), ("coastalchannel", "check.py"),
+                             ("oceannavigation", "check.py"), ("maritimegatewayvde", "check_identity.py")]:
+            run_command([sys.executable, script, "--mode", self.mode, "--output", str(self.output / name)],
+                        ROOT / "showcases" / name, self.output / (name + ".log"))
+        self.observatoryiii()
+
     def ocean(self):
         from ocean import verify_ocean
         verify_ocean(self.output, self.mode, self.jobs, run_command)
@@ -639,7 +653,7 @@ def main():
         compare_studies(parser.parse_args(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", *SUITES, *STUDIES])
+    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")
@@ -657,7 +671,7 @@ def main():
     if len(set(args.sizes)) != len(args.sizes) or min(args.sizes) < 2 or max(args.sizes) > 128 or args.pairs < 2:
         parser.error("choose distinct population sizes in [2,128] and at least 2 pairs")
     if (len(set(args.suites)) != len(args.suites) or ("all" in args.suites and len(args.suites) > 1)
-            or set(args.suites) >= {"native", "select"}):
+            or set(args.suites) >= {"coastal", "observatoryiii"} or set(args.suites) >= {"native", "select"}):
         parser.error("choose distinct suites, use all alone and select separately from native")
     suites = SUITES if args.suites == ["all"] else args.suites
     if args.batch and "native" not in suites:

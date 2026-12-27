@@ -48,6 +48,13 @@ def main():
             r'^scalar OceanAccess\.peer\[(\d+)\]\.app\[0\] (\w+) (\S+)', sca.read_text(), re.M)}
         frames = [tuple(map(int, (peer, kind, dest, a))) for peer, kind, dest, a in re.findall(
             r'^OCEAN tx [\d.]+ (\d+) (\d+) (\d+) (\d+)', run.stdout, re.M)]
+        if case == 'LiveDuplicate':
+            received = re.findall(r'^OCEAN rx [\d.]+ 2 10 1 2 (\d+) ', run.stdout, re.M)
+            forwarded = [seq for p, k, dest, seq in frames if (p, k, dest) == (2, 10, 3)]
+            require(received == ['1', '1', '2'] and forwarded == [1, 2], 'duplicate must reach the relay')
+        if case == 'LiveLost':
+            require(re.findall(r'^OCEAN rx [\d.]+ 2 3 1 2 (\d+) ', run.stdout, re.M) == ['1', '2'],
+                    'both replies must arrive before local filtering')
         results[case] = {'metrics': {f'{node}.{name}': value for (node, name), value in metrics.items()},
                          'frames': frames}
     def metric(case, node, key): return results[case]['metrics'].get(f'{node}.{key}')
@@ -69,6 +76,7 @@ def main():
     require(data('LiveRoute') == [(1, 2), (2, 3), (3, 4)] * 2 and metric('LiveRoute', 4, 'delivered') == 2, 'rank path')
     require(data('LiveDuplicate') == [(1, 2), (2, 3), (3, 4), (1, 2), (1, 2), (2, 3), (3, 4)] and
             metric('LiveDuplicate', 4, 'delivered') == 2, 'duplicate suppression')
+    require([metric('LiveStale', n, 'rank') for n in range(1, 5)] == [3, 2, 1, 0], 'rank never acquired')
     for c in ('LiveDepth', 'LiveStale'):
         require(not data(c) and metric(c, 4, 'delivered') == 0, c + ': unexpected forwarding')
     require(data('LiveEnergy') == [(2, 1), (1, 3), (3, 4)] * 2 and metric('LiveEnergy', 4, 'delivered') == 2, 'energy path')

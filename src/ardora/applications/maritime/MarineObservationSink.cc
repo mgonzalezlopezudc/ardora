@@ -3,6 +3,7 @@
 #include "ardora/applications/maritime/MarineObservationSink.h"
 
 #include "ardora/applications/maritime/MarineNumericReading.h"
+#include "ardora/applications/maritime/MarineSurvey.h"
 #include "ardora/applications/maritime/MarineObservationAck.h"
 #include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "ardora/applications/maritime/MarineObservationTiming.h"
@@ -43,6 +44,9 @@ void MarineObservationSink::initialize(int stage)
         if (itemLimit < 0 || itemLimit > std::numeric_limits<uint16_t>::max() || (itemLimit > 0 && numericPayload))
             throw cRuntimeError("Configure a valid batch limit on a separate observation port");
         maxBatchItems = itemLimit;
+        surveyRecords = par("surveyRecords");
+        if (surveyRecords && (maxBatchItems || numericPayload || maxPayloadBytes < 42))
+            throw cRuntimeError("Survey records need a dedicated port and at least 42 payload bytes");
         if (maxBatchItems > 0) {
             auto outerLimit = par("maxOuterRecords").intValue();
             auto historyLimit = par("maxBatchItemHistory").intValue();
@@ -94,6 +98,50 @@ void MarineObservationSink::socketDataArrived(UdpSocket *, Packet *packet)
     acceptObservation(packet);
 }
 
+bool MarineObservationSink::acceptSurvey(const BytesChunk& wire)
+{
+    std::vector<survey::Reading> items;
+    try {
+        items = marineobservation::surveyItems(wire.getBytes());
+    }
+    catch (const std::invalid_argument&) {
+        malformed++;
+        emit(malformedSignal, 1L);
+        return false;
+    }
+    // Validate the entire batch before committing even one new observation.
+    for (const auto& r : items) {
+        auto timestamp = MarineObservationCodec::decodeTimestamp(r.stampNs);
+        if (!timestamp || *timestamp > simTime()) {
+            malformed++;
+            emit(malformedSignal, 1L);
+            return false;
+        }
+        auto prior = surveyLedger.accepted.find(r.key());
+        if (prior != surveyLedger.accepted.end() && prior->second != r.encode()) {
+            conflicts++;
+            emit(conflictsSignal, 1L);
+            return false;
+        }
+    }
+    for (const auto& r : items) {
+        received++;
+        auto record = r.encode();
+        if (surveyLedger.receive(record) == survey::Receipt::New) {
+            unique++;
+            uniquePayloadBytes += record.size();
+            emit(uniqueSignal, 1L);
+            emit(uniquePayloadBytesSignal, static_cast<intval_t>(record.size()));
+            emit(observationDelaySignal, simTime() - *MarineObservationCodec::decodeTimestamp(r.stampNs));
+        }
+        else {
+            duplicates++;
+            emit(duplicatesSignal, 1L);
+        }
+    }
+    return true;
+}
+
 void MarineObservationSink::acceptObservation(Packet *packet)
 {
     std::unique_ptr<Packet> owned(packet);
@@ -115,25 +163,30 @@ void MarineObservationSink::acceptObservation(Packet *packet)
     std::vector<MarineObservationBatch::Item> acceptedItems;
     if (maxBatchItems > 0 && !acceptBatch(*header, bytes, creationTime, acceptedItems))
         return;
-    received++;
-    auto identity = std::make_pair(header->getSourceId(), header->getSequence());
-    auto [first, inserted] = firstRecords.try_emplace(identity, bytes);
-    const bool confirmed = inserted || bytes->getBytes() == first->second->getBytes();
-    if (inserted) {
-        unique++;
-        auto payloadBytes = header->getPayloadLength();
-        uniquePayloadBytes += payloadBytes;
-        emit(uniqueSignal, 1L);
-        emit(uniquePayloadBytesSignal, static_cast<intval_t>(payloadBytes));
-        emit(observationDelaySignal, simTime() - creationTime);
-    }
+    bool confirmed;
+    if (surveyRecords)
+        confirmed = acceptSurvey(*bytes);
     else {
-        duplicates++;
-        if (!confirmed)
-            conflicts++;
-        emit(duplicatesSignal, 1L);
-        if (!confirmed)
-            emit(conflictsSignal, 1L);
+        received++;
+        auto identity = std::make_pair(header->getSourceId(), header->getSequence());
+        auto [first, inserted] = firstRecords.try_emplace(identity, bytes);
+        confirmed = inserted || bytes->getBytes() == first->second->getBytes();
+        if (inserted) {
+            unique++;
+            auto payloadBytes = header->getPayloadLength();
+            uniquePayloadBytes += payloadBytes;
+            emit(uniqueSignal, 1L);
+            emit(uniquePayloadBytesSignal, static_cast<intval_t>(payloadBytes));
+            emit(observationDelaySignal, simTime() - creationTime);
+        }
+        else {
+            duplicates++;
+            if (!confirmed)
+                conflicts++;
+            emit(duplicatesSignal, 1L);
+            if (!confirmed)
+                emit(conflictsSignal, 1L);
+        }
     }
     if (confirmed && hasListeners(observationConfirmedSignal))
         emit(observationConfirmedSignal, packet);
@@ -141,7 +194,7 @@ void MarineObservationSink::acceptObservation(Packet *packet)
         auto address = packet->findTag<L3AddressInd>();
         auto port = packet->findTag<L4PortInd>();
         if (address && port && socket.isOpen() && port->getSrcPort() > 0) {
-            auto ack = new Packet("observationAck", makeShared<BytesChunk>(marineobservation::acknowledgment(*bytes)));
+            auto ack = new Packet("observationAck", makeShared<BytesChunk>(marineobservation::acknowledgment(*bytes, surveyRecords)));
             socket.sendTo(ack, address->getSrcAddress(), port->getSrcPort());
         }
     }
@@ -274,17 +327,41 @@ class MarineReceiptSender : public ApplicationBase, public cListener, public Udp
     UdpSocket socket;
     L3Address destination;
     std::vector<marineobservation::AvailabilityInterval> availability;
+    using cListener::finish;
+    std::set<Packet *> pending;
     int64_t sent = 0;
     int64_t unavailable = 0;
     int64_t errors = 0;
 
   protected:
+    void clearPending()
+    {
+        for (auto *packet : pending)
+            cancelAndDelete(packet);
+        pending.clear();
+    }
+
+    void submit(Packet *ack)
+    {
+        if (marineobservation::getNextServiceTime(simTime(), simTime(), availability) != simTime()) {
+            unavailable++;
+            delete ack;
+            return;
+        }
+        socket.sendTo(ack, destination, par("destPort").intValue());
+        sent++;
+    }
+
+    ~MarineReceiptSender() override { clearPending(); }
+
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
 
     virtual void initialize(int stage) override
     {
         ApplicationBase::initialize(stage);
         if (stage == INITSTAGE_LOCAL) {
+            if (simtime_t(par("receiptDelay")) < SIMTIME_ZERO || simtime_t(par("replayDelay")) < SIMTIME_ZERO)
+                throw cRuntimeError("Receipt delays cannot be negative");
             availability = marineobservation::readAvailability(par("availability"));
             for (auto name : {"localPort", "destPort"})
                 if (par(name).intValue() <= 0 || par(name).intValue() > 65535)
@@ -313,7 +390,7 @@ class MarineReceiptSender : public ApplicationBase, public cListener, public Udp
         socket.bind(local, par("localPort").intValue());
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
     {
         Enter_Method_Silent();
         if (operationalState != State::OPERATING || !socket.isOpen() ||
@@ -322,12 +399,33 @@ class MarineReceiptSender : public ApplicationBase, public cListener, public Udp
             return;
         }
         auto data = check_and_cast<Packet *>(value)->peekDataAsBytes();
-        auto ack = new Packet("observationReceipt", makeShared<BytesChunk>(marineobservation::acknowledgment(*data)));
-        socket.sendTo(ack, destination, par("destPort").intValue());
-        sent++;
+        auto bytes = marineobservation::acknowledgment(*data, source->par("surveyRecords").boolValue());
+        auto ack = new Packet("observationReceipt", makeShared<BytesChunk>(bytes));
+        simtime_t delay = par("receiptDelay");
+        simtime_t replay = par("replayDelay");
+        if (replay > SIMTIME_ZERO) {
+            auto copy = ack->dup();
+            pending.insert(copy);
+            scheduleAfter(delay + replay, copy);
+        }
+        if (delay > SIMTIME_ZERO) {
+            pending.insert(ack);
+            scheduleAfter(delay, ack);
+        }
+        else
+            submit(ack);
     }
 
-    virtual void handleMessageWhenUp(cMessage *msg) override { socket.processMessage(msg); }
+    virtual void handleMessageWhenUp(cMessage *msg) override
+    {
+        if (msg->isSelfMessage()) {
+            auto packet = check_and_cast<Packet *>(msg);
+            pending.erase(packet);
+            submit(packet);
+        }
+        else
+            socket.processMessage(msg);
+    }
     virtual void socketDataArrived(UdpSocket *, Packet *packet) override { delete packet; }
     virtual void socketErrorArrived(UdpSocket *, Indication *error) override { errors++; delete error; }
     virtual void socketClosed(UdpSocket *) override
@@ -338,12 +436,14 @@ class MarineReceiptSender : public ApplicationBase, public cListener, public Udp
 
     virtual void handleStopOperation(LifecycleOperation *) override
     {
+        clearPending();
         socket.close();
         delayActiveOperationFinish(par("stopOperationTimeout"));
     }
 
     virtual void handleCrashOperation(LifecycleOperation *operation) override
     {
+        clearPending();
         if (operation->getRootModule() != getContainingNode(this))
             socket.destroy();
     }

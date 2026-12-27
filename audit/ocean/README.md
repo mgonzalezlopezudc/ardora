@@ -5,6 +5,11 @@ The [Phase 1 follow-up](stabilisation.md) covers U17–U40 on top of
 [physical evidence](physical.md), [cooperative sensing trials](../../showcases/cooperativesensing/README.md)
 and [integrated study](observatory.md).
 
+For phases 6–10 see the [qualification record](qualification-6-10.md)
+and [30-day fleet study](deployment.md).
+
+For phases 11–15 see the [packet deployment and qualification decisions](iii/README.md).
+
 The original review below retains the earlier build hashes.
 
 The review targets the U17–U30 worktree over a10da33c, including untracked

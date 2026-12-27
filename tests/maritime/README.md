@@ -273,3 +273,23 @@ The release/debug comparison includes the fitted curve, radio-state check,
 wire submissions, estimates, alarms and energy accounting. The larger
 [paired study](../../audit/ocean/observatory.md) and the two measured channel
 files are opt-in. The CI controls require no downloads of field recordings.
+
+
+## Coastal observatory
+
+Run the [third underwater programme](../../showcases/observatoryiii/README.md)
+with a fresh directory per build. Select `observatoryiii` for the deterministic
+CI subset, or `coastal` to include native radio, receiver, navigation and
+gateway controls. Both require the matching INET and ARDORA libraries.
+The longer study and its archived comparisons are separate.
+
+```bash
+source ./setenv
+work=$(mktemp -d)
+for mode in release debug; do
+    uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
+        tests/maritime/maritime.py coastal --mode "$mode" --jobs 2 --output "$work/$mode" || exit 1
+done
+cmp "$work"/{release,debug}/observatoryiii/controls.csv
+cmp "$work"/{release,debug}/observatoryiii/path/results.json
+```

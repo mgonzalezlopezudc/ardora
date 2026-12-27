@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
+#include <fstream>
 #include <vector>
 
 #include "ardora/physicallayer/wireless/acoustic/AcousticPathLoss.h"
@@ -80,6 +82,13 @@ Define_Module(AcousticMultipathAnalogModel);
 class AcousticMultipathPropagation : public PropagationBase
 {
   protected:
+    struct ReplayFrame {
+        std::vector<double> phase;
+        std::vector<std::pair<double, double>> taps;
+    };
+    std::vector<ReplayFrame> replay;
+    simtime_t replayStart, replayPeriod;
+    bool compensateReplayPhase = false;
     double surfaceZ = 0;
     double bottomDepth = 0;
     double surfacePower = 0;
@@ -93,6 +102,43 @@ class AcousticMultipathPropagation : public PropagationBase
             bottomDepth = par("bottomDepth");
             surfacePower = par("surfacePower");
             bottomPower = par("bottomPower");
+            replayStart = par("replayStart");
+            replayPeriod = par("replayPeriod");
+            compensateReplayPhase = par("compensateReplayPhase");
+            const char *replayFile = par("replayFile");
+            if (*replayFile) {
+                if (replayPeriod <= SIMTIME_ZERO)
+                    throw cRuntimeError("Replay period must be positive");
+                std::ifstream input(replayFile);
+                if (!input)
+                    throw cRuntimeError("Cannot open acoustic replay file %s", replayFile);
+                int n, count;
+                while (input >> n) {
+                    if (!(input >> count))
+                        throw cRuntimeError("Truncated replay frame header");
+                    if (n < 2 || n > 10000 || count < 1 || count > 10000)
+                        throw cRuntimeError("Invalid replay frame dimensions");
+                    ReplayFrame frame;
+                    frame.phase.resize(2 * n + 1);
+                    for (auto& value : frame.phase)
+                        if (!(input >> value) || !std::isfinite(value))
+                            throw cRuntimeError("Invalid replay phase");
+                    double sum = 0, previous = -1;
+                    for (int i = 0; i < count; ++i) {
+                        double delay, power;
+                        if (!(input >> delay >> power) || !std::isfinite(delay) || !std::isfinite(power) || delay < previous || delay < 0 || power < 0)
+                            throw cRuntimeError("Invalid replay tap");
+                        frame.taps.emplace_back(delay, power);
+                        previous = delay;
+                        sum += power;
+                    }
+                    if (!std::isfinite(sum) || sum > 1.000000001 || frame.taps.front().first != 0)
+                        throw cRuntimeError("Replay taps must start at zero and sum to at most one");
+                    replay.push_back(std::move(frame));
+                }
+                if (!input.eof() || replay.empty())
+                    throw cRuntimeError("Invalid or empty acoustic replay file");
+            }
             if (!std::isfinite(surfaceZ) || !std::isfinite(bottomDepth) || bottomDepth <= 0 ||
                 !std::isfinite(propagationSpeed.get()) || propagationSpeed <= mps(0) ||
                 !(surfacePower >= 0 && surfacePower <= 1 && bottomPower >= 0 && bottomPower <= 1))
@@ -112,6 +158,32 @@ class AcousticMultipathPropagation : public PropagationBase
                 throw cRuntimeError("Multipath endpoints must be inside the water column");
         std::vector<Ray> rays;
         simtime_t lastDelay = SIMTIME_ZERO;
+        if (!replay.empty()) {
+            const simtime_t offset = tx->getStartTime() - replayStart;
+            if (offset < SIMTIME_ZERO)
+                throw cRuntimeError("Transmission precedes replay");
+            const auto index = static_cast<size_t>(std::llround((offset / replayPeriod)));
+            if (index >= replay.size() || offset != replayPeriod * index)
+                throw cRuntimeError("Transmission outside replay samples");
+            const auto& frame = replay[index];
+            const size_t n = (frame.phase.size() - 1) / 2;
+            const double step = compensateReplayPhase ? (frame.phase[n] - frame.phase[0]) / n : 0;
+            std::complex<double> sum(0, 0);
+            for (size_t i = 0; i < n; ++i)
+                sum += std::polar(1.0, frame.phase[n + i] - step * i);
+            const double retention = std::norm(sum / static_cast<double>(n));
+            const m length(start.distance(end));
+            const simtime_t baseDelay = (length / propagationSpeed).get<s>();
+            for (const auto& tap : frame.taps) {
+                const simtime_t delay = baseDelay + SimTime(tap.first);
+                rays.push_back({length, delay, tap.second * retention});
+                lastDelay = delay;
+            }
+            if (lastDelay - rays.front().delay >= tx->getDuration())
+                throw cRuntimeError("Replay spread must be shorter than the transmitted frame");
+            arrivalComputationCount++;
+            return new MultipathArrival(tx, end, mobility->getCurrentAngularPosition(), std::move(rays), lastDelay);
+        }
         auto addRay = [&](double imageZ, double fraction) {
             if (fraction == 0)
                 return;

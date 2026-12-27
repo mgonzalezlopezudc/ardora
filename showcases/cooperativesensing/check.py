@@ -106,7 +106,9 @@ def main():
                 assert [t for t, _ in estimates[k]] == [t for t, flag in valid[k] if flag == 1]
                 assert all(flag in (0, 1) for _, flag in valid[k])
                 point_errors = [abs(value - expected) for _, value in estimates[k]]
-                assert all(error < 1e-9 or abs(error - 1) < 1e-9 for error in point_errors)
+                # Sum 40 identifies the two outer stations. Their chord is one unit below truth.
+                observed = [expected - (sums[j] == 40) for j, (_, flag) in enumerate(valid[k]) if flag]
+                assert all(abs(value - estimate) < 1e-9 for (_, value), estimate in zip(estimates[k], observed))
                 errors.extend(point_errors)
             if case == 'Partitioned':
                 assert all(n == 0 for _, n in field_coverage) and not errors
@@ -145,11 +147,16 @@ def main():
         report[case] = {'sent_per_channel': 5, 'accepted': [s[f'shore.app[{i}]', 'unique'] for i in range(2)]}
     _, s, v = run(root, args.mode, 'omnetpp.ini', 'NetworkManagement', 45)
     client = 'shore.app[1]'
+    assert values(v, client, 'responseId') == [1, 2, 3, 4]
     assert values(v, client, 'responseCode') == [69, 68, 133, 69]
     assert values(v, client, 'responseValue') == [5000, 2000, 0, 2000]
     assert s['sensor[0].app[0]', 'intervalChanges'] == 1
     assert [t for t, _ in v['sensor[0].app[0]', 'measurement']] == [0, 5, 10, 12, 14, 16, 18, 20]
     report['NetworkManagement'] = {'response_codes': [69, 68, 133, 69], 'interval_ms': [5000, 2000, 0, 2000]}
+    _, _, swapped = run(root, args.mode, 'omnetpp.ini', 'MismatchedRead', 45)
+    assert values(swapped, client, 'responseId') == [2, 3]
+    assert values(swapped, client, 'responseCode') == [68, 133]
+    report['MismatchedRead'] = {'accepted_ids': [2, 3]}
     lib = ROOT / 'src' / ('libARDORA' + ('_dbg' if args.mode == 'debug' else '') + '.so')
     report['run'] = {'mode': args.mode, 'run': 0, 'library': str(lib.resolve()), 'sha256': hashlib.sha256(lib.read_bytes()).hexdigest()}
     (root / 'results.json').write_text(json.dumps(report, indent=2) + '\n')

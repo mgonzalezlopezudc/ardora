@@ -1,0 +1,109 @@
+{
+  "mode": "release",
+  "spatial": {
+    "offline_queries": 27,
+    "withheld": 120,
+    "max_delay_error_s": 0.000167874085020836,
+    "max_relative_gain_error": 2.220446049250313e-15,
+    "max_relative_noise_error": 0.022286577098214577,
+    "peak_process_kib": 5812,
+    "stratified": {
+      "crossing_m": 11.166475502269606,
+      "delay_s": 0.021485389303048566,
+      "tolerance_s": 1e-12
+    }
+  },
+  "gauges": {
+    "days": 30,
+    "held_out": "Vigo",
+    "rmse_mm": 38.53990863705225
+  },
+  "holdout_frames": 9600,
+  "tracking": [
+    [
+      0.0,
+      2.013,
+      0.04,
+      -2.0,
+      0.23520706352703422,
+      0.23520706352703422
+    ],
+    [
+      1.0,
+      2.1895,
+      0.03,
+      -2.0,
+      1.0,
+      0.46997209804728685
+    ],
+    [
+      2.0,
+      2.3659999999999997,
+      0.04,
+      2.0,
+      0.02909525248893133,
+      0.23520706352703422
+    ],
+    [
+      3.0,
+      2.5425,
+      0.03,
+      2.0,
+      1.0,
+      0.46997209804728685
+    ],
+    [
+      4.0,
+      2.719,
+      0.04,
+      2.0,
+      0.0,
+      0.0
+    ],
+    [
+      5.0,
+      2.8954999999999997,
+      0.03,
+      2.0,
+      0.46997209804728685,
+      0.46997209804728685
+    ],
+    [
+      6.0,
+      3.072,
+      0.04,
+      2.0,
+      1.0,
+      0.23520706352703422
+    ],
+    [
+      7.0,
+      5.2485,
+      0.03,
+      2.0,
+      0.46997209804728685,
+      0.46997209804728685
+    ]
+  ],
+  "imported_udp_bytes": 48,
+  "motion": {
+    "Red": {
+      "attempts": 100,
+      "failures": 48,
+      "valid_bytes": 260,
+      "outside_table": 0
+    },
+    "RedCompensated": {
+      "attempts": 100,
+      "failures": 47,
+      "valid_bytes": 265,
+      "outside_table": 0
+    },
+    "Sensitivity": {
+      "ineligible": 1,
+      "in_flight": 1,
+      "valid_bytes": 0
+    }
+  },
+  "measured_per": "unqualified: no matched complete independent outcome inventory"
+}

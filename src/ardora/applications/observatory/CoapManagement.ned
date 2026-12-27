@@ -9,6 +9,9 @@ simple CoapManagement extends UdpBasicApp
         messageLength = 32B;
         string role @enum("client", "bridge");
         int sensorPort = default(1000);
+        bool swapReadIds = default(false); // Negative control for the two scripted GET replies.
+        @signal[responseId](type=long);
+        @statistic[responseId](source=responseId;record=vector);
         @class(CoapManagement);
         @signal[responseCode](type=long);
         @signal[responseValue](type=long);

@@ -38,7 +38,9 @@ This is a two-point, single-hop, immediate-reply subset. It does not model
 MU-Sync's full timestamp exchange, nonzero turnaround, multihop synchronization,
 uncertainty bounds, refresh or expiry; its fit must not be used as evidence of
 complete MU-Sync behavior. The loss case suppresses the reply at the client,
-so it exercises missing-input handling rather than over-the-air interference.
+after receipt. Both replies arrive over the air. The count used by the
+fit measures the contiguous prefix, which stays at zero after losing the
+first reply. For clock discipline see [the cluster trials](musync.md).
 
 ## Wake and reservation
 
@@ -83,7 +85,8 @@ case, the sink advertises rank zero; each other peer updates its rank from
 fresh received advertisements, then forwards each sample to a fresh
 neighbor with lower advertised rank. Two distinct sample IDs follow the same
 route. At the depth minimum the observed route
-is 1 → 2 → 3 → 4. Expired advertisements prevent forwarding. Under the
+is 1 → 2 → 3 → 4. In `LiveStale` the ranks reach 3, 2, 1, 0 before
+the 1.2 s lifetime expires at the origin and prevents forwarding. Under the
 [EEDBR](https://mdpi-res.com/d_attachment/information/information-08-00003/article_deploy/information-08-00003-v2.pdf)-inspired
 rule, a node selects the highest advertised energy among strictly shallower
 neighbors. From peer 2, lowering peer 1's advertised energy changes the route

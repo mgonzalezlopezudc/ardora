@@ -36,6 +36,7 @@ class CoapManagement : public UdpBasicApp
             return;
         // GET status, PUT interval-ms=2000, PUT status=1, GET status. Distinct message IDs and tokens.
         sequence++;
+        pending = true;
         std::vector<uint8_t> bytes{0x42, static_cast<uint8_t>(sequence == 2 || sequence == 3 ? 3 : 1), 0,
                                    static_cast<uint8_t>(sequence), 0xa0, static_cast<uint8_t>(sequence)};
         std::string path = sequence == 2 ? "interval-ms" : "status";
@@ -52,11 +53,13 @@ class CoapManagement : public UdpBasicApp
         auto port = packet->getTag<L4PortInd>()->getSrcPort();
         if (!packet->hasBitError() && client && source == destAddresses.at(0) && port == destPort) {
             auto bytes = packet->peekDataAsBytes()->getBytes();
-            if (bytes.size() >= 7 && bytes[0] == 0x62 && bytes[2] == 0 && bytes[3] >= 1 && bytes[3] <= 4 &&
+            if (bytes.size() >= 7 && bytes[0] == 0x62 && bytes[2] == 0 && pending && bytes[3] == sequence &&
                 bytes[4] == 0xa0 && bytes[5] == bytes[3] && bytes[6] == 0xff &&
                 std::all_of(bytes.begin() + 7, bytes.end(), [](unsigned char c) { return std::isdigit(c); })) {
                 auto value = std::string(bytes.begin() + 7, bytes.end());
                 if (!value.empty() && value.size() <= 7) {
+                    pending = false;
+                    emit(registerSignal("responseId"), static_cast<intval_t>(sequence));
                     emit(registerSignal("responseCode"), static_cast<intval_t>(bytes[1]));
                     emit(registerSignal("responseValue"), static_cast<intval_t>(std::stol(value)));
                 }
@@ -67,6 +70,9 @@ class CoapManagement : public UdpBasicApp
             if (pending && command.matches(reply)) {
                 std::vector<uint8_t> bytes = header;
                 bytes[0] = 0x60 | (header[0] & 15); // ACK, same token and message ID
+                if (par("swapReadIds").boolValue() && command.op == ocean::READ && bytes.size() == 6 &&
+                    bytes[2] == 0 && (bytes[3] == 1 || bytes[3] == 4) && bytes[4] == 0xa0 && bytes[5] == bytes[3])
+                    bytes[3] = bytes[5] = 5 - bytes[3]; // Fault injection for the scripted GET pair.
                 bytes[1] = reply.op == ocean::STATUS ? 69 : reply.op == ocean::ACCEPTED ? 68 : 133;
                 bytes.push_back(0xff);
                 auto value = std::to_string(reply.value);

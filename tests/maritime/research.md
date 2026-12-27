@@ -20,6 +20,25 @@ python3 tests/maritime/research.py smoke "$work/smoke" \
 
 The smoke and sensitivity runs record the ARDORA revision and working tree, both library digests and the upstream feature state digest when available in `environment.json`. Both binaries must stay unchanged throughout a run.
 
+### Trace a coastal deployment
+
+The catalogue includes `nativeocean`, `oceannavigation`, `observatoryiii`
+and the gateway identity controls. Use the [coastal runner](README.md#coastal-observatory)
+for the receiver study and for negative configurations that intentionally fail
+initialization. An INI can declare a sibling input with
+`# stage-file: ../coastalchannel/channel-v3.txt`. The isolated runner copies
+that file in its original relative location and rejects paths outside the
+checkout.
+
+```bash
+python3 tests/maritime/research.py smoke "$work/coastal" --full \
+    --match '^showcases/(observatoryiii/omnetpp.ini:Tour|observatoryiii/path.ini:Retry|nativeocean/omnetpp.ini:UwanVapr)$'
+```
+
+A shortened Tour writes an incomplete marker and no study scores. For
+deployment comparisons use the [frozen design](../../showcases/observatoryiii/design.json)
+and [regeneration commands](../../showcases/observatoryiii/README.md).
+
 ### Select and run scenarios
 
 The catalogue identifies INI files and the configurations declared within them, including locally declared General sections with a network. It omits sections explicitly marked abstract. This is a static inventory, so the active OMNeT++ configuration loader remains authoritative for includes, network resolution, feature state, and parameter inheritance. `smoke` selects by regular expression over `relative-ini-path:configuration`. Each selected case executes run 0 at seed 0, with a one-second simulation horizon and a 120-second wall clock limit by default. Change these with `--horizon` and `--timeout`. With `--full`, the simulator uses the configured horizon. A failed initialization, execution or timeout fails the command and remains visible in `smoke.json` with its corresponding log.

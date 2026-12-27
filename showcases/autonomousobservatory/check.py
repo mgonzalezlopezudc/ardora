@@ -103,6 +103,8 @@ def observe(folder, config, n, seed, watts, efficiency):
             (energy["returned_s"] is not None) == returned, energy)
     events = defaultdict(dict)
     samples = {}
+    jitter = random.Random(seed)
+    starts = [15 + .04 * i + (jitter.randrange(38000) / 1e6 if seed is not None else 0) for i in range(n)]
     with (folder / f"{config}-0-observations.csv").open() as stream:
         for row in csv.DictReader(stream):
             kind, wire = row["kind"], row["recordHex"]
@@ -115,6 +117,7 @@ def observe(folder, config, n, seed, watts, efficiency):
                 version, source, seq, ns, length, sensor, unit, index, value = WIRE.unpack(bytes.fromhex(wire))
                 require((version, length, sensor, unit, index) == (1, 18, 1, 1, seq) and
                         source == int(row["origin"]) and abs(ns / 1e9 - t) < 1e-10, row)
+                require(1 <= source <= n and abs(t - starts[source-1] - seq * 6) < 1e-9, row)
                 expected = 16 - 4 * math.exp(-max(0, t - 18 - .1 * (source - 1)) / .5)
                 require(abs(value - expected) < 1e-8, (row, expected))
                 samples[wire] = source, seq, t, value

@@ -104,6 +104,12 @@ bool OceanPeer::isValid(const Frame& f)
     if (f.destination == f.source)
         return false;
     switch (f.type) {
+        case MU_REF:
+            return !f.destination && f.a && !f.c;
+        case MU_REPLY:
+            return f.destination && f.a && f.b <= f.c;
+        case MU_FIT:
+            return f.destination && (f.a >> 32) && f.b >= 990000000000ULL && f.b <= 1010000000000ULL;
         case BEACON:
             return f.source == 1 && !f.destination && f.a >= 1 && f.a <= 4 && !f.c;
         case QUERY:
@@ -143,7 +149,7 @@ void OceanPeer::socketDataArrived(UdpSocket *, Packet *packet)
         return;
     }
     auto bytes = packet->peekDataAsBytes()->getBytes();
-    if (bytes[0] != 1 || bytes[1] < BEACON || bytes[1] > DATA || !bytes[2] || bytes[2] == id) {
+    if (bytes[0] != 1 || bytes[1] < BEACON || bytes[1] > MU_FIT || !bytes[2] || bytes[2] == id) {
         malformed++;
         return;
     }

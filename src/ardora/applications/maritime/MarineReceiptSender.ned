@@ -16,6 +16,8 @@ simple MarineReceiptSender extends SimpleModule like IApp
         int localPort;
         string destAddress; // IPv4 address of the gateway output socket.
         int destPort;
+        double receiptDelay @unit(s) = default(0s); // Processing time before submitting the receipt.
+        double replayDelay @unit(s) = default(0s); // Positive values send one extra delayed copy.
         string availability = default(""); // Opening and closing time pairs. Empty permits continuous service.
         double stopOperationTimeout @unit(s) = default(2s);
         @class(MarineReceiptSender);

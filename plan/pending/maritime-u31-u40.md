@@ -10,6 +10,11 @@ of a temperature series.
 The [Phase 1 stabilisation report](../../audit/ocean/stabilisation.md)
 covers the review, new failure cases and verification of the pilots.
 
+The [phase 6–10 record](../../audit/ocean/qualification-6-10.md) extends
+the pilots below with review controls, protocol modules, measured-channel
+replay, fleet navigation and a [30-day deployment](../../audit/ocean/deployment.md).
+Use its scope limits when interpreting the later results.
+
 ## Starting experiments
 
 | Package | First controlled comparison | Gate for a larger model |

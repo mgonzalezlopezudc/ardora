@@ -1,0 +1,16 @@
+digraph observatory {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, nodesep=0.4, ranksep=0.4]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#12746b", fillcolor="#e2f5ee", fontcolor="#14354b", margin="0.14,0.12"]
+  edge [fontname="DejaVu Sans", fontsize=10, color="#28516c", fontcolor="#28516c", arrowsize=0.75]
+  instruments [label="4 seabed arrays\n32–128 sites each"]
+  vehicles [label="4 collectors\n1 queue per vehicle"]
+  dock [label="1 shared berth\nFIFO charging",fillcolor="#fff3db",color="#a26329"]
+  gateways [label="2 buoys\nCross-forward on failure"]
+  shore [label="Shore\nWarnings and map", fillcolor="#e4eef9",color="#36639c"]
+  instruments -> vehicles [label="Reports"]
+  vehicles -> gateways [label="Offload"]
+  vehicles -> dock [label="Return"]
+  dock -> vehicles [label="Dispatch"]
+  gateways -> shore [label="VHF"]
+  gateways -> shore [label="Satellite backup",style=dashed]
+}

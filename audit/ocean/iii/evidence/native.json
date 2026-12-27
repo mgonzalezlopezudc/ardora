@@ -1,0 +1,518 @@
+{
+  "mode": "release",
+  "simulations_run": 46,
+  "rejected_at_setup": 5,
+  "mutation": "detected",
+  "cases": {
+    "RmacVapr": {
+      "arrivalNs": [
+        23609999001
+      ],
+      "data": [
+        [
+          512,
+          23499999001,
+          88
+        ]
+      ],
+      "retries": 0,
+      "radioJ": 3.8380000000000036,
+      "controlSeconds": 1.6400000000000001
+    },
+    "RmacEedbr": {
+      "arrivalNs": [
+        23609999001
+      ],
+      "data": [
+        [
+          512,
+          23499999001,
+          88
+        ]
+      ],
+      "retries": 0,
+      "radioJ": 3.8480000000000034,
+      "controlSeconds": 1.6900000000000002
+    },
+    "UwanVapr": {
+      "arrivalNs": [
+        21208939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          88
+        ]
+      ],
+      "retries": 0,
+      "radioJ": 2.3387186680199985,
+      "controlSeconds": 3.376818186
+    },
+    "UwanEedbr": {
+      "arrivalNs": [
+        21208939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          88
+        ]
+      ],
+      "retries": 0,
+      "radioJ": 2.3387186680199985,
+      "controlSeconds": 3.376818186
+    },
+    "Auction": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 1,
+      "epoch": 1,
+      "bids": 8,
+      "denied": 0,
+      "frames": 12
+    },
+    "Offline": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 2,
+      "epoch": 1,
+      "bids": 7,
+      "denied": 0,
+      "frames": 11
+    },
+    "LostAward": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 2,
+      "epoch": 2,
+      "bids": 8,
+      "denied": 0,
+      "frames": 13
+    },
+    "TwoClaims": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 1,
+      "epoch": 1,
+      "bids": 8,
+      "denied": 2,
+      "frames": 14
+    },
+    "StaleCompletion": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 2,
+      "epoch": 2,
+      "bids": 8,
+      "denied": 1,
+      "frames": 15
+    },
+    "LateBid": {
+      "arrivalNs": [],
+      "data": [],
+      "owner": 2,
+      "epoch": 1,
+      "bids": 7,
+      "denied": 0,
+      "frames": 12
+    },
+    "OversizeRmac": {
+      "rejection": "header and full candidate list exceed MTU"
+    },
+    "OversizeUwan": {
+      "rejection": "header and full candidate list exceed MTU"
+    },
+    "InvalidRmac": {
+      "rejection": "requires group delivery, overhearing and compatible clock discovery"
+    },
+    "RmacBudget": {
+      "rejection": "setup slots must fit discovery replies and propagation"
+    },
+    "UwanBudget": {
+      "rejection": "domain cannot accommodate the configured timing"
+    },
+    "Forward": {
+      "arrivalNs": [
+        23608998021
+      ],
+      "data": [
+        [
+          512,
+          23498998021,
+          88
+        ]
+      ]
+    },
+    "Backward": {
+      "arrivalNs": [
+        23610997981
+      ],
+      "data": [
+        [
+          512,
+          23500997981,
+          88
+        ]
+      ]
+    },
+    "Across": {
+      "arrivalNs": [
+        23609000000
+      ],
+      "data": [
+        [
+          512,
+          23499000000,
+          88
+        ]
+      ]
+    },
+    "Outside": {
+      "arrivalNs": [
+        26609997001
+      ],
+      "data": [
+        [
+          512,
+          26499997001,
+          88
+        ]
+      ]
+    },
+    "Expiry": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "Leave": {
+      "arrivalNs": [
+        23609999001
+      ],
+      "data": [
+        [
+          512,
+          23499999001,
+          88
+        ]
+      ]
+    },
+    "Rejoin": {
+      "arrivalNs": [
+        23609999001,
+        102609999001
+      ],
+      "data": [
+        [
+          512,
+          23499999001,
+          88
+        ],
+        [
+          512,
+          102499999001,
+          88
+        ]
+      ]
+    },
+    "Hello": {
+      "arrivalNs": [
+        21208939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          88
+        ]
+      ]
+    },
+    "Guard": {
+      "arrivalNs": [
+        20942878788
+      ],
+      "data": [
+        [
+          512,
+          20833939394,
+          88
+        ]
+      ]
+    },
+    "LateJoin": {
+      "arrivalNs": [
+        21208305912
+      ],
+      "data": [
+        [
+          512,
+          21099366518,
+          88
+        ]
+      ]
+    },
+    "RmacMtu": {
+      "arrivalNs": [
+        23609999001
+      ],
+      "data": [
+        [
+          512,
+          23499999001,
+          264
+        ]
+      ]
+    },
+    "UwanMtu": {
+      "arrivalNs": [
+        21208939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          264
+        ]
+      ]
+    },
+    "Relay": {
+      "arrivalNs": [
+        20508939394
+      ],
+      "data": [
+        [
+          512,
+          20100000000,
+          88
+        ],
+        [
+          511,
+          20400000000,
+          88
+        ]
+      ]
+    },
+    "Valley": {
+      "arrivalNs": [
+        20508939394
+      ],
+      "data": [
+        [
+          512,
+          20100000000,
+          88
+        ],
+        [
+          511,
+          20400000000,
+          88
+        ]
+      ]
+    },
+    "Void": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "Depleted": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "Departed": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "MovingSink": {
+      "arrivalNs": [
+        20513019394
+      ],
+      "data": [
+        [
+          512,
+          20100000000,
+          88
+        ],
+        [
+          511,
+          20400000000,
+          88
+        ]
+      ]
+    },
+    "RmacOverhear": {
+      "arrivalNs": [
+        22610000000
+      ],
+      "data": [
+        [
+          512,
+          22500000000,
+          88
+        ]
+      ]
+    },
+    "Restart": {
+      "arrivalNs": [
+        21208939394,
+        22208939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          88
+        ],
+        [
+          512,
+          22100000000,
+          88
+        ]
+      ]
+    },
+    "Suppression": {
+      "arrivalNs": [
+        21508939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          92
+        ],
+        [
+          511,
+          21400000000,
+          88
+        ]
+      ]
+    },
+    "LastRank": {
+      "arrivalNs": [
+        90810939394
+      ],
+      "data": [
+        [
+          512,
+          21100000000,
+          112
+        ],
+        [
+          510,
+          90700000000,
+          88
+        ]
+      ]
+    },
+    "ExpireInHold": {
+      "arrivalNs": [],
+      "data": [
+        [
+          512,
+          21100000000,
+          112
+        ]
+      ]
+    },
+    "Neighbors31": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "Neighbors32": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "Neighbors33": {
+      "arrivalNs": [],
+      "data": []
+    },
+    "RmacFair": {
+      "arrivalNs": [
+        22610000000,
+        29180000000
+      ],
+      "data": [
+        [
+          512,
+          22500000000,
+          88
+        ],
+        [
+          510,
+          29100000000,
+          88
+        ]
+      ],
+      "jain": 1.0
+    },
+    "RmacEnergyFair": {
+      "arrivalNs": [
+        22610000000,
+        29180000000
+      ],
+      "data": [
+        [
+          512,
+          22500000000,
+          88
+        ],
+        [
+          510,
+          29100000000,
+          92
+        ],
+        [
+          512,
+          34500000000,
+          88
+        ]
+      ],
+      "jain": 1.0
+    },
+    "UwanFair": {
+      "arrivalNs": [
+        20208939394,
+        26778939394
+      ],
+      "data": [
+        [
+          512,
+          20100000000,
+          88
+        ],
+        [
+          510,
+          26700000000,
+          88
+        ]
+      ],
+      "jain": 1.0
+    },
+    "UwanEnergyFair": {
+      "arrivalNs": [
+        20208939394,
+        26778939394
+      ],
+      "data": [
+        [
+          512,
+          20100000000,
+          88
+        ],
+        [
+          510,
+          26700000000,
+          92
+        ],
+        [
+          512,
+          29100000000,
+          88
+        ]
+      ],
+      "jain": 1.0
+    },
+    "QueueExpiry": {
+      "arrivalNs": [],
+      "data": []
+    }
+  }
+}

@@ -6,6 +6,7 @@
 #include "ardora/applications/maritimevde/MarineVdeTerProfile.h"
 #include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "ardora/applications/maritime/MarineObservationAck.h"
+#include "ardora/applications/maritime/MarineSurvey.h"
 #include "inet/networklayer/common/L3AddressTag_m.h"
 #include "inet/transportlayer/common/L4PortTag_m.h"
 #include "inet/common/Simsignals.h"
@@ -47,7 +48,16 @@ void MarineMultiBearerGateway::trackHandoff(const QueuedRecord& record, marineob
     const auto& header = record.header;
     auto identity = std::make_pair(header->getSourceId(), header->getSequence());
     auto prior = attempts.find(identity);
-    if (prior != attempts.end()) {
+    uint32_t attempt = surveyRecords ? marineobservation::surveyAttempt(record.data->getBytes()) : 0;
+    if (prior != attempts.end() && surveyRecords) {
+        // Later copies may arrive first. Never reopen an older attempt.
+        if (attempt <= prior->second.surveyAttempt)
+            return;
+        if (prior->second.wire)
+            superseded++;
+        attempts.erase(prior);
+    }
+    else if (prior != attempts.end()) {
         // A receipt cannot attribute two identical in-flight copies to a path.
         prior->second.wire = nullptr;
         ambiguousHandoffs++;
@@ -57,7 +67,7 @@ void MarineMultiBearerGateway::trackHandoff(const QueuedRecord& record, marineob
         throw cRuntimeError("Observation feedback history exhausted");
     const auto deadline = record.deadline.value();
     const auto timeout = simTime() + std::min(simtime_t(par("feedbackTimeout")), deadline - simTime());
-    attempts.emplace(identity, Attempt{bearer, simTime(), timeout, deadline, record.data});
+    attempts.emplace(identity, Attempt{bearer, simTime(), timeout, deadline, record.data, attempt});
     if (!feedbackTimer->isScheduled() || feedbackTimer->getArrivalTime() > timeout)
         rescheduleAt(timeout, feedbackTimer);
 }
@@ -104,6 +114,24 @@ void MarineMultiBearerGateway::expireFeedback()
 
 void MarineMultiBearerGateway::socketDataArrived(UdpSocket *socket, Packet *packet)
 {
+    if (surveyRecords && socket == &inputSocket && accepting) {
+        simtime_t created;
+        auto header = MarineObservationCodec::readHeader(*packet, maxPayloadBytes, simTime(), created);
+        if (header) {
+            auto wire = MarineObservationCodec::readBytes(*packet);
+            if (wire) {
+                try {
+                    marineobservation::surveyItems(wire->getBytes());
+                }
+                catch (const std::invalid_argument&) {
+                    delete packet;
+                    recordEvent(MALFORMED);
+                    emit(registerSignal("ingress"), 1L);
+                    return;
+                }
+            }
+        }
+    }
     if (!feedbackPort || socket != &outputSocket) {
         MarineObservationGateway::socketDataArrived(socket, packet);
         return;
@@ -112,7 +140,9 @@ void MarineMultiBearerGateway::socketDataArrived(UdpSocket *socket, Packet *pack
     auto address = packet->findTag<L3AddressInd>();
     auto port = packet->findTag<L4PortInd>();
     if (accepting && address && port && address->getSrcAddress() == destination &&
-        port->getSrcPort() == feedbackPort && packet->getDataLength() == B(MarineObservationCodec::HEADER_BYTES - 2)) {
+        port->getSrcPort() == feedbackPort &&
+        (surveyRecords ? packet->getDataLength() >= B(MarineObservationCodec::HEADER_BYTES + 42)
+                       : packet->getDataLength() == B(MarineObservationCodec::HEADER_BYTES - 2))) {
         auto data = packet->peekDataAsBytes();
         const auto& bytes = data->getBytes();
         // The acknowledgment preserves the network-order observation identity.
@@ -123,8 +153,12 @@ void MarineMultiBearerGateway::socketDataArrived(UdpSocket *socket, Packet *pack
         for (size_t i = 5; i < 13; i++)
             sequence = (sequence << 8) | bytes[i];
         auto it = attempts.find({source, sequence});
-        if (it != attempts.end() && it->second.wire && simTime() < it->second.timeout &&
-            bytes == marineobservation::acknowledgment(*it->second.wire)) {
+        bool matched = it != attempts.end() && it->second.wire && simTime() < it->second.timeout &&
+                       bytes == marineobservation::acknowledgment(*it->second.wire, surveyRecords);
+        if (surveyRecords)
+            EV_INFO << "SURVEY receipt " << simTime() << " " << source << " " << sequence << " "
+                    << marineobservation::surveyAttempt(bytes) << " " << matched << endl;
+        if (matched) {
             updateEstimate(it->second, true);
             rescheduleService();
             return;
@@ -197,6 +231,9 @@ void MarineMultiBearerGateway::initialize(int stage)
         if (port < 0 || port > 65535 || (port && *par("feedbackSinks").stringValue()))
             throw cRuntimeError("Set feedbackPort to a valid UDP port or configure feedbackSinks, never both");
         feedbackPort = port;
+        surveyRecords = par("surveyRecords");
+        if (surveyRecords && (!feedbackPort || par("diversifyCopies").boolValue()))
+            throw cRuntimeError("Survey receipts require feedbackPort and explicit attempt IDs per submission");
         if (par("diversifyCopies").boolValue() && (!selectionConfig.adaptive || (!feedbackPort && !*par("feedbackSinks").stringValue())))
             throw cRuntimeError("Copy diversity requires adaptive selection and feedback");
         if (feedbackPort || *par("feedbackSinks").stringValue()) {
@@ -562,6 +599,8 @@ void MarineMultiBearerGateway::finish()
     recordScalar("vdeStaleIndication", vdeStaleIndication);
     if (feedbackTimer) {
         recordScalar("timelyReceipts", timelyReceipts);
+        if (surveyRecords)
+            recordScalar("supersededAttempts", superseded);
         if (feedbackPort)
             recordScalar("ignoredReceipts", ignoredReceipts);
         recordScalar("confirmationTimeouts", confirmationTimeouts);

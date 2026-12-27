@@ -1,0 +1,48 @@
+[
+  {
+    "bearer": "auto",
+    "detailed": false,
+    "fast": false,
+    "hours": 720,
+    "name": "full-handover",
+    "policy": "auction",
+    "route": 0,
+    "sampling": "threshold",
+    "scenario": "handover",
+    "sites": 512,
+    "trial": 77,
+    "vehicles": 8
+  },
+  {
+    "bearer": "auto",
+    "detailed": true,
+    "fast": false,
+    "hours": 24,
+    "name": "fixed-packet",
+    "policy": "fixed",
+    "route": 0,
+    "sampling": "periodic",
+    "scenario": "nominal",
+    "sites": 32,
+    "trial": 0,
+    "vehicles": 2
+  },
+  {
+    "bearer": "auto",
+    "delay": 0.012624155838654887,
+    "detailed": true,
+    "energy": 1.0000000000000002,
+    "fast": true,
+    "hours": 24,
+    "loss": 0.027035725780495654,
+    "name": "fixed-reduced",
+    "overhead": 0.0,
+    "policy": "fixed",
+    "route": 0,
+    "sampling": "periodic",
+    "scenario": "nominal",
+    "sites": 32,
+    "trial": 0,
+    "vehicles": 2
+  }
+]

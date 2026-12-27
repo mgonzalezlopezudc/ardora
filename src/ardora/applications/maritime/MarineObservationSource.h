@@ -41,6 +41,12 @@ class INET_API MarineObservationSource : public ApplicationBase, public UdpSocke
     uint64_t acousticCopies = 0;
     int destinationPort = -1;
     uint32_t sourceId = 0;
+    struct SurveyOffer {
+        uint64_t sequence;
+        simtime_t created;
+        Ptr<const BytesChunk> payload;
+    };
+    std::vector<SurveyOffer> surveyOffers;
     uint64_t nextSequence = 0;
     int64_t remaining = 0;
     simtime_t startTime;

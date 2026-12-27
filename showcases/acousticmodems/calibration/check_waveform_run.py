@@ -34,6 +34,10 @@ def check(sca, vec, table):
     require(attempts == 999 and outside == 0, 'unexpected attempts or out-of-range lookup')
     radio = 'WaveformPerEnergy.receiver'
     snir = statistics[(radio, 'minSnir:histogram', 'mean')]
+    require(statistics[(radio, 'minSnir:histogram', 'count')] == attempts and
+            statistics[(radio, 'packetErrorRate:histogram', 'count')] == attempts and
+            statistics[(radio, 'minSnir:histogram', 'min')] == statistics[(radio, 'minSnir:histogram', 'max')],
+            'expected a constant isolated link and one sample per attempt')
     prediction = statistics[(radio, 'packetErrorRate:histogram', 'mean')]
     with table.open() as f:
         rows = [(float(r['snir_db']), float(r['per'])) for r in csv.DictReader(f)]
@@ -55,6 +59,9 @@ def check(sca, vec, table):
     state = values[(radio, 'receptionState:vector')]
     power = values[(radio+'.energyConsumer', 'powerConsumption:vector')]
     storage = values[('WaveformPerEnergy.energyStorage', 'residualEnergyCapacity:vector')]
+    for trace in (state, power, storage):
+        require(all(math.isfinite(t) and t >= 0 and math.isfinite(y) for t, y in trace) and
+                all(x[0] <= y[0] for x, y in zip(trace, trace[1:])), 'invalid observation or timestamp')
     # Collapse simultaneous changes, retaining the final state at each time.
     states = dict(state); powers = dict(power)
     require(set(states) == set(powers), 'state and power changes differ')

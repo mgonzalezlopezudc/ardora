@@ -4,6 +4,7 @@
 #define __INET_MARINEOBSERVATIONSINK_H
 
 #include <map>
+#include "ardora/applications/observatoryfleet/Observation.h"
 
 #include "inet/applications/base/ApplicationBase.h"
 #include "ardora/applications/maritime/MarineObservationBatch.h"
@@ -33,6 +34,9 @@ class INET_API MarineObservationSink : public ApplicationBase, public UdpSocket:
     int64_t malformed = 0;
     bool accepting = false;
     uint8_t readingUnit = 1;
+    bool surveyRecords = false;
+    survey::Ledger surveyLedger;
+    bool acceptSurvey(const BytesChunk& wire);
     bool numericPayload = false;
     size_t maxBatchItems = 0;
     size_t maxOuterRecords = 0;

@@ -80,7 +80,9 @@ def launch_arguments(directory):
 
 def fixture_exclusions(suite, source, reduced):
     # Any suite can import a scenario network and its transitive dependencies.
-    scenarios = ("ardora.examples", "ardora.showcases", "ardora.tutorials", "ardora.validation")
+    # The live adapter is a separate NED root and extends inet.emulation's ExtLowerUdp.
+    # Omitting the parent package "ardora" alone does not skip this root.
+    scenarios = ("ardora.examples", "ardora.showcases", "ardora.tutorials", "ardora.validation", "ardora.aisnmea")
     if any(package + "." in source for package in scenarios):
         return ""
     # Module fixtures also load scenarios by file path.

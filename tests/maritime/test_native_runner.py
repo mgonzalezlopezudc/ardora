@@ -262,6 +262,15 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
                            "import ardora.showcases.ais.trafficdensity.AisTrafficDensity;"):
             self.assertEqual(exclusions(suite, dependency, "radio"), "")
 
+    def test_live_nmea_adapter_and_emulation_dependency_stay_together(self):
+        exclusions = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["fixture_exclusions"]
+        suite = ROOT / "tests/module"
+        for source in ("%activity:\n", "%file: test.ned\n"):
+            omitted = exclusions(suite, source, "inet.emulation").split(";")
+            self.assertIn("ardora.aisnmea", omitted)
+        for package in ("ardora.aisnmea.AisNmeaLiveUdp", "ardora.examples.aisnmea.AisNmeaLive"):
+            self.assertEqual(exclusions(suite, f"import {package};", "inet.emulation"), "")
+
     def test_protocol_scenario_imports_keep_the_network_available(self):
         exclusions = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["fixture_exclusions"]
         suite = ROOT / "tests/protocol/vdes"

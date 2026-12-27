@@ -149,6 +149,19 @@ the deadline analysis. The :doc:`tutorial's DTN sink
 That distinction can change a packet count at a boundary. A single
 instant contributes no duration to the intervals above.
 
+Recalculate the two displays
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the rounded log above. The coloured spans show when the latest
+reading meets the age limit. Start at 10 s and reduce the limit to
+7 s. On the cable the first sample is exactly seven seconds old at
+receipt. It counts as timely but adds no display time. The later samples
+still contribute. Raise the limit to 36 s to see the effect of the
+end of the watch. Neither path earns credit before its first receipt.
+
+.. raw:: html
+   :file: ../instruments/freshness.html
+
 Measuring freshness in ARDORA
 ------------------------------
 

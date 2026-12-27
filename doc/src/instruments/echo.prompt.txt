@@ -1,0 +1,11 @@
+Reproduction brief for the existing explorer plot extracted into echo.html.
+Keep the original SVG viewBox 0 0 640 258. Plot received power relative
+to the direct path from 10 to 12.5 kHz at 571 equally spaced frequencies.
+Use two keyboard-accessible sliders for common instrument depth d from 2
+to 25 m in 0.5 m steps (default 10) and echo/direct pressure r from 0 to
+1 in 0.05 steps (default 0.5). With horizontal separation 150 m, compute
+delay T = (hypot(150,2*d)-150)/1500 seconds. Model an inverted reflection.
+Plot 1+r^2-2*r*cos(2*pi*f*T) at frequency f in Hz. Show delay in ms,
+spacing 1/T in Hz and power ratio at 12 kHz. At r=0 show a flat line at
+one and label the absence of minima. Update the accessible SVG description.
+Use drawEcho in doc/_static/instruments.js and the shared panel styles.

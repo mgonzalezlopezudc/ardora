@@ -1,0 +1,78 @@
+65. Developing an underwater routing protocol
+=============================================
+
+A MAC decides when one hop may transmit. Routing decides where a report goes
+next. Keep those decisions independent in the exercise. A failed slot trial
+is not evidence that a next hop is unreachable, and a successful MAC
+transmission does not prove end-to-end delivery.
+
+``src/ardora/applications/underwaterrouting/UnderwaterForwarder.cc`` is an
+application-level forwarding model, with the packet format in
+``UnderwaterRoutingHeader.msg`` and serialization in
+``UnderwaterRoutingHeaderSerializer.cc``. Read the selected algorithm and
+its configuration before extending it. Depth-based and vector-based decisions
+use different information. This forwarding path is not a replacement for all
+INET IP routing. ``examples/acousticnetwork/StaticRelay`` instead demonstrates
+ordinary IPv4 forwarding over two interfaces and explicit routes.
+
+Develop a decision
+------------------
+
+Consider three nodes, a source at 100 m depth, a relay at 50 m and a sink at the
+surface. A simple depth-based rule forwards toward shallower nodes, but depth
+alone cannot establish that the sink is reachable or that a relay's cached
+information is current. Define depth sign and reference plane, freshness,
+packet identity, duplicate suppression, expiry, and what happens when no
+candidate qualifies. For a broadcast holding-time scheme, describe whether
+hearing another forward cancels a pending transmission and exactly when the
+cancellation is too late.
+
+Implement a small deterministic topology first. Inject one named report and
+check each hop's decision, TTL or hop budget where applicable, the duplicate
+cache and delivery. Then inject a duplicate, a stale report, a tied depth and
+a relay that moves before its timer expires. The timer must be cancelled on
+stop or crash. A pending packet must have one clear owner. Test interactions
+with the access queue rather than assuming a routing timer is the departure
+time.
+
+For the running experiment, compare static relay routing with a forwarding
+policy under the same geometry, traffic, physical model and seeds. Report
+per-hop forwarding and end-to-end delivery separately. An apparent routing
+improvement can otherwise be a change in offered load or link quality.
+
+From decision to packet ownership
+---------------------------------
+
+Read the generated packet header definition and its serializer together.
+The header's fields describe data that crosses the modeled link, whereas a
+local timer or candidate cache is state at one node. Changing one without the
+other can lead to a packet that works in memory but fails when serialized.
+Follow each code path that creates, copies, forwards, drops or expires a
+packet. The decision must identify a next hop or broadcast scope, while the
+lower layers remain responsible for their own queues and access.
+
+Consider the source, relay and sink at depths 100 m, 50 m and 0 m. Suppose the
+source broadcasts once and both relay and sink can decode. If both are
+eligible to forward, an implementation must specify how duplicate reports
+are suppressed and whether the sink consumes or forwards the report. If the
+sink cannot hear the source, the relay can provide a second hop, but only if
+its information and timer remain valid. Drawing a line between nodes is not a
+substitute for evaluating both directional links and their reception outcomes.
+
+The slot policy from :doc:`64` makes the distinction visible. A relay may
+decide at 5 s to forward, yet its MAC can wait until 6 s for an eligible
+slot. A routing expiry measured at 5 s must be rechecked at the place the
+protocol actually specifies. If the forwarding model hands the packet to a
+queue at 5 s, the model must also define what happens if its lifetime expires
+while it waits there. Do not silently attribute that queueing delay to
+propagation.
+
+Exercise answer
+---------------
+
+A duplicate arriving while a forwarding timer is pending should follow the
+chosen duplicate rule. A duplicate after forwarding must not create another
+forward unless the protocol explicitly allows it. A moving relay can change
+depth between receipt and transmission, so tests should state whether the
+rule samples depth on receipt or at timer expiry. Both are possible designs,
+but they answer different questions.

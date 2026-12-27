@@ -1,0 +1,16 @@
+# A contact that ends before the queue empties
+
+Create a responsive, keyboard-operable interactive timing diagram in
+`contact.html` for Chapter 39 and the standalone explorer. Use ordinary
+HTML controls, ARDORA's shared panel styles and JavaScript in
+`doc/_static/instruments.js`. No image model, external fonts or data.
+Show a relay with exactly five records ready at t = 10 s. Two labelled
+range sliders set window length (1–10 s, step 1, default 4) and spacing
+(0.5–3 s, step 0.5, default 1). The axis runs from 10 s to 20 s.
+Shade the available portion in translucent teal and draw a high-contrast
+vertical tick at each admitted start. Align axis labels to the ends.
+Print the exact start times, excluded closing instant and remaining count
+in a live text alternative. Counting starts includes the opening but
+excludes the closing instant. With defaults show ticks at 10, 11, 12, 13
+and one waiting. At 2 s spacing show 10 and 12 only. Make no claims about
+bytes delivered. Fit a phone viewport and respect the documentation theme.

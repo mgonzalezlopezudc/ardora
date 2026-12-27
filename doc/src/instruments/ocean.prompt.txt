@@ -1,0 +1,12 @@
+Revision brief for the existing explorer's ocean panel, now shared with
+Chapter 13. Keep the responsive control grid, text values and copyable
+configuration from ocean.html and updateOcean in doc/_static/instruments.js.
+Let radial velocity run from -6 to 6 m/s in 0.1 m/s steps, initially 2.5.
+Label positive motion as towards the receiver. Preserve controls for depth,
+gradient, surface current, decay length, carrier frequency and coherence
+bandwidth. Show linear and Munk sound speeds, current at depth and signed
+Doppler shift. Divide carrier frequency in Hz times radial velocity by the
+linear sound speed. Use the same penalty for either sign of shift, with
+power gain 1/(1+(shift/coherence bandwidth)^2). Display shift in Hz to one
+decimal and gain in dB to two decimals. A stationary source gives zero
+shift and zero penalty. Preserve the existing illustrative model limits.

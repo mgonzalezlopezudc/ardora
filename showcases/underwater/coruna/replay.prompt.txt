@@ -1,0 +1,14 @@
+Reproduction instructions for this edition of the existing A Coruña replay
+
+Update only the embedded simulation data in showcases/underwater/coruna/replay.html.
+Keep the interactive map, controls, chart credits, typography, annotations,
+and playback behavior intact. Use ARDORA 45fba815 in release mode with
+OMNeT++ 6.5.0 and INET 4.8.0. In the activated checkout, change directory
+to showcases/underwater/coruna, run python3 replay.py and verify with
+python3 replay.py --check. Keep the chart and all event times at source
+precision. Compare the JSON inside the script with id run, then play the
+same control events again. Do not redraw or synthesize the IHM chart.
+This describes a data refresh. The original interactive was reused.
+Check five receipts in Telemetry, none in UnboundPort, five radio
+confirmations in each. The 286 s sample still takes 7.999 s to reach
+shore and the final one takes 2.826 s. Cross-check coruna-delay.svg.

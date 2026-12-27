@@ -1,0 +1,83 @@
+54. Cooperative underwater exploration
+======================================
+
+Cooperation requires shared information, not merely several vehicles in
+the same scene. A vehicle chooses from its local state and whatever peer
+messages have arrived by its decision deadline. A lost bid can therefore
+change an assignment even if the vehicles and tasks have not moved.
+
+In the task-allocation study, two vehicles exchange bids and select survey
+tasks. The cost is based on straight-line distance. The matching rule does
+not itself check whether paths cross or whether both peers learned the
+same outcome. Compare ``TaskMatched`` with ``TaskLoss``: record each
+vehicle's assignment, not just whether a packet was transmitted. Zero is
+a valid task identifier, so count nonnegative assignments.
+
+.. figure:: ../../../showcases/maritimecooperation/doc/cooperation-overview.svg
+   :width: 100%
+   :alt: Cooperative studies of tasks, movement and shared charging.
+
+   Assignment, avoidance and charging depend on different messages and
+   decisions. One successful protocol exchange does not validate them all.
+
+Reason from information available at the time
+---------------------------------------------
+
+Suppose vehicle A can reach site 1 in 10 s and site 2 in 12 s. Vehicle B
+can reach them in 11 s and 30 s. If both independently select their
+nearest site, both choose site 1. Assigning A to site 2 and B to site 1
+has total travel cost 23 s, compared with 40 s for the other distinct
+assignment. That calculation assumes the costs describe the same task
+set, arrive before the decision, and remain relevant while the vehicles
+move. Straight-line distance is not a guarantee of safe or feasible
+travel through obstacles or currents.
+
+The communication design needs a rule for absent information. Waiting
+forever can stop exploration. Proceeding without a bid can create
+conflicting assignments. A deadline and a safe fallback make the trade-off
+explicit, but require a test in which a message is delayed or lost near
+that deadline. After an assignment, each vehicle must also learn whether
+its peers reached compatible decisions. A central analysis of every
+vehicle's state is not information automatically available to each one.
+
+The task study isolates allocation. Its separate avoidance cases study
+how reports affect movement, and the dock cases study permissions for a
+shared resource. These are complementary controls, not evidence that an
+arbitrary combined fleet will behave safely. Scale the model only after
+identifying which local state, network delays and physical constraints the
+combined mission requires.
+
+Experiment
+----------
+
+From an activated checkout run::
+
+   cd showcases/maritimecooperation
+   results=$(mktemp -d); echo "$results"
+   for cfg in TaskMatched TaskLoss; do
+       ardora --release -u Cmdenv -f omnetpp.ini -c "$cfg" -r 0 --result-dir="$results"
+   done
+
+Read ``taskSelected:vector`` at each vehicle. In ``TaskMatched``
+vehicle 0 records (0, 0) and vehicle 1 records (1, 1) over two
+rounds. In ``TaskLoss`` they record (0, 0) and (−1, 1).
+The first round assigns one of two vehicles in the loss case. A
+count taken only after the second round would miss the interruption.
+The value −1 means no selection, while 0 names a real task.
+
+Compare your rows with the :doc:`assignment study
+</showcases/maritimecooperation/doc/task-allocation>`. These trials
+give the vehicles exact local positions. To investigate a cost
+computed from the wrong position, change the input estimate and
+keep the received bids under observation.
+
+Test the design
+---------------
+
+Two vehicles choose two sites. Give a cost matrix where the
+locally closest choices conflict. What information must arrive at each
+vehicle to choose a consistent joint assignment?
+
+**Check your reasoning.** The worked 10, 12, 11 and 30 s cost matrix makes both vehicles
+prefer site 1. Both need compatible bids for the same task set
+before the deadline, along with a rule for a missing or stale bid.

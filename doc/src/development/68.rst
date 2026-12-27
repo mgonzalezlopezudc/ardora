@@ -1,0 +1,74 @@
+68. Visualizing protocol operation
+==================================
+
+A useful visualization explains a decision without becoming part of that
+decision. Start with the shared-channel access example. Display the sender,
+the sink, the transmission interval and the receiver's delayed arrival
+interval. A line drawn between nodes is evidence of a displayed event, not
+proof that the packet was decoded or delivered to an application.
+
+ARDORA's visualizers live under ``src/ardora/visualizer``. The canvas and OSG
+scene implementations provide different display backends.
+``MaritimeVisualizerBase`` supplies shared infrastructure. Read the NED
+parameters and signal subscriptions for the actual visualizer you extend.
+Keep display objects and update code outside the protocol's state transition,
+and handle modules appearing, disappearing or stopping. A headless run must
+produce the same protocol decisions with visualization disabled.
+
+Make a timing view
+------------------
+
+For the 2 s slot example, sketch sender activity from 2.000 to 2.996 s and
+receiver activity from 2.100 to 3.096 s. Add a second sender and draw both
+arrival intervals at the sink. Label transmission, arrival and successful
+reception differently. A common time axis reveals overlap that a static
+network picture hides.
+
+If adding instrumentation, emit a signal at the state transition with enough
+information to correlate the packet and node. Retain structured scalar or
+vector output for automated checks. The visualization may subscribe to that
+signal, while analysis reads the recorded data. Test that enabling the display
+does not consume the protocol's random stream or change event scheduling.
+Compare event traces with and without the display for a fixed seed.
+
+As an exercise, annotate each attempt with slot index and outcome, then
+compare it to the timer events in ``AcousticSlottedMac``. Explain whether a
+missing line means no attempt, a filtered event, or a display limitation.
+
+Make the view falsifiable
+-------------------------
+
+Choose a visual encoding that distinguishes a queued packet, a transmitted
+signal and a delivered report. A persistent marker can represent a queued
+report, an interval can represent the signal in flight, and a separate marker
+can represent sink receipt. Label the node and simulation time. If the display
+updates less often than protocol events, a short event may occur entirely
+between frames. The event log or result vector remains the authoritative
+record for exact timing.
+
+For the downloadable extension, mark packet creation at 3 s, radio start at
+6 s, and radio completion at 6.996 s. The ideal signal at a sink 150 m away
+runs from 6.1 to 7.096 s. The reference ALOHA starts two seconds earlier.
+These are two intervals offset by propagation, not a line whose length
+represents signal strength. The actual sink delivery in the checked run
+confirms that this particular report crossed the modeled link.
+
+When adding a visualization, subscribe to an existing signal where possible.
+If a new signal is required, define its payload and lifetime so a subscriber
+cannot retain a pointer that the sender later deletes. Test node teardown and
+messages dropped while a visual object is present. Avoid drawing a success
+marker from a transmit signal, because that would silently conflate a local
+radio action with a remote decision.
+
+Exercise answer
+---------------
+
+If the event log shows the attempt and the view does not, first check the
+visualizer filter, subscription and refresh interval. If neither shows an
+attempt, inspect the access timer and eligibility decision. If the radio
+starts but the sink receives nothing, investigate the medium and receiver.
+This sequence narrows the cause without letting a missing picture stand in
+for a protocol diagnosis.
+
+Use the :doc:`visualization reference <../developers-guide/ch-maritime-visualization>`
+to locate the signal that should drive each change on screen.

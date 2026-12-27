@@ -81,6 +81,19 @@ and inspect ``ConcurrentRepair/sensor.pcap`` under the printed directory.
 Follow each session identifier separately. In this experimental
 profile each session carries one complete, reliable bundle.
 
+Close the two rows of the harbour log
+--------------------------------------
+
+In the :doc:`berth exchange <ch-vdes>`, the first confirmation proves
+the request arrived, while the answer supplies the information the
+crew wanted. In :doc:`the temperature exchange <ch-observations>`,
+the ship receives five radio confirmations both with the correct port
+and with an unbound port. Check ``Telemetry`` and ``UnboundPort``.
+The laboratory records five and zero deliveries respectively.
+A confirmation from the coast radio cannot certify an application
+event beyond that radio. Name the node that would have to generate
+an acknowledgement to settle the laboratory question.
+
 Part VI practical work — Account for every reading
 --------------------------------------------------
 

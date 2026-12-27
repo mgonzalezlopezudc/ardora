@@ -76,6 +76,15 @@ about :math:`12{,}000 \times 2.5/1{,}500 = 20` Hz. A receiver moving
 sideways at the same speed has zero shift at that instant.
 
 
+Set the radial velocity to zero and vary depth. A current can still
+carry the receiver away from its intended position even when this
+instantaneous Doppler estimate vanishes. Now reverse the radial
+velocity. Which changes sign, the frequency shift or the power loss?
+The loss here is a receiver approximation with a symmetric response.
+
+.. raw:: html
+   :file: ../instruments/ocean.html
+
 Check your understanding
 ------------------------
 

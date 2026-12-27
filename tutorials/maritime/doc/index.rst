@@ -646,3 +646,6 @@ For further practice, choose a different observation point.
   :doc:`Interactive Maritime Physics Explorer <explorer>`,
   vary the range in the link budget. Then change the relay’s depth
   advantage and predict how long it will wait before forwarding.
+
+Use the :doc:`course map </doc/src/course>` to choose the next experiment
+from the point where your reading disappeared.

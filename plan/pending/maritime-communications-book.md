@@ -2,7 +2,21 @@
 
 *Principles, protocols and simulation with ARDORA*
 
-**Book plan · 27 December 2026 · Seven parts, 49 chapters**
+**Expanded book · Nine parts, 70 chapters and ten appendices**
+
+The original seven parts below form the foundation. The
+[course map](../../doc/src/course.rst) adds two paths through the remaining
+material. Part VIII follows a [connected harbour](../../doc/src/systems/50.rst)
+through monitoring, collection, cooperative missions, intermittent contacts,
+charging and fleet scale to a [design review](../../doc/src/systems/59.rst).
+Part IX starts with [module ownership](../../doc/src/development/60.rst)
+and ends by [testing an access policy with two senders](../../doc/src/development/70.rst).
+
+Use the [experiment finder](../../doc/src/experiments.rst) to locate a
+study by question and the [inventory](../../doc/src/book-materials.csv)
+to locate a source by chapter. Appendices A–J follow the numbered course
+in the [manual contents](../../doc/index.rst). The original edition review
+below records the decisions for Chapters 1–49.
 
 A ferry turns while its old course remains on a chart. An underwater vehicle
 declares arrival while still outside the sampling area. A buoy receives every

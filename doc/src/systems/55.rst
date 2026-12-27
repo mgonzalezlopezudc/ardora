@@ -1,0 +1,105 @@
+55. Communication through intermittent surface and satellite contacts
+=====================================================================
+
+A contact is an opportunity to transmit, not an assurance of delivery.
+When endpoints are disconnected, a store can retain an observation until
+an appropriate contact opens. The observation's lifetime and available
+contact capacity limit this strategy: a perfect later contact is useless
+if the bundle expires first.
+
+The disconnected collection example has a source generate one record at
+1 s, reach a relay at 5 s, and offer a relay-to-shore contact at 25 s.
+In ``Delivered`` the observation arrives at 25.001752 s. In ``Expired``
+the retained copy expires before its later opportunity. The payload is
+one byte. The submitted bundle is 59 bytes, before UDP, IPv4 and PPP
+framing. Capacity planning based on payload alone would be misleading.
+
+.. figure:: ../../../showcases/dtncollection/doc/figures/late.svg
+   :width: 90%
+   :alt: A later contact opens after a bundle has expired.
+
+   Contact timing must be compared with the lifetime of the particular
+   stored record, not merely the existence of a future route.
+
+Plan capacity and expiry on each leg
+------------------------------------
+
+For each directed contact, calculate the available transmission time and
+the bytes the complete protocol stack must carry. Subtract any time
+needed for setup or a guard interval if the model includes it. A route is
+feasible only if every required leg can carry the record before its
+lifetime expires. Queue occupancy matters as well: several valid records
+can compete for the same short contact. Replication may improve the chance
+that one copy reaches shore, but consumes more link and storage capacity.
+
+Here the one-byte observation becomes a 59-byte bundle. The example's
+UDP, IPv4 and PPP framing bring an actual transmission to 94 bytes.
+These are the chosen protocol and payload sizes in this demonstration.
+The right ratio will differ for larger observations or other convergence
+layers. The ``Late`` policy comparison in the showcase also shows why a
+scheduler that knows a late contact can make a different choice from a
+static next hop. The schedule is supplied as input, rather than discovered
+from the environment.
+
+A satellite system would add its own pass geometry, access protocol,
+link budget and service constraints. The contact abstraction can be a
+useful input to a larger design if those windows are derived and checked
+independently. It cannot alone validate those satellite assumptions. The
+separate satellite chapter explains the geometry and its modeling scope.
+
+Experiment
+----------
+
+From an activated checkout::
+
+   cd showcases/dtncollection
+   results=$(mktemp -d); echo "$results"
+   for cfg in Delivered Expired; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+       python3 summarize.py "$results/$cfg-#0.sca"
+   done
+
+Compare delivered and expired bytes, storage and age coverage. No delivery
+means mean age is undefined, not zero. The physical links here are wired
+PPP. Scheduled windows emulate intermittent opportunities. This does not
+simulate a satellite orbit or qualify a satellite modem. See
+``showcases/dtncollection/README.md`` and :doc:`/doc/src/users-guide/satellite`
+for the separate satellite geometry.
+
+Put a satellite in the path
+----------------------------
+
+Now change to a separate network. A ship sends each reading via a
+satellite to a ground relay. The satellite passes are the same in
+both runs. Remove only the second downstream opportunity and predict
+which station will still have work at 240 s.
+
+.. code-block:: bash
+
+   cd ../vdes/constellation
+   for cfg in ConstellationTwoPassDelivery ConstellationTwoPassMissedContact; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+   grep -E 'groundRelay.agent (udpSubmitted|expired|storedRecords) |shore.app\[1\] unique ' "$results"/ConstellationTwoPass*.sca
+
+The shore application counts two and one. Both ground relays report
+one expiry because each removes its retained first copy at 214 s.
+In the missed-contact case the second record is still waiting. Check
+the :doc:`constellation timeline </showcases/vdes/constellation/doc/index>`
+before attributing any gap to loss of satellite coverage.
+
+Test the design
+---------------
+
+With a 41.001 s expiry and a second contact at 42 s, explain
+why a schedule-aware source might retain or redirect a bundle. What
+additional knowledge and buffer capacity does its decision require?
+
+**Check your reasoning.** The relay contact opens 0.999 s after expiry, so that route cannot
+deliver a live copy. Redirection requires a known alternative
+contact before expiry, a retained copy and enough space and capacity
+for that attempt.
+
+Follow the stored records through :doc:`a later contact
+</showcases/dtncollection/doc/index>`. Identify the first node that can
+prove receipt at the destination.

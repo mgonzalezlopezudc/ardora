@@ -65,6 +65,22 @@ See the :doc:`energy and shared dock study
 </showcases/maritimecooperation/doc/energy-shared-dock>` for commands
 and the accounting method.
 
+When does charging start?
+--------------------------
+
+.. video:: /showcases/maritimecooperation/doc/energy-mission.mp4
+   :width: 100%
+   :playsinline:
+   :alt: A vehicle requests a berth, travels to it, confirms arrival and releases the dock.
+
+Pause when the grant reaches the vehicle at **0.919 s**. Has a
+joule crossed the connector? The dock waits for confirmation until
+**6.855 s**. Crediting 8 W from the grant would invent almost
+47.5 J before service begins. Compare that with the 48 J actually
+supplied over six seconds. The :doc:`charging replay
+</showcases/maritime/energy>` ends at release. Check the subsequent
+return separately in :doc:`the mission budget <../systems/56>`.
+
 Exercises
 ---------
 

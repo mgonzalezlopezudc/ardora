@@ -105,6 +105,14 @@ A change of less than 1 dB takes the second signal below threshold.
 In :doc:`Lab 1 </tutorials/maritime/doc/labs>` two readings use
 light and one uses sound. Predict which one still reaches shore.
 
+Test the two extinction coefficients with the receiver on the beam
+axis. Keep the 20° half angle fixed. Then reduce that angle and ask
+what would happen if the vehicle turned away. This calculation assumes
+alignment throughout.
+
+.. raw:: html
+   :file: ../instruments/optical.html
+
 Optical links in ARDORA
 -----------------------
 

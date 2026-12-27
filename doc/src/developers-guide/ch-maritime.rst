@@ -155,3 +155,6 @@ should succeed. For instance, an observation at its maximum age has
 already expired. A bundle whose whole-millisecond age equals its
 lifetime remains valid until the next millisecond. See
 :doc:`ch-maritime-delivery` for the conversion between those clocks.
+
+To implement a change, follow the :doc:`development course <../development/60>`
+through the :doc:`worked access protocol <../development/64>`.

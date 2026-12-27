@@ -192,6 +192,25 @@ A ranging request times out at 5.743 s. The relay loses its fix until
 the timeout and recovery on separate data and ranging channels.
 
 
+Watch the relay decide
+----------------------
+
+At the harbour we used the track to calculate distance. Imagine
+asking a submerged relay to infer its own depth before it forwards.
+Which arrival first gives the relay enough information to act?
+
+.. video:: /showcases/underwaterranging/doc/underwaterranging-packets.mp4
+   :width: 100%
+   :playsinline:
+   :alt: A relay exchanges acoustic messages with anchors and estimates its depth before forwarding observations.
+
+Follow the first two anchor exchanges in ``DbrLive``. The first
+valid fix arrives at 2.562 s. Compare observations 0 and 1. The
+clip covers the opening of the run. The :doc:`complete trace
+</showcases/maritime/navigation>` accounts for all four observations.
+Only 1 and 3 arrive. For each decision, check both the availability
+of a fix and the estimated depth advantage.
+
 Exercises
 ---------
 

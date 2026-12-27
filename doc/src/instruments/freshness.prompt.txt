@@ -1,0 +1,18 @@
+# Two displays over the same watch
+
+Create a reusable interactive diagram in `freshness.html` for Chapter 43
+and the explorer. Use native HTML, the book's shared CSS and JavaScript in
+`doc/_static/instruments.js`. The source is Chapter 43's rounded table,
+not a new simulation. Show two horizontal timelines labelled Cable and
+VDE-TER with a shared 0–36 s scale. Mark fresh intervals as solid teal
+bars against a muted neutral track. Directly label total seconds and
+the number timely out of three for each path. Include live text with
+exact interval endpoints, so color and very short bars are never the
+only evidence. One labelled keyboard-operable slider adjusts maximum
+age from 1 to 36 s in 1 s steps, default 10 s. Samples at 1, 6, 11 s
+arrive at 8, 9, 11.976 s via cable and 12.826, 15.706, 17.306 s via
+radio. Count receipt at the age limit as timely but give that reading zero
+fresh duration. Intersect each [receipt, sample + limit] with the watch, merge
+overlaps and count each second once. Expect 13.000 and 3.988 seconds
+by default. Use millisecond arithmetic and print three decimal places.
+Retain readability at 390 px and in dark mode. No external resources.

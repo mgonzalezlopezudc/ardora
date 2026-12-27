@@ -1,0 +1,58 @@
+<div class="mpe-panel" id="mpe-panel-optical">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="op-dist">Range <span class="mpe-val" id="op-dist-val">10.0 m</span></label>
+      <input type="range" id="op-dist" min="2" max="60" step="0.5" value="10">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ext">Extinction coeff (c) <span class="mpe-val" id="op-ext-val">0.10 /m</span></label>
+      <input type="range" id="op-ext" min="0.05" max="1.50" step="0.01" value="0.10">
+    </div>
+    <div class="mpe-control">
+      <label for="op-beam">Beam half-angle <span class="mpe-val" id="op-beam-val">20 deg</span></label>
+      <input type="range" id="op-beam" min="5" max="60" step="1" value="20">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ap">Aperture area <span class="mpe-val" id="op-ap-val">0.010 m²</span></label>
+      <input type="range" id="op-ap" min="0.001" max="0.050" step="0.001" value="0.010">
+    </div>
+    <div class="mpe-control">
+      <label for="op-ptx">Emitted power <span class="mpe-val" id="op-ptx-val">1.0 W</span></label>
+      <input type="range" id="op-ptx" min="0.1" max="10.0" step="0.1" value="1.0">
+    </div>
+    <div class="mpe-control">
+      <label for="op-sens">Rx sensitivity <span class="mpe-val" id="op-sens-val">10 uW</span></label>
+      <input type="range" id="op-sens" min="1" max="100" step="1" value="10">
+    </div>
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">Beer-Lambert factor</div>
+      <div class="mpe-card-value" id="op-out-bl">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Total link gain</div>
+      <div class="mpe-card-value" id="op-out-gain">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Received power</div>
+      <div class="mpe-card-value" id="op-out-prx">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Margin vs sensitivity</div>
+      <div class="mpe-card-value" id="op-out-margin">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Link status</div>
+      <div class="mpe-card-value" id="op-out-status">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    Matches <code>OpticalPathLoss::Geometry::computeGain</code> for boresight-aligned transceivers
+    (<code>minimumDistance = 5 m</code>, far-field criterion <code>apertureRadius / distance &le; 0.01</code>).
+    The defaults match Tutorial Step 3. For Lab 1, keep the 10 m range and
+    compare extinction coefficients of 0.32 and 0.34 per metre against
+    the 10 µW sensitivity. The snippet records range in a comment.
+    Node positions and headings in the simulation determine the actual link geometry.
+  </div>
+</div>

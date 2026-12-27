@@ -1,0 +1,88 @@
+57. Autonomous underwater observatories
+=======================================
+
+An observatory combines sensing, communication, management and power
+across a longer chain than a single link. Its success criterion should
+follow an observation all the way to a decision and, when needed, follow
+a command back. Each handoff can add delay or remove context. Identical
+payload bytes do not prove that the sensing itself was accurate.
+
+The implemented autonomous observatory joins seabed stations, an acoustic
+relay, a survey AUV, a buoy, a vessel and a coastal watch. In ``Survey``,
+a source 1 reading generated at 21 s reaches shore at 44.18584165 s.
+The corresponding warning reaches the sentinel at 44.217600697 s. The
+vessel-to-base hop uses terrestrial VHF data exchange, while some local
+handoffs are abstract. The warning has a separate return path. These times
+are from the controlled run, not a coastal service guarantee.
+
+.. figure:: /showcases/autonomousobservatory/doc/warning.png
+   :width: 100%
+   :alt: Four reports have reached the control centre. A warning travels back towards the buoy.
+
+   Trace the report towards shore first. Then change direction and
+   follow the warning. A decision at the centre still needs a return
+   path before it can affect the station.
+
+A chain of evidence
+-------------------
+
+A useful observatory design attaches a source identity, sequence number,
+acquisition time and unit to each observation. The identity distinguishes
+two instruments that happen to report the same value. The sequence number
+helps identify a missing or duplicated report. Acquisition time supports
+an age calculation at shore. Unit validation prevents a syntactically valid
+record from silently being interpreted as the wrong physical quantity.
+None of these fields alone proves that the sensor was calibrated.
+
+Trace the same record at successive interfaces instead of comparing only
+total packet counts. The observatory's recorder records ingress and egress
+at several handoffs. Its checker compares the observation bytes through
+the chain and separately checks energy and mission state. The warning uses
+a dedicated meaning and returns to a sentinel over another route. A
+successful warning therefore depends on both directions of the system, not
+just the original sensor transmission.
+
+The application makes deliberate abstractions. The gateway requires a
+completed mission and a fit-ready clock signal before offload, but its
+service window uses simulation time. A local handoff does not carry an
+independent radio link budget. The sentinel receives the warning without
+changing its sampling schedule. A study of adaptive sensing would need to
+model and test that additional response rather than assume it occurred.
+
+Experiment
+----------
+
+From an activated checkout::
+
+   cd showcases/autonomousobservatory
+   results=$(mktemp -d); echo "$results"
+   for cfg in Survey Fresh; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+
+In the :doc:`queue experiment </showcases/autonomousobservatory/doc/index>`,
+keeping a record for 35 s lets all six reach shore. A 15 s lifetime
+removes the three older readings before offload. The decision at the
+coast comes 7.2 s earlier. If both surveys matter to an archive, the
+faster alarm has a cost. In :doc:`58` the same comparison is repeated
+with different start times and instrument counts.
+
+The reproducible matrix and byte-level trace checks are described in
+``showcases/autonomousobservatory/README.md`` and
+``audit/ocean/observatory.md``. The gateway uses a simulated service
+window. The clock estimate does not discipline a physical oscillator.
+``ShortContact`` tests mission refusal blocking offload, not an
+out-of-range collector. Those boundaries matter when interpreting the
+complete chain.
+
+Test the design
+---------------
+
+Draw a timestamped sequence diagram for acquisition, buoy
+handoff, shore receipt and sentinel warning. Which delay can be reduced by
+changing queue policy, and which might require a different contact plan?
+
+**Check your reasoning.** The illustrated path has acquisition at 21 s, shore receipt at
+44.18584165 s and sentinel receipt at 44.217600697 s. Queue policy
+can alter the time a record waits for service. A missed or late
+contact may instead require another contact plan.

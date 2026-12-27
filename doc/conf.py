@@ -11,15 +11,15 @@ from sphinx.util import logging
 
 project = "ARDORA"
 extensions = ["myst_parser", "sphinx.ext.graphviz", "sphinxcontrib.video"]
-include_patterns = ["index.rst", "install.md", "COMPATIBILITY.md", "doc/src/api.rst", "doc/src/**/*.rst",
+include_patterns = ["index.rst", "install.md", "COMPATIBILITY.md", "doc/src/*.rst", "doc/src/**/*.rst",
                     "doc/project/guide/*.md", "doc/project/rule/*.md", "doc/project/design/*.md",
                     "doc/project/domain/*.md", "doc/project/requirement/*.md",
                     "showcases/**/*.rst", "tutorials/**/*.rst"]
 html_theme = "furo"
 templates_path = ["_templates"]
 html_static_path = ["_static"]
-html_css_files = ["ardora.css", "ardora-book.css"]
-html_js_files = ["ardora-ui.js"]
+html_css_files = ["ardora.css", "ardora-book.css", "instruments.css"]
+html_js_files = ["ardora-ui.js", ("instruments.js", {"defer": "defer"})]
 html_sidebars = {
     "**": [
         "sidebar/brand.html",

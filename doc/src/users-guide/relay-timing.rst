@@ -133,6 +133,15 @@ The :doc:`reception chapter <reception>` explains why.
    lengths, fixed endpoints and successful reception at B. A busy
    channel could delay A. A longer frame would leave B less time.
 
+Try 150 m of upward progress with a 300 m range, 50 m timer scale
+and sound speed 1,500 m/s. Check that the hold is 1.2 s. Double
+the scale, then set progress to zero. A node that cannot advance
+the packet declines to relay it. The vehicle displacement below is a
+separate estimate of how far a position could move between fixes.
+
+.. raw:: html
+   :file: ../instruments/dbr.html
+
 Configuring the holding time in ARDORA
 --------------------------------------
 

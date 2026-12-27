@@ -1,0 +1,53 @@
+<div class="mpe-panel" id="mpe-panel-dbr">
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="dbr-r">Assumed DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
+      <input type="range" id="dbr-r" min="50" max="1000" step="10" value="300">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-prog">Depth progress (Δd) <span class="mpe-val" id="dbr-prog-val">150 m</span></label>
+      <input type="range" id="dbr-prog" min="0" max="300" step="5" value="150">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-delta">DBR timer scale (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
+      <input type="range" id="dbr-delta" min="10" max="200" step="5" value="50">
+    </div>
+    <div class="mpe-control">
+      <label for="dbr-c">Sound speed (c) <span class="mpe-val" id="dbr-c-val">1500 m/s</span></label>
+      <input type="range" id="dbr-c" min="1450" max="1550" step="5" value="1500">
+    </div>
+    <div class="mpe-control">
+      <label for="auv-v">AUV speed (v) <span class="mpe-val" id="auv-v-val">2.0 m/s</span></label>
+      <input type="range" id="auv-v" min="0" max="5" step="0.1" value="2.0">
+    </div>
+    <div class="mpe-control">
+      <label for="auv-dt">Sequential round span (ΔT) <span class="mpe-val" id="auv-dt-val">4.0 s</span></label>
+      <input type="range" id="auv-dt" min="0.5" max="15" step="0.5" value="4.0">
+    </div>
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card">
+      <div class="mpe-card-label">DBR holding time</div>
+      <div class="mpe-card-value" id="dbr-out-hold">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">One-way travel at range R</div>
+      <div class="mpe-card-value" id="dbr-out-prop">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">AUV travel during round</div>
+      <div class="mpe-card-value" id="auv-out-travel">—</div>
+    </div>
+    <div class="mpe-card">
+      <div class="mpe-card-label">Distance from midpoint to either end</div>
+      <div class="mpe-card-value" id="auv-out-drift">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    The timer uses <code>2R(R − Δd)/(cδ)</code> for positive progress.
+    A relay cancels a pending copy only if it receives a qualifying packet
+    before sending. Allow for frame duration as well as propagation.
+    The snippet adjusts an existing DBR configuration. The packet and
+    the relay supply the two depths independently.
+  </div>
+</div>

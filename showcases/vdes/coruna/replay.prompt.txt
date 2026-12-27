@@ -1,0 +1,14 @@
+Reproduction instructions for this edition of the existing A Coruña replay
+
+Update only the embedded simulation data in showcases/vdes/coruna/replay.html.
+Keep the interactive map, controls, chart credits, typography, annotations,
+and playback behavior intact. Use ARDORA 45fba815 in release mode with
+OMNeT++ 6.5.0 and INET 4.8.0. In the activated checkout, change directory
+to showcases/vdes/coruna, run python3 replay.py and verify with
+python3 replay.py --check. Keep the chart and all event times at source
+precision. Compare the JSON inside the script with id run, then play the
+same control events again. Do not redraw or synthesize the IHM chart.
+This describes a data refresh. The original interactive was reused.
+Check for 194 position reports in 1,560 s. Keep the request and its
+acknowledgement distinct from the shore reply and its acknowledgement.
+The ship should learn the reply at about 405.146 s.

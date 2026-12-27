@@ -165,6 +165,29 @@ received reports. A mean over survivors omits lost readings. ``Sense``
 uses different framing overhead, so that comparison changes more than
 just the access rule.
 
+Compare access with forwarding
+------------------------------
+
+Before :doc:`Lab 2 </tutorials/maritime/doc/labs>`, draw three rows
+for the three senders. At the same instant each wants to announce
+its packet. What could break the tie? A request to send can itself
+overlap a competing request. In the pilot scheme each receiver can
+observe more than one occupied band before it chooses a backoff.
+
+.. video:: /showcases/maritimecapstone/doc/mac-contention.mp4
+   :width: 100%
+   :playsinline:
+   :alt: Simultaneous underwater sources compete for access under three different rules.
+
+Pause before the first data burst that survives. In the
+:doc:`contention comparison </showcases/maritimecapstone/doc/index>`
+count observations at the buoy, then count attempts. Immediate access
+and the reservation control each deliver zero of nine in this run.
+The pilot scheme delivers nine. This experiment changes the access
+rule on the same topology. A relay that suppresses a duplicate after
+a successful reception makes a different decision. Keep this table
+for :doc:`relay-timing`.
+
 Exercises and sources
 ---------------------
 

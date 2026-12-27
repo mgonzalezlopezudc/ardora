@@ -1,0 +1,93 @@
+50. A connected harbour
+=======================
+
+A harbour is a system of partial views. A ship may continue to transmit
+while a headland hides it from a shore receiver. A missing position report
+is therefore evidence of a communication gap, not proof that the ship
+stopped. Around A Coruña, terrain, traffic and station placement must be
+considered together before turning that gap into an operational warning.
+
+.. figure:: ../../../showcases/maritimecoast/crossing.svg
+   :width: 85%
+   :alt: Received power for open-water and ridge paths against the receiver threshold.
+
+   The same moving ship has nine reports below the selected threshold
+   on the ridge path. All 26 clear it on the open-water path.
+
+A controlled example uses a ship moving along a straight track and a
+fixed receiver 10 km away. The coordinates near A Coruña supply climate
+inputs. The ridge is invented, not a mapped harbour obstruction. With the
+chosen receiver threshold, 17 of 26 reports are decoded behind the ridge,
+against 26 on the open path. The longest interval between decoded reports
+is 99.813 s, including the wait for the next transmission. It is not the
+duration of a single radio fade.
+
+From a report to a decision
+---------------------------
+
+A harbour operator does not observe a vessel continuously. The vessel
+reports a position and time, and the receiving station either decodes that
+report or does not. A display can show the last decoded position, but that
+position becomes older while the vessel moves. At 5 m/s, a ship travels
+150 m in 30 s. That distance is only an illustration of the consequences
+of age, not a prediction of a vessel's course or of where it is after a
+lost report.
+
+The system designer can place another receiver, choose a different site,
+or make the display show age and uncertainty. These measures address
+different causes. A second receiver only helps if its own path is usable
+and the reports are brought together. A stale indication is still useful
+when all receivers lose sight of a ship, but it does not restore the
+missing positions. The simulated ridge helps isolate this relationship
+because the sender and transmission schedule stay fixed while path loss
+changes. It deliberately omits many reasons for missed reports, including
+other ships' collisions and receiver outages.
+
+Use the accompanying ``TrackSensitive`` control before concluding that
+terrain alone determines an outcome. Its receiver threshold changes while
+the ridge remains. It recovers the reports in this particular setup. A
+real receiver's sensitivity cannot simply be adjusted without considering
+interference and the performance of its complete receiver chain.
+
+Experiment
+----------
+
+After building ARDORA and sourcing ``./setenv`` at the repository root,
+run the two cases with separate result files::
+
+   cd showcases/maritimecoast
+   results=$(mktemp -d); echo "$results"
+   for cfg in TrackOpen TrackRidge; do
+       ardora --release -u Cmdenv -f crossing.ini -c "$cfg" -r 0 --result-dir="$results"
+   done
+
+Compare decoded counts and time gaps in the scalar and vector files. For
+the computed link budget and its threshold controls see
+``showcases/maritimecoast/README.md``. This fixed-profile path-loss
+experiment is implemented, but it does not measure a real harbour or
+predict a probability of missed reports. A second receiver or a different
+track would require new geometry and path calculations.
+
+Test the design
+---------------
+
+If the display marks a position stale after 30 s, identify the
+interval in which an operator could see stale information even though the
+ship continues transmitting. What additional observation would distinguish
+a radio shadow from a stopped transmitter?
+
+**Check your reasoning.** Start the display timer at the last
+decode, 111.038 s. It reaches 30 s at 141.038 s. The next decode
+at 210.851 s ends the stale interval after **69.813 s**. If the
+display uses the time of the position fix, recover that earlier
+timestamp first. A second receiver that decodes reports from this
+vessel during the gap would rule out continuous transmitter silence.
+Check the station clocks and vessel identity before pairing the logs.
+
+In the :doc:`harbour arrival </showcases/vdes/coruna/doc/index>`
+compare the ship's packet history with the shore track. That replay
+uses different geometry. Treat the ridge calculation as a controlled
+explanation to test, never as a surveyed obstacle on the harbour chart.
+
+Compare the gap with :doc:`a ship reporting a turn </showcases/ais/vesseltracking/doc/index>`.
+Which fixes would the coast have needed to see the manoeuvre?

@@ -240,7 +240,7 @@ the integrated background even with a fixed spectral density. On satellite
 paths check the prescribed :ned:`VdesSatelliteTrajectory` and the visibility and
 range calculation in :ned:`VdeSatellitePathLoss` before changing the decoder.
 
-To trace :doc:`satellite bulletin detection <../users-guide/ch-vdes>`,
+To trace :doc:`satellite bulletin detection <../users-guide/satellite>`,
 start at ``VdesCoSiteRadio::endReception()``. For an attempted
 satellite reception that survives the local transmission check,
 a positive ``bulletinCorrelation`` enables ``observeTraining()``.

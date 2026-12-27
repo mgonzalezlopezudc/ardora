@@ -1,0 +1,127 @@
+59. Designing a resilient maritime monitoring system
+====================================================
+
+Resilience means maintaining the decision service when assumptions fail,
+and making degradation visible when it cannot. Begin with a concrete
+service: for example, a coastal watch near A Coruña needs a temperature
+warning before a stated deadline. Define acceptable coverage, age, power
+reserve and behavior during a missed contact. A sensor reading that arrives
+after the deadline can be scientifically useful without satisfying the
+warning service.
+
+Combine the lessons in this part as an architecture proposal: seabed
+stations sample, an AUV collects during a survey and a buoy stores records.
+A vessel or scheduled surface contact carries them to shore. Return
+commands need their own reachable path. Provision queues for outages,
+reserve energy for return and make stale or missing observations explicit.
+These components are inspired by separate experiments, not a single
+validated deployment in A Coruña.
+
+.. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
+   :width: 95%
+   :alt: Sensor and vehicle observations wait for a shore contact.
+
+   The capstone provides one bounded end-to-end control. Additional failure
+   modes require their own experiments and explicit acceptance criteria.
+
+Turn the design into a testable service
+---------------------------------------
+
+A resilient design starts with a failure model. A storm can disrupt surface
+contacts, a sensor can stop reporting, a dock can be occupied, and coastal
+terrain can hide a vessel. These failures have different signatures. A
+shore system that only sees a missing observation cannot identify the
+cause without additional evidence. Define a degraded mode that displays
+the last acquisition time and reports the missing service, then specify
+when to retry, store or ask another collector for help.
+
+For a proposed warning, write an end-to-end deadline from acquisition to
+operator action. Allocate time to collection, queueing, contact wait,
+shore processing and return communication if the action is remote. For
+example, an 18 s contact start prevents shore receiving anything earlier
+in the capstone, even when the buoy already has all records. If that
+wait exhausts the deadline, improving the local optical transfer will not
+repair the service. A more frequent contact or a different path would
+need its own capacity and availability evidence.
+
+The separate small-scale studies provide useful checks for individual
+mechanisms, but a system assurance argument must also exercise their
+interactions. Begin with packet-level reference cases, then if a proposed
+batch or fleet abstraction is needed, calibrate it on selected cases and
+compare against held-out seeds and conditions. Check delivery, age,
+warning outcomes and energy together. State the tested operating range
+and inspect disagreement before using the abstraction for a larger design.
+For the A Coruña design, first compare one instrument, one vehicle
+and one gateway. Give each simulator the same sequence of visits.
+If one reports a warning while the other still has its only copy
+aboard, inspect the collection, offload and delivery timestamps before
+adding another site.
+
+Experiment
+----------
+
+Reproduce the two capstone controls from a built, activated checkout::
+
+   cd showcases/maritimecapstone
+   results=$(mktemp -d); echo "$results"
+   for cfg in HybridDtnPass AcousticOnlyDtnPass; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+   done
+   python3 analyze_capstone.py "$results"
+
+Verify all eight unique readings at shore before comparing radio energy.
+Then build the following acceptance table. The decision times belong
+to the individual experiments. The table is a design review across
+controls, not a record of a single voyage.
+
+.. list-table:: What evidence would make you reject the design?
+   :header-rows: 1
+
+   * - Failure
+     - Decision and evidence
+     - Response to test
+   * - Lost temperature update
+     - In :doc:`51` the 10 s change is still unknown after the
+       threshold report is lost. Inspect the cache at 12 s.
+     - Send a periodic refresh. Check for receipt at 11.2932 s.
+   * - Missed ground contact
+     - In :doc:`55` only one of two records has reached shore at 240 s.
+     - Restore the second window. The count should become two.
+   * - No charging berth
+     - In :doc:`56` check the vehicle's energy at its turn to charge.
+       A grant is insufficient evidence of service.
+     - Try a different priority. Report the other vehicle's wait too.
+   * - Coastal shadow
+     - In :doc:`50` the position ages over 30 s before the next decode.
+     - Flag the stale interval. Test reception at an independent site.
+
+Choose a recommendation
+------------------------
+
+Suppose the operator requires an alarm from both stations in the
+:doc:`two-station collection </showcases/underwater/coruna/doc/collection>`
+whenever they sample together. Delaying the second transmission
+recovers six readings over the full watch, but two are still missing.
+A design that promises complete collection on timing alone already
+fails. Treat the unobstructed control as a reason to investigate
+receiver placement. It cannot tell us where to moor a real buoy.
+
+Now set a less demanding target for a **single trial**. Require
+at least twelve of fourteen readings, at least five from each source
+and delivery of both readings taken at 473 s within five seconds.
+``Staggered`` delivers seven and five. The two ages are 1.933 s
+and 4.199 s. It meets all three conditions. ``Together`` fails
+the count test. Reduce the limit to four seconds and the second
+staggered reading fails too. Record the margin, 0.801 s under the
+original deadline. This is the time available for any further delay
+on that record.
+
+The U31–U40 experiments document individual mechanisms. The U41–U50
+programme asks whether the larger design can reproduce packet-level
+decisions. Use these as research questions until the specific path,
+input conditions and accuracy criteria have been tested. Nothing
+in the trials establishes operational performance in the harbour.
+
+Return to the first notebook page. Which timing decision would you
+change in software? In :doc:`../development/60` we follow one packet
+to the module that can make that change, then build the alternative.

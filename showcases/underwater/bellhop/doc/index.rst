@@ -6,7 +6,7 @@ direct signal gets there first. The reflection off the surface brings more
 energy a moment later. If your simulator needs one delay and one received
 power for the packet, what do you keep from the second arrival?
 
-Use the geometry from :doc:`/doc/src/users-guide/water-column`
+Use the geometry from :doc:`/doc/src/users-guide/multipath`
 to predict both arrivals. BELLHOP traces rays through an ocean
 profile. ARDORA can replay the resulting channel data for many
 packets. Compare that replay with the analytical path before

@@ -1,0 +1,17 @@
+Revision prompt for the existing coruna-delay.svg timing figure
+
+Retain the original 912 by 358 SVG, inline CSS, 86 px per second, pale
+background, grid, legend, five labels and all first four bars. Regenerate
+the final row from the Telemetry run 0 record sent at 478 s. Reproduce
+from the ARDORA root with source ./setenv and then, in
+showcases/underwater/coruna, python3 replay.py --check. Use the records
+array in replay.html (the JSON script with id run). For each bar, draw
+left to right at x = 100 + 86 * (event - sent) pixels. Teal spans sent
+to first, navy first to decoded, orange decoded to uplink and purple
+uplink to sink. Round bar positions and widths to 0.001 px and final
+age to 0.001 s. At 07:58 the wait starts at 479.329263419534 s, the radio
+starts at 480.800 s and the application receives at 480.825844814848 s.
+End the orange segment at x=340.800 and label 2.826 s fourteen pixels
+after the purple segment. The later acknowledgement is outside the bar.
+Preserve accessible title and description. This is a data correction to
+a pre-existing vector drawing, not the original artwork prompt.

@@ -195,7 +195,7 @@ the relay can forward.
   alone does nothing to move a distance measurement to a new position.
 * **Motion compensation** shifts the earlier distance constraints to a
   common instant. See the :doc:`virtual anchor construction
-  </doc/src/users-guide/ch-underwater>` for a one-dimensional example.
+  </doc/src/users-guide/fusion>` for a one-dimensional example.
 * **Dead reckoning** predicts position from a previous fix and the
   displacement since that fix. Fusion combines that prediction with
   a new fix. This estimator requires motion compensation for fusion.

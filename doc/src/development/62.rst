@@ -1,0 +1,82 @@
+62. Implementing a propagation model
+====================================
+
+Propagation answers when a transmitted signal arrives. Path loss answers how
+much power remains. A model that changes both needs to keep their geometry
+consistent. In the exercise, a constant-speed 150 m path takes 0.1 s at
+1,500 m/s. That deterministic result is a useful first test before adding
+mobility or environmental complexity.
+
+Follow ``src/ardora/physicallayer/wireless/acoustic/AcousticSspPropagation.cc``.
+``computeArrival`` obtains the transmission start position and the receiver's
+current position, computes a delay, and constructs an INET ``Arrival`` with
+that delay for both ends of the signal. In this implementation receiver
+position and orientation are sampled at the calculation. It does not solve a
+moving receiver's future interception. Preserve or explicitly replace that
+assumption when comparing models.
+
+``computeTravelTimeSeconds`` handles a constant profile, a straight-path
+integration through a variable speed profile, a direct refracted ray for a
+linear profile, or one selected reflection. It is not a general multipath ray
+tracer. Reflected paths use an image position and require
+``AcousticPathLoss`` so the geometry used for loss matches that used for
+arrival. Invalid combinations are rejected during initialization or path
+calculation. This is preferable to silently producing a plausible value for an
+unsupported environment.
+
+A development recipe
+--------------------
+
+1. Specify input coordinates, units, endpoint sampling, supported domain and
+   output. Decide whether the result represents one path or a collection.
+2. Implement the INET propagation contract and declare a NED type with
+   explicit units and defaults. Reject nonfinite or physically invalid inputs.
+3. Test zero distance, constant speed, reversed endpoints where symmetry is
+   expected, and a boundary at which the model changes branch. Check that the
+   trailing edge moves by the same delay if the model assumes no time scaling.
+4. Couple the result to the intended path-loss and analog models. Check that
+   caches and filters cannot exclude a valid long-delay arrival.
+
+For a worked extension, predict the arrival in :doc:`61` for 300 m, then
+configure the baseline to use that geometry and inspect the event. Next
+compare a variable profile to the constant case with the same endpoints. Do
+not interpret the difference as measured ocean performance without a
+validated environmental profile and field comparison.
+
+Integrate without confusing timing and power
+--------------------------------------------
+
+The selected medium is a composition of submodels. A new propagation NED
+type needs to be selected by the medium used in the scenario. It is not
+enough to compile a C++ class if the running configuration still selects the
+old type. Print or inspect the resolved configuration and run the same
+one-packet case with the two models. Record start and end of both transmission
+and arrival, not just packet reception at the application.
+
+In ``AcousticPathLoss.cc``, spreading loss grows with the logarithm of
+distance and absorption depends on frequency. The code converts its
+empirical absorption coefficient from dB/km to dB/m, then turns total dB loss
+into a linear power gain. At or within the reference distance the distance
+loss is zero dB. The optional Doppler penalty uses radial speed and a
+configured coherence bandwidth. This is a simplified penalty, not a waveform
+simulation. If a replacement uses a reflected path, its distance for loss
+must refer to the same image geometry that produced its delay.
+
+For the extension in :doc:`64`, the sender starts at 6 s. With a fixed
+150 m path, a constant-speed model schedules the leading arrival at 6.1 s.
+Changing only the access policy cannot change that 0.1 s travel delay.
+Changing the propagation model can change the arrival while leaving the
+6 s departure intact. This is a useful diagnostic comparison when the sink
+result changes.
+
+Exercise answer
+---------------
+
+For 300 m, 300 / 1500 is 0.2 s. A 6 s departure therefore has a 6.2 s
+leading arrival and, with 0.996 s airtime and no time scaling, a 7.196 s
+trailing arrival. A variable sound-speed profile can produce a different
+answer. Its value requires integration along the selected path, and the
+straight-path and refracted-ray options need not represent the same path.
+
+Compare the inputs your model needs with the :doc:`underwater model
+interfaces <../developers-guide/ch-maritime-underwater>` before adding a parameter.

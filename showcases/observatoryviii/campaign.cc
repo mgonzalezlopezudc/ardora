@@ -198,7 +198,8 @@ int main(int argc, char **argv) {
                         charge(s,.0015,count.radio);
                         double r = std::hypot(32*(i%8)-112,32*(i/8%8)-112);
                         double snr = sea.gain(i,r,45)/(sea.noise(i)*(disruption ? 12e-6 : 4e-6));
-                        relayed = draw(seed,502,i,t)<std::min(.99,snr/(snr+1));
+                        // Wake requests use domains 401 through 2448.
+                        relayed = draw(seed,3100,i,t)<std::min(.99,snr/(snr+1));
                         if (tx.success) { ++count.copies; count.copySuccess+=relayed; }
                         else { ++count.relays; count.relaySuccess+=relayed; }
                     }

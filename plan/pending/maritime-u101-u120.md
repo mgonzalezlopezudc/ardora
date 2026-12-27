@@ -173,3 +173,13 @@ Keep annual outcomes sealed until both panels are complete. The self-review
 and pilots use seed 899. Reject missing pairs, unmatched event calendars,
 invalid custody or joule balances and inconsistent warning records before
 estimating the contrast.
+
+### Pre-analysis correction
+
+A second review found that relay random stream 502 overlapped a neighbor
+wake stream for instrument 101. Before opening annual results, discard
+the unfinished VIII panel and regenerate all VIII runs with relay stream
+3100 outside the 401–2448 wake range. Apply the 40-minute freshness
+test to the preceding evidence for a persistent pair as well as both
+selected observations. Add a delayed-pair control. Preserve the baseline
+panel, time limits, seeds, policy definitions and fixed analysis.

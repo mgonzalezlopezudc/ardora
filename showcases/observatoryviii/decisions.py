@@ -65,7 +65,7 @@ def decide(records, rule):
         elif len(peers)>=2:
             selected,reason = [i,*peers[:2]],"triple"
         elif (rule=="adaptive" and persistent[i] and persistent[peers[0]] and
-              latest[peers[0]]==tick):
+              latest[peers[0]]==tick and now-20*(tick-1)<=40):
             selected,reason = [i,peers[0]],"persistent"
         else:
             continue

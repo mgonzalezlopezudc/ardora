@@ -179,7 +179,7 @@ def main():
         inet = Path(os.environ["INET_ROOT"])
         if inet.parent == ROOT.parent:
             (tree.parent / inet.name).symlink_to(inet)
-        for folder in ("examples", "showcases", "tutorials", "tests/validation"):
+        for folder in ("examples", "showcases", "tutorials", "tests/validation", "integrations/aisnmea"):
             (tree / folder).parent.mkdir(exist_ok=True)
             (tree / folder).symlink_to(ROOT / folder)
         for file in ("bin/ardora", ".nedfolders", "tests/run-test"):

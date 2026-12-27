@@ -106,7 +106,8 @@ and compare the vectors recorded below:
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
-   :lines: 30-39
+   :start-at: *.ship[*].mac.candidateCount.result-recording-modes
+   :end-at: *.ship[*].mac.congestionStateChanged.result-recording-modes
 
 For the frame and frequency under study, compare the candidate slot count
 and selected frequency with both channel-occupancy vectors. A busy channel
@@ -229,23 +230,17 @@ delivery among their overlapping reports from 1.3% to 46.3%.
 View the configurations in Qtenv
 --------------------------------
 
-To inspect the runs in Qtenv, select :ned:`AisTrafficDensityView` as the
-network type. The separated layout compresses the Y axis to fit both groups
-on screen. Several rows of vessels share the same pixels, so use the
-topology plot for exact counts. Press Ctrl+L to hide module labels and turn
-off next-event markers in Qtenv preferences.
+At 1× zoom, Qtenv lays out the fleet by vessel index so each ship has
+room for its name. In the separated case, a gap after ``ship[99]`` marks
+the start of the group 30 km away. Use the topology plot to read physical
+distances. Scroll to inspect the outer rows of larger fleets.
 
 .. code-block:: sh
 
-   ardora --release -u Qtenv -c CompareLowLoad -r 0 \
-     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
-     '--*.sceneVisualizer.viewScale="0.62 0.7"'
-   ardora --release -u Qtenv -c CompareHighLoad -r 0 \
-     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
-     '--*.sceneVisualizer.viewScale="0.62 0.47"'
-   ardora --release -u Qtenv -c CompareSeparatedHighLoad -r 0 \
-     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
-     '--*.sceneVisualizer.viewScale="0.62 0.0157"'
+   for config in CompareLowLoad CompareHighLoad CompareSeparatedHighLoad; do
+       ardora --release -u Qtenv -c "$config" -r 0 \
+         --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView
+   done
 
 .. figure:: figures/qtenv-low-load.webp
    :alt: Qtenv canvas of the compact 101-vessel configuration
@@ -260,8 +255,8 @@ off next-event markers in Qtenv preferences.
 .. figure:: figures/qtenv-separated-high-load.webp
    :alt: Qtenv canvas of the 501-vessel configuration with two groups
 
-   The separated 501-vessel configuration in Qtenv at initialization, with both
-   fleet groups visible along the compressed Y axis.
+   The gap below the first four rows separates the first 100 vessels
+   from the other 401.
 
 Run ``python3 plot-comparisons.py doc/figures`` (Matplotlib 3.7 or later) to
 regenerate the performance charts and diagrams from ``comparison-results.csv``

@@ -816,20 +816,14 @@ arrival and a completed PHY record.</span><a class="headerlink" href="#id5" titl
 </section>
 <section id="view-the-configurations-in-qtenv">
 <h2>View the configurations in Qtenv<a class="headerlink" href="#view-the-configurations-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>To inspect the runs in Qtenv, select <a class="reference external" href="../../../../ned/ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html">AisTrafficDensityView</a> as the
-network type. The separated layout compresses the Y axis to fit both groups
-on screen. Several rows of vessels share the same pixels, so use the
-topology plot for exact counts. Press Ctrl+L to hide module labels and turn
-off next-event markers in Qtenv preferences.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>CompareLowLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--network<span class="o">=</span>ardora.showcases.ais.trafficdensity.AisTrafficDensityView<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s1">'--*.sceneVisualizer.viewScale="0.62 0.7"'</span>
-ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>CompareHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--network<span class="o">=</span>ardora.showcases.ais.trafficdensity.AisTrafficDensityView<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s1">'--*.sceneVisualizer.viewScale="0.62 0.47"'</span>
-ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>CompareSeparatedHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--network<span class="o">=</span>ardora.showcases.ais.trafficdensity.AisTrafficDensityView<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s1">'--*.sceneVisualizer.viewScale="0.62 0.0157"'</span>
+<p>At 1× zoom, Qtenv lays out the fleet by vessel index so each ship has
+room for its name. In the separated case, a gap after <code class="docutils literal notranslate"><span class="pre">ship[99]</span></code> marks
+the start of the group 30 km away. Use the topology plot to read physical
+distances. Scroll to inspect the outer rows of larger fleets.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>CompareLowLoad<span class="w"> </span>CompareHighLoad<span class="w"> </span>CompareSeparatedHighLoad<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>--network<span class="o">=</span>ardora.showcases.ais.trafficdensity.AisTrafficDensityView
+<span class="k">done</span>
 </pre></div>
 </div>
 <figure class="align-default" id="id6">
@@ -850,8 +844,8 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 <img alt="Qtenv canvas of the 501-vessel configuration with two groups" class="only-light" src="../../../../_images/qtenv-separated-high-load.webp" />
 <img alt="Qtenv canvas of the 501-vessel configuration with two groups" class="only-dark" src="../../../../_images/qtenv-separated-high-load-dark.webp" />
 <figcaption>
-<p><span class="caption-text">The separated 501-vessel configuration in Qtenv at initialization, with both
-fleet groups visible along the compressed Y axis.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The gap below the first four rows separates the first 100 vessels
+from the other 401.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">plot-comparisons.py</span> <span class="pre">doc/figures</span></code> (Matplotlib 3.7 or later) to

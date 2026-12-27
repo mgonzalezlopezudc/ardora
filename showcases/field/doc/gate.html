@@ -671,17 +671,19 @@ has no ferry information.</p>
 <section id="find-the-answer">
 <h2>Find the answer<a class="headerlink" href="#find-the-answer" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/gate-37882.png"><img alt="The orange arrow points from shore to the ship. The inspector shows a second Message 92 carrying 34 bytes to 366990081." src="../../../_images/gate-37882.png" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/gate-37555.png"><img alt="The orange arrow points from shore to the ship. The inspector shows a second Message 92 carrying 34 bytes to 366990081." src="../../../_images/gate-37555.png" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text"><strong>#37882 · Answer.</strong> The source and destination have exchanged
+<p><span class="caption-text"><strong>#37555 · Answer.</strong> The source and destination have exchanged
 places. This Message 92 contains the 34-byte text “Two southbound
 ferries in the bay.”</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>The scenario schedules this reply independently at 670 s. The interval
-between question and reply is a scenario choice. At <strong>#37919</strong>, shore
-gets confirmation for the second text.</p>
+between question and reply is a scenario choice. At <strong>#37639</strong>, shore
+gets confirmation for the second text. This run records confirmation
+at 671.465844 s. The offline replay records it at 671.439177 s. Both
+show the ship receiving the answer at 671.065844 s.</p>
 </section>
 <section id="what-does-success-mean-without-an-acknowledgement">
 <h2>What does success mean without an acknowledgement?<a class="headerlink" href="#what-does-success-mean-without-an-acknowledgement" title="Link to this heading">¶</a></h2>
@@ -712,7 +714,7 @@ finishes sending Message 93. Shore receives the question at
 </tr>
 <tr class="row-odd"><td><p>Sender finishes with ACK</p></td>
 <td><p>246.265838 s</p></td>
-<td><p>671.439177 s</p></td>
+<td><p>671.465844 s</p></td>
 </tr>
 <tr class="row-even"><td><p>Sender finishes without ACK</p></td>
 <td><p>245.332500 s</p></td>

@@ -741,8 +741,8 @@ measured from each buoy receipt timestamp.</p>
 </section>
 <section id="measuring-the-handoff-in-qtenv">
 <h2>Measuring the handoff in Qtenv<a class="headerlink" href="#measuring-the-handoff-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">JanusObservation</span></code> in Qtenv until <code class="docutils literal notranslate"><span class="pre">12</span> <span class="pre">s</span></code> to watch the complete
-three-stage packet pipeline for both observations in a single view:</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">JanusObservation</span></code> in Qtenv with <code class="docutils literal notranslate"><span class="pre">--sim-time-limit=13s</span></code> and pause
+at 12 s to see all three hops for both observations in the packet log.</p>
 <figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-janusgateway-packets.png"><img alt="Live Qtenv capture of JanusObservation at 12 s showing all six message hops across two observations: JANUS baseline, JANUS observation, and UDP shore observation." class="only-light" src="../../../_images/qtenv-janusgateway-packets.png" style="width: 92%;" />
 </a>

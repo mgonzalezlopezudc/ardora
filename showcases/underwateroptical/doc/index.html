@@ -673,10 +673,8 @@ expression selects the logger address belonging to the chosen interface.</p>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwateroptical-dark1.png"><img alt="Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium." class="only-dark" src="../../../_images/qtenv-underwateroptical-dark1.png" style="width: 82%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The <a class="reference external" href="../../../ned/ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a> network in Qtenv. The dual-interface
-<code class="docutils literal notranslate"><span class="pre">surveyor</span></code> and <code class="docutils literal notranslate"><span class="pre">logger</span></code> nodes sit 10 m apart near the top-left corner,
-sharing the scene with <code class="docutils literal notranslate"><span class="pre">configurator</span></code>, the optical <code class="docutils literal notranslate"><span class="pre">radioMedium</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">acousticMedium</span></code>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">In <a class="reference external" href="../../../ned/ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a>, the dashed lines show the optical beam
+from <code class="docutils literal notranslate"><span class="pre">surveyor</span></code> toward <code class="docutils literal notranslate"><span class="pre">logger</span></code>. The nodes are 10 m apart.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config OpticalBearer]</span>
@@ -762,8 +760,8 @@ across the full 8 s survey.</p>
 </section>
 <section id="inspecting-optical-survey-packets-in-qtenv">
 <h2>Inspecting optical survey packets in Qtenv<a class="headerlink" href="#inspecting-optical-survey-packets-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> in Qtenv to <code class="docutils literal notranslate"><span class="pre">20</span> <span class="pre">s</span></code> to inspect the periodic UDP packets
-emitted by <code class="docutils literal notranslate"><span class="pre">surveyor</span></code> toward <code class="docutils literal notranslate"><span class="pre">logger</span></code> across the optical link:</p>
+<p>To see all seven UDP packets, extend the 8 s survey with
+<code class="docutils literal notranslate"><span class="pre">--sim-time-limit=21s</span></code> and pause <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> at 20 s in Qtenv.</p>
 <figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-optical-packets.png"><img alt="Live Qtenv capture of OpticalBearer at 20 s showing water-quality-sample-0 through water-quality-sample-6 sent from surveyor (10.0.0.1:1025) to logger (10.0.0.2:5000)." class="only-light" src="../../../_images/qtenv-optical-packets.png" style="width: 92%;" />
 </a>

@@ -1,0 +1,781 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>MeasuredReplay</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">MeasuredReplay</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_oceanphysics">ardora.showcases.oceanphysics</a></p>
+<h2 class="comptitle" style="float: left;">MeasuredReplay</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.oceanphysics.MeasuredReplay-type.png" width="787" height="382" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html" title="radioMedium : AcousticPerMedium
+
+Dedicated medium for paired, whole-signal acoustic PER radios.
+
+Source:
+radioMedium: AcousticPerMedium;" alt="radioMedium : AcousticPerMedium
+
+Dedicated medium for paired, whole-signal acoustic PER radios.
+
+Source:
+radioMedium: AcousticPerMedium;" coords="317,201,410,262">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="sourcePosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+sourcePosition: StationaryMobility;" alt="sourcePosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+sourcePosition: StationaryMobility;" coords="148,54,250,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="receiverPosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+receiverPosition: StationaryMobility;" alt="receiverPosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+receiverPosition: StationaryMobility;" coords="484,260,594,321">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+energyStorage: SimpleEpEnergyStorage;" alt="energyStorage : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+energyStorage: SimpleEpEnergyStorage;" coords="675,163,775,224">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html" title="source : AcousticPerRadio
+
+Uses a matched transmitter and receiver for packet error rate (PER) experiments.
+
+Source:
+source: AcousticPerRadio {
+    antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
+}" alt="source : AcousticPerRadio
+
+Uses a matched transmitter and receiver for packet error rate (PER) experiments.
+
+Source:
+source: AcousticPerRadio {
+    antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
+}" coords="397,309,443,370">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html" title="receiver : AcousticPerRadio
+
+Uses a matched transmitter and receiver for packet error rate (PER) experiments.
+
+Source:
+receiver: AcousticPerRadio {
+    antenna.mobilityModule = &quot;^.^.receiverPosition&quot;;
+}" alt="receiver : AcousticPerRadio
+
+Uses a matched transmitter and receiver for packet error rate (PER) experiments.
+
+Source:
+receiver: AcousticPerRadio {
+    antenna.mobilityModule = &quot;^.^.receiverPosition&quot;;
+}" coords="33,84,87,145">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html" title="generator : ActivePacketSource
+[from inet] ↗
+
+An active packet source which pushes packets into the connected module.
+
+Source:
+generator: ActivePacketSource;" alt="generator : ActivePacketSource
+[from inet] ↗
+
+An active packet source which pushes packets into the connected module.
+
+Source:
+generator: ActivePacketSource;" coords="405,269,473,330">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html" title="sink : PassivePacketSink
+[from inet] ↗
+
+A passive packet sink which is pushed with packets by the connected packet producer.
+
+Source:
+sink: PassivePacketSink;" alt="sink : PassivePacketSink
+[from inet] ↗
+
+A passive packet sink which is pushed with packets by the connected packet producer.
+
+Source:
+sink: PassivePacketSink;" coords="12,117,52,178">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html" title="measurement : AcousticMultipathMeasurement
+
+Observe packet indications without changing reception decisions.
+
+Source:
+measurement: AcousticMultipathMeasurement {
+    radioModule = &quot;^.receiver&quot;;
+}" alt="measurement : AcousticMultipathMeasurement
+
+Observe packet indications without changing reception decisions.
+
+Source:
+measurement: AcousticMultipathMeasurement {
+    radioModule = &quot;^.receiver&quot;;
+}" coords="56,192,152,253">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.oceanphysics.MeasuredReplay-usage.png" width="239" height="114" usemap="#ardora.showcases.oceanphysics.MeasuredReplay-usage"/>
+<map id="ardora.showcases.oceanphysics.MeasuredReplay-usage" name="ardora.showcases.oceanphysics.MeasuredReplay-usage">
+<area shape="rect" id="node1" href="ardora.showcases.oceanphysics.MeasuredReplay.html" target="_parent" title="Network MeasuredReplay" alt="" coords="55,6,185,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html" target="_parent" title="Simple Module AcousticMultipathMeasurement" alt="" coords="6,81,234,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.oceanphysics.MeasuredReplay-inheritance.png" width="165" height="114" usemap="#ardora.showcases.oceanphysics.MeasuredReplay-inheritance"/>
+<map id="ardora.showcases.oceanphysics.MeasuredReplay-inheritance" name="ardora.showcases.oceanphysics.MeasuredReplay-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.oceanphysics.MeasuredReplay.html" target="_parent" title="Network MeasuredReplay" alt="" coords="18,81,148,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.acousticmodems.WaveformPerEnergy.html" target="_parent" title="Network WaveformPerEnergy" alt="" coords="6,6,160,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmodems.WaveformPerEnergy" href="ardora.showcases.acousticmodems.WaveformPerEnergy.html">WaveformPerEnergy</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialX</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialY</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialZ</td>
+      <td>double</td>
+      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialLatitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialLongitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialHeading</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initialBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.initFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables one-time initialization from the subject module's display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">sourcePosition</a>.updateFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialX</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinX, this.constraintAreaMaxX)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialY</td>
+      <td>double</td>
+      <td>uniform(this.constraintAreaMinY, this.constraintAreaMaxY)</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialZ</td>
+      <td>double</td>
+      <td>nanToZero(uniform(this.constraintAreaMinZ, this.constraintAreaMaxZ))</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialLatitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialLongitude</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialHeading</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initialBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.initFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables one-time initialization from the subject module's display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.mobility.static.StationaryMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html">receiverPosition</a>.updateFromDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update from the subject module's display string for dragging and rotating it</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"%c (%p)"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.nominalCapacity</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>The maximum amount of energy stored</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.initialCapacity</td>
+      <td>double</td>
+      <td>nominalCapacity</td>
+      <td>
+<p>The initially stored amount of energy</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.printCapacityStep</td>
+      <td>double</td>
+      <td>0.01 * nominalCapacity</td>
+      <td>
+<p>Displays residual capacity changes in the log</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"created %p pk (%l)"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.packetNameFormat</td>
+      <td>string</td>
+      <td>"%a-%c"</td>
+      <td>
+<p>See directives in module documentation</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.packetRepresentation</td>
+      <td>string</td>
+      <td>"byteCount"</td>
+      <td>
+<p>Determines the chunk of the packet data</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.packetProtocol</td>
+      <td>string</td>
+      <td>"unknown"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.packetLength</td>
+      <td>int</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.packetData</td>
+      <td>int</td>
+      <td>-1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.attachCreationTimeTag</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.attachIdentityTag</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.attachDirectionTag</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.clockModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Relative path of a module that implements IClock(<a class="externaltype" title="inet.clock.contract.IClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.contract.IClock.html">1</a>,<a class="externaltype" title="inet::IClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--IClock.html">2</a>); optional</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.initialProductionOffset</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Initial duration before which packets are not produced. When negative, then produce packet in initialize()</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.productionInterval</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Elapsed time between subsequent packets pushed to the connected packet consumer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.source.ActivePacketSource [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.source.ActivePacketSource.html">generator</a>.scheduleForAbsoluteTime</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>When a clock is used, "relative" means that setting the clock will not affect the simulation time of the event</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.sink.PassivePacketSink [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html">sink</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"received %p pk (%l)"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.sink.PassivePacketSink [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html">sink</a>.clockModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Relative path of a module that implements IClock(<a class="externaltype" title="inet.clock.contract.IClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.contract.IClock.html">1</a>,<a class="externaltype" title="inet::IClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--IClock.html">2</a>); optional</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.sink.PassivePacketSink [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html">sink</a>.initialConsumptionOffset</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Initial duration before which packets are not consumed</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.sink.PassivePacketSink [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html">sink</a>.consumptionInterval</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Elapsed time between subsequent packets allowed to be pushed by the connected packet producer, 0 means any number of packets can be pushed at the same simulation time</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.queueing.sink.PassivePacketSink [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.sink.PassivePacketSink.html">sink</a>.scheduleForAbsoluteTime</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>When a clock is used, "relative" means that setting the clock will not affect the simulation time of the event</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html">measurement</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MeasuredReplay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">WaveformPerEnergy</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticMultipathMeasurement</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.receiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+}
+</span></pre>
+File: <a href="showcases-oceanphysics-MeasuredReplay.ned.html">showcases/oceanphysics/MeasuredReplay.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

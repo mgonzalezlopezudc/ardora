@@ -4,6 +4,7 @@ var classinet_1_1MarineObservationSink =
     [ "Identity", "classinet_1_1MarineObservationSink.html#a653505b8376a63380727039411d3d36c", null ],
     [ "acceptBatch", "classinet_1_1MarineObservationSink.html#a1c2550d44da4db84374d44c403345c2a", null ],
     [ "acceptObservation", "classinet_1_1MarineObservationSink.html#af511cb46110af4873f8f8efd96b12098", null ],
+    [ "acceptSurvey", "classinet_1_1MarineObservationSink.html#aab1aa9b9d13625b8d9f0b36670025b27", null ],
     [ "emitBatchItem", "classinet_1_1MarineObservationSink.html#a4801c8ab3938ba1b879b67300cf87e8e", null ],
     [ "expireBatchHistory", "classinet_1_1MarineObservationSink.html#a71c4209c40a25d13d658c8a143c09f0c", null ],
     [ "finish", "classinet_1_1MarineObservationSink.html#ab0249152a9b8018a6a480bfbbc28d03d", null ],
@@ -35,6 +36,8 @@ var classinet_1_1MarineObservationSink =
     [ "received", "classinet_1_1MarineObservationSink.html#ace923202bcce3c80efe4e3b29ffe2722", null ],
     [ "rejectedBatches", "classinet_1_1MarineObservationSink.html#aa8e1a783afaf8c60d6229f95cb74e73a", null ],
     [ "socket", "classinet_1_1MarineObservationSink.html#aa85e2e72ad0fad44dd54195ca76c7eff", null ],
+    [ "surveyLedger", "classinet_1_1MarineObservationSink.html#a593b478ae16e75e518e432018904dfef", null ],
+    [ "surveyRecords", "classinet_1_1MarineObservationSink.html#ab4ca763a8d0fbb27bf3a34363307b836", null ],
     [ "unique", "classinet_1_1MarineObservationSink.html#a8b7af9e49574a3fff0cf49b65a8f4dfd", null ],
     [ "uniqueBatchItems", "classinet_1_1MarineObservationSink.html#aa77421ec3a5d1174071adaaadef17a74", null ],
     [ "uniquePayloadBytes", "classinet_1_1MarineObservationSink.html#a91fe3c41a83f94513cf5c287410a47bd", null ]

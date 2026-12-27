@@ -1,0 +1,249 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CoastalStudy</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CoastalStudy</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_applications_observatoryfleet">ardora.applications.observatoryfleet</a></p>
+<h2 class="comptitle" style="float: left;">CoastalStudy</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.applications.observatoryfleet.CoastalStudy-type.png" width="132" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.applications.observatoryfleet.CoastalStudy.html" title="" alt="" coords="0,95,132,135">
+</map>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.observatoryiii.CoastalObservatory" href="ardora.showcases.observatoryiii.CoastalObservatory.html">CoastalObservatory</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>trial</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>hours</td>
+      <td>int</td>
+      <td>24</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>route</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>policy</td>
+      <td>string</td>
+      <td>"auction"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sampling</td>
+      <td>string</td>
+      <td>"threshold"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>scenario</td>
+      <td>string</td>
+      <td>"faults"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>bearer</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>outputPath</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>detailed</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>fast</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>loss</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>overhead</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>delay</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>energy</td>
+      <td>double</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoastalStudy</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">trial</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hours</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">route</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">policy</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;auction&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sampling</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;threshold&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;faults&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bearer</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;auto&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">outputPath</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">detailed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fast</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">loss</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">overhead</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">energy</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+</span></pre>
+File: <a href="src-ardora-applications-observatoryfleet-CoastalStudy.ned.html">src/ardora/applications/observatoryfleet/CoastalStudy.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

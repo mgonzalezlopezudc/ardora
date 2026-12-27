@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -727,8 +730,9 @@ length.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a
 <section id="write-the-comparison-before-collecting-results">
 <h2>Write the comparison before collecting results<a class="headerlink" href="#write-the-comparison-before-collecting-results" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">SensorFleet</span></code> each stationary instrument chooses a first report
-time between 1 and 5 s. It then offers ten 48-byte datagrams at 5 s
-intervals. A 60 s run gives the last report, offered by 50 s, at least
+time between 1 and 5 s. It then sends ten reports at 5 s intervals.
+Each carries 48 bytes of application data before UDP, IP and link headers.
+A 60 s run gives the last report, offered by 50 s, at least
 10 s to arrive. Count packets received at the buoy by the end of the
 run. Keep all 40 offered datagrams in the denominator, even if a
 radio still has work waiting.</p>
@@ -791,8 +795,6 @@ your prediction. The <a class="reference internal" href="../researchers-guide/co
 extends this design to other fleet sizes. First ask whether the
 channel in these carefully matched runs resembles a real site.
 That question leads to <a class="reference internal" href="measured-links.html"><span class="doc">47. Comparing simulation results with field measurements</span></a>.</p>
-<p>For a worked comparison with multiple traffic patterns, follow
-<a class="reference internal" href="../researchers-guide/comparisons.html"><span class="doc">the paired comparisons</span></a>.</p>
 </section>
 </section>
 

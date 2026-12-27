@@ -19,6 +19,7 @@ var dir_53c165bd7e01ea4a5b4cb9a6f17fdccf =
     [ "MarineObservationSource.cc", "MarineObservationSource_8cc.html", "MarineObservationSource_8cc" ],
     [ "MarineObservationSource.h", "MarineObservationSource_8h.html", "MarineObservationSource_8h" ],
     [ "MarineObservationTiming.h", "MarineObservationTiming_8h.html", "MarineObservationTiming_8h" ],
+    [ "MarineSurvey.h", "MarineSurvey_8h.html", "MarineSurvey_8h" ],
     [ "Observatory.cc", "Observatory_8cc.html", "Observatory_8cc" ],
     [ "OceanControl.h", "OceanControl_8h.html", "OceanControl_8h" ],
     [ "OceanEstimate.cc", "OceanEstimate_8cc.html", "OceanEstimate_8cc" ],

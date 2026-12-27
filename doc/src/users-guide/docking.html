@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -706,8 +709,9 @@ confirmation and actual charging interval separately.</p>
 the site is feasible. A real decision must add waiting, communication,
 charging losses and the energy required to reach a dock.</p>
 <p>To see the last distinction, compare these runs with the same initial
-battery and berth geometry.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+battery and berth geometry. From the activated project root run</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/maritimecooperation
+<span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
 <span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>Docking<span class="w"> </span>DockingLostConfirmation<span class="w"> </span>DockingCrashCharging<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>formation-docking.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
@@ -754,7 +758,7 @@ and the accounting method.</p>
 <section id="when-does-charging-start">
 <h2>When does charging start?<a class="headerlink" href="#when-does-charging-start" title="Link to this heading">¶</a></h2>
 <div  class="sphinx-contrib-video-container align-left"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/energy-mission.mp4" type="video/mp4">A vehicle requests a berth, travels to it, confirms arrival and releases the dock.</video></div><p>Pause when the grant reaches the vehicle at <strong>0.919 s</strong>. Has a
-joule crossed the connector? The dock waits for confirmation until
+joule crossed the connector? The vehicle receives the dock’s confirmation at
 <strong>6.855 s</strong>. Crediting 8 W from the grant would invent almost
 47.5 J before service begins. Compare that with the 48 J actually
 supplied over six seconds. The <a class="reference internal" href="../../../showcases/maritime/energy.html"><span class="doc">charging replay</span></a> ends at release. Check the subsequent
@@ -783,7 +787,9 @@ With motion compensation the relay has a usable estimate on all three
 occasions. Does an available position have to be accurate?</p>
 <p>In the <a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html"><span class="doc">autonomous survey</span></a>
 mark each declared arrival on the estimated track. At the same instant,
-mark the simulated position and draw the site’s tolerance circle.
+mark the simulated position. Compare its <strong>3D distance</strong> to the
+target with the tolerance. A point inside the circle on a chart
+can still be too far above or below the site.
 Only the evaluator may use that second mark to score the visit.
 A controller that declares four arrivals can reach just one site
 within tolerance. Record the sites reached, the return outcome and

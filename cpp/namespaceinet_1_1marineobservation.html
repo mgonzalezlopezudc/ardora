@@ -122,16 +122,19 @@ Functions</h2></td></tr>
 <tr class="memitem:ga41532b21087031effdd5c12d362fefc8" id="r_ga41532b21087031effdd5c12d362fefc8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1marineobservation_1_1BearerSelectionConfig.html">BearerSelectionConfig</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga41532b21087031effdd5c12d362fefc8">readBearerSelectionConfig</a> (cComponent *component)</td></tr>
 <tr class="memitem:ga34726fe6ad3a8073ca25acf2211f3f54" id="r_ga34726fe6ad3a8073ca25acf2211f3f54"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1marineobservation_1_1BearerEstimate.html">BearerEstimate</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga34726fe6ad3a8073ca25acf2211f3f54">readBearerEstimate</a> (cComponent *component, const char *prefix, <a class="el" href="group__maritime__observations.html#ga8af7cf6fff96be977dceb6464a398f46">BearerId</a> id, bool adaptive)</td></tr>
 <tr class="memitem:ga22e96665405f72c389de02118fce5fee" id="r_ga22e96665405f72c389de02118fce5fee"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="group__maritime__observations.html#ga8af7cf6fff96be977dceb6464a398f46">BearerId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga22e96665405f72c389de02118fce5fee">selectBearer</a> (const std::vector&lt; <a class="el" href="structinet_1_1marineobservation_1_1BearerEstimate.html">BearerEstimate</a> &gt; &amp;candidates, simtime_t now, std::optional&lt; simtime_t &gt; deadline, <a class="el" href="group__maritime__observations.html#gaa8275ec4911d7adddd76651a3c68c9be">UtilityMetric</a> metric, double energyFloor, double margin, std::optional&lt; <a class="el" href="group__maritime__observations.html#ga8af7cf6fff96be977dceb6464a398f46">BearerId</a> &gt; previous)</td></tr>
-<tr class="memitem:a2b54c0e4f9647c04a540a25bfe0912cf" id="r_a2b54c0e4f9647c04a540a25bfe0912cf"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b54c0e4f9647c04a540a25bfe0912cf">acknowledgment</a> (const BytesChunk &amp;record)</td></tr>
+<tr class="memitem:a56e6698f31b583ef5d5d24c31cf28780" id="r_a56e6698f31b583ef5d5d24c31cf28780"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56e6698f31b583ef5d5d24c31cf28780">acknowledgment</a> (const BytesChunk &amp;record, bool <a class="el" href="namespaceinet_1_1survey.html">survey</a>=false)</td></tr>
 <tr class="memitem:ga82743fa05f9149a172c99077562087a5" id="r_ga82743fa05f9149a172c99077562087a5"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga82743fa05f9149a172c99077562087a5">readDuration</a> (const cPar &amp;parameter)</td></tr>
 <tr class="memitem:gaf39be678a519eb5570f79b896cc8a9a0" id="r_gaf39be678a519eb5570f79b896cc8a9a0"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#gaf39be678a519eb5570f79b896cc8a9a0">parseAvailabilityTime</a> (const std::string &amp;token)</td></tr>
 <tr class="memitem:ga8eb86e8f8b81d8ebcd4730ac804880b0" id="r_ga8eb86e8f8b81d8ebcd4730ac804880b0"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1marineobservation_1_1AvailabilityInterval.html">AvailabilityInterval</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga8eb86e8f8b81d8ebcd4730ac804880b0">readAvailability</a> (const char *text)</td></tr>
 <tr class="memitem:ga20bceee8eab2b1bbb2795d85b5540590" id="r_ga20bceee8eab2b1bbb2795d85b5540590"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga20bceee8eab2b1bbb2795d85b5540590">getNextServiceTime</a> (std::optional&lt; simtime_t &gt; nextEligible, simtime_t now, const std::vector&lt; <a class="el" href="structinet_1_1marineobservation_1_1AvailabilityInterval.html">AvailabilityInterval</a> &gt; &amp;availability)</td></tr>
+<tr class="memitem:a44d4db6c5a211e8d4f351f2eb8c3c0a4" id="r_a44d4db6c5a211e8d4f351f2eb8c3c0a4"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44d4db6c5a211e8d4f351f2eb8c3c0a4">surveySequence</a> (const <a class="el" href="structinet_1_1survey_1_1Reading.html">survey::Reading</a> &amp;r)</td></tr>
+<tr class="memitem:ad8bdafec7b48ab66ddb9e1bf8f21eeb9" id="r_ad8bdafec7b48ab66ddb9e1bf8f21eeb9"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8bdafec7b48ab66ddb9e1bf8f21eeb9">surveyAttempt</a> (const <a class="el" href="namespaceinet_1_1survey.html#a925460ab29edb38c5f176850eee2335c">survey::Bytes</a> &amp;wire)</td></tr>
+<tr class="memitem:a967063ffb244fb497f14a9cc323118a8" id="r_a967063ffb244fb497f14a9cc323118a8"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1survey_1_1Reading.html">survey::Reading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a967063ffb244fb497f14a9cc323118a8">surveyItems</a> (const <a class="el" href="namespaceinet_1_1survey.html#a925460ab29edb38c5f176850eee2335c">survey::Bytes</a> &amp;wire)</td></tr>
 <tr class="memitem:ga2058bb32867ddfe8e66b0574d3a0e348" id="r_ga2058bb32867ddfe8e66b0574d3a0e348"><td class="memItemLeft" align="right" valign="top">std::optional&lt; uint64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__observations.html#ga2058bb32867ddfe8e66b0574d3a0e348">computeDtnLifetimeMillis</a> (simtime_t now, simtime_t deadline)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a2b54c0e4f9647c04a540a25bfe0912cf" name="a2b54c0e4f9647c04a540a25bfe0912cf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b54c0e4f9647c04a540a25bfe0912cf">&#9670;&#160;</a></span>acknowledgment()</h2>
+<a id="a56e6698f31b583ef5d5d24c31cf28780" name="a56e6698f31b583ef5d5d24c31cf28780"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56e6698f31b583ef5d5d24c31cf28780">&#9670;&#160;</a></span>acknowledgment()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -142,7 +145,86 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">std::vector&lt; uint8_t &gt; inet::marineobservation::acknowledgment </td>
           <td>(</td>
-          <td class="paramtype">const BytesChunk &amp;</td>          <td class="paramname"><span class="paramname"><em>record</em></span></td><td>)</td>
+          <td class="paramtype">const BytesChunk &amp;</td>          <td class="paramname"><span class="paramname"><em>record</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>survey</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad8bdafec7b48ab66ddb9e1bf8f21eeb9" name="ad8bdafec7b48ab66ddb9e1bf8f21eeb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8bdafec7b48ab66ddb9e1bf8f21eeb9">&#9670;&#160;</a></span>surveyAttempt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t inet::marineobservation::surveyAttempt </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespaceinet_1_1survey.html#a925460ab29edb38c5f176850eee2335c">survey::Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a967063ffb244fb497f14a9cc323118a8" name="a967063ffb244fb497f14a9cc323118a8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a967063ffb244fb497f14a9cc323118a8">&#9670;&#160;</a></span>surveyItems()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structinet_1_1survey_1_1Reading.html">survey::Reading</a> &gt; inet::marineobservation::surveyItems </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="namespaceinet_1_1survey.html#a925460ab29edb38c5f176850eee2335c">survey::Bytes</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a44d4db6c5a211e8d4f351f2eb8c3c0a4" name="a44d4db6c5a211e8d4f351f2eb8c3c0a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44d4db6c5a211e8d4f351f2eb8c3c0a4">&#9670;&#160;</a></span>surveySequence()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::marineobservation::surveySequence </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1survey_1_1Reading.html">survey::Reading</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>r</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

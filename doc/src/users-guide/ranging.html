@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,23 +699,20 @@
         <article role="main" id="furo-main-content">
           <section id="acoustic-ranging">
 <h1>30. Acoustic ranging<a class="headerlink" href="#acoustic-ranging" title="Link to this heading">¶</a></h1>
-<p>A reply arrives 240 ms after the end of a request. The responder waited
+<p>The first bit of a reply reaches a vehicle 240 ms after it finishes
+sending a request. The responder waited
 40 ms. How far away is it? At a constant sound speed of 1,500 m/s and
 with negligible movement, sound spent 200 ms on the two legs and the
 range is <strong>150 m</strong>. Counting the responder’s wait as travel would give
 180 m.</p>
 <section id="position-from-sequential-range-measurements">
 <span id="ug-underwater-ranging"></span><h2>Position from sequential range measurements<a class="headerlink" href="#position-from-sequential-range-measurements" title="Link to this heading">¶</a></h2>
-<p>A vehicle sends a request to an anchor at a known position. Suppose
-the interval from the end of the request to the start of the returning
-reply is 240 ms. The anchor waited 40 ms before replying. With matching
-clocks, that leaves 200 ms for the sound to travel both ways. At
-1,500 m/s, the estimated range is <strong>150 m</strong>. Including the wait would
-give 180 m.</p>
-<p>In <strong>two-way ranging</strong> the vehicle estimates distance from a
-round-trip time after removing the responder’s processing wait. The
-example assumes the outward and return travel times are equal, and that
-movement during the exchange is negligible.</p>
+<p>In <strong>two-way ranging</strong> a vehicle sends a request to an anchor at a
+known position and estimates distance from the round-trip interval.
+It subtracts the anchor’s processing wait before converting time to
+distance. The example assumes accurate clock rates, equal outward and
+return travel times, and negligible movement during the exchange.
+The clocks need not have the same offset.</p>
 <p>Why send a reply? Measuring one-way delay would require comparing
 a departure time on one clock with an arrival time on another. An
 unknown offset of 10 ms could look like 15 m of extra water. In a
@@ -732,10 +732,8 @@ geometry on the right is examined in <a class="reference internal" href="localiz
 speed <span class="math notranslate nohighlight">\(c\)</span>, the stationary equal-leg approximation is
 <span class="math notranslate nohighlight">\(r=c(T-w)/2\)</span>. All times must refer to the stated packet boundaries.
 A 10 ms error in the subtracted wait changes this range by 7.5 m at
-1,500 m/s. A fixed clock offset cancels within each clock’s measured
-interval, but clock rate error does not. One-way ranging instead needs
-a departure time and arrival time in comparable clocks. A 10 ms offset
-then corresponds to 15 m of apparent one-way travel.</p>
+1,500 m/s. The factor of two matters here. An extra 10 ms in the
+round trip changes the inferred one-way travel time by 5 ms.</p>
 <p>The exchange measures an interval, not an instantaneous photograph.
 If the vehicle moves during the two legs, the outward and return
 distances need not match. The midpoint timestamp is an approximation

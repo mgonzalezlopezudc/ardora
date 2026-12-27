@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,17 +699,17 @@
         <article role="main" id="furo-main-content">
           <section id="testing-verification-and-standards-conformance">
 <h1>69. Testing, verification and standards conformance<a class="headerlink" href="#testing-verification-and-standards-conformance" title="Link to this heading">¶</a></h1>
-<p>A passing simulation shows that one run completed. It does not establish that
-the implementation conforms to a protocol or predicts the sea. Build an
-evidence chain from requirement to code to a test that can fail when the
-requirement is broken.</p>
-<p>For the access exercise, make a small table before coding. Probability zero
-must not start a transmission, while probability one starts at the first eligible
-boundary. An oversize packet is dropped, a stopped module has no active access
-timer, and two concurrent senders can collide. Identify the observable event
-for each claim. Check the existing <code class="docutils literal notranslate"><span class="pre">tests/module/AcousticSlotConfiguration_1.test</span></code>
-and the acoustic example before writing overlapping tests. Add boundary and
-negative cases when an existing test does not cover the new behavior.</p>
+<p>A broken access rule can still deliver every report in a
+single-sender test. If the radio starts at 4 s instead of 6 s,
+the sink receives the right payload at the wrong time. What would
+a test have to record to catch that error?</p>
+<p>Keep the two implementations separate. In slotted ALOHA the
+probability controls whether a ready sender tries an eligible
+slot. Test zero and one first. In the alternating MAC the slot
+index determines eligibility. Both inherit frame-size and timer
+checks from the same base. Inspect
+<code class="docutils literal notranslate"><span class="pre">tests/module/AcousticSlotConfiguration_1.test</span></code> before adding
+cases for oversized packets or a stopped module.</p>
 <section id="separate-three-kinds-of-evidence">
 <h2>Separate three kinds of evidence<a class="headerlink" href="#separate-three-kinds-of-evidence" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -733,9 +736,9 @@ Review logs, configuration and source together. Record command, version,
 seed, result and any limitation so another contributor can reproduce the
 claim.</p>
 </section>
-<section id="a-discriminating-comparison">
-<h2>A discriminating comparison<a class="headerlink" href="#a-discriminating-comparison" title="Link to this heading">¶</a></h2>
-<p>The out-of-tree extension gives a concrete test oracle. A report generated at
+<section id="would-the-test-detect-the-wrong-slot">
+<h2>Would the test detect the wrong slot?<a class="headerlink" href="#would-the-test-detect-the-wrong-slot" title="Link to this heading">¶</a></h2>
+<p>Use the extension in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> as a timing test. A report generated at
 3 s has its first ordinary slot at 4 s and its first even-numbered slot at
 6 s. On the checked reference setup, the ALOHA run starts at 4 s, the
 alternating run and the two-slot TDMA run start at 6 s, and all three sinks
@@ -755,13 +758,13 @@ transmit simultaneously. A check must observe that both attempts occurred
 and separately observe the receiver’s decision. Never infer a particular
 capture or collision outcome without examining the configured receiver.</p>
 </section>
-<section id="exercise-answer">
-<h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>A requirements table for this example should include the requirement,
-condition, expected event, source and test. For instance, the even-slot rule
-maps to <code class="docutils literal notranslate"><span class="pre">scheduleSlot(2,</span> <span class="pre">0)</span></code> and a 6 s start for an input at 3 s. The table
-should say that the rule is a teaching policy with an ideal shared clock. It
-is not evidence of compliance with a named underwater access standard.</p>
+<section id="what-can-we-claim">
+<h2>What can we claim?<a class="headerlink" href="#what-can-we-claim" title="Link to this heading">¶</a></h2>
+<p>The timing test verifies the even-slot rule for a report ready
+at 3 s under an ideal shared clock. It would catch the wrong slot
+even if the sink still received the report. It tells us nothing
+about how stations agree on the clock or divide slots among
+themselves. In <a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a> we test that second question directly.</p>
 <p>Use <a class="reference internal" href="../appendices/f.html"><span class="doc">Appendix F</span></a> to check which edition and
 feature your test can support.</p>
 </section>
@@ -827,8 +830,8 @@ feature your test can support.</p>
             <ul>
 <li><a class="reference internal" href="#">69. Testing, verification and standards conformance</a><ul>
 <li><a class="reference internal" href="#separate-three-kinds-of-evidence">Separate three kinds of evidence</a></li>
-<li><a class="reference internal" href="#a-discriminating-comparison">A discriminating comparison</a></li>
-<li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
+<li><a class="reference internal" href="#would-the-test-detect-the-wrong-slot">Would the test detect the wrong slot?</a></li>
+<li><a class="reference internal" href="#what-can-we-claim">What can we claim?</a></li>
 </ul>
 </li>
 </ul>

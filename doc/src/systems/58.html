@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,11 +699,11 @@
         <article role="main" id="furo-main-content">
           <section id="scaling-from-individual-packets-to-large-fleets">
 <h1>58. Scaling from individual packets to large fleets<a class="headerlink" href="#scaling-from-individual-packets-to-large-fleets" title="Link to this heading">¶</a></h1>
-<p>A packet-level trace explains a failure. Fleet-level design asks how
-often and where such failures change a mission. As nodes increase, more
-senders share airtime, queues hold more observations and simulation cost
-can rise. A useful scale study varies one dimension at a time, retains
-paired random seeds, and reports both delivery and decision outcomes.</p>
+<p>In <a class="reference internal" href="57.html"><span class="doc">57. Autonomous underwater observatories</span></a>, discarding older readings brought the first warning
+forward. Would that still help with sixteen times as many instruments?
+Count how many runs produce a timely warning and what fraction
+of the readings reach shore. One timely
+reading can trigger the warning even when most of the archive is lost.</p>
 <p>Run the same two policies at 3, 12 and 48 stations. Each station
 reports twice, six seconds apart. A 35 s lifetime allows the vehicle
 to retain older readings. A 15 s lifetime can remove them before they
@@ -755,28 +758,21 @@ when a decision is due. Then compare the complete delivery totals.</span><a clas
 </figure>
 <section id="from-a-small-study-to-a-defensible-larger-model">
 <h2>From a small study to a defensible larger model<a class="headerlink" href="#from-a-small-study-to-a-defensible-larger-model" title="Link to this heading">¶</a></h2>
-<p>Packet-level simulation resolves individual transmissions, interference,
-queues and protocol states. That detail can be expensive across a large
-fleet. One possible extension is a batch abstraction that replaces a group
-of packet events with a summarized outcome, such as a contact’s delivered
-records and delay distribution. The abstraction must preserve the outcome
-needed by the question. A mean delivery rate alone cannot represent a
-burst outage that makes all timely warnings fail, and a model that assumes
-independent losses may miss contention among neighboring stations.</p>
-<p>The packet study at 3, 12 and 48 stations gives us a reference for
-testing a proposed abstraction. First
-choose observables including delivery, warning deadline, age distribution,
-energy and simulation resource use. Calibrate only on a documented set of
-packet-level scenarios. Hold out different seeds, loads and contact
-conditions, then compare the abstraction against packet-level runs on
-those unseen cases. Include controls at low and high contention, and
-inspect tail behavior rather than only the mean. Record the domain over
-which disagreement stays within a predeclared tolerance. A failed
-comparison limits the abstraction or motivates a richer state model.</p>
-<p>For a fleet study, increase node count in stages and report wall time and
-memory as well as simulated outcomes. Keep routing, offered traffic,
-topology and random seeds explicit.
-The array spacing stays at 0.1 m while the number of sources grows.
+<p>A packet simulation follows individual transmissions and their
+interference. A faster fleet model might handle a whole visit at
+once, recording how many reports get through and when. What would
+be lost by keeping only the mean number delivered?</p>
+<p>Imagine that two visits deliver three readings each. A second
+model delivers six on the first visit and none on the second.
+Both average three per visit. If a warning first becomes available
+on the second visit, only the first model can deliver it then.</p>
+<p>Use some packet runs to set the service times in the simpler model.
+Save other seeds, traffic loads and contact patterns for a separate
+test. Compare warning deadlines, age, delivery and energy. Decide
+how much disagreement would change the recommendation before
+inspecting those results.</p>
+<p>There is a further complication in the packet study.</p>
+<p>The array spacing stays at 0.1 m while the number of sources grows.
 The distance from first to last station therefore changes from 0.2
 to 4.7 m as the workload grows from six to 96 reports. Compare the
 two policies <strong>within each size</strong>. A change across sizes cannot be
@@ -798,12 +794,22 @@ the estimators and the <a class="reference internal" href="../researchers-guide/
 </section>
 <section id="a-second-scale-a-different-decision">
 <h2>A second scale, a different decision<a class="headerlink" href="#a-second-scale-a-different-decision" title="Link to this heading">¶</a></h2>
-<p>Consider a 30-day fleet study with 512 instruments. This worked
-dataset comes from the development report
-<code class="docutils literal notranslate"><span class="pre">audit/ocean/deployment.md</span></code> (Autonomous Underwater Observatory II).
-The table contains the data needed for this exercise.
-The fleet calculation tracks queues and uses service times for batches.
-The preceding command reproduces only the smaller packet study.</p>
+<p>The <a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html"><span class="doc">fleet study</span></a>
+follows 512 instruments for 30 days. It tracks queues and uses
+service times for batches. The preceding command reproduces the
+smaller packet study. The fleet results come from
+<code class="docutils literal notranslate"><span class="pre">audit/ocean/deployment.md</span></code>.</p>
+<ul class="simple">
+<li><p><strong>Periodic</strong> samples every three hours. A one-hour event can
+pass entirely between samples.</p></li>
+<li><p><strong>Adaptive</strong> checks every 20 minutes and queues extra reports
+when temperature crosses 15 °C in either direction.</p></li>
+<li><p><strong>Resilient</strong> adds reassignment of an unavailable vehicle’s work
+and alternative buoy and satellite paths.</p></li>
+</ul>
+<p>Each of eight simulated deployments includes 30 events. Count
+detections over all 240 events. The last two columns give means
+over the eight deployments.</p>
 <div class="table-wrapper docutils container" id="id3">
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Eight simulated deployments with 30 events each</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>

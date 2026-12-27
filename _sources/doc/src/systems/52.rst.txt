@@ -1,20 +1,14 @@
 52. Designing an underwater sensor network
 ==========================================
 
-Start with the observation requirement, then choose positions, links and
-reporting schedules together. Acoustic propagation is slow enough that a
-schedule based only on transmit start times can still produce overlapping
-arrivals. Energy cost includes listening, reception and framing, as well
-as useful payload. A network that delivers every record may still leave a
-warning too late for its purpose.
+The buoy in :doc:`51` recovered a lost update when the sensor reported
+again. What happens if every station reports every second and all
+three try to use the same slot?
 
-For a concrete design, suppose three stations at x = 0, 10 and 20 m need
-to report a moving front to a buoy. The ``livingocean`` study gives them a
-synthetic common environment and acoustic access. The ``Collide`` case
-changes their slot assignments. ``Full`` is a separate control. Compare
-received records and their timestamps before attributing a missing record
-to the propagation model. A comparison is only meaningful when the
-sampling pattern, radio parameters and run duration are accounted for.
+Keep the stations at x = 0, 10 and 20 m. Compare two configurations
+of ``livingocean``. In ``Full`` the stations take turns. In ``Collide``
+they share a slot. Predict the number of samples taken and the number
+received at shore separately.
 
 .. figure:: ../users-guide/maritime/underwater-mac-timeline.svg
    :width: 95%
@@ -64,7 +58,8 @@ From the built and activated checkout::
 Read the **45 s** accounts in ``showcases/livingocean/README.md``.
 Each of the three instruments samples 41 times and sends 41 reports.
 In ``Full`` all 123 reach shore. In ``Collide`` none does. The
-reported radio bill falls from 45.04032 to 39.31195 J. Would that
+energy consumed by all four acoustic radios over 45 s falls
+from 45.04032 to 39.31195 J. Would that
 saving be useful? The cost per delivery in the second run is undefined.
 The receiver has no covered points on which to calculate a map error.
 
@@ -81,10 +76,13 @@ At 1,500 m/s, calculate propagation delays for two stations at
 150 m and 450 m. How far apart must equal-duration arrivals be scheduled
 to avoid overlap? Include clock error in your proposed guard interval.
 
-**Check your reasoning.** The delays are 0.1 s and 0.3 s. For equal frame durations D, arrange
-the arrival start times at least D apart. Add a guard covering clock
-error and delay uncertainty, then transform the chosen arrivals back
-to transmit times.
+**Check your reasoning.** The delays are 0.1 s and 0.3 s.
+Suppose the more distant station starts at time zero with a 0.5 s
+frame. Its arrival occupies 0.3 to 0.8 s. The nearer station can
+therefore start at 0.7 s in the ideal case. Its first bit reaches
+the buoy just as the other frame ends.
 
-Test the arrival intervals in the :doc:`two-station collection
-</showcases/underwater/coruna/doc/collection>` before adding a third sensor.
+If each clock can be wrong by 10 ms in either direction, the first
+sender might start 10 ms late and the second 10 ms early. Allow
+20 ms between arrivals, moving the second start to 0.72 s.
+Any uncertainty in the path delays needs a further allowance.

@@ -40,8 +40,9 @@ var searchData=
   ['vdetertransmitsession_37',['VdeTerTransmitSession',['../structinet_1_1vdes_1_1ter_1_1VdeTerTransmitSession.html',1,'inet::vdes::ter']]],
   ['vdeterunsignedsegment_38',['VdeTerUnsignedSegment',['../structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment.html',1,'inet::vdes::ter']]],
   ['vdetrafficapp_39',['VdeTrafficApp',['../classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html',1,'inet::vdes::ter']]],
-  ['vessel_40',['Vessel',['../structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html',1,'inet::ais::AisVesselTracker::Vessel'],['../structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html',1,'inet::MaritimeCoSimulationCoordinator::Vessel']]],
-  ['vesseltrackmobility_41',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]],
-  ['visualizerbase_42',['VisualizerBase',['../classVisualizerBase.html',1,'']]],
-  ['voidpeer_43',['VoidPeer',['../classinet_1_1VoidPeer.html',1,'inet']]]
+  ['vehicle_40',['Vehicle',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Vehicle.html',1,'inet::anonymous_namespace{CoastalStudy.cc}']]],
+  ['vessel_41',['Vessel',['../structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html',1,'inet::ais::AisVesselTracker::Vessel'],['../structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html',1,'inet::MaritimeCoSimulationCoordinator::Vessel']]],
+  ['vesseltrackmobility_42',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]],
+  ['visualizerbase_43',['VisualizerBase',['../classVisualizerBase.html',1,'']]],
+  ['voidpeer_44',['VoidPeer',['../classinet_1_1VoidPeer.html',1,'inet']]]
 ];

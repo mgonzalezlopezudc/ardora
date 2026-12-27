@@ -123,6 +123,8 @@ var group__maritime__observations =
       [ "receiveSignal", "classinet_1_1MarineObservationRecorder.html#ac30d143f9b2f627bab601222cb7ad743", null ]
     ] ],
     [ "inet::MarineReceiptSender", "classinet_1_1MarineReceiptSender.html", [
+      [ "~MarineReceiptSender", "classinet_1_1MarineReceiptSender.html#a6c55d789e664b3a8b204f6d523e988c7", null ],
+      [ "clearPending", "classinet_1_1MarineReceiptSender.html#a4e80d90b99af1808a353f2f2dc585477", null ],
       [ "finish", "classinet_1_1MarineReceiptSender.html#a5c4a55d1b25bfeab83bc1bee4193cffe", null ],
       [ "handleCrashOperation", "classinet_1_1MarineReceiptSender.html#a0530a963b7e4f7d73730c02dea0f5865", null ],
       [ "handleMessageWhenUp", "classinet_1_1MarineReceiptSender.html#a50645cf0d83bc8945b8a2a600c3ab693", null ],
@@ -130,10 +132,11 @@ var group__maritime__observations =
       [ "handleStopOperation", "classinet_1_1MarineReceiptSender.html#a151fff15e167af6bb6caf0f5a47de282", null ],
       [ "initialize", "classinet_1_1MarineReceiptSender.html#aecb8afe511fcba2f11c90ad8b367e354", null ],
       [ "numInitStages", "classinet_1_1MarineReceiptSender.html#a9efd5c31b3f9db63bd4068e3073962e6", null ],
-      [ "receiveSignal", "classinet_1_1MarineReceiptSender.html#a352951a86f2a99e518743e4277e7e78a", null ],
+      [ "receiveSignal", "classinet_1_1MarineReceiptSender.html#afe86a9b6ac19a9c9d0eb6fb1b19246cd", null ],
       [ "socketClosed", "classinet_1_1MarineReceiptSender.html#a0e1214762f7ab6267e2d238447c64379", null ],
       [ "socketDataArrived", "classinet_1_1MarineReceiptSender.html#ad1797ff7cfaee345b7e7dc5e2a7d1582", null ],
-      [ "socketErrorArrived", "classinet_1_1MarineReceiptSender.html#a61619061cd479a08e1eec41ea34e509c", null ]
+      [ "socketErrorArrived", "classinet_1_1MarineReceiptSender.html#a61619061cd479a08e1eec41ea34e509c", null ],
+      [ "submit", "classinet_1_1MarineReceiptSender.html#ae4cbadb2a262535d6d463fbc7b549b82", null ]
     ] ],
     [ "inet::MarineObservationSink", "classinet_1_1MarineObservationSink.html", [
       [ "RetainedItem", "structinet_1_1MarineObservationSink_1_1RetainedItem.html", [
@@ -143,6 +146,7 @@ var group__maritime__observations =
       [ "Identity", "classinet_1_1MarineObservationSink.html#a653505b8376a63380727039411d3d36c", null ],
       [ "acceptBatch", "classinet_1_1MarineObservationSink.html#a1c2550d44da4db84374d44c403345c2a", null ],
       [ "acceptObservation", "classinet_1_1MarineObservationSink.html#af511cb46110af4873f8f8efd96b12098", null ],
+      [ "acceptSurvey", "classinet_1_1MarineObservationSink.html#aab1aa9b9d13625b8d9f0b36670025b27", null ],
       [ "emitBatchItem", "classinet_1_1MarineObservationSink.html#a4801c8ab3938ba1b879b67300cf87e8e", null ],
       [ "expireBatchHistory", "classinet_1_1MarineObservationSink.html#a71c4209c40a25d13d658c8a143c09f0c", null ],
       [ "finish", "classinet_1_1MarineObservationSink.html#ab0249152a9b8018a6a480bfbbc28d03d", null ],
@@ -174,6 +178,8 @@ var group__maritime__observations =
       [ "received", "classinet_1_1MarineObservationSink.html#ace923202bcce3c80efe4e3b29ffe2722", null ],
       [ "rejectedBatches", "classinet_1_1MarineObservationSink.html#aa8e1a783afaf8c60d6229f95cb74e73a", null ],
       [ "socket", "classinet_1_1MarineObservationSink.html#aa85e2e72ad0fad44dd54195ca76c7eff", null ],
+      [ "surveyLedger", "classinet_1_1MarineObservationSink.html#a593b478ae16e75e518e432018904dfef", null ],
+      [ "surveyRecords", "classinet_1_1MarineObservationSink.html#ab4ca763a8d0fbb27bf3a34363307b836", null ],
       [ "unique", "classinet_1_1MarineObservationSink.html#a8b7af9e49574a3fff0cf49b65a8f4dfd", null ],
       [ "uniqueBatchItems", "classinet_1_1MarineObservationSink.html#aa77421ec3a5d1174071adaaadef17a74", null ],
       [ "uniquePayloadBytes", "classinet_1_1MarineObservationSink.html#a91fe3c41a83f94513cf5c287410a47bd", null ]
@@ -182,6 +188,11 @@ var group__maritime__observations =
       [ "Bearer", "structinet_1_1MarineObservationSource_1_1Bearer.html", [
         [ "destination", "structinet_1_1MarineObservationSource_1_1Bearer.html#a9f909c1ab5cd01fbf7e3688923e6aaa8", null ],
         [ "interfaceId", "structinet_1_1MarineObservationSource_1_1Bearer.html#a3b8e7100e8d783ae2d5ce875f5d63825", null ]
+      ] ],
+      [ "SurveyOffer", "structinet_1_1MarineObservationSource_1_1SurveyOffer.html", [
+        [ "created", "structinet_1_1MarineObservationSource_1_1SurveyOffer.html#a0c627fd654eb69deaa3d9f0595dd82bc", null ],
+        [ "payload", "structinet_1_1MarineObservationSource_1_1SurveyOffer.html#abac76a31608fc43d62c16671e5a7daea", null ],
+        [ "sequence", "structinet_1_1MarineObservationSource_1_1SurveyOffer.html#a6dae5316a699c67343025959aa46c978", null ]
       ] ],
       [ "Sample", "structinet_1_1MarineObservationSource_1_1Sample.html", [
         [ "time", "structinet_1_1MarineObservationSource_1_1Sample.html#a20b0c4e7ae590a6af8cb80c68754af07", null ],
@@ -254,6 +265,7 @@ var group__maritime__observations =
       [ "startTime", "classinet_1_1MarineObservationSource.html#a5cac0556faf4756a2d5d0b80f413e7ae", null ],
       [ "suppressed", "classinet_1_1MarineObservationSource.html#a14dfd0138d1121d6c9a01a8d28e613dc", null ],
       [ "suppressedByCap", "classinet_1_1MarineObservationSource.html#abb21139da58974c60a1335b285b588d7", null ],
+      [ "surveyOffers", "classinet_1_1MarineObservationSource.html#ab7637389940b6f0e643fd3e3a4013875", null ],
       [ "threshold", "classinet_1_1MarineObservationSource.html#adf96e7cb7e66ad6788ab36ef387ca037", null ]
     ] ],
     [ "inet::marineobservation::AvailabilityInterval", "structinet_1_1marineobservation_1_1AvailabilityInterval.html", [

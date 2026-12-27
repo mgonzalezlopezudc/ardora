@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,16 +699,14 @@
         <article role="main" id="furo-main-content">
           <section id="cooperative-underwater-exploration">
 <h1>54. Cooperative underwater exploration<a class="headerlink" href="#cooperative-underwater-exploration" title="Link to this heading">¶</a></h1>
-<p>Cooperation requires shared information, not merely several vehicles in
-the same scene. A vehicle chooses from its local state and whatever peer
-messages have arrived by its decision deadline. A lost bid can therefore
-change an assignment even if the vehicles and tasks have not moved.</p>
-<p>In the task-allocation study, two vehicles exchange bids and select survey
-tasks. The cost is based on straight-line distance. The matching rule does
-not itself check whether paths cross or whether both peers learned the
-same outcome. Compare <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code> with <code class="docutils literal notranslate"><span class="pre">TaskLoss</span></code>: record each
-vehicle’s assignment, not just whether a packet was transmitted. Zero is
-a valid task identifier, so count nonnegative assignments.</p>
+<p>Two vehicles each have time to visit one site. Both prefer the
+closer site. If each acts on its own estimate, one site goes
+unsampled. What must they hear from each other before setting off?</p>
+<p>A <strong>bid</strong> gives the cost of sending one vehicle to a site. In the
+ARDORA experiment each vehicle uses straight-line distance. First
+work through a small example with travel time as the cost. The
+assignment method is the same when both vehicles travel at the same
+constant speed.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/cooperation-overview.svg"><img alt="Cooperative studies of tasks, movement and shared charging." src="../../../_images/cooperation-overview.svg" style="width: 907px;" />
 </a>
@@ -724,19 +725,21 @@ assignment. That calculation assumes the costs describe the same task
 set, arrive before the decision, and remain relevant while the vehicles
 move. Straight-line distance is not a guarantee of safe or feasible
 travel through obstacles or currents.</p>
-<p>The communication design needs a rule for absent information. Waiting
-forever can stop exploration. Proceeding without a bid can create
-conflicting assignments. A deadline and a safe fallback make the trade-off
-explicit, but require a test in which a message is delayed or lost near
-that deadline. After an assignment, each vehicle must also learn whether
-its peers reached compatible decisions. A central analysis of every
-vehicle’s state is not information automatically available to each one.</p>
-<p>The task study isolates allocation. Its separate avoidance cases study
-how reports affect movement, and the dock cases study permissions for a
-shared resource. These are complementary controls, not evidence that an
-arbitrary combined fleet will behave safely. Scale the model only after
-identifying which local state, network delays and physical constraints the
-combined mission requires.</p>
+</section>
+<section id="what-happens-when-only-one-bid-gets-through">
+<h2>What happens when only one bid gets through?<a class="headerlink" href="#what-happens-when-only-one-bid-gets-through" title="Link to this heading">¶</a></h2>
+<p>Switch from the example times to the distances in <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code>.
+The two assignments total 22.806 m and 24.340 m. Each vehicle
+knows its own distances. It needs the other vehicle’s bid to
+compute both totals.</p>
+<p>Vehicle 0 sends at 1 s and vehicle 1 at 1.4 s. Only bids received
+before 2 s count. A vehicle with both bids chooses its part of the
+shorter assignment. A vehicle missing a bid waits. Imagine vehicle 0
+hears vehicle 1, but vehicle 1 misses vehicle 0. Predict which one
+starts moving. Does either vehicle know what its peer decided?</p>
+<p>These trials test the assignment alone. The vehicles can agree
+on the shorter pairing even if their routes cross. To examine that
+risk, use the <a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html"><span class="doc">avoidance study</span></a>.</p>
 </section>
 <section id="experiment">
 <h2>Experiment<a class="headerlink" href="#experiment" title="Link to this heading">¶</a></h2>
@@ -748,7 +751,9 @@ for cfg in TaskMatched TaskLoss; do
 done
 </pre></div>
 </div>
-<p>Read <code class="docutils literal notranslate"><span class="pre">taskSelected:vector</span></code> at each vehicle. In <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code>
+<p>Read <code class="docutils literal notranslate"><span class="pre">taskSelected:vector</span></code> at each vehicle. The simulation
+numbers its sites 0 and 1, unlike the paper example’s 1 and 2.
+Each pair below gives <strong>one vehicle’s choices in two rounds</strong>. In <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code>
 vehicle 0 records (0, 0) and vehicle 1 records (1, 1) over two
 rounds. In <code class="docutils literal notranslate"><span class="pre">TaskLoss</span></code> they record (0, 0) and (−1, 1).
 The first round assigns one of two vehicles in the loss case. A
@@ -761,12 +766,15 @@ keep the received bids under observation.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
-<p>Two vehicles choose two sites. Give a cost matrix where the
-locally closest choices conflict. What information must arrive at each
-vehicle to choose a consistent joint assignment?</p>
-<p><strong>Check your reasoning.</strong> The worked 10, 12, 11 and 30 s cost matrix makes both vehicles
-prefer site 1. Both need compatible bids for the same task set
-before the deadline, along with a rule for a missing or stale bid.</p>
+<p>Keep A’s costs at 10 and 12 s. Suppose a current reduces B’s
+travel time to site 2 from 30 to 12 s. Should the vehicles swap
+assignments? What if only B knows about the current?</p>
+<p><strong>Check your reasoning.</strong> A visiting site 1 and B visiting site 2
+now costs 10 + 12 = 22 s, beating the previous 12 + 11 = 23 s.
+If A still acts on the old bids, A heads to site 2. B may now head
+there too. To agree, both need the same round of bids and the same
+rule for deciding when that round is complete. This is a calculation
+on paper. The simulated bids use distance.</p>
 </section>
 </section>
 
@@ -830,6 +838,7 @@ before the deadline, along with a rule for a missing or stale bid.</p>
             <ul>
 <li><a class="reference internal" href="#">54. Cooperative underwater exploration</a><ul>
 <li><a class="reference internal" href="#reason-from-information-available-at-the-time">Reason from information available at the time</a></li>
+<li><a class="reference internal" href="#what-happens-when-only-one-bid-gets-through">What happens when only one bid gets through?</a></li>
 <li><a class="reference internal" href="#experiment">Experiment</a></li>
 <li><a class="reference internal" href="#test-the-design">Test the design</a></li>
 </ul>

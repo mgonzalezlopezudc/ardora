@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,18 +699,22 @@
         <article role="main" id="furo-main-content">
           <section id="autonomous-underwater-observatories">
 <h1>57. Autonomous underwater observatories<a class="headerlink" href="#autonomous-underwater-observatories" title="Link to this heading">¶</a></h1>
-<p>An observatory combines sensing, communication, management and power
-across a longer chain than a single link. Its success criterion should
-follow an observation all the way to a decision and, when needed, follow
-a command back. Each handoff can add delay or remove context. Identical
-payload bytes do not prove that the sensing itself was accurate.</p>
-<p>The implemented autonomous observatory joins seabed stations, an acoustic
-relay, a survey AUV, a buoy, a vessel and a coastal watch. In <code class="docutils literal notranslate"><span class="pre">Survey</span></code>,
-a source 1 reading generated at 21 s reaches shore at 44.18584165 s.
-The corresponding warning reaches the sentinel at 44.217600697 s. The
-vessel-to-base hop uses terrestrial VHF data exchange, while some local
-handoffs are abstract. The warning has a separate return path. These times
-are from the controlled run, not a coastal service guarantee.</p>
+<p>At 21 s the first seabed station measures warm water. When
+does it learn that the coast has issued a warning? There are
+two journeys to trace.</p>
+<ol class="arabic simple">
+<li><p>A relay passes the reading to a survey vehicle. The vehicle
+offloads to a buoy, which hands the report to a vessel. The
+vessel sends it by terrestrial VHF data exchange to a base
+station. A wired bridge carries it to the coastal watch.</p></li>
+<li><p>The watch sends the reading back on a dedicated warning port.
+A cable takes it to the buoy. An acoustic transmission reaches
+station 0, the <strong>sentinel</strong> that listens on that port.</p></li>
+</ol>
+<p>In <code class="docutils literal notranslate"><span class="pre">Survey</span></code> the control centre accepts a new reading of at least
+15 °C if it is less than 45 s old. The warning carries the same
+41 bytes as the observation. The destination port tells the
+sentinel how to interpret them.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/warning.png"><img alt="Four reports have reached the control centre. A warning travels back towards the buoy." src="../../../_images/warning.png" style="width: 100%;" />
 </a>
@@ -719,26 +726,22 @@ path before it can affect the station.</span><a class="headerlink" href="#id1" t
 </figure>
 <section id="a-chain-of-evidence">
 <h2>A chain of evidence<a class="headerlink" href="#a-chain-of-evidence" title="Link to this heading">¶</a></h2>
-<p>A useful observatory design attaches a source identity, sequence number,
-acquisition time and unit to each observation. The identity distinguishes
-two instruments that happen to report the same value. The sequence number
-helps identify a missing or duplicated report. Acquisition time supports
-an age calculation at shore. Unit validation prevents a syntactically valid
-record from silently being interpreted as the wrong physical quantity.
-None of these fields alone proves that the sensor was calibrated.</p>
-<p>Trace the same record at successive interfaces instead of comparing only
-total packet counts. The observatory’s recorder records ingress and egress
-at several handoffs. Its checker compares the observation bytes through
-the chain and separately checks energy and mission state. The warning uses
-a dedicated meaning and returns to a sentinel over another route. A
-successful warning therefore depends on both directions of the system, not
-just the original sensor transmission.</p>
-<p>The application makes deliberate abstractions. The gateway requires a
-completed mission and a fit-ready clock signal before offload, but its
-service window uses simulation time. A local handoff does not carry an
-independent radio link budget. The sentinel receives the warning without
-changing its sampling schedule. A study of adaptive sensing would need to
-model and test that additional response rather than assume it occurred.</p>
+<p>The configuration numbers stations from zero and observation
+sources from one. The first instrument is therefore both
+<code class="docutils literal notranslate"><span class="pre">station[0]</span></code> and <strong>source 1</strong>. It sends from <code class="docutils literal notranslate"><span class="pre">app[0]</span></code> and
+listens for warnings on port 3003 in <code class="docutils literal notranslate"><span class="pre">app[1]</span></code>.</p>
+<p>Follow source 1, sequence 1 in <code class="docutils literal notranslate"><span class="pre">Survey-0-observations.csv</span></code>.
+Copy the <code class="docutils literal notranslate"><span class="pre">recordHex</span></code> field from its <code class="docutils literal notranslate"><span class="pre">sent</span></code> row at 21 s and
+find that same byte string at each stage. The vehicle returns at
+28.73 s. It needs a completed mission and a clock estimate from
+two exchanges before it can offload at 32 s. Look for this reading
+at the buoy (<code class="docutils literal notranslate"><span class="pre">ingress2</span></code>) at <strong>32.31758022 s</strong>. The window opening
+and the arrival of this particular report are separate events.</p>
+<p>The simulation clock sets the window time. The estimated clock
+does not control it. Some local transfers incur no separate radio
+loss. The sentinel logs the warning and keeps its sampling schedule.
+A claim that the warning changed the next measurement would need
+a further experiment.</p>
 </section>
 <section id="experiment">
 <h2>Experiment<a class="headerlink" href="#experiment" title="Link to this heading">¶</a></h2>
@@ -751,9 +754,12 @@ done
 </pre></div>
 </div>
 <p>In the <a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html"><span class="doc">queue experiment</span></a>,
-keeping a record for 35 s lets all six reach shore. A 15 s lifetime
-removes the three older readings before offload. The decision at the
-coast comes 7.2 s earlier. If both surveys matter to an archive, the
+<code class="docutils literal notranslate"><span class="pre">Survey</span></code> keeps records for 35 s and all six reach shore.
+The first warm reading is fourth in the queue. In <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> a
+15 s lifetime removes the three older readings before offload.
+Find the same warm reading in both files. It reaches shore at
+36.98584165 s in <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> and 44.18584165 s in <code class="docutils literal notranslate"><span class="pre">Survey</span></code>.
+The decision at the coast comes <strong>7.2 s earlier</strong>. If both surveys matter to an archive, the
 faster alarm has a cost. In <a class="reference internal" href="58.html"><span class="doc">58. Scaling from individual packets to large fleets</span></a> the same comparison is repeated
 with different start times and instrument counts.</p>
 <p>The reproducible matrix and byte-level trace checks are described in
@@ -766,13 +772,14 @@ complete chain.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
-<p>Draw a timestamped sequence diagram for acquisition, buoy
-handoff, shore receipt and sentinel warning. Which delay can be reduced by
-changing queue policy, and which might require a different contact plan?</p>
-<p><strong>Check your reasoning.</strong> The illustrated path has acquisition at 21 s, shore receipt at
-44.18584165 s and sentinel receipt at 44.217600697 s. Queue policy
-can alter the time a record waits for service. A missed or late
-contact may instead require another contact plan.</p>
+<p>Sketch the two journeys in <code class="docutils literal notranslate"><span class="pre">Survey</span></code>. Mark acquisition, the opening
+of the offload window, shore receipt and sentinel receipt. Which
+journey accounts for most of the delay?</p>
+<p><strong>Check your reasoning.</strong> The report is already 11 s old when
+offload opens at 32 s. Shore accepts it at 44.18584165 s, <strong>23.186 s</strong>
+after acquisition. The sentinel receives the warning at 44.217600697 s,
+only <strong>31.759 ms</strong> later. Shortening the return journey cannot recover
+the 7.2 s saved by dropping older records from the outbound queue.</p>
 </section>
 </section>
 

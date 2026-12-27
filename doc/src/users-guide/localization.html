@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -740,8 +743,9 @@ ambiguity left by three anchors (right).</span><a class="headerlink" href="#id1"
 <p>A relay running VBF needs a position in the same frame as the
 source and sink. You can supply the distances in two ways.</p>
 <ul class="simple">
-<li><p>Replay ranges from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code> to
-check the estimated position without waiting for radio replies.</p></li>
+<li><p>Replay the XML ranges in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code>.
+The replay produces ranges only. Follow its README to pass the
+results to <code class="docutils literal notranslate"><span class="pre">compare_range_fixtures.py</span></code> for the position check.</p></li>
 <li><p>For live ranging, the initiator queries one anchor at a time. If an
 anchor fails to reply, the initiator waits for a timeout. Earlier
 measurements keep aging during that wait.</p></li>
@@ -755,6 +759,10 @@ how closely the estimated position fits the distances.</p>
 <p>An adapter passes the result to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> or
 <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>. If a relay stays silent, check whether the
 estimator published a usable position before inspecting the forwarding rule.</p>
+<p>The next three snippets illustrate a node named <code class="docutils literal notranslate"><span class="pre">requester</span></code>
+in a small test tank. They show how the modules fit together.
+The live experiment later in the chapter uses <code class="docutils literal notranslate"><span class="pre">relay</span></code> and
+different anchor coordinates.</p>
 <p>Start with one anchor. In the first row of <code class="docutils literal notranslate"><span class="pre">anchorList</span></code>, <code class="docutils literal notranslate"><span class="pre">2,a,1</span></code>
 tells the requester to call responder 2, label its range <code class="docutils literal notranslate"><span class="pre">a</span></code> and use
 a clock rate of 1. The estimator will use that label to look up the
@@ -872,8 +880,10 @@ lines tell the forwarder to read depth from the adapter in the
 <code class="docutils literal notranslate"><span class="pre">tank</span></code> frame. When the estimate becomes unavailable, the forwarder
 cannot fall back to a configured depth.</p>
 <p>In run 0, reading 0 reaches the relay before the first fix at 2.562 s.
-A ranging request times out at 5.743 s. The relay loses its fix until
-8.215 s, so it also misses reading 2. See the
+At 5.743 s a request times out. The estimator immediately replaces
+the earlier range for that anchor with an invalid measurement.
+It does not wait for the old range to reach the 5 s age limit.
+The relay has no usable fix until 8.215 s, so it misses reading 2. See the
 <a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">ranging trace</span></a> to follow
 the timeout and recovery on separate data and ranging channels.</p>
 </section>
@@ -884,7 +894,7 @@ asking a submerged relay to infer its own depth before it forwards.
 Which arrival first gives the relay enough information to act?</p>
 <div  class="sphinx-contrib-video-container align-left"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/underwaterranging-packets.mp4" type="video/mp4">A relay exchanges acoustic messages with anchors and estimates its depth before forwarding observations.</video></div><p>Follow the first two anchor exchanges in <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>. The first
 valid fix arrives at 2.562 s. Compare observations 0 and 1. The
-clip covers the opening of the run. The <a class="reference internal" href="../../../showcases/maritime/navigation.html"><span class="doc">complete trace</span></a> accounts for all four observations.
+clip covers the opening of the run. The <a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">complete trace</span></a> accounts for all four observations.
 Only 1 and 3 arrive. For each decision, check both the availability
 of a fix and the estimated depth advantage.</p>
 </section>

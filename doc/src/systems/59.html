@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,26 +699,23 @@
         <article role="main" id="furo-main-content">
           <section id="designing-a-resilient-maritime-monitoring-system">
 <h1>59. Designing a resilient maritime monitoring system<a class="headerlink" href="#designing-a-resilient-maritime-monitoring-system" title="Link to this heading">¶</a></h1>
-<p>Resilience means maintaining the decision service when assumptions fail,
-and making degradation visible when it cannot. Begin with a concrete
-service: for example, a coastal watch near A Coruña needs a temperature
-warning before a stated deadline. Define acceptable coverage, age, power
-reserve and behavior during a missed contact. A sensor reading that arrives
-after the deadline can be scientifically useful without satisfying the
-warning service.</p>
-<p>Combine the lessons in this part as an architecture proposal: seabed
-stations sample, an AUV collects during a survey and a buoy stores records.
-A vessel or scheduled surface contact carries them to shore. Return
-commands need their own reachable path. Provision queues for outages,
-reserve energy for return and make stale or missing observations explicit.
-These components are inspired by separate experiments, not a single
-validated deployment in A Coruña.</p>
+<p>Design a coastal watch for A Coruña. If the next vessel misses
+its visit, can the operator still learn about a temperature rise
+in time to act? If the answer is no, how will the operator know
+that the latest temperature on screen may be out of date?</p>
+<p>Propose a chain of seabed stations, a survey vehicle and a buoy
+that holds the readings until a vessel can take them to shore.
+A command to change the sampling interval needs a return path too.
+We will test parts of this proposal against separate experiments.
+Their results describe different networks.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Sensor and vehicle observations wait for a shore contact." src="../../../_images/collection.svg" style="width: 641px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The capstone provides one bounded end-to-end control. Additional failure
-modes require their own experiments and explicit acceptance criteria.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Read the diagram from left to right. In this experiment the
+vehicle sends its own readings. The buoy holds both streams
+until the shore contact opens. A missed visit by a collecting
+vessel is a separate failure to test.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="turn-the-design-into-a-testable-service">
@@ -735,18 +735,11 @@ in the capstone, even when the buoy already has all records. If that
 wait exhausts the deadline, improving the local optical transfer will not
 repair the service. A more frequent contact or a different path would
 need its own capacity and availability evidence.</p>
-<p>The separate small-scale studies provide useful checks for individual
-mechanisms, but a system assurance argument must also exercise their
-interactions. Begin with packet-level reference cases, then if a proposed
-batch or fleet abstraction is needed, calibrate it on selected cases and
-compare against held-out seeds and conditions. Check delivery, age,
-warning outcomes and energy together. State the tested operating range
-and inspect disagreement before using the abstraction for a larger design.
-For the A Coruña design, first compare one instrument, one vehicle
-and one gateway. Give each simulator the same sequence of visits.
-If one reports a warning while the other still has its only copy
-aboard, inspect the collection, offload and delivery timestamps before
-adding another site.</p>
+<p>Test the handoffs with one instrument, one vehicle and one
+gateway first. Give the packet model and the faster fleet model
+from <a class="reference internal" href="58.html"><span class="doc">58. Scaling from individual packets to large fleets</span></a> the same visits. If one reports a warning while
+the other still has its only copy aboard, compare collection,
+offload and delivery times before adding another site.</p>
 </section>
 <section id="experiment">
 <h2>Experiment<a class="headerlink" href="#experiment" title="Link to this heading">¶</a></h2>
@@ -795,8 +788,20 @@ A grant is insufficient evidence of service.</p></td>
 </table>
 </div>
 </section>
-<section id="choose-a-recommendation">
-<h2>Choose a recommendation<a class="headerlink" href="#choose-a-recommendation" title="Link to this heading">¶</a></h2>
+<section id="can-the-warning-survive-a-missed-visit">
+<h2>Can the warning survive a missed visit?<a class="headerlink" href="#can-the-warning-survive-a-missed-visit" title="Link to this heading">¶</a></h2>
+<p>Return to the opening question. Suppose a sample taken at 13 s
+must reach shore by 23 s. The planned contact opens at 18 s.
+If the vessel misses that visit and the next opportunity opens
+at 28 s, the deadline is already lost before transmission begins.
+Holding the report can still help the archive.</p>
+<p>For this deadline, require an alternative path with enough time
+to finish by 23 s. If there is none, show the acquisition time of
+the last usable value and mark it stale when its age limit passes.
+Silence alone cannot tell the operator that the temperature rose.</p>
+</section>
+<section id="can-a-change-of-timing-save-the-shorter-link">
+<h2>Can a change of timing save the shorter link?<a class="headerlink" href="#can-a-change-of-timing-save-the-shorter-link" title="Link to this heading">¶</a></h2>
 <p>Suppose the operator requires an alarm from both stations in the
 <a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html"><span class="doc">two-station collection</span></a>
 whenever they sample together. Delaying the second transmission
@@ -813,11 +818,30 @@ the count test. Reduce the limit to four seconds and the second
 staggered reading fails too. Record the margin, 0.801 s under the
 original deadline. This is the time available for any further delay
 on that record.</p>
-<p>The U31–U40 experiments document individual mechanisms. The U41–U50
-programme asks whether the larger design can reproduce packet-level
-decisions. Use these as research questions until the specific path,
-input conditions and accuracy criteria have been tested. Nothing
-in the trials establishes operational performance in the harbour.</p>
+<p>For the five-second target, recommend staggering for this trial.
+For the four-second target, test a shorter offset against the risk
+of overlapping arrivals. Check both readings again after changing
+the geometry. These trials cannot establish performance in the
+real harbour.</p>
+</section>
+<section id="one-last-check-on-the-denominator">
+<h2>One last check on the denominator<a class="headerlink" href="#one-last-check-on-the-denominator" title="Link to this heading">¶</a></h2>
+<p>In <a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html"><span class="doc">Observatory III</span></a> the
+fleet completed all 1,920 tasks in one simulated month. Shore received
+143,481 of 143,918 generated readings, about 99.7%. Yet only 58.5%
+of the planned site checks had a fresh value. How can the gap be so
+large?</p>
+<p>A depleted station stops generating reports. No new reading enters
+the delivery denominator, but the operator still needs a value there.
+Even a delivered reading can grow stale before the next visit.
+A count of successful transfers alone would hide both failures.</p>
+<p>Try the same distinction over a longer interval in the separate
+<a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html"><span class="doc">90-day experiment</span></a>.
+Cover the last two columns of the results table. Could you tell
+from fresh map coverage alone how many instruments were still
+working on day 90? Uncover the columns and compare the two policies
+that kept every site online. Their coverage differs because a
+working instrument can still leave shore waiting for a fresh value.</p>
 <p>Return to the first notebook page. Which timing decision would you
 change in software? In <a class="reference internal" href="../development/60.html"><span class="doc">60. The architecture of ARDORA</span></a> we follow one packet
 to the module that can make that change, then build the alternative.</p>
@@ -885,7 +909,9 @@ to the module that can make that change, then build the alternative.</p>
 <li><a class="reference internal" href="#">59. Designing a resilient maritime monitoring system</a><ul>
 <li><a class="reference internal" href="#turn-the-design-into-a-testable-service">Turn the design into a testable service</a></li>
 <li><a class="reference internal" href="#experiment">Experiment</a></li>
-<li><a class="reference internal" href="#choose-a-recommendation">Choose a recommendation</a></li>
+<li><a class="reference internal" href="#can-the-warning-survive-a-missed-visit">Can the warning survive a missed visit?</a></li>
+<li><a class="reference internal" href="#can-a-change-of-timing-save-the-shorter-link">Can a change of timing save the shorter link?</a></li>
+<li><a class="reference internal" href="#one-last-check-on-the-denominator">One last check on the denominator</a></li>
 </ul>
 </li>
 </ul>

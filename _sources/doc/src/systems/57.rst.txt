@@ -1,19 +1,22 @@
 57. Autonomous underwater observatories
 =======================================
 
-An observatory combines sensing, communication, management and power
-across a longer chain than a single link. Its success criterion should
-follow an observation all the way to a decision and, when needed, follow
-a command back. Each handoff can add delay or remove context. Identical
-payload bytes do not prove that the sensing itself was accurate.
+At 21 s the first seabed station measures warm water. When
+does it learn that the coast has issued a warning? There are
+two journeys to trace.
 
-The implemented autonomous observatory joins seabed stations, an acoustic
-relay, a survey AUV, a buoy, a vessel and a coastal watch. In ``Survey``,
-a source 1 reading generated at 21 s reaches shore at 44.18584165 s.
-The corresponding warning reaches the sentinel at 44.217600697 s. The
-vessel-to-base hop uses terrestrial VHF data exchange, while some local
-handoffs are abstract. The warning has a separate return path. These times
-are from the controlled run, not a coastal service guarantee.
+#. A relay passes the reading to a survey vehicle. The vehicle
+   offloads to a buoy, which hands the report to a vessel. The
+   vessel sends it by terrestrial VHF data exchange to a base
+   station. A wired bridge carries it to the coastal watch.
+#. The watch sends the reading back on a dedicated warning port.
+   A cable takes it to the buoy. An acoustic transmission reaches
+   station 0, the **sentinel** that listens on that port.
+
+In ``Survey`` the control centre accepts a new reading of at least
+15 °C if it is less than 45 s old. The warning carries the same
+41 bytes as the observation. The destination port tells the
+sentinel how to interpret them.
 
 .. figure:: /showcases/autonomousobservatory/doc/warning.png
    :width: 100%
@@ -26,28 +29,24 @@ are from the controlled run, not a coastal service guarantee.
 A chain of evidence
 -------------------
 
-A useful observatory design attaches a source identity, sequence number,
-acquisition time and unit to each observation. The identity distinguishes
-two instruments that happen to report the same value. The sequence number
-helps identify a missing or duplicated report. Acquisition time supports
-an age calculation at shore. Unit validation prevents a syntactically valid
-record from silently being interpreted as the wrong physical quantity.
-None of these fields alone proves that the sensor was calibrated.
+The configuration numbers stations from zero and observation
+sources from one. The first instrument is therefore both
+``station[0]`` and **source 1**. It sends from ``app[0]`` and
+listens for warnings on port 3003 in ``app[1]``.
 
-Trace the same record at successive interfaces instead of comparing only
-total packet counts. The observatory's recorder records ingress and egress
-at several handoffs. Its checker compares the observation bytes through
-the chain and separately checks energy and mission state. The warning uses
-a dedicated meaning and returns to a sentinel over another route. A
-successful warning therefore depends on both directions of the system, not
-just the original sensor transmission.
+Follow source 1, sequence 1 in ``Survey-0-observations.csv``.
+Copy the ``recordHex`` field from its ``sent`` row at 21 s and
+find that same byte string at each stage. The vehicle returns at
+28.73 s. It needs a completed mission and a clock estimate from
+two exchanges before it can offload at 32 s. Look for this reading
+at the buoy (``ingress2``) at **32.31758022 s**. The window opening
+and the arrival of this particular report are separate events.
 
-The application makes deliberate abstractions. The gateway requires a
-completed mission and a fit-ready clock signal before offload, but its
-service window uses simulation time. A local handoff does not carry an
-independent radio link budget. The sentinel receives the warning without
-changing its sampling schedule. A study of adaptive sensing would need to
-model and test that additional response rather than assume it occurred.
+The simulation clock sets the window time. The estimated clock
+does not control it. Some local transfers incur no separate radio
+loss. The sentinel logs the warning and keeps its sampling schedule.
+A claim that the warning changed the next measurement would need
+a further experiment.
 
 Experiment
 ----------
@@ -61,9 +60,12 @@ From an activated checkout::
    done
 
 In the :doc:`queue experiment </showcases/autonomousobservatory/doc/index>`,
-keeping a record for 35 s lets all six reach shore. A 15 s lifetime
-removes the three older readings before offload. The decision at the
-coast comes 7.2 s earlier. If both surveys matter to an archive, the
+``Survey`` keeps records for 35 s and all six reach shore.
+The first warm reading is fourth in the queue. In ``Fresh`` a
+15 s lifetime removes the three older readings before offload.
+Find the same warm reading in both files. It reaches shore at
+36.98584165 s in ``Fresh`` and 44.18584165 s in ``Survey``.
+The decision at the coast comes **7.2 s earlier**. If both surveys matter to an archive, the
 faster alarm has a cost. In :doc:`58` the same comparison is repeated
 with different start times and instrument counts.
 
@@ -78,11 +80,12 @@ complete chain.
 Test the design
 ---------------
 
-Draw a timestamped sequence diagram for acquisition, buoy
-handoff, shore receipt and sentinel warning. Which delay can be reduced by
-changing queue policy, and which might require a different contact plan?
+Sketch the two journeys in ``Survey``. Mark acquisition, the opening
+of the offload window, shore receipt and sentinel receipt. Which
+journey accounts for most of the delay?
 
-**Check your reasoning.** The illustrated path has acquisition at 21 s, shore receipt at
-44.18584165 s and sentinel receipt at 44.217600697 s. Queue policy
-can alter the time a record waits for service. A missed or late
-contact may instead require another contact plan.
+**Check your reasoning.** The report is already 11 s old when
+offload opens at 32 s. Shore accepts it at 44.18584165 s, **23.186 s**
+after acquisition. The sentinel receives the warning at 44.217600697 s,
+only **31.759 ms** later. Shortening the return journey cannot recover
+the 7.2 s saved by dropping older records from the outbound queue.

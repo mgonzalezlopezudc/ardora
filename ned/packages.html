@@ -668,6 +668,29 @@ must fit the satellite record size limit, including the observation header.</p>
 </td>
    </tr>
 </table>
+<span id="ardora_applications_nativeobservatory"> </span>
+<h2 class="subtitle">ardora.applications.nativeobservatory</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.nativeobservatory.Landing" href="ardora.applications.nativeobservatory.Landing.html">Landing</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Receive the vehicle batch at a shared gateway or at shore.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.nativeobservatory.NativeContact" href="ardora.applications.nativeobservatory.NativeContact.html">NativeContact</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A contact has a vehicle, a gateway radio and a square grid of instruments.</p>
+</td>
+   </tr>
+</table>
 <span id="ardora_applications_observatory"> </span>
 <h2 class="subtitle">ardora.applications.observatory</h2>
 <table class="typestable">
@@ -689,6 +712,57 @@ must fit the satellite record size limit, including the observation header.</p>
       <td>
 <p>A three-station, directed-ring exchange of timestamped synthetic readings.</p>
 </td>
+   </tr>
+</table>
+<span id="ardora_applications_observatoryfleet"> </span>
+<h2 class="subtitle">ardora.applications.observatoryfleet</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">CoastalStudy</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.DispatchDock" href="ardora.applications.observatoryfleet.DispatchDock.html">DispatchDock</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.FleetGateway" href="ardora.applications.observatoryfleet.FleetGateway.html">FleetGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.PacketCollector" href="ardora.applications.observatoryfleet.PacketCollector.html">PacketCollector</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.SeabedArray" href="ardora.applications.observatoryfleet.SeabedArray.html">SeabedArray</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Each array maintains an individual battery, sample stream and queue per instrument.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.SurveyEndpoint" href="ardora.applications.observatoryfleet.SurveyEndpoint.html">SurveyEndpoint</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.SurveyVehicle" href="ardora.applications.observatoryfleet.SurveyVehicle.html">SurveyVehicle</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.WatchStation" href="ardora.applications.observatoryfleet.WatchStation.html">WatchStation</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
    </tr>
 </table>
 <span id="ardora_applications_oceanaccess"> </span>
@@ -728,6 +802,21 @@ must fit the satellite record size limit, including the observation header.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.applications.oceanaccess.MuSync" href="ardora.applications.oceanaccess.MuSync.html">MuSync</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>MU-Sync cluster member and optional downstream head. Fit updates discipline the host's <a class="externaltype" title="inet.clock.model.SettableClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.SettableClock.html">SettableClock</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.OceanAuction" href="ardora.applications.oceanaccess.OceanAuction.html">OceanAuction</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Single-task auction probe. Index zero is the authority and the other
+eight stations exchange immutable offers and expiring task leases.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.applications.oceanaccess.OceanPeer" href="ardora.applications.oceanaccess.OceanPeer.html">OceanPeer</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
@@ -744,10 +833,47 @@ beacons before an optional arrival slot or a passive listening trial.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.applications.oceanaccess.UwanMacPeer" href="ardora.applications.oceanaccess.UwanMacPeer.html">UwanMacPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Experimental UWAN-like schedule-learning peer above UDP and the configured NIC.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.applications.oceanaccess.VoidPeer" href="ardora.applications.oceanaccess.VoidPeer.html">VoidPeer</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Three-link, single-observation forwarding trial. Only the origin can start recovery.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_oceannavigation"> </span>
+<h2 class="subtitle">ardora.applications.oceannavigation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceannavigation.NavigationPeer" href="ardora.applications.oceannavigation.NavigationPeer.html">NavigationPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A node with id 1 estimates its own state. Node 2 caches and echoes reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceannavigation.NavigationScorer" href="ardora.applications.oceannavigation.NavigationScorer.html">NavigationScorer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>The scorer can see true mobility and receives estimates without feedback.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceannavigation.NavigationSensors" href="ardora.applications.oceannavigation.NavigationSensors.html">NavigationSensors</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Level vehicle with synthetic inertial, velocity and pressure observations.</p>
 </td>
    </tr>
 </table>
@@ -1594,6 +1720,47 @@ data and the radio port for channel access.</p>
 </td>
    </tr>
 </table>
+<span id="ardora_linklayer_oceanmac"> </span>
+<h2 class="subtitle">ardora.linklayer.oceanmac</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.RMac" href="ardora.linklayer.oceanmac.RMac.html">RMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Reservation-based R-MAC for stationary acoustic neighbors. Discovery,
+replies and schedule announcements each occupy one setup round. Choose
+distinct setup slots and avoid overlapping mapped R-windows at each node.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.RMacInterface" href="ardora.linklayer.oceanmac.RMacInterface.html">RMacInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex acoustic interface for R-MAC peers using static IPv4 address
+resolution. All peers use the same bitrate, framing, MTU and cycle lengths.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.Uwan" href="ardora.linklayer.oceanmac.Uwan.html">Uwan</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Each transmission advertises the time until the next opportunity.
+Neighbors listen around that arrival and request HELLO after a miss.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.UwanInterface" href="ardora.linklayer.oceanmac.UwanInterface.html">UwanInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Fixed-band, half-duplex acoustic interface with learned wake schedules.</p>
+</td>
+   </tr>
+</table>
 <span id="ardora_linklayer_optical"> </span>
 <h2 class="subtitle">ardora.linklayer.optical</h2>
 <table class="typestable">
@@ -1740,6 +1907,37 @@ legs use configured endpoints in the same local Cartesian frame.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Turns the vessel icon along the projected track on an equirectangular chart.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_networklayer_oceanrouting"> </span>
+<h2 class="subtitle">ardora.networklayer.oceanrouting</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">NativeOceanRouting</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Native packet service for UWAN or the group-capable R-MAC profile.
+Advertisements, data, receipt feedback and time all share one interface.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.networklayer.oceanrouting.OceanRouting" href="ardora.networklayer.oceanrouting.OceanRouting.html">OceanRouting</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Opportunistic underwater routing overlay. See showcases/oceanrouting/README.md.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.networklayer.oceanrouting.RoutingProbe" href="ardora.networklayer.oceanrouting.RoutingProbe.html">RoutingProbe</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Showcase-only byte source and sink.</p>
 </td>
    </tr>
 </table>
@@ -3491,6 +3689,87 @@ then crosses into the eastern cell.</p>
       <td><i>(no description)</i></td>
    </tr>
 </table>
+<span id="ardora_showcases_nativeobservatory"> </span>
+<h2 class="subtitle">ardora.showcases.nativeobservatory</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeobservatory.ContactStation" href="ardora.showcases.nativeobservatory.ContactStation.html">ContactStation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeobservatory.NativeObservatory" href="ardora.showcases.nativeobservatory.NativeObservatory.html">NativeObservatory</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeobservatory.Sector" href="ardora.showcases.nativeobservatory.Sector.html">Sector</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_nativeocean"> </span>
+<h2 class="subtitle">ardora.showcases.nativeocean</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.NativeOcean" href="ardora.showcases.nativeocean.NativeOcean.html">NativeOcean</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">NativeOceanProbe</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">OceanStation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_observatoryfleet"> </span>
+<h2 class="subtitle">ardora.showcases.observatoryfleet</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.observatoryfleet.ObservatoryFleet" href="ardora.showcases.observatoryfleet.ObservatoryFleet.html">ObservatoryFleet</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_observatoryiii"> </span>
+<h2 class="subtitle">ardora.showcases.observatoryiii</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.observatoryiii.CoastalObservatory" href="ardora.showcases.observatoryiii.CoastalObservatory.html">CoastalObservatory</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.observatoryiii.PacketPath" href="ardora.showcases.observatoryiii.PacketPath.html">PacketPath</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <span id="ardora_showcases_oceanaccess"> </span>
 <h2 class="subtitle">ardora.showcases.oceanaccess</h2>
 <table class="typestable">
@@ -3505,6 +3784,53 @@ then crosses into the eastern cell.</p>
       <td>
 <p>Independent trials share a fixed, direct-path modem profile.</p>
 </td>
+   </tr>
+</table>
+<span id="ardora_showcases_oceannavigation"> </span>
+<h2 class="subtitle">ardora.showcases.oceannavigation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceannavigation.OceanNavigation" href="ardora.showcases.oceannavigation.OceanNavigation.html">OceanNavigation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceannavigation.SurveyVehicle" href="ardora.showcases.oceannavigation.SurveyVehicle.html">SurveyVehicle</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_oceanphysics"> </span>
+<h2 class="subtitle">ardora.showcases.oceanphysics</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceanphysics.MeasuredReplay" href="ardora.showcases.oceanphysics.MeasuredReplay.html">MeasuredReplay</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_oceanrouting"> </span>
+<h2 class="subtitle">ardora.showcases.oceanrouting</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceanrouting.PayloadNetwork" href="ardora.showcases.oceanrouting.PayloadNetwork.html">PayloadNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
    </tr>
 </table>
 <span id="ardora_showcases_oceantransfer"> </span>

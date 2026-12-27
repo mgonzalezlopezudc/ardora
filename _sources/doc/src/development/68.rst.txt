@@ -2,7 +2,7 @@
 ==================================
 
 A useful visualization explains a decision without becoming part of that
-decision. Start with the shared-channel access example. Display the sender,
+decision. Start with the single-sender example in :doc:`61`. Display the sender,
 the sink, the transmission interval and the receiver's delayed arrival
 interval. A line drawn between nodes is evidence of a displayed event, not
 proof that the packet was decoded or delivered to an application.
@@ -35,8 +35,8 @@ As an exercise, annotate each attempt with slot index and outcome, then
 compare it to the timer events in ``AcousticSlottedMac``. Explain whether a
 missing line means no attempt, a filtered event, or a display limitation.
 
-Make the view falsifiable
--------------------------
+Check the display against the event log
+---------------------------------------
 
 Choose a visual encoding that distinguishes a queued packet, a transmitted
 signal and a delivered report. A persistent marker can represent a queued

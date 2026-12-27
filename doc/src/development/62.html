@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -729,11 +732,12 @@ trailing edge moves by the same delay if the model assumes no time scaling.</p><
 <li><p>Couple the result to the intended path-loss and analog models. Check that
 caches and filters cannot exclude a valid long-delay arrival.</p></li>
 </ol>
-<p>For a worked extension, predict the arrival in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> for 300 m, then
-configure the baseline to use that geometry and inspect the event. Next
-compare a variable profile to the constant case with the same endpoints. Do
-not interpret the difference as measured ocean performance without a
-validated environmental profile and field comparison.</p>
+<p>Use the 300 m run from <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> as the constant-speed control.
+Before changing the profile, check both endpoints’ depths. They
+are equal in this example. Along a straight horizontal path a
+profile that varies only with depth is sampled at just one depth.
+To test integration through several layers, place one endpoint
+deeper and recompute the slant distance for the control.</p>
 </section>
 <section id="integrate-without-confusing-timing-and-power">
 <h2>Integrate without confusing timing and power<a class="headerlink" href="#integrate-without-confusing-timing-and-power" title="Link to this heading">¶</a></h2>
@@ -751,19 +755,20 @@ loss is zero dB. The optional Doppler penalty uses radial speed and a
 configured coherence bandwidth. This is a simplified penalty, not a waveform
 simulation. If a replacement uses a reflected path, its distance for loss
 must refer to the same image geometry that produced its delay.</p>
-<p>For the extension in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>, the sender starts at 6 s. With a fixed
-150 m path, a constant-speed model schedules the leading arrival at 6.1 s.
-Changing only the access policy cannot change that 0.1 s travel delay.
-Changing the propagation model can change the arrival while leaving the
-6 s departure intact. This is a useful diagnostic comparison when the sink
-result changes.</p>
+<p>For a timing check on paper, keep the 300 m horizontal path
+and let the transmitter start at 6 s, as in the even-slot case in
+<a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. At 1,500 m/s, when should the leading and trailing edges
+reach the receiver? Which of those times would you compare with a
+packet delivery event?</p>
 </section>
 <section id="exercise-answer">
 <h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
 <p>For 300 m, 300 / 1500 is 0.2 s. A 6 s departure therefore has a 6.2 s
 leading arrival and, with 0.996 s airtime and no time scaling, a 7.196 s
-trailing arrival. A variable sound-speed profile can produce a different
-answer. Its value requires integration along the selected path, and the
+trailing arrival. Compare a complete packet delivery with the
+<strong>trailing</strong> edge. In this example decoding needs the whole frame.
+Any further processing can delay application delivery beyond that
+edge. A variable sound-speed profile can produce a different answer. Its value requires integration along the selected path, and the
 straight-path and refracted-ray options need not represent the same path.</p>
 <p>Compare the inputs your model needs with the <a class="reference internal" href="../developers-guide/ch-maritime-underwater.html"><span class="doc">underwater model
 interfaces</span></a> before adding a parameter.</p>

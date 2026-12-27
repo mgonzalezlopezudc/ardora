@@ -1,7 +1,8 @@
 30. Acoustic ranging
 ====================
 
-A reply arrives 240 ms after the end of a request. The responder waited
+The first bit of a reply reaches a vehicle 240 ms after it finishes
+sending a request. The responder waited
 40 ms. How far away is it? At a constant sound speed of 1,500 m/s and
 with negligible movement, sound spent 200 ms on the two legs and the
 range is **150 m**. Counting the responder's wait as travel would give
@@ -12,17 +13,12 @@ range is **150 m**. Counting the responder's wait as travel would give
 Position from sequential range measurements
 -------------------------------------------
 
-A vehicle sends a request to an anchor at a known position. Suppose
-the interval from the end of the request to the start of the returning
-reply is 240 ms. The anchor waited 40 ms before replying. With matching
-clocks, that leaves 200 ms for the sound to travel both ways. At
-1,500 m/s, the estimated range is **150 m**. Including the wait would
-give 180 m.
-
-In **two-way ranging** the vehicle estimates distance from a
-round-trip time after removing the responder's processing wait. The
-example assumes the outward and return travel times are equal, and that
-movement during the exchange is negligible.
+In **two-way ranging** a vehicle sends a request to an anchor at a
+known position and estimates distance from the round-trip interval.
+It subtracts the anchor's processing wait before converting time to
+distance. The example assumes accurate clock rates, equal outward and
+return travel times, and negligible movement during the exchange.
+The clocks need not have the same offset.
 
 Why send a reply? Measuring one-way delay would require comparing
 a departure time on one clock with an arrival time on another. An
@@ -44,10 +40,8 @@ With round-trip interval :math:`T`, responder wait :math:`w`, and sound
 speed :math:`c`, the stationary equal-leg approximation is
 :math:`r=c(T-w)/2`. All times must refer to the stated packet boundaries.
 A 10 ms error in the subtracted wait changes this range by 7.5 m at
-1,500 m/s. A fixed clock offset cancels within each clock's measured
-interval, but clock rate error does not. One-way ranging instead needs
-a departure time and arrival time in comparable clocks. A 10 ms offset
-then corresponds to 15 m of apparent one-way travel.
+1,500 m/s. The factor of two matters here. An extra 10 ms in the
+round trip changes the inferred one-way travel time by 5 ms.
 
 The exchange measures an interval, not an instantaneous photograph.
 If the vehicle moves during the two legs, the outward and return

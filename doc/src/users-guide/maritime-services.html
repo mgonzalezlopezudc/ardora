@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -716,7 +719,7 @@ cancellation in this exercise.</p>
 position report arrives, the crew’s display can disagree with the
 authority’s record. We can measure the duration of that disagreement.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/warning-times.svg"><img alt="Both ships learn of the warning 8.693 seconds late. One clears it at 407.413 seconds. The other still shows it at 480 seconds." src="../../../_images/warning-times.svg" style="width: 641px;" />
+<a class="reference internal image-reference" href="../../../_images/warning-times.svg"><img alt="The same ship learns of the warning 8.693 seconds late in both runs. It clears the warning at 407.413 seconds in one run and still shows it at 480 seconds in the other." src="../../../_images/warning-times.svg" style="width: 641px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In the <a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html"><span class="doc">A Coruña exercise</span></a>,
@@ -750,8 +753,8 @@ warnings. Keep the two histories side by side.</p>
 <td><p>Ship accepts the warning</p></td>
 </tr>
 <tr class="row-even"><td><p>385.662</p></td>
-<td><p>Buoy back in position</p></td>
-<td><p>Position updated, warning still active</p></td>
+<td><p>Position report submitted at 385 s</p></td>
+<td><p>Ship receives the restored position. The warning remains active.</p></td>
 </tr>
 <tr class="row-odd"><td><p>400</p></td>
 <td><p>Authority withdraws notice</p></td>
@@ -779,22 +782,26 @@ python3<span class="w"> </span>tests/maritime/harbour_services.py<span class="w"
 <p>Open the printed results directory. Compare <code class="docutils literal notranslate"><span class="pre">ConnectedPort</span></code> with
 <code class="docutils literal notranslate"><span class="pre">MissedCancellation</span></code>. Keep the ship’s track and simulation clock fixed.</p>
 <ol class="arabic simple">
-<li><p>Read <code class="docutils literal notranslate"><span class="pre">received.nmea</span></code> for the Automatic Identification System (AIS)
-messages. Message 21 describes an aid to navigation. At 190 s the
-buoy reports a position alert with an unavailable timestamp. A later
-report supplies a usable second. The first alert alone leaves the
-position status unknown.</p></li>
+<li><p>Open <code class="docutils literal notranslate"><span class="pre">showcases/vdes/coruna/reports.xml</span></code> for the submission
+times. At 190 s the buoy reports a position alert with an
+unavailable timestamp. At 200 s it supplies a usable second.
+The report submitted at 385 s clears the alert. Find
+<code class="docutils literal notranslate"><span class="pre">Message</span> <span class="pre">21</span> <span class="pre">mmsi=992240011</span></code> in <code class="docutils literal notranslate"><span class="pre">run.log</span></code> to see what the
+receiver decoded. The ship learns of the restoration at 385.662 s.
+The encoded sentences in <code class="docutils literal notranslate"><span class="pre">received.nmea</span></code> have no reception times.</p></li>
 <li><p>Look for <code class="docutils literal notranslate"><span class="pre">FI31</span> <span class="pre">received</span></code> in <code class="docutils literal notranslate"><span class="pre">run.log</span></code>. Function identifier 31
 selects the weather and water-level report inside AIS Message 8.
 The display goes from zero to unknown to −35 cm. A repeat of the
 first measurement must leave the display at −35 cm. In <code class="docutils literal notranslate"><span class="pre">AgeBoundary</span></code>
 even the first report fails the 30 s age limit. It is already 30 s old
 when queued and older by the time the ship decodes it.</p></li>
-<li><p>Read <code class="docutils literal notranslate"><span class="pre">warningsActive</span></code> in the ship’s terrestrial VHF data exchange
-(VDE) application scalars. The S-124 dataset identifies the warning.
-A cancellation must refer to that warning. In the second run the
-port omits the transfer, so the ship still displays one warning
-at the 480 s checkpoint.</p></li>
+<li><p>Read the script’s <strong>480 s</strong> checkpoint. It uses
+<code class="docutils literal notranslate"><span class="pre">lastIssueSeconds</span></code> and <code class="docutils literal notranslate"><span class="pre">lastCancellationSeconds</span></code> from the
+ship’s terrestrial VHF data exchange application. The cancellation
+must identify the original S-124 warning. In <code class="docutils literal notranslate"><span class="pre">MissedCancellation</span></code>
+the port omits that transfer. The ship still has one warning at
+the checkpoint. The scalar <code class="docutils literal notranslate"><span class="pre">warningsActive</span></code> describes the end
+of the run at 1,560 s.</p></li>
 </ol>
 <p><strong>Why might a report appear to come from the future?</strong> The timestamp
 includes the day of the month, hour and minute, with no month field.

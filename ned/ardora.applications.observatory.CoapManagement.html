@@ -282,6 +282,14 @@ Compatible with both ~<a class="externaltype" title="inet.networklayer.ipv4.Ipv4
       <td>1000</td>
       <td></td>
    </tr>
+   <tr class="local">
+      <td>swapReadIds</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Negative control for the two scripted GET replies.</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -344,6 +352,12 @@ Compatible with both ~<a class="externaltype" title="inet.networklayer.ipv4.Ipv4
    <tr class="local">
       <td>packetReceived</td>
       <td>inet::Packet</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>responseId</td>
+      <td>long</td>
       <td></td>
       <td></td>
    </tr>
@@ -417,6 +431,15 @@ Compatible with both ~<a class="externaltype" title="inet.networklayer.ipv4.Ipv4
       <td></td>
    </tr>
    <tr class="local">
+      <td>responseId</td>
+      <td></td>
+      <td>responseId</td>
+      <td>vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>responseCode</td>
       <td></td>
       <td>responseCode</td>
@@ -444,6 +467,9 @@ Compatible with both ~<a class="externaltype" title="inet.networklayer.ipv4.Ipv4
         </span><span style="color: #1a1a1a; ">messageLength</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">32</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;client&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;bridge&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sensorPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1000</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">swapReadIds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Negative control for the two scripted GET replies.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">responseId</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">responseId</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">responseId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">CoapManagement</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">responseCode</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">responseValue</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">);

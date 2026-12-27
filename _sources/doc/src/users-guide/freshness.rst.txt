@@ -107,7 +107,7 @@ deadline in its own row. The cable scores **3 out of 3** and the radio
 path **2 out of 3**. The first radio delivery misses by about 1.826 s.
 
 Now ask what fraction of the watch the operator could actually use
-the display. A reading taken at time :math:`g` and delivered at
+the display for this source. A reading taken at time :math:`g` and delivered at
 :math:`a` can satisfy the age limit from :math:`a` until
 :math:`g+10`. If it arrives later than that, it contributes no fresh
 time. Draw an interval for each reading, then take their **union**.

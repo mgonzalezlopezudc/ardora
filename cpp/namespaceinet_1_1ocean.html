@@ -99,6 +99,13 @@ $(function(){initNavTree('namespaceinet_1_1ocean.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:Control" id="r_Control"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1ocean_1_1Control.html">Control</a></td></tr>
 <tr class="memitem:Latest" id="r_Latest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1ocean_1_1Latest.html">Latest</a></td></tr>
+<tr class="memitem:Feedback" id="r_Feedback"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1ocean_1_1Feedback.html">Feedback</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a0c04e6e3e204b9acfcee33136bdc7d42" id="r_a0c04e6e3e204b9acfcee33136bdc7d42"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">Id</a> = uint32_t</td></tr>
+<tr class="memitem:a7422bc2e0559cd11d9b2385604a5a7a2" id="r_a7422bc2e0559cd11d9b2385604a5a7a2"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7422bc2e0559cd11d9b2385604a5a7a2">Window</a> = std::tuple&lt;<a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">Id</a>, uint32_t, uint32_t&gt;</td></tr>
+<tr class="memitem:a3a1dfe8e707fa5caf70e472d4b5f70f4" id="r_a3a1dfe8e707fa5caf70e472d4b5f70f4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a1dfe8e707fa5caf70e472d4b5f70f4">Key</a> = std::tuple&lt;<a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">Id</a>, uint32_t, uint32_t&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -118,7 +125,53 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a9e1d39fea2a375011565d4670e4c8669" id="r_a9e1d39fea2a375011565d4670e4c8669"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e1d39fea2a375011565d4670e4c8669">response</a> (double previous, double from, double until, double background, double inside, double arrival, double duration, double tau)</td></tr>
+<tr class="memitem:a88e88f1a4ac7aae0c99038878be6b448" id="r_a88e88f1a4ac7aae0c99038878be6b448"><td class="memTemplParams" colspan="2">template&lt;typename Table&gt; </td></tr>
+<tr class="memitem:a88e88f1a4ac7aae0c99038878be6b448 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e88f1a4ac7aae0c99038878be6b448">trim</a> (Table &amp;table)</td></tr>
+<tr class="memitem:acfb37f9662753958507ddfc052b9c752" id="r_acfb37f9662753958507ddfc052b9c752"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfb37f9662753958507ddfc052b9c752">admitted</a> (unsigned rank, bool energyAware, int64_t slot, int64_t lifetime)</td></tr>
 </table>
+<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a0c04e6e3e204b9acfcee33136bdc7d42" name="a0c04e6e3e204b9acfcee33136bdc7d42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c04e6e3e204b9acfcee33136bdc7d42">&#9670;&#160;</a></span>Id</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">inet::ocean::Id</a> = uint32_t</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3a1dfe8e707fa5caf70e472d4b5f70f4" name="a3a1dfe8e707fa5caf70e472d4b5f70f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a1dfe8e707fa5caf70e472d4b5f70f4">&#9670;&#160;</a></span>Key</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a3a1dfe8e707fa5caf70e472d4b5f70f4">inet::ocean::Key</a> = std::tuple&lt;<a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">Id</a>, uint32_t, uint32_t&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7422bc2e0559cd11d9b2385604a5a7a2" name="a7422bc2e0559cd11d9b2385604a5a7a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7422bc2e0559cd11d9b2385604a5a7a2">&#9670;&#160;</a></span>Window</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a7422bc2e0559cd11d9b2385604a5a7a2">inet::ocean::Window</a> = std::tuple&lt;<a class="el" href="#a0c04e6e3e204b9acfcee33136bdc7d42">Id</a>, uint32_t, uint32_t&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="a1d9ee7e7fc5f9df99cfbe97a2c773864" name="a1d9ee7e7fc5f9df99cfbe97a2c773864"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1d9ee7e7fc5f9df99cfbe97a2c773864">&#9670;&#160;</a></span>Operation</h2>
@@ -145,6 +198,45 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="acfb37f9662753958507ddfc052b9c752" name="acfb37f9662753958507ddfc052b9c752"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfb37f9662753958507ddfc052b9c752">&#9670;&#160;</a></span>admitted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::ocean::admitted </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>rank</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>energyAware</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>slot</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>lifetime</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a9e1d39fea2a375011565d4670e4c8669" name="a9e1d39fea2a375011565d4670e4c8669"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9e1d39fea2a375011565d4670e4c8669">&#9670;&#160;</a></span>response()</h2>
 
@@ -200,6 +292,25 @@ Functions</h2></td></tr>
 <span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a88e88f1a4ac7aae0c99038878be6b448" name="a88e88f1a4ac7aae0c99038878be6b448"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88e88f1a4ac7aae0c99038878be6b448">&#9670;&#160;</a></span>trim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Table&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::ocean::trim </td>
+          <td>(</td>
+          <td class="paramtype">Table &amp;</td>          <td class="paramname"><span class="paramname"><em>table</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>

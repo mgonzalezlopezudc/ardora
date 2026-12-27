@@ -1,12 +1,13 @@
 var searchData=
 [
-  ['near_5ffield_0',['NEAR_FIELD',['../classinet_1_1physicallayer_1_1OpticalPathLoss.html#ae2223b0140a469a0c4b5522d61ab5aa0a7683c793f1384a54b3dc5d0c9416e325',1,'inet::physicallayer::OpticalPathLoss']]],
-  ['no_5fadditional_5finformation_1',['NO_ADDITIONAL_INFORMATION',['../group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a3d23aaa1bf9c889f689b44a41cedf01c',1,'inet::dtn']]],
-  ['no_5fknown_5froute_2',['NO_KNOWN_ROUTE',['../group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430acee7a2a5f6dd52871fecfd4e2110fd3b',1,'inet::dtn']]],
-  ['no_5ftimely_5fcontact_3',['NO_TIMELY_CONTACT',['../group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a890243635b9a2e25c8dc1a37d902cb44',1,'inet::dtn']]],
-  ['no_5fwork_4',['NO_WORK',['../classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096adb9c1c59006d092c430a4f0d919d1e40',1,'inet::MarineMultiBearerGateway']]],
-  ['none_5',['NONE',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a32dc97e2811c0a7c68471141d2f33892ab50339a10e1de285ac99d4c3990b8693',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['notify_6',['NOTIFY',['../namespaceinet_1_1ocean.html#a1d9ee7e7fc5f9df99cfbe97a2c773864af92b602eeee8fc485fed499fc91563d4',1,'inet::ocean']]],
-  ['num_5fevents_7',['NUM_EVENTS',['../classinet_1_1MarineObservationGateway.html#ac1f74e9ded7104f01b3624efdab15771abceab110b988afde872afc8d383f4f03',1,'inet::MarineObservationGateway']]],
-  ['num_5froles_8',['NUM_ROLES',['../classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71a65e790f7b6d38461d0fa7a40f15db6ef',1,'inet::visualizer::MaritimeVisualizerBase']]]
+  ['malformed_0',['MALFORMED',['../classinet_1_1MarineObservationGateway.html#ac1f74e9ded7104f01b3624efdab15771a3645cf1576bac047b8dc42a6d6e0e004',1,'inet::MarineObservationGateway::MALFORMED'],['../group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a57a0e323fc5b066538cf67fdaa367aa8',1,'inet::dtn::MALFORMED']]],
+  ['manifest_1',['MANIFEST',['../namespaceinet_1_1anonymous__namespace_02Fleet_8cc_03.html#a5f3cedd85ef7fd21297eb759901ee434ab569645f000d667428a34c7eb9ec80ac',1,'inet::anonymous_namespace{Fleet.cc}']]],
+  ['mission_5fcomplete_2',['MISSION_COMPLETE',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002a2ce785bd259d3d3e04c07733384141bd',1,'inet::CooperativeDockingVehicleApp']]],
+  ['mission_5foutbound_3',['MISSION_OUTBOUND',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002af0a014613087c925045fa364a387d703',1,'inet::CooperativeDockingVehicleApp']]],
+  ['mission_5frefused_4',['MISSION_REFUSED',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002a335bf4dd4d4cdff20607fc196c661bb7',1,'inet::CooperativeDockingVehicleApp']]],
+  ['mission_5freturn_5',['MISSION_RETURN',['../classinet_1_1CooperativeDockingVehicleApp.html#ab9a91736d5c8a34e47a9b95949963002a0385d8b12cf0ef5f1f4c63d239a82358',1,'inet::CooperativeDockingVehicleApp']]],
+  ['mu_5ffit_6',['MU_FIT',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609a34207f15930932a3d25dde375f542569',1,'inet::OceanPeer']]],
+  ['mu_5fref_7',['MU_REF',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609ae006ed597dba97a4a46305a29237e69d',1,'inet::OceanPeer']]],
+  ['mu_5freply_8',['MU_REPLY',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609ade8928a7ad65e0beae6caab332bc0df8',1,'inet::OceanPeer']]],
+  ['munk_9',['MUNK',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a2000c8293d3abe98f288687abad02ba4aad47592f7243a2755a0ce77e68298b7e',1,'inet::physicallayer::AcousticSspPropagation']]]
 ];

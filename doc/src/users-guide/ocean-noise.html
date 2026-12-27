@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -756,7 +759,8 @@ numerical result as its power density. Thus the example gives</p>
 The conversion implicitly uses a unit area. Predicting electrical
 power at a real hydrophone would also require its response and the
 receiver electronics. The actual noise model sums the components in
-linear units in 10 Hz bins, so the spectrum can vary across the band.</p>
+linear units in 10 Hz bins from 1 to 50 kHz, so the spectrum can vary
+across the band. Keep the receiver band within this modelled range.</p>
 <p>With other transmitters active, include their in-band interference
 too. Divide wanted power by the sum of noise and interference powers
 to obtain the signal-to-noise-and-interference ratio (SNIR),
@@ -888,7 +892,7 @@ bins. The signal power remains fixed by construction.</p>
 <h2>Check your calculation<a class="headerlink" href="#check-your-calculation" title="Link to this heading">¶</a></h2>
 <p>If wanted power is 10 nW, noise is 1 nW and interference is 4 nW,
 the signal-to-noise-and-interference ratio is 10/(1+4) = 2, or about
-3.01 dB. Adding the 0 dBm values of individual powers would not give
+3.01 dB. Adding the dBm values of individual powers would not give
 the correct denominator. These are simultaneous in-band powers at one
 receiver. Next, <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a> uses a receiver model to turn
 channel conditions into a packet decision.</p>

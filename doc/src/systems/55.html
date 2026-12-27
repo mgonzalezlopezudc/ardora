@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,23 +699,21 @@
         <article role="main" id="furo-main-content">
           <section id="communication-through-intermittent-surface-and-satellite-contacts">
 <h1>55. Communication through intermittent surface and satellite contacts<a class="headerlink" href="#communication-through-intermittent-surface-and-satellite-contacts" title="Link to this heading">¶</a></h1>
-<p>A contact is an opportunity to transmit, not an assurance of delivery.
-When endpoints are disconnected, a store can retain an observation until
-an appropriate contact opens. The observation’s lifetime and available
-contact capacity limit this strategy: a perfect later contact is useless
-if the bundle expires first.</p>
-<p>The disconnected collection example has a source generate one record at
-1 s, reach a relay at 5 s, and offer a relay-to-shore contact at 25 s.
-In <code class="docutils literal notranslate"><span class="pre">Delivered</span></code> the observation arrives at 25.001752 s. In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>
-the retained copy expires before its later opportunity. The payload is
-one byte. The submitted bundle is 59 bytes, before UDP, IPv4 and PPP
-framing. Capacity planning based on payload alone would be misleading.</p>
+<p>A sensor makes a one-byte observation at 1 s. Its first chance
+to send to a relay comes at 5 s. The relay can send to shore at
+25 s. How long must the observation remain valid?</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Delivered</span></code>, shore receives it at 25.001752 s. That is
+24.001752 s after acquisition. In <code class="docutils literal notranslate"><span class="pre">Expired</span></code> the lifetime is 15 s.
+The relay can receive the observation, but its copy expires while
+it waits. Receiving a copy does not restart its lifetime.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/late.svg"><img alt="A later contact opens after a bundle has expired." src="../../../_images/late.svg" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Contact timing must be compared with the lifetime of the particular
-stored record, not merely the existence of a future route.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">This diagram previews the final exercise. It keeps the 40 s
+lifetime and moves the second contact to 42 s. In the first
+experiment below, the contact stays at 25 s and the lifetime
+changes instead.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="plan-capacity-and-expiry-on-each-leg">
@@ -724,19 +725,17 @@ feasible only if every required leg can carry the record before its
 lifetime expires. Queue occupancy matters as well: several valid records
 can compete for the same short contact. Replication may improve the chance
 that one copy reaches shore, but consumes more link and storage capacity.</p>
-<p>Here the one-byte observation becomes a 59-byte bundle. The example’s
-UDP, IPv4 and PPP framing bring an actual transmission to 94 bytes.
-These are the chosen protocol and payload sizes in this demonstration.
-The right ratio will differ for larger observations or other convergence
-layers. The <code class="docutils literal notranslate"><span class="pre">Late</span></code> policy comparison in the showcase also shows why a
-scheduler that knows a late contact can make a different choice from a
-static next hop. The schedule is supplied as input, rather than discovered
-from the environment.</p>
-<p>A satellite system would add its own pass geometry, access protocol,
-link budget and service constraints. The contact abstraction can be a
-useful input to a larger design if those windows are derived and checked
-independently. It cannot alone validate those satellite assumptions. The
-separate satellite chapter explains the geometry and its modeling scope.</p>
+<section id="one-byte-takes-1-752-ms-on-the-last-hop-why">
+<h3>One byte takes 1.752 ms on the last hop. Why?<a class="headerlink" href="#one-byte-takes-1-752-ms-on-the-last-hop-why" title="Link to this heading">¶</a></h3>
+<p>The one-byte observation becomes a 59-byte bundle. UDP, IPv4 and
+PPP framing bring the transmitted size to 94 bytes. At 1 Mbit/s,
+94 × 8 = 752 bits occupy the link for 0.752 ms. The wired link
+adds 1 ms of propagation. A start at 25 s therefore puts the last
+bit at shore at <strong>25.001752 s</strong>.</p>
+<p>Both links use the Point-to-Point Protocol (PPP). We supply
+the windows to isolate waiting and expiry. The next experiment
+adds satellite passes.</p>
+</section>
 </section>
 <section id="experiment">
 <h2>Experiment<a class="headerlink" href="#experiment" title="Link to this heading">¶</a></h2>
@@ -749,12 +748,10 @@ for cfg in Delivered Expired; do
 done
 </pre></div>
 </div>
-<p>Compare delivered and expired bytes, storage and age coverage. No delivery
-means mean age is undefined, not zero. The physical links here are wired
-PPP. Scheduled windows emulate intermittent opportunities. This does not
-simulate a satellite orbit or qualify a satellite modem. See
-<code class="docutils literal notranslate"><span class="pre">showcases/dtncollection/README.md</span></code> and <a class="reference internal" href="../users-guide/satellite.html"><span class="doc">11. Maritime satellite communications</span></a>
-for the separate satellite geometry.</p>
+<p>Compare the counts of delivered and expired records in the
+summaries. If no record arrives, there is no mean arrival age
+to report. Check the <a class="reference internal" href="../../../showcases/dtncollection/doc/index.html"><span class="doc">relay timeline</span></a>
+before moving on.</p>
 </section>
 <section id="put-a-satellite-in-the-path">
 <h2>Put a satellite in the path<a class="headerlink" href="#put-a-satellite-in-the-path" title="Link to this heading">¶</a></h2>
@@ -777,15 +774,17 @@ before attributing any gap to loss of satellite coverage.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
-<p>With a 41.001 s expiry and a second contact at 42 s, explain
-why a schedule-aware source might retain or redirect a bundle. What
-additional knowledge and buffer capacity does its decision require?</p>
-<p><strong>Check your reasoning.</strong> The relay contact opens 0.999 s after expiry, so that route cannot
-deliver a live copy. Redirection requires a known alternative
-contact before expiry, a retained copy and enough space and capacity
-for that attempt.</p>
-<p>Follow the stored records through <a class="reference internal" href="../../../showcases/dtncollection/doc/index.html"><span class="doc">a later contact</span></a>. Identify the first node that can
-prove receipt at the destination.</p>
+<p>Return to the relay example. In the separate <code class="docutils literal notranslate"><span class="pre">Late</span></code> comparison
+the record is created at 1 s and stays valid for 40 s. Age is
+checked in milliseconds and equality is allowed. Can a relay use
+a contact that opens at 42 s? What could a source that knows the
+schedule do differently at 5 s?</p>
+<p><strong>Check your reasoning.</strong> The last valid instant is 41.000 s.
+The first expired tick is 41.001 s, 0.999 s before the contact.
+A source that knows the schedule can avoid sending a doomed copy
+to the relay. To deliver by another route it needs a retained copy,
+space to keep it and a route with enough time and capacity before
+expiry.</p>
 </section>
 </section>
 
@@ -848,7 +847,10 @@ prove receipt at the destination.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">55. Communication through intermittent surface and satellite contacts</a><ul>
-<li><a class="reference internal" href="#plan-capacity-and-expiry-on-each-leg">Plan capacity and expiry on each leg</a></li>
+<li><a class="reference internal" href="#plan-capacity-and-expiry-on-each-leg">Plan capacity and expiry on each leg</a><ul>
+<li><a class="reference internal" href="#one-byte-takes-1-752-ms-on-the-last-hop-why">One byte takes 1.752 ms on the last hop. Why?</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#experiment">Experiment</a></li>
 <li><a class="reference internal" href="#put-a-satellite-in-the-path">Put a satellite in the path</a></li>
 <li><a class="reference internal" href="#test-the-design">Test the design</a></li>

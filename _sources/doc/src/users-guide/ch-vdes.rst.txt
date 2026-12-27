@@ -70,7 +70,7 @@ to decide which receivers should act on it. Radio coverage decides
 who can hear it in the first place.
 
 Why move a message off AIS? Consider the 100 ships in
-:doc:`ch-ais`. Give each ship one extra two-slot AIS broadcast per
+:doc:`ais-access`. Give each ship one extra two-slot AIS broadcast per
 minute. Demand rises from 600 to 800 slots. Moving those broadcasts
 to ASM returns 200 slot opportunities to AIS. It still costs the
 ship time on its transmitter. The number of ASM slots depends on
@@ -225,7 +225,7 @@ slots, and assignable data lanes** so their control traffic never collides.
 Applications interact with VDE-TER through ``VdeSocket``.
 
 * ``VdeSocket::sendShortData()`` sends compact, low-latency short messages.
-* ``VdeSocket::sendSegment()`` requests an allocated unsigned data segment.
+* ``VdeSocket::sendSegment()`` requests capacity to send a data segment.
   Addressed segments carry up to **65,535 application bytes** across multiple
   fragments. Broadcast segments fit within one assigned frame of up to
   **3,006 bytes**.
@@ -255,8 +255,8 @@ fewer allocations may be needed. That gain depends on the feedback
 arriving while there is still data to schedule. A short transfer
 might finish before the first recommendation can help it.
 
-In ``VdeTerRateAdaptation``, the ship offers 16,000 bytes to shore while shore
-offers 15,000 bytes to the ship. Keep each direction’s payload fixed. Run
+In ``VdeTerRateAdaptation``, ``ship[0]`` offers 16,000 bytes to shore.
+Shore later offers 15,000 bytes to ``ship[1]``. Keep each direction’s payload fixed. Run
 the configuration from ``examples/vdes`` with feedback disabled and enabled.
 
 .. code-block:: sh
@@ -315,8 +315,11 @@ at 251.066 s. Would you mark the berth as ready?
 Pause at **0:26** of the clip. The station has acknowledged the
 request. Play to **0:35** to read the reply. Its text reaches the
 ship at 405.146 s, about **154.08 s after the acknowledgement**.
-The wait for an answer dominates this transaction even though the
-first radio exchange took only about six seconds.
+Where did those 154 seconds go? In ``showcases/vdes/coruna/omnetpp.ini``
+the request and answer have independent send times. Shore sends at
+405 s even if the request never arrives. The interval illustrates
+what the crew sees. It cannot measure how long a port takes to
+process a request.
 
 Open the :doc:`arrival replay </showcases/vdes/coruna/doc/index>`
 and follow the acknowledgement in the other direction. Shore learns

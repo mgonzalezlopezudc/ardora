@@ -12,7 +12,8 @@ application-level forwarding model, with the packet format in
 ``UnderwaterRoutingHeaderSerializer.cc``. Read the selected algorithm and
 its configuration before extending it. Depth-based and vector-based decisions
 use different information. This forwarding path is not a replacement for all
-INET IP routing. ``examples/acousticnetwork/StaticRelay`` instead demonstrates
+INET IP routing. The ``StaticRelay`` configuration in
+``examples/acousticnetwork/omnetpp.ini`` demonstrates
 ordinary IPv4 forwarding over two interfaces and explicit routes.
 
 Develop a decision
@@ -51,13 +52,11 @@ Follow each code path that creates, copies, forwards, drops or expires a
 packet. The decision must identify a next hop or broadcast scope, while the
 lower layers remain responsible for their own queues and access.
 
-Consider the source, relay and sink at depths 100 m, 50 m and 0 m. Suppose the
-source broadcasts once and both relay and sink can decode. If both are
-eligible to forward, an implementation must specify how duplicate reports
-are suppressed and whether the sink consumes or forwards the report. If the
-sink cannot hear the source, the relay can provide a second hop, but only if
-its information and timer remain valid. Drawing a line between nodes is not a
-substitute for evaluating both directional links and their reception outcomes.
+Return to the 100 m source and 50 m relay. First let the surface
+sink hear the original broadcast. If the relay forwards it, the
+sink may hear two copies of one report. Count unique deliveries by
+source and sequence number. Now remove the direct path. The same
+relay transmission can become essential for delivery.
 
 The slot policy from :doc:`64` makes the distinction visible. A relay may
 decide at 5 s to forward, yet its MAC can wait until 6 s for an eligible
@@ -67,12 +66,16 @@ queue at 5 s, the model must also define what happens if its lifetime expires
 while it waits there. Do not silently attribute that queueing delay to
 propagation.
 
-Exercise answer
----------------
+When is it too late to cancel?
+-------------------------------
 
-A duplicate arriving while a forwarding timer is pending should follow the
-chosen duplicate rule. A duplicate after forwarding must not create another
-forward unless the protocol explicitly allows it. A moving relay can change
-depth between receipt and transmission, so tests should state whether the
-rule samples depth on receipt or at timer expiry. Both are possible designs,
-but they answer different questions.
+Design a rule that cancels a pending forward if a shallower relay
+has already forwarded the same report. Suppose your forwarding timer
+fires at 5 s and hands the packet to the MAC. What if the duplicate
+arrives at 4.9 s? At 5.1 s?
+
+At 4.9 s the routing module can cancel its timer and release its
+copy. At 5.1 s the MAC already owns the packet, even though its
+slot has yet to open. Cancelling the routing timer cannot withdraw
+that packet. To suppress it now, the interface would need a way to
+identify and remove the queued copy. Test both sides of the handoff.

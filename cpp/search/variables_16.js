@@ -13,11 +13,12 @@ var searchData=
   ['waves_10',['waves',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#a97c1a6ab0a10341b6cc0567c8f5deb64',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['waypoint_11',['waypoint',['../classinet_1_1CooperativeObservationApp.html#a0041a30bab80c9c53662ff1e378f5720',1,'inet::CooperativeObservationApp']]],
   ['west_12',['west',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a2aaa06346effbfc8509ce4300214788d',1,'inet::vdes::ter::VdeTerBulletin']]],
-  ['windowduration_13',['windowDuration',['../classinet_1_1janus_1_1JanusMac.html#a4cd67d3b88364eb386e1b66d38dfe171',1,'inet::janus::JanusMac']]],
-  ['wire_14',['wire',['../classinet_1_1MarineBearerEvent.html#a2cd08bd25ee82e863be59793e075e079',1,'inet::MarineBearerEvent']]],
-  ['wire_5fbytes_15',['WIRE_BYTES',['../structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html#a6db0ded5b90643eaf59f661c4d71c820',1,'inet::vdes::sat::VdeSatBulletin::WIRE_BYTES'],['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a5a4830e588eaf2e48b219d0a274fe898',1,'inet::vdes::ter::VdeTerBulletin::WIRE_BYTES']]],
-  ['wirebytes_16',['wireBytes',['../structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html#a7a4d12eb979c025b929658704d543729',1,'inet::dtn::BundleProtocolAgent::ScheduledSnapshot']]],
-  ['wirestatus_17',['wireStatus',['../structinet_1_1dtn_1_1BundleStore_1_1AdmissionResult.html#ad6dea11126b19cb98d0093f2ba6b3b04',1,'inet::dtn::BundleStore::AdmissionResult']]],
-  ['wmo1_18',['WMO1',['../structinet_1_1janus_1_1JanusEnvironmentalRequest.html#a118555340e65fd2f2f2e6598d7b7ddd4',1,'inet::janus::JanusEnvironmentalRequest']]],
-  ['world_19',['world',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#ac610d5aee8288facae97f2a71c041867',1,'inet::visualizer::MaritimeOsgVisualizer']]]
+  ['window_13',['window',['../structinet_1_1survey_1_1Bid.html#ab4902cd3980e8e2545120dd473ef2022',1,'inet::survey::Bid']]],
+  ['windowduration_14',['windowDuration',['../classinet_1_1janus_1_1JanusMac.html#a4cd67d3b88364eb386e1b66d38dfe171',1,'inet::janus::JanusMac']]],
+  ['wire_15',['wire',['../classinet_1_1MarineBearerEvent.html#a2cd08bd25ee82e863be59793e075e079',1,'inet::MarineBearerEvent']]],
+  ['wire_5fbytes_16',['WIRE_BYTES',['../structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html#a6db0ded5b90643eaf59f661c4d71c820',1,'inet::vdes::sat::VdeSatBulletin::WIRE_BYTES'],['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a5a4830e588eaf2e48b219d0a274fe898',1,'inet::vdes::ter::VdeTerBulletin::WIRE_BYTES']]],
+  ['wirebytes_17',['wireBytes',['../structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html#a7a4d12eb979c025b929658704d543729',1,'inet::dtn::BundleProtocolAgent::ScheduledSnapshot']]],
+  ['wirestatus_18',['wireStatus',['../structinet_1_1dtn_1_1BundleStore_1_1AdmissionResult.html#ad6dea11126b19cb98d0093f2ba6b3b04',1,'inet::dtn::BundleStore::AdmissionResult']]],
+  ['wmo1_19',['WMO1',['../structinet_1_1janus_1_1JanusEnvironmentalRequest.html#a118555340e65fd2f2f2e6598d7b7ddd4',1,'inet::janus::JanusEnvironmentalRequest']]],
+  ['world_20',['world',['../classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#ac610d5aee8288facae97f2a71c041867',1,'inet::visualizer::MaritimeOsgVisualizer']]]
 ];

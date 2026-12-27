@@ -40,10 +40,18 @@ Try the baseline from ``examples/acousticnetwork`` after activating ARDORA.
 
    ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha
 
-Compare its event times with the arithmetic. Then change the distance in a
-copy of the configuration. Doubling it adds 0.1 s of propagation for a
-constant 1,500 m/s medium, but does not by itself change the sender's slot.
-Inspect the configured propagation model before applying that prediction.
+The radio should start at 2 s and finish at 2.996 s. Repeat the
+run at twice the distance, keeping the application start at 1 s.
+Use a fresh results directory to keep the two traces separate.
+
+.. code-block:: sh
+
+   results=$(mktemp -d); echo "$results"
+   ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha -r 0 \
+       '--*.sink.mobility.initialX=300m' --result-dir="$results"
+
+The slot and frame length stay the same. Predict the last-bit
+arrival for the longer path before looking at the sink.
 
 Compare the alternate slot policy
 ---------------------------------
@@ -74,11 +82,12 @@ implementation, rather than a hand-drawn timeline, defines the boundary.
 Exercise answer
 ---------------
 
-At twice the distance and constant speed, the travel delay is 0.2 s. The
-ordinary reference still starts at 4 s and its last bit ideally arrives at
-5.196 s. The alternate policy starts at 6 s and its last bit arrives at
-7.196 s. A change to loss or reception conditions can prevent delivery even
-when these timing predictions remain correct.
+At 300 m, propagation takes 0.2 s. In the **original example** the
+last bit arrives at 2 + 0.996 + 0.2 = **3.196 s**. For the **3 s
+report** in the comparison, substitute the appropriate radio start.
+The last bit arrives at 5.196 s for ALOHA and 7.196 s for the
+even-slot policy. These are arrival times. Doubling the distance
+also changes the received power, so check decoding separately.
 
 For a second trace, use the :doc:`radio implementation guide
 <../developers-guide/ch-maritime-radio>` to follow an AIS report across the air interface.

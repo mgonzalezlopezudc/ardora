@@ -1,10 +1,7 @@
 var searchData=
 [
-  ['wait_0',['WAIT',['../classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096ad5cc6a0064b5c25ba37826aa3fda910c',1,'inet::MarineMultiBearerGateway']]],
-  ['wait_5fack_1',['WAIT_ACK',['../classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82a4c1c6a5d7c8a5b4e135e4dd5ad701482',1,'inet::AcousticFamaMac']]],
-  ['wait_5fcts_2',['WAIT_CTS',['../classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82a4f53be49634969b1597dff70c49607dd',1,'inet::AcousticFamaMac']]],
-  ['waiting_5ffor_5fidle_3',['WAITING_FOR_IDLE',['../classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba11eb713f2e573717e55d0900683e0d92',1,'inet::janus::JanusMac']]],
-  ['warning_4',['WARNING',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609a37ad28938b248b2c9f9ca3ef3e34895c',1,'inet::OceanPeer']]],
-  ['write_5',['WRITE',['../namespaceinet_1_1ocean.html#a1d9ee7e7fc5f9df99cfbe97a2c773864a7f1d4493f87c4243afd159ecc14ef083',1,'inet::ocean']]],
-  ['write_5fstatus_6',['WRITE_STATUS',['../namespaceinet_1_1ocean.html#a1d9ee7e7fc5f9df99cfbe97a2c773864a3abb1ad1237934b86eae22dfdf4ef655',1,'inet::ocean']]]
+  ['valid_0',['VALID',['../classinet_1_1RuntimeRangePositionEstimator.html#a144cd123a009dc762cfe07ef9b382920ac9f1a6384b1c466d4612f513bd8e13ea',1,'inet::RuntimeRangePositionEstimator']]],
+  ['vehicle_1',['VEHICLE',['../classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71aabd26e21dd6975c1511d4b2f3f1ecaf2',1,'inet::visualizer::MaritimeVisualizerBase']]],
+  ['verified_2',['VERIFIED',['../namespaceinet_1_1anonymous__namespace_02OceanTransfer_8cc_03.html#a66d00aa451c131ed9151961ee71936cdab1f2ad4ad2ffc05ae4a4bff8df8a7135',1,'inet::anonymous_namespace{OceanTransfer.cc}']]],
+  ['vessel_3',['VESSEL',['../classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71a6ab28467a22ec2614bee225f355b9620',1,'inet::visualizer::MaritimeVisualizerBase']]]
 ];

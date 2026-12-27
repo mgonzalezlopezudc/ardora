@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -701,21 +704,29 @@ attempted, and does it succeed? Frequency compatibility and receiver state
 can prevent an attempt before noise or interference determines the outcome.
 For the access exercise, record these stages separately from a collision or
 application delivery. Otherwise a missing packet has several possible causes.</p>
+<p>Suppose the application sends 100 packets. The receiver attempts
+80 and fails to decode 16 of those. The observed failure fraction
+among attempts is <strong>16/80 = 20%</strong>. If all 64 decoded packets reach
+the application, the delivery fraction is <strong>64/100 = 64%</strong>. The fractions have different
+denominators. To account for all 100 packets, add 20 with no
+attempt, 16 failed attempts and 64 deliveries.</p>
+<section id="how-the-receiver-makes-one-decision">
+<h2>How the receiver makes one decision<a class="headerlink" href="#how-the-receiver-makes-one-decision" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver</span></code> in <code class="docutils literal notranslate"><span class="pre">src/ardora/physicallayer/wireless/acousticper</span></code>
-illustrates an empirical packet-error-rate (PER) model. It checks metadata
-against the configured profile, payload, bitrate and SNIR statistic at
-initialization. Reception compatibility also checks the transmission’s frame
-length, band and phase durations. The paired medium authorizes the committed
-whole-signal decision. Ordinary decision queries are rejected. This design
-prevents repeated observations from drawing multiple independent outcomes for
-the same reception.</p>
-<p>For an attempted reception the receiver looks up PER from the selected SNIR
-statistic. PER zero succeeds without a random draw. PER one fails. An interior
-value is sampled once. It records attempt, failure and out-of-range counts
-and attaches the predicted packet error rate to the result. Those counters
-help distinguish a model extrapolation problem from a protocol problem. The
-special two-band mode has additional fixed profile requirements. It should
-not be treated as a general frequency-selective decoder.</p>
+uses a table of packet error rate (PER) against the signal-to-noise-and-interference
+ratio (SNIR). At initialization it checks that the
+profile agrees with the configured payload, bitrate and choice of
+SNIR statistic. During reception it also checks frame length, band
+and phase durations.</p>
+<p>For a compatible attempt, the receiver looks up PER. At 0 or 1
+the outcome is certain. Between those limits it samples once. The
+paired medium authorizes that decision for the complete signal.
+Ordinary decision queries are rejected so a second observer cannot
+give the same packet another chance to succeed.</p>
+<p>The receiver counts attempts, failures and lookups outside the
+table’s range. It attaches the predicted PER to the result. The
+two-band mode requires its own fixed profile.</p>
+</section>
 <section id="design-and-verify-a-new-curve">
 <h2>Design and verify a new curve<a class="headerlink" href="#design-and-verify-a-new-curve" title="Link to this heading">¶</a></h2>
 <p>State whether the curve is measured or simulated, its frame size, modulation,
@@ -734,13 +745,10 @@ was examined.</p>
 </section>
 <section id="follow-a-decision-through-an-experiment">
 <h2>Follow a decision through an experiment<a class="headerlink" href="#follow-a-decision-through-an-experiment" title="Link to this heading">¶</a></h2>
-<p>For a fixed link, first list the outcomes that a packet can encounter. A
-receiver may be on the wrong band, disabled, busy, below sensitivity, or
-subject to interference. The selected receiver may reject the transmission
-before it evaluates an error probability. Record attempted and successful
-receptions separately so that the denominator for a failure ratio is clear.
-An application delivery ratio has a different denominator and includes all
-losses before and after the radio.</p>
+<p>Keep the denominators from the opening example in your log.
+Record which signals the receiver attempted to decode, then check
+how many reached the destination application. A disabled receiver
+or a frequency mismatch can prevent an attempt altogether.</p>
 <p>In the alternate access run, the radio begins transmitting at 6 s. The
 configured reference receiver delivers the one report in the checked run.
 A later start by itself says nothing about receiver quality. If a second
@@ -755,13 +763,14 @@ packets fail, and it does not license a prediction outside the table’s
 calibrated frame and channel conditions. <code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver</span></code> counts
 lookups outside the table range, making that limitation observable.</p>
 </section>
-<section id="exercise-answer">
-<h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>With PER zero, a compatible attempted reception succeeds. With PER one, it
-fails. An incompatible frame may not be attempted at all, so it must not be
-counted as a sampled PER failure. For an interior value, repeat independent
-trials and report the count and interval as well as the seed setup. Check that
-asking for a result twice does not consume two draws or change the result.</p>
+<section id="check-your-reasoning">
+<h2>Check your reasoning<a class="headerlink" href="#check-your-reasoning" title="Link to this heading">¶</a></h2>
+<p>In the opening example, suppose a different receiver attempts all
+100 packets and still fails on 16. What changes?</p>
+<p>Its observed failure fraction falls to <strong>16%</strong>. If all 84 decoded
+packets reach the application, delivery rises to <strong>84%</strong>. To judge
+the error curve itself, compare attempts with the same SNIR and
+frame conditions. The extra 20 attempts may have changed the mix.</p>
 </section>
 </section>
 
@@ -824,9 +833,10 @@ asking for a result twice does not consume two draws or change the result.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">63. Developing a receiver and error model</a><ul>
+<li><a class="reference internal" href="#how-the-receiver-makes-one-decision">How the receiver makes one decision</a></li>
 <li><a class="reference internal" href="#design-and-verify-a-new-curve">Design and verify a new curve</a></li>
 <li><a class="reference internal" href="#follow-a-decision-through-an-experiment">Follow a decision through an experiment</a></li>
-<li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
+<li><a class="reference internal" href="#check-your-reasoning">Check your reasoning</a></li>
 </ul>
 </li>
 </ul>

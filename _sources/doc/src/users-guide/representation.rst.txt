@@ -85,7 +85,8 @@ Use ``examples/maritimegateway/numeric-workload.csv``. The instrument
 samples once a second from 1 through 6 s. The temperatures are 10,
 10.4, 11, 11, 10.5 and 12 °C. With a one-degree threshold, mark every
 sample that differs by at least one degree from the last report.
-Keep the first sample. Predict how many rows the laboratory will see.
+Keep the first sample. Predict how many distinct readings the
+laboratory will receive.
 
 .. code-block:: bash
 
@@ -97,6 +98,16 @@ Keep the first sample. Predict how many rows the laboratory will see.
        grep -E ' (generated|suppressed|unique) ' "$work/$c"/*.sca
        cut -d, -f1-3 "$work/$c.csv"
    done
+
+Read the ``sent`` and ``received`` rows separately. The CSV also
+includes source metadata. Counting every row would count events
+at both ends of a transfer.
+
+In ``NumericThreshold``, number the six samples from zero. The
+selected samples have indices **0, 2 and 5** in the numeric payload.
+Only generated reports consume a header sequence number, so their
+sequences are **0, 1 and 2**. A gap between sample indices can
+therefore occur even when the network delivers every report.
 
 With every sample enabled, six records reach shore. Under the threshold
 rule the source sends at **1, 3 and 6 s**. Three readings are suppressed

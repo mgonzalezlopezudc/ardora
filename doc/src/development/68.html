@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -697,7 +700,7 @@
           <section id="visualizing-protocol-operation">
 <h1>68. Visualizing protocol operation<a class="headerlink" href="#visualizing-protocol-operation" title="Link to this heading">¶</a></h1>
 <p>A useful visualization explains a decision without becoming part of that
-decision. Start with the shared-channel access example. Display the sender,
+decision. Start with the single-sender example in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a>. Display the sender,
 the sink, the transmission interval and the receiver’s delayed arrival
 interval. A line drawn between nodes is evidence of a displayed event, not
 proof that the packet was decoded or delivered to an application.</p>
@@ -725,8 +728,8 @@ Compare event traces with and without the display for a fixed seed.</p>
 compare it to the timer events in <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code>. Explain whether a
 missing line means no attempt, a filtered event, or a display limitation.</p>
 </section>
-<section id="make-the-view-falsifiable">
-<h2>Make the view falsifiable<a class="headerlink" href="#make-the-view-falsifiable" title="Link to this heading">¶</a></h2>
+<section id="check-the-display-against-the-event-log">
+<h2>Check the display against the event log<a class="headerlink" href="#check-the-display-against-the-event-log" title="Link to this heading">¶</a></h2>
 <p>Choose a visual encoding that distinguishes a queued packet, a transmitted
 signal and a delivered report. A persistent marker can represent a queued
 report, an interval can represent the signal in flight, and a separate marker
@@ -820,7 +823,7 @@ to locate the signal that should drive each change on screen.</p>
             <ul>
 <li><a class="reference internal" href="#">68. Visualizing protocol operation</a><ul>
 <li><a class="reference internal" href="#make-a-timing-view">Make a timing view</a></li>
-<li><a class="reference internal" href="#make-the-view-falsifiable">Make the view falsifiable</a></li>
+<li><a class="reference internal" href="#check-the-display-against-the-event-log">Check the display against the event log</a></li>
 <li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
 </ul>
 </li>

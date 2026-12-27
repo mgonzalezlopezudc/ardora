@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -793,14 +796,15 @@ most. With stale scores it uses round-robin order among eligible
 anchors. Inspect <code class="docutils literal notranslate"><span class="pre">vehicle.endpoint.requestAnchor</span></code>
 in both runs. Only <code class="docutils literal notranslate"><span class="pre">InformationWaypoint</span></code> also records
 <code class="docutils literal notranslate"><span class="pre">anchorSelectionReason</span></code> in this pair.</p></li>
-<li><p><strong>Whether to accept arrival.</strong> The controller adds 1.5 times the
-uncertainty to the estimated 3D distance. At 0.60 m distance the sum
-is 1.20 m, outside the 1.10 m tolerance. At 0.45 m with the same
-uncertainty the sum is 1.05 m and the controller accepts the waypoint.
-Compare <code class="docutils literal notranslate"><span class="pre">estimatedDistance</span></code>, <code class="docutils literal notranslate"><span class="pre">arrivalMargin</span></code> and <code class="docutils literal notranslate"><span class="pre">completedWaypoint</span></code>.</p></li>
+<li><p><strong>Whether to accept arrival.</strong> Once the controller is free to
+move, it adds a margin to the estimated 3D distance. For 0.40 m
+of uncertainty, <code class="docutils literal notranslate"><span class="pre">arrivalMargin</span></code> is 1.5 × 0.40 = 0.60 m.
+At a distance of 0.60 m the sum is 1.20 m, outside the 1.10 m
+tolerance. At 0.45 m the sum is 1.05 m, inside tolerance.
+Compare <code class="docutils literal notranslate"><span class="pre">estimatedDistance</span></code>, <code class="docutils literal notranslate"><span class="pre">arrivalMargin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">completedWaypoint</span></code>.</p></li>
 </ol>
-<p>A ranging outage and a silent estimator lead to different behavior.
-In <code class="docutils literal notranslate"><span class="pre">waypoint-navigation.ini</span></code>, <code class="docutils literal notranslate"><span class="pre">GuardedOutage</span></code> disables the anchors
+<p>In <code class="docutils literal notranslate"><span class="pre">waypoint-navigation.ini</span></code>, <code class="docutils literal notranslate"><span class="pre">GuardedOutage</span></code> disables the anchors
 temporarily. Motion and depth still update the estimate. The vehicle
 holds if uncertainty reaches 0.85 m and resumes at or below 0.55 m.
 In <code class="docutils literal notranslate"><span class="pre">GuardedFeedbackLoss</span></code>, the controller waits for a new estimate
@@ -848,8 +852,9 @@ back into a controller that is meant to use its estimate.</p>
 <h2>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h2>
 <ol class="arabic simple">
 <li><p>With estimated distance 0.6 m and uncertainty 0.4 m, the controller’s
-margin is 0.6 + 1.5 × 0.4 = <strong>1.2 m</strong>. It does not accept a 1.1 m
-tolerance. At 0.45 m it accepts, since the margin is <strong>1.05 m</strong>.</p></li>
+margin stays at <strong>0.6 m</strong>. The largest estimated distance that
+meets a 1.1 m tolerance is 1.1 − 0.6 = <strong>0.5 m</strong>. A distance
+of 0.45 m passes this test once the uncertainty hold clears.</p></li>
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">Timeout</span></code> and <code class="docutils literal notranslate"><span class="pre">EarlyCompletion</span></code> in <code class="docutils literal notranslate"><span class="pre">livepropulsion.ini</span></code>.
 The model’s respective 63 J and 62 J differ by one second of 1 W
 station holding. Radio and propulsion are different consumers.</p></li>

@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -764,10 +767,12 @@ every visit. Test that assumption for a sensor producing 100 bytes
 per minute. In the 50-minute gap it accumulates 5,000 bytes.</p>
 <p>A five-second window at 8,000 bit/s carries at most 5,000 bytes
 in that direction. One second spent establishing the link leaves
-4,000 bytes before headers and retries. At least 1,000 bytes must
+4,000 bytes before headers and retries, assuming the full rate is
+available for the remaining four seconds. At least 1,000 bytes must
 wait for the following visit. Over the whole hour the two visits
-offer up to 8,000 bytes for 6,000 bytes of new data. Even this apparent
-surplus cannot prevent a backlog after the long gap.</p>
+offer up to 8,000 bytes for 6,000 bytes of new data if both have the
+same setup cost. Even this apparent surplus cannot prevent a backlog
+after the long gap.</p>
 <p>These are illustrative
 upper bounds. The contact schedule tells you when an agent may submit
 data. To check how much got through, inspect transfers at the other end.</p>

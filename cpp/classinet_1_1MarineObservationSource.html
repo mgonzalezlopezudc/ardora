@@ -104,12 +104,13 @@ Inheritance diagram for inet::MarineObservationSource:</div>
 <div class="dynheader">
 Collaboration diagram for inet::MarineObservationSource:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__coll__graph.svg" width="898" height="1704"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__coll__graph.svg" width="898" height="1758"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Bearer" id="r_Bearer"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1MarineObservationSource_1_1Bearer.html">Bearer</a></td></tr>
+<tr class="memitem:SurveyOffer" id="r_SurveyOffer"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1MarineObservationSource_1_1SurveyOffer.html">SurveyOffer</a></td></tr>
 <tr class="memitem:Sample" id="r_Sample"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1MarineObservationSource_1_1Sample.html">Sample</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -161,6 +162,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:aab8f8c63227bb09dfbfd9af654c1e6e5" id="r_aab8f8c63227bb09dfbfd9af654c1e6e5"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab8f8c63227bb09dfbfd9af654c1e6e5">acousticCopies</a> = 0</td></tr>
 <tr class="memitem:a6587613dfc06561e495dc0d34fe4b215" id="r_a6587613dfc06561e495dc0d34fe4b215"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6587613dfc06561e495dc0d34fe4b215">destinationPort</a> = -1</td></tr>
 <tr class="memitem:a866fd7a8071aea96462b20a3d939f977" id="r_a866fd7a8071aea96462b20a3d939f977"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a866fd7a8071aea96462b20a3d939f977">sourceId</a> = 0</td></tr>
+<tr class="memitem:ab7637389940b6f0e643fd3e3a4013875" id="r_ab7637389940b6f0e643fd3e3a4013875"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1MarineObservationSource_1_1SurveyOffer.html">SurveyOffer</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7637389940b6f0e643fd3e3a4013875">surveyOffers</a></td></tr>
 <tr class="memitem:a7ac5866811bdcbd42ea126943dd5149b" id="r_a7ac5866811bdcbd42ea126943dd5149b"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ac5866811bdcbd42ea126943dd5149b">nextSequence</a> = 0</td></tr>
 <tr class="memitem:a064380b1e230990023dc320a9e63e751" id="r_a064380b1e230990023dc320a9e63e751"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a064380b1e230990023dc320a9e63e751">remaining</a> = 0</td></tr>
 <tr class="memitem:a5cac0556faf4756a2d5d0b80f413e7ae" id="r_a5cac0556faf4756a2d5d0b80f413e7ae"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5cac0556faf4756a2d5d0b80f413e7ae">startTime</a></td></tr>
@@ -1781,6 +1783,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint64_t inet::MarineObservationSource::suppressedByCap = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab7637389940b6f0e643fd3e3a4013875" name="ab7637389940b6f0e643fd3e3a4013875"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7637389940b6f0e643fd3e3a4013875">&#9670;&#160;</a></span>surveyOffers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structinet_1_1MarineObservationSource_1_1SurveyOffer.html">SurveyOffer</a>&gt; inet::MarineObservationSource::surveyOffers</td>
         </tr>
       </table>
   </td>

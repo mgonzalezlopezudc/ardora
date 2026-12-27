@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -699,7 +702,7 @@
 <p>A relay hears a packet but estimates that it lies just outside the forwarding
 corridor. Should it transmit? Geographic forwarding uses an estimated position
 to restrict who may relay. This can save transmissions, but a position error
-or a gap in eligible relays can block a usable radio path.</p>
+or a gap in eligible relays can block a usable acoustic path.</p>
 <section id="from-position-to-a-forwarding-decision">
 <h2>From position to a forwarding decision<a class="headerlink" href="#from-position-to-a-forwarding-decision" title="Link to this heading">¶</a></h2>
 <p>Vector-based forwarding (VBF) draws a line from source to destination and a
@@ -726,7 +729,7 @@ For estimated relay position <span class="math notranslate nohighlight">\(\hat{\
 </div>
 <p>For a vertical pipe, this becomes horizontal distance from its axis. A relay
 20 m off the axis is inside a 25 m pipe. An estimate of 25 m is on the
-boundary and 25.001 m is outside. The physical radio has not moved. A
+boundary and 25.001 m is outside. The relay has not moved. A
 millimetre boundary check verifies a rule, not millimetre positioning
 accuracy at sea.</p>
 <p>A route also needs usable links. A geometrically attractive next hop may be
@@ -795,7 +798,7 @@ python3<span class="w"> </span>summarize.py<span class="w"> </span>--estimate-bi
 rejects all three despite the unchanged acoustic geometry. With DBR, the
 200 m estimated depth gives no upward progress and all three are rejected.
 Check the relay’s received count, its position input and its forwarding
-counter before diagnosing an RF failure. See the <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a> for the full control set.</p>
+counter before diagnosing an acoustic reception failure. See the <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a> for the full control set.</p>
 </section>
 <section id="exercises-and-sources">
 <h2>Exercises and sources<a class="headerlink" href="#exercises-and-sources" title="Link to this heading">¶</a></h2>

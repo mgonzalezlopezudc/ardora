@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -699,7 +702,7 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-acoustic.webp"><img alt="A seabed instrument sends sound and light to a vehicle." class="chapter-art" src="../../../_images/ch-acoustic.webp" style="width: 100%;" />
 </a>
 <p>A communication link must carry a whole frame, not just its leading
-edge. At 1 s a seabed sensor starts sending a 72-byte reading. A buoy
+edge. In the sketch, at 1 s a seabed sensor starts sending a 72-byte reading. A buoy
 150 m overhead begins to hear it at 1.100 s, but cannot yet read the
 complete message because most of it is still leaving the sensor.</p>
 <section id="transmission-time-and-propagation-delay">
@@ -764,7 +767,12 @@ depth and speed. Only the first two links have fixed geometry.</span><a class="h
 </section>
 <section id="two-hosts-on-one-medium">
 <h2>Two hosts on one medium<a class="headerlink" href="#two-hosts-on-one-medium" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>. Run 0 uses
+<p>Run <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>. Both hosts
+are at z = 0 m, with 150 m between them horizontally. The sketch
+put the receiver above the sensor. The direct travel time is the
+same because both paths are 150 m long and sound speed is constant.
+A depth-dependent profile could break that equivalence.</p>
+<p>Run 0 uses
 <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> (immediate transmit), while run 1 switches to
 <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticCsmaInterface.html">AcousticCsmaInterface</a> (carrier-sense access). Both hosts need compatible
 radio parameters, a shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>, and IPv4 routes (the
@@ -871,8 +879,13 @@ own sea-trial table.</p>
 from the activated project root. With <code class="docutils literal notranslate"><span class="pre">policy</span> <span class="pre">=</span> <span class="pre">&quot;receptionEnd&quot;</span></code> the
 transmitter adds fast-frame airtime and <code class="docutils literal notranslate"><span class="pre">oneWayDelayBound</span></code> to the age
 of the last successful measurement. The estimate expires at equality.
-In <code class="docutils literal notranslate"><span class="pre">EndEqual</span></code> it expires at 1.85 s, so the second frame stays robust.
-One extra nanosecond in <code class="docutils literal notranslate"><span class="pre">EndAbove</span></code> admits the faster mode. Configure the
+In <code class="docutils literal notranslate"><span class="pre">EndEqual</span></code> the measurement was made at 1.366666667 s.
+At 3 s the sender considers a fast frame. Allow 0.150 s for
+airtime and 0.066666667 s for travel. The predicted reception
+ends at 3.216666667 s. Subtract the measurement time to get
+<strong>1.85 s of age</strong>. That equals the lifetime, so the sender keeps
+the robust mode. Adding one nanosecond to the lifetime in
+<code class="docutils literal notranslate"><span class="pre">EndAbove</span></code> admits the faster mode. Configure the
 bound for your link. Its default of zero includes no propagation allowance.</p>
 <p>To study unequal band powers run
 <code class="docutils literal notranslate"><span class="pre">MODE=release</span> <span class="pre">tests/run-test</span> <span class="pre">tests/module/ImportedAcousticPer_1.test</span></code>.

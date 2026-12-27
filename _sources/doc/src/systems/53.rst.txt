@@ -1,52 +1,43 @@
 53. Collecting observations with autonomous vehicles
 ====================================================
 
-A mobile collector trades a continuous infrastructure link for a route
-and a rendezvous. Its arrival time determines how long data wait. Its
-speed, link duration and queue determine how much can be collected. A
-route that reaches every station geometrically is insufficient if the
-vehicle cannot accept and carry the observations before their deadlines.
+Shore receives eight readings after a vehicle survey. Which of
+them did the vehicle collect from other instruments? The answer changes
+what we know about the route. We will first track a vehicle's own
+reports, then make the vehicle responsible for another sensor's data.
+
+Two sources and one buoy
+------------------------
 
 The capstone experiment combines a fixed sensor and a vehicle, a buoy
 and a scheduled shore contact. The sensor samples at 1, 5, 9 and 13 s.
 The vehicle samples at 2.5, 7, 11.5 and 16 s. The buoy holds their eight
 readings until contact opens at 18 s. With one submission every 0.5 s,
-the eighth starts at 21.5 s: there are seven intervals between eight
-starts. It still needs time to cross the link.
+the eighth starts at 18 + 7 × 0.5 = 21.5 s. Count the seven
+intervals between eight starts. It still needs time to cross the link.
 
 .. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
    :width: 95%
    :alt: Two sources produce readings before a scheduled shore contact.
 
-   A faster local transfer can reduce waiting at the buoy without changing
-   the time of the first shore contact.
+   An earlier arrival at the buoy means a longer wait in its queue
+   when the shore contact still opens at 18 s.
 
 Turn a route into a collection budget
 -------------------------------------
 
-A collector's route affects which station is in range and for how long.
-For each proposed visit, compare the accumulated data volume with the
-usable contact duration after setup, guard time and protocol overhead.
-If the collector cannot empty the queue, specify which records leave first.
-A priority rule that sends a recent warning before a historical sample may
-improve a decision deadline while reducing completeness of the archive.
-The vehicle also needs sufficient battery to complete both the survey and
-its return, so communication and propulsion must share a mission budget.
+The vehicle in this run makes its own measurements. The buoy
+collects from both sources. A change to the sensor's underwater
+link can bring the first three reports to the buoy sooner, yet
+the shore contact still opens at 18 s.
 
-The capstone keeps the collection question bounded. Its vehicle is a
-moving source rather than a vehicle that physically tours and drains a
-network of seabed queues. The buoy collects both sources and stores their
-records for shore. This makes the example useful for separating local
-bearer choice from a later scheduled contact, but it cannot establish a
-collection route's coverage or capacity. The optical window and acoustic
-parameters are chosen inputs. The first three sensor readings can arrive
-at the buoy sooner with light, yet the shore still waits for the contact.
-
-The end-to-end outcome has several checkpoints: source acquisition, buoy
-admission, bundle submission and unique receipt at shore. Compare all of
-them before calling a run successful. Duplicate arrivals are not extra
-scientific samples. Likewise, a bundle admitted to a queue is not yet a
-delivered observation.
+A vehicle that collects *other instruments' readings* has an extra
+constraint. Suppose it can spend 12 s beside a station and needs
+2 s to set up the link. At a useful data rate of 100 bytes/s, the
+visit can transfer at most 1,000 bytes. If 1,200 bytes are waiting,
+which 200 should stay behind? An alarm service and an archive might
+give different answers. This is a planning example. The two runs
+below let us isolate the wait for shore.
 
 Experiment
 ----------
@@ -96,9 +87,10 @@ does not include radio service in its travel calculation.
 Test the design
 ---------------
 
-If the shore window closed at 21 s, how many submission starts
-fit under the same schedule? Explain why that number alone does not prove
-that all of those bundles arrive before closure.
+Return to the first experiment. The buoy has eight records ready
+at 18 s and can start one transfer every 0.5 s. If the shore window
+closes at 21 s, how many starts fit? Can we infer that every bundle
+started in the window arrives before it closes?
 
 **Check your reasoning.** The contact excludes its closing instant.
 Six starts fit, at 18, 18.5, 19, 19.5, 20 and 20.5 s. These are paced

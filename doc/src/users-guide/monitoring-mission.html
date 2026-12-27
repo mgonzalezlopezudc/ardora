@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -698,13 +701,14 @@
 <h1>49. A complete maritime monitoring mission<a class="headerlink" href="#a-complete-maritime-monitoring-mission" title="Link to this heading">¶</a></h1>
 <p>A coastal laboratory has one instrument on the seabed and another
 on a passing vehicle. Both send measurements to a buoy. The laboratory
-can afford to equip the fixed instrument with an optical link for the
-first part of each visit. Should it?</p>
+already has acoustic and optical modems at the fixed instrument and
+the buoy. Should it use light for the first three reports when the
+beam is aligned, or send all four by sound?</p>
 <p>Write down your prediction for the battery and for the display at
 shore. If light saves a second on the way to the buoy, mark where
 you expect to find that second when the operator sees the reading.</p>
-<section id="agree-on-a-service-before-choosing-the-modem">
-<h2>Agree on a service before choosing the modem<a class="headerlink" href="#agree-on-a-service-before-choosing-the-modem" title="Link to this heading">¶</a></h2>
+<section id="agree-on-the-service-before-choosing-a-link">
+<h2>Agree on the service before choosing a link<a class="headerlink" href="#agree-on-the-service-before-choosing-a-link" title="Link to this heading">¶</a></h2>
 <p>Use this design brief for a 34 s trial. The thresholds are classroom
 choices. You can apply them to the recorded results without changing
 the operation of the sink.</p>
@@ -723,7 +727,10 @@ underwater radios. Report the vehicle and buoy expenditures too.</p></li>
 13 s. The vehicle (202) samples at 2.5, 7, 11.5 and 16 s. In both
 runs the vehicle uses sound. In <code class="docutils literal notranslate"><span class="pre">AcousticOnlyDtnPass</span></code> the sensor
 does too. In <code class="docutils literal notranslate"><span class="pre">HybridDtnPass</span></code> its optical window closes at 10 s,
-so only the first three readings travel by light.</p>
+so only the first three readings travel by light. <strong>Both runs
+keep the optical equipment powered.</strong> The acoustic control moves
+the optical window outside the trial. It cannot tell us how much
+energy removing the optical hardware would save.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Two sources feed the buoy. A contact beginning at 18 seconds drains eight queued readings half a second apart." src="../../../_images/collection.svg" style="width: 641px;" />
 </a>
@@ -835,8 +842,8 @@ the freshness requirement with the same <strong>approximately 5.5 s</strong> for
 the vehicle. The sink’s own 30 s age limit lets older readings arrive
 for archival use.</p>
 </section>
-<section id="decide-what-to-install">
-<h2>Decide what to install<a class="headerlink" href="#decide-what-to-install" title="Link to this heading">¶</a></h2>
+<section id="decide-when-to-use-light">
+<h2>Decide when to use light<a class="headerlink" href="#decide-when-to-use-light" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper docutils container" id="id3">
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Underwater radio energy over 34 s, including idle listening</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
@@ -848,7 +855,7 @@ for archival use.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Acoustic only</p></td>
+<tr class="row-even"><td><p>All reports by sound</p></td>
 <td><p>12.31</p></td>
 <td><p>10.58</p></td>
 <td><p>5.38</p></td>
@@ -966,10 +973,10 @@ take the comparison method with you.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">49. A complete maritime monitoring mission</a><ul>
-<li><a class="reference internal" href="#agree-on-a-service-before-choosing-the-modem">Agree on a service before choosing the modem</a></li>
+<li><a class="reference internal" href="#agree-on-the-service-before-choosing-a-link">Agree on the service before choosing a link</a></li>
 <li><a class="reference internal" href="#collect-the-evidence">Collect the evidence</a></li>
 <li><a class="reference internal" href="#reconstruct-the-two-displays">Reconstruct the two displays</a></li>
-<li><a class="reference internal" href="#decide-what-to-install">Decide what to install</a></li>
+<li><a class="reference internal" href="#decide-when-to-use-light">Decide when to use light</a></li>
 <li><a class="reference internal" href="#defend-the-recommendation">Defend the recommendation</a></li>
 <li><a class="reference internal" href="#where-the-design-goes-next">Where the design goes next</a></li>
 </ul>

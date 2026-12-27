@@ -214,6 +214,15 @@ Evidence, missions and implementation
 
   :doc:`/showcases/autonomousobservatory/doc/index`.
 
+* :doc:`58. How many events did the fleet detect? <systems/58>`
+
+  :doc:`/showcases/observatoryfleet/doc/index`.
+
+* :doc:`59. Does high delivery keep the map current? <systems/59>`
+
+  :doc:`/showcases/observatoryiii/doc/index`,
+  :doc:`/showcases/observatoryiv/doc/index`.
+
 * :doc:`68. What should the animation show at this event? <development/68>`
 
   :doc:`/showcases/visualizer/canvas/maritime/doc/index`,

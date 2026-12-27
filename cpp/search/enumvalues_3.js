@@ -15,11 +15,13 @@ var searchData=
   ['departure_12',['DEPARTURE',['../group__maritime__underwater.html#gga2b895588ef538c6b539a37a8f7816f31ae7cc381a17e714e7ba15ef6f9858304e',1,'inet']]],
   ['discarded_5fafter_5fstop_13',['DISCARDED_AFTER_STOP',['../classinet_1_1MarineObservationGateway.html#ac1f74e9ded7104f01b3624efdab15771a6c56d7e9f8cf2e6fc7b12d3e513630cd',1,'inet::MarineObservationGateway']]],
   ['discarded_5fon_5fstop_14',['DISCARDED_ON_STOP',['../classinet_1_1MarineObservationGateway.html#ac1f74e9ded7104f01b3624efdab15771aa24f56ea351a53929488e1386413c8bc',1,'inet::MarineObservationGateway']]],
-  ['dispatch_5fpending_15',['DISPATCH_PENDING',['../classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c',1,'inet::dtn::BundleStore']]],
-  ['down_16',['DOWN',['../classinet_1_1RuntimeRangePositionEstimator.html#a144cd123a009dc762cfe07ef9b382920ac4e0e4e3118472beeb2ae75827450f1f',1,'inet::RuntimeRangePositionEstimator']]],
-  ['drop_5fduplicate_17',['DROP_DUPLICATE',['../classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a8ad07bb70896abff13c94497c67f93ac',1,'inet::MarineMultiBearerGateway']]],
-  ['dsch_18',['DSCH',['../group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ae7dc3bb05cbf9cf0aebc54d9d5061195',1,'inet::vdes::sat::DSCH'],['../group__maritime__ter.html#gga0dcd7500bb366375836baee51913d629ae7dc3bb05cbf9cf0aebc54d9d5061195',1,'inet::vdes::ter::DSCH']]],
-  ['dtn_19',['DTN',['../group__maritime__observations.html#gga8af7cf6fff96be977dceb6464a398f46a9d3fe46ff8e14e685c1b08940bdd290d',1,'inet::marineobservation']]],
-  ['duplicate_20',['DUPLICATE',['../classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a5c57b592f6421079706484abebcab81b',1,'inet::dtn::BundleStore']]],
-  ['dwell_21',['DWELL',['../group__maritime__underwater.html#gga2b895588ef538c6b539a37a8f7816f31acecbe724c2b17ddafe095ad9d1208778',1,'inet']]]
+  ['dispatch_15',['DISPATCH',['../namespaceinet_1_1anonymous__namespace_02Fleet_8cc_03.html#a5f3cedd85ef7fd21297eb759901ee434a06b3dc319d7a310c3c9dfcf3af06be79',1,'inet::anonymous_namespace{Fleet.cc}']]],
+  ['dispatch_5fpending_16',['DISPATCH_PENDING',['../classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c',1,'inet::dtn::BundleStore']]],
+  ['down_17',['DOWN',['../classinet_1_1RuntimeRangePositionEstimator.html#a144cd123a009dc762cfe07ef9b382920ac4e0e4e3118472beeb2ae75827450f1f',1,'inet::RuntimeRangePositionEstimator']]],
+  ['drop_5fduplicate_18',['DROP_DUPLICATE',['../classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a8ad07bb70896abff13c94497c67f93ac',1,'inet::MarineMultiBearerGateway']]],
+  ['dsch_19',['DSCH',['../group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ae7dc3bb05cbf9cf0aebc54d9d5061195',1,'inet::vdes::sat::DSCH'],['../group__maritime__ter.html#gga0dcd7500bb366375836baee51913d629ae7dc3bb05cbf9cf0aebc54d9d5061195',1,'inet::vdes::ter::DSCH']]],
+  ['dtn_20',['DTN',['../group__maritime__observations.html#gga8af7cf6fff96be977dceb6464a398f46a9d3fe46ff8e14e685c1b08940bdd290d',1,'inet::marineobservation']]],
+  ['duplicate_21',['DUPLICATE',['../classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a5c57b592f6421079706484abebcab81b',1,'inet::dtn::BundleStore']]],
+  ['duplicate_22',['Duplicate',['../namespaceinet_1_1survey.html#a97c4a0248a18c3fda315ecede4db8706aed75712b0eb1913c28a3872731ffd48d',1,'inet::survey']]],
+  ['dwell_23',['DWELL',['../group__maritime__underwater.html#gga2b895588ef538c6b539a37a8f7816f31acecbe724c2b17ddafe095ad9d1208778',1,'inet']]]
 ];

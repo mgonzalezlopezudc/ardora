@@ -182,7 +182,7 @@ $(function(){initNavTree('VdeSatMac_8h_source.html','',''); });
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    {</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        int64_t lastSubframe;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        simtime_t expiry;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        simtime_t <a class="code hl_variable" href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#acbae2007ec47d928b2d32647a6b8f495">expiry</a>;</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        <span class="keywordtype">bool</span> application;</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordtype">unsigned</span> attempts = 0;</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        int64_t retryAt = 0;</div>
@@ -195,7 +195,7 @@ $(function(){initNavTree('VdeSatMac_8h_source.html','',''); });
 <div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        Ptr&lt;const VdeSatMessage&gt; message;</div>
 <div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        int64_t firstSubframe;</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        int64_t lastSubframe;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        simtime_t expiry;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        simtime_t <a class="code hl_variable" href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#acbae2007ec47d928b2d32647a6b8f495">expiry</a>;</div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        <span class="keywordtype">int</span> priority;</div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>        <span class="keywordtype">bool</span> application;</div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>        <span class="keywordtype">int</span> segmentSocket = -1;</div>
@@ -363,6 +363,7 @@ $(function(){initNavTree('VdeSatMac_8h_source.html','',''); });
 <div class="ttc" id="aclassinet_1_1vdes_1_1sat_1_1VdeSatMac_html"><div class="ttname"><a href="classinet_1_1vdes_1_1sat_1_1VdeSatMac.html">inet::vdes::sat::VdeSatMac</a></div><div class="ttdef"><b>Definition</b> VdeSatMac.h:35</div></div>
 <div class="ttc" id="aclassinet_1_1vdes_1_1sat_1_1VdeSatMac_html_ac4291e5ffde8dcd5cae2b67811e4b8d5"><div class="ttname"><a href="classinet_1_1vdes_1_1sat_1_1VdeSatMac.html#ac4291e5ffde8dcd5cae2b67811e4b8d5">inet::vdes::sat::VdeSatMac::BoardKey</a></div><div class="ttdeci">std::tuple&lt; uint8_t, uint8_t, uint8_t, uint16_t &gt; BoardKey</div><div class="ttdef"><b>Definition</b> VdeSatMac.h:37</div></div>
 <div class="ttc" id="aclassinet_1_1vdes_1_1sat_1_1VdeSatSlotMap_html"><div class="ttname"><a href="classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap.html">inet::vdes::sat::VdeSatSlotMap</a></div><div class="ttdef"><b>Definition</b> VdeSatSlotMap.h:60</div></div>
+<div class="ttc" id="anamespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_html_acbae2007ec47d928b2d32647a6b8f495"><div class="ttname"><a href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#acbae2007ec47d928b2d32647a6b8f495">inet::anonymous_namespace{CoastalStudy.cc}::expiry</a></div><div class="ttdeci">constexpr int expiry</div><div class="ttdef"><b>Definition</b> CoastalStudy.cc:27</div></div>
 <div class="ttc" id="anamespaceinet_1_1ocean_html_a9e1d39fea2a375011565d4670e4c8669"><div class="ttname"><a href="namespaceinet_1_1ocean.html#a9e1d39fea2a375011565d4670e4c8669">inet::ocean::response</a></div><div class="ttdeci">double response(double previous, double from, double until, double background, double inside, double arrival, double duration, double tau)</div><div class="ttdef"><b>Definition</b> OceanMeasurement.h:32</div></div>
 <div class="ttc" id="anamespaceinet_1_1physicallayer_html"><div class="ttname"><a href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a></div><div class="ttdef"><b>Definition</b> AisMeasurementObserver.h:12</div></div>
 <div class="ttc" id="anamespaceinet_1_1vdes_1_1sat_html"><div class="ttname"><a href="namespaceinet_1_1vdes_1_1sat.html">inet::vdes::sat</a></div><div class="ttdef"><b>Definition</b> VdeSatBulletin.cc:8</div></div>

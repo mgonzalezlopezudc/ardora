@@ -10,5 +10,7 @@ var searchData=
   ['underwaterprobeapp_7',['UnderwaterProbeApp',['../classinet_1_1UnderwaterProbeApp.html',1,'inet']]],
   ['underwaterroutingheaderserializer_8',['UnderwaterRoutingHeaderSerializer',['../classinet_1_1UnderwaterRoutingHeaderSerializer.html',1,'inet']]],
   ['underwatersamplecompletiontimer_9',['UnderwaterSampleCompletionTimer',['../classinet_1_1UnderwaterSampleCompletionTimer.html',1,'inet']]],
-  ['underwaterwaypointcontroller_10',['UnderwaterWaypointController',['../classinet_1_1UnderwaterWaypointController.html',1,'inet']]]
+  ['underwaterwaypointcontroller_10',['UnderwaterWaypointController',['../classinet_1_1UnderwaterWaypointController.html',1,'inet']]],
+  ['uwan_11',['Uwan',['../classinet_1_1Uwan.html',1,'inet']]],
+  ['uwanmacpeer_12',['UwanMacPeer',['../classinet_1_1UwanMacPeer.html',1,'inet']]]
 ];

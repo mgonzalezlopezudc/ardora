@@ -30,7 +30,7 @@ authority's record. We can measure the duration of that disagreement.
 
 .. figure:: warning-times.svg
    :width: 100%
-   :alt: Both ships learn of the warning 8.693 seconds late. One clears it at 407.413 seconds. The other still shows it at 480 seconds.
+   :alt: The same ship learns of the warning 8.693 seconds late in both runs. It clears the warning at 407.413 seconds in one run and still shows it at 480 seconds in the other.
 
    In the :doc:`A Coruña exercise </showcases/vdes/coruna/doc/index>`,
    the broadcast about the buoy and the cancellation travel separately.
@@ -58,8 +58,8 @@ warnings. Keep the two histories side by side.
      - Warning still current
      - Ship accepts the warning
    * - 385.662
-     - Buoy back in position
-     - Position updated, warning still active
+     - Position report submitted at 385 s
+     - Ship receives the restored position. The warning remains active.
    * - 400
      - Authority withdraws notice
      - No change until cancellation arrives
@@ -85,22 +85,27 @@ From a release build, run the following in the project root.
 Open the printed results directory. Compare ``ConnectedPort`` with
 ``MissedCancellation``. Keep the ship's track and simulation clock fixed.
 
-#. Read ``received.nmea`` for the Automatic Identification System (AIS)
-   messages. Message 21 describes an aid to navigation. At 190 s the
-   buoy reports a position alert with an unavailable timestamp. A later
-   report supplies a usable second. The first alert alone leaves the
-   position status unknown.
+#. Open ``showcases/vdes/coruna/reports.xml`` for the submission
+   times. At 190 s the buoy reports a position alert with an
+   unavailable timestamp. At 200 s it supplies a usable second.
+   The report submitted at 385 s clears the alert. Find
+   ``Message 21 mmsi=992240011`` in ``run.log`` to see what the
+   receiver decoded. The ship learns of the restoration at 385.662 s.
+   The encoded sentences in ``received.nmea`` have no reception times.
+
 #. Look for ``FI31 received`` in ``run.log``. Function identifier 31
    selects the weather and water-level report inside AIS Message 8.
    The display goes from zero to unknown to −35 cm. A repeat of the
    first measurement must leave the display at −35 cm. In ``AgeBoundary``
    even the first report fails the 30 s age limit. It is already 30 s old
    when queued and older by the time the ship decodes it.
-#. Read ``warningsActive`` in the ship's terrestrial VHF data exchange
-   (VDE) application scalars. The S-124 dataset identifies the warning.
-   A cancellation must refer to that warning. In the second run the
-   port omits the transfer, so the ship still displays one warning
-   at the 480 s checkpoint.
+#. Read the script's **480 s** checkpoint. It uses
+   ``lastIssueSeconds`` and ``lastCancellationSeconds`` from the
+   ship's terrestrial VHF data exchange application. The cancellation
+   must identify the original S-124 warning. In ``MissedCancellation``
+   the port omits that transfer. The ship still has one warning at
+   the checkpoint. The scalar ``warningsActive`` describes the end
+   of the run at 1,560 s.
 
 **Why might a report appear to come from the future?** The timestamp
 includes the day of the month, hour and minute, with no month field.

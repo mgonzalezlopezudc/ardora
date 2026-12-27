@@ -80,17 +80,19 @@ Id zero is reserved for broadcast.</p>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.applications.oceanaccess.OceanPeer-inheritance.png" width="682" height="190" usemap="#ardora.applications.oceanaccess.OceanPeer-inheritance"/>
+<img src="ardora.applications.oceanaccess.OceanPeer-inheritance.png" width="925" height="190" usemap="#ardora.applications.oceanaccess.OceanPeer-inheritance"/>
 <map id="ardora.applications.oceanaccess.OceanPeer-inheritance" name="ardora.applications.oceanaccess.OceanPeer-inheritance">
-<area shape="rect" id="node1" href="ardora.applications.oceanaccess.OceanPeer.html" target="_parent" title="Simple Module OceanPeer" alt="" coords="320,81,412,109"/>
+<area shape="rect" id="node1" href="ardora.applications.oceanaccess.OceanPeer.html" target="_parent" title="Simple Module OceanPeer" alt="" coords="423,81,514,109"/>
 <area shape="rect" id="node4" href="ardora.applications.oceanaccess.DistanceAccess.html" target="_parent" title="Simple Module DistanceAccess" alt="" coords="6,157,129,185"/>
 <area shape="rect" id="node5" href="ardora.applications.oceanaccess.LiveAccess.html" target="_parent" title="Simple Module LiveAccess" alt="" coords="153,157,246,185"/>
 <area shape="rect" id="node6" href="ardora.applications.oceanaccess.LiveRoute.html" target="_parent" title="Simple Module LiveRoute" alt="" coords="269,157,356,185"/>
 <area shape="rect" id="node7" href="ardora.applications.oceanaccess.LiveSync.html" target="_parent" title="Simple Module LiveSync" alt="" coords="380,157,459,185"/>
-<area shape="rect" id="node8" href="ardora.applications.oceanaccess.TimedPeer.html" target="_parent" title="Simple Module TimedPeer" alt="" coords="483,157,574,185"/>
-<area shape="rect" id="node9" href="ardora.applications.oceanaccess.VoidPeer.html" target="_parent" title="Simple Module VoidPeer" alt="" coords="599,157,677,185"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="250,6,364,33"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="389,6,461,33"/>
+<area shape="rect" id="node8" href="ardora.applications.oceanaccess.MuSync.html" target="_parent" title="Simple Module MuSync" alt="" coords="483,157,555,185"/>
+<area shape="rect" id="node9" href="ardora.applications.oceannavigation.NavigationPeer.html" target="_parent" title="Simple Module NavigationPeer" alt="" coords="580,157,701,185"/>
+<area shape="rect" id="node10" href="ardora.applications.oceanaccess.TimedPeer.html" target="_parent" title="Simple Module TimedPeer" alt="" coords="726,157,817,185"/>
+<area shape="rect" id="node11" href="ardora.applications.oceanaccess.VoidPeer.html" target="_parent" title="Simple Module VoidPeer" alt="" coords="841,157,920,185"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="353,6,467,33"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="491,6,563,33"/>
 </map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
@@ -125,6 +127,20 @@ Unresolved types are missing from the diagram.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Bounded two-exchange motion-aware clock fit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.MuSync" href="ardora.applications.oceanaccess.MuSync.html">MuSync</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>MU-Sync cluster member and optional downstream head. Fit updates discipline the host's <a class="externaltype" title="inet.clock.model.SettableClock [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.clock.model.SettableClock.html">SettableClock</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceannavigation.NavigationPeer" href="ardora.applications.oceannavigation.NavigationPeer.html">NavigationPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A node with id 1 estimates its own state. Node 2 caches and echoes reports.</p>
 </td>
    </tr>
    <tr>

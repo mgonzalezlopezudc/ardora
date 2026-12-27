@@ -8,6 +8,11 @@ required environments in the shell that will run the examples. Record the
 versions and build mode with results. Optional visualization and analysis
 dependencies are needed only for the examples that call for them.
 
+For a first check, follow the :doc:`one-hop tutorial
+</tutorials/maritime/doc/index>` through Step 1. Confirm that the
+buoy receives all three readings before changing a radio model.
+If the run fails, start with the symptom below.
+
 .. list-table:: Troubleshooting order
    :header-rows: 1
 

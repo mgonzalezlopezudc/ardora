@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -739,15 +742,16 @@ supply a missing route or contact.</p>
 <td><p>Count admission, storage, expiry and distinct delivery independently.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Channel replay</p></td>
-<td><p>Endpoint bindings and time-indexed delay and complex gain.</p></td>
+<td><p>Endpoint bindings, linear power gain, delay and delay spread at each snapshot.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>, <a class="reference internal" href="../users-guide/channel-models.html"><span class="doc">20. Measured channels and propagation models</span></a>.</p></td>
 <td><p>Bind silent receivers too and check the snapshot used for each departure.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>For a 1,000 bit/s acoustic example the book sets both ends to 11,520 Hz
-centre frequency and 4,160 Hz bandwidth, and the medium to 1,500 m/s.
+<p>In the <a class="reference internal" href="../development/61.html"><span class="doc">one-packet trace</span></a> both ends use a
+bit rate of 1,000 bit/s. The interface defaults are 11,520 Hz
+centre frequency and 4,160 Hz bandwidth. The medium uses 1,500 m/s.
 Those are scenario settings, not universal ocean properties. Compare the
 resolved configuration of both runs before attributing a result to one
 changed parameter. The <a class="reference internal" href="../developers-guide/ch-maritime.html"><span class="doc">Maritime model architecture</span></a> explains

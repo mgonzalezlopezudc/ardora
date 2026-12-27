@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -752,14 +755,17 @@ If the sender sees no confirmation, can it conclude that the object
 failed to arrive?</p>
 </section>
 </section>
-<section id="when-can-the-sender-know-that-the-bundle-arrived">
-<h2>When can the sender know that the bundle arrived?<a class="headerlink" href="#when-can-the-sender-know-that-the-bundle-arrived" title="Link to this heading">¶</a></h2>
+<section id="what-can-the-sender-prove">
+<h2>What can the sender prove?<a class="headerlink" href="#what-can-the-sender-prove" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">Gap</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimeltp</span></code>. The Licklider Transmission
-Protocol (LTP) adapter sends one complete bundle at 2 s. The link closes
-at 2.05 s while the packet is in flight. The sink delivers the reading
-at 2.101 s. Its reception report has to wait until the link reopens
-at 8 s. Compare <code class="docutils literal notranslate"><span class="pre">deliveredAtNs</span></code> at the sink with <code class="docutils literal notranslate"><span class="pre">ltpConfirmedAt</span></code>
-in seconds at the sender.</p>
+Protocol (LTP) adapter sends a bundle at 2 s. The link closes at
+2.05 s while the packet is in flight. The sink delivers the reading
+at <strong>2.100888 s</strong>. The peer’s reception report waits for the link
+to reopen at 8 s and reaches the sender at <strong>8.100464 s</strong>.</p>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">deliveredAtNs</span></code> at the sink, in nanoseconds, with
+<code class="docutils literal notranslate"><span class="pre">ltpConfirmedAt</span></code> at the sender, in seconds. The report confirms
+reception of the LTP block at the peer. To prove that the destination
+application accepted the reading, we needed the sink’s own record.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">UnannouncedGap</span></code> the physical outage is identical. Without advance
 notice the sender keeps its timer running. It submits two more copies
 and never receives confirmation. The sink still delivers the reading
@@ -881,7 +887,7 @@ to choose the simplest model capable of answering a question.</p>
 <li><a class="reference internal" href="#when-two-successful-transfers-deliver-no-object">When two successful transfers deliver no object</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#when-can-the-sender-know-that-the-bundle-arrived">When can the sender know that the bundle arrived?</a></li>
+<li><a class="reference internal" href="#what-can-the-sender-prove">What can the sender prove?</a></li>
 <li><a class="reference internal" href="#which-bytes-does-ltp-repeat">Which bytes does LTP repeat?</a></li>
 <li><a class="reference internal" href="#close-the-two-rows-of-the-harbour-log">Close the two rows of the harbour log</a></li>
 <li><a class="reference internal" href="#part-vi-practical-work-account-for-every-reading">Part VI practical work — Account for every reading</a></li>

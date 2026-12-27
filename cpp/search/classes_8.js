@@ -11,10 +11,12 @@ var searchData=
   ['importedacousticpathloss_8',['ImportedAcousticPathLoss',['../classinet_1_1physicallayer_1_1ImportedAcousticPathLoss.html',1,'inet::physicallayer']]],
   ['importedacousticpropagation_9',['ImportedAcousticPropagation',['../classinet_1_1physicallayer_1_1ImportedAcousticPropagation.html',1,'inet::physicallayer']]],
   ['inductionpathloss_10',['InductionPathLoss',['../classinet_1_1physicallayer_1_1InductionPathLoss.html',1,'inet::physicallayer']]],
-  ['ipathloss_11',['IPathLoss',['../classIPathLoss.html',1,'']]],
-  ['ipnendpoint_12',['IpnEndpoint',['../structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}']]],
-  ['ireceptionpathloss_13',['IReceptionPathLoss',['../classIReceptionPathLoss.html',1,'']]],
-  ['isotropicscalarbackgroundnoise_14',['IsotropicScalarBackgroundNoise',['../classIsotropicScalarBackgroundNoise.html',1,'']]],
-  ['item_15',['Item',['../structinet_1_1MarineObservationBatch_1_1Item.html',1,'inet::MarineObservationBatch']]],
-  ['ivdesowntransmissionstate_16',['IVdesOwnTransmissionState',['../classinet_1_1physicallayer_1_1IVdesOwnTransmissionState.html',1,'inet::physicallayer']]]
+  ['interval_11',['Interval',['../structinet_1_1oceanmac_1_1Interval.html',1,'inet::oceanmac']]],
+  ['ioceanservice_12',['IOceanService',['../classinet_1_1IOceanService.html',1,'inet']]],
+  ['ipathloss_13',['IPathLoss',['../classIPathLoss.html',1,'']]],
+  ['ipnendpoint_14',['IpnEndpoint',['../structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}']]],
+  ['ireceptionpathloss_15',['IReceptionPathLoss',['../classIReceptionPathLoss.html',1,'']]],
+  ['isotropicscalarbackgroundnoise_16',['IsotropicScalarBackgroundNoise',['../classIsotropicScalarBackgroundNoise.html',1,'']]],
+  ['item_17',['Item',['../structinet_1_1MarineObservationBatch_1_1Item.html',1,'inet::MarineObservationBatch']]],
+  ['ivdesowntransmissionstate_18',['IVdesOwnTransmissionState',['../classinet_1_1physicallayer_1_1IVdesOwnTransmissionState.html',1,'inet::physicallayer']]]
 ];

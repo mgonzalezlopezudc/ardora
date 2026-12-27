@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -786,8 +789,9 @@ extinction. Which of the following links clears a 10 µW threshold?</p>
 <li><p>At 0.34 m⁻¹ multiply by <span class="math notranslate nohighlight">\(e^{-3.4}\)</span> to get <strong>8.81 µW</strong>.</p></li>
 </ul>
 <p>A change of less than 1 dB takes the second signal below threshold.
-In <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">Lab 1</span></a> two readings use
-light and one uses sound. Predict which one still reaches shore.</p>
+In the separate shore network in <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">Lab 1</span></a>, two readings use light and one
+uses sound. Raise extinction from 0.32 to 0.34 m⁻¹. Which reading
+should still reach shore?</p>
 <p>Test the two extinction coefficients with the receiver on the beam
 axis. Keep the 20° half angle fixed. Then reduce that angle and ask
 what would happen if the vehicle turned away. This calculation assumes
@@ -859,8 +863,10 @@ the projected area when the receiver tilts. Outside the permitted
 far field the model rejects the geometry. A zero there tells you
 the calculation is out of range, even if a real receiver at close
 quarters could detect light. For an optical link alone, run <code class="docutils literal notranslate"><span class="pre">Survey</span></code>
-in <code class="docutils literal notranslate"><span class="pre">examples/underwateroptical</span></code>. To compare energy use, try
-<code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> and <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code>.</p>
+in <code class="docutils literal notranslate"><span class="pre">examples/underwateroptical</span></code>. To compare delivered bytes, try
+<code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> and <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code>.
+An energy comparison also needs power consumption over the observation
+interval for each bearer.</p>
 <figure class="align-default" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwateroptical.png"><img alt="Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup." class="only-light" src="../../../_images/qtenv-underwateroptical.png" style="width: 78%;" />
 </a>

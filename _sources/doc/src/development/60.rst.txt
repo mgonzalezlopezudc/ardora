@@ -1,11 +1,16 @@
 60. The architecture of ARDORA
 ==============================
 
-A change in a simulator is an experiment on two systems, the model of the
-world and the software that executes it. This part follows an acoustic sensor
-report from an application to a receiver, then changes its access policy. Which module
-should decide whether to use the next slot? To find it, follow a
-packet from the application down to the transmitter.
+A sensor has a report ready at 3 s. We want it to skip the next
+transmission opportunity and wait until 6 s. We could delay the
+application, hold the packet at the interface or make sound travel
+more slowly. The receiver might see the same arrival time in all
+three experiments. Which change would actually test an access rule?
+
+In Part IX we will trace one packet, change the rule in :doc:`64`
+and test it with two senders in :doc:`70`. The other chapters
+examine decisions on either side of the access rule. Use them to
+decide which parts of the model to leave alone.
 
 A map for a contributor
 -----------------------
@@ -24,64 +29,46 @@ A report in ``examples/acousticnetwork/PointToPoint.ned`` travels from
 ``UdpBasicApp`` through IPv4 and ``wlan[0]`` to a shared
 ``AcousticRadioMedium``. The sink runs ``UdpSink``. The interface contains a
 queue, MAC and generic radio. The medium computes propagation and reception.
-The application owns the meaning of the report. The MAC owns access to the
-radio. The receiver decides whether a signal is decoded. No one component
-should silently perform all three jobs.
 
-The exercise
-------------
+Which module should change?
+---------------------------
 
-Take a report generated at 3 s. Slot boundaries fall at 2, 4,
-6 and 8 s. The existing slotted ALOHA reference attempts transmission
-with a configured probability at each boundary. With probability one
-it can send at 4 s. Our alternative permits only even slot indices,
-counting index zero at 2 s. The next eligible boundary is 6 s.
-Both policies must keep the same frame intact while it waits.
+Let slots begin at 2, 4, 6 and 8 s. Number them from zero.
+Slotted ALOHA with probability one uses the next available slot.
+Our teaching rule allows only even indices. That means slot 0
+at 2 s, slot 2 at 6 s, and so on. The index matters because
+**every** start time in this example is an even number of seconds.
 
-Draw the ownership boundary around the application, queue, MAC, radio
-and medium. Which should schedule the extra wait? A two-second delay in
-the channel would also postpone arrival, but would leave the sender's
-transmission and queue times unchanged. Use :doc:`61` to find the two
-timestamps that separate those explanations.
+* If the report is ready at 1 s, both policies start at 2 s.
+  This is the original ``SlottedAloha`` run in :doc:`61`.
+* If the report is ready at 3 s, ALOHA can use slot 1 at 4 s.
+  Our policy waits for slot 2 at 6 s. This is the comparison in
+  :doc:`64`. It reveals a difference the first run cannot show.
 
-A change traced across the architecture
----------------------------------------
+The application should still produce the second report at 3 s.
+The sound still travels 150 m in 0.1 s. Which module can keep the
+packet waiting without changing either of those facts?
 
-The downloadable extension in :doc:`64` shows how much infrastructure a small
-policy can reuse. It derives from ``AcousticSlottedMac`` and changes only the
-choice of eligible slot. The inherited base still holds the queued frame,
-coordinates the radio and cancels its timer on shutdown. A NED interface
-selects the new MAC while the network continues to use the same host, IP stack
-and medium. This boundary makes a controlled comparison possible. It does
-not imply that every policy can be implemented by changing one method. A
-protocol requiring acknowledgements or multiple outstanding frames needs a
-different ownership and state design.
+Follow the change into the code
+-------------------------------
 
-The extension, existing slotted ALOHA and existing TDMA are exercised with
-the same report at 3 s. The first and the TDMA reference start at 6 s, while
-ALOHA starts at 4 s. The difference is an access decision. None of those
-start times alone proves a packet was received. We check the sink as well.
-The comparison is explained in :doc:`64` and is a reference for the chapters
-on propagation, receivers, routing and testing.
+Hold the packet at the MAC. Check the application send time,
+the radio start time and the first arrival at the receiver. An
+application delay moves the first timestamp. A propagation delay
+changes the gap between the last two. The access rule changes the
+wait between application send and radio start.
 
-A useful reading order for any new feature follows the actual data rather
-than the directory tree. Find the parameter that selects it, follow the NED
-composition into the C++ implementation, and then find a test or example
-that observes the outcome. At each boundary ask who creates and deletes the
-message, which clock and units apply, and what happens when the component
-stops. Write down any assumption that comes from a selected configuration
-rather than from the component itself.
+The queue holds the packet until the MAC pulls it. The MAC then
+owns the waiting frame. When modifying the implementation, follow
+the actual packet objects through INET calls that transfer ownership
+or make copies.
 
-Exercise answer
----------------
-
-The application owns the report until it sends a packet into the network
-stack. The interface queue buffers the outgoing packet, and the MAC takes
-ownership when it pulls the packet. The radio handles transmission, while the
-medium and receiving radio determine the arrival and reception. These are
-logical responsibilities. Individual INET calls may transfer or duplicate
-specific packet objects, so verify ownership in the implementation when
-editing code.
+The extension derives from ``AcousticSlottedMac``. It changes which
+slot to schedule and inherits the code that holds the frame, controls
+the radio and cancels the timer on shutdown. The NED interface
+selects the new MAC. The host, IP stack and medium stay the same.
+A protocol that waits for acknowledgements would need additional
+state to remember which frames are still outstanding.
 
 Use the :doc:`architecture reference <../developers-guide/ch-maritime>`
 to locate the owner of each decision and the :doc:`API index <../api>`

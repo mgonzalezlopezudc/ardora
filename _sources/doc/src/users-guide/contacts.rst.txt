@@ -82,10 +82,12 @@ per minute. In the 50-minute gap it accumulates 5,000 bytes.
 
 A five-second window at 8,000 bit/s carries at most 5,000 bytes
 in that direction. One second spent establishing the link leaves
-4,000 bytes before headers and retries. At least 1,000 bytes must
+4,000 bytes before headers and retries, assuming the full rate is
+available for the remaining four seconds. At least 1,000 bytes must
 wait for the following visit. Over the whole hour the two visits
-offer up to 8,000 bytes for 6,000 bytes of new data. Even this apparent
-surplus cannot prevent a backlog after the long gap.
+offer up to 8,000 bytes for 6,000 bytes of new data if both have the
+same setup cost. Even this apparent surplus cannot prevent a backlog
+after the long gap.
 
 These are illustrative
 upper bounds. The contact schedule tells you when an agent may submit

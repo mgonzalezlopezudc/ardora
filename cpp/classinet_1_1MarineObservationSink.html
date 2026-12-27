@@ -104,7 +104,7 @@ Inheritance diagram for inet::MarineObservationSink:</div>
 <div class="dynheader">
 Collaboration diagram for inet::MarineObservationSink:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSink__coll__graph.svg" width="620" height="951"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSink__coll__graph.svg" width="911" height="1031"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -121,6 +121,7 @@ Protected Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:aab1aa9b9d13625b8d9f0b36670025b27" id="r_aab1aa9b9d13625b8d9f0b36670025b27"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab1aa9b9d13625b8d9f0b36670025b27">acceptSurvey</a> (const BytesChunk &amp;wire)</td></tr>
 <tr class="memitem:a71c4209c40a25d13d658c8a143c09f0c" id="r_a71c4209c40a25d13d658c8a143c09f0c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71c4209c40a25d13d658c8a143c09f0c">expireBatchHistory</a> (simtime_t now)</td></tr>
 <tr class="memitem:a1c2550d44da4db84374d44c403345c2a" id="r_a1c2550d44da4db84374d44c403345c2a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c2550d44da4db84374d44c403345c2a">acceptBatch</a> (const MarineObservationHeader &amp;header, const Ptr&lt; const BytesChunk &gt; &amp;bytes, simtime_t creationTime, std::vector&lt; <a class="el" href="structinet_1_1MarineObservationBatch_1_1Item.html">MarineObservationBatch::Item</a> &gt; &amp;acceptedItems)</td></tr>
 <tr class="memitem:a4801c8ab3938ba1b879b67300cf87e8e" id="r_a4801c8ab3938ba1b879b67300cf87e8e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4801c8ab3938ba1b879b67300cf87e8e">emitBatchItem</a> (uint32_t sourceId, const <a class="el" href="structinet_1_1MarineObservationBatch_1_1Item.html">MarineObservationBatch::Item</a> &amp;item)</td></tr>
@@ -149,6 +150,8 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:aad3817812f1c4719b1a645f7a920478c" id="r_aad3817812f1c4719b1a645f7a920478c"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad3817812f1c4719b1a645f7a920478c">malformed</a> = 0</td></tr>
 <tr class="memitem:a623c416a8b3e67a9ad33bc8fae9be78c" id="r_a623c416a8b3e67a9ad33bc8fae9be78c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a623c416a8b3e67a9ad33bc8fae9be78c">accepting</a> = false</td></tr>
 <tr class="memitem:a009af8d66f78245513bc8387bf148ed1" id="r_a009af8d66f78245513bc8387bf148ed1"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a009af8d66f78245513bc8387bf148ed1">readingUnit</a> = 1</td></tr>
+<tr class="memitem:ab4ca763a8d0fbb27bf3a34363307b836" id="r_ab4ca763a8d0fbb27bf3a34363307b836"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4ca763a8d0fbb27bf3a34363307b836">surveyRecords</a> = false</td></tr>
+<tr class="memitem:a593b478ae16e75e518e432018904dfef" id="r_a593b478ae16e75e518e432018904dfef"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1survey_1_1Ledger.html">survey::Ledger</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a593b478ae16e75e518e432018904dfef">surveyLedger</a></td></tr>
 <tr class="memitem:a4e3d72e2958cfe9077d2b9652dd56510" id="r_a4e3d72e2958cfe9077d2b9652dd56510"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e3d72e2958cfe9077d2b9652dd56510">numericPayload</a> = false</td></tr>
 <tr class="memitem:aa9fe2f8387234c96a1f01ba821f73b0b" id="r_aa9fe2f8387234c96a1f01ba821f73b0b"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9fe2f8387234c96a1f01ba821f73b0b">maxBatchItems</a> = 0</td></tr>
 <tr class="memitem:a675c56d86dd24a2bf802ee52667e16b3" id="r_a675c56d86dd24a2bf802ee52667e16b3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a675c56d86dd24a2bf802ee52667e16b3">maxOuterRecords</a> = 0</td></tr>
@@ -238,6 +241,31 @@ Protected Attributes</h2></td></tr>
           <td class="memname">void inet::MarineObservationSink::acceptObservation </td>
           <td>(</td>
           <td class="paramtype">Packet *</td>          <td class="paramname"><span class="paramname"><em>packet</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aab1aa9b9d13625b8d9f0b36670025b27" name="aab1aa9b9d13625b8d9f0b36670025b27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab1aa9b9d13625b8d9f0b36670025b27">&#9670;&#160;</a></span>acceptSurvey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::MarineObservationSink::acceptSurvey </td>
+          <td>(</td>
+          <td class="paramtype">const BytesChunk &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -985,6 +1013,50 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">UdpSocket inet::MarineObservationSink::socket</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a593b478ae16e75e518e432018904dfef" name="a593b478ae16e75e518e432018904dfef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a593b478ae16e75e518e432018904dfef">&#9670;&#160;</a></span>surveyLedger</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structinet_1_1survey_1_1Ledger.html">survey::Ledger</a> inet::MarineObservationSink::surveyLedger</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab4ca763a8d0fbb27bf3a34363307b836" name="ab4ca763a8d0fbb27bf3a34363307b836"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4ca763a8d0fbb27bf3a34363307b836">&#9670;&#160;</a></span>surveyRecords</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::MarineObservationSink::surveyRecords = false</td>
         </tr>
       </table>
   </td>

@@ -4,7 +4,7 @@
 A relay hears a packet but estimates that it lies just outside the forwarding
 corridor. Should it transmit? Geographic forwarding uses an estimated position
 to restrict who may relay. This can save transmissions, but a position error
-or a gap in eligible relays can block a usable radio path.
+or a gap in eligible relays can block a usable acoustic path.
 
 From position to a forwarding decision
 --------------------------------------
@@ -34,7 +34,7 @@ For estimated relay position :math:`\hat{\mathbf{p}}` and pipe radius
 
 For a vertical pipe, this becomes horizontal distance from its axis. A relay
 20 m off the axis is inside a 25 m pipe. An estimate of 25 m is on the
-boundary and 25.001 m is outside. The physical radio has not moved. A
+boundary and 25.001 m is outside. The relay has not moved. A
 millimetre boundary check verifies a rule, not millimetre positioning
 accuracy at sea.
 
@@ -107,7 +107,7 @@ The VBF edge estimate delivers all three readings. The outside estimate
 rejects all three despite the unchanged acoustic geometry. With DBR, the
 200 m estimated depth gives no upward progress and all three are rejected.
 Check the relay's received count, its position input and its forwarding
-counter before diagnosing an RF failure. See the :doc:`routing experiment
+counter before diagnosing an acoustic reception failure. See the :doc:`routing experiment
 </showcases/underwaterrouting/doc/index>` for the full control set.
 
 Exercises and sources

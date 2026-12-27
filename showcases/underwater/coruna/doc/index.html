@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -704,7 +707,7 @@ another seven seconds waiting for a radio slot.</p>
 the wait for a slot. Do the same for the next reading at <strong>0:44</strong>. At
 <strong>1:06</strong> the last packet goes to an unused port. Which of the three
 counters can still advance?</p>
-<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/64fcaa53d369d233eab5a20e080a15e2/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser
+<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/90bd9ae2c1ef35398202162ee02b877b/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser
 to pause on any event. The clock starts at 08:00 UTC. The buttons give
 minutes and seconds into the voyage, so <strong>04:46</strong> selects the sample
 taken at 286 s. The times beside it count from that sample. Select
@@ -912,7 +915,7 @@ It matches source bytes through each local handoff and checks radio
 state changes, slot searches, application delivery ages and completion
 results against the replay. It also checks the receiver track and each
 direct path against every grid cell they cross. Neither original GeoTIFF
-is needed for these checks. The <a class="reference download internal" download="" href="../../../../_downloads/59724483986b0c0712f193286806df43/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a>
+is needed for these checks. The <a class="reference download internal" download="" href="../../../../_downloads/fb5816c9ced857ebc6e3341108cb9e32/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a>
 describe how to reproduce the extract.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">replay.py</span></code> to refresh the embedded data after an intentional
 change. The video and Qtenv captures show an earlier run. For the

@@ -2,7 +2,8 @@ Appendix C. Coordinate systems and geographical calculations
 ============================================================
 
 Before calculating distance, write down the coordinate system, axis direction,
-units and datum for both endpoints. Latitude and longitude are angles. Subtracting degrees does not directly give a distance in metres.
+units and datum for both endpoints. Latitude and longitude are angles.
+Subtracting degrees does not directly give a distance in metres.
 
 .. list-table:: Choose the calculation
    :header-rows: 1

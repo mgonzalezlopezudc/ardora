@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['linkstatus_0',['LinkStatus',['../classinet_1_1physicallayer_1_1OpticalPathLoss.html#ae2223b0140a469a0c4b5522d61ab5aa0',1,'inet::physicallayer::OpticalPathLoss']]]
+  ['hold_0',['Hold',['../namespaceinet_1_1traffic.html#ab75738477a6d5ac955872baa02d19739',1,'inet::traffic']]]
 ];

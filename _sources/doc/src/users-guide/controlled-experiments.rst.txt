@@ -35,8 +35,9 @@ Write the comparison before collecting results
 -----------------------------------------------
 
 In ``SensorFleet`` each stationary instrument chooses a first report
-time between 1 and 5 s. It then offers ten 48-byte datagrams at 5 s
-intervals. A 60 s run gives the last report, offered by 50 s, at least
+time between 1 and 5 s. It then sends ten reports at 5 s intervals.
+Each carries 48 bytes of application data before UDP, IP and link headers.
+A 60 s run gives the last report, offered by 50 s, at least
 10 s to arrive. Count packets received at the buoy by the end of the
 run. Keep all 40 offered datagrams in the denominator, even if a
 radio still has work waiting.
@@ -109,6 +110,3 @@ your prediction. The :doc:`paired comparison <../researchers-guide/comparisons>`
 extends this design to other fleet sizes. First ask whether the
 channel in these carefully matched runs resembles a real site.
 That question leads to :doc:`measured-links`.
-
-For a worked comparison with multiple traffic patterns, follow
-:doc:`the paired comparisons <../researchers-guide/comparisons>`.

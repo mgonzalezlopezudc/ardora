@@ -1,6 +1,7 @@
 var classinet_1_1MarineObservationSource =
 [
     [ "Bearer", "structinet_1_1MarineObservationSource_1_1Bearer.html", "structinet_1_1MarineObservationSource_1_1Bearer" ],
+    [ "SurveyOffer", "structinet_1_1MarineObservationSource_1_1SurveyOffer.html", "structinet_1_1MarineObservationSource_1_1SurveyOffer" ],
     [ "Sample", "structinet_1_1MarineObservationSource_1_1Sample.html", "structinet_1_1MarineObservationSource_1_1Sample" ],
     [ "~MarineObservationSource", "classinet_1_1MarineObservationSource.html#af018e6139c0bbf4114952c355fbdf1bf", null ],
     [ "appendBatchSample", "classinet_1_1MarineObservationSource.html#a0593b29949f4194c65aea7a3a7b2a7e7", null ],
@@ -69,5 +70,6 @@ var classinet_1_1MarineObservationSource =
     [ "startTime", "classinet_1_1MarineObservationSource.html#a5cac0556faf4756a2d5d0b80f413e7ae", null ],
     [ "suppressed", "classinet_1_1MarineObservationSource.html#a14dfd0138d1121d6c9a01a8d28e613dc", null ],
     [ "suppressedByCap", "classinet_1_1MarineObservationSource.html#abb21139da58974c60a1335b285b588d7", null ],
+    [ "surveyOffers", "classinet_1_1MarineObservationSource.html#ab7637389940b6f0e643fd3e3a4013875", null ],
     [ "threshold", "classinet_1_1MarineObservationSource.html#adf96e7cb7e66ad6788ab36ef387ca037", null ]
 ];

@@ -51,8 +51,9 @@ Connecting a ranging system in ARDORA
 A relay running VBF needs a position in the same frame as the
 source and sink. You can supply the distances in two ways.
 
-* Replay ranges from XML in ``examples/syntheticacousticranging`` to
-  check the estimated position without waiting for radio replies.
+* Replay the XML ranges in ``examples/syntheticacousticranging``.
+  The replay produces ranges only. Follow its README to pass the
+  results to ``compare_range_fixtures.py`` for the position check.
 * For live ranging, the initiator queries one anchor at a time. If an
   anchor fails to reply, the initiator waits for a timeout. Earlier
   measurements keep aging during that wait.
@@ -68,6 +69,11 @@ how closely the estimated position fits the distances.
 An adapter passes the result to :ned:`UnderwaterDbr` or
 :ned:`UnderwaterForwarder`. If a relay stays silent, check whether the
 estimator published a usable position before inspecting the forwarding rule.
+
+The next three snippets illustrate a node named ``requester``
+in a small test tank. They show how the modules fit together.
+The live experiment later in the chapter uses ``relay`` and
+different anchor coordinates.
 
 Start with one anchor. In the first row of ``anchorList``, ``2,a,1``
 tells the requester to call responder 2, label its range ``a`` and use
@@ -186,8 +192,10 @@ lines tell the forwarder to read depth from the adapter in the
 cannot fall back to a configured depth.
 
 In run 0, reading 0 reaches the relay before the first fix at 2.562 s.
-A ranging request times out at 5.743 s. The relay loses its fix until
-8.215 s, so it also misses reading 2. See the
+At 5.743 s a request times out. The estimator immediately replaces
+the earlier range for that anchor with an invalid measurement.
+It does not wait for the old range to reach the 5 s age limit.
+The relay has no usable fix until 8.215 s, so it misses reading 2. See the
 :doc:`ranging trace </showcases/underwaterranging/doc/index>` to follow
 the timeout and recovery on separate data and ranging channels.
 
@@ -207,7 +215,7 @@ Which arrival first gives the relay enough information to act?
 Follow the first two anchor exchanges in ``DbrLive``. The first
 valid fix arrives at 2.562 s. Compare observations 0 and 1. The
 clip covers the opening of the run. The :doc:`complete trace
-</showcases/maritime/navigation>` accounts for all four observations.
+</showcases/underwaterranging/doc/index>` accounts for all four observations.
 Only 1 and 3 arrive. For each decision, check both the availability
 of a fix and the estimated depth advantage.
 

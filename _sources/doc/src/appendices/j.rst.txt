@@ -16,8 +16,10 @@ At 1,500 m/s the explorer's 25 m and 3,000 m paths take approximately
 horizontal separation and 15 m height difference. The reported mean
 end-to-end delays are **0.2055 s** near and **2.1888 s** far. These include
 more than travel time. The explorer uses 12 kHz while Step 1 uses 11.52 kHz,
-so match other radio settings before comparing power. At the far distance
-the chosen −80 dBm sensitivity rejects all three frames.
+so match other radio settings before comparing power. The far delay above comes
+from the successful run. In the separate cutoff run at the same
+distance, −80 dBm sensitivity rejects all three frames. There is
+then no delivery delay to average.
 
 At 10 m the ratio of optical powers for extinction coefficients 0.60 and
 0.10 m⁻¹ is :math:`e^{-5}\approx0.00674`, with all other geometry held
@@ -49,8 +51,8 @@ In the first round, each sender detects two contenders. The draws are
 five, six and one skipped slots. The last sender tries again at 3 s and
 starts data at 3.105 s. Equal draws can still cause later contention.
 At the calculator defaults each 100-byte burst occupies 0.08 s
-at 10 kbit/s. Five independent sources with 0.15 starts per second
-each give a load of :math:`G=5(0.15)(0.08)=0.06`. At least one
+at 10 kbit/s. Five independent Poisson sources averaging 0.15 starts
+per second each give a load of :math:`G=5(0.15)(0.08)=0.06`. At least one
 competing start falls in the vulnerable interval with probability
 :math:`1-e^{-2G}=0.113`, about **11.3%**. Synchronized reports
 violate the independent-start assumption.
@@ -101,7 +103,8 @@ Chapter 49. The monitoring mission
 -----------------------------------
 
 For the :doc:`complete mission <../users-guide/monitoring-mission>`,
-choose the hybrid design under the stated 34 s trial requirements. Both
+use the installed optical link for the first three fixed reports.
+Both runs power both modems for the 34 s trial. Both
 designs deliver four distinct readings per source. Only hybrid meets the
 fixed sensor's 8 J budget, using 7.01 J versus 12.31 J for acoustic only.
 Vehicle and buoy energy are 10.47 J and 3.79 J for hybrid, compared with

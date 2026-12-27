@@ -96,6 +96,8 @@ $(function(){initNavTree('AcousticMultipath_8cc.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;complex&gt;</code><br />
+<code>#include &lt;fstream&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="AcousticPathLoss_8h_source.html">ardora/physicallayer/wireless/acoustic/AcousticPathLoss.h</a>&quot;</code><br />
 <code>#include &quot;inet/common/math/Functions.h&quot;</code><br />
@@ -109,7 +111,7 @@ $(function(){initNavTree('AcousticMultipath_8cc.html','',''); });
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for AcousticMultipath.cc:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="AcousticMultipath_8cc__incl.svg" width="2427" height="310"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="AcousticMultipath_8cc__incl.svg" width="2624" height="310"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -118,6 +120,7 @@ Classes</h2></td></tr>
 <tr class="memitem:inet_3A_3Aphysicallayer_3A_3Aanonymous_5Fnamespace_7BAcousticMultipath_2Ecc_7D_3A_3AMultipathArrival" id="r_inet_3A_3Aphysicallayer_3A_3Aanonymous_5Fnamespace_7BAcousticMultipath_2Ecc_7D_3A_3AMultipathArrival"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html">inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::MultipathArrival</a></td></tr>
 <tr class="memitem:inet_3A_3Aphysicallayer_3A_3AAcousticMultipathAnalogModel" id="r_inet_3A_3Aphysicallayer_3A_3AAcousticMultipathAnalogModel"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1physicallayer_1_1AcousticMultipathAnalogModel.html">inet::physicallayer::AcousticMultipathAnalogModel</a></td></tr>
 <tr class="memitem:inet_3A_3Aphysicallayer_3A_3AAcousticMultipathPropagation" id="r_inet_3A_3Aphysicallayer_3A_3AAcousticMultipathPropagation"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1physicallayer_1_1AcousticMultipathPropagation.html">inet::physicallayer::AcousticMultipathPropagation</a></td></tr>
+<tr class="memitem:inet_3A_3Aphysicallayer_3A_3AAcousticMultipathPropagation_3A_3AReplayFrame" id="r_inet_3A_3Aphysicallayer_3A_3AAcousticMultipathPropagation_3A_3AReplayFrame"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1physicallayer_1_1AcousticMultipathPropagation_1_1ReplayFrame.html">inet::physicallayer::AcousticMultipathPropagation::ReplayFrame</a></td></tr>
 <tr class="memitem:inet_3A_3Aphysicallayer_3A_3AAcousticMultipathMeasurement" id="r_inet_3A_3Aphysicallayer_3A_3AAcousticMultipathMeasurement"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1physicallayer_1_1AcousticMultipathMeasurement.html">inet::physicallayer::AcousticMultipathMeasurement</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>

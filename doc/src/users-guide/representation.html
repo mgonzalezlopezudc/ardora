@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -768,7 +771,8 @@ and age limits for individual items alongside the batch count.</p>
 samples once a second from 1 through 6 s. The temperatures are 10,
 10.4, 11, 11, 10.5 and 12 °C. With a one-degree threshold, mark every
 sample that differs by at least one degree from the last report.
-Keep the first sample. Predict how many rows the laboratory will see.</p>
+Keep the first sample. Predict how many distinct readings the
+laboratory will receive.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/maritimegateway
 <span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>NumericEverySample<span class="w"> </span>NumericThreshold<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -779,6 +783,14 @@ Keep the first sample. Predict how many rows the laboratory will see.</p>
 <span class="k">done</span>
 </pre></div>
 </div>
+<p>Read the <code class="docutils literal notranslate"><span class="pre">sent</span></code> and <code class="docutils literal notranslate"><span class="pre">received</span></code> rows separately. The CSV also
+includes source metadata. Counting every row would count events
+at both ends of a transfer.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">NumericThreshold</span></code>, number the six samples from zero. The
+selected samples have indices <strong>0, 2 and 5</strong> in the numeric payload.
+Only generated reports consume a header sequence number, so their
+sequences are <strong>0, 1 and 2</strong>. A gap between sample indices can
+therefore occur even when the network delivers every report.</p>
 <p>With every sample enabled, six records reach shore. Under the threshold
 rule the source sends at <strong>1, 3 and 6 s</strong>. Three readings are suppressed
 and the other three reach shore. Counting against six samples gives 50%

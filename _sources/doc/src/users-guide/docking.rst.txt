@@ -13,10 +13,11 @@ the site is feasible. A real decision must add waiting, communication,
 charging losses and the energy required to reach a dock.
 
 To see the last distinction, compare these runs with the same initial
-battery and berth geometry.
+battery and berth geometry. From the activated project root run
 
 .. code-block:: bash
 
+   cd showcases/maritimecooperation
    results=$(mktemp -d)
    echo "$results"
    for cfg in Docking DockingLostConfirmation DockingCrashCharging; do
@@ -74,7 +75,7 @@ When does charging start?
    :alt: A vehicle requests a berth, travels to it, confirms arrival and releases the dock.
 
 Pause when the grant reaches the vehicle at **0.919 s**. Has a
-joule crossed the connector? The dock waits for confirmation until
+joule crossed the connector? The vehicle receives the dock’s confirmation at
 **6.855 s**. Crediting 8 W from the grant would invent almost
 47.5 J before service begins. Compare that with the 48 J actually
 supplied over six seconds. The :doc:`charging replay
@@ -105,7 +106,9 @@ occasions. Does an available position have to be accurate?
 
 In the :doc:`autonomous survey </tutorials/maritime/doc/autonomous-survey>`
 mark each declared arrival on the estimated track. At the same instant,
-mark the simulated position and draw the site's tolerance circle.
+mark the simulated position. Compare its **3D distance** to the
+target with the tolerance. A point inside the circle on a chart
+can still be too far above or below the site.
 Only the evaluator may use that second mark to score the visit.
 A controller that declares four arrivals can reach just one site
 within tolerance. Record the sites reached, the return outcome and

@@ -28,10 +28,11 @@ communication from the beginning. You can work through the calculations
 on paper. For the experiments, check the :doc:`build options <COMPATIBILITY>`
 and :doc:`install ARDORA <install>`.
 
-Parts I–VII form a complete course. Keep a log of your predictions
-and measurements for :doc:`the monitoring mission <doc/src/users-guide/monitoring-mission>`.
-In Part VIII, use those methods to :doc:`run a harbour
-<doc/src/systems/50>` and design an observatory. Part IX takes you
+Parts I–VII lead to :doc:`the monitoring mission
+<doc/src/users-guide/monitoring-mission>`. For each experiment, write
+down what you expect, which node could observe it and what you
+actually measured. In Part VIII, use that record to :doc:`explain
+a gap in a harbour track <doc/src/systems/50>` and design an observatory. Part IX takes you
 :doc:`inside ARDORA <doc/src/development/60>` to implement and test
 a new access rule.
 

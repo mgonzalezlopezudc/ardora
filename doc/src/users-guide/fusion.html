@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -736,13 +739,19 @@ of sight.</p>
 uses three settings together.</p>
 <ol class="arabic simple">
 <li><p>On <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a>, <code class="docutils literal notranslate"><span class="pre">timestampAtMidpoint</span> <span class="pre">=</span> <span class="pre">true</span></code>
-dates the range halfway between the start of the request and the
-start of the returning reply.</p></li>
+dates the range halfway between the <strong>start</strong> of request
+transmission and the arrival of the first reply bit at the
+requester. This timestamp places the measurement on the track.
+For distance, the round-trip interval instead begins at the
+<strong>end</strong> of request transmission, as in <a class="reference internal" href="ranging.html"><span class="doc">30. Acoustic ranging</span></a>.</p></li>
 <li><p>On <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>, <code class="docutils literal notranslate"><span class="pre">motionCompensation</span> <span class="pre">=</span> <span class="pre">true</span></code>
 accounts for movement between measurements. The estimator uses the
 simulated mobility model to estimate that displacement.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">deadReckoningFusion</span> <span class="pre">=</span> <span class="pre">true</span></code>, the estimator can combine a new
-fix with the previous valid fix advanced by the estimated motion.</p></li>
+fix with the previous valid fix advanced by the estimated motion.
+Advancing a known position this way is <strong>dead reckoning</strong>.
+Here <code class="docutils literal notranslate"><span class="pre">drFusionAlpha</span> <span class="pre">=</span> <span class="pre">0.85</span></code> gives the new fix 85% of the weight
+and the advanced position 15% when both are available.</p></li>
 </ol>
 <p>Connect <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a> to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>
 and set <code class="docutils literal notranslate"><span class="pre">useLivePosition</span> <span class="pre">=</span> <span class="pre">true</span></code> on the forwarder. Hop-by-hop vector

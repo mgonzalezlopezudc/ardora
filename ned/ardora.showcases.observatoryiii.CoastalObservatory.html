@@ -1,0 +1,400 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>CoastalObservatory</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">CoastalObservatory</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_observatoryiii">ardora.showcases.observatoryiii</a></p>
+<h2 class="comptitle" style="float: left;">CoastalObservatory</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.observatoryiii.CoastalObservatory-type.png" width="800" height="461" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.applications.observatoryfleet.CoastalStudy.html" title="manager : CoastalStudy
+
+Source:
+manager: CoastalStudy {
+    @display(&quot;p=70,65;i=block/control&quot;);
+}" alt="manager : CoastalStudy
+
+Source:
+manager: CoastalStudy {
+    @display(&quot;p=70,65;i=block/control&quot;);
+}" coords="31,76,93,141">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="satellite : SurveyEndpoint
+
+Source:
+satellite: SurveyEndpoint {
+    @display(&quot;p=295,65;i=device/satellite&quot;);
+}" alt="satellite : SurveyEndpoint
+
+Source:
+satellite: SurveyEndpoint {
+    @display(&quot;p=295,65;i=device/satellite&quot;);
+}" coords="231,87,284,130">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="ground : SurveyEndpoint
+
+Source:
+ground: SurveyEndpoint {
+    @display(&quot;p=510,65;i=device/antennatower&quot;);
+}" alt="ground : SurveyEndpoint
+
+Source:
+ground: SurveyEndpoint {
+    @display(&quot;p=510,65;i=device/antennatower&quot;);
+}" coords="418,76,469,141">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="shore : SurveyEndpoint
+
+Source:
+shore: SurveyEndpoint {
+    @display(&quot;p=820,65;i=device/server&quot;);
+}" alt="shore : SurveyEndpoint
+
+Source:
+shore: SurveyEndpoint {
+    @display(&quot;p=820,65;i=device/server&quot;);
+}" coords="692,77,731,140">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="gateway[gateways] : SurveyEndpoint
+
+Source:
+gateway[gateways]: SurveyEndpoint {
+    @display(&quot;p=190,170,row,160;i=device/accesspoint&quot;);
+}" alt="gateway[gateways] : SurveyEndpoint
+
+Source:
+gateway[gateways]: SurveyEndpoint {
+    @display(&quot;p=190,170,row,160;i=device/accesspoint&quot;);
+}" coords="101,172,232,228">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="dock[docks] : SurveyEndpoint
+
+Source:
+dock[docks]: SurveyEndpoint {
+    @display(&quot;p=580,170,row,100;i=block/plug&quot;);
+}" alt="dock[docks] : SurveyEndpoint
+
+Source:
+dock[docks]: SurveyEndpoint {
+    @display(&quot;p=580,170,row,100;i=block/plug&quot;);
+}" coords="463,167,546,232">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="auv[vehicles] : SurveyEndpoint
+
+Source:
+auv[vehicles]: SurveyEndpoint {
+    @display(&quot;p=100,260,row,95;i=vehicle/ship&quot;);
+}" alt="auv[vehicles] : SurveyEndpoint
+
+Source:
+auv[vehicles]: SurveyEndpoint {
+    @display(&quot;p=100,260,row,95;i=vehicle/ship&quot;);
+}" coords="44,245,132,310">
+<area shape="rect" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" title="site[sites] : SurveyEndpoint
+
+Source:
+site[sites]: SurveyEndpoint {
+    @display(&quot;p=55,360,m,16,54,65;i=block/sensor,is&quot;);
+}" alt="site[sites] : SurveyEndpoint
+
+Source:
+site[sites]: SurveyEndpoint {
+    @display(&quot;p=55,360,m,16,54,65;i=block/sensor,is&quot;);
+}" coords="17,331,82,396">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.observatoryiii.CoastalObservatory-usage.png" width="266" height="114" usemap="#ardora.showcases.observatoryiii.CoastalObservatory-usage"/>
+<map id="ardora.showcases.observatoryiii.CoastalObservatory-usage" name="ardora.showcases.observatoryiii.CoastalObservatory-usage">
+<area shape="rect" id="node1" href="ardora.showcases.observatoryiii.CoastalObservatory.html" target="_parent" title="Network CoastalObservatory" alt="" coords="53,6,204,33"/>
+<area shape="rect" id="node2" href="ardora.applications.observatoryfleet.CoastalStudy.html" target="_parent" title="Simple Module CoastalStudy" alt="" coords="6,81,113,109"/>
+<area shape="rect" id="node3" href="ardora.applications.observatoryfleet.SurveyEndpoint.html" target="_parent" title="Simple Module SurveyEndpoint" alt="" coords="138,81,261,109"/>
+</map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>sites</td>
+      <td>int</td>
+      <td>32</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>vehicles</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>gateways</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>docks</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=920,480</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.trial</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.hours</td>
+      <td>int</td>
+      <td>24</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.route</td>
+      <td>int</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.policy</td>
+      <td>string</td>
+      <td>"auction"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.sampling</td>
+      <td>string</td>
+      <td>"threshold"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.scenario</td>
+      <td>string</td>
+      <td>"faults"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.bearer</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.outputPath</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.detailed</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.fast</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.loss</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.overhead</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.delay</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatoryfleet.CoastalStudy" href="ardora.applications.observatoryfleet.CoastalStudy.html">manager</a>.energy</td>
+      <td>double</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">CoastalObservatory</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sites</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">32</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">vehicles</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">gateways</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">docks</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=920,480&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">manager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">CoastalStudy</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=70,65;i=block/control&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">satellite</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,65;i=device/satellite&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">ground</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=510,65;i=device/antennatower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=820,65;i=device/server&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">gateway</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">gateways</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=190,170,row,160;i=device/accesspoint&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">dock</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">docks</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=580,170,row,100;i=block/plug&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">auv</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vehicles</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,260,row,95;i=vehicle/ship&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">site</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">sites</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">SurveyEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=55,360,m,16,54,65;i=block/sensor,is&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+}
+</span></pre>
+File: <a href="showcases-observatoryiii-CoastalObservatory.ned.html">showcases/observatoryiii/CoastalObservatory.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

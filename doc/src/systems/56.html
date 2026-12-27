@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,17 +699,17 @@
         <article role="main" id="furo-main-content">
           <section id="energy-management-and-underwater-charging-infrastructure">
 <h1>56. Energy management and underwater charging infrastructure<a class="headerlink" href="#energy-management-and-underwater-charging-infrastructure" title="Link to this heading">¶</a></h1>
-<p>A charging dock is useful only if a vehicle can reach it, obtain the
-berth, and leave with enough energy for the remaining mission. Budget the
-entire interval, including propulsion, hotel load, radio and reserve.
-Energy at simulation end can differ from energy at return because the
-vehicle continues consuming power after it arrives.</p>
-<p>The shared-dock study begins one vehicle at 30 J. In <code class="docutils literal notranslate"><span class="pre">EnergyMission</span></code> it
-plans a detour, gets permission and draws 8 W for 6 s: 48 J is supplied.
-The documented end-of-run battery is 16.624 J, versus 18.410 J at return.
-The unaware control depletes its battery. Starting at 70 J instead removes
-the charging stop in the separate sufficient-energy case. These numbers
-belong to this deterministic model and its chosen loads.</p>
+<p>A vehicle leaves with 30 J, receives 48 J at a dock and returns
+home with 18.410 J. Where did the other 59.590 J go?</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">EnergyMission</span></code> the battery powers propulsion, the radio and
+the <strong>hotel load</strong>, the equipment that keeps the vehicle running
+even when it is stationary. Charging supplies 8 W for 6 s. The
+vehicle continues drawing power after it gets home, so its final
+reading is only 16.624 J. Always attach a time to a battery reading.</p>
+<p>Predict how the mission changes if the vehicle skips the dock.
+The controller that ignores its energy budget runs out of charge
+with 30 J initially. In a separate run, starting with 70 J lets
+the vehicle finish without charging.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/energy-shared-dock-comparison.svg"><img alt="Battery energy at the end of three energy mission configurations." src="../../../_images/energy-shared-dock-comparison.svg" style="width: 756px;" />
 </a>
@@ -717,20 +720,23 @@ joules. A successful berth is a communication and scheduling outcome.</span><a c
 </figure>
 <section id="budget-the-whole-mission">
 <h2>Budget the whole mission<a class="headerlink" href="#budget-the-whole-mission" title="Link to this heading">¶</a></h2>
-<p>The energy balance is initial stored energy plus energy received minus
-energy consumed. A simple estimate sums power multiplied by time for each
-operating state. For a returning vehicle, first calculate the travel time
-and load on the route from the dock to home. Add a reserve for uncertainty
-and a margin required by the mission. The target must remain below usable
-battery capacity and the vehicle must still have enough energy to reach
-the dock in the first place.</p>
-<p>In the worked case, the 48 J supplied at the dock is not the final
-battery energy. The battery also powers movement, hotel services and the
-radio during the run. The controller’s berth permission matters because
-physical proximity does not itself imply that charging has started. A
-lost grant or confirmation can make an otherwise feasible energy plan
-fail. A shared berth also creates a queue, so one vehicle’s reservation can
-delay another vehicle that has a smaller reserve.</p>
+<p>Run the same calculation at two instants in <code class="docutils literal notranslate"><span class="pre">EnergyMission</span></code>.</p>
+<ul class="simple">
+<li><p>At <strong>32.855 s</strong> the vehicle reaches home. Its equipment has
+drawn 30 + 48 − 18.410 = <strong>59.590 J</strong>.</p></li>
+<li><p>At <strong>40 s</strong> the simulation stops. Total consumption has risen
+to 30 + 48 − 16.624 = <strong>61.376 J</strong>. The difference, 1.786 J,
+was spent after the return.</p></li>
+</ul>
+<p>When planning a journey, do the calculation in the opposite
+direction. Start with the energy you want left at home and add
+what the return trip will consume. That gives the minimum battery
+level at departure from the dock. Check that the battery can hold
+that much. Then check whether the vehicle can reach the berth
+and wait for its turn on its initial charge.</p>
+<p>A reservation alone supplies no energy. The dock confirms arrival
+before charging starts. Compare the lost confirmation in
+<a class="reference internal" href="../users-guide/docking.html"><span class="doc">36. Energy management, rendezvous and docking</span></a> with the successful detour here.</p>
 <p>The autonomous observatory includes a separate charging sensitivity based
 on selected points digitized from a published tank experiment. Its model
 uses a constant operating point and omits alignment, charging taper and

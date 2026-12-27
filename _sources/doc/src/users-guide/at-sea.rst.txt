@@ -96,8 +96,8 @@ line or **slant range** is :math:`\sqrt{20^2 + 15^2} = 25` m.
 At 1,500 m/s the 25 m path takes 16.7 ms. Moving the buoy overhead
 reduces the travel time to 10 ms, a saving of 6.7 ms. This straight-line
 estimate does not account for sound bending as its speed changes with
-depth or for reflected paths. The :doc:`acoustic link chapter
-<ch-acoustic>` explains those models.
+depth. See :doc:`water-column` for bending and :doc:`multipath`
+for reflected paths.
 
 Will enough signal reach the receiver?
 --------------------------------------

@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -737,9 +740,10 @@ time since the last valid position.</p>
 <h3>Which equipment is on board?<a class="headerlink" href="#which-equipment-is-on-board" title="Link to this heading">¶</a></h3>
 <p>Think of a <strong>transponder</strong> as the ship’s automatic reporting station.
 A Class A station sends regular position reports. The Class B stations
-in the examples use one of two access methods. A Class B SO station
-plans its slots with its neighbours in mind. A Class B CS station
-listens for a clear opportunity before sending. These labels describe
+in the examples use one of two access methods. A Class B <strong>SO</strong> (self-organizing)
+station plans its slots with its neighbours in mind. A Class B
+<strong>CS</strong> (carrier-sense) station listens for a clear opportunity
+before sending. These labels describe
 the equipment and its access rules. The same hull can appear in
 different runs with different equipment.</p>
 <p>A position report has two audiences. The navigator needs the fix,
@@ -787,6 +791,11 @@ which it last heard that vessel. For two vessels, it uses their common
 channel or the channel of the only vessel it heard. The station falls back
 to the configured channel for broadcasts, for targets it has never heard
 and for pairs last heard on different channels.</p>
+<p>In time division multiple access (TDMA), stations take turns.
+Each minute on one AIS channel contains 2,250 transmission
+opportunities called <strong>slots</strong>. Each lasts about 26.667 ms.
+A request specifying a reply 40 slots later therefore gives
+the vessel about 1.067 s.</p>
 <p>A shore station can send a Message 15 interrogation using the same XML
 interface. Payload <code class="docutils literal notranslate"><span class="pre">3c004b59103a2ca3a52028</span></code> asks vessel 244001001
 for Message 18 at an offset of 40 slots. The response uses the poll
@@ -814,15 +823,18 @@ four AIS six-bit characters. The request ID links the call to
 <code class="docutils literal notranslate"><span class="pre">broadcastCompleted</span></code>. A successful result confirms local transmission.
 A receiving application gets the text through <code class="docutils literal notranslate"><span class="pre">safetyBroadcastReceived</span></code>.</p>
 <p>The access methods and the slot duration are explained in
-<a class="reference internal" href="ais-access.html"><span class="doc">9. Sharing the AIS channel</span></a>. The following choices apply to the ARDORA model.</p>
+<a class="reference internal" href="ais-access.html"><span class="doc">9. Sharing the AIS channel</span></a>. In brief, random access chooses an opportunity from
+a local slot map, while a reservation announces future use to other
+stations. The following choices apply to the ARDORA model.</p>
 <ul class="simple">
-<li><p>A mobile station normally uses <strong>RATDMA</strong>. It chooses up to three
+<li><p>A mobile station normally uses random access TDMA (<strong>RATDMA</strong>). It chooses up to three
 consecutive slots. The MAC setting <code class="docutils literal notranslate"><span class="pre">preferReservedBroadcastAccess</span></code>
 defaults to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
 <li><p>Set <code class="docutils literal notranslate"><span class="pre">preferReservedBroadcastAccess</span> <span class="pre">=</span> <span class="pre">true</span></code> to use a reservation.
-A mobile station can announce a later <strong>ITDMA</strong> burst in a suitable
-position report. A shore station can use a <strong>FATDMA</strong> block it has
-already advertised, with up to five consecutive slots.</p></li>
+With incremental TDMA (<strong>ITDMA</strong>), a mobile station announces a
+later burst in a suitable position report. With fixed TDMA
+(<strong>FATDMA</strong>), a shore station uses a block it has already
+advertised, with up to five consecutive slots.</p></li>
 <li><p>On a Class B carrier-sense vessel, set <code class="docutils literal notranslate"><span class="pre">mac.receiveBinaryBroadcasts</span> <span class="pre">=</span> <span class="pre">true</span></code>
 to deliver single-slot binary broadcasts to applications. This is off
 by default. A bound application can receive single-slot safety broadcasts
@@ -851,7 +863,10 @@ the sender handed the message to the radio. To verify delivery, look for
 <p>In the <a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html"><span class="doc">A Coruña approach</span></a>,
 compare <code class="docutils literal notranslate"><span class="pre">Arrival</span></code> with <code class="docutils literal notranslate"><span class="pre">HarbourReports</span></code> in <code class="docutils literal notranslate"><span class="pre">harbour.ini</span></code>. The
 ship and shore still exchange berth messages. The shore application
-also submits two kinds of AIS report.</p>
+also submits three kinds of AIS report. The entrance buoy is an
+<strong>aid to navigation</strong>, a mark that helps a crew find the channel.
+Its off-position flag tells listeners whether it has moved away
+from its assigned location.</p>
 <ul class="simple">
 <li><p><strong>Weather and water level</strong> travel in Message 8. The identifiers
 DAC 1 and FI 31 tell the ship how to read the next 38 bytes.
@@ -862,6 +877,10 @@ keeps −35 cm because its measurement time is later.</p></li>
 The MAC adds the common 38-bit header. In <code class="docutils literal notranslate"><span class="pre">aidReceived</span></code>, inspect
 the UTC second before interpreting the off-position flag. The
 entrance buoy reports 60 (unknown), then 59 (usable).</p></li>
+<li><p><strong>Safety text</strong> travels in Message 14. At 210 s shore sends
+<code class="docutils literal notranslate"><span class="pre">ENTRANCE</span> <span class="pre">BUOY</span> <span class="pre">OFF</span> <span class="pre">POSITION</span></code>. A crew can read that sentence,
+but it has no identifier for cancelling the separate navigational
+warning in <a class="reference internal" href="maritime-services.html"><span class="doc">12. Maritime information services and navigational warnings</span></a>.</p></li>
 </ul>
 <p>Try <code class="docutils literal notranslate"><span class="pre">MissedCancellation</span></code>. When the mark returns, its next position
 report changes the aid display. The separate navigational warning
@@ -916,15 +935,17 @@ Suppose a valid fix arrives at 10 s and the position in the report
 at 20 s is marked unavailable. At 25 s the station last heard from
 the ship five seconds ago, but its last usable position is already
 15 seconds old. The tracker ages those observations separately.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">predictionMode</span> <span class="pre">=</span> <span class="pre">&quot;constantVelocity&quot;</span></code>, take the last valid
-position at time <span class="math notranslate nohighlight">\(t_0\)</span>. Form the velocity vector from the
-reported speed and course over ground. Up to the prediction horizon
-the tracker projects that position forward by</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">predictionMode</span> <span class="pre">=</span> <span class="pre">&quot;constantVelocity&quot;</span></code>. Here <span class="math notranslate nohighlight">\(t_0\)</span> is
+when the station <strong>received</strong> the last usable position. Time spent
+in transit is absent from the tracker’s age. The tracker follows
+a path on a sphere using the reported speed and initial course over
+ground. For a short leg you can approximate that calculation in local
+east and north coordinates using velocity <span class="math notranslate nohighlight">\(\mathbf{v}\)</span>.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\hat{\mathbf{p}}(t) = \mathbf{p}(t_0) + \mathbf{v}(t_0)\,(t - t_0)\]</div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">TrackedOpposingTraffic</span></code> showcase visualizes both the shore station’s
+<p>In <code class="docutils literal notranslate"><span class="pre">showcases/ais/vesselmobility</span></code>, <code class="docutils literal notranslate"><span class="pre">TrackedOpposingTraffic</span></code> shows both the shore station’s
 observed positions and its constant-velocity predictions.</p>
 </section>
 <section id="antenna-mast-offsets-and-over-water-propagation">
@@ -989,7 +1010,8 @@ scenario manifest for the time window to analyse.</p></li>
 <li><p><strong>Export NMEA 0183 sentences.</strong> In <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> run
 <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--debug</span> <span class="pre">-u</span> <span class="pre">Cmdenv</span> <span class="pre">-c</span> <span class="pre">NmeaHarbor</span></code> to write <code class="docutils literal notranslate"><span class="pre">shore.nmea</span></code>.
 The recorder writes decoded incoming reports as <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> sentences.
-It uses <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> for messages the station itself submits to the MAC.
+It uses <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> for the station’s own reports when its MAC hands
+them to the radio.
 It omits unverified bands and channels outside AIS 1 and AIS 2.
 For live UDP output on Linux, see the loopback example below.</p></li>
 <li><p><strong>Compare receivers.</strong> The exporter in <code class="docutils literal notranslate"><span class="pre">showcases/ais/analysis</span></code> writes
@@ -1018,8 +1040,9 @@ controller can respond to the same report with a new heading.</span><a class="he
 <p><strong>Display a report on a chart.</strong> In <code class="docutils literal notranslate"><span class="pre">examples/aisnmea</span></code>, start a
 local UDP listener on port <code class="docutils literal notranslate"><span class="pre">40001</span></code> before launching <code class="docutils literal notranslate"><span class="pre">LoopbackNmea</span></code>.
 Compare the sentences from <code class="docutils literal notranslate"><span class="pre">AisNmeaLive</span></code> with the file <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code>.
-A single multi-slot binary broadcast can span several NMEA sentences.
-Count complete reports when comparing the two outputs.</p>
+Switch to <code class="docutils literal notranslate"><span class="pre">LoopbackMultipart</span></code> for the long Message 8 and the
+chart exercise. One broadcast can span several NMEA sentences.
+Reassemble them before counting complete reports.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">LoopbackStop</span></code> to stop the UDP stream while the file is still
 growing. Then try <code class="docutils literal notranslate"><span class="pre">LoopbackLoss</span></code>. This time the receiver decodes
 no reports, so both outputs stay empty.</p>

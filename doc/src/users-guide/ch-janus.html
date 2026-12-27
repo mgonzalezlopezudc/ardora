@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -941,10 +944,13 @@ transmission and can receive a packet without taking any access samples.</p>
 <h2>Ask an offshore station for a profile<a class="headerlink" href="#ask-an-offshore-station-for-a-profile" title="Link to this heading">¶</a></h2>
 <p>From <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code> run
 <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--release</span> <span class="pre">-u</span> <span class="pre">Cmdenv</span> <span class="pre">-f</span> <span class="pre">environmental.ini</span> <span class="pre">-c</span> <span class="pre">Bathy</span> <span class="pre">-r</span> <span class="pre">0</span></code>.
-The requester sends an 008-50 baseline at 2.2 s. After 1.1 s on air
-and 0.1 s of propagation the station records <code class="docutils literal notranslate"><span class="pre">environmentalSelection</span></code>
-as 8 for a bathythermal observation. Repeat with <code class="docutils literal notranslate"><span class="pre">Velo</span></code> for a sound
-velocity profile (1) or <code class="docutils literal notranslate"><span class="pre">Both</span></code> (9). The station reports the choice
+At 2.2 s the requester sends a JANUS baseline packet. The label
+<strong>008-50</strong> identifies class user ID 8 and application type 50.
+After 1.1 s on air and 0.1 s of travel, the station records
+<code class="docutils literal notranslate"><span class="pre">environmentalSelection</span></code>. The value 8 requests a bathythermal
+profile, showing how temperature varies with depth. Run <code class="docutils literal notranslate"><span class="pre">Velo</span></code>
+for the sound speed profile (flag 1). In <code class="docutils literal notranslate"><span class="pre">Both</span></code> the two flags
+combine to give 8 + 1 = 9. The station reports the choice
 and stays silent. There is no profile upload.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">environmentalRole</span></code> to <code class="docutils literal notranslate"><span class="pre">&quot;requester&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;station&quot;</span></code> on the
 application. At least one of <code class="docutils literal notranslate"><span class="pre">requestBathy</span></code> and <code class="docutils literal notranslate"><span class="pre">requestVelo</span></code> must

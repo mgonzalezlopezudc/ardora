@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -756,7 +759,7 @@ power to decode the message. <strong>Geographical multicast</strong> uses positi
 to decide which receivers should act on it. Radio coverage decides
 who can hear it in the first place.</p>
 <p>Why move a message off AIS? Consider the 100 ships in
-<a class="reference internal" href="ch-ais.html"><span class="doc">8. The Automatic Identification System (AIS)</span></a>. Give each ship one extra two-slot AIS broadcast per
+<a class="reference internal" href="ais-access.html"><span class="doc">9. Sharing the AIS channel</span></a>. Give each ship one extra two-slot AIS broadcast per
 minute. Demand rises from 600 to 800 slots. Moving those broadcasts
 to ASM returns 200 slot opportunities to AIS. It still costs the
 ship time on its transmitter. The number of ASM slots depends on
@@ -916,7 +919,7 @@ slots, and assignable data lanes</strong> so their control traffic never collide
 <p>Applications interact with VDE-TER through <code class="docutils literal notranslate"><span class="pre">VdeSocket</span></code>.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">VdeSocket::sendShortData()</span></code> sends compact, low-latency short messages.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">VdeSocket::sendSegment()</span></code> requests an allocated unsigned data segment.
+<li><p><code class="docutils literal notranslate"><span class="pre">VdeSocket::sendSegment()</span></code> requests capacity to send a data segment.
 Addressed segments carry up to <strong>65,535 application bytes</strong> across multiple
 fragments. Broadcast segments fit within one assigned frame of up to
 <strong>3,006 bytes</strong>.</p></li>
@@ -943,8 +946,8 @@ transmission mode. If the new mode puts more bits in the same airtime,
 fewer allocations may be needed. That gain depends on the feedback
 arriving while there is still data to schedule. A short transfer
 might finish before the first recommendation can help it.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">VdeTerRateAdaptation</span></code>, the ship offers 16,000 bytes to shore while shore
-offers 15,000 bytes to the ship. Keep each direction’s payload fixed. Run
+<p>In <code class="docutils literal notranslate"><span class="pre">VdeTerRateAdaptation</span></code>, <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> offers 16,000 bytes to shore.
+Shore later offers 15,000 bytes to <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code>. Keep each direction’s payload fixed. Run
 the configuration from <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code> with feedback disabled and enabled.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>mode<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nb">false</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>VdeTerRateAdaptation<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
@@ -994,8 +997,11 @@ at 251.066 s. Would you mark the berth as ready?</p>
 <div  class="sphinx-contrib-video-container align-left"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/coruna-packets.mp4" type="video/mp4">A ship reports its position, requests berth information and receives a radio acknowledgement followed by the answer.</video></div><p>Pause at <strong>0:26</strong> of the clip. The station has acknowledged the
 request. Play to <strong>0:35</strong> to read the reply. Its text reaches the
 ship at 405.146 s, about <strong>154.08 s after the acknowledgement</strong>.
-The wait for an answer dominates this transaction even though the
-first radio exchange took only about six seconds.</p>
+Where did those 154 seconds go? In <code class="docutils literal notranslate"><span class="pre">showcases/vdes/coruna/omnetpp.ini</span></code>
+the request and answer have independent send times. Shore sends at
+405 s even if the request never arrives. The interval illustrates
+what the crew sees. It cannot measure how long a port takes to
+process a request.</p>
 <p>Open the <a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html"><span class="doc">arrival replay</span></a>
 and follow the acknowledgement in the other direction. Shore learns
 that its answer arrived at 408.826 s. If you measured only the last

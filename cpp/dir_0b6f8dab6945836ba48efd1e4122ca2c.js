@@ -7,6 +7,7 @@ var dir_0b6f8dab6945836ba48efd1e4122ca2c =
     [ "acousticthreshold", "dir_e02214186cba8d663d38ae2b8e58c994.html", "dir_e02214186cba8d663d38ae2b8e58c994" ],
     [ "acoustictone", "dir_a4ac2f7b857b232cebf43129c89ccaef.html", "dir_a4ac2f7b857b232cebf43129c89ccaef" ],
     [ "ais", "dir_68137fba89b308e7bec361b4e4e16563.html", "dir_68137fba89b308e7bec361b4e4e16563" ],
+    [ "coastal", "dir_9e432a8a797a3b84c02dbb9d824b9400.html", "dir_9e432a8a797a3b84c02dbb9d824b9400" ],
     [ "common", "dir_d2e903c12510fe261e66de6978c92669.html", "dir_d2e903c12510fe261e66de6978c92669" ],
     [ "induction", "dir_47d62bbd50b8f096327f5b3f9c77ce2d.html", "dir_47d62bbd50b8f096327f5b3f9c77ce2d" ],
     [ "janus", "dir_6531b18da0637eb517ec98a0254c2e9b.html", "dir_6531b18da0637eb517ec98a0254c2e9b" ],

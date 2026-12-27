@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,19 +699,13 @@
         <article role="main" id="furo-main-content">
           <section id="designing-an-underwater-sensor-network">
 <h1>52. Designing an underwater sensor network<a class="headerlink" href="#designing-an-underwater-sensor-network" title="Link to this heading">¶</a></h1>
-<p>Start with the observation requirement, then choose positions, links and
-reporting schedules together. Acoustic propagation is slow enough that a
-schedule based only on transmit start times can still produce overlapping
-arrivals. Energy cost includes listening, reception and framing, as well
-as useful payload. A network that delivers every record may still leave a
-warning too late for its purpose.</p>
-<p>For a concrete design, suppose three stations at x = 0, 10 and 20 m need
-to report a moving front to a buoy. The <code class="docutils literal notranslate"><span class="pre">livingocean</span></code> study gives them a
-synthetic common environment and acoustic access. The <code class="docutils literal notranslate"><span class="pre">Collide</span></code> case
-changes their slot assignments. <code class="docutils literal notranslate"><span class="pre">Full</span></code> is a separate control. Compare
-received records and their timestamps before attributing a missing record
-to the propagation model. A comparison is only meaningful when the
-sampling pattern, radio parameters and run duration are accounted for.</p>
+<p>The buoy in <a class="reference internal" href="51.html"><span class="doc">51. Monitoring the coastal environment</span></a> recovered a lost update when the sensor reported
+again. What happens if every station reports every second and all
+three try to use the same slot?</p>
+<p>Keep the stations at x = 0, 10 and 20 m. Compare two configurations
+of <code class="docutils literal notranslate"><span class="pre">livingocean</span></code>. In <code class="docutils literal notranslate"><span class="pre">Full</span></code> the stations take turns. In <code class="docutils literal notranslate"><span class="pre">Collide</span></code>
+they share a slot. Predict the number of samples taken and the number
+received at shore separately.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="Acoustic transmissions and arrivals on a shared timeline." src="../../../_images/underwater-mac-timeline.svg" style="width: 588px;" />
 </a>
@@ -754,7 +751,8 @@ done
 <p>Read the <strong>45 s</strong> accounts in <code class="docutils literal notranslate"><span class="pre">showcases/livingocean/README.md</span></code>.
 Each of the three instruments samples 41 times and sends 41 reports.
 In <code class="docutils literal notranslate"><span class="pre">Full</span></code> all 123 reach shore. In <code class="docutils literal notranslate"><span class="pre">Collide</span></code> none does. The
-reported radio bill falls from 45.04032 to 39.31195 J. Would that
+energy consumed by all four acoustic radios over 45 s falls
+from 45.04032 to 39.31195 J. Would that
 saving be useful? The cost per delivery in the second run is undefined.
 The receiver has no covered points on which to calculate a map error.</p>
 <p>To understand why start times matter, replay the <a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html"><span class="doc">A Coruña pair</span></a>. Staggering helps
@@ -766,11 +764,15 @@ can derive from geometry, return to <a class="reference internal" href="../users
 <p>At 1,500 m/s, calculate propagation delays for two stations at
 150 m and 450 m. How far apart must equal-duration arrivals be scheduled
 to avoid overlap? Include clock error in your proposed guard interval.</p>
-<p><strong>Check your reasoning.</strong> The delays are 0.1 s and 0.3 s. For equal frame durations D, arrange
-the arrival start times at least D apart. Add a guard covering clock
-error and delay uncertainty, then transform the chosen arrivals back
-to transmit times.</p>
-<p>Test the arrival intervals in the <a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html"><span class="doc">two-station collection</span></a> before adding a third sensor.</p>
+<p><strong>Check your reasoning.</strong> The delays are 0.1 s and 0.3 s.
+Suppose the more distant station starts at time zero with a 0.5 s
+frame. Its arrival occupies 0.3 to 0.8 s. The nearer station can
+therefore start at 0.7 s in the ideal case. Its first bit reaches
+the buoy just as the other frame ends.</p>
+<p>If each clock can be wrong by 10 ms in either direction, the first
+sender might start 10 ms late and the second 10 ms early. Allow
+20 ms between arrivals, moving the second start to 0.72 s.
+Any uncertainty in the path delays needs a further allowance.</p>
 </section>
 </section>
 

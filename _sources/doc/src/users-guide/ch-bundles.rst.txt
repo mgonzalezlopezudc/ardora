@@ -141,26 +141,31 @@ Previous Node blocks.
 Reliable convergence over TCP (TCPCLv4)
 ---------------------------------------
 
-When an intermittent maritime link supports TCP (for example, a vessel docking
-at a pier or a high-rate surface backhaul), exchange
-bundles via :ned:`BundleTcpCla` using **TCPCLv4 (RFC 9174)**. Two negotiated
-limits govern every session:
+A vessel alongside a pier may have a TCP connection to shore.
+``BundleTcpCla`` uses the TCP convergence-layer protocol, version 4
+(TCPCLv4, RFC 9174), to carry bundles over that connection. Each
+peer advertises two limits. MRU means **maximum receive unit**.
 
-* **Segment MRU (segment limit):** Maximum bytes carried in a single TCPCL
-  ``XFER_SEGMENT`` message. A 59-byte bundle crossing a 19-byte segment limit
-  splits into four segments (:math:`\lceil 59 / 19 \rceil = 4`).
-* **Transfer MRU (transfer limit):** Maximum total bundle size a peer will
-  accept. A 58-byte transfer limit causes the peer to refuse a 59-byte bundle
-  before transfer even begins.
+* The **segment MRU** limits how much bundle data fits in one
+  ``XFER_SEGMENT`` message. A 59-byte bundle and a 19-byte limit
+  give four segments carrying 19, 19, 19 and 2 bytes.
+* The **transfer MRU** limits the whole transfer. If the peer
+  advertises 58 bytes, the sender cannot send that 59-byte bundle.
+  Making smaller segments cannot help.
 
-With the OMNeT++ build tools and a release library ready, run ``sh
-showcases/dtncollection/run_contacts.sh tcpcl`` from the ARDORA root. Open the
-temporary directory printed by the script. Compare cases ``0`` and ``1`` to
-see one bundle travel in different numbers of segments. Case ``5`` shows a
-refused transfer. Cases ``14`` and ``15`` show how the receiver puts fragments
-back together. The :doc:`TCPCL walkthrough
-</showcases/dtncollection/tcpcl/doc/index>` also covers idle timeouts and
-keepalives.
+With a release build, run ``sh showcases/dtncollection/run_contacts.sh tcpcl``
+from the ARDORA root. Open the temporary directory printed by the
+script. Compare cases 0 and 1 for segment counts. Then compare two
+ways to end up with an empty receiver.
+
+* In case 5 the advertised transfer limit stops the sender. It
+  transmits **zero segments**.
+* In case 2 the transfer fits the advertised limit. The receiving
+  agent has only one byte of storage and rejects the transfer.
+
+Cases 14 and 15 show fragment reassembly. The :doc:`TCPCL walkthrough
+</showcases/dtncollection/tcpcl/doc/index>` also covers idle timeouts
+and keepalives.
 
 What reaches the relay in a protected transfer?
 -----------------------------------------------

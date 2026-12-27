@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -740,8 +743,8 @@ This replaces the direct path. The <a class="reference internal" href="../../../
 produces only the selected one.</p>
 <p><strong>Imported stationary channels.</strong> To replay a changing channel between
 fixed nodes, run <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>.
-The file gives complex gain and propagation delay for each ordered pair of
-endpoints at specific times and frequencies. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to
+Each row gives a transmitter, receiver, time and frequency, followed
+by linear power gain, propagation delay and delay spread. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to
 match every endpoint ID to an INET radio module, including silent
 receivers. In <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6 and 11 s have
 delays of 100, 100 and 120 ms respectively. Check which snapshot the model
@@ -782,13 +785,17 @@ requires environmental inputs and still represents only the effects
 included by its receiver model.</p>
 <p>For a controlled comparison, run <code class="docutils literal notranslate"><span class="pre">AnalyticFixedReplay</span></code> and
 <code class="docutils literal notranslate"><span class="pre">GeneratedFixedReplay</span></code> with <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> in
-<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. Check the path lengths against
-the <a class="reference internal" href="multipath.html"><span class="doc">two-path geometry</span></a> before you compare gain. If the first arrival
-agrees but the gain differs, inspect the strength and phase of the
-other arrivals in the channel data.</p>
-<p>The <a class="reference internal" href="ch-acoustic.html"><span class="doc">modem example</span></a> also spans 150 m, this time
-vertically. It shares the direct travel time, but the surface-reflection
-geometry has changed.</p>
+<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. Check the first arrival and the power gain separately.
+The generated replay takes the earliest arrival for timing and
+adds the individual ray powers. It discards relative phase.</p>
+<p>Recall the <a class="reference internal" href="multipath.html"><span class="doc">two-path calculation</span></a>. There we added
+pressures before calculating power, so an echo could cancel the direct
+signal. In this replay a second ray contributes nonnegative power.
+The delay can agree with the direct-path model even when the gain
+differs. You cannot reconstruct a cancellation from the replay table.</p>
+<p>The <a class="reference internal" href="ch-acoustic.html"><span class="doc">modem example</span></a> also uses a 150 m direct
+path. Match the endpoints’ depths as well as their separation
+before comparing a surface reflection.</p>
 </section>
 <section id="modelling-a-moving-vehicle-in-ardora">
 <h2>Modelling a moving vehicle in ARDORA<a class="headerlink" href="#modelling-a-moving-vehicle-in-ardora" title="Link to this heading">¶</a></h2>
@@ -800,7 +807,7 @@ transmission. Add one effect at a time.</p>
 <li><p><strong>Sound-speed profiles</strong> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a>): Set
 <code class="docutils literal notranslate"><span class="pre">*.acousticMedium.propagation.typename</span> <span class="pre">=</span> <span class="pre">&quot;AcousticSspPropagation&quot;</span></code> and
 select <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code> (thermocline gradient <code class="docutils literal notranslate"><span class="pre">soundSpeedGradient</span></code>)
-or <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;munk&quot;</span></code> (canonical deep-ocean SOFAR channel with minimum
+or <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;munk&quot;</span></code> (deep sound channel with minimum
 sound speed at <code class="docutils literal notranslate"><span class="pre">munkAxisDepth</span> <span class="pre">=</span> <span class="pre">1300m</span></code>). Slant-path travel time is computed
 via 8-point Gauss-Legendre slowness integration <span class="math notranslate nohighlight">\(\int ds / c(z(s))\)</span>.
 With a linear profile, <code class="docutils literal notranslate"><span class="pre">refract</span> <span class="pre">=</span> <span class="pre">true</span></code> and a positive <code class="docutils literal notranslate"><span class="pre">bottomDepth</span></code>

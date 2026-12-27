@@ -7,22 +7,32 @@ can prevent an attempt before noise or interference determines the outcome.
 For the access exercise, record these stages separately from a collision or
 application delivery. Otherwise a missing packet has several possible causes.
 
-``AcousticPerReceiver`` in ``src/ardora/physicallayer/wireless/acousticper``
-illustrates an empirical packet-error-rate (PER) model. It checks metadata
-against the configured profile, payload, bitrate and SNIR statistic at
-initialization. Reception compatibility also checks the transmission's frame
-length, band and phase durations. The paired medium authorizes the committed
-whole-signal decision. Ordinary decision queries are rejected. This design
-prevents repeated observations from drawing multiple independent outcomes for
-the same reception.
+Suppose the application sends 100 packets. The receiver attempts
+80 and fails to decode 16 of those. The observed failure fraction
+among attempts is **16/80 = 20%**. If all 64 decoded packets reach
+the application, the delivery fraction is **64/100 = 64%**. The fractions have different
+denominators. To account for all 100 packets, add 20 with no
+attempt, 16 failed attempts and 64 deliveries.
 
-For an attempted reception the receiver looks up PER from the selected SNIR
-statistic. PER zero succeeds without a random draw. PER one fails. An interior
-value is sampled once. It records attempt, failure and out-of-range counts
-and attaches the predicted packet error rate to the result. Those counters
-help distinguish a model extrapolation problem from a protocol problem. The
-special two-band mode has additional fixed profile requirements. It should
-not be treated as a general frequency-selective decoder.
+How the receiver makes one decision
+-----------------------------------
+
+``AcousticPerReceiver`` in ``src/ardora/physicallayer/wireless/acousticper``
+uses a table of packet error rate (PER) against the signal-to-noise-and-interference
+ratio (SNIR). At initialization it checks that the
+profile agrees with the configured payload, bitrate and choice of
+SNIR statistic. During reception it also checks frame length, band
+and phase durations.
+
+For a compatible attempt, the receiver looks up PER. At 0 or 1
+the outcome is certain. Between those limits it samples once. The
+paired medium authorizes that decision for the complete signal.
+Ordinary decision queries are rejected so a second observer cannot
+give the same packet another chance to succeed.
+
+The receiver counts attempts, failures and lookups outside the
+table's range. It attaches the predicted PER to the result. The
+two-band mode requires its own fixed profile.
 
 Design and verify a new curve
 -----------------------------
@@ -45,13 +55,10 @@ was examined.
 Follow a decision through an experiment
 ----------------------------------------
 
-For a fixed link, first list the outcomes that a packet can encounter. A
-receiver may be on the wrong band, disabled, busy, below sensitivity, or
-subject to interference. The selected receiver may reject the transmission
-before it evaluates an error probability. Record attempted and successful
-receptions separately so that the denominator for a failure ratio is clear.
-An application delivery ratio has a different denominator and includes all
-losses before and after the radio.
+Keep the denominators from the opening example in your log.
+Record which signals the receiver attempted to decode, then check
+how many reached the destination application. A disabled receiver
+or a frequency mismatch can prevent an attempt altogether.
 
 In the alternate access run, the radio begins transmitting at 6 s. The
 configured reference receiver delivers the one report in the checked run.
@@ -68,11 +75,13 @@ packets fail, and it does not license a prediction outside the table's
 calibrated frame and channel conditions. ``AcousticPerReceiver`` counts
 lookups outside the table range, making that limitation observable.
 
-Exercise answer
----------------
+Check your reasoning
+--------------------
 
-With PER zero, a compatible attempted reception succeeds. With PER one, it
-fails. An incompatible frame may not be attempted at all, so it must not be
-counted as a sampled PER failure. For an interior value, repeat independent
-trials and report the count and interval as well as the seed setup. Check that
-asking for a result twice does not consume two draws or change the result.
+In the opening example, suppose a different receiver attempts all
+100 packets and still fails on 16. What changes?
+
+Its observed failure fraction falls to **16%**. If all 84 decoded
+packets reach the application, delivery rises to **84%**. To judge
+the error curve itself, compare attempts with the same SNIR and
+frame conditions. The extra 20 attempts may have changed the mix.

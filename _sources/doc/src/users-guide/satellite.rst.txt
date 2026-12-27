@@ -14,9 +14,10 @@ distinguishes the ship's schedule from the satellite's visible position.
 Geometry and duration of a satellite pass
 -----------------------------------------
 
-Stand on deck and picture a satellite passing overhead. At its highest
-point the range equals its altitude. As it moves toward the horizon the
-range grows even if the altitude stays constant. The same transmitter
+Stand on deck and picture a satellite passing directly overhead. At that
+instant the range equals its altitude. As it moves toward the horizon the
+range grows even if the altitude stays constant. A pass that peaks away
+from the zenith has a greater minimum range. The same transmitter
 power must now illuminate a larger area. Doubling the range costs about
 6 dB in free space and doubles the flight time.
 
@@ -47,8 +48,9 @@ the higher mask rules out a continuous transfer even with immediate
 access. The lower mask leaves time, provided you can use the service.
 
 The plot assumes a fixed observer on a spherical Earth of radius
-6,371 km and a circular orbit directly overhead. A pass to one side
-can peak below the mask. Even at zero elevation the 600 km orbit
+6,371 km and a circular orbit directly overhead. It also neglects
+Earth's rotation when calculating the angular speed relative to the
+observer. A pass to one side can peak below the mask. Even at zero elevation the 600 km orbit
 has a slant range of only about 2,829 km, by Pythagoras on the
 tangent to Earth. The model's separate 3,000 km ceiling can matter
 for higher orbits.
@@ -83,8 +85,8 @@ orbital radius :math:`R+h`.
 At 600 km altitude and 10° elevation, :math:`\phi` is 15.84°.
 An overhead pass sweeps out that angle twice, once on approach
 and once on departure. A circular orbit covers equal angles in
-equal times. The calculator uses a period of 5,792 s at this
-altitude. The ship sees about :math:`2\times15.84/360` of one
+equal times. The calculator uses the orbital angular speed relative to
+a fixed observer and a period of 5,792 s at this altitude. The ship sees about :math:`2\times15.84/360` of one
 orbit, or **510 s**. At 30° elevation, try the same calculation with a central
 angle of 7.68°.
 
@@ -135,8 +137,8 @@ the slant range must be at most 3,000 km. The 10° and 30° masks
 in the calculation are choices, not configured receiver limits.
 
 To enable satellite service on a vessel, set ``enableSat = true`` and bind the
-application explicitly to its satellite socket. Before transmitting anything,
-the vessel must first acquire a complete **satellite bulletin**. The model uses two satellite channel pairs.
+application explicitly to its satellite socket. Before transmitting over the
+satellite service, the vessel must acquire a complete **satellite bulletin**. The model uses two satellite channel pairs.
 
 * **Pair A** carries satellite discovery, paging, short messages, and
   fixed-mode data sessions. Short uplinks carry **1 application byte**. Short
@@ -148,9 +150,10 @@ the vessel must first acquire a complete **satellite bulletin**. The model uses 
   advertised via Pair-A control messages. Whenever a vessel is inside coastal
   coverage, it checks decoded shore maps and assignments before transmitting on
   the shared uplink band so satellite traffic yields to terrestrial coastal
-  grants. Pair A remains the discovery channel, and the ship's equipment
-  coordinator enforces the strict priority ladder **AIS > ASM > VDE-TER >
-  VDE-SAT**.
+  grants. Pair A remains the discovery channel. When planning shared
+  equipment use, start with **AIS > ASM > VDE-TER > VDE-SAT**.
+  This order cannot resolve every simultaneous event. If terrestrial
+  access and a satellite bulletin tie, their insertion order matters.
 
 Start in ``examples/vdes`` with ``VdeSatAccess`` for short messages. Use
 ``VdeSatDataTransfer`` to follow a longer message split across assigned

@@ -211,7 +211,7 @@ $(function(){initNavTree('AisMac_8h_source.html','',''); });
 <div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        uint32_t mmsi;</div>
 <div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordtype">int</span> frequency;</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        int64_t first;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        int64_t expiry;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        int64_t <a class="code hl_variable" href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#acbae2007ec47d928b2d32647a6b8f495">expiry</a>;</div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        <span class="keywordtype">int</span> step;</div>
 <div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        <span class="keywordtype">int</span> span;</div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    };</div>
@@ -279,7 +279,7 @@ $(function(){initNavTree('AisMac_8h_source.html','',''); });
 <div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        <span class="keywordtype">int</span> frequency;</div>
 <div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        int64_t start;</div>
 <div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        int64_t last;</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        <span class="keywordtype">int</span> period;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        <span class="keywordtype">int</span> <a class="code hl_variable" href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#a155b20a11bb3bcd2f69f741661963da8">period</a>;</div>
 <div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>        <span class="keywordtype">int</span> span;</div>
 <div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>        <span class="keywordtype">bool</span> configured;</div>
 <div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        <span class="keywordtype">bool</span> eligibleForFatdma;</div>
@@ -480,7 +480,7 @@ $(function(){initNavTree('AisMac_8h_source.html','',''); });
 <div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>    <span class="keyword">struct </span>Candidate {</div>
 <div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        int64_t slot;</div>
 <div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>        <span class="keywordtype">int</span> priority = -1;</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        <span class="keywordtype">double</span> distance = INFINITY;</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>        <span class="keywordtype">double</span> <a class="code hl_function" href="namespaceinet_1_1navigation.html#a7288641eae6a52f49b6f04e54ecb13fa">distance</a> = INFINITY;</div>
 <div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>        std::vector&lt;std::pair&lt;uint32_t, int64_t&gt;&gt; peers;</div>
 <div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>    };</div>
 <div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>    Candidate classifyCandidate(<span class="keywordtype">int</span> channel, int64_t slot, <span class="keywordtype">int</span> span, <span class="keyword">const</span> AisStationMotion&amp; own, <span class="keywordtype">bool</span> randomAccess,</div>
@@ -551,7 +551,10 @@ $(function(){initNavTree('AisMac_8h_source.html','',''); });
 <div class="ttc" id="aclassinet_1_1ais_1_1AisReporting_html"><div class="ttname"><a href="classinet_1_1ais_1_1AisReporting.html">inet::ais::AisReporting</a></div><div class="ttdef"><b>Definition</b> AisReporting.h:21</div></div>
 <div class="ttc" id="agroup__maritime__ais_html_ga4d4169c1ffea47827a4c7c35ca2ca7a5"><div class="ttname"><a href="group__maritime__ais.html#ga4d4169c1ffea47827a4c7c35ca2ca7a5">inet::ais::aisBitTime</a></div><div class="ttdeci">simtime_t aisBitTime(int64_t bits)</div><div class="ttdef"><b>Definition</b> AisFrameCodec.h:21</div></div>
 <div class="ttc" id="anamespaceinet_1_1ais_html"><div class="ttname"><a href="namespaceinet_1_1ais.html">inet::ais</a></div><div class="ttdef"><b>Definition</b> AisBinaryBroadcastApp.cc:8</div></div>
+<div class="ttc" id="anamespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_html_a155b20a11bb3bcd2f69f741661963da8"><div class="ttname"><a href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#a155b20a11bb3bcd2f69f741661963da8">inet::anonymous_namespace{CoastalStudy.cc}::period</a></div><div class="ttdeci">constexpr int period</div><div class="ttdef"><b>Definition</b> CoastalStudy.cc:27</div></div>
+<div class="ttc" id="anamespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_html_acbae2007ec47d928b2d32647a6b8f495"><div class="ttname"><a href="namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html#acbae2007ec47d928b2d32647a6b8f495">inet::anonymous_namespace{CoastalStudy.cc}::expiry</a></div><div class="ttdeci">constexpr int expiry</div><div class="ttdef"><b>Definition</b> CoastalStudy.cc:27</div></div>
 <div class="ttc" id="anamespaceinet_1_1maritimeradio_1_1anonymous__namespace_02CoastalBroadcast_8cc_03_html_a18bed4d9fb318aa55d0c2d8ad5b50f84"><div class="ttname"><a href="namespaceinet_1_1maritimeradio_1_1anonymous__namespace_02CoastalBroadcast_8cc_03.html#a18bed4d9fb318aa55d0c2d8ad5b50f84">inet::maritimeradio::anonymous_namespace{CoastalBroadcast.cc}::duration</a></div><div class="ttdeci">simtime_t duration(bool navdat, const NoticeBytes &amp;bytes)</div><div class="ttdef"><b>Definition</b> CoastalBroadcast.cc:14</div></div>
+<div class="ttc" id="anamespaceinet_1_1navigation_html_a7288641eae6a52f49b6f04e54ecb13fa"><div class="ttname"><a href="namespaceinet_1_1navigation.html#a7288641eae6a52f49b6f04e54ecb13fa">inet::navigation::distance</a></div><div class="ttdeci">double distance(Point a, Point b)</div><div class="ttdef"><b>Definition</b> Navigation.h:23</div></div>
 <div class="ttc" id="anamespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03_html_aed835ae87d655d8648e231f6d4082705"><div class="ttname"><a href="namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#aed835ae87d655d8648e231f6d4082705">inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::frequencies</a></div><div class="ttdeci">const std::array&lt; Hz, 2 &gt; frequencies</div><div class="ttdef"><b>Definition</b> AsmMac.cc:31</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

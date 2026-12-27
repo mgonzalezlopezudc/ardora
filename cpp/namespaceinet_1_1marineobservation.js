@@ -15,7 +15,7 @@ var namespaceinet_1_1marineobservation =
       [ "DELAY", "group__maritime__observations.html#ggaa8275ec4911d7adddd76651a3c68c9beaa9bec09f1dc309241c952d3828424945", null ],
       [ "ENERGY", "group__maritime__observations.html#ggaa8275ec4911d7adddd76651a3c68c9bea93e0e13277e4354c72e2b033514037a5", null ]
     ] ],
-    [ "acknowledgment", "namespaceinet_1_1marineobservation.html#a2b54c0e4f9647c04a540a25bfe0912cf", null ],
+    [ "acknowledgment", "namespaceinet_1_1marineobservation.html#a56e6698f31b583ef5d5d24c31cf28780", null ],
     [ "computeDtnLifetimeMillis", "group__maritime__observations.html#ga2058bb32867ddfe8e66b0574d3a0e348", null ],
     [ "getNextServiceTime", "group__maritime__observations.html#ga20bceee8eab2b1bbb2795d85b5540590", null ],
     [ "parseAvailabilityTime", "group__maritime__observations.html#gaf39be678a519eb5570f79b896cc8a9a0", null ],
@@ -23,5 +23,8 @@ var namespaceinet_1_1marineobservation =
     [ "readBearerEstimate", "group__maritime__observations.html#ga34726fe6ad3a8073ca25acf2211f3f54", null ],
     [ "readBearerSelectionConfig", "group__maritime__observations.html#ga41532b21087031effdd5c12d362fefc8", null ],
     [ "readDuration", "group__maritime__observations.html#ga82743fa05f9149a172c99077562087a5", null ],
-    [ "selectBearer", "group__maritime__observations.html#ga22e96665405f72c389de02118fce5fee", null ]
+    [ "selectBearer", "group__maritime__observations.html#ga22e96665405f72c389de02118fce5fee", null ],
+    [ "surveyAttempt", "namespaceinet_1_1marineobservation.html#ad8bdafec7b48ab66ddb9e1bf8f21eeb9", null ],
+    [ "surveyItems", "namespaceinet_1_1marineobservation.html#a967063ffb244fb497f14a9cc323118a8", null ],
+    [ "surveySequence", "namespaceinet_1_1marineobservation.html#a44d4db6c5a211e8d4f351f2eb8c3c0a4", null ]
 ];

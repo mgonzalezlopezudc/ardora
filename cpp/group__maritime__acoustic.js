@@ -157,6 +157,12 @@ var group__maritime__acoustic =
       [ "roundStart", "classinet_1_1AcousticToneAccessMac.html#ad1bf379a342193e3eb15457cc1561e76", null ],
       [ "toneRequestGate", "classinet_1_1AcousticToneAccessMac.html#a72554b6c5d05621ce4314a62615aa285", null ]
     ] ],
+    [ "inet::RMac", "classinet_1_1RMac.html", [
+      [ "~RMac", "classinet_1_1RMac.html#a07ad4090b7962a02280e5450f37a4a16", null ],
+      [ "getProvider", "classinet_1_1RMac.html#ac5ea63b98eb0b5a3ac141f690d373846", null ],
+      [ "handleCanPullPacketChanged", "classinet_1_1RMac.html#a5ec8fa35af2857183cce762d1a8ab33f", null ],
+      [ "handlePullPacketProcessed", "classinet_1_1RMac.html#af650424ba88360f3e5617a374d68d3a7", null ]
+    ] ],
     [ "inet::physicallayer::AcousticBackgroundNoise", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise.html", [
       [ "NoiseSource", "structinet_1_1physicallayer_1_1AcousticBackgroundNoise_1_1NoiseSource.html", [
         [ "excess", "structinet_1_1physicallayer_1_1AcousticBackgroundNoise_1_1NoiseSource.html#a7f1e357937745e7dd37aa9e7dd8d109c", null ],

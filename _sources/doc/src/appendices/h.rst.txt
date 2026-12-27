@@ -39,6 +39,9 @@ and the download recipes. For reproducible comparisons, retain versions,
 seed, input files, configuration, commands and output with the evidence.
 See :doc:`../researchers-guide/reporting`.
 
+Which time should you compare?
+------------------------------
+
 For the sound-speed cast, the documented 79-layer integration gives
 11.448005 ms. The two modeled comparisons are 11.740000 ms with constant
 1,500 m/s and 11.446660 ms with a linear endpoint profile. Compare starts

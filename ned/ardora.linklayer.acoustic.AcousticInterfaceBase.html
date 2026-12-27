@@ -192,12 +192,14 @@ radio: &lt;default(&quot;&quot;)&gt; like IRadio if typename != &quot;&quot; {
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance.png" width="341" height="190" usemap="#ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance"/>
+<img src="ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance.png" width="621" height="190" usemap="#ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance"/>
 <map id="ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance" name="ardora.linklayer.acoustic.AcousticInterfaceBase-inheritance">
-<area shape="rect" id="node1" href="ardora.linklayer.acoustic.AcousticInterfaceBase.html" target="_parent" title="Compound Module AcousticInterfaceBase" alt="" coords="96,81,262,109"/>
+<area shape="rect" id="node1" href="ardora.linklayer.acoustic.AcousticInterfaceBase.html" target="_parent" title="Compound Module AcousticInterfaceBase" alt="" coords="260,81,426,109"/>
 <area shape="rect" id="node3" href="ardora.linklayer.acoustic.AcousticCsmaInterface.html" target="_parent" title="Compound Module AcousticCsmaInterface" alt="" coords="6,157,177,185"/>
 <area shape="rect" id="node4" href="ardora.linklayer.acoustic.AcousticInterface.html" target="_parent" title="Compound Module AcousticInterface" alt="" coords="201,157,336,185"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.common.WirelessInterface.html" target="_parent" title="Compound Module WirelessInterface [from inet] ↗" alt="" coords="112,6,247,33"/>
+<area shape="rect" id="node5" href="ardora.linklayer.oceanmac.RMacInterface.html" target="_parent" title="Compound Module RMacInterface" alt="" coords="360,157,476,185"/>
+<area shape="rect" id="node6" href="ardora.linklayer.oceanmac.UwanInterface.html" target="_parent" title="Compound Module UwanInterface" alt="" coords="500,157,616,185"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.common.WirelessInterface.html" target="_parent" title="Compound Module WirelessInterface [from inet] ↗" alt="" coords="276,6,411,33"/>
 </map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
@@ -223,6 +225,21 @@ IPv4 and UDP checksums must be computed when serializing complete frames.</p>
 transmission without carrier sensing or acknowledgements. Use the same
 framing profile for all peers on a decodable acoustic channel.
 The default band and power are reference simulation parameters.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.RMacInterface" href="ardora.linklayer.oceanmac.RMacInterface.html">RMacInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex acoustic interface for R-MAC peers using static IPv4 address
+resolution. All peers use the same bitrate, framing, MTU and cycle lengths.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.oceanmac.UwanInterface" href="ardora.linklayer.oceanmac.UwanInterface.html">UwanInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Fixed-band, half-duplex acoustic interface with learned wake schedules.</p>
 </td>
    </tr>
 </table>

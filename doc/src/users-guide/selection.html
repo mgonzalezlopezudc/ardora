@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -908,7 +911,8 @@ the <code class="docutils literal notranslate"><span class="pre">1.255</span> <s
 <h2>Check the choice against an outcome<a class="headerlink" href="#check-the-choice-against-an-outcome" title="Link to this heading">¶</a></h2>
 <p>In the scheduled example, subtract 4.430 s from 14.002 s. The sample
 is <strong>9.572 s old</strong>. A nine-second deadline would exclude this arrival
-even though the final leg took only 8.317 s. Try the same calculation
+even though the whole journey from gateway to shore took 8.317 s.
+That interval includes two scheduled hops and waiting at the DTN relay. Try the same calculation
 for each candidate using only the estimates available when the gateway
 had to choose. Then compare with the receipt events.</p>
 <p>A useful check is to change an estimate without changing the radio.

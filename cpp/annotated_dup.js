@@ -159,7 +159,8 @@ var annotated_dup =
       ] ],
       [ "ocean", "namespaceinet_1_1ocean.html", [
         [ "Control", "structinet_1_1ocean_1_1Control.html", "structinet_1_1ocean_1_1Control" ],
-        [ "Latest", "structinet_1_1ocean_1_1Latest.html", "structinet_1_1ocean_1_1Latest" ]
+        [ "Latest", "structinet_1_1ocean_1_1Latest.html", "structinet_1_1ocean_1_1Latest" ],
+        [ "Feedback", "structinet_1_1ocean_1_1Feedback.html", "structinet_1_1ocean_1_1Feedback" ]
       ] ],
       [ "maritimejanus", "namespaceinet_1_1maritimejanus.html", [
         [ "MarineJanusEventMapper", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper.html", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper" ],
@@ -236,6 +237,59 @@ var annotated_dup =
       [ "maritimevde", "namespaceinet_1_1maritimevde.html", [
         [ "MarineBearerReadiness", "structinet_1_1maritimevde_1_1MarineBearerReadiness.html", "structinet_1_1maritimevde_1_1MarineBearerReadiness" ]
       ] ],
+      [ "anonymous_namespace{CoastalStudy.cc}", "namespaceinet_1_1anonymous__namespace_02CoastalStudy_8cc_03.html", [
+        [ "Alarm", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Alarm.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Alarm" ],
+        [ "Datagram", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Datagram.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Datagram" ],
+        [ "Site", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site" ],
+        [ "Vehicle", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Vehicle.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Vehicle" ],
+        [ "Task", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Task.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Task" ],
+        [ "Bundle", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Bundle.html", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Bundle" ]
+      ] ],
+      [ "anonymous_namespace{Fleet.cc}", "namespaceinet_1_1anonymous__namespace_02Fleet_8cc_03.html", [
+        [ "Reading", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Reading.html", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Reading" ],
+        [ "Load", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Load.html", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Load" ],
+        [ "Job", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job.html", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Job" ],
+        [ "Beacon", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Beacon.html", "structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Beacon" ],
+        [ "FleetModule", "classinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1FleetModule.html", "classinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1FleetModule" ]
+      ] ],
+      [ "fleet", "namespaceinet_1_1fleet.html", [
+        [ "LegacyBatch", "structinet_1_1fleet_1_1LegacyBatch.html", null ]
+      ] ],
+      [ "survey", "namespaceinet_1_1survey.html", [
+        [ "Battery", "structinet_1_1survey_1_1Battery.html", "structinet_1_1survey_1_1Battery" ],
+        [ "Berth", "structinet_1_1survey_1_1Berth.html", "structinet_1_1survey_1_1Berth" ],
+        [ "Lease", "structinet_1_1survey_1_1Lease.html", "structinet_1_1survey_1_1Lease" ],
+        [ "Bid", "structinet_1_1survey_1_1Bid.html", "structinet_1_1survey_1_1Bid" ],
+        [ "CellularService", "structinet_1_1survey_1_1CellularService.html", "structinet_1_1survey_1_1CellularService" ],
+        [ "CoastalCell", "structinet_1_1survey_1_1CoastalCell.html", "structinet_1_1survey_1_1CoastalCell" ],
+        [ "Reading", "structinet_1_1survey_1_1Reading.html", "structinet_1_1survey_1_1Reading" ],
+        [ "Source", "structinet_1_1survey_1_1Source.html", "structinet_1_1survey_1_1Source" ],
+        [ "ClockMap", "structinet_1_1survey_1_1ClockMap.html", "structinet_1_1survey_1_1ClockMap" ],
+        [ "Ledger", "structinet_1_1survey_1_1Ledger.html", "structinet_1_1survey_1_1Ledger" ],
+        [ "Transaction", "structinet_1_1survey_1_1Transaction.html", "structinet_1_1survey_1_1Transaction" ],
+        [ "Offload", "structinet_1_1survey_1_1Offload.html", "structinet_1_1survey_1_1Offload" ],
+        [ "Assembly", "structinet_1_1survey_1_1Assembly.html", "structinet_1_1survey_1_1Assembly" ]
+      ] ],
+      [ "autonomy", "namespaceinet_1_1autonomy.html", [
+        [ "Cell", "structinet_1_1autonomy_1_1Cell.html", "structinet_1_1autonomy_1_1Cell" ],
+        [ "Advertisement", "structinet_1_1autonomy_1_1Advertisement.html", "structinet_1_1autonomy_1_1Advertisement" ]
+      ] ],
+      [ "traffic", "namespaceinet_1_1traffic.html", [
+        [ "Segment", "structinet_1_1traffic_1_1Segment.html", "structinet_1_1traffic_1_1Segment" ],
+        [ "Trip", "structinet_1_1traffic_1_1Trip.html", "structinet_1_1traffic_1_1Trip" ],
+        [ "Traffic", "classinet_1_1traffic_1_1Traffic.html", "classinet_1_1traffic_1_1Traffic" ],
+        [ "Point", "structinet_1_1traffic_1_1Point.html", "structinet_1_1traffic_1_1Point" ]
+      ] ],
+      [ "navigation", "namespaceinet_1_1navigation.html", [
+        [ "ArraySample", "structinet_1_1navigation_1_1ArraySample.html", "structinet_1_1navigation_1_1ArraySample" ],
+        [ "Array", "structinet_1_1navigation_1_1Array.html", "structinet_1_1navigation_1_1Array" ],
+        [ "Point", "structinet_1_1navigation_1_1Point.html", "structinet_1_1navigation_1_1Point" ],
+        [ "Range", "structinet_1_1navigation_1_1Range.html", "structinet_1_1navigation_1_1Range" ],
+        [ "Fix", "structinet_1_1navigation_1_1Fix.html", "structinet_1_1navigation_1_1Fix" ],
+        [ "Motion", "structinet_1_1navigation_1_1Motion.html", "structinet_1_1navigation_1_1Motion" ],
+        [ "Navigator", "classinet_1_1navigation_1_1Navigator.html", "classinet_1_1navigation_1_1Navigator" ],
+        [ "PositionReport", "structinet_1_1navigation_1_1PositionReport.html", "structinet_1_1navigation_1_1PositionReport" ]
+      ] ],
       [ "anonymous_namespace{OceanTransfer.cc}", "namespaceinet_1_1anonymous__namespace_02OceanTransfer_8cc_03.html", [
         [ "Object", "structinet_1_1anonymous__namespace_02OceanTransfer_8cc_03_1_1Object.html", "structinet_1_1anonymous__namespace_02OceanTransfer_8cc_03_1_1Object" ]
       ] ],
@@ -249,6 +303,10 @@ var annotated_dup =
       [ "anonymous_namespace{AcousticFamaFrameCodec.cc}", "namespaceinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03.html", [
         [ "AcousticFamaHeaderSerializer", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer" ],
         [ "AcousticFamaTrailerSerializer", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaTrailerSerializer.html", "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaTrailerSerializer" ]
+      ] ],
+      [ "oceanmac", "namespaceinet_1_1oceanmac.html", [
+        [ "Interval", "structinet_1_1oceanmac_1_1Interval.html", "structinet_1_1oceanmac_1_1Interval" ],
+        [ "ProtectedWindow", "structinet_1_1oceanmac_1_1ProtectedWindow.html", "structinet_1_1oceanmac_1_1ProtectedWindow" ]
       ] ],
       [ "power", "namespaceinet_1_1power.html", [
         [ "SignalEpEnergyConsumer", "classinet_1_1power_1_1SignalEpEnergyConsumer.html", "classinet_1_1power_1_1SignalEpEnergyConsumer" ],
@@ -300,15 +358,35 @@ var annotated_dup =
       [ "MarineVdeUdpEgress", "classinet_1_1MarineVdeUdpEgress.html", "classinet_1_1MarineVdeUdpEgress" ],
       [ "MarineVdeUdpIngress", "classinet_1_1MarineVdeUdpIngress.html", "classinet_1_1MarineVdeUdpIngress" ],
       [ "MarineBearerRecorder", "classinet_1_1MarineBearerRecorder.html", "classinet_1_1MarineBearerRecorder" ],
+      [ "NativeContact", "classinet_1_1NativeContact.html", null ],
+      [ "Landing", "classinet_1_1Landing.html", null ],
       [ "CoapManagement", "classinet_1_1CoapManagement.html", null ],
       [ "NeighbourField", "classinet_1_1NeighbourField.html", null ],
+      [ "SurveyEndpoint", "classinet_1_1SurveyEndpoint.html", "classinet_1_1SurveyEndpoint" ],
+      [ "CoastalStudy", "classinet_1_1CoastalStudy.html", "classinet_1_1CoastalStudy" ],
+      [ "SeabedArray", "classinet_1_1SeabedArray.html", "classinet_1_1SeabedArray" ],
+      [ "SurveyVehicle", "classinet_1_1SurveyVehicle.html", "classinet_1_1SurveyVehicle" ],
+      [ "DispatchDock", "classinet_1_1DispatchDock.html", "classinet_1_1DispatchDock" ],
+      [ "FleetGateway", "classinet_1_1FleetGateway.html", null ],
+      [ "WatchStation", "classinet_1_1WatchStation.html", "classinet_1_1WatchStation" ],
+      [ "PacketCollector", "classinet_1_1PacketCollector.html", null ],
       [ "DistanceAccess", "classinet_1_1DistanceAccess.html", null ],
       [ "LiveAccess", "classinet_1_1LiveAccess.html", null ],
       [ "LiveRoute", "classinet_1_1LiveRoute.html", null ],
       [ "LiveSync", "classinet_1_1LiveSync.html", null ],
+      [ "MuSync", "classinet_1_1MuSync.html", null ],
+      [ "MuSyncFit", "structinet_1_1MuSyncFit.html", "structinet_1_1MuSyncFit" ],
+      [ "NativeOceanProbe", "classinet_1_1NativeOceanProbe.html", "classinet_1_1NativeOceanProbe" ],
+      [ "OceanAuction", "classinet_1_1OceanAuction.html", "classinet_1_1OceanAuction" ],
       [ "OceanPeer", "classinet_1_1OceanPeer.html", "classinet_1_1OceanPeer" ],
       [ "TimedPeer", "classinet_1_1TimedPeer.html", null ],
+      [ "UwanMacPeer", "classinet_1_1UwanMacPeer.html", "classinet_1_1UwanMacPeer" ],
       [ "VoidPeer", "classinet_1_1VoidPeer.html", null ],
+      [ "MotionSample", "structinet_1_1MotionSample.html", "structinet_1_1MotionSample" ],
+      [ "NavigationSolution", "structinet_1_1NavigationSolution.html", "structinet_1_1NavigationSolution" ],
+      [ "NavigationSensors", "classinet_1_1NavigationSensors.html", "classinet_1_1NavigationSensors" ],
+      [ "NavigationPeer", "classinet_1_1NavigationPeer.html", null ],
+      [ "NavigationScorer", "classinet_1_1NavigationScorer.html", null ],
       [ "OceanParitySender", "classinet_1_1OceanParitySender.html", null ],
       [ "OceanParityReceiver", "classinet_1_1OceanParityReceiver.html", null ],
       [ "AddressWakeController", "classinet_1_1AddressWakeController.html", "classinet_1_1AddressWakeController" ],
@@ -352,13 +430,23 @@ var annotated_dup =
       [ "AcousticFamaProtocolDissector", "classinet_1_1AcousticFamaProtocolDissector.html", "classinet_1_1AcousticFamaProtocolDissector" ],
       [ "AcousticFamaProtocolPrinter", "classinet_1_1AcousticFamaProtocolPrinter.html", "classinet_1_1AcousticFamaProtocolPrinter" ],
       [ "AcousticToneAccessMac", "classinet_1_1AcousticToneAccessMac.html", "classinet_1_1AcousticToneAccessMac" ],
+      [ "IOceanService", "classinet_1_1IOceanService.html", "classinet_1_1IOceanService" ],
+      [ "RMac", "classinet_1_1RMac.html", "classinet_1_1RMac" ],
+      [ "Uwan", "classinet_1_1Uwan.html", "classinet_1_1Uwan" ],
       [ "CooperativeWaypointMobility", "classinet_1_1CooperativeWaypointMobility.html", "classinet_1_1CooperativeWaypointMobility" ],
       [ "ExternalSegmentMobility", "classinet_1_1ExternalSegmentMobility.html", "classinet_1_1ExternalSegmentMobility" ],
       [ "MarineTraceMobility", "classinet_1_1MarineTraceMobility.html", "classinet_1_1MarineTraceMobility" ],
       [ "OceanCurrentMobility", "classinet_1_1OceanCurrentMobility.html", "classinet_1_1OceanCurrentMobility" ],
       [ "UnderwaterMissionMobility", "classinet_1_1UnderwaterMissionMobility.html", "classinet_1_1UnderwaterMissionMobility" ],
       [ "UnderwaterSampleCompletionTimer", "classinet_1_1UnderwaterSampleCompletionTimer.html", "classinet_1_1UnderwaterSampleCompletionTimer" ],
-      [ "VesselTrackMobility", "classinet_1_1VesselTrackMobility.html", "classinet_1_1VesselTrackMobility" ]
+      [ "VesselTrackMobility", "classinet_1_1VesselTrackMobility.html", "classinet_1_1VesselTrackMobility" ],
+      [ "NativeOceanRouting", "classinet_1_1NativeOceanRouting.html", "classinet_1_1NativeOceanRouting" ],
+      [ "OceanRouting", "classinet_1_1OceanRouting.html", "classinet_1_1OceanRouting" ],
+      [ "RoutingProbe", "classinet_1_1RoutingProbe.html", "classinet_1_1RoutingProbe" ],
+      [ "CoastalChannel", "classinet_1_1CoastalChannel.html", "classinet_1_1CoastalChannel" ],
+      [ "CoastalReceiver", "classinet_1_1CoastalReceiver.html", null ],
+      [ "CoastalTracker", "classinet_1_1CoastalTracker.html", "classinet_1_1CoastalTracker" ],
+      [ "Point", "structinet_1_1Point.html", "structinet_1_1Point" ]
     ] ],
     [ "AckingMac", "classAckingMac.html", null ],
     [ "ApplicationBase", "classApplicationBase.html", null ],
@@ -371,10 +459,12 @@ var annotated_dup =
     [ "cObject", "classcObject.html", null ],
     [ "ConstantSpeedPropagation", "classConstantSpeedPropagation.html", null ],
     [ "CooperativePeerApp", "classCooperativePeerApp.html", null ],
+    [ "cPacket", "classcPacket.html", null ],
     [ "cSimpleModule", "classcSimpleModule.html", null ],
     [ "DimensionalMediumAnalogModel", "classDimensionalMediumAnalogModel.html", null ],
     [ "DockingPeerApp", "classDockingPeerApp.html", null ],
     [ "FieldsChunkSerializer", "classFieldsChunkSerializer.html", null ],
+    [ "FleetModule", "classFleetModule.html", null ],
     [ "FreeSpacePathLoss", "classFreeSpacePathLoss.html", null ],
     [ "FunctionBase", "classFunctionBase.html", null ],
     [ "GenericRadio", "classGenericRadio.html", null ],

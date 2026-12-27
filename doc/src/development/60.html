@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,11 +699,15 @@
         <article role="main" id="furo-main-content">
           <section id="the-architecture-of-ardora">
 <h1>60. The architecture of ARDORA<a class="headerlink" href="#the-architecture-of-ardora" title="Link to this heading">¶</a></h1>
-<p>A change in a simulator is an experiment on two systems, the model of the
-world and the software that executes it. This part follows an acoustic sensor
-report from an application to a receiver, then changes its access policy. Which module
-should decide whether to use the next slot? To find it, follow a
-packet from the application down to the transmitter.</p>
+<p>A sensor has a report ready at 3 s. We want it to skip the next
+transmission opportunity and wait until 6 s. We could delay the
+application, hold the packet at the interface or make sound travel
+more slowly. The receiver might see the same arrival time in all
+three experiments. Which change would actually test an access rule?</p>
+<p>In Part IX we will trace one packet, change the rule in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>
+and test it with two senders in <a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a>. The other chapters
+examine decisions on either side of the access rule. Use them to
+decide which parts of the model to leave alone.</p>
 <section id="a-map-for-a-contributor">
 <h2>A map for a contributor<a class="headerlink" href="#a-map-for-a-contributor" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">src/ardora</span></code> holds models, NED declarations and message definitions.
@@ -715,59 +722,43 @@ overridden by another.</p>
 <p>A report in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork/PointToPoint.ned</span></code> travels from
 <code class="docutils literal notranslate"><span class="pre">UdpBasicApp</span></code> through IPv4 and <code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code> to a shared
 <code class="docutils literal notranslate"><span class="pre">AcousticRadioMedium</span></code>. The sink runs <code class="docutils literal notranslate"><span class="pre">UdpSink</span></code>. The interface contains a
-queue, MAC and generic radio. The medium computes propagation and reception.
-The application owns the meaning of the report. The MAC owns access to the
-radio. The receiver decides whether a signal is decoded. No one component
-should silently perform all three jobs.</p>
+queue, MAC and generic radio. The medium computes propagation and reception.</p>
 </section>
-<section id="the-exercise">
-<h2>The exercise<a class="headerlink" href="#the-exercise" title="Link to this heading">¶</a></h2>
-<p>Take a report generated at 3 s. Slot boundaries fall at 2, 4,
-6 and 8 s. The existing slotted ALOHA reference attempts transmission
-with a configured probability at each boundary. With probability one
-it can send at 4 s. Our alternative permits only even slot indices,
-counting index zero at 2 s. The next eligible boundary is 6 s.
-Both policies must keep the same frame intact while it waits.</p>
-<p>Draw the ownership boundary around the application, queue, MAC, radio
-and medium. Which should schedule the extra wait? A two-second delay in
-the channel would also postpone arrival, but would leave the sender’s
-transmission and queue times unchanged. Use <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> to find the two
-timestamps that separate those explanations.</p>
+<section id="which-module-should-change">
+<h2>Which module should change?<a class="headerlink" href="#which-module-should-change" title="Link to this heading">¶</a></h2>
+<p>Let slots begin at 2, 4, 6 and 8 s. Number them from zero.
+Slotted ALOHA with probability one uses the next available slot.
+Our teaching rule allows only even indices. That means slot 0
+at 2 s, slot 2 at 6 s, and so on. The index matters because
+<strong>every</strong> start time in this example is an even number of seconds.</p>
+<ul class="simple">
+<li><p>If the report is ready at 1 s, both policies start at 2 s.
+This is the original <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> run in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a>.</p></li>
+<li><p>If the report is ready at 3 s, ALOHA can use slot 1 at 4 s.
+Our policy waits for slot 2 at 6 s. This is the comparison in
+<a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. It reveals a difference the first run cannot show.</p></li>
+</ul>
+<p>The application should still produce the second report at 3 s.
+The sound still travels 150 m in 0.1 s. Which module can keep the
+packet waiting without changing either of those facts?</p>
 </section>
-<section id="a-change-traced-across-the-architecture">
-<h2>A change traced across the architecture<a class="headerlink" href="#a-change-traced-across-the-architecture" title="Link to this heading">¶</a></h2>
-<p>The downloadable extension in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> shows how much infrastructure a small
-policy can reuse. It derives from <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code> and changes only the
-choice of eligible slot. The inherited base still holds the queued frame,
-coordinates the radio and cancels its timer on shutdown. A NED interface
-selects the new MAC while the network continues to use the same host, IP stack
-and medium. This boundary makes a controlled comparison possible. It does
-not imply that every policy can be implemented by changing one method. A
-protocol requiring acknowledgements or multiple outstanding frames needs a
-different ownership and state design.</p>
-<p>The extension, existing slotted ALOHA and existing TDMA are exercised with
-the same report at 3 s. The first and the TDMA reference start at 6 s, while
-ALOHA starts at 4 s. The difference is an access decision. None of those
-start times alone proves a packet was received. We check the sink as well.
-The comparison is explained in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> and is a reference for the chapters
-on propagation, receivers, routing and testing.</p>
-<p>A useful reading order for any new feature follows the actual data rather
-than the directory tree. Find the parameter that selects it, follow the NED
-composition into the C++ implementation, and then find a test or example
-that observes the outcome. At each boundary ask who creates and deletes the
-message, which clock and units apply, and what happens when the component
-stops. Write down any assumption that comes from a selected configuration
-rather than from the component itself.</p>
-</section>
-<section id="exercise-answer">
-<h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>The application owns the report until it sends a packet into the network
-stack. The interface queue buffers the outgoing packet, and the MAC takes
-ownership when it pulls the packet. The radio handles transmission, while the
-medium and receiving radio determine the arrival and reception. These are
-logical responsibilities. Individual INET calls may transfer or duplicate
-specific packet objects, so verify ownership in the implementation when
-editing code.</p>
+<section id="follow-the-change-into-the-code">
+<h2>Follow the change into the code<a class="headerlink" href="#follow-the-change-into-the-code" title="Link to this heading">¶</a></h2>
+<p>Hold the packet at the MAC. Check the application send time,
+the radio start time and the first arrival at the receiver. An
+application delay moves the first timestamp. A propagation delay
+changes the gap between the last two. The access rule changes the
+wait between application send and radio start.</p>
+<p>The queue holds the packet until the MAC pulls it. The MAC then
+owns the waiting frame. When modifying the implementation, follow
+the actual packet objects through INET calls that transfer ownership
+or make copies.</p>
+<p>The extension derives from <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code>. It changes which
+slot to schedule and inherits the code that holds the frame, controls
+the radio and cancels the timer on shutdown. The NED interface
+selects the new MAC. The host, IP stack and medium stay the same.
+A protocol that waits for acknowledgements would need additional
+state to remember which frames are still outstanding.</p>
 <p>Use the <a class="reference internal" href="../developers-guide/ch-maritime.html"><span class="doc">architecture reference</span></a>
 to locate the owner of each decision and the <a class="reference internal" href="../api.html"><span class="doc">API index</span></a>
 to find its parameters.</p>
@@ -834,9 +825,8 @@ to find its parameters.</p>
             <ul>
 <li><a class="reference internal" href="#">60. The architecture of ARDORA</a><ul>
 <li><a class="reference internal" href="#a-map-for-a-contributor">A map for a contributor</a></li>
-<li><a class="reference internal" href="#the-exercise">The exercise</a></li>
-<li><a class="reference internal" href="#a-change-traced-across-the-architecture">A change traced across the architecture</a></li>
-<li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
+<li><a class="reference internal" href="#which-module-should-change">Which module should change?</a></li>
+<li><a class="reference internal" href="#follow-the-change-into-the-code">Follow the change into the code</a></li>
 </ul>
 </li>
 </ul>

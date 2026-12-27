@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,19 +699,20 @@
         <article role="main" id="furo-main-content">
           <section id="monitoring-the-coastal-environment">
 <h1>51. Monitoring the coastal environment<a class="headerlink" href="#monitoring-the-coastal-environment" title="Link to this heading">¶</a></h1>
-<p>A monitoring network has two jobs: measure the environment and make a
-usable estimate available at the time a decision is needed. Sampling more
-often does not guarantee a fresher estimate if updates are suppressed or
-lost. A useful specification names the variable, acquisition time, unit,
-location, delivery deadline and what happens when the estimate expires.</p>
-<p>Imagine seabed stations outside A Coruña tracking a warm front. The
-following study is a synthetic straight-line experiment, not a deployment
-or a measurement of that coast. The front reaches station 1 at 10 s and
-the simulated reading rises from 12 to 16 °C. In <code class="docutils literal notranslate"><span class="pre">Missed</span></code>, the threshold
-report is lost. The station compares future readings with its last
-<em>generated</em> value, so an unchanged 16 °C does not trigger another report.
-In <code class="docutils literal notranslate"><span class="pre">Lost</span></code>, periodic reporting sends a new reading at 11 s, reaching the
-buoy at 11.2932 s. A buoy’s silence cannot reveal which case occurred.</p>
+<p>A warm front passes a line of seabed stations. At 10 s station 1
+measures a rise from 12 to 16 °C. Its report is lost. A second later
+the instrument reads 16 °C again. Should it transmit?</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">Missed</span></code>, the station reports a change of at least 1 °C from
+its last <strong>generated</strong> report. Its local reference is already
+16 °C. The difference is zero, so it stays silent.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">Lost</span></code>, the station reports every sample. The 11 s reading
+reaches the buoy at 11.2932 s.</p></li>
+</ul>
+<p>The buoy sees the same loss at 10 s in both cases. What happens next
+depends on what the instrument remembers. The front and the straight
+line of stations are synthetic. Think of them as a way to test a
+reporting policy before considering a real site off A Coruña.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/lost.png"><img alt="The simulated sensors and buoy during the periodic-reporting case." src="../../../_images/lost.png" style="width: 85%;" />
 </a>
@@ -719,21 +723,13 @@ Acquisition and reception are distinct events.</span><a class="headerlink" href=
 </figure>
 <section id="design-the-meaning-of-freshness">
 <h2>Design the meaning of freshness<a class="headerlink" href="#design-the-meaning-of-freshness" title="Link to this heading">¶</a></h2>
-<p>An environmental measurement has at least three relevant times: when the
-instrument samples, when a gateway receives the report, and when a user
-asks for the estimate. Age at the user is the difference between the last
-time and acquisition time. Measuring only network transit delay misses time
-spent waiting for the next sample. A rapidly changing front may require a
-short sampling interval even on a perfect network, whereas a stable
-variable may tolerate slower sampling but still need periodic confirmation
-that its instrument is operating.</p>
-<p>In the threshold example, compare the state maintained by the source with
-the state maintained by the buoy. The source knows that it generated the
-16 °C report. The buoy never received that report and knows only its older
-observation. The application does not have an acknowledgment that would
-make these views agree. Periodic reporting repairs the view in the selected
-run because a later message is delivered. A periodic policy cannot promise
-a bound if every subsequent message is lost.</p>
+<p>At 12 s in <code class="docutils literal notranslate"><span class="pre">Lost</span></code>, the newest reading from station 1 is <strong>1 s old</strong>.
+It spent 0.2932 s in transit and another 0.7068 s on display.
+Measure age from acquisition to the instant someone consults the
+display. Measuring only the time in transit misses the second interval.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Missed</span></code> the buoy has no confirmation of the rise. The instrument
+has no acknowledgement to tell it to try again. Taking more samples
+of the same warm water leaves the two views just as far apart.</p>
 <p>Before deploying a service, choose a maximum usable age and describe what
 the display shows when that limit is exceeded. Keep an expired observation
 available as history if useful, but do not label it as a current estimate.
@@ -772,13 +768,15 @@ a missing report from a missing measurement.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
-<p>Add a periodic refresh to the threshold policy on paper. Bound
-how long the buoy could remain unaware if one update is lost, and state
-the assumptions about subsequent delivery and sample timing.</p>
-<p><strong>Check your reasoning.</strong> With a refresh every T seconds and one lost update, a later
-successful refresh can arrive roughly T plus its delivery delay
-later. This bound requires a running sensor, bounded delay and
-successful delivery of that next refresh.</p>
+<p>Suppose a change persists until the next report. The instrument
+samples at intervals of at most S seconds. Its first report of the
+change is lost. It sends a refresh within T seconds of that report,
+and the refresh arrives within D seconds of transmission. How long
+can the change go unnoticed at the buoy?</p>
+<p><strong>Check your reasoning.</strong> Allow S seconds to detect the change,
+T to send the refresh and D for delivery. The bound is S + T + D
+from the physical change, or T + D from the lost report. A second
+loss invalidates this bound.</p>
 <p>Use the <a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html"><span class="doc">freshness study</span></a>
 to test whether a faster shore link would change your decision.</p>
 </section>

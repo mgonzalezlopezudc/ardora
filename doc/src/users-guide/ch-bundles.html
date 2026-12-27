@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -820,25 +823,30 @@ Previous Node blocks.</p>
 </section>
 <section id="reliable-convergence-over-tcp-tcpclv4">
 <h2>Reliable convergence over TCP (TCPCLv4)<a class="headerlink" href="#reliable-convergence-over-tcp-tcpclv4" title="Link to this heading">¶</a></h2>
-<p>When an intermittent maritime link supports TCP (for example, a vessel docking
-at a pier or a high-rate surface backhaul), exchange
-bundles via <a class="reference external" href="../../../ned/ardora.applications.dtn.tcpcl.BundleTcpCla.html">BundleTcpCla</a> using <strong>TCPCLv4 (RFC 9174)</strong>. Two negotiated
-limits govern every session:</p>
+<p>A vessel alongside a pier may have a TCP connection to shore.
+<code class="docutils literal notranslate"><span class="pre">BundleTcpCla</span></code> uses the TCP convergence-layer protocol, version 4
+(TCPCLv4, RFC 9174), to carry bundles over that connection. Each
+peer advertises two limits. MRU means <strong>maximum receive unit</strong>.</p>
 <ul class="simple">
-<li><p><strong>Segment MRU (segment limit):</strong> Maximum bytes carried in a single TCPCL
-<code class="docutils literal notranslate"><span class="pre">XFER_SEGMENT</span></code> message. A 59-byte bundle crossing a 19-byte segment limit
-splits into four segments (<span class="math notranslate nohighlight">\(\lceil 59 / 19 \rceil = 4\)</span>).</p></li>
-<li><p><strong>Transfer MRU (transfer limit):</strong> Maximum total bundle size a peer will
-accept. A 58-byte transfer limit causes the peer to refuse a 59-byte bundle
-before transfer even begins.</p></li>
+<li><p>The <strong>segment MRU</strong> limits how much bundle data fits in one
+<code class="docutils literal notranslate"><span class="pre">XFER_SEGMENT</span></code> message. A 59-byte bundle and a 19-byte limit
+give four segments carrying 19, 19, 19 and 2 bytes.</p></li>
+<li><p>The <strong>transfer MRU</strong> limits the whole transfer. If the peer
+advertises 58 bytes, the sender cannot send that 59-byte bundle.
+Making smaller segments cannot help.</p></li>
 </ul>
-<p>With the OMNeT++ build tools and a release library ready, run <code class="docutils literal notranslate"><span class="pre">sh</span>
-<span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">tcpcl</span></code> from the ARDORA root. Open the
-temporary directory printed by the script. Compare cases <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code> to
-see one bundle travel in different numbers of segments. Case <code class="docutils literal notranslate"><span class="pre">5</span></code> shows a
-refused transfer. Cases <code class="docutils literal notranslate"><span class="pre">14</span></code> and <code class="docutils literal notranslate"><span class="pre">15</span></code> show how the receiver puts fragments
-back together. The <a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html"><span class="doc">TCPCL walkthrough</span></a> also covers idle timeouts and
-keepalives.</p>
+<p>With a release build, run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">tcpcl</span></code>
+from the ARDORA root. Open the temporary directory printed by the
+script. Compare cases 0 and 1 for segment counts. Then compare two
+ways to end up with an empty receiver.</p>
+<ul class="simple">
+<li><p>In case 5 the advertised transfer limit stops the sender. It
+transmits <strong>zero segments</strong>.</p></li>
+<li><p>In case 2 the transfer fits the advertised limit. The receiving
+agent has only one byte of storage and rejects the transfer.</p></li>
+</ul>
+<p>Cases 14 and 15 show fragment reassembly. The <a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html"><span class="doc">TCPCL walkthrough</span></a> also covers idle timeouts
+and keepalives.</p>
 </section>
 <section id="what-reaches-the-relay-in-a-protected-transfer">
 <h2>What reaches the relay in a protected transfer?<a class="headerlink" href="#what-reaches-the-relay-in-a-protected-transfer" title="Link to this heading">¶</a></h2>
@@ -988,7 +996,6 @@ first transmission consumes energy.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>

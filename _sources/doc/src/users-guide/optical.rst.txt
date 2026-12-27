@@ -102,8 +102,10 @@ extinction. Which of the following links clears a 10 µW threshold?
 * At 0.34 m⁻¹ multiply by :math:`e^{-3.4}` to get **8.81 µW**.
 
 A change of less than 1 dB takes the second signal below threshold.
-In :doc:`Lab 1 </tutorials/maritime/doc/labs>` two readings use
-light and one uses sound. Predict which one still reaches shore.
+In the separate shore network in :doc:`Lab 1
+</tutorials/maritime/doc/labs>`, two readings use light and one
+uses sound. Raise extinction from 0.32 to 0.34 m⁻¹. Which reading
+should still reach shore?
 
 Test the two extinction coefficients with the receiver on the beam
 axis. Keep the 20° half angle fixed. Then reduce that angle and ask
@@ -122,8 +124,10 @@ the projected area when the receiver tilts. Outside the permitted
 far field the model rejects the geometry. A zero there tells you
 the calculation is out of range, even if a real receiver at close
 quarters could detect light. For an optical link alone, run ``Survey``
-in ``examples/underwateroptical``. To compare energy use, try
+in ``examples/underwateroptical``. To compare delivered bytes, try
 ``OpticalBearer`` and ``AcousticBearer`` in ``showcases/underwateroptical``.
+An energy comparison also needs power consumption over the observation
+interval for each bearer.
 
 .. figure:: maritime/qtenv-underwateroptical.png
    :width: 78%

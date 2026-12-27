@@ -3,14 +3,15 @@
 
 A coastal laboratory has one instrument on the seabed and another
 on a passing vehicle. Both send measurements to a buoy. The laboratory
-can afford to equip the fixed instrument with an optical link for the
-first part of each visit. Should it?
+already has acoustic and optical modems at the fixed instrument and
+the buoy. Should it use light for the first three reports when the
+beam is aligned, or send all four by sound?
 
 Write down your prediction for the battery and for the display at
 shore. If light saves a second on the way to the buoy, mark where
 you expect to find that second when the operator sees the reading.
 
-Agree on a service before choosing the modem
+Agree on the service before choosing a link
 ---------------------------------------------
 
 Use this design brief for a 34 s trial. The thresholds are classroom
@@ -31,7 +32,10 @@ Draw the two paths. The fixed sensor (101) samples at 1, 5, 9 and
 13 s. The vehicle (202) samples at 2.5, 7, 11.5 and 16 s. In both
 runs the vehicle uses sound. In ``AcousticOnlyDtnPass`` the sensor
 does too. In ``HybridDtnPass`` its optical window closes at 10 s,
-so only the first three readings travel by light.
+so only the first three readings travel by light. **Both runs
+keep the optical equipment powered.** The acoustic control moves
+the optical window outside the trial. It cannot tell us how much
+energy removing the optical hardware would save.
 
 .. figure:: /showcases/maritimecapstone/doc/collection.svg
    :width: 100%
@@ -134,8 +138,8 @@ the freshness requirement with the same **approximately 5.5 s** for
 the vehicle. The sink's own 30 s age limit lets older readings arrive
 for archival use.
 
-Decide what to install
-----------------------
+Decide when to use light
+------------------------
 
 .. list-table:: Underwater radio energy over 34 s, including idle listening
    :header-rows: 1
@@ -144,7 +148,7 @@ Decide what to install
      - Fixed (J)
      - Vehicle (J)
      - Buoy (J)
-   * - Acoustic only
+   * - All reports by sound
      - 12.31
      - 10.58
      - 5.38

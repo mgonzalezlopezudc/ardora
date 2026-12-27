@@ -221,7 +221,8 @@ Check the choice against an outcome
 
 In the scheduled example, subtract 4.430 s from 14.002 s. The sample
 is **9.572 s old**. A nine-second deadline would exclude this arrival
-even though the final leg took only 8.317 s. Try the same calculation
+even though the whole journey from gateway to shore took 8.317 s.
+That interval includes two scheduled hops and waiting at the DTN relay. Try the same calculation
 for each candidate using only the estimates available when the gateway
 had to choose. Then compare with the receipt events.
 

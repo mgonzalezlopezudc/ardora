@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,8 +699,8 @@
         <article role="main" id="furo-main-content">
           <section id="from-a-research-idea-to-a-reproducible-contribution">
 <h1>70. From a research idea to a reproducible contribution<a class="headerlink" href="#from-a-research-idea-to-a-reproducible-contribution" title="Link to this heading">¶</a></h1>
-<p>Two seabed sensors have each passed the timing test in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. Can we
-install both on the same channel? Each obeys our new rule and leaves every
+<p>The timing test in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> passed with one sensor. Can we now
+put two sensors on the same channel? Each obeys our new rule and leaves every
 other slot idle. Predict which reports a ship will hear if the instruments
 agree perfectly on <em>which</em> slots to leave idle.</p>
 <section id="reproduce-the-comparison">
@@ -713,7 +716,7 @@ bash<span class="w"> </span>doc/src/development/access-example/run.sh<span class
 </pre></div>
 </div>
 <p>The script checks the three single-sender controls first.
-<a class="reference download internal" download="" href="../../../_downloads/e6e912a4eee086204ac1e94cebe03446/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a> imports the
+<a class="reference download internal" download="" href="../../../_downloads/fd580cb748c81585c50095cdc74f9bbf/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a> imports the
 <a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html"><span class="doc">shared-channel experiment</span></a>
 and adds <code class="docutils literal notranslate"><span class="pre">BothEven</span></code>. All three policies use 2 s slots beginning at 2 s.
 <code class="docutils literal notranslate"><span class="pre">Slots</span></code> tries every available boundary with probability one.

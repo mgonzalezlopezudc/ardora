@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -710,12 +713,16 @@ Read the implementation before adding a new mission phase, particularly its
 timer cancellation and handling of late completion.</p>
 <section id="work-an-example">
 <h2>Work an example<a class="headerlink" href="#work-an-example" title="Link to this heading">¶</a></h2>
-<p>At t=0 a vehicle begins a 60 s approach. It then waits up to 20 s for a
-sample. If the matching completion arrives after 5 s, the completion branch
-begins at t=65 s. Otherwise the timeout branch begins at t=80 s. Define the
-ordering explicitly when completion and timeout have the same timestamp, and
-test that boundary. These numbers illustrate a scenario. They are not a
-claim about a vehicle’s measured performance.</p>
+<p>The vehicle starts at 0 s and reaches the sampling site at 60 s.
+It waits there for up to 20 s. This stationary interval is the
+<strong>dwell</strong>. Compare three trials on paper.</p>
+<ol class="arabic simple">
+<li><p>A completion with the current request ID arrives at 65 s.</p></li>
+<li><p>No completion arrives.</p></li>
+<li><p>A matching completion and the timeout are both scheduled for 80 s.</p></li>
+</ol>
+<p>Predict the departure time and the branch taken in each trial.
+Why would a log of departure times alone be insufficient?</p>
 <p>For the access exercise, hold the radio and traffic parameters fixed while
 moving the receiving vehicle. Record position and mission phase alongside
 packet attempts and arrivals. The propagation model may sample positions at

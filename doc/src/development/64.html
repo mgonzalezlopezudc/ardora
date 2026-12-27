@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -722,7 +725,7 @@ constraints, not universal properties of slotted ALOHA.</p>
 </section>
 <section id="the-downloadable-extension">
 <h2>The downloadable extension<a class="headerlink" href="#the-downloadable-extension" title="Link to this heading">¶</a></h2>
-<p>Use <a class="reference download internal" download="" href="../../../_downloads/3b05ac306ec0e5143d374823fa5743f6/access-exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">access-exercise.ini</span></code></a> in
+<p>Use <a class="reference download internal" download="" href="../../../_downloads/181e573d94263b9d2fa21282d11f181c/access-exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">access-exercise.ini</span></code></a> in
 <code class="docutils literal notranslate"><span class="pre">doc/src/development</span></code> in your ARDORA checkout. It includes the existing
 example and defines three derived configurations. After activating the
 project environment, run from <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>.</p>
@@ -740,22 +743,22 @@ performance estimate. With the tested OMNeT++ 6.5.0 and INET 4.8.0
 installation, the sender starts at 8 s and the sink receives one packet.
 The baseline and <code class="docutils literal notranslate"><span class="pre">ExerciseAlways</span></code> start at 2 s and deliver one packet.
 <code class="docutils literal notranslate"><span class="pre">ExerciseNever</span></code> has no transmission or sink delivery by 30 s. Compare
-transmission events and sink statistics, not
-just successful process exit. The include path is relative to the downloaded
-file, so keep it in the stated location.</p>
+the sender’s radio start and the sink’s received count. The include
+path is relative to the exercise file, so keep it in the stated location.</p>
 </section>
 <section id="build-a-mac-outside-the-project">
 <h2>Build a MAC outside the project<a class="headerlink" href="#build-a-mac-outside-the-project" title="Link to this heading">¶</a></h2>
 <p>The second part adds a real C++ module. The files below are included in
-<code class="docutils literal notranslate"><span class="pre">doc/src/development/access-example</span></code>. Keep their relative paths. The NED package directory must remain named <code class="docutils literal notranslate"><span class="pre">bookaccess</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">doc/src/development/access-example</span></code>. Keep the NED files in
+their <code class="docutils literal notranslate"><span class="pre">bookaccess</span></code> subdirectory.</p>
 <ul class="simple">
-<li><p><a class="reference download internal" download="" href="../../../_downloads/0517cce8a5c18f4260d4a70c09ecd3e2/AlternatingMac.cc"><code class="xref download docutils literal notranslate"><span class="pre">AlternatingMac.cc</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/d5a7c320c6f096ae0eb06176a08020d2/AlternatingMac.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingMac.ned</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/47945ee4d1827d5a154cdcc6e26522b5/AlternatingInterface.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingInterface.ned</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/0d6013bded7508bdff0d298689808980/exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">exercise.ini</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/e6e912a4eee086204ac1e94cebe03446/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/d38c9d1fcd31255b81222a72579503d9/run.sh"><code class="xref download docutils literal notranslate"><span class="pre">run.sh</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/c87337c20f0a7e60c722f5ccbe563bf9/verify.py"><code class="xref download docutils literal notranslate"><span class="pre">verify.py</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/4a9273bad56b4406fd9de1a570d136be/AlternatingMac.cc"><code class="xref download docutils literal notranslate"><span class="pre">AlternatingMac.cc</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/7e08a122254e7a9bfbafec9d14b8298c/AlternatingMac.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingMac.ned</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/c8885a63a34b1abf13fa24a131c6fb75/AlternatingInterface.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingInterface.ned</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/ea49f0b21470ad7100d45a9630edceb8/exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">exercise.ini</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/fd580cb748c81585c50095cdc74f9bbf/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/1b4f696b019ca721e4352d2a1b64edc6/run.sh"><code class="xref download docutils literal notranslate"><span class="pre">run.sh</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/46c6ec44f43f218a29f8126c79c52cbc/verify.py"><code class="xref download docutils literal notranslate"><span class="pre">verify.py</span></code></a></p></li>
 </ul>
 <p>From the project root, activate its built release environment and run the
 script. It compiles a shared library in a temporary directory, loads the
@@ -797,8 +800,10 @@ implements that choice, before proposing a new production component.</p>
 propagation delays, departures in adjacent slots can still overlap at the
 sink. With a 1.5 s transmission in a 2 s slot, a 0.6 s delay disadvantage
 for the first sender makes its arrival overlap the next sender by 0.1 s.
-The example frame occupies only 0.996 s, leaving 1.004 s between
-departures after it ends. It needs a larger delay difference to overlap.
+The example frame occupies 0.996 s. With starts at 2 and 4 s,
+the first ends at 2.996 s, leaving 1.004 s before the second
+begins. If the first signal takes exactly 1.004 s longer to travel,
+the arrivals just touch. A larger difference can cause overlap.
 Draw both arrival intervals. Include clock error and switching time if a
 future model permits them. Test exact boundaries, a
 busy radio, oversized frames, stop/restart and two simultaneous senders.</p>

@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,10 +699,9 @@
         <article role="main" id="furo-main-content">
           <section id="vehicle-motion-and-environmental-disturbances">
 <h1>33. Vehicle motion and environmental disturbances<a class="headerlink" href="#vehicle-motion-and-environmental-disturbances" title="Link to this heading">¶</a></h1>
-<p>A planned waypoint is not a promise that a vehicle follows the drawn
-line. A current adds motion relative to the water. If the vehicle holds
-its heading while water moves east, its ground track shifts east even
-when its speed through the water is unchanged.</p>
+<p>The propeller moves a vehicle through the water. The current
+moves that water relative to the seabed. Add those two velocities
+to predict the vehicle’s motion over the ground.</p>
 <p>For a simple constant-current illustration, add vectors in a common frame.
 A vehicle travels north through water at 1 m/s while a current moves
 east at 0.2 m/s. After 50 s its displacement is 50 m north and 10 m east.
@@ -718,32 +720,36 @@ the <code class="docutils literal notranslate"><span class="pre">Vertical</span>
 remains fixed.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Open <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility/data/drift.trace</span></code>. Read it in
-groups of four numbers, time in seconds followed by x, y and z in
-metres. The <code class="docutils literal notranslate"><span class="pre">Drift</span></code> configuration in <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>
-replays this prescribed motion. Its default result file lacks a
-position vector, so inspect the trace directly or pause Qtenv to
-examine the mobility module. For a route that includes a pause at a
-station, open <code class="docutils literal notranslate"><span class="pre">waypoint-mission.ini</span></code> in the same showcase.</p>
-<p>The same showcase’s <code class="docutils literal notranslate"><span class="pre">Drift</span></code> configuration gives a controlled units
-check. A 0.2 m/s eastward current over 50 s shifts x from 50 to 60 m.
-Run it and <code class="docutils literal notranslate"><span class="pre">Vertical</span></code> from <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code> with the
-release executable and compare positions at equal times. In <code class="docutils literal notranslate"><span class="pre">Vertical</span></code>
-the horizontal icon stays fixed while depth reaches 40 m at 10 s. A buoy
-directly overhead is then twice as far away as at 20 m depth. The
-background line belongs to the prepared <code class="docutils literal notranslate"><span class="pre">Survey</span></code> track and is not the
-measured path of either control.</p>
-<p>Check the entire 3D segment against bathymetry. A route with safe
-endpoints can cross a ridge. The showcase’s clearance check uses a
-synthetic depth grid and prepared segments. It does not provide online
-obstacle avoidance or a hydrodynamic drag model. A controller driven by
-a position estimate can also deviate from a prechecked route.</p>
+<section id="what-the-replay-actually-moves">
+<h3>What the replay actually moves<a class="headerlink" href="#what-the-replay-actually-moves" title="Link to this heading">¶</a></h3>
+<p>Open <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility/data/drift.trace</span></code>. Each group
+of four numbers gives time in seconds and x, y and z in metres.
+The first position is (50, 50, −20). After 50 s it is (60, 50, −20).
+This trace isolates the 10 m eastward drift. It omits the northward
+motion in the calculation above.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">Drift</span></code> and <code class="docutils literal notranslate"><span class="pre">Vertical</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>.
+The mobility module follows the file. To inspect a position, pause
+Qtenv or read the trace directly. The default <code class="docutils literal notranslate"><span class="pre">Drift</span></code> results
+contain no position vector. The background line belongs to the
+separate <code class="docutils literal notranslate"><span class="pre">Survey</span></code> run.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Vertical</span></code> the vehicle descends from 20 to 40 m depth by 10 s.
+A buoy directly above it would see the range double. The simulated
+buoy is at (150, 150, 0), so both horizontal offsets are 100 m.
+Using all three coordinates gives an initial range of
+<span class="math notranslate nohighlight">\(\sqrt{100^2+100^2+20^2}\)</span> ≈ 142.83 m. At 40 m depth the
+range is about 146.97 m. The horizontal icon has stayed still.</p>
+<p>For a route with a pause, open <code class="docutils literal notranslate"><span class="pre">waypoint-mission.ini</span></code>. Check each
+3D segment against the <strong>bathymetry</strong>, the depth of the seabed
+across the area. A ridge can cross the route between two clear
+endpoints. The showcase checks prepared paths on a synthetic grid.
+A vehicle steering from an uncertain position can leave that path.</p>
 <p>The moving-relay comparison in <a class="reference internal" href="fusion.html"><span class="doc">32. Dead reckoning and sensor fusion</span></a> shows why a track matters
 to a networking decision. <a class="reference internal" href="geographic-routing.html"><span class="doc">27. Geographic and link-aware routing</span></a> explains the VBF
 forwarding rule, and the <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">moving-relay lab</span></a>
 compares the compensated and uncompensated controls. Keep the optional
 <code class="docutils literal notranslate"><span class="pre">MobileLocalized3d</span></code> separate and use unique buoy deliveries and
 unavailable relay estimates as outcomes.</p>
+</section>
 <section id="exercises">
 <h3>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
@@ -753,7 +759,8 @@ motion it displaces the vehicle <strong>12 m</strong> along the current.</p></li
 At a 35 m deep ridge the same vehicle has <strong>5 m</strong> clearance.</p></li>
 <li><p>Compare the trace coordinates x at 0 and 50 s. The expected
 change is <strong>10 m</strong>. If it differs, check the selected configuration
-and timestamps before changing the current.</p></li>
+and timestamps. To change the drift, change the prescribed positions
+in a copy of the trace.</p></li>
 </ol>
 <p>Continue to <a class="reference internal" href="survey.html"><span class="doc">34. Autonomous survey missions</span></a> to decide when the vehicle may declare that
 it has reached a site.</p>
@@ -821,6 +828,7 @@ it has reached a site.</p>
             <ul>
 <li><a class="reference internal" href="#">33. Vehicle motion and environmental disturbances</a><ul>
 <li><a class="reference internal" href="#following-a-survey-route">Following a survey route</a><ul>
+<li><a class="reference internal" href="#what-the-replay-actually-moves">What the replay actually moves</a></li>
 <li><a class="reference internal" href="#exercises">Exercises</a></li>
 </ul>
 </li>
@@ -839,6 +847,7 @@ it has reached a site.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>

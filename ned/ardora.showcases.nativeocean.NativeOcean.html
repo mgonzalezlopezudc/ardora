@@ -1,0 +1,824 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>NativeOcean</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">NativeOcean</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_nativeocean">ardora.showcases.nativeocean</a></p>
+<h2 class="comptitle" style="float: left;">NativeOcean</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.nativeocean.NativeOcean-type.png" width="411" height="333" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" coords="149,212,268,273">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" coords="-24,54,89,115">
+<area shape="rect" href="ardora.showcases.nativeocean.OceanStation.html" title="peer[count] : OceanStation
+
+Source:
+peer[count]: OceanStation;" alt="peer[count] : OceanStation
+
+Source:
+peer[count]: OceanStation;" coords="329,260,409,321">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.nativeocean.NativeOcean-usage.png" width="468" height="114" usemap="#ardora.showcases.nativeocean.NativeOcean-usage"/>
+<map id="ardora.showcases.nativeocean.NativeOcean-usage" name="ardora.showcases.nativeocean.NativeOcean-usage">
+<area shape="rect" id="node1" href="ardora.showcases.nativeocean.NativeOcean.html" target="_parent" title="Network NativeOcean" alt="" coords="195,6,300,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="164,81,331,109"/>
+<area shape="rect" id="node4" href="ardora.showcases.nativeocean.OceanStation.html" target="_parent" title="Compound Module OceanStation" alt="" coords="355,81,463,109"/>
+</map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>count</td>
+      <td>int</td>
+      <td>2</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.scenario.ScenarioManager [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html">scenarioManager</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"total %c changes, %l left\nnext at: %t"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.scenario.ScenarioManager [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html">scenarioManager</a>.script</td>
+      <td>xml</td>
+      <td>xml("<script></script>")</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">acousticMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.initStage</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Initialization stage for the setup command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.globalNamespace</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Create new network namespaces under /var/run/netns/ (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.namespace</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name of the host OS network namespace (optional) (Linux only)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.setupCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.ExternalEnvironment [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.ExternalEnvironment.html">environment</a>.teardownCommand</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>A host OS system command</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"rec: %n pks"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.verbose</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Whether to log packets on the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.recordEmptyPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if zero length packets are recorded or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.enableConvertingPackets</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Specifies if converting packets to link type is allowed or not</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.pcapFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The PCAP file to be written, suggested value: pcapFile = "${resultdir}/${configname}-#${runnumber}" + fullpath() + ".pcap"</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.fileFormat</td>
+      <td>string</td>
+      <td>"pcapng"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.snaplen</td>
+      <td>int</td>
+      <td>65535</td>
+      <td>
+<p>Maximum number of bytes to record per packet</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.timePrecision</td>
+      <td>int</td>
+      <td>6</td>
+      <td>
+<p>Time precision in recorded file. pcap supports only 6 (usec) or 9 (nanosec), pcapng supports more values (see 'if_tsresol' option in pcapng file format).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpBadFrames</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable dump of frames with hasBitError</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.moduleNamePatterns</td>
+      <td>string</td>
+      <td>"wlan[*] eth[*] ppp[*]"</td>
+      <td>
+<p>Space-separated list of sibling module names to listen on</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.sendingSignalNames</td>
+      <td>string</td>
+      <td>"transmissionEnded"</td>
+      <td>
+<p>Space-separated list of outbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.receivingSignalNames</td>
+      <td>string</td>
+      <td>"receptionEnded"</td>
+      <td>
+<p>Space-separated list of inbound packet signals to subscribe to</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.dumpProtocols</td>
+      <td>string</td>
+      <td>"ethernetmac ethernetmacnofcs ppp ieee80211mac"</td>
+      <td>
+<p>Space-separated list of protocol names as defined in the <a class="externaltype" title="inet::Protocol [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Protocol.html">Protocol</a> class</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.helpers</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Usable <a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">PcapRecorder</a>::IHelper helpers for accept packettype and store/convert packet as specified linktype
+currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
+"inet::physicallayer::Ieee80211RadiotapPcapRecorderHelper" (IEEE 802.11 frames as Radiotap records)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.packet.recorder.PcapRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.packet.recorder.PcapRecorder.html">pcapRecorder</a>.alwaysFlush</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Flush the pcapFile after each write to ensure that all packets are captured in case of a crash</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{numInterfaces} interfaces"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">interfaceTable</a>.displayAddresses</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Whether to display IP addresses on links</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path to the ~<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">cb</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path to the ~<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">bl</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"processed {numProcessedPackets} pk ({processedTotalLength})"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path to the ~<a class="externaltype" title="inet.networklayer.common.InterfaceTable [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.common.InterfaceTable.html">InterfaceTable</a> module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardServiceRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.forwardProtocolRegistration</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.interfaceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps network interface names to connected submodule names (e.g. {"eth0": "bridging"}), overrides automatically learned dispatching; * overrides all learned network interfaces, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.serviceMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ethernetmac": "bridging"}), overrides automatically learned dispatching; * overrides all learned services, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.common.MessageDispatcher [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.MessageDispatcher.html">li</a>.protocolMapping</td>
+      <td>object</td>
+      <td>{}</td>
+      <td>
+<p>Maps protocols to connected submodule names (e.g. {"ipv4": "bridging"}), overrides automatically learned dispatching; * overrides all learned protocols, ? overrides default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a class="externaltype" title="inet.linklayer.contract.IEthernetInterface [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.contract.IEthernetInterface.html">eth</a>.bitrate</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.nodeId</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Unique 32-bit identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.epoch</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Increase before reusing a sequence.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.sink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Deliver matching payloads here.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.policy</td>
+      <td>string</td>
+      <td>"vapr"</td>
+      <td>
+<p>Network forwarding rule.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.depth</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Local pressure observation, positive down.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.energyFraction</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Local residual/initial estimate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.beaconInterval</td>
+      <td>double</td>
+      <td>6s</td>
+      <td>
+<p>Advertisement period.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.firstBeacon</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Initial advertisement.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.neighborLifetime</td>
+      <td>double</td>
+      <td>18s</td>
+      <td>
+<p>Maximum observation age.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.routeLifetime</td>
+      <td>double</td>
+      <td>40s</td>
+      <td>
+<p>Lifetime from sink emission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.packetLifetime</td>
+      <td>double</td>
+      <td>120s</td>
+      <td>
+<p>Lifetime from submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.duplicateLifetime</td>
+      <td>double</td>
+      <td>120s</td>
+      <td>
+<p>Per-hop duplicate state.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.holdSlot</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Secondary candidate hold unit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.receptionProbability</td>
+      <td>double</td>
+      <td>0.9</td>
+      <td>
+<p>VAPR expected progress parameter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.maxHops</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Maximum data and feedback hops.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.maxCandidates</td>
+      <td>int</td>
+      <td>32</td>
+      <td>
+<p>Reserve MTU space for this many <a class="externaltype" title="inet.linklayer.ieee80211.mac.contract.IDs [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.ieee80211.mac.contract.IDs.html">IDs</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.maxPayload</td>
+      <td>int</td>
+      <td>80B</td>
+      <td>
+<p>Worst case includes 32 candidates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.windowSize</td>
+      <td>int</td>
+      <td>16</td>
+      <td>
+<p>Offers per feedback window.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.referenceId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Zero disables clock discovery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.firstProbe</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+<p>First reference sample.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.probeSpacing</td>
+      <td>double</td>
+      <td>4s</td>
+      <td>
+<p>Separation between probes.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.clockLifetime</td>
+      <td>double</td>
+      <td>38s</td>
+      <td>
+<p>Holdover from fit receipt.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.networklayer.oceanrouting.NativeOceanRouting" href="ardora.networklayer.oceanrouting.NativeOceanRouting.html">route</a>.residualLimit</td>
+      <td>double</td>
+      <td>50us</td>
+      <td>
+<p>Maximum fit residual.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">probe</a>.origin</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">probe</a>.startTime</td>
+      <td>double</td>
+      <td>20s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">probe</a>.payloadBytes</td>
+      <td>int</td>
+      <td>36B</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">probe</a>.offers</td>
+      <td>int</td>
+      <td>1</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.showcases.nativeocean.NativeOceanProbe" href="ardora.showcases.nativeocean.NativeOceanProbe.html">probe</a>.spacing</td>
+      <td>double</td>
+      <td>30s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.nativeocean.OceanStation" href="ardora.showcases.nativeocean.OceanStation.html">peer</a>.<a title="ardora.applications.oceanaccess.OceanAuction" href="ardora.applications.oceanaccess.OceanAuction.html">auction</a>.fault</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Trial perturbation.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">NativeOcean</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">acousticMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">peer</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">OceanStation</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="showcases-nativeocean-NativeOcean.ned.html">showcases/nativeocean/NativeOcean.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

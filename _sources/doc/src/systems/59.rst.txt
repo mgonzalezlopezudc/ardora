@@ -1,28 +1,25 @@
 59. Designing a resilient maritime monitoring system
 ====================================================
 
-Resilience means maintaining the decision service when assumptions fail,
-and making degradation visible when it cannot. Begin with a concrete
-service: for example, a coastal watch near A Coruña needs a temperature
-warning before a stated deadline. Define acceptable coverage, age, power
-reserve and behavior during a missed contact. A sensor reading that arrives
-after the deadline can be scientifically useful without satisfying the
-warning service.
+Design a coastal watch for A Coruña. If the next vessel misses
+its visit, can the operator still learn about a temperature rise
+in time to act? If the answer is no, how will the operator know
+that the latest temperature on screen may be out of date?
 
-Combine the lessons in this part as an architecture proposal: seabed
-stations sample, an AUV collects during a survey and a buoy stores records.
-A vessel or scheduled surface contact carries them to shore. Return
-commands need their own reachable path. Provision queues for outages,
-reserve energy for return and make stale or missing observations explicit.
-These components are inspired by separate experiments, not a single
-validated deployment in A Coruña.
+Propose a chain of seabed stations, a survey vehicle and a buoy
+that holds the readings until a vessel can take them to shore.
+A command to change the sampling interval needs a return path too.
+We will test parts of this proposal against separate experiments.
+Their results describe different networks.
 
 .. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
    :width: 95%
    :alt: Sensor and vehicle observations wait for a shore contact.
 
-   The capstone provides one bounded end-to-end control. Additional failure
-   modes require their own experiments and explicit acceptance criteria.
+   Read the diagram from left to right. In this experiment the
+   vehicle sends its own readings. The buoy holds both streams
+   until the shore contact opens. A missed visit by a collecting
+   vessel is a separate failure to test.
 
 Turn the design into a testable service
 ---------------------------------------
@@ -44,18 +41,11 @@ wait exhausts the deadline, improving the local optical transfer will not
 repair the service. A more frequent contact or a different path would
 need its own capacity and availability evidence.
 
-The separate small-scale studies provide useful checks for individual
-mechanisms, but a system assurance argument must also exercise their
-interactions. Begin with packet-level reference cases, then if a proposed
-batch or fleet abstraction is needed, calibrate it on selected cases and
-compare against held-out seeds and conditions. Check delivery, age,
-warning outcomes and energy together. State the tested operating range
-and inspect disagreement before using the abstraction for a larger design.
-For the A Coruña design, first compare one instrument, one vehicle
-and one gateway. Give each simulator the same sequence of visits.
-If one reports a warning while the other still has its only copy
-aboard, inspect the collection, offload and delivery timestamps before
-adding another site.
+Test the handoffs with one instrument, one vehicle and one
+gateway first. Give the packet model and the faster fleet model
+from :doc:`58` the same visits. If one reports a warning while
+the other still has its only copy aboard, compare collection,
+offload and delivery times before adding another site.
 
 Experiment
 ----------
@@ -95,8 +85,22 @@ controls, not a record of a single voyage.
      - In :doc:`50` the position ages over 30 s before the next decode.
      - Flag the stale interval. Test reception at an independent site.
 
-Choose a recommendation
-------------------------
+Can the warning survive a missed visit?
+---------------------------------------
+
+Return to the opening question. Suppose a sample taken at 13 s
+must reach shore by 23 s. The planned contact opens at 18 s.
+If the vessel misses that visit and the next opportunity opens
+at 28 s, the deadline is already lost before transmission begins.
+Holding the report can still help the archive.
+
+For this deadline, require an alternative path with enough time
+to finish by 23 s. If there is none, show the acquisition time of
+the last usable value and mark it stale when its age limit passes.
+Silence alone cannot tell the operator that the temperature rose.
+
+Can a change of timing save the shorter link?
+---------------------------------------------
 
 Suppose the operator requires an alarm from both stations in the
 :doc:`two-station collection </showcases/underwater/coruna/doc/collection>`
@@ -116,11 +120,33 @@ staggered reading fails too. Record the margin, 0.801 s under the
 original deadline. This is the time available for any further delay
 on that record.
 
-The U31–U40 experiments document individual mechanisms. The U41–U50
-programme asks whether the larger design can reproduce packet-level
-decisions. Use these as research questions until the specific path,
-input conditions and accuracy criteria have been tested. Nothing
-in the trials establishes operational performance in the harbour.
+For the five-second target, recommend staggering for this trial.
+For the four-second target, test a shorter offset against the risk
+of overlapping arrivals. Check both readings again after changing
+the geometry. These trials cannot establish performance in the
+real harbour.
+
+One last check on the denominator
+---------------------------------
+
+In :doc:`Observatory III </showcases/observatoryiii/doc/index>` the
+fleet completed all 1,920 tasks in one simulated month. Shore received
+143,481 of 143,918 generated readings, about 99.7%. Yet only 58.5%
+of the planned site checks had a fresh value. How can the gap be so
+large?
+
+A depleted station stops generating reports. No new reading enters
+the delivery denominator, but the operator still needs a value there.
+Even a delivered reading can grow stale before the next visit.
+A count of successful transfers alone would hide both failures.
+
+Try the same distinction over a longer interval in the separate
+:doc:`90-day experiment </showcases/observatoryiv/doc/index>`.
+Cover the last two columns of the results table. Could you tell
+from fresh map coverage alone how many instruments were still
+working on day 90? Uncover the columns and compare the two policies
+that kept every site online. Their coverage differs because a
+working instrument can still leave shore waiting for a fresh value.
 
 Return to the first notebook page. Which timing decision would you
 change in software? In :doc:`../development/60` we follow one packet

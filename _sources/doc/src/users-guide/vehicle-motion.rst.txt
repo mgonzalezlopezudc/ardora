@@ -1,10 +1,9 @@
 33. Vehicle motion and environmental disturbances
 =================================================
 
-A planned waypoint is not a promise that a vehicle follows the drawn
-line. A current adds motion relative to the water. If the vehicle holds
-its heading while water moves east, its ground track shifts east even
-when its speed through the water is unchanged.
+The propeller moves a vehicle through the water. The current
+moves that water relative to the seabed. Add those two velocities
+to predict the vehicle's motion over the ground.
 
 For a simple constant-current illustration, add vectors in a common frame.
 A vehicle travels north through water at 1 m/s while a current moves
@@ -25,28 +24,33 @@ Following a survey route
    the ``Vertical`` configuration to watch depth vary while horizontal position
    remains fixed.
 
-Open ``examples/underwatermobility/data/drift.trace``. Read it in
-groups of four numbers, time in seconds followed by x, y and z in
-metres. The ``Drift`` configuration in ``showcases/underwatermobility``
-replays this prescribed motion. Its default result file lacks a
-position vector, so inspect the trace directly or pause Qtenv to
-examine the mobility module. For a route that includes a pause at a
-station, open ``waypoint-mission.ini`` in the same showcase.
+What the replay actually moves
+------------------------------
 
-The same showcase's ``Drift`` configuration gives a controlled units
-check. A 0.2 m/s eastward current over 50 s shifts x from 50 to 60 m.
-Run it and ``Vertical`` from ``showcases/underwatermobility`` with the
-release executable and compare positions at equal times. In ``Vertical``
-the horizontal icon stays fixed while depth reaches 40 m at 10 s. A buoy
-directly overhead is then twice as far away as at 20 m depth. The
-background line belongs to the prepared ``Survey`` track and is not the
-measured path of either control.
+Open ``examples/underwatermobility/data/drift.trace``. Each group
+of four numbers gives time in seconds and x, y and z in metres.
+The first position is (50, 50, −20). After 50 s it is (60, 50, −20).
+This trace isolates the 10 m eastward drift. It omits the northward
+motion in the calculation above.
 
-Check the entire 3D segment against bathymetry. A route with safe
-endpoints can cross a ridge. The showcase's clearance check uses a
-synthetic depth grid and prepared segments. It does not provide online
-obstacle avoidance or a hydrodynamic drag model. A controller driven by
-a position estimate can also deviate from a prechecked route.
+Run ``Drift`` and ``Vertical`` in ``showcases/underwatermobility``.
+The mobility module follows the file. To inspect a position, pause
+Qtenv or read the trace directly. The default ``Drift`` results
+contain no position vector. The background line belongs to the
+separate ``Survey`` run.
+
+In ``Vertical`` the vehicle descends from 20 to 40 m depth by 10 s.
+A buoy directly above it would see the range double. The simulated
+buoy is at (150, 150, 0), so both horizontal offsets are 100 m.
+Using all three coordinates gives an initial range of
+:math:`\sqrt{100^2+100^2+20^2}` ≈ 142.83 m. At 40 m depth the
+range is about 146.97 m. The horizontal icon has stayed still.
+
+For a route with a pause, open ``waypoint-mission.ini``. Check each
+3D segment against the **bathymetry**, the depth of the seabed
+across the area. A ridge can cross the route between two clear
+endpoints. The showcase checks prepared paths on a synthetic grid.
+A vehicle steering from an uncertain position can leave that path.
 
 The moving-relay comparison in :doc:`fusion` shows why a track matters
 to a networking decision. :doc:`geographic-routing` explains the VBF
@@ -64,7 +68,8 @@ Exercises
    At a 35 m deep ridge the same vehicle has **5 m** clearance.
 3. Compare the trace coordinates x at 0 and 50 s. The expected
    change is **10 m**. If it differs, check the selected configuration
-   and timestamps before changing the current.
+   and timestamps. To change the drift, change the prescribed positions
+   in a copy of the trace.
 
 Continue to :doc:`survey` to decide when the vehicle may declare that
 it has reached a site.

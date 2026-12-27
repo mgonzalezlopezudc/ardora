@@ -63,7 +63,8 @@ Run from ``showcases/underwaterrouting`` with an activated release build.
    done
    python3 summarize.py "$results"
 
-The command also runs DBR and VBF for the summary script. Record the
+The summary script also needs runs with depth-based routing (DBR)
+and vector-based forwarding (VBF). The command runs both. Record the
 source submissions, unique deliveries and relay transmissions.
 If the void result differs, check which interfaces are enabled and whether
 the sink receives the direct signal. Duplicate receipts are not new readings.

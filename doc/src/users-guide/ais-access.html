@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -696,17 +699,19 @@
         <article role="main" id="furo-main-content">
           <section id="sharing-the-ais-channel">
 <h1>9. Sharing the AIS channel<a class="headerlink" href="#sharing-the-ais-channel" title="Link to this heading">¶</a></h1>
-<p>Two ships send reports in the same slot. One coast station hears both,
-while another hears only one. Predict what each station can learn, then
-ask whether either ship could have known about the other before sending.
+<p>Two ships send reports in the same slot. Both signals reach one coast
+station, while only one reaches another. Predict what each station can
+decode. Could either ship have known about the other before sending?
 A common clock gives them the same slot boundaries. It does not give them
 the same view of the channel. The report contents and their use in tracking
 were introduced in <a class="reference internal" href="ch-ais.html"><span class="doc">8. The Automatic Identification System (AIS)</span></a>.</p>
 <section id="how-ais-organizes-time-and-channels">
 <h2>How AIS organizes time and channels<a class="headerlink" href="#how-ais-organizes-time-and-channels" title="Link to this heading">¶</a></h2>
-<p>How can ships share a channel without a central scheduler? Each ship
-uses a clock synchronized to Coordinated Universal Time (UTC) to
-identify transmission slots. In <strong>time division multiple access</strong>
+<p>How can ships share a channel without a central scheduler? The slot grid
+follows Coordinated Universal Time (UTC). Ships can learn its timing
+in different ways. In <code class="docutils literal notranslate"><span class="pre">MixedFleet</span></code> the Class B carrier-sense station
+<code class="docutils literal notranslate"><span class="pre">ship[2]</span></code> cannot use a direct UTC source. It can align its clock
+by listening to other stations. In <strong>time division multiple access</strong>
 (TDMA), different stations take turns on the same frequency.
 Terrestrial AIS uses two 25 kHz VHF channels. <strong>AIS 1</strong> is centred
 at 161.975 MHz and <strong>AIS 2</strong> at 162.025 MHz. Both use Gaussian
@@ -719,9 +724,9 @@ of slots to find the duration of one slot.</p>
 </div>
 <p>That interval spans 256 bit periods at 9,600 bit/s. Only part of it
 carries the report. The transmitter needs time to ramp up, the receiver
-needs a training sequence and frame boundaries, and the burst includes
-a checksum and a guard interval. A routine position report fits in
-one slot. A longer binary broadcast in these examples can occupy
+needs a training sequence and frame boundaries, and the frame includes
+a checksum. A guard interval leaves time between bursts.
+A routine position report fits in one slot. A longer binary broadcast in these examples can occupy
 up to three consecutive slots from a ship or five from shore. A
 sender needing two adjacent slots cannot join two isolated gaps.</p>
 <section id="how-many-ships-will-fit">

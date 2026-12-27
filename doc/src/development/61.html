@@ -407,6 +407,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -728,10 +731,16 @@ reports.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>omnetpp.ini<span class="w"> </span>-c<span class="w"> </span>SlottedAloha
 </pre></div>
 </div>
-<p>Compare its event times with the arithmetic. Then change the distance in a
-copy of the configuration. Doubling it adds 0.1 s of propagation for a
-constant 1,500 m/s medium, but does not by itself change the sender’s slot.
-Inspect the configured propagation model before applying that prediction.</p>
+<p>The radio should start at 2 s and finish at 2.996 s. Repeat the
+run at twice the distance, keeping the application start at 1 s.
+Use a fresh results directory to keep the two traces separate.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>omnetpp.ini<span class="w"> </span>-c<span class="w"> </span>SlottedAloha<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'--*.sink.mobility.initialX=300m'</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>The slot and frame length stay the same. Predict the last-bit
+arrival for the longer path before looking at the sink.</p>
 </section>
 <section id="compare-the-alternate-slot-policy">
 <h2>Compare the alternate slot policy<a class="headerlink" href="#compare-the-alternate-slot-policy" title="Link to this heading">¶</a></h2>
@@ -758,11 +767,12 @@ implementation, rather than a hand-drawn timeline, defines the boundary.</p>
 </section>
 <section id="exercise-answer">
 <h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>At twice the distance and constant speed, the travel delay is 0.2 s. The
-ordinary reference still starts at 4 s and its last bit ideally arrives at
-5.196 s. The alternate policy starts at 6 s and its last bit arrives at
-7.196 s. A change to loss or reception conditions can prevent delivery even
-when these timing predictions remain correct.</p>
+<p>At 300 m, propagation takes 0.2 s. In the <strong>original example</strong> the
+last bit arrives at 2 + 0.996 + 0.2 = <strong>3.196 s</strong>. For the <strong>3 s
+report</strong> in the comparison, substitute the appropriate radio start.
+The last bit arrives at 5.196 s for ALOHA and 7.196 s for the
+even-slot policy. These are arrival times. Doubling the distance
+also changes the received power, so check decoding separately.</p>
 <p>For a second trace, use the <a class="reference internal" href="../developers-guide/ch-maritime-radio.html"><span class="doc">radio implementation guide</span></a> to follow an AIS report across the air interface.</p>
 </section>
 </section>

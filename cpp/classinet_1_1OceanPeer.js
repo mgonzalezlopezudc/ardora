@@ -15,7 +15,10 @@ var classinet_1_1OceanPeer =
       [ "RTS", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609a6e0b3824276988e62f5404a305ef305e", null ],
       [ "CTS", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609abe6390e8306bbf5551cac3d30a145a59", null ],
       [ "WARNING", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609a37ad28938b248b2c9f9ca3ef3e34895c", null ],
-      [ "DATA", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609aa5aa1458f6642e1b36299b050917b6f7", null ]
+      [ "DATA", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609aa5aa1458f6642e1b36299b050917b6f7", null ],
+      [ "MU_REF", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609ae006ed597dba97a4a46305a29237e69d", null ],
+      [ "MU_REPLY", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609ade8928a7ad65e0beae6caab332bc0df8", null ],
+      [ "MU_FIT", "classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609a34207f15930932a3d25dde375f542569", null ]
     ] ],
     [ "~OceanPeer", "classinet_1_1OceanPeer.html#ab29bfd1d433c8538d686668d430d62ee", null ],
     [ "accept", "classinet_1_1OceanPeer.html#a884805b0440b7a1c499e731c068b386b", null ],

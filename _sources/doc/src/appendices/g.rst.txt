@@ -36,12 +36,13 @@ supply a missing route or contact.
      - ``showcases/dtncollection``, :doc:`../users-guide/ch-bundles`.
      - Count admission, storage, expiry and distinct delivery independently.
    * - Channel replay
-     - Endpoint bindings and time-indexed delay and complex gain.
+     - Endpoint bindings, linear power gain, delay and delay spread at each snapshot.
      - ``examples/acousticchannels``, :doc:`../users-guide/channel-models`.
      - Bind silent receivers too and check the snapshot used for each departure.
 
-For a 1,000 bit/s acoustic example the book sets both ends to 11,520 Hz
-centre frequency and 4,160 Hz bandwidth, and the medium to 1,500 m/s.
+In the :doc:`one-packet trace <../development/61>` both ends use a
+bit rate of 1,000 bit/s. The interface defaults are 11,520 Hz
+centre frequency and 4,160 Hz bandwidth. The medium uses 1,500 m/s.
 Those are scenario settings, not universal ocean properties. Compare the
 resolved configuration of both runs before attributing a result to one
 changed parameter. The :doc:`../developers-guide/ch-maritime` explains

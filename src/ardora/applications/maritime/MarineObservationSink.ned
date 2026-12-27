@@ -17,6 +17,7 @@ simple MarineObservationSink extends SimpleModule like IApp
         bool acknowledgeObservations = default(false); // Return a 21-byte UDP acknowledgment to the sender of each valid, nonconflicting record.
         int maxPayloadBytes @unit(B) = default(1449B); // Maximum application payload excluding the observation header.
         bool numericPayload = default(false); // Validate numeric readings on this configured application port.
+        string numericUnit @enum("degC", "oxygenMgL", "salinityGkg", "chlorophyllUgL") = default("degC"); // Expected unit on an individual numeric port.
         int maxBatchItems = default(0); // A positive value selects the separate batch format on this port.
         int maxOuterRecords = default(1024); // Limit on tracked outer observation identities for batch processing.
         int maxBatchItemHistory = default(1024); // Maximum sample identities retained for detecting repeated batch items.

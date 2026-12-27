@@ -1,0 +1,147 @@
+%description:
+A buoy sets the sampling interval at the submerged station, repeats the
+write, and attempts a forbidden status write. Check actual packets in both
+directions, including the first acquisition after the pending change.
+
+%file: fixture.cc
+#include "../ProtocolCheck.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/transportlayer/contract/udp/UdpSocket.h"
+
+using namespace inet;
+
+class ScriptedBuoy : public cSimpleModule, public UdpSocket::ICallback
+{
+    UdpSocket socket;
+    L3Address station;
+    cMessage *timer = nullptr;
+    int commands = 0, replies = 0, samples = 0;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage == INITSTAGE_APPLICATION_LAYER) {
+            socket.setOutputGate(gate("socketOut"));
+            socket.setCallback(this);
+            socket.bind(6000);
+            timer = new cMessage("issue command");
+            scheduleAt(SimTime(6740, SIMTIME_MS), timer);
+        }
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg != timer) {
+            socket.processMessage(msg);
+            return;
+        }
+        PROTOCOL_CHECK(samples == 2);
+        // An OC v1 write of 2000 ms. Opcode 8 targets read-only status.
+        std::vector<uint8_t> bytes = {'O','C',1,2, 0,0,0,1, 0,0,7,0xd0};
+        if (commands == 2) {
+            bytes[3] = 8;
+            bytes[7] = 2;
+        }
+        socket.sendTo(new Packet("write", makeShared<BytesChunk>(bytes)), station, 1000);
+        if (++commands < 3)
+            scheduleAfter(SimTime(1), timer);
+    }
+
+    void socketDataArrived(UdpSocket *, Packet *packet) override
+    {
+        std::unique_ptr<Packet> owner(packet);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        auto address = packet->getTag<L3AddressInd>()->getSrcAddress();
+        if (samples == 0)
+            station = address;
+        PROTOCOL_CHECK(station == address);
+        if (bytes.size() == 12) {
+            PROTOCOL_CHECK(replies < commands && simTime() == SimTime(7260 + replies * 1000, SIMTIME_MS));
+            const std::vector<uint8_t> accepted = {'O','C',1,5, 0,0,0,1, 0,0,7,0xd0};
+            const std::vector<uint8_t> refused = {'O','C',1,6, 0,0,0,2, 0,0,0,0};
+            PROTOCOL_CHECK(bytes == (replies < 2 ? accepted : refused));
+            ++replies;
+        }
+        else {
+            const int times[] = {0, 5, 10, 12, 14};
+            PROTOCOL_CHECK(samples < 5 && bytes.size() == 41);
+            uint64_t ns = 0;
+            for (int i = 13; i < 21; ++i)
+                ns = ns * 256 + bytes[i];
+            PROTOCOL_CHECK(ns == times[samples] * 1000000000ULL);
+            PROTOCOL_CHECK(simTime() == SimTime(times[samples]) + SimTime(283200, SIMTIME_US));
+            PROTOCOL_CHECK(bytes[12] == samples && bytes[32] == samples);
+            PROTOCOL_CHECK(bytes[33] == 0x40 && bytes[34] == (samples < 2 ? 0x28 : 0x30));
+            ++samples;
+        }
+    }
+
+    void socketClosed(UdpSocket *) override {}
+    void socketErrorArrived(UdpSocket *, Indication *error) override
+    {
+        delete error;
+        throw cRuntimeError("Unexpected UDP error");
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(samples == 5 && replies == 3 && commands == 3);
+        std::cout << "Checked managed acquisitions" << std::endl;
+    }
+
+  public:
+    ~ScriptedBuoy() override { cancelAndDelete(timer); }
+};
+
+Define_Module(ScriptedBuoy);
+
+%file: test.ned
+import inet.applications.contract.IApp;
+
+simple ScriptedBuoy like IApp
+{
+    parameters:
+        @class(::ScriptedBuoy);
+    gates:
+        input socketIn @labels(UdpCommand/up);
+        output socketOut @labels(UdpCommand/down);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ardora.showcases.oceanaccess.OceanAccess
+sim-time-limit = 15s
+simtime-resolution = ns
+*.peer[*].numWlanInterfaces = 1
+*.peer[*].numApps = 1
+*.peer[*].mobility.typename = "StationaryMobility"
+*.peer[*].mobility.initFromDisplayString = false
+*.peer[*].mobility.initialX = 150m * parentIndex()
+*.peer[*].mobility.initialY = 0m
+*.peer[*].mobility.initialZ = 0m
+*.peer[*].wlan[0].typename = "AcousticInterface"
+*.peer[*].wlan[0].bitrate = 10kbps
+*.peer[*].wlan[0].radio.radioMediumModule = "acousticMedium"
+*.peer[*].wlan[0].radio.sendRawBytes = true
+*.peer[0].app[0].typename = "OceanSensor"
+*.peer[0].app[0].sourceId = 1
+*.peer[0].app[0].localAddress = "peer[0]%wlan0"
+*.peer[0].app[0].localPort = 1000
+*.peer[0].app[0].destAddress = "peer[1]%wlan0"
+*.peer[0].app[0].destPort = 6000
+*.peer[0].app[0].managerAddress = "peer[1]%wlan0"
+*.peer[0].app[0].sendInterval = 5s
+*.peer[0].app[0].lastSampleTime = 14s
+*.peer[0].app[0].recordCount = 10
+*.peer[0].app[0].reportEverySample = true
+*.peer[1].app[0].typename = "ScriptedBuoy"
+*.acousticMedium.backgroundNoise.power = -120dBm
+*.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s
+**.arp.typename = "GlobalArp"
+**.checksumMode = "computed"
+
+%extraargs: --check-signals=true
+%contains: stdout
+Checked managed acquisitions

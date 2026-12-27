@@ -16,6 +16,7 @@ class AcousticListenSchedule : public SimpleModule
   private:
     IRadio *radio = nullptr;
     std::vector<simtime_t> commands;
+    bool initiallyListening = false;
     size_t next = 0;
     cMessage *timer = nullptr;
 
@@ -37,7 +38,10 @@ class AcousticListenSchedule : public SimpleModule
                 throw cRuntimeError("Acoustic listen windows require wake and sleep pairs");
         }
         else if (stage == INITSTAGE_APPLICATION_LAYER) {
-            if (radio->getRadioMode() != IRadio::RADIO_MODE_SLEEP)
+            initiallyListening = par("initiallyListening");
+            if (initiallyListening && radio->getRadioMode() != IRadio::RADIO_MODE_RECEIVER)
+                throw cRuntimeError("A listening acoustic receiver must start in receive mode");
+            if (!initiallyListening && radio->getRadioMode() != IRadio::RADIO_MODE_SLEEP)
                 throw cRuntimeError("A scheduled acoustic receiver must start asleep");
             if (!commands.empty()) {
                 timer = new cMessage("acoustic listen command");
@@ -49,7 +53,7 @@ class AcousticListenSchedule : public SimpleModule
     virtual void handleMessage(cMessage *message) override
     {
         ASSERT(message == timer);
-        bool wake = next % 2 == 0;
+        bool wake = (next % 2 == 0) != initiallyListening;
         if (radio->getRadioMode() != (wake ? IRadio::RADIO_MODE_SLEEP : IRadio::RADIO_MODE_RECEIVER))
             throw cRuntimeError("Acoustic listen command overlaps a radio transition or another controller");
         radio->setRadioMode(wake ? IRadio::RADIO_MODE_RECEIVER : IRadio::RADIO_MODE_SLEEP);

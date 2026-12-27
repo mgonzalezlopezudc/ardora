@@ -84,7 +84,7 @@ class AcousticPerTableProbe : public cSimpleModule
         for (const auto& test : {std::pair<const char *, const char *>("seed=0", "seed=-1"),
                                   {"seed=0", "seed=1.5"}, {"seed=0", "seed=18446744073709551616"},
                                   {"trials=1", "trials=0"}, {"trials=1", "trials=-1"},
-                                  {"trials=1", "trials=abc"}}) {
+                                  {"trials=1", "trials=abc"}, {"synthetic-a", "bpsk-136"}}) {
             auto text = buffer.str();
             auto position = text.find(test.first);
             PROTOCOL_CHECK(position != std::string::npos);

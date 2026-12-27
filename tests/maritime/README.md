@@ -220,3 +220,38 @@ For each size, `paired.json` reports the two fractions of offered datagrams rece
 The AIS scale test uses the compact moving-vessel grid with shore observation for 100 s. The satellite test generates circular trajectories and selected windows for 240 s with two vessels. It requires an acquisition on the first vessel. Satellites outside the selected pass can still contribute simulation work. These are separate workloads, so compare sizes within a family.
 
 For all three populations the runner records simulation duration, final event number, elapsed wall time and peak resident memory in KiB. Use `execution_s` for simulator timing. It covers process startup, NED loading, simulation and result writing. The broader `wall_s` also covers input staging, copying generated files and cleaning up the working directory. Both exclude pass generation and CSV export. Keep the environment and background load stable for runtime comparisons. The suite does not replace existing fingerprint, statistical or chart baselines.
+
+## Underwater programme
+
+The opt-in `ocean` suite runs once per library mode in verification CI.
+It stays separate from `all` so existing jobs can run without SciPy.
+Activate a checkout with both library builds and GNU time installed.
+
+```bash
+source ./setenv
+out=$(mktemp -d)
+for mode in release debug; do
+    uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
+        tests/maritime/maritime.py ocean --jobs 2 --mode "$mode" --output "$out/$mode" || exit 1
+done
+diff -u "$out/release/ocean.json" "$out/debug/ocean.json"
+```
+
+Open `environment.json` for the revision, local changes, command and
+library hashes. The runner verifies both binaries again at the end.
+The `ocean/` directory holds logs and per-study results. CI retains
+the summaries, environment and study logs. Compare `ocean.json` for
+accepted bytes, deadlines, radio energy, access, repair, mapping and
+[docked operation](../../showcases/oceantransfer/README.md).
+The [four noise seeds](../../showcases/livingocean/PROGRAMME.md)
+have explicit mean and spread bounds in each build.
+
+The [fingerprints](ocean-fingerprints.json) are SHA-256 over the
+complete gateway and endpoint event CSV files for Full, Suppress,
+Lost, Missed and Outage at run 0, seed set 0. Both modes also have
+to reproduce the [29-case table](../../showcases/livingocean/results.csv).
+Inspect the first changed event and explain the causal change before
+replacing any baseline. Machine timing and absolute paths stay out of
+the mode comparison. The [measured Doppler study](../../audit/ocean/modems.md)
+and [MIoT comparisons](../../audit/ocean/transfer.md) use additional
+data or libraries and run separately.

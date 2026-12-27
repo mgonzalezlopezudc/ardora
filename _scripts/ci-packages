@@ -11,7 +11,7 @@ for package in $packages; do
     esac
     dependencies+=("$package")
 done
-dependencies+=(libssl-dev)
+dependencies+=(libssl-dev time)
 if [[ $1 == --list ]]; then
     echo "${dependencies[*]}"
     exit 0

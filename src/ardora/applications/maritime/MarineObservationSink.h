@@ -32,6 +32,7 @@ class INET_API MarineObservationSink : public ApplicationBase, public UdpSocket:
     int64_t conflicts = 0;
     int64_t malformed = 0;
     bool accepting = false;
+    uint8_t readingUnit = 1;
     bool numericPayload = false;
     size_t maxBatchItems = 0;
     size_t maxOuterRecords = 0;

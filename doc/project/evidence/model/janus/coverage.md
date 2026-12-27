@@ -16,6 +16,7 @@ The original 17 fixtures passed in both modes. The additional wake-tone fixture 
 | JANUS-F-EMERGENCY | J4-EMERGENCY | Bypass and cancellation are selected policy evidence. |
 | JANUS-F-WAKE | J4-WAKE | Optional reservation prefix. Measure packet-level radio bursts, without claiming detection or waveform accuracy. |
 | JANUS-F-CARGO | J4-CARGO | Opt-in 011-02 chat. Continuous hopping, separate coding, length and reservation limits, and recovered text. |
+| JANUS-F-ENVIRONMENT | J4-ENVIRONMENT | Requests only. No response exchange or modulation claim. |
 
 ## Physical-layer exclusion F16
 
@@ -49,3 +50,4 @@ The [optional chat profile](../../../../../audit/conformance-current/janus.md#j0
 | [JanusWakeExchange](../../../../../tests/protocol/janus/JanusWakeExchange.test) | 9 | Private experiment | Emitted packet version and CRC, wake detection and delivery across three separate baselines. |
 | [JanusInterruptedWake](../../../../../tests/protocol/janus/JanusInterruptedWake.test) | 3 | Private experiment | Interrupt each stage and complete a subsequent exchange after receiver recovery. |
 | [MarineJanusGateway](../../../../../tests/protocol/maritime/MarineJanusGateway.test) | 6 | J4-VERSION, J4-BASELINE | Whole observation bytes, CRC and version rejection, subsequent valid input, event selection, timestamp precision and wired loss. |
+| [JanusEnvironmentalRequest](../../../../../tests/protocol/janus/JanusEnvironmentalRequest.test) | 6 | J4-ENVIRONMENT | Runs 0–2 check transmitted bytes, timing and peer flags. Runs 3–4 distinguish unsupported AIS and WMO1 from the corrupted CRC in run 5. All runs check CRC-correct wrong version, schedule, class and type. |

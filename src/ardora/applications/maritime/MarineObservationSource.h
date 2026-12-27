@@ -55,7 +55,9 @@ class INET_API MarineObservationSource : public ApplicationBase, public UdpSocke
     uint64_t missed = 0;
     uint64_t suppressed = 0;
     uint64_t suppressedByCap = 0;
-    bool traceWorkload = false;
+    bool numericWorkload = false;
+    bool liveSensor = false; // Subclasses set this before local initialization.
+    uint8_t readingUnit = 1;
     bool reportEverySample = false;
     bool hasReference = false;
     double threshold = 0;
@@ -72,8 +74,9 @@ class INET_API MarineObservationSource : public ApplicationBase, public UdpSocke
     uint64_t discardedBatchItems = 0;
 
     void loadSampleTrace(const std::string& path, size_t maxRows);
-    void scheduleNextSample();
-    void processSample();
+    virtual void scheduleNextSample();
+    virtual void processSample();
+    void reportSample(const Sample& sample);
     void appendBatchSample(uint64_t sampleSequence, const Sample& sample);
     void flushBatch();
     void discardBatch();

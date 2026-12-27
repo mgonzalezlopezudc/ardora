@@ -48,6 +48,11 @@ seed=42
 trials=1
 uncertainty=not-calibrated
 
+%file: tiny.csv
+snir_db,per
+5,2e-18
+15,0
+
 %file: probe.cc
 #include <cmath>
 #include <memory>
@@ -66,7 +71,11 @@ using namespace inet::physicallayer;
 class ImportedAcousticPerProbe : public cSimpleModule, public cListener
 {
   private:
-    enum Scenario { ZERO_PER, ONE_PER, ABORT, MISMATCH, LATE_INTERFERENCE, INTERPOLATED_PER };
+    enum Scenario { ZERO_PER, ONE_PER, ABORT, MISMATCH, LATE_INTERFERENCE, INTERPOLATED_PER,
+                    FLAT_STANDARD, FLAT_BANDS, FADED_BANDS, OVERLAP_BANDS, ABORT_BANDS, ZERO_BANDS, ONE_BANDS, TINY_BANDS };
+
+    bool overlap() const { return scenario == LATE_INTERFERENCE || scenario == OVERLAP_BANDS; }
+    bool aborting() const { return scenario == ABORT || scenario == ABORT_BANDS; }
 
     cMessage *departure = nullptr;
     cMessage *inspect = nullptr;
@@ -94,7 +103,7 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
         return check_and_cast<const AcousticPerReceiver *>(receiver->getReceiver())->getRNG(0)->getNumbersDrawn() - initialDraws;
     }
 
-    bool shouldCommit() const { return scenario != ABORT && scenario != MISMATCH; }
+    bool shouldCommit() const { return !aborting() && scenario != MISMATCH; }
 
     void expectUnavailable()
     {
@@ -133,9 +142,9 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
         change = new cMessage("reception control");
         scheduleAt(SimTime(9980, SIMTIME_MS), departure);
         scheduleAt(wantedStart() + SimTime(1, SIMTIME_MS), inspect);
-        if (scenario == ABORT)
+        if (aborting())
             scheduleAt(wantedStart() + SimTime(3, SIMTIME_MS), change);
-        else if (scenario == LATE_INTERFERENCE)
+        else if (overlap())
             scheduleAt(SimTime(10022, SIMTIME_MS), change);
     }
 
@@ -149,7 +158,7 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("A pre-completion query consumed a PER draw");
         }
         else if (message == change) {
-            if (scenario == ABORT)
+            if (aborting())
                 receiver->setRadioMode(IRadio::RADIO_MODE_TRANSMITTER);
             else
                 offer("late");
@@ -158,14 +167,21 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
             const std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
             const auto time = packet->getTag<SignalTimeInd>();
             const auto per = packet->getTag<ErrorRateInd>();
-            const double expected = scenario == LATE_INTERFERENCE ? 0.5 : scenario == ONE_PER ? 1 : 0;
+            // Independent reference rows, tolerance 1e-10 in absolute probability.
+            // Flat (40,40), deep fade (2,78), overlap (680/81,680/81).
+            static constexpr double reference[] = {0, 1, 0, 0, 0.5, 0,
+                    0.19897000433601875, 0.19897000433601875, 0.6226482973260365,
+                    0.5379880530862067, 0, 0, 1, 1e-18};
+            const double expected = reference[scenario];
             if (!shouldCommit() || std::string(packet->getName()) != "wanted" ||
                 time->getStartTime() != wantedStart() || time->getEndTime() != wantedEnd() || simTime() != wantedEnd() ||
-                per->getPacketErrorRate() != expected || packet->getDataLength() != b(40) ||
+                !std::isfinite(per->getPacketErrorRate()) || std::abs(per->getPacketErrorRate() - expected) > (scenario == TINY_BANDS ? 1e-30 : 1e-10) ||
+                packet->getDataLength() != b(40) ||
                 packet->hasBitError() == receptionSuccessful)
                 throw cRuntimeError("Unexpected imported PER packet result");
             const double snir = packet->getTag<SnirInd>()->getAverageSnir();
-            const double expectedSnir = scenario == LATE_INTERFERENCE ? 0.2 * 40 + 0.8 * (40.0 / 81) : wantedPowerPicowatts();
+            const double expectedSnir = overlap() ? 0.2 * 40 + 0.8 * (40.0 / 81) :
+                    scenario == ONE_BANDS ? 0.4 : scenario == ZERO_BANDS ? 400 : wantedPowerPicowatts();
             if (!std::isfinite(snir) || std::abs(snir - expectedSnir) > 1e-8)
                 throw cRuntimeError("Mean SNIR %g disagrees with imported power and overlap, expected %g", snir, expectedSnir);
             packetCount++;
@@ -205,7 +221,8 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
                 receptionSuccessful = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
                 const bool reread = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
                 if (receptionSuccessful != reread || draws() != before ||
-                    (scenario != LATE_INTERFERENCE && receptionSuccessful != (scenario != ONE_PER)))
+                    ((scenario < FLAT_STANDARD || scenario >= ZERO_BANDS) && !overlap() &&
+                     receptionSuccessful != (scenario != ONE_PER && scenario != ONE_BANDS)))
                     throw cRuntimeError("Imported PER completion was not cached");
             }
         }
@@ -215,8 +232,9 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        const int expectedLate = scenario == LATE_INTERFERENCE ? 1 : 0;
-        if (wantedArrivals != 1 || lateArrivals != expectedLate || packetCount != shouldCommit() || draws() != expectedLate)
+        const int expectedLate = overlap() ? 1 : 0;
+        const int expectedDraws = scenario == TINY_BANDS || overlap() || (scenario >= FLAT_STANDARD && scenario <= FADED_BANDS);
+        if (wantedArrivals != 1 || lateArrivals != expectedLate || packetCount != shouldCommit() || draws() != expectedDraws)
             throw cRuntimeError("Unexpected imported PER case counts: arrivals %d, late arrivals %d, packets %d",
                                 wantedArrivals, lateArrivals, packetCount);
         EV << "Imported acoustic PER case " << scenario << " verified\n";
@@ -272,11 +290,11 @@ output-scalar-file = "results/run-${runnumber}.sca"
 seed-set = 42
 num-rngs = 2
 *.receiver.receiver.rng-0 = 1
-*.scenario = ${case=0..5}
+*.scenario = ${case=0..13}
 *.sourcePosition.endpointId = "a"
 *.receiverPosition.endpointId = "b"
-*.sourcePosition.traceFile = "../../data/reversed-arrival/a.trace"
-*.receiverPosition.traceFile = "../../data/reversed-arrival/b.trace"
+*.sourcePosition.traceFile = (${case} == 8 || ${case} == 13) ? "../../data/bpsk-bands/a.trace" : "../../data/reversed-arrival/a.trace"
+*.receiverPosition.traceFile = (${case} == 8 || ${case} == 13) ? "../../data/bpsk-bands/b.trace" : "../../data/reversed-arrival/b.trace"
 *.*Position.channelDataModule = "^.radioMedium.channelData"
 *.*Position.subjectModule = ""
 *.*Position.constraintAreaMinZ = -100m
@@ -284,14 +302,15 @@ num-rngs = 2
 *.*Position.faceForward = false
 *.source.initialRadioMode = "transmitter"
 *.receiver.initialRadioMode = "receiver"
-*.receiver.profileId = "synthetic-replay"
+*.receiver.receiver.twoBandBpsk = ${case} >= 7
+*.receiver.profileId = ${case} >= 6 ? "bpsk-136" : "synthetic-replay"
 *.*.payloadLength = 40b
 *.*.profileBitrate = 13600bps
-*.source.metadataFile = ${sourceMetadata="profile.txt","profile.txt","profile.txt","profile-b.txt","profile.txt","profile.txt" ! case}
-*.source.profileId = ${sourceProfile="synthetic-replay","synthetic-replay","synthetic-replay","synthetic-mismatch","synthetic-replay","synthetic-replay" ! case}
-*.receiver.metadataFile = "profile.txt"
+*.source.metadataFile = ${case} >= 6 ? "../../data/bpsk-bands/profile.txt" : (${case} == 3 ? "profile-b.txt" : "profile.txt")
+*.source.profileId = ${case} >= 6 ? "bpsk-136" : (${case} == 3 ? "synthetic-mismatch" : "synthetic-replay")
+*.receiver.metadataFile = ${case} >= 6 ? "../../data/bpsk-bands/profile.txt" : "profile.txt"
 *.source.tableFile = "../../data/acoustic-per/half.csv"
-*.receiver.tableFile = "../../data/acoustic-per/" + ${table="zero.csv","one.csv","half.csv","half.csv","half.csv","zero.csv" ! case}
+*.receiver.tableFile = ${case} == 13 ? "tiny.csv" : ${case} >= 6 ? "../../data/bpsk-bands/flat.csv" : "../../data/acoustic-per/" + ((${case} == 0 || ${case} == 5) ? "zero.csv" : (${case} == 1 ? "one.csv" : "half.csv"))
 **.transmitter.bitrate = 13600bps
 **.transmitter.analogModel.power = 1uW
 **.transmitter.analogModel.centerFrequency = 11520Hz
@@ -299,15 +318,17 @@ num-rngs = 2
 **.receiver.analogModel.defaultCenterFrequency = 11520Hz
 **.receiver.analogModel.defaultBandwidth = 4160Hz
 **.receiver.analogModel.defaultSensitivity = -140dBm
+**.receiver.energyDetection = ${case} == 12 ? -65dBm : -85dBm
+*.radioMedium.analogModel.attenuateWithCenterFrequency = ${case} < 6
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 30ms
-*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
-*.radioMedium.datasetDirectory = "../../data/reversed-arrival"
+*.radioMedium.backgroundNoise.powerSpectralDensity = ${case} == 11 ? -76.19093330626742dBmWpMHz : (${case} == 12 ? -46.19093330626742dBmWpMHz : -66.19093330626742dBmWpMHz)
+*.radioMedium.datasetDirectory = (${case} == 8 || ${case} == 13) ? "../../data/bpsk-bands" : "../../data/reversed-arrival"
 *.radioMedium.endpointBindings = "a=^.^.source b=^.^.receiver"
-*.radioMedium.interpolateSnapshots = ${interpolate=false,false,false,false,false,true ! case}
+*.radioMedium.interpolateSnapshots = ${case} == 5
 
-%extraargs: -r 0..5
+%extraargs: -r 0..13
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 14, successful 14
 %contains: stdout
 Imported acoustic PER case 0 verified
 %contains: stdout

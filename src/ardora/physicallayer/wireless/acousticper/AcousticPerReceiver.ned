@@ -17,6 +17,7 @@ module AcousticPerReceiver extends SnirReceiverBase like IReceiver
         string profileId; // Identifier matching the transmitter, receiver and packet error metadata.
         int payloadLength @unit(b); // Payload size in bits for which the error profile is valid.
         double profileBitrate @unit(bps); // Bit rate assumed by the packet error profile.
+        bool twoBandBpsk = default(false); // Synthetic uncoded BPSK with 68 bits in each half of a 4160 Hz band.
         string tableFile; // CSV file of SNIR in decibels and packet error probability.
         string metadataFile; // Profile metadata specifying the frame, channel and timing assumed by the table.
         string snirStatistic @enum("min", "mean"); // Use minimum or mean SNIR as specified by the table profile.

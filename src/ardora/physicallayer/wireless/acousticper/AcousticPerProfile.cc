@@ -50,6 +50,9 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
         required("snirUnits") != "dB" || required("window") != "whole" || required("channel") != "stationary-awgn")
         throw cRuntimeError("Unsupported acoustic PER metadata schema, conditioning or SNIR units");
     profileId = required("profileId");
+    // Either end may load a separate file for the same on-air profile ID.
+    if (profileId == "bpsk-136" && (required("modulation") != "BPSK" || required("encoding") != "uncoded"))
+        throw cRuntimeError("The bpsk-136 calibration requires uncoded BPSK");
     statistic = required("statistic");
     if (statistic != "min" && statistic != "mean")
         throw cRuntimeError("Unsupported acoustic PER SNIR statistic");

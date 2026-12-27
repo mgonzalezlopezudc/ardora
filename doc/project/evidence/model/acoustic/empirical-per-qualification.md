@@ -48,3 +48,11 @@ independent group definitions, a validated decoder and reconstructed
 eligibility and whole-frame statistic for each attempt. Freeze the
 profile, bins and group split before accessing outcomes. A missing
 eligible outcome or unresolved attempt classification blocks fitting.
+
+## Later channel measurements
+
+The [U34 comparison](../../../../../audit/ocean/modems.md) used two
+independent at-sea deployments to test a common phase predictor.
+Singapore data exceeded the prediction budget in 26 later windows.
+Neither dataset supplies matched modem attempts, so this field
+comparison leaves packet error calibration open.

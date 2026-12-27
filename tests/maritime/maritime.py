@@ -304,6 +304,10 @@ class Suite:
             result.check("groundRelay.agent", "expired", 1)
             result.check("shore.app[1]", "unique", 0)
 
+    def ocean(self):
+        from ocean import verify_ocean
+        verify_ocean(self.output, self.mode, self.jobs, run_command)
+
     def extensions(self):
         for config, delivered, held in [("Baseline", 2, 0), ("Hold", 4, 0),
                                         ("ClockBias", 0, 0), ("ClockBiasHold", 0, 4)]:
@@ -635,7 +639,7 @@ def main():
         compare_studies(parser.parse_args(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", *SUITES, *STUDIES])
+    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")

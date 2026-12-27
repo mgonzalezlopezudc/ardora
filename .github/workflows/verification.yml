@@ -315,6 +315,22 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           make check-services MODE="$MODE"
+      - name: Check underwater experiments and deterministic streams
+        if: matrix.shard != 2
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
+            tests/maritime/maritime.py ocean --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.shard != 2
+        with:
+          name: ocean-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/ocean/ocean.json
+            ${{ runner.temp }}/ocean/environment.json
+            ${{ runner.temp }}/ocean/ocean/*.log
       - name: Read the tested MIoT revision
         if: matrix.mode == 'release'
         id: miot
@@ -379,6 +395,10 @@ jobs:
                     tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
                     tests/protocol/ais/M13716AisGmskInterference.test
                     tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test
+                    tests/unit/OceanMeasurement_1.test tests/unit/AcousticPerTable_1.test
+                    tests/protocol/oceanaccess/OceanAccess.test tests/protocol/oceanaccess/OceanControl.test
+                    tests/module/OceanTransfer_1.test tests/protocol/janus/JanusEnvironmentalRequest.test
+                    tests/module/ImportedAcousticPer_1.test tests/module/AcousticTwoBandInvalidLength.test
                     tests/protocol/maritime/MarineVdeTerGateway.test)
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}" 2>&1 | tee "$RUNNER_TEMP/focused.log"
           fi
@@ -495,6 +515,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: measurements
+      - name: Compare release and debug underwater results
+        run: diff -u measurements/ocean-release/ocean.json measurements/ocean-debug/ocean.json
       - uses: actions/cache/restore@v5
         id: previous
         with:

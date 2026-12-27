@@ -25,6 +25,7 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     Ptr<const JanusHeader> baselineHeader;
     Ptr<const JanusHeader> repeatAnnouncement;
     simtime_t sendInterval;
+    bool environmentalStation = false;
     bool experimentSender = false;
     bool experimentSink = false;
     std::map<uint16_t, simtime_t> reservations; // Exclusive receiver deadlines by experiment transaction ID.

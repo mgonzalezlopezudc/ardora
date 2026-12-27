@@ -3,6 +3,7 @@
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerMedium.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
+#include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalSnir.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/common/radio/packetlevel/ReceptionResult.h"
@@ -33,6 +34,10 @@ void AcousticPerReceiver::initialize(int stage)
             (!profile->phasedTiming && profile->bitrate != bps(par("profileBitrate")).get()) ||
             profile->statistic != par("snirStatistic").stringValue())
             throw cRuntimeError("Acoustic PER receiver configuration does not match profile metadata");
+        if (par("twoBandBpsk") && (profile->profileId != "bpsk-136" || profile->frameBits != 136 ||
+                profile->payloadBits != 40 || profile->bitrate != 13600 || profile->statistic != "mean" ||
+                profile->centerFrequencyHz != 11520 || profile->bandwidthHz != 4160))
+            throw cRuntimeError("Expected the bpsk-136 whole-frame profile for twoBandBpsk");
         table = std::make_unique<AcousticPerTable>(resolveResourcePath(par("tableFile")).c_str());
     }
 }
@@ -81,10 +86,28 @@ const IReceptionDecision *AcousticPerReceiver::commitDecision(const IListening *
     double prediction = NaN;
     bool success = false;
     if (attempted) {
-        const auto linearSnir = !strcmp(par("snirStatistic"), "min") ? snir->getMin() : snir->getMean();
-        auto value = table->lookup(linearSnir);
-        prediction = value.first;
-        outOfRangeCount += value.second;
+        if (par("twoBandBpsk")) {
+            auto spectrum = check_and_cast<const DimensionalSnir *>(snir)->getSnir();
+            auto band = [&](double low, double high) {
+                math::Interval<simsec, Hz> interval({simsec(reception->getStartTime()), Hz(low)},
+                        {simsec(reception->getEndTime()), Hz(high)}, 0b11, 0, 0);
+                return table->lookup(spectrum->getMean(interval));
+            };
+            auto lower = band(9440, 11520);
+            auto upper = band(11520, 13600);
+            // Each band carries half the bits of the flat AWGN calibration frame.
+            // Independent bit errors give half-frame success sqrt(1 - PER).
+            // Rationalize 1 - sqrt(success) so a small interior PER still draws once.
+            double p = lower.first, q = upper.first;
+            double success = std::sqrt((1 - p) * (1 - q));
+            prediction = p == q ? p : success < 0.5 ? 1 - success : (p + (1 - p) * q) / (1 + success);
+            outOfRangeCount += lower.second || upper.second;
+        }
+        else {
+            auto value = table->lookup(profile->statistic == "min" ? snir->getMin() : snir->getMean());
+            prediction = value.first;
+            outOfRangeCount += value.second;
+        }
         attemptCount++;
         success = prediction == 0 || (prediction != 1 && getRNG(0)->doubleRand() >= prediction);
         failureCount += !success;

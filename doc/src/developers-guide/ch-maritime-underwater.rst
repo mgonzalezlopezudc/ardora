@@ -114,6 +114,18 @@ and one whole-frame error decision together.
    decision is committed and cached once so listeners never alter RNG streams
    (bottom).
 
+The opt-in ``twoBandBpsk`` branch in ``AcousticPerReceiver::commitDecision``
+averages dimensional linear SNIR separately over two adjacent half-open
+bands and the whole arrival interval. Keep the two lookups inside one
+authorized attempt. A separate random draw for each band would change
+the stream seen by later packets. For imported data set
+``analogModel.attenuateWithCenterFrequency = false`` to preserve the spectrum.
+
+For 008-50, ``JanusEnvironmentalRequest`` maps the application field before
+``JanusApplication`` calculates the baseline CRC. Match Table XXV bit
+positions when extending it. Keep unsupported requests observable at
+the station and test malformed baselines separately with a raw injector.
+
 Respect the frame boundary
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -352,3 +364,37 @@ Repeat the run with the display enabled. Compare the times of the channel
 lookup, reception and forwarding decision. Use
 :doc:`ch-maritime-visualization` to trace any difference back to the 2D
 canvas or 3D OpenSceneGraph callbacks.
+
+Trace a sensing or transfer decision
+------------------------------------
+
+Use ``OceanSensor`` for a fixed station. It computes a point measurement,
+then calls ``MarineObservationSource::reportSample`` on the same path as
+a numeric trace. The sample sequence advances even on suppression.
+The individual record maps Celsius to unit 1, oxygen in mg/L to 2,
+salinity in g/kg to 3 and chlorophyll in µg/L to 4. Match the sink's
+``numericUnit`` to the sensor's ``quantity``. Batches retain the Celsius
+format. In ``showcases/livingocean/pilots.ini``, ``WrongPort`` shows why
+gateway forwarding alone cannot verify the receiving application.
+
+Watch ``measurement``, ``intervalReason``, ``nextInterval`` and
+``extraSampleAt`` to separate regular acquisition from a neighbour alert.
+A remote interval write becomes effective after the next regular sample
+strictly later than the command. Test this with ``OceanControl.test`` in
+``tests/protocol/oceanaccess``. A buoy-side ``OceanEstimate`` subscribes to
+gateway admission, retains one value per configured station and tests age
+from acquisition. The evaluator assigns grid points and supplies field truth.
+
+Under ``src/ardora/applications/oceanaccess``, ``OceanPeer`` owns the UDP
+socket and trial timers. ``TimedPeer`` maps timestamps, schedules arrivals
+and reports acoustic triggers. ``DistanceAccess`` handles request, clearance
+and warning frames. ``VoidPeer`` discovers a two-hop escape from a depth
+minimum. These bounded trials use the immediate acoustic interface.
+
+Under ``oceantransfer``, ``OceanTransferSender`` uses the selected link
+from ``UnderwaterProbeApp`` for one burst. Keep the generation, checksum
+and acknowledgement bitmap across link changes. The receiver retains
+terminal outcomes until expiry so a repeated segment can elicit a
+verified reply without a second delivery. ``OceanTransfer_1.test``
+exercises both directions. The separate power trials use a wake receiver
+or a trace-driven generator with a switchable load.

@@ -1,0 +1,281 @@
+%description:
+A real optical to acoustic handover must deliver exactly the original object.
+An independent loopback UDP peer fills three receiver slots, probes rejection
+of a fourth identity and repeats the final segment after conflict and corruption.
+A second peer sends stale replies, an invalid bitmap and unverified progress.
+
+%file: probe.cc
+#include "../protocol/ProtocolCheck.h"
+#include "ardora/applications/underwater/UnderwaterProbeApp.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+
+class OceanPeer : public UdpBasicApp, public cListener
+{
+    int delivered = 0;
+    int controls = 0;
+    int sends = 0;
+    int replies = 0;
+
+    void initialize(int stage) override
+    {
+        UdpBasicApp::initialize(stage);
+        if (stage == INITSTAGE_LOCAL) {
+            for (int i : {0, 2})
+                getParentModule()->getSubmodule("app", i)->subscribe(registerSignal("objectReceived"), this);
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
+    {
+        auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
+        std::string text(bytes.begin(), bytes.end());
+        if (source == getParentModule()->getSubmodule("app", 0)) {
+            std::string original;
+            for (int i = 0; i < 30; ++i)
+                original += "0123456789ABCDEFGHIJ";
+            PROTOCOL_CHECK(text == original);
+            ++delivered;
+        }
+        else {
+            PROTOCOL_CHECK(text == std::string(170, 'A') + 'B');
+            ++controls;
+        }
+    }
+
+    void sendPacket() override
+    {
+        // Each row is an object id, segment index and corruption selector.
+        static const int script[][3] = {
+            {1,0,0}, {1,1,1}, {1,1,0}, {1,1,0},   // disagree on checksum then repeat
+            {2,0,0}, {2,1,2}, {2,1,2},             // corrupt content, unchanged checksum
+            {3,0,0}, {3,1,0}, {3,0,0},             // successful, including late first segment
+            {4,0,0}, {4,1,0}                        // no slot before expiry
+        };
+        PROTOCOL_CHECK(sends < 12);
+        auto row = script[sends];
+        std::vector<uint8_t> data(47, 0);
+        data[0] = 1;
+        data[4] = 42;
+        data[12] = sends;
+        data[22] = row[1] ? 25 : 194;
+        data[23] = 1;
+        data[34] = row[0];
+        data[38] = 171;
+        data[40] = row[1];
+        data[42] = 2;
+        // Python zlib.crc32(b"A" * 170 + b"B") = 0x186648b7.
+        data[43] = 0x18;
+        data[44] = 0x66;
+        data[45] = 0x48;
+        data[46] = row[2] == 1 ? 0xb6 : 0xb7;
+        data.insert(data.end(), row[1] ? 1 : 170, row[1] ? (row[2] == 2 ? 'C' : 'B') : 'A');
+        socket.sendTo(new Packet("script", makeShared<BytesChunk>(data)), destAddresses.at(0), destPort);
+        ++sends;
+    }
+
+    void processPacket(Packet *packet) override
+    {
+        std::unique_ptr<Packet> owned(packet);
+        auto data = packet->peekDataAsBytes()->getBytes();
+        static const int expected[][3] = {
+            {1,0,1}, {1,2,1}, {1,2,1},
+            {2,0,1}, {2,2,3}, {2,2,3},
+            {3,0,1}, {3,1,3}, {3,1,3}
+        };
+        PROTOCOL_CHECK(replies < 9 && data.size() == 33);
+        PROTOCOL_CHECK(data[0] == 1 && data[5] == 42 && data[31] == 2);
+        PROTOCOL_CHECK(data[13] == expected[replies][0]);
+        PROTOCOL_CHECK(data[1] == expected[replies][1]);
+        PROTOCOL_CHECK(data[32] == expected[replies][2]);
+        ++replies;
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        UdpBasicApp::finish();
+        PROTOCOL_CHECK(delivered == 1 && controls == 1);
+        PROTOCOL_CHECK(sends == 12 && replies == 9);
+        EV << "Object and terminal replies verified\n";
+    }
+
+  public:
+    ~OceanPeer() override { unsubscribeAll(); }
+};
+
+Define_Module(OceanPeer);
+
+// Single-byte generation at 2 s. A full progress bitmap alone must cause a completion probe.
+class ReplyPeer : public UdpBasicApp, public cListener
+{
+    int records = 0;
+    int accepted = 0;
+
+    void initialize(int stage) override
+    {
+        UdpBasicApp::initialize(stage);
+        if (stage == INITSTAGE_LOCAL)
+            getParentModule()->getSubmodule("app", 4)->subscribe(registerSignal("progress"), this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t progress, cObject *) override
+    {
+        PROTOCOL_CHECK(progress == 1);
+        ++accepted;
+    }
+
+    void processPacket(Packet *packet) override
+    {
+        std::unique_ptr<Packet> owned(packet);
+        // zlib.crc32(b"A") = 0xd3d99e8b. Creation ns = 0x77359400.
+        std::vector<uint8_t> expected = {
+            1, 0,0,0,42, 0,0,0,0,0,0,0,0, 0,0,0,0,0x77,0x35,0x94,0, 0,25,
+            1,0,0,0, 0,0,0,0,0,0,0,1, 0,0,0,1, 0,0, 0,1, 0xd3,0xd9,0x9e,0x8b, 'A'
+        };
+        expected[12] = records;
+        PROTOCOL_CHECK(simTime() == SimTime(2000 + 100 * records, SIMTIME_MS));
+        PROTOCOL_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
+        std::vector<uint8_t> verified = {
+            1,1, 0,0,0,42, 0,0,0,0,0,0,0,1, 0,0,0,0,0x77,0x35,0x94,0,
+            0,0,0,1, 0xd3,0xd9,0x9e,0x8b, 0,1, 1
+        };
+        auto reply = [&](std::vector<uint8_t> data) {
+            socket.sendTo(new Packet("reply", makeShared<BytesChunk>(data)), L3Address("127.0.0.1"), destPort);
+        };
+        if (records == 0) {
+            for (int offset : {5, 13, 21, 29, 31, 32}) {
+                auto invalid = verified;
+                invalid[offset] ^= 2;
+                reply(invalid);
+            }
+            verified[1] = 0;
+        }
+        reply(verified);
+        ++records;
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        PROTOCOL_CHECK(records == 2 && accepted == 2);
+        UdpBasicApp::finish();
+    }
+
+  public:
+    ~ReplyPeer() override { unsubscribeAll(); }
+};
+
+Define_Module(ReplyPeer);
+
+// Inject at the callback boundary to keep the UDP checksum from masking this case.
+class ProbeEchoCheck : public UnderwaterProbeApp
+{
+    int selections = 0;
+
+    void sendSelected() override { ++selections; }
+
+    void processSend() override
+    {
+        scheduleAfter(timeout, deadline);
+        for (bool damaged : {true, false}) {
+            auto token = makeShared<ApplicationPacket>();
+            token->setChunkLength(B(8));
+            token->setSequenceNumber(sequence);
+            auto packet = new Packet("echo", token);
+            packet->addTag<L3AddressInd>()->setSrcAddress(destAddresses[0]);
+            packet->addTag<L4PortInd>()->setSrcPort(probePort);
+            packet->setBitError(damaged);
+            processPacket(packet);
+            PROTOCOL_CHECK(deadline->isScheduled() == damaged);
+            PROTOCOL_CHECK(selections == (damaged ? 0 : 1));
+        }
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(selections == 1);
+        UnderwaterProbeApp::finish();
+    }
+};
+
+Define_Module(ProbeEchoCheck);
+
+%file: test.ned
+import inet.applications.udpapp.UdpBasicApp;
+import ardora.applications.underwater.UnderwaterProbeApp;
+
+simple ProbeEchoCheck extends UnderwaterProbeApp
+{
+    parameters:
+        @class(::ProbeEchoCheck);
+}
+
+simple OceanPeer extends UdpBasicApp
+{
+    parameters:
+        @class(::OceanPeer);
+}
+
+simple ReplyPeer extends UdpBasicApp
+{
+    parameters:
+        @class(::ReplyPeer);
+}
+
+%extraargs: -c OceanFixture
+
+%inifile: omnetpp.ini
+include ../../../../showcases/oceantransfer/omnetpp.ini
+
+[Config OceanFixture]
+extends = Handover
+abstract = false
+*.surveyor.mobility.traceFile = "../../../../showcases/oceantransfer/turn.trace"
+*.logger.numApps = 7
+*.logger.app[6].typename = "ProbeEchoCheck"
+*.logger.app[6].destAddresses = "127.0.0.1 127.0.0.2"
+*.logger.app[6].destPort = 8000
+*.logger.app[6].probePort = 8001
+*.logger.app[6].probeTimeout = 1ms
+*.logger.app[6].sendInterval = 1s
+*.logger.app[6].messageLength = 1B
+*.logger.app[2].typename = "OceanTransferReceiver"
+*.logger.app[2].localPort = 6000
+*.logger.app[2].destPort = 6002
+*.logger.app[2].maximumAge = 18s
+*.logger.app[2].replyIdle = 10ms
+*.logger.app[2].capacity = 3
+*.logger.app[3].typename = "OceanPeer"
+*.logger.app[3].localPort = 6002
+*.logger.app[3].destPort = 6000
+*.logger.app[3].destAddresses = "127.0.0.1"
+*.logger.app[3].startTime = 500ms
+*.logger.app[3].sendInterval = 100ms
+*.logger.app[3].stopTime = 1.65s
+*.logger.app[3].messageLength = 1B
+
+*.logger.app[4].typename = "OceanTransferSender"
+*.logger.app[4].sourceId = 42
+*.logger.app[4].objectPayload = "A"
+*.logger.app[4].localPort = 7002
+*.logger.app[4].destPort = 7000
+*.logger.app[4].destAddresses = "127.0.0.2 127.0.0.1"
+*.logger.app[4].probePort = 7001
+*.logger.app[4].probeTimeout = 1ms
+*.logger.app[4].acousticOnly = true
+*.logger.app[4].maximumAge = 3s
+*.logger.app[4].startTime = 2s
+*.logger.app[4].sendInterval = 10ms
+*.logger.app[4].burstGap = 100ms
+*.logger.app[4].retryTimeout = 1s
+*.logger.app[5].typename = "ReplyPeer"
+*.logger.app[5].localPort = 7000
+*.logger.app[5].destPort = 7002
+*.logger.app[5].startTime = 0s
+*.logger.app[5].sendInterval = 0s
+*.logger.app[5].messageLength = 1B
+
+%contains: stdout
+Object and terminal replies verified

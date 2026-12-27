@@ -416,3 +416,46 @@ How long did the operator have a usable reading? In
 each reading can serve the operator and compare a cable with
 a coastal radio service. Then try the same reasoning on the
 :doc:`gateway showcases </showcases/maritime/gateways>`.
+
+When a station misses a change
+------------------------------
+
+Run the three stations in ``showcases/livingocean``. In ``Missed``,
+station 1 measures a rise from 12 to 16 °C at 10 s. Its report is lost.
+The station remembers the value it sent. With a 1 °C threshold it has
+no reason to send 16 °C again. The buoy never learns of the rise.
+
+Run ``Lost`` with the same missing packet. This time the sensor sends
+every sample. Look for station 1's next reading at 11.2932 s in the
+buoy's ``ingress0`` rows. The difference between the two runs is the
+reporting policy. In ``Adaptive`` the acquisition times themselves change.
+
+From an activated checkout with SciPy, NumPy and GNU time, run
+
+.. code-block:: bash
+
+   python3 showcases/livingocean/check.py --mode release
+
+Open ``results.json`` in the printed directory. Compare radio joules,
+acquisitions, unique shore samples and the fraction of uncovered points.
+For oxygen, use ``OxygenGap/quality.csv``. A missing value at the buoy
+cannot by itself tell you whether the sensor sampled the water.
+
+Two other examples isolate failures on the path. In
+``showcases/oceanaccess``, compare ``Collision`` and ``Separate`` to see
+why different departure times can produce identical arrival times.
+In ``showcases/oceantransfer``, compare ``Handover`` and ``LostProgress``
+to see how a missing bitmap changes which object segments a vehicle
+must retransmit after leaving optical range.
+
+To watch the loss in Qtenv, select Fusion and reset its palette. In
+``showcases/livingocean`` run ``WatchFront`` and ``WatchMiss`` at 1× zoom.
+Pause just before 10 s and follow the first station's sent count and
+the buoy's estimate through 11.6 s.
+
+For the scale comparison use ``python3 tests/maritime/maritime.py ocean``
+from the repository root. Read ``ocean/devices/results.json`` in the
+printed output directory. Both 48-station runs send 192 reports. With
+only 24 slots assigned to stations, pairs overlap at the buoy and no
+readings reach shore. Check the transmission vectors before attributing
+a missing reading to a silent sensor.

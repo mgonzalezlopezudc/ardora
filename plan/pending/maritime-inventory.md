@@ -1,5 +1,7 @@
 # Maritime model maturity and evidence
 
+See the [U17–U30 audit](../../audit/ocean/README.md) and [U31–U40 experiments](maritime-u31-u40.md) for the latest underwater comparisons and their limits.
+
 Use this inventory to choose an experiment and locate the tests for its assumptions. The [U7–U16 programme](maritime-u7-u16.md) and [five follow-on studies](maritime-next-five.md) retain their original proposal dates and acceptance boundaries. Later implementations have extended several of those designs. The [observatory implementation record](maritime-observatory.md) tracks current integration and the [regression runner](../../tests/maritime/README.md) provides the executable checks.
 
 The evidence categories apply to individual claims. **Standards-derived** means the supported protocol subset has a documented source. **Analytical** denotes an equation or deterministic physical approximation. **Synthetic** denotes a controlled input, workload or policy. **Waveform-calibrated** identifies a particular receiver profile derived from signal simulations. **Field-validated** would require independent measurements of the same observables for the specified conditions. No row below claims end-to-end field accuracy.

@@ -31,3 +31,19 @@ lookup=.agents/skills/ardora-standards/scripts/lookup
 ```
 
 Check the actual PDF for equation exponents and table columns. Table I notes on p. 17 distinguish the packet versions. Use Chapter 2 for channel access and physical timing, Annex A for classes and Annex D for published applications. Section 2.2.3 cites STANAG 1475 for coexistence. This profile makes no separate underwater telephone conformance claim.
+
+## Optional offshore environmental request
+
+Use Annex D application 008-50 on printed pages D-32–D-34 (PDF 72–74).
+Table XXV totals 34 application bits. The pseudo-XML on D-34 lists only
+33 because it skips the AIS Position Report at bit 26. Follow Table XXV,
+including bit 26 even when zero. WMO1 remains at bit 27. Class 8, type 50
+and schedule off select this interpretation of Table I.
+
+ARDORA's Band A requester sets bit 23 (XXX) to zero and sends no cargo.
+The station accepts BATHY, VELO or both. It records an empty or additional
+selection separately as unsupported. These are local choices. A baseline
+with a bad CRC fails before selection. Preserve the raw physical configuration,
+sound velocity, time and channel model, including special codes. Tables
+XXVI–XXVII describe requested settings. Decoding them does not switch
+modems. The examples on D-32 do not define a response codec here.

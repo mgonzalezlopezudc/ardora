@@ -9,7 +9,7 @@ import inet.physicallayer.wireless.generic.GenericTransmitter;
 module AcousticAdaptiveTransmitter extends GenericTransmitter
 {
     parameters:
-        string policy @enum("robust","fast","adaptive") = default("adaptive");
+        string policy @enum("robust","fast","adaptive","receptionEnd") = default("adaptive");
         string feedbackRadio; // Radio containing the matching AcousticRateReceiver.
         string feedbackReturnReceiver = default(""); // Local reverse-link radio, empty selects ideal notifications.
         string feedbackReturnTransmitter = default(""); // Expected remote reverse-link transmitter.
@@ -17,6 +17,7 @@ module AcousticAdaptiveTransmitter extends GenericTransmitter
         double fastPower @unit(W); // Positive and no greater than analogModel.power.
         double margin @unit(dB) = default(0dB); // Extra projected SNIR required to use fast mode.
         double feedbackLifetime @unit(s); // Exclusive age limit measured from reception completion.
+        double oneWayDelayBound @unit(s) = default(0s); // Nonnegative propagation allowance in receptionEnd policy.
         int parityDataBlocks = default(0); // Zero disables coding. Otherwise split the payload into this many padded blocks and append one parity block.
         @class(AcousticAdaptiveTransmitter);
         @signal[fastMode](type=bool);

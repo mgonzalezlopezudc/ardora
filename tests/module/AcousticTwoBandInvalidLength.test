@@ -1,0 +1,79 @@
+%description:
+Reject a two-band curve bound to a 137-bit frame, even when the local
+radio matches the altered payload length in the profile.
+
+%file: profile.txt
+schema=acoustic-per-v1
+profileId=bpsk-136
+conditioning=conditional-on-attempt
+snirUnits=dB
+statistic=mean
+centerFrequencyHz=11520
+bandwidthHz=4160
+bitrateBps=13600
+payloadBits=41
+frameBits=137
+modulation=BPSK
+encoding=uncoded
+channel=stationary-awgn
+window=whole
+sensitivityConvention=synthetic-equivalent-power
+provenance=synthetic-fixture
+license=fixture
+toolVersion=fixture
+seed=42
+trials=1
+uncertainty=not-calibrated
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.physicallayer.wireless.acousticper.AcousticPerMedium;
+import ardora.physicallayer.wireless.acousticper.AcousticPerRadio;
+import inet.queueing.source.ActivePacketSource;
+
+network AcousticPerInvalidLength
+{
+    submodules:
+        radioMedium: AcousticPerMedium;
+        position: StationaryMobility;
+        source: AcousticPerRadio { antenna.mobilityModule = "^.^.position"; }
+        generator: ActivePacketSource;
+    connections allowunconnected:
+        generator.out --> source.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AcousticPerInvalidLength
+sim-time-limit = 2s
+**.initFromDisplayString = false
+**.subjectModule = ""
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+*.source.initialRadioMode = "transmitter"
+*.source.profileId = "bpsk-136"
+*.source.payloadLength = 41b
+*.source.profileBitrate = 13600bps
+*.source.metadataFile = "profile.txt"
+*.source.tableFile = "../../data/bpsk-bands/flat.csv"
+*.source.transmitter.bitrate = 13600bps
+*.source.transmitter.analogModel.power = 1uW
+*.source.transmitter.analogModel.centerFrequency = 11520Hz
+*.source.transmitter.analogModel.bandwidth = 4160Hz
+*.source.receiver.twoBandBpsk = true
+*.source.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.source.receiver.analogModel.defaultBandwidth = 4160Hz
+*.source.receiver.analogModel.defaultSensitivity = -140dBm
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1s
+*.radioMedium.backgroundNoise.power = -90dBm
+*.generator.initialProductionOffset = 1s
+*.generator.productionInterval = 10s
+*.generator.packetLength = 41b
+*.generator.packetRepresentation = "bitCount"
+
+%exitcode: 1
+%contains: stderr
+Expected the bpsk-136 whole-frame profile for twoBandBpsk
+%not-contains: stdout
+Transmission started:

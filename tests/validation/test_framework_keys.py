@@ -36,7 +36,7 @@ class FrameworkKeysTest(unittest.TestCase):
 
     def test_installed_dependencies_and_flags_decide_reuse(self):
         packages = subprocess.check_output(["ardora/_scripts/ci-packages", "--list"], cwd=self.root, text=True)
-        self.assertEqual(packages.split(), ["clang", "libopenscenegraph-dev", "libssl-dev"])
+        self.assertEqual(packages.split(), ["clang", "libopenscenegraph-dev", "libssl-dev", "time"])
         original = self.keys("--installed")
         self.assertEqual(set(original), {"omnet", "inet"})
         self.assertEqual(self.keys("--predict"), original)

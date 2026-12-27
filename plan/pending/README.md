@@ -1,5 +1,9 @@
 # INET Maritime — underwater communications development programme
 
+See the [U17–U30 audit](../../audit/ocean/README.md) and [U31–U40 experiments](maritime-u31-u40.md) for the latest underwater comparisons and their limits.
+
+See the [U17–U30 underwater sensing and communications programme](maritime-u17-u30.md) for the implemented experiments, checks and remaining research limits in standalone ARDORA.
+
 Revision 21 · 2026-12-11 · Implementation underway.
 
 Repository: `mgonzalezlopezudc/inet`, branch `inet-maritime`, reviewed base [`6e6b1a48fca53759d58172ec5a28666baebd36f4`](https://github.com/mgonzalezlopezudc/inet/commit/6e6b1a48fca53759d58172ec5a28666baebd36f4). The local HEAD and upstream-tracking ref matched the pin during the source review. Revision 21 incorporates a fourteenth independent review of the six package plans.

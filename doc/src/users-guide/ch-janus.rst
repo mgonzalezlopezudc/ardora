@@ -237,6 +237,22 @@ compare the two :doc:`contending senders </showcases/janus/doc/contention>`
 to see busy windows in a trace. A receive-only buoy has no pending
 transmission and can receive a packet without taking any access samples.
 
+Ask an offshore station for a profile
+-------------------------------------
+
+From ``examples/janus`` run
+``ardora --release -u Cmdenv -f environmental.ini -c Bathy -r 0``.
+The requester sends an 008-50 baseline at 2.2 s. After 1.1 s on air
+and 0.1 s of propagation the station records ``environmentalSelection``
+as 8 for a bathythermal observation. Repeat with ``Velo`` for a sound
+velocity profile (1) or ``Both`` (9). The station reports the choice
+and stays silent. There is no profile upload.
+
+Set ``environmentalRole`` to ``"requester"`` or ``"station"`` on the
+application. At least one of ``requestBathy`` and ``requestVelo`` must
+be true for a requester. The receiver records other request flags in
+``unsupportedSelection``. A corrupted baseline never reaches this step.
+
 Choose a reception model
 ------------------------
 

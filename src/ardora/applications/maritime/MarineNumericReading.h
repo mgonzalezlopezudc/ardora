@@ -14,19 +14,36 @@ namespace inet {
 /**
  * @ingroup maritime_observations
  *
- * Encodes a sample sequence and a finite Celsius reading in 18 bytes. The format uses big-endian
+ * Encodes a sample sequence and a finite reading in 18 bytes. The format uses big-endian
  * integers and binary64 with a single representation for zero.
  */
 class MarineNumericReading
 {
   public:
+    static constexpr uint8_t CELSIUS = 1;
+    static constexpr uint8_t OXYGEN_MG_PER_L = 2;
+    static constexpr uint8_t SALINITY_G_PER_KG = 3;
+    static constexpr uint8_t CHLOROPHYLL_UG_PER_L = 4;
     static constexpr int BYTES = 18;
 
+    static uint8_t unitCode(const std::string& name)
+    {
+        if (name == "degC")
+            return CELSIUS;
+        if (name == "oxygenMgL")
+            return OXYGEN_MG_PER_L;
+        if (name == "salinityGkg")
+            return SALINITY_G_PER_KG;
+        if (name == "chlorophyllUgL")
+            return CHLOROPHYLL_UG_PER_L;
+        throw cRuntimeError("Unsupported numeric observation unit '%s'", name.c_str());
+    }
+
     /**
-     * Encode a finite temperature in degrees Celsius with its sample sequence, normalizing negative
+     * Encode a finite measurement with its sample sequence, normalizing negative
      * zero.
      */
-    static Ptr<const BytesChunk> encode(uint64_t sampleSequence, double value)
+    static Ptr<const BytesChunk> encode(uint64_t sampleSequence, double value, uint8_t unit = CELSIUS)
     {
         static_assert(sizeof(double) == sizeof(uint64_t) && std::numeric_limits<double>::is_iec559);
         ASSERT(std::isfinite(value));
@@ -36,7 +53,7 @@ class MarineNumericReading
         std::memcpy(&bits, &value, sizeof(bits));
         std::vector<uint8_t> bytes(BYTES);
         bytes[0] = 1; // Version.
-        bytes[1] = 1; // Degrees Celsius.
+        bytes[1] = unit;
         for (int i = 0; i < 8; ++i) {
             int shift = (7 - i) * 8;
             bytes[2 + i] = sampleSequence >> shift;
@@ -46,9 +63,9 @@ class MarineNumericReading
     }
 
     /** Require the exact version, unit and length and a canonical finite value. */
-    static bool isValid(const uint8_t *bytes, size_t length)
+    static bool isValid(const uint8_t *bytes, size_t length, uint8_t unit = CELSIUS)
     {
-        if (length != BYTES || bytes[0] != 1 || bytes[1] != 1)
+        if (length != BYTES || bytes[0] != 1 || bytes[1] != unit || unit < CELSIUS || unit > CHLOROPHYLL_UG_PER_L)
             return false;
         uint64_t bits = 0;
         for (int i = 10; i < BYTES; ++i)

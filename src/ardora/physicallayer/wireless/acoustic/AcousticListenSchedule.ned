@@ -6,12 +6,13 @@ import inet.common.SimpleModule;
 
 // Issues timed receive and sleep commands to a dedicated acoustic receiver.
 // The radio owns switching delays and any interruption of reception.
-// Use a radio initially in sleep mode without another mode controller.
+// Use a radio with no competing mode changes during the schedule.
 simple AcousticListenSchedule extends SimpleModule
 {
     parameters:
         string radioModule; // Path of the controlled radio.
-        string windows; // Increasing wake and sleep command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.
+        bool initiallyListening = default(false); // True selects sleep/wake pairs on an idle receiver.
+        string windows; // Increasing command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.
         @class(AcousticListenSchedule);
         @display("i=ardora/block/duty_cycle");
 }

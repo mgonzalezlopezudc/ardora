@@ -68,12 +68,15 @@ void MarineObservationSource::initialize(int stage)
         if (startTime < SIMTIME_ZERO || sendInterval <= SIMTIME_ZERO || remaining < 0)
             throw cRuntimeError("Invalid observation start time, send interval or record count");
         sendTimer = new cMessage("send observation");
-        traceWorkload = !par("sampleTrace").stdstringValue().empty();
+        bool trace = !par("sampleTrace").stdstringValue().empty();
+        if (liveSensor && trace)
+            throw cRuntimeError("A live sensor cannot also replay a trace");
+        numericWorkload = liveSensor || trace;
         auto itemLimit = par("maxBatchItems").intValue();
-        if (itemLimit < 0 || itemLimit > std::numeric_limits<uint16_t>::max() || (itemLimit > 0 && !traceWorkload))
+        if (itemLimit < 0 || itemLimit > std::numeric_limits<uint16_t>::max() || (itemLimit > 0 && !numericWorkload))
             throw cRuntimeError("Batching requires a numeric trace and a valid item limit");
         maxBatchItems = itemLimit;
-        if (traceWorkload) {
+        if (numericWorkload) {
             auto maxRows = par("maxSampleRows").intValue();
             reportEverySample = par("reportEverySample").boolValue();
             threshold = par("changeThreshold").doubleValue();
@@ -81,7 +84,8 @@ void MarineObservationSource::initialize(int stage)
             if (maxRows <= 0 || !std::isfinite(threshold) || threshold <= 0 ||
                 maxSilence == SIMTIME_ZERO || !bytes.empty() || lengthLimit < MarineNumericReading::BYTES)
                 throw cRuntimeError("Invalid numeric observation trace configuration");
-            loadSampleTrace(resolveResourcePath(par("sampleTrace")), maxRows);
+            if (trace)
+                loadSampleTrace(resolveResourcePath(par("sampleTrace")), maxRows);
             sendTimer->setSchedulingPriority(SAMPLE_PRIORITY);
             if (maxBatchItems > 0) {
                 maxBatchBytes = lengthLimit;
@@ -162,7 +166,12 @@ void MarineObservationSource::scheduleNextSample()
 
 void MarineObservationSource::processSample()
 {
-    const auto& sample = samples.at(sampleCursor++);
+    reportSample(samples.at(sampleCursor++));
+    scheduleNextSample();
+}
+
+void MarineObservationSource::reportSample(const Sample& sample)
+{
     ASSERT(sample.time == simTime());
     uint64_t sampleSequence = sampled++;
     bool newExtreme = sampleSequence == 0 || sample.value < minimumSample || sample.value > maximumSample;
@@ -186,9 +195,8 @@ void MarineObservationSource::processSample()
         hasReference = true;
         lastGeneratedValue = sample.value;
         lastGeneratedTime = sample.time;
-        sendObservation(MarineNumericReading::encode(sampleSequence, sample.value));
+        sendObservation(MarineNumericReading::encode(sampleSequence, sample.value, readingUnit));
     }
-    scheduleNextSample();
 }
 
 void MarineObservationSource::appendBatchSample(uint64_t sampleSequence, const Sample& sample)
@@ -259,7 +267,7 @@ void MarineObservationSource::handleStartOperation(LifecycleOperation *)
         socket.bind(localPort);
     else
         socket.bind(address, localPort);
-    if (traceWorkload)
+    if (numericWorkload)
         scheduleNextSample();
     else if (remaining > 0)
         scheduleAt(std::max(startTime, simTime()), sendTimer);
@@ -337,7 +345,7 @@ void MarineObservationSource::handleMessageWhenUp(cMessage *message)
         socket.processMessage(message);
         return;
     }
-    if (traceWorkload)
+    if (numericWorkload)
         processSample();
     else {
         sendObservation(payload);
@@ -450,7 +458,7 @@ void MarineObservationSource::finish()
         recordScalar("acousticCopies", acousticCopies);
     if (bearerInterfaces)
         recordScalar("refused", refused);
-    if (traceWorkload) {
+    if (numericWorkload) {
         recordScalar("sampled", sampled);
         recordScalar("missedSamples", missed);
         recordScalar("suppressed", suppressed);

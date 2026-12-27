@@ -12,3 +12,4 @@
 | JANUS-F-SHARED-BAND | Recommended for Band A | ANEP87-AV2-GUARD |
 | JANUS-F-SCHEDULE | Version 4 announcements, busy treatment on decoding | ANEP87-AV2-SCHEDULE |
 | JANUS-F-EMERGENCY | Optional permission | ANEP87-AV2-EMERGENCY |
+| JANUS-F-ENVIRONMENT | Optional 008-50 BATHY and VELO requests | ANEP87-AV2-008-50, ANEP87-AV2-BASELINE, ANEP87-AV2-CRC |

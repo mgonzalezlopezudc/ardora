@@ -2,6 +2,7 @@
 
 #include "ardora/applications/janus/JanusApplication.h"
 
+#include "ardora/applications/janus/JanusEnvironmentalRequest.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/janus/JanusExperiment.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
@@ -44,6 +45,24 @@ void JanusApplication::initialize(int stage)
         header->setClassUserId(classUserId);
         header->setApplicationType(applicationType);
         header->setApplicationData(applicationData);
+        auto role = par("environmentalRole").stdstringValue();
+        environmentalStation = role == "station";
+        if (role != "off") {
+            auto radio = getModuleByPath("^.radio");
+            if ((!environmentalStation && role != "requester") || experimentSender || experimentSink ||
+                    par("announceSingleRepeat") || !radio || Hz(radio->par("bandwidth")) != Hz(4160) ||
+                    Hz(radio->par("centerFrequency")) != Hz(11520))
+                throw cRuntimeError("JANUS 008-50 requires a dedicated requester or station in Band A");
+            if (!environmentalStation) {
+                int flags = (par("requestBathy") ? JanusEnvironmentalRequest::BATHY : 0) |
+                        (par("requestVelo") ? JanusEnvironmentalRequest::VELO : 0);
+                JanusEnvironmentalRequest request{flags, par("requestedPhy").intValue(), par("soundVelocityCode").intValue(),
+                        par("requestTimeCode").intValue(), par("channelModelCode").intValue()};
+                header->setClassUserId(8);
+                header->setApplicationType(50);
+                header->setApplicationData(request.encode());
+            }
+        }
         header->setMobilityFlag(par("mobilityFlag").boolValue());
         header->setCrc(computeJanusCrc(*header));
         header->markImmutable();
@@ -70,7 +89,7 @@ void JanusApplication::initialize(int stage)
         simtime_t startTime = par("startTime");
         if (startTime < SIMTIME_ZERO)
             throw cRuntimeError("JANUS startTime must be nonnegative");
-        if (!experimentSink)
+        if (!experimentSink && !environmentalStation)
             scheduleAt(startTime, sendTimer);
     }
 }
@@ -101,6 +120,11 @@ void JanusApplication::handleMessage(cMessage *message)
         emit(baselineReceivedSignal, packet);
         if (experimentSink)
             receiveExperimentFrame(*packet);
+        if (environmentalStation) {
+            if (auto request = JanusEnvironmentalRequest::decode(*packet))
+                emit(request->supported() ? registerSignal("environmentalSelection") : registerSignal("unsupportedSelection"),
+                        static_cast<intval_t>(request->flags));
+        }
         delete packet;
     }
 }

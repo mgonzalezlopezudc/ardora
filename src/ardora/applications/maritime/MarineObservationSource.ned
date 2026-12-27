@@ -37,15 +37,15 @@ simple MarineObservationSource extends SimpleModule like IApp
         int sourceId; // Nonzero 32-bit unsigned source identifier carried in the observation header.
         string payload = default(""); // Literal bytes for periodic records. Leave empty when using sampleTrace.
         int maxPayloadBytes @unit(B) = default(1449B); // Maximum application payload excluding the observation header.
-        int recordCount = default(1); // Maximum number of periodic or trace records to generate. Each batch counts as one record.
+        int recordCount = default(1); // Maximum number of records to generate. Each batch counts as one record.
         double startTime @unit(s) = default(1s); // Used for periodic observations.
         double sendInterval @unit(s) = default(1s); // Used for periodic observations.
         string sampleTrace = default(""); // Optional CSV with absolute timeNs and valueC.
         int maxSampleRows = default(100000); // Upper bound on input samples accepted from the trace.
-        double changeThreshold = default(1); // Absolute Celsius change since the last generated record.
+        double changeThreshold = default(1); // Absolute change in the selected unit since the last generated record.
         bool preserveExtrema = default(false); // Select every new running minimum and maximum, subject to the record cap.
         double maxSilence @unit(s) = default(-1s); // Evaluated only at sample ticks. Negative disables it.
-        bool reportEverySample = default(false); // Bypass change-based suppression when replaying samples.
+        bool reportEverySample = default(false); // Bypass change-based suppression for numeric samples.
         int maxBatchItems = default(0); // Zero emits individual observations.
         string maxBatchWait = default("1s"); // Exact decimal duration, used only for batching.
         double stopOperationTimeout @unit(s) = default(2s); // Maximum wait for a graceful application stop.

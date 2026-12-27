@@ -1,0 +1,129 @@
+%description:
+A scripted UDP client checks the first reference beacon byte for byte,
+issues probe 1 and verifies the returned reference timestamp and timing.
+Invalid length, zero sequence and nonzero reserved word must each get no response.
+
+%file: fixture.cc
+#include "../ProtocolCheck.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/L3AddressTag_m.h"
+#include "inet/transportlayer/contract/udp/UdpSocket.h"
+
+using namespace inet;
+
+class ClockClient : public cSimpleModule, public UdpSocket::ICallback
+{
+    UdpSocket socket;
+    int fault = 0;
+    int count = 0;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage == INITSTAGE_APPLICATION_LAYER) {
+            fault = par("fault");
+            socket.setOutputGate(gate("socketOut"));
+            socket.setCallback(this);
+            socket.bind(5980);
+            socket.setBroadcast(true);
+        }
+    }
+
+    void handleMessage(cMessage *msg) override { socket.processMessage(msg); }
+
+    void socketDataArrived(UdpSocket *, Packet *packet) override
+    {
+        std::unique_ptr<Packet> owner(packet);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        const std::vector<uint8_t> beacon = {
+            1,1,1,0, 0,0,0,0,0,0,0,1, 0,0,0,0,0x3b,0x9a,0xca,0, 0,0,0,0,0,0,0,0};
+        const std::vector<uint8_t> response = {
+            1,3,1,2, 0,0,0,0,0,0,0,1, 0,0,0,0,0x48,0xb7,0xb9,0x00, 0,0,0,0,0,0,0,0};
+        if (++count == 1) {
+            PROTOCOL_CHECK(simTime() == SimTime(1110, SIMTIME_MS));
+            PROTOCOL_CHECK(bytes == beacon);
+            std::vector<uint8_t> query = {
+                1,2,2,1, 0,0,0,0,0,0,0,1, 0,0,0,0,0x42,0x29,0x41,0x80, 0,0,0,0,0,0,0,0};
+            if (fault == 1)
+                query.pop_back();
+            else if (fault == 2)
+                query[11] = 0;
+            else if (fault == 3)
+                query.back() = 1;
+            auto request = new Packet("scripted probe");
+            request->insertAtBack(makeShared<BytesChunk>(query));
+            socket.sendTo(request, packet->getTag<L3AddressInd>()->getSrcAddress(), 5980);
+        }
+        else {
+            PROTOCOL_CHECK(!fault && count == 2);
+            PROTOCOL_CHECK(simTime() == SimTime(1330, SIMTIME_MS));
+            PROTOCOL_CHECK(bytes == response);
+        }
+    }
+
+    void socketClosed(UdpSocket *) override {}
+    void socketErrorArrived(UdpSocket *, Indication *error) override
+    {
+        delete error;
+        throw cRuntimeError("Unexpected UDP error");
+    }
+
+    void finish() override
+    {
+        PROTOCOL_CHECK(count == (fault ? 1 : 2));
+        std::cout << "Checked clock frames " << count << std::endl;
+    }
+};
+
+Define_Module(ClockClient);
+
+%file: test.ned
+import inet.applications.contract.IApp;
+
+simple ClockClient like IApp
+{
+    parameters:
+        int fault;
+        @class(::ClockClient);
+    gates:
+        input socketIn @labels(UdpCommand/up);
+        output socketOut @labels(UdpCommand/down);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ardora.showcases.oceanaccess.OceanAccess
+sim-time-limit = 2s
+simtime-resolution = ns
+*.peer[*].numWlanInterfaces = 1
+*.peer[*].numApps = 1
+*.peer[0].clock.typename = "OscillatorBasedClock"
+*.peer[0].clock.oscillator.nominalTickLength = 1us
+*.peer[*].mobility.typename = "StationaryMobility"
+*.peer[*].mobility.initFromDisplayString = false
+*.peer[*].mobility.initialX = 150m * parentIndex()
+*.peer[*].mobility.initialY = 0m
+*.peer[*].mobility.initialZ = 0m
+*.peer[*].wlan[0].typename = "AcousticInterface"
+*.peer[*].wlan[0].bitrate = 72800bps
+*.peer[*].wlan[0].radio.transmitter.preambleDuration = 0s
+*.peer[*].wlan[0].radio.radioMediumModule = "acousticMedium"
+*.peer[*].wlan[0].radio.sendRawBytes = true
+*.peer[0].app[0].typename = "TimedPeer"
+*.peer[0].app[0].nodeId = 1
+*.peer[0].app[0].synchronize = true
+*.peer[1].app[0].typename = "ClockClient"
+*.peer[1].app[0].fault = ${0..3}
+*.acousticMedium.backgroundNoise.power = -120dBm
+*.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s
+**.arp.typename = "GlobalArp"
+**.checksumMode = "computed"
+
+%extraargs: -r 0..3 --check-signals=true
+%contains: stdout
+Checked clock frames 2
+%contains: stdout
+Checked clock frames 1
+%contains: stdout
+Run statistics: total 4, successful 4

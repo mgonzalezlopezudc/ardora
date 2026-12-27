@@ -56,3 +56,12 @@ Sections 2.2.2–3, pp. 27–28. When the band overlaps underwater telephone use
 Section 2.2 paragraph 3, p. 26. Emergency transmission may bypass ordinary channel access. This permission does not dictate queue order, interruption of an ongoing transmission or cancellation of a pending appointment.
 
 Detailed modulation, coding, interleaving, frequency hopping, chip windowing, timing multipliers and individual application formats require separate statements before claiming those capabilities.
+
+## ANEP87-AV2-008-50
+
+Annex D Table XXV, pp. 72–73, with Table I and Tables XXVI–XXVII.
+A schedule-free class 8 type 50 request places ten flags at 23–32,
+including AIS at 26, WMO1 at 27, WMO3 (BATHY) at 29 and VELO at 32.
+Physical configuration takes 33–36, sound velocity 37–44, time 45–54
+and channel model 55–56. The baseline CRC covers all 56 information bits.
+See the [interpretation of p. 74](../../protocol/janus/standards.md#optional-offshore-environmental-request).

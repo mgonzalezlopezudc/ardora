@@ -1,0 +1,187 @@
+%description:
+ANEP-87 A v2 Tables I, XXV-XXVII. Compare transmitted bytes and station
+selection on a 150 m path, then inject AIS, WMO1 and a bad CRC.
+
+%extraargs: -r 0..5 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "JanusRawTransmitter.h"
+#include "ardora/applications/janus/JanusEnvironmentalRequest.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+using namespace inet;
+using namespace inet::janus;
+using namespace inet::physicallayer;
+
+class EnvironmentalObserver : public cSimpleModule, public cListener
+{
+    cMessage *inject = nullptr;
+    int index = 0;
+    int departures = 0, receptions = 0, deliveries = 0, selections = 0;
+
+    std::vector<uint8_t> bytes() const
+    {
+        static constexpr uint8_t flags[] = {8, 1, 9, 72, 40, 8};
+        static constexpr uint8_t crc[] = {0xda, 0x7c, 0xcc, 0x41, 0x14, 0xdb};
+        return {0x42, 0x08, 0xc8, flags[index], 0x49, 0xff, 0xfe, crc[index]};
+    }
+
+    void initialize() override
+    {
+        index = par("scenario").intValue();
+        auto network = getParentModule();
+        network->subscribe(transmissionStartedSignal, this);
+        auto station = network->getSubmodule("station");
+        station->getSubmodule("radio")->subscribe(receptionEndedSignal, this);
+        for (auto name : {"baselineReceived", "environmentalSelection", "unsupportedSelection"})
+            station->getSubmodule("app")->subscribe(name, this);
+        if (index >= 3)
+            scheduleAt(SimTime(2.2), inject = new cMessage("inject"));
+
+        // Raw field limits include open PHY codes and sentinel values.
+        JanusEnvironmentalRequest maximum{9, 15, 255, 1023, 3};
+        JANUS_CHECK(maximum.encode() == 0x09ffffff);
+        for (auto invalid : std::initializer_list<JanusEnvironmentalRequest>{
+                {0, 0, 0, 0, 0}, {8, 16, 0, 0, 0}, {8, 0, 256, 0, 0},
+                {8, 0, 0, 1024, 0}, {8, 0, 0, 0, 4}, {8, -1, 0, 0, 0}}) {
+            bool rejected = false;
+            try { invalid.encode(); } catch (const cRuntimeError&) { rejected = true; }
+            JANUS_CHECK(rejected);
+        }
+
+        // Recompute the CRC independently when mutating version, schedule, class or type.
+        for (int bit : {1, 6, 9, 17}) {
+            auto data = bytes();
+            data[(bit - 1) / 8] ^= 128 >> ((bit - 1) % 8);
+            uint8_t crc = 0;
+            for (int i = 0; i < 7; ++i) {
+                crc ^= data[i];
+                for (int j = 0; j < 8; ++j)
+                    crc = (crc << 1) ^ ((crc & 128) ? 7 : 0);
+            }
+            data.back() = crc;
+            Packet packet("other baseline", makeShared<BytesChunk>(data));
+            JANUS_CHECK(!JanusEnvironmentalRequest::decode(packet));
+        }
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        auto packet = new Packet("injected baseline", makeShared<BytesChunk>(bytes()));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+        send(packet, "out");
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
+    {
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            JANUS_CHECK(simTime() == SimTime(2.2) && tx->getDuration() == SimTime(1.1));
+            JANUS_CHECK(tx->getPacket()->peekDataAsBytes()->getBytes() == bytes());
+            departures++;
+        }
+        else if (id == receptionEndedSignal) {
+            JANUS_CHECK(simTime() == SimTime(3.4));
+            receptions++;
+        }
+        else {
+            auto packet = check_and_cast<Packet *>(value);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == bytes());
+            auto request = JanusEnvironmentalRequest::decode(*packet);
+            JANUS_CHECK(request && request->phy == 4 && request->time == 1023 &&
+                    request->soundVelocity == 159 && request->channel == 2);
+            JANUS_CHECK(bool(request->flags & JanusEnvironmentalRequest::AIS) == (index == 3));
+            JANUS_CHECK(bool(request->flags & JanusEnvironmentalRequest::WMO1) == (index == 4));
+            deliveries++;
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, intval_t flags, cObject *) override
+    {
+        JANUS_CHECK(simTime() == SimTime(3.4) && flags == bytes()[3]);
+        JANUS_CHECK(id == registerSignal(index < 3 ? "environmentalSelection" : "unsupportedSelection"));
+        selections++;
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        JANUS_CHECK(departures == 1 && receptions == 1 && deliveries == (index != 5) && selections == deliveries);
+        EV << "Environmental request " << index << " verified\n";
+    }
+
+  public:
+    ~EnvironmentalObserver() override { unsubscribeAll(); cancelAndDelete(inject); }
+};
+Define_Module(EnvironmentalObserver);
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
+import ardora.physicallayer.wireless.janus.JanusTransmitter;
+
+module JanusRawTransmitter extends JanusTransmitter
+{
+    @class(::JanusRawTransmitter);
+}
+
+simple EnvironmentalObserver
+{
+    parameters:
+        int scenario;
+        @class(::EnvironmentalObserver);
+    gates:
+        output out;
+}
+
+network EnvironmentalFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        requester: JanusNode;
+        station: JanusNode;
+        position: StationaryMobility;
+        injector: JanusRadio { antenna.mobilityModule = "^.^.position"; }
+        probe: EnvironmentalObserver;
+    connections allowunconnected:
+        probe.out --> injector.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = EnvironmentalFixture
+simtime-resolution = ns
+sim-time-limit = 4s
+seed-set = 0
+*.probe.scenario = ${case=0..5}
+*.requester.app.startTime = ${start=0,0,0,9,9,9 ! case}s
+*.requester.app.environmentalRole = "requester"
+*.requester.app.requestBathy = ${bathy=true,false,true,true,true,true ! case}
+*.requester.app.requestVelo = ${velo=false,true,true,false,false,false ! case}
+*.requester.app.requestedPhy = 4
+*.requester.app.soundVelocityCode = 159
+*.requester.app.channelModelCode = 2
+*.station.app.environmentalRole = "station"
+*.injector.initialRadioMode = "transmitter"
+*.injector.transmitter.typename = "JanusRawTransmitter"
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
+*.radioMedium.backgroundNoise.power = -90dBm
+**.transmitter.analogModel.power = 1uW
+**.receiver.analogModel.defaultSensitivity = -90dBm
+**.receiver.snirThreshold = 3dB
+**.initFromDisplayString = false
+**.subjectModule = ""
+*.station.mobility.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+
+%contains: stdout
+Run statistics: total 6, successful 6
+%contains: stdout
+Environmental request 5 verified

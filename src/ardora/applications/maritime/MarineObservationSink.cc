@@ -34,6 +34,9 @@ void MarineObservationSink::initialize(int stage)
             throw cRuntimeError("Invalid maxPayloadBytes");
         maxPayloadBytes = limit;
         numericPayload = par("numericPayload").boolValue();
+        readingUnit = MarineNumericReading::unitCode(par("numericUnit").stdstringValue());
+        if (!numericPayload && readingUnit != MarineNumericReading::CELSIUS)
+            throw cRuntimeError("Unit selection requires numeric payload validation");
         if (numericPayload && maxPayloadBytes < MarineNumericReading::BYTES)
             throw cRuntimeError("Numeric observations require a payload limit of at least 18 bytes");
         auto itemLimit = par("maxBatchItems").intValue();
@@ -101,7 +104,7 @@ void MarineObservationSink::acceptObservation(Packet *packet)
     const auto bytes = header ? MarineObservationCodec::readBytes(*packet) : nullptr;
     if (bytes == nullptr ||
         (numericPayload && !MarineNumericReading::isValid(bytes->getBytes().data() + MarineObservationCodec::HEADER_BYTES,
-                                                         header->getPayloadLength()))) {
+                                                         header->getPayloadLength(), readingUnit))) {
         malformed++;
         if (maxBatchItems > 0)
             rejectedBatches++;

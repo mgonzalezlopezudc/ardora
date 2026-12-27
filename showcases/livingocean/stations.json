@@ -1,0 +1,40 @@
+{
+  "profile": "ardora-oxygen-1",
+  "sites": [
+    {
+      "sourceId": 1,
+      "positionM": [0, 0, -150],
+      "sensor": {
+        "type": "PhysicalComponent",
+        "uniqueId": "urn:ardora:livingocean:oxygen:1",
+        "outputs": [{"name": "oxygen", "type": "Quantity", "definition": "urn:ardora:dissolved-oxygen", "uom": {"code": "mg/L"}}]
+      }
+    },
+    {
+      "sourceId": 2,
+      "positionM": [10, 0, -150],
+      "sensor": {
+        "type": "PhysicalComponent",
+        "uniqueId": "urn:ardora:livingocean:oxygen:2",
+        "outputs": [{"name": "oxygen", "type": "Quantity", "definition": "urn:ardora:dissolved-oxygen", "uom": {"code": "mg/L"}}]
+      }
+    },
+    {
+      "sourceId": 3,
+      "positionM": [20, 0, -150],
+      "sensor": {
+        "type": "PhysicalComponent",
+        "uniqueId": "urn:ardora:livingocean:oxygen:3",
+        "outputs": [{"name": "oxygen", "type": "Quantity", "definition": "urn:ardora:dissolved-oxygen", "uom": {"code": "mg/L"}}]
+      }
+    }
+  ],
+  "sitePolicy": {
+    "maxDelaySeconds": 2,
+    "spikeSuspectMgL": 2,
+    "spikeFailMgL": 3,
+    "flatToleranceMgL": 0.01,
+    "flatSuspectSamples": 3,
+    "flatFailSamples": 5
+  }
+}

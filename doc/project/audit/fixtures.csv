@@ -33,6 +33,7 @@ tests/unit/MarineObservationBatchFormat_1.test,0,13,exception+stdout
 tests/unit/MarineObservationFormat_1.test,0,29,exception+postrun+stdout
 tests/unit/MaritimePacketInspection_1.test,0,7,exception+stdout
 tests/unit/OceanCurrentMobility_1.test,0,1,exception+stdout
+tests/unit/OceanMeasurement_1.test,0,5,exception+stdout
 tests/unit/OpticalPathLoss_1.test,0,34,exception+stdout
 tests/unit/RuntimeDepthAdapter_1.test,0,12,exception+stdout
 tests/unit/RuntimeMobileRangePosition_1.test,0,4,exception+stdout
@@ -64,6 +65,7 @@ tests/module/AcousticThresholdReceiver_1.test,0,9,exception+stdout
 tests/module/AcousticTimedBackgroundNoise_1.test,0,7,exception+diagnostic+stdout
 tests/module/AcousticToneObservation_1.test,0,5,exception+stdout
 tests/module/AcousticTonePort_1.test,0,4,exception+stdout
+tests/module/AcousticTwoBandInvalidLength.test,0,0,diagnostic+stdout
 tests/module/AisAntennaMobility_1.test,0,8,exception+stdout
 tests/module/AisBackgroundNoise_1.test,0,6,exception+stdout
 tests/module/AisImportedTracks_1.test,0,6,exception+postrun+stdout
@@ -113,6 +115,7 @@ tests/module/MaritimeIconRotation_1.test,0,6,exception+stdout
 tests/module/MaritimeMobility_1.test,0,3,exception+file+postrun+stdout
 tests/module/NativeRangeDbrCapture.test,0,5,exception+file+stdout
 tests/module/OceanCurrentMobility_1.test,0,1,exception+postrun+stdout
+tests/module/OceanTransfer_1.test,0,17,exception+stdout
 tests/module/OpticalGeometryComposition_1.test,0,3,exception+stdout
 tests/module/OpticalRadio_1.test,0,16,exception+stdout
 tests/module/OpticalUdpInterface_1.test,0,24,exception+stdout
@@ -255,6 +258,7 @@ tests/protocol/dtn/Tcpclv4Stream.test,0,8,exception+stdout
 tests/protocol/janus/JanusAdaptiveAccess.test,0,41,exception+stdout
 tests/protocol/janus/JanusBaselineFormat.test,0,17,exception+stdout
 tests/protocol/janus/JanusChatCargo.test,0,11,exception+diagnostic+stdout
+tests/protocol/janus/JanusEnvironmentalRequest.test,0,13,exception+stdout
 tests/protocol/janus/JanusIdleAccess.test,0,136,exception+stdout
 tests/protocol/janus/JanusImportedChannel.test,0,13,exception+stdout
 tests/protocol/janus/JanusInterruptedWake.test,0,7,exception+diagnostic+stdout
@@ -285,6 +289,8 @@ tests/protocol/maritime/MarineUnifiedGateway.test,0,7,exception+stdout
 tests/protocol/maritime/MarineVdeSatAdapter.test,0,2,exception+file+stdout
 tests/protocol/maritime/MarineVdeSatShore.test,0,3,exception+file+stdout
 tests/protocol/maritime/MarineVdeTerGateway.test,0,1,exception+stdout
+tests/protocol/oceanaccess/OceanAccess.test,0,7,exception+stdout
+tests/protocol/oceanaccess/OceanControl.test,0,11,exception+stdout
 tests/protocol/ranging/SyntheticMultiAnchorExchange.test,0,5,exception+stdout
 tests/protocol/ranging/SyntheticMultiAnchorFailure.test,0,6,exception+diagnostic+stdout
 tests/protocol/underwaterrouting/AdaptiveLiveDbr.test,0,0,file+diagnostic+stdout

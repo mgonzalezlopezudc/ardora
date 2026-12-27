@@ -203,13 +203,14 @@ Define_Module(AcousticFeedbackSource);
 class AcousticAdaptiveTransmitter : public GenericTransmitter, public cListener
 {
   private:
-    enum class Policy { ROBUST, FAST, ADAPTIVE };
+    enum class Policy { ROBUST, FAST, ADAPTIVE, RECEPTION_END };
     Policy policy = Policy::ADAPTIVE;
     bps fastBitrate = bps(NaN);
     W robustPower = W(NaN);
     W fastPower = W(NaN);
     double target = NaN;
     simtime_t lifetime;
+    simtime_t delayBound;
     int dataBlocks = 0;
     simtime_t lastFeedback;
     int pendingId = -1;
@@ -232,11 +233,16 @@ class AcousticAdaptiveTransmitter : public GenericTransmitter, public cListener
                 policy = Policy::FAST;
             else if (name == "robust")
                 policy = Policy::ROBUST;
+            else if (name == "receptionEnd")
+                policy = Policy::RECEPTION_END;
             else if (name != "adaptive")
                 throw cRuntimeError("Unknown acoustic transmitter policy");
             fastBitrate = bps(par("fastBitrate"));
             fastPower = W(par("fastPower"));
             robustPower = W(getSubmodule("analogModel")->par("power"));
+            delayBound = par("oneWayDelayBound");
+            if (delayBound < SIMTIME_ZERO)
+                throw cRuntimeError("Negative oneWayDelayBound");
             lifetime = par("feedbackLifetime");
             auto blocks = par("parityDataBlocks").intValue();
             if (blocks < 0 || blocks == 1 || blocks >= INT_MAX)
@@ -331,14 +337,12 @@ class AcousticAdaptiveTransmitter : public GenericTransmitter, public cListener
     {
         if (packet->findTag<SignalBitrateReq>() || packet->findTag<SignalPowerReq>())
             throw cRuntimeError("Acoustic modem policy cannot override packet rate or power requests");
-        bool fast = policy == Policy::FAST || (policy == Policy::ADAPTIVE && fastFeasible && startTime - lastFeedback < lifetime);
-        auto rate = fast ? fastBitrate : bitrate;
-        auto power = fast ? fastPower : robustPower;
         auto header = packet->peekAtFront<GenericPhyHeader>();
-        simtime_t headerTime = (headerLength / rate).get<s>();
         auto payload = packet->getDataLength() - header->getChunkLength();
-        simtime_t dataTime = (payload / rate).get<s>();
-        if (dataBlocks) {
+        // Round each coded block before multiplying, for prediction and transmission alike.
+        auto dataDuration = [&](bps rate) -> simtime_t {
+            if (!dataBlocks)
+                return (payload / rate).get<s>();
             auto bits = payload.get<b>();
             if (bits < dataBlocks)
                 throw cRuntimeError("Acoustic coding requires at least one payload bit per data block");
@@ -346,8 +350,21 @@ class AcousticAdaptiveTransmitter : public GenericTransmitter, public cListener
             simtime_t blockTime = (blockBits / rate).get<s>();
             if (blockTime <= SIMTIME_ZERO)
                 throw cRuntimeError("Acoustic coding block is shorter than one simulation tick");
-            dataTime = blockTime * (dataBlocks + 1);
+            return blockTime * (dataBlocks + 1);
+        };
+        bool fast = policy == Policy::FAST;
+        if ((policy == Policy::ADAPTIVE || policy == Policy::RECEPTION_END) && fastFeasible) {
+            auto remaining = lifetime - (startTime - lastFeedback);
+            fast = remaining > SIMTIME_ZERO;
+            if (fast && policy == Policy::RECEPTION_END) {
+                simtime_t fastHeader = (headerLength / fastBitrate).get<s>();
+                fast = remaining - delayBound > preambleDuration + fastHeader + dataDuration(fastBitrate);
+            }
         }
+        auto rate = fast ? fastBitrate : bitrate;
+        auto power = fast ? fastPower : robustPower;
+        simtime_t headerTime = (headerLength / rate).get<s>();
+        auto dataTime = dataDuration(rate);
         auto endTime = startTime + preambleDuration + headerTime + dataTime;
         auto mobility = radio->getAntenna()->getMobility();
         auto position = mobility->getCurrentPosition();

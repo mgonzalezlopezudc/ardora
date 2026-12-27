@@ -110,3 +110,20 @@ detected events and at most one percentage point recall half-width.
 Report failures and undefined metrics. Gate capacity or standards
 claims on direct evidence. Review the plan before implementation,
 then review each release's evidence and outstanding limitations.
+
+### Review decisions and exploratory follow-up
+
+* Annual results use slot-end deadlines. Use separate minute-resolution
+  trigger and queue tests to resolve shorter intervals. Preserve the
+  original 40-minute freshness bound for primary warning comparisons.
+* A discarded pilot let a collector consult a newer untransmitted
+  neighbor reading on retry. Freeze only the corrected implementation,
+  which requires two received flags from the same acquisition slot.
+  Keep maintenance and energy comparisons across days 80–159.
+* The first six P9 historical runs produced 13–23 unmatched warnings each.
+  Before reading the new annual seeds, add one exploratory downstream
+  test. Reuse unchanged P9 high readings and require two distinct adjacent
+  peers of the trigger instead of one. Select the first eligible peers
+  in site order and credit any selected witness inside the patch.
+  Compare hits lost and gained, additional delay, unsupported warnings
+  and repeats. Keep P9 and its primary paired interval unchanged.

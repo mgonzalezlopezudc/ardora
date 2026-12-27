@@ -323,7 +323,7 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
-            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
+            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
       - uses: actions/upload-artifact@v7
         if: always() && matrix.shard != 2
         with:
@@ -331,6 +331,10 @@ jobs:
           path: |
             ${{ runner.temp }}/ocean/nativeobservatory.log
             ${{ runner.temp }}/ocean/nativeobservatory/sites.csv
+            ${{ runner.temp }}/ocean/observatoryvi.log
+            ${{ runner.temp }}/ocean/observatoryvi/native/results.csv
+            ${{ runner.temp }}/ocean/observatoryvi/runs.csv
+            ${{ runner.temp }}/ocean/observatoryvi/checks.txt
             ${{ runner.temp }}/ocean/observatoryv.log
             ${{ runner.temp }}/ocean/observatoryv/runs.csv
             ${{ runner.temp }}/ocean/observatoryv/timeline.csv
@@ -531,7 +535,8 @@ jobs:
           path: measurements
       - name: Compare release and debug underwater results
         run: |
-          for f in observatoryv/runs.csv observatoryv/timeline.csv observatoryv/checks.txt \
+          for f in observatoryvi/native/results.csv observatoryvi/runs.csv observatoryvi/checks.txt \
+                   observatoryv/runs.csv observatoryv/timeline.csv observatoryv/checks.txt \
                    ocean.json observatoryiii/controls.csv observatoryiii/path/results.json \
                    nativeobservatory/sites.csv observatoryiv/runs.csv observatoryiv/calibration/results.json; do
             diff -u "measurements/ocean-release/$f" "measurements/ocean-debug/$f"

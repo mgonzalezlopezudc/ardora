@@ -306,3 +306,10 @@ Select `observatoryv` for sensing, moving acoustic links, fleet assignment,
 the independent contact peer and four three-day policy controls. The
 [study guide](../../showcases/observatoryv/README.md) includes the separate
 180-day campaign, offline explorer and Fusion Qtenv replay.
+
+## Observatory VI
+
+Select `observatoryvi` for the native packet comparison, moving and
+seasonal arrivals, BPv7 codec, power controls and three short policies.
+The [reproduction guide](../../showcases/observatoryvi/README.md)
+covers the separate 365-day study and its precision rule.

@@ -14,6 +14,8 @@ For phases 16–20 see the [90-day autonomy study](iv/README.md).
 
 For phases 21–25 see the [180-day event detection study](v/README.md).
 
+For phases 26–30 see the [annual scarcity and detection study](vi/README.md).
+
 The original review below retains the earlier build hashes.
 
 The review targets the U17–U30 worktree over a10da33c, including untracked

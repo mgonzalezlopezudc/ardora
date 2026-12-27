@@ -106,8 +106,10 @@ at least 240 per bin. No field-calibrated modem profile was fitted.
 
 The [manifest](manifest.json) records the source inventory, input
 digests, compiler, access cap and planned looks. Simulations and scoring
-took 33.14 seconds with five workers, excluding compilation and native
-checks. The independent Python scorer reconstructed hits and warnings
+took 33.14 seconds initially and 65.36 seconds after the debug-only
+header lookup fix, each with five workers and excluding compilation and
+native checks. Every run summary, output digest and paired estimate
+matched. The manifest identifies the corrected runner. The independent Python scorer reconstructed hits and warnings
 for all 24 cases and freshness for P2 seed 900 from 8,393,733 receipts.
 The [hashes](hashes.json) cover every generated CSV in the per-run
 directories. Local release and debug controls, short summaries and native

@@ -79,7 +79,11 @@ def build(out, mode):
             exe = out/Path(unit).name
             cmd = ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", *flags, "-I", ROOT/"src", HERE/(unit+".cc")]
             if unit == "backhaul/codec_test":
-                omnet = Path(shutil.which("opp_run")).resolve().parents[1]
+                # CI builds one simulator mode at a time.
+                simulator = "opp_run_dbg" if mode == "debug" else "opp_run"
+                executable = shutil.which(simulator)
+                require(executable, f"activate the {mode} OMNeT++ environment ({simulator} missing)")
+                omnet = Path(executable).resolve().parents[1]
                 lib = "ARDORA" if mode == "release" else "ARDORA_dbg"
                 cmd += ["-Wno-unused-parameter", "-I", Path(os.environ["INET_ROOT"])/"src", "-I", omnet/"include",
                         "-L", ROOT/"src", "-l"+lib, "-Wl,-rpath,"+str(ROOT/"src")]

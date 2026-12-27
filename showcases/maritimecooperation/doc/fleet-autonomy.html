@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -707,7 +708,7 @@ deadline. It knows its own costs and needs the other two bids to
 reconstruct the fleet’s costs. Check the task identifiers before counting
 three commitments as a successful assignment.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><img alt="Three vehicles exchange bids over pairwise acoustic links." src="../../../_images/fleet-scenario.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><img alt="Three vehicles exchange bids over pairwise acoustic links." src="../../../_images/fleet-scenario.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Three vehicles exchange bids over pairwise acoustic links. Schematic, not to scale.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
@@ -725,7 +726,7 @@ the assignment with the smallest total. It then tells
 <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> only where <strong>its own vehicle</strong> should go.
 An incomplete table leaves that vehicle waiting.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/bids-at-three-seconds.svg"><img alt="At 3 s only vehicle 0 has all three bids. Both other vehicles lack bid 0." src="../../../_images/bids-at-three-seconds.svg" style="width: 604px;" />
+<a class="reference internal image-reference" href="../../../_images/bids-at-three-seconds.svg"><img alt="At 3 s only vehicle 0 has all three bids. Both other vehicles lack bid 0." src="../../../_images/bids-at-three-seconds.svg" style="width: 693px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read across one vehicle’s row in <code class="docutils literal notranslate"><span class="pre">FleetTaskAsymmetricLoss</span></code>, run 0. Noise
@@ -737,7 +738,7 @@ still use the other two broadcasts.</span><a class="headerlink" href="#id2" titl
 <section id="commitments-after-a-lost-round">
 <h2>Commitments after a lost round<a class="headerlink" href="#commitments-after-a-lost-round" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/fleet-autonomy-comparison.svg"><img alt="Vehicles committed at 3 s, FleetTaskNominal 3, FleetTaskAsymmetricLoss 1, FleetTaskCollision 0, FleetTaskRecovery 0." src="../../../_images/fleet-autonomy-comparison.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/fleet-autonomy-comparison.svg"><img alt="Vehicles committed at 3 s, FleetTaskNominal 3, FleetTaskAsymmetricLoss 1, FleetTaskCollision 0, FleetTaskRecovery 0." src="../../../_images/fleet-autonomy-comparison.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">One deterministic scenario per configuration. Each bar shows run 0.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
@@ -873,7 +874,7 @@ See the <a class="reference download internal" download="" href="../../../_downl
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

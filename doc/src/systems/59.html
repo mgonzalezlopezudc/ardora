@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -708,16 +709,8 @@ that holds the readings until a vessel can take them to shore.
 A command to change the sampling interval needs a return path too.
 We will test parts of this proposal against separate experiments.
 Their results describe different networks.</p>
-<figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Sensor and vehicle observations wait for a shore contact." src="../../../_images/collection.svg" style="width: 641px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Read the diagram from left to right. In this experiment the
-vehicle sends its own readings. The buoy holds both streams
-until the shore contact opens. A missed visit by a collecting
-vessel is a separate failure to test.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
+<p>Start with a deadline for one reading. Then work backwards from
+shore to find the last time each link could carry it.</p>
 <section id="turn-the-design-into-a-testable-service">
 <h2>Turn the design into a testable service<a class="headerlink" href="#turn-the-design-into-a-testable-service" title="Link to this heading">¶</a></h2>
 <p>A resilient design starts with a failure model. A storm can disrupt surface
@@ -756,9 +749,9 @@ python3 analyze_capstone.py "$results"
 Then build the following acceptance table. The decision times belong
 to the individual experiments. The table is a design review across
 controls, not a record of a single voyage.</p>
-<div class="table-wrapper docutils container" id="id2">
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">What evidence would make you reject the design?</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<div class="table-wrapper docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">What evidence would make you reject the design?</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Failure</p></th>
 <th class="head"><p>Decision and evidence</p></th>
@@ -795,6 +788,15 @@ must reach shore by 23 s. The planned contact opens at 18 s.
 If the vessel misses that visit and the next opportunity opens
 at 28 s, the deadline is already lost before transmission begins.
 Holding the report can still help the archive.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/warning-deadline.svg"><img alt="A sample taken at 13 s is due at 23 s. Missing the 18 s visit leaves the next opportunity five seconds too late." src="../../../_images/warning-deadline.svg" style="width: 587px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">In this proposed schedule the first visit leaves five seconds
+for transfer and delivery. A faster transmitter cannot recover
+those seconds once the visit is missed.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>For this deadline, require an alternative path with enough time
 to finish by 23 s. If there is none, show the acquisition time of
 the last usable value and mark it stale when its age limit passes.
@@ -927,7 +929,7 @@ to the module that can make that change, then build the alternative.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

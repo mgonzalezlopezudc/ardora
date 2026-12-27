@@ -8,9 +8,9 @@
    :width: 100%
    :alt: An autonomous underwater vehicle sends a short acoustic alert to a receiver hanging beneath a buoy.
 
-The previous chapters considered how devices share an acoustic channel. They also need a signalling format that both ends
-understand. **JANUS** is a standard underwater acoustic signalling format
-for discovery and short messages between participating devices.
+Two devices can agree on when to transmit and still fail to
+understand each other. **JANUS** gives them a common underwater
+acoustic signalling format for discovery and short messages.
 
 Suppose a vehicle has an alert for a buoy whose usual modem it cannot use,
 but both support JANUS. The buoy is 150 m away, a tenth of a second of

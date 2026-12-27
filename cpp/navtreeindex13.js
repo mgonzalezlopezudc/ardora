@@ -1,5 +1,13 @@
 var NAVTREEINDEX13 =
 {
+"classinet_1_1maritimeradio_1_1RoutineDsc.html":[2,0,0,7,4],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a20c58bd18c77bacb36984789bbfc5282":[1,0,0,8,6,3],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a20c58bd18c77bacb36984789bbfc5282":[2,0,0,7,4,3],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a5638410ce9cfb6c97f6a5783490b4930":[1,0,0,8,6,1],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a5638410ce9cfb6c97f6a5783490b4930":[2,0,0,7,4,1],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a79f00cffd9e9101b897adc489331a802":[1,0,0,8,6,0],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#a79f00cffd9e9101b897adc489331a802":[2,0,0,7,4,0],
+"classinet_1_1maritimeradio_1_1RoutineDsc.html#aa25b9184d096f43b181467804ed800f3":[1,0,0,8,6,2],
 "classinet_1_1maritimeradio_1_1RoutineDsc.html#aa25b9184d096f43b181467804ed800f3":[2,0,0,7,4,2],
 "classinet_1_1maritimeradio_1_1RoutineDsc.html#af0b6491c619bc2ee893e2281e428bd48":[1,0,0,8,6,4],
 "classinet_1_1maritimeradio_1_1RoutineDsc.html#af0b6491c619bc2ee893e2281e428bd48":[2,0,0,7,4,4],
@@ -241,13 +249,5 @@ var NAVTREEINDEX13 =
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af08309b09819a761a65bbc7cb8bb7e94":[2,0,0,1,15,22],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af8ed2311d0026869e94d31d91664aee1":[1,0,0,1,18,10],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af8ed2311d0026869e94d31d91664aee1":[2,0,0,1,15,10],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af914125717275968598b5cd5be6cde8c":[1,0,0,1,18,12],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af914125717275968598b5cd5be6cde8c":[2,0,0,1,15,12],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af99b6e3bad9f9e4482814caf6a89ca2d":[1,0,0,1,18,11],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af99b6e3bad9f9e4482814caf6a89ca2d":[2,0,0,1,15,11],
-"classinet_1_1physicallayer_1_1AcousticToneObserver.html":[0,0,3,34],
-"classinet_1_1physicallayer_1_1AcousticToneObserver.html#afa7fbca779f1a001e4b868cc71099ad2":[0,0,3,34,0],
-"classinet_1_1physicallayer_1_1AisGmskSamples.html":[0,0,0,23],
-"classinet_1_1physicallayer_1_1AisGmskSamples.html#a3f1dbd8f518ffbe839a869f776edfb82":[0,0,0,23,0],
-"classinet_1_1physicallayer_1_1AisGmskSamples.html#a93655c6b7898afa11a24588d6c634a69":[0,0,0,23,1]
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af914125717275968598b5cd5be6cde8c":[1,0,0,1,18,12]
 };

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -715,9 +716,12 @@ success on the third.</p>
 about a microsecond. Sound takes 200 ms in water. How much of a frame can the
 second sensor send before it even hears the first? That interval matters when
 choosing a medium access control (MAC) protocol.</p>
+<p>The ratio <span class="math notranslate nohighlight">\(\beta\)</span> compares propagation delay between the
+senders, <span class="math notranslate nohighlight">\(\tau_{\text{prop}}\)</span>, with the time to transmit
+one frame, <span class="math notranslate nohighlight">\(T_{\text{tx}}\)</span>.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[\beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}\]</div>
+\[\beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}.\]</div>
 </div>
 <p>Place two sensors 300 m apart with a receiver midway between them,
 all at the same depth. At 1,500 m/s sound reaches the receiver in
@@ -725,7 +729,7 @@ all at the same depth. At 1,500 m/s sound reaches the receiver in
 For half the frame, the other sensor has no way to detect this new
 transmission by listening. Even perfect detection cannot help yet.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="A transmits from 0 to 400 ms and B from 150 to 550 ms. Their arrivals at the buoy overlap from 250 to 500 ms." src="../../../_images/underwater-mac-timeline.svg" style="width: 588px;" />
+<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="A transmits from 0 to 400 ms and B from 150 to 550 ms. Their arrivals at the buoy overlap from 250 to 500 ms." src="../../../_images/underwater-mac-timeline.svg" style="width: 675px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">B listens at 150 ms and hears silence. A’s first bit would reach B
@@ -971,7 +975,7 @@ propagation and receiver assumptions. Continue with
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

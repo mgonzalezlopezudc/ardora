@@ -195,6 +195,7 @@ perfectly decoded packet can go to the wrong application port. The
 :doc:`gateway experiment </showcases/maritimegateway/freshness/doc/index>`
 lets you test that explanation.
 
-Now return to the ferry. We assumed that a ship pointing north travels
-north. Draw a current flowing across its route. In :doc:`chart` we will
+Now return to the ferry. Its reported northward motion gave the coast
+station a prediction, but did not tell it which way the bow pointed.
+Draw a current flowing across its route. In :doc:`chart` we will
 work out what the coast station should plot even if every report arrives.

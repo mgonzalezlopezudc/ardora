@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -729,12 +730,13 @@ visit to shore. Check whether the reading can survive until then.</p>
 unit of data with its own destination and lifetime. For the moment
 treat the bundle as an envelope with a use-by time written on it.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 907px;" />
+<a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Cover the link to shore and follow the first arrow. At 15 s,
-which node must still have a copy? Now uncover the second link.
-A bundle created at 1 s with a 15 s lifetime has already expired.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+which node needs a copy for the onward transfer? Now uncover the
+second link at 25 s. A bundle created at 1 s with a 15 s lifetime
+has expired before that contact opens.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -772,7 +774,7 @@ available for the remaining four seconds. At least 1,000 bytes must
 wait for the following visit. Over the whole hour the two visits
 offer up to 8,000 bytes for 6,000 bytes of new data if both have the
 same setup cost. Even this apparent surplus cannot prevent a backlog
-after the long gap.</p>
+immediately after the long gap, though the following visit may clear it.</p>
 <p>These are illustrative
 upper bounds. The contact schedule tells you when an agent may submit
 data. To check how much got through, inspect transfers at the other end.</p>
@@ -898,7 +900,7 @@ and forward data during that journey.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

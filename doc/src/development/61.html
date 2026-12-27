@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -699,18 +700,32 @@
         <article role="main" id="furo-main-content">
           <section id="following-a-packet-through-the-simulator">
 <h1>61. Following a packet through the simulator<a class="headerlink" href="#following-a-packet-through-the-simulator" title="Link to this heading">¶</a></h1>
+<p>The sink receives a report more than two seconds after the sensor
+creates it, even though sound takes just a tenth of a second to
+cross the gap. Where does the rest of the time go?</p>
 <p>Start with <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork/omnetpp.ini</span></code>, configuration
-<code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code>. The sensor creates one 49-byte UDP payload at 1 s. UDP and
-IPv4 add 28 bytes, giving the configured 77-byte IP limit. The interface uses
-<code class="docutils literal notranslate"><span class="pre">AcousticSlottedAlohaInterface</span></code> and its MAC shares an epoch of 2 s. The
-packet waits until that boundary. This waiting time belongs to access, not to
-sound propagation.</p>
-<p>At the boundary the MAC starts the radio. In the example the 23-byte MAC
-header, 12-byte physical header and 100 ms preamble produce
-<code class="docutils literal notranslate"><span class="pre">(77</span> <span class="pre">+</span> <span class="pre">23</span> <span class="pre">+</span> <span class="pre">12)</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">/</span> <span class="pre">1000</span> <span class="pre">+</span> <span class="pre">0.1</span> <span class="pre">=</span> <span class="pre">0.996</span> <span class="pre">s</span></code> of airtime. At 150 m and
-1,500 m/s, the leading and trailing edges arrive 0.1 s after they leave.
-Thus the ideal last-bit arrival is 3.096 s. This arithmetic assumes the
-example’s fixed rate and headers. It is not a general acoustic modem model.</p>
+<code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code>. At 1 s the sensor creates a 49-byte UDP payload.
+UDP and IPv4 add 28 bytes, giving the configured 77-byte IP limit.
+The MAC in <code class="docutils literal notranslate"><span class="pre">AcousticSlottedAlohaInterface</span></code> counts slots from a
+shared starting time, the <strong>epoch</strong>, at 2 s. The packet spends
+its first second waiting for access.</p>
+<p>At 2 s the radio starts transmitting. Add the 23-byte MAC header
+and 12-byte physical header to the 77-byte packet. Sending those
+112 bytes at 1,000 bit/s takes 0.896 s. The 100 ms preamble brings
+the total airtime to <strong>0.996 s</strong>.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/packet-timing.svg"><img alt="The radio transmits from 2 to 2.996 s. The receiver sees the frame from 2.100 to 3.096 s." src="../../../_images/packet-timing.svg" style="width: 620px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Follow the dashed lines from the sender to the receiver. Both
+edges of the frame travel 150 m at 1,500 m/s. The receiver starts
+hearing the frame while the sender is still transmitting.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>The last bit arrives at 2.996 + 0.100 = <strong>3.096 s</strong>. Subtract the
+creation time of 1 s to get 2.096 s elapsed. Only 0.100 s of that
+is propagation. The other two contributions depend on this access
+schedule and this frame format.</p>
 <section id="following-ownership">
 <h2>Following ownership<a class="headerlink" href="#following-ownership" title="Link to this heading">¶</a></h2>
 <p>Read <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac::handleCanPullPacketChanged</span></code> and
@@ -854,7 +869,7 @@ also changes the received power, so check decoding separately.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

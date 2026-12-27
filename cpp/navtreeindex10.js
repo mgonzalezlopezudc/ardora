@@ -1,5 +1,13 @@
 var NAVTREEINDEX10 =
 {
+"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[2,0,0,104,0],
+"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[1,0,0,116,7],
+"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[2,0,0,104,7],
+"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[1,0,0,116,5],
+"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[2,0,0,104,5],
+"classinet_1_1UnderwaterObservationIndication.html":[0,0,5,8],
+"classinet_1_1UnderwaterObservationIndication.html#a4a20e930e9028318542f2243e1e85569":[0,0,5,8,4],
+"classinet_1_1UnderwaterObservationIndication.html#a4e80398c0411f934a881d1d116aa553c":[0,0,5,8,6],
 "classinet_1_1UnderwaterObservationIndication.html#a5d8a54221d44512be7bb7b6408b5f194":[0,0,5,8,1],
 "classinet_1_1UnderwaterObservationIndication.html#a8dbe9c640a7f749ef395a7aa6a92180a":[0,0,5,8,2],
 "classinet_1_1UnderwaterObservationIndication.html#ab6b47dc6d7bc4d4e6fd44c643554efdb":[0,0,5,8,0],
@@ -241,13 +249,5 @@ var NAVTREEINDEX10 =
 "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a964dc4078b0a3d41b1e27780ed7b9dfa":[0,0,0,17,0,2],
 "classinet_1_1ais_1_1AisSocket_1_1Callback.html#af983c29cf6aaefc684c1b96d811d8cbc":[0,0,0,17,0,0],
 "classinet_1_1ais_1_1AisSocket_1_1Callback.html#aff10954d429ade7508b99fcb015a51f5":[0,0,0,17,0,6],
-"classinet_1_1ais_1_1AisVesselTracker.html":[0,0,0,4],
-"classinet_1_1ais_1_1AisVesselTracker.html#a0607b5776fc263f408d2307e5c02ebe4":[0,0,0,4,6],
-"classinet_1_1ais_1_1AisVesselTracker.html#a24be2e5cbae09a3fa7a4d5314c9f9104":[0,0,0,4,17],
-"classinet_1_1ais_1_1AisVesselTracker.html#a26ed5e0384ed4053d7eace0b60e1b6c4":[0,0,0,4,20],
-"classinet_1_1ais_1_1AisVesselTracker.html#a3308514ad57a8f2eb0404070e091d664":[0,0,0,4,7],
-"classinet_1_1ais_1_1AisVesselTracker.html#a518142173c6e75fb9125e3cbb43ec508":[0,0,0,4,15],
-"classinet_1_1ais_1_1AisVesselTracker.html#a586337656f307bb52ad47d487b094b7d":[0,0,0,4,11],
-"classinet_1_1ais_1_1AisVesselTracker.html#a62b969f2bc7e8ad070919b8288948048":[0,0,0,4,16],
-"classinet_1_1ais_1_1AisVesselTracker.html#a6484ae1dddc5547d6e6b73d851361468":[0,0,0,4,14]
+"classinet_1_1ais_1_1AisVesselTracker.html":[0,0,0,4]
 };

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -701,9 +702,9 @@
 <span id="janus-acoustic-signalling-and-channel-access"></span><h1>24. JANUS and underwater interoperability<a class="headerlink" href="#janus-and-underwater-interoperability" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-janus.webp"><img alt="An autonomous underwater vehicle sends a short acoustic alert to a receiver hanging beneath a buoy." class="chapter-art" src="../../../_images/ch-janus.webp" style="width: 100%;" />
 </a>
-<p>The previous chapters considered how devices share an acoustic channel. They also need a signalling format that both ends
-understand. <strong>JANUS</strong> is a standard underwater acoustic signalling format
-for discovery and short messages between participating devices.</p>
+<p>Two devices can agree on when to transmit and still fail to
+understand each other. <strong>JANUS</strong> gives them a common underwater
+acoustic signalling format for discovery and short messages.</p>
 <p>Suppose a vehicle has an alert for a buoy whose usual modem it cannot use,
 but both support JANUS. The buoy is 150 m away, a tenth of a second of
 sound travel at 1,500 m/s. In ARDORA’s first exchange the complete alert
@@ -783,7 +784,7 @@ a complete frame late. Sound travelling at 1,500 m/s takes
 the two preambles start at <strong>2.3 s</strong> and <strong>11.3 s</strong>.</p>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><img alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start." src="../../../_images/repeat-reference.svg" style="width: 604px;" />
+<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><img alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start." src="../../../_images/repeat-reference.svg" style="width: 693px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Use the sender’s clock. The 1.1 s frame is part of the nine-second interval.
@@ -1078,7 +1079,7 @@ how the information reaches a surface station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

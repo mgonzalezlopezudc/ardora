@@ -136,7 +136,7 @@
 <text x="680" y="310" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">2 B</text>
 <rect x="710" y="290" width="90" height="32" rx="5" fill="#fdecea" stroke="#c0392b"/>
 <text x="755" y="304" fill="#c0392b" font-size="9.5" font-weight="700" text-anchor="middle">Transfer MRU</text>
-<text x="755" y="317" fill="#7f1d1d" font-size="9.5" text-anchor="middle">58 B → Refused</text>
-<text x="442" y="340" fill="#4b6b82" font-size="10">Segment MRU splits transfer into 4 segments; Transfer MRU caps total size</text>
+<text x="755" y="317" fill="#7f1d1d" font-size="9.5" text-anchor="middle">58 B → 0 segments</text>
+<text x="442" y="340" fill="#4b6b82" font-size="10">A 58 B transfer limit stops the sender before the first segment.</text>
 
 </svg>

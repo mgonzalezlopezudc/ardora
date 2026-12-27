@@ -280,6 +280,8 @@ var hierarchy =
     [ "inet::visualizer::MaritimeOsgVisualizer::DtnSubmission", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnSubmission.html", null ],
     [ "inet::visualizer::MaritimeOsgVisualizer::DtnTransfer", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnTransfer.html", null ],
     [ "inet::ais::AisVesselTracker::DynamicObservation", "structinet_1_1ais_1_1AisVesselTracker_1_1DynamicObservation.html", null ],
+    [ "obv::channel_detail::Event", "structobv_1_1channel__detail_1_1Event.html", null ],
+    [ "obv::Event", "structobv_1_1Event.html", null ],
     [ "inet::MuSyncFit::Exchange", "structinet_1_1MuSyncFit_1_1Exchange.html", null ],
     [ "inet::visualizer::MaritimeCanvasVisualizer::Exchange", "structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Exchange.html", null ],
     [ "inet::dtn::BundleStore::ExpiredReportSubject", "structinet_1_1dtn_1_1BundleStore_1_1ExpiredReportSubject.html", null ],
@@ -303,6 +305,7 @@ var hierarchy =
     ] ],
     [ "inet::MuSyncFit::Fit", "structinet_1_1MuSyncFit_1_1Fit.html", null ],
     [ "inet::navigation::Fix", "structinet_1_1navigation_1_1Fix.html", null ],
+    [ "obv::Fleet", "structobv_1_1Fleet.html", null ],
     [ "FleetModule", "classFleetModule.html", [
       [ "inet::DispatchDock", "classinet_1_1DispatchDock.html", null ],
       [ "inet::FleetGateway", "classinet_1_1FleetGateway.html", null ],
@@ -451,6 +454,7 @@ var hierarchy =
     [ "inet::survey::Lease", "structinet_1_1survey_1_1Lease.html", null ],
     [ "inet::survey::Ledger", "structinet_1_1survey_1_1Ledger.html", null ],
     [ "inet::fleet::LegacyBatch", "structinet_1_1fleet_1_1LegacyBatch.html", null ],
+    [ "obv::Link", "structobv_1_1Link.html", null ],
     [ "inet::physicallayer::AcousticChannelData::LoadLimits", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html", null ],
     [ "inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}::LogicalChannel", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03_1_1LogicalChannel.html", null ],
     [ "MacProtocolBase", "classMacProtocolBase.html", [
@@ -502,6 +506,7 @@ var hierarchy =
       [ "inet::vdes::ter::VdeTerMac", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html", null ]
     ] ],
     [ "inet::visualizer::MaritimeOsgVisualizer::OpticalBeam", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1OpticalBeam.html", null ],
+    [ "obv::Outcome", "structobv_1_1Outcome.html", null ],
     [ "inet::MuSyncFit::Pair", "structinet_1_1MuSyncFit_1_1Pair.html", null ],
     [ "PathLossBase", "classPathLossBase.html", [
       [ "inet::physicallayer::AcousticPathLoss", "classinet_1_1physicallayer_1_1AcousticPathLoss.html", null ],
@@ -562,6 +567,7 @@ var hierarchy =
     ] ],
     [ "inet::visualizer::MaritimeOsgVisualizer::ReceptionHalo", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1ReceptionHalo.html", null ],
     [ "inet::physicallayer::AcousticMultipathPropagation::ReplayFrame", "structinet_1_1physicallayer_1_1AcousticMultipathPropagation_1_1ReplayFrame.html", null ],
+    [ "obv::Report", "structobv_1_1Report.html", null ],
     [ "inet::CoastalChannel::Result", "structinet_1_1CoastalChannel_1_1Result.html", null ],
     [ "inet::physicallayer::OpticalPathLoss::Geometry::Result", "structinet_1_1physicallayer_1_1OpticalPathLoss_1_1Geometry_1_1Result.html", null ],
     [ "inet::RuntimeRangePositionEstimator::Result", "structinet_1_1RuntimeRangePositionEstimator_1_1Result.html", null ],
@@ -579,7 +585,10 @@ var hierarchy =
     [ "inet::dtn::ltp::Segment", "structinet_1_1dtn_1_1ltp_1_1Segment.html", null ],
     [ "inet::ExternalSegmentMobility::Segment", "structinet_1_1ExternalSegmentMobility_1_1Segment.html", null ],
     [ "inet::traffic::Segment", "structinet_1_1traffic_1_1Segment.html", null ],
+    [ "obv::Sensor", "structobv_1_1Sensor.html", null ],
+    [ "obv::Service", "structobv_1_1Service.html", null ],
     [ "inet::MarineMultiBearerGateway::ServiceDecision", "structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html", null ],
+    [ "obv::Shore", "structobv_1_1Shore.html", null ],
     [ "SimpleModule", "classSimpleModule.html", [
       [ "inet::AdaptiveAcousticAccess", "classinet_1_1AdaptiveAcousticAccess.html", null ],
       [ "inet::AddressWakeController", "classinet_1_1AddressWakeController.html", null ],
@@ -674,6 +683,7 @@ var hierarchy =
     [ "inet::vdes::ter::VdeTerTransmitSession", "structinet_1_1vdes_1_1ter_1_1VdeTerTransmitSession.html", null ],
     [ "inet::vdes::ter::VdeTerUnsignedSegment", "structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment.html", null ],
     [ "inet::anonymous_namespace{CoastalStudy.cc}::Vehicle", "structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Vehicle.html", null ],
+    [ "obv::Vehicle", "structobv_1_1Vehicle.html", null ],
     [ "inet::ais::AisVesselTracker::Vessel", "structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html", null ],
     [ "inet::MaritimeCoSimulationCoordinator::Vessel", "structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html", null ],
     [ "VisualizerBase", "classVisualizerBase.html", [

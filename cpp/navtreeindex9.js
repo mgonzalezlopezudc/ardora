@@ -1,5 +1,13 @@
 var NAVTREEINDEX9 =
 {
+"classinet_1_1OceanSensor.html#a29c2dbe386d572550e1116ecfd39a2bd":[1,0,0,55,27],
+"classinet_1_1OceanSensor.html#a29c2dbe386d572550e1116ecfd39a2bd":[2,0,0,43,27],
+"classinet_1_1OceanSensor.html#a2dde67e8d351966cd6080dfe75ccc9a2":[1,0,0,55,29],
+"classinet_1_1OceanSensor.html#a2dde67e8d351966cd6080dfe75ccc9a2":[2,0,0,43,29],
+"classinet_1_1OceanSensor.html#a4144b79df37ef1da2327a33a5c123d1c":[1,0,0,55,18],
+"classinet_1_1OceanSensor.html#a4144b79df37ef1da2327a33a5c123d1c":[2,0,0,43,18],
+"classinet_1_1OceanSensor.html#a4e0ad1d22530283d79aaec7149647f70":[1,0,0,55,2],
+"classinet_1_1OceanSensor.html#a4e0ad1d22530283d79aaec7149647f70":[2,0,0,43,2],
 "classinet_1_1OceanSensor.html#a55aab991f0c1ec1195543b8b4b1d90b5":[1,0,0,55,19],
 "classinet_1_1OceanSensor.html#a55aab991f0c1ec1195543b8b4b1d90b5":[2,0,0,43,19],
 "classinet_1_1OceanSensor.html#a5a2bb7235e33fb0391ceaeadf4c3ac95":[1,0,0,55,9],
@@ -241,13 +249,5 @@ var NAVTREEINDEX9 =
 "classinet_1_1UnderwaterNavigationSensor.html#a67cb89fda142db918e7de0150515cf55":[2,0,0,104,4],
 "classinet_1_1UnderwaterNavigationSensor.html#a9702f7e112088477b1c8b7f50fc75b2b":[1,0,0,116,3],
 "classinet_1_1UnderwaterNavigationSensor.html#a9702f7e112088477b1c8b7f50fc75b2b":[2,0,0,104,3],
-"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[1,0,0,116,0],
-"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[2,0,0,104,0],
-"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[1,0,0,116,7],
-"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[2,0,0,104,7],
-"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[1,0,0,116,5],
-"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[2,0,0,104,5],
-"classinet_1_1UnderwaterObservationIndication.html":[0,0,5,8],
-"classinet_1_1UnderwaterObservationIndication.html#a4a20e930e9028318542f2243e1e85569":[0,0,5,8,4],
-"classinet_1_1UnderwaterObservationIndication.html#a4e80398c0411f934a881d1d116aa553c":[0,0,5,8,6]
+"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[1,0,0,116,0]
 };

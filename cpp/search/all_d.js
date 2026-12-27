@@ -64,7 +64,7 @@ var searchData=
   ['normalizeadministrativeendpoint_61',['normalizeAdministrativeEndpoint',['../classinet_1_1dtn_1_1BundleEncoding.html#ae5f1591be0fb90a1d7c5a0bd15a5f2c0',1,'inet::dtn::BundleEncoding']]],
   ['normalizedegrees_62',['normalizeDegrees',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisReporting_8cc_03.html#a6a9fec70b9d64f906342ad279e8ca139',1,'inet::ais::anonymous_namespace{AisReporting.cc}']]],
   ['normalizeendpoint_63',['normalizeEndpoint',['../classinet_1_1dtn_1_1BundleEncoding.html#a10c1688cf309ea0f1a683270a65eb66a',1,'inet::dtn::BundleEncoding']]],
-  ['north_64',['north',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a99ffa12dd3a3055600da431fe668674f',1,'inet::vdes::ter::VdeTerBulletin']]],
+  ['north_64',['north',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a99ffa12dd3a3055600da431fe668674f',1,'inet::vdes::ter::VdeTerBulletin::north'],['../namespaceobv.html#a53bb2d52353fbc774497a54b69c3fc51',1,'obv::north()']]],
   ['noslot_65',['NoSlot',['../namespaceinet_1_1traffic.html#ab75738477a6d5ac955872baa02d19739a06c18a650690d2506042c47ac348f8c2',1,'inet::traffic']]],
   ['not_5facceptable_66',['NOT_ACCEPTABLE',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#afab2dcda77a37e021db2acd114531fd3',1,'inet::dtn::anonymous_namespace{BundleTcpCla.cc}']]],
   ['noticebytes_67',['NoticeBytes',['../namespaceinet_1_1maritimeradio.html#a1b4d546c1284597b6dd296d4b970cd68',1,'inet::maritimeradio']]],

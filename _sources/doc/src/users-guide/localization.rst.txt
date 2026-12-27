@@ -1,22 +1,20 @@
 31. Localization from multiple measurements
 ===========================================
 
-Each range constrains a vehicle to a sphere around a surveyed anchor.
-Several ranges can identify a position, but an excellent fit alone does
-not prove that the position is accurate. Consider where the anchors are
-before accepting the fix.
-
-Each measured range constrains the vehicle to a sphere around its anchor.
-With multiple anchors, the position estimate is a point that best agrees
-with the spheres. Measurement errors generally prevent a perfect
-intersection. This geometric method is called **trilateration**.
+Each measured range constrains a vehicle to a sphere around a surveyed
+anchor. With multiple anchors, the position estimate is a point that best
+agrees with the spheres. Measurement errors generally prevent a perfect
+intersection. This geometric method is called **trilateration**. An
+excellent fit can still leave the position uncertain. The arrangement
+of the anchors matters too.
 
 For each anchor, correct for clock rates and subtract the turnaround
 time before calculating :math:`r_i = c\,\Delta t_i / 2`. Here
 :math:`\Delta t_i` is the two-way travel time and :math:`c` is the
 sound speed. The static estimator looks for a position
 :math:`\mathbf{p} = (x, y, z)` consistent with the measured ranges to
-surveyed anchors :math:`\mathbf{a}_i`.
+surveyed anchors :math:`\mathbf{a}_i`. With error-free measurements,
+the position satisfies
 
 .. math::
 

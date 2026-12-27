@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -719,14 +720,17 @@ the source?</p>
 <p>The Beer–Lambert law describes the first effect. The extinction
 coefficient <span class="math notranslate nohighlight">\(c\)</span> combines absorption and scattering. Here
 <span class="math notranslate nohighlight">\(c\)</span> is measured in inverse meters and <span class="math notranslate nohighlight">\(d\)</span> is the distance
-in meters.</p>
+in meters. Let <span class="math notranslate nohighlight">\(P_{\text{beam}}(d)\)</span> be the power remaining in
+the direct beam after travelling distance <span class="math notranslate nohighlight">\(d\)</span>.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
-\quad\Longleftrightarrow\quad
+\[\frac{P_{\text{beam}}(d)}{P_{\text{beam}}(0)} = e^{-c d}
+\qquad
 L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d\]</div>
 </div>
-<p>The direct-beam attenuation and collection geometry are discussed in
+<p>This ratio accounts for extinction alone. It does not yet include the
+fraction of the beam collected by the receiver. The direct-beam
+attenuation and collection geometry are discussed in
 <a class="reference external" href="https://doi.org/10.5772/67915">Gkoura and colleagues’ optical communications review</a>. The direct model excludes scattered
 light that could still reach a physical receiver.</p>
 <p>Try two values at 10 m. With c = 0.15 m⁻¹,
@@ -734,7 +738,7 @@ extinction costs about 6.5 dB. With c = 1.2 m⁻¹,
 it costs about 52.1 dB. These examples isolate water clarity. They
 exclude the effect of beam spread and receiver orientation.</p>
 <figure class="align-default" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." class="ardora-svg-light-surface" src="../../../_images/optical-attenuation.svg" style="width: 885px;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." class="ardora-svg-light-surface" src="../../../_images/optical-attenuation.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Pick a loss budget on the vertical axis and follow it horizontally.
@@ -748,7 +752,7 @@ coefficients. Measure the local value for a site study.</span><a class="headerli
 a transmitter with half-angle <span class="math notranslate nohighlight">\(\theta\)</span> illuminates a circle
 of radius <span class="math notranslate nohighlight">\(r = d\tan\theta\)</span> in the plane perpendicular to the beam.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Imagine rotating the receiver in place. It stays inside the beam
@@ -970,7 +974,7 @@ Compare the resulting contact with sound in <a class="reference internal" href="
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

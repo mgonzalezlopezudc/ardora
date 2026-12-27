@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -917,7 +918,7 @@ timing of an interfering burst within a 26.67 ms slot changes decoding
 survival. Even with <code class="docutils literal notranslate"><span class="pre">gmsk</span></code> enabled, the model remains packet-level and does
 not generate baseband waveform samples.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/ais-tracking-extrapolation.svg"><img alt="True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage." src="../../../_images/ais-tracking-extrapolation.svg" style="width: 907px;" />
+<a class="reference internal image-reference" href="../../../_images/ais-tracking-extrapolation.svg"><img alt="True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage." src="../../../_images/ais-tracking-extrapolation.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">How a shore tracker reconstructs vessel motion from discrete AIS snapshots.
@@ -968,9 +969,9 @@ each height and compare the two predictions.</p>
 <a class="reference internal image-reference" href="../../../_images/ais-harbor-scenario.svg"><img alt="Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage." src="../../../_images/ais-harbor-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Pick one vessel in the overlap between the coast stations. If only
-one station decodes its report, the two stations can disagree about
-both its position and its next transmission slot.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Imagine adding a second coast station. Pick a vessel in the
+overlap. If only one station decodes its report, the two stations
+can disagree about its position and its next transmission slot.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>To record receiver-local observations cleanly without intrusive logging, place
@@ -1199,7 +1200,7 @@ explains the operational equipment and the sources of report data.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

@@ -61,6 +61,7 @@ ray-tracing channels and optical links.
    ../observatoryfleet/doc/index
    ../observatoryiii/doc/index
    ../observatoryiv/doc/index
+   ../observatoryv/doc/index
 
 Once a single link is well understood, add multiple contending transmitters and
 multi-hop relays in :doc:`networking`.

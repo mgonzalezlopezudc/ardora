@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" role="img" aria-labelledby="title description" font-family="Arial, sans-serif" fill="#103550">
+  <title id="title">The path of one acoustic frame</title>
+  <desc id="description">After a one-second wait the sensor transmits from 2 to 2.996 s. Both edges reach the receiver 0.100 s later.</desc>
+  <rect x="0" y="0" width="720" height="350" rx="16" fill="#f3f8fc"/>
+  <text x="28" y="39" text-anchor="start" font-size="23" fill="#103550" font-weight="700">One frame over a 150 m path</text>
+  <text x="28" y="100" text-anchor="start" font-size="19" fill="#103550" font-weight="700">Access</text>
+  <rect x="146" y="78" width="250" height="32" rx="5" fill="#2655a0"/>
+  <text x="271.0" y="100" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">Waiting</text>
+  <text x="146" y="69" text-anchor="middle" font-size="18" fill="#435f75">1 s</text>
+  <text x="396" y="69" text-anchor="middle" font-size="18" fill="#435f75">2 s</text>
+  <text x="28" y="177" text-anchor="start" font-size="19" fill="#103550" font-weight="700">Sender</text>
+  <rect x="396" y="155" width="249" height="32" rx="5" fill="#00746d"/>
+  <text x="520.5" y="177" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">0.996 s</text>
+  <text x="396" y="146" text-anchor="middle" font-size="18" fill="#435f75">2 s</text>
+  <text x="645" y="146" text-anchor="middle" font-size="18" fill="#435f75">2.996 s</text>
+  <text x="28" y="254" text-anchor="start" font-size="19" fill="#103550" font-weight="700">Receiver</text>
+  <rect x="421" y="232" width="249" height="32" rx="5" fill="#00746d"/>
+  <text x="545.5" y="254" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">0.996 s</text>
+  <text x="421" y="287" text-anchor="middle" font-size="18" fill="#435f75">2.100 s</text>
+  <text x="670" y="287" text-anchor="middle" font-size="18" fill="#435f75">3.096 s</text>
+  <path d="M396 110 L396 124" stroke="#2655a0" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M396 187 L421 232" stroke="#00746d" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M645 187 L670 232" stroke="#00746d" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="360" y="327" text-anchor="middle" font-size="19" fill="#435f75">Both edges shift by 150 m ÷ 1,500 m/s = 0.100 s.</text>
+</svg>

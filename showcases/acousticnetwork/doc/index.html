@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="../../underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" checked="" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -717,7 +718,7 @@ Both sensors are 150 m from the buoy. At 1,500 m/s the leading and
 trailing edges of each burst take 100 ms to reach it. Slide both bars
 to the right by 100 ms and look for the interval they share.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/overlap1.svg"><img alt="Each arrival is shifted 100 ms from its send. The sink hears both signals from 0.9 to 1.1 s." src="../../../_images/overlap1.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/overlap1.svg"><img alt="Each arrival is shifted 100 ms from its send. The sink hears both signals from 0.9 to 1.1 s." src="../../../_images/overlap1.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Worked example with 1 s frames. Reading vertically at any instant shows which
@@ -871,7 +872,7 @@ can therefore come after the sources fall silent.</p>
 <section id="does-the-first-pair-represent-the-other-nine">
 <h2>Does the first pair represent the other nine?<a class="headerlink" href="#does-the-first-pair-represent-the-other-nine" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id5">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/csma-delivery.svg"><img alt="CSMA delivers a larger share of packets at all three offer intervals." class="ardora-svg-light-surface" src="../../../_images/csma-delivery.svg" style="width: 900px;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/csma-delivery.svg"><img alt="CSMA delivers a larger share of packets at all three offer intervals." class="ardora-svg-light-surface" src="../../../_images/csma-delivery.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Means and 95% Student-t confidence intervals across ten runs per setting. The
@@ -891,7 +892,7 @@ ALOHA at the same <strong>30%</strong>. To find out why, plot the first send
 time of A against the first send time of B. Each pair fixes the
 timing for a whole run.</p>
 <figure class="align-default" id="id6">
-<a class="reference internal image-reference" href="../../../_images/start-times.svg"><img alt="Each period has three pairs in the clear corners and seven pairs in the central band of repeated overlap. Run 10 falls just inside that band." src="../../../_images/start-times.svg" style="width: 526px;" />
+<a class="reference internal image-reference" href="../../../_images/start-times.svg"><img alt="Each period has three pairs in the clear corners and seven pairs in the central band of repeated overlap. Run 10 falls just inside that band." src="../../../_images/start-times.svg" style="width: 604px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each mark comes from the first two application packetSent events
@@ -1007,7 +1008,7 @@ and see when listening can still help.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

@@ -54,11 +54,14 @@ in the same listening band. Look for different evidence in each case.
 
 .. figure:: maritime/vdes-architecture.svg
    :width: 100%
-   :alt: VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order.
+   :align: center
+   :alt: The ship plans AIS first, then ASM, terrestrial VDE and satellite VDE. The satellite link has a 3,000 km slant range limit in this model.
 
-   Read the priority order as a guide to planning transmissions.
-   Once an admitted burst starts, a later request cannot interrupt it.
-   The 3,000 km range limit on the right belongs to this satellite model.
+   Read the four services on the left in planning order. Now look
+   at the ship’s coordinator on the right. If an AIS request arrives
+   while the ship is uploading data over VDE-TER, the upload finishes
+   its current burst. The 3,000 km limit applies to the sloping path
+   from the ship to the satellite.
 
 Who may use a channel?
 ----------------------
@@ -219,8 +222,9 @@ selected shore station. What if the bulletin expires while the ship is still in 
 Terrestrial data access stops. It resumes when the same shore station sends a
 fresh usable bulletin or when the ship leaves the overlap and selects another
 station. When laying out multi-shore coastlines,
-always assign adjacent shore stations **disjoint bulletin frames, announcement
-slots, and assignable data lanes** so their control traffic never collides.
+assign adjacent shore stations **disjoint bulletin frames, announcement
+slots, and assignable data lanes** to avoid conflicts between those
+stations' planned resources. Other transmissions can still cause interference.
 
 Applications interact with VDE-TER through ``VdeSocket``.
 

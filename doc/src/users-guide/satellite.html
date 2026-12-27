@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -724,7 +725,7 @@ elevation mask, excludes the low part of the sky where an obstruction
 on deck could block the path. Altitude measures height above Earth.
 Slant range measures distance from the ship.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 635px;" />
+<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 729px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the curve from left to right. At each pair of dots the
@@ -919,8 +920,10 @@ you the length of the gap or whether an upload reached shore.</p>
 <a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
-beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The left panel recalls the terrestrial coverage and rate example from
+<a class="reference internal" href="ch-vdes.html"><span class="doc">10. The VHF Data Exchange System (VDES)</span></a>. On the right, follow the vessel from one satellite to
+the next. Visibility of the second satellite does not establish when
+its bulletin becomes active. Use the vector to measure that gap.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><strong>Plan a pass.</strong> Use the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-vdesat"><span class="std std-ref">explorer</span></a>
@@ -1077,7 +1080,7 @@ range limit. Neither establishes the performance of a deployed service.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

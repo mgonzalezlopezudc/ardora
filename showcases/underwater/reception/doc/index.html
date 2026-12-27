@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -714,7 +715,7 @@ Check <strong>how many decisions the receiver made</strong> before interpreting 
 observed 5,011 failures. A packet that never reaches the receiver cannot test
 that probability.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/reception.svg"><img alt="Out of 10,000 attempts the three tables give 1,022, 5,011 and 8,994 failures." src="../../../../_images/reception.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../../_images/reception.svg"><img alt="Out of 10,000 attempts the three tables give 1,022, 5,011 and 8,994 failures." src="../../../../_images/reception.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Bars show the observed failure fractions with seed 42. Each vertical
@@ -738,7 +739,7 @@ arrive and the receiver attempts to decode 80. If eight attempts fail, the
 measured PER is 8 / 80 = 0.10. Only 72 packets survive. With no further drops,
 the application therefore sees a loss of 28 / 100 = 0.28.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/attempt-counts.svg"><img alt="Out of 100 arrivals, 20 are excluded before decoding and eight attempts fail. The other 72 reach the application." src="../../../../_images/attempt-counts.svg" style="width: 604px;" />
+<a class="reference internal image-reference" href="../../../../_images/attempt-counts.svg"><img alt="Out of 100 arrivals, 20 are excluded before decoding and eight attempts fail. The other 72 reach the application." src="../../../../_images/attempt-counts.svg" style="width: 693px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In this example only the 80 packets in the middle box can test the error
@@ -894,7 +895,7 @@ and minimum SNIR here. The 40-bit validation table does not match.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

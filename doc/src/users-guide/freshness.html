@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -726,7 +727,7 @@ It then drops to that reading’s delivery delay. This produces the
 sawtooth below. Before the first sample arrives, the receiver
 has no sample age to report.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/display-age.svg"><img alt="Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s." src="../../../_images/display-age.svg" style="width: 572px;" />
+<a class="reference internal image-reference" href="../../../_images/display-age.svg"><img alt="Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s." src="../../../_images/display-age.svg" style="width: 656px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">At 11 s the newly arrived sample is seven seconds old. The
@@ -805,7 +806,7 @@ time. Draw an interval for each reading, then take their <strong>union</strong>.
 Two usable readings at once still give the operator only one second
 of service per second.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/fresh-time.svg"><img alt="The cable provides one continuous fresh interval from 8 to 21 seconds. The radio path is fresh from 15.706 to 16 seconds and from 17.306 to 21 seconds." src="../../../_images/fresh-time.svg" style="width: 641px;" />
+<a class="reference internal image-reference" href="../../../_images/fresh-time.svg"><img alt="The cable provides one continuous fresh interval from 8 to 21 seconds. The radio path is fresh from 15.706 to 16 seconds and from 17.306 to 21 seconds." src="../../../_images/fresh-time.svg" style="width: 736px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow each row across the same watch. Grey means there is no
@@ -993,7 +994,7 @@ Test that assumption in <a class="reference internal" href="confirmation.html"><
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

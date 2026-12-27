@@ -1,5 +1,13 @@
 var NAVTREEINDEX14 =
 {
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af914125717275968598b5cd5be6cde8c":[2,0,0,1,15,12],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af99b6e3bad9f9e4482814caf6a89ca2d":[1,0,0,1,18,11],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#af99b6e3bad9f9e4482814caf6a89ca2d":[2,0,0,1,15,11],
+"classinet_1_1physicallayer_1_1AcousticToneObserver.html":[0,0,3,34],
+"classinet_1_1physicallayer_1_1AcousticToneObserver.html#afa7fbca779f1a001e4b868cc71099ad2":[0,0,3,34,0],
+"classinet_1_1physicallayer_1_1AisGmskSamples.html":[0,0,0,23],
+"classinet_1_1physicallayer_1_1AisGmskSamples.html#a3f1dbd8f518ffbe839a869f776edfb82":[0,0,0,23,0],
+"classinet_1_1physicallayer_1_1AisGmskSamples.html#a93655c6b7898afa11a24588d6c634a69":[0,0,0,23,1],
 "classinet_1_1physicallayer_1_1AisReceiver.html":[0,0,0,22],
 "classinet_1_1physicallayer_1_1AisReceiver.html#a021e16e951bc49ffc094c95cd4275a6d":[0,0,0,22,7],
 "classinet_1_1physicallayer_1_1AisReceiver.html#a048ecdb07dab88f3f466c77ee69a4f3e":[0,0,0,22,4],
@@ -241,13 +249,5 @@ var NAVTREEINDEX14 =
 "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a931dc837712be5a66c7c0d68578cbec7":[0,0,1,1,11,0],
 "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#ab70fede95bb1498f140d504b47885641":[0,0,1,1,11,4],
 "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#adc031bcaf62767bd0d6d2074fd3c499b":[0,0,1,1,11,3],
-"classinet_1_1physicallayer_1_1VdesBandNoise.html":[0,0,1,16],
-"classinet_1_1physicallayer_1_1VdesBandNoise.html#acfa5b018495bade6a8d88e0ef6296e66":[0,0,1,16,0],
-"classinet_1_1physicallayer_1_1VdesCoSiteRadio.html":[0,0,1,17],
-"classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#a3ff280b9acc08745baa829d52011d3ec":[0,0,1,17,1],
-"classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#aed7919b85b7db4fe3858f5e52cc91110":[0,0,1,17,0],
-"classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#afa50a8b286183ad407d1d2f8addabe6e":[0,0,1,17,2],
-"classinet_1_1physicallayer_1_1VdesRadioMedium.html":[0,0,1,19],
-"classinet_1_1physicallayer_1_1VdesRadioMedium.html#a0cd6603a3820e13e99c0c7912038d1d3":[0,0,1,19,3],
-"classinet_1_1physicallayer_1_1VdesRadioMedium.html#a140ae3baebcfedae50926c52d09863e3":[0,0,1,19,2]
+"classinet_1_1physicallayer_1_1VdesBandNoise.html":[0,0,1,16]
 };

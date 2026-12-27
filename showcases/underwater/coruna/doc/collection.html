@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -765,7 +766,7 @@ from E4CO and 856.0 m from EPCO. At 1,500 m/s the ship hears E4CO
 after 389 ms and EPCO after 571 ms. Each burst lasts 932 ms. The
 182 ms head start leaves 750 ms of overlap.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/coruna-bursts.svg"><img alt="Overlapping reception intervals from 0.571 to 1.321 s become two separate intervals when the EPCO transmitter waits two seconds." src="../../../../_images/coruna-bursts.svg" style="width: 616px;" />
+<a class="reference internal image-reference" href="../../../../_images/coruna-bursts.svg"><img alt="Overlapping reception intervals from 0.571 to 1.321 s become two separate intervals when the EPCO transmitter waits two seconds." src="../../../../_images/coruna-bursts.svg" style="width: 707px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The striped interval is the time both signals are present at the
@@ -835,7 +836,7 @@ card. The ship has both readings, yet only E4CO has a radio request
 pending. The gateway allows one outstanding request. EPCO must wait
 for the ship to receive the radio acknowledgement (ACK) for E4CO.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../../_images/coruna-queue.svg"><img alt="Both stations sample at 286 seconds. EPCO waits two seconds at the sensor and another 4.504 seconds at the ship between decoding and the acknowledgement of E4CO." src="../../../../_images/coruna-queue.svg" style="width: 631px;" />
+<a class="reference internal image-reference" href="../../../../_images/coruna-queue.svg"><img alt="Both stations sample at 286 seconds. EPCO waits two seconds at the sensor and another 4.504 seconds at the ship between decoding and the acknowledgement of E4CO." src="../../../../_images/coruna-queue.svg" style="width: 725px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read the two rows from the same start time. EPCO spends 2 s at
@@ -1012,7 +1013,7 @@ Unsuitable for navigation.</p>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

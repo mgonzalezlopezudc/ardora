@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -706,7 +707,7 @@ modem.</p>
 <section id="one-pulse-two-paths">
 <h2>One pulse, two paths<a class="headerlink" href="#one-pulse-two-paths" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/bellhop.svg"><img alt="A 150 m direct path between two instruments at 10 m depth and a longer path reflected once at the surface." src="../../../_images/bellhop.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/bellhop.svg"><img alt="A 150 m direct path between two instruments at 10 m depth and a longer path reflected once at the surface." src="../../../_images/bellhop.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Imagine folding the line from the mirror source down along the
@@ -725,7 +726,7 @@ the receiver is <span class="math notranslate nohighlight">\(\sqrt{150^2+20^2}=1
 pulse travels just 1.327 m farther. Its <strong>excess delay</strong> relative
 to the direct pulse is about <strong>0.885 ms</strong>.</p>
 <p>Which time matters? The 100 ms determines when the first energy can
-reach the other boat. The 0.885 ms tells you how far one copy of
+reach the receiver. The 0.885 ms tells you how far one copy of
 the signal trails the other. At 100 symbols/s that is less than a
 tenth of a symbol. At 1,000 symbols/s the delay is nearly one symbol
 period, so an echo can overlap the next symbol. The resulting
@@ -744,7 +745,7 @@ the extra travel time <span class="math notranslate nohighlight">\(\Delta\tau\)<
 Reinforcement and cancellation repeat roughly every <strong>1,130 Hz</strong> in
 this example.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/echo-spectrum.svg"><img alt="With an inverted echo half as strong in pressure, received power oscillates between 0.25 and 2.25 times direct power. Two adjacent minima are about 1130 Hz apart." src="../../../_images/echo-spectrum.svg" style="width: 641px;" />
+<a class="reference internal image-reference" href="../../../_images/echo-spectrum.svg"><img alt="With an inverted echo half as strong in pressure, received power oscillates between 0.25 and 2.25 times direct power. Two adjacent minima are about 1130 Hz apart." src="../../../_images/echo-spectrum.svg" style="width: 736px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the dashed line for the direct path alone. The extra path
@@ -903,7 +904,7 @@ calculate the competing energy in <a class="reference internal" href="ocean-nois
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

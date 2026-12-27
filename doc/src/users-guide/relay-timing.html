@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -717,7 +718,7 @@ timing predictions.</p>
 <section id="two-listeners-start-different-clocks">
 <h2>Two listeners start different clocks<a class="headerlink" href="#two-listeners-start-different-clocks" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/dense-forwarding.svg"><img alt="Flooding uses both relays. With the default depth timers only relay A forwards. The sink is 20 m below the surface." src="../../../_images/dense-forwarding.svg" style="width: 900px;" />
+<a class="reference internal image-reference" href="../../../_images/dense-forwarding.svg"><img alt="Flooding uses both relays. With the default depth timers only relay A forwards. The sink is 20 m below the surface." src="../../../_images/dense-forwarding.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read the depths on the right. A is closer to the surface, but B
@@ -761,7 +762,7 @@ One round trip takes 200 ms. A’s hold is 333.33 ms and B’s is
 advantage in holding time. After B’s earlier reception, A still
 has <strong>180.55 ms</strong> in hand.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/relay-deadline.svg"><img alt="A starts forwarding at 1.4513 s. B finishes receiving that copy at 1.5347 s, about 97 ms before its own planned transmission at 1.6319 s." src="../../../_images/relay-deadline.svg" style="width: 635px;" />
+<a class="reference internal image-reference" href="../../../_images/relay-deadline.svg"><img alt="A starts forwarding at 1.4513 s. B finishes receiving that copy at 1.5347 s, about 97 ms before its own planned transmission at 1.6319 s." src="../../../_images/relay-deadline.svg" style="width: 729px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">B can cancel only once it knows which reading it has heard.
@@ -786,7 +787,7 @@ only 80.55 ms remain. That falls <strong>2.79 ms short</strong>. B starts sendin
 while the last part of A’s copy is still arriving. Does that mean
 the copies collide at the buoy?</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/relay-arrivals.svg"><img alt="At the sink the two 50 ms copies are separated by a gap of 50.11 ms for a 60 m timer scale. For a 150 m scale they overlap by 9.89 ms." src="../../../_images/relay-arrivals.svg" style="width: 635px;" />
+<a class="reference internal image-reference" href="../../../_images/relay-arrivals.svg"><img alt="At the sink the two 50 ms copies are separated by a gap of 50.11 ms for a 60 m timer scale. For a 150 m scale they overlap by 9.89 ms." src="../../../_images/relay-arrivals.svg" style="width: 729px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each row starts when A’s first bit reaches the sink. Read the
@@ -1046,7 +1047,7 @@ position estimate and target direction change eligibility.</p></li>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

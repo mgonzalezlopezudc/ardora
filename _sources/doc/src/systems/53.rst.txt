@@ -16,12 +16,9 @@ readings until contact opens at 18 s. With one submission every 0.5 s,
 the eighth starts at 18 + 7 × 0.5 = 21.5 s. Count the seven
 intervals between eight starts. It still needs time to cross the link.
 
-.. figure:: ../../../showcases/maritimecapstone/doc/collection.svg
-   :width: 95%
-   :alt: Two sources produce readings before a scheduled shore contact.
-
-   An earlier arrival at the buoy means a longer wait in its queue
-   when the shore contact still opens at 18 s.
+Trace the two sources in the :doc:`Chapter 49 ledger
+<../users-guide/monitoring-mission>`. An earlier arrival at the buoy
+means a longer wait there if the shore contact still opens at 18 s.
 
 Turn a route into a collection budget
 -------------------------------------
@@ -51,10 +48,9 @@ From an activated checkout::
    done
    python3 analyze_capstone.py "$results"
 
-Use the :doc:`Chapter 49 ledger <../users-guide/monitoring-mission>`
-to recover the source of each record. The vehicle sends its own
-measurements in both runs. The counts alone supply no evidence that
-it collected anything from the fixed sensor.
+Match each record to its source. In both runs the vehicle sends
+its own measurements. Seeing all eight at shore tells us nothing
+about the vehicle's ability to collect data from the fixed sensor.
 
 Turn the vehicle into a relay
 -----------------------------
@@ -77,6 +73,14 @@ offload window from 12 s up to 15 s, the vehicle submits all three
 and shore receives three. Move that window beyond the 28 s run and
 all three remain aboard. The vehicle has collected the data in
 both cases. Only one mission has returned them.
+
+.. figure:: offload.svg
+   :width: 100%
+   :alt: Both vehicles accept three records. At 28 s all three have reached shore in ScheduledMule and all three are still aboard in ScheduledMuleMissed.
+
+   Follow a numbered record across each row. Count it once at
+   the end of the run, either aboard or at shore. The accepted
+   column shows its earlier arrival on the vehicle.
 
 For the next design, combine that distinction with a route budget.
 In the :doc:`collection planner </showcases/maritimeswarm/doc/index>`,

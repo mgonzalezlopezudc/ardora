@@ -448,6 +448,20 @@ var annotated_dup =
       [ "CoastalTracker", "classinet_1_1CoastalTracker.html", "classinet_1_1CoastalTracker" ],
       [ "Point", "structinet_1_1Point.html", "structinet_1_1Point" ]
     ] ],
+    [ "obv", "namespaceobv.html", [
+      [ "channel_detail", "namespaceobv_1_1channel__detail.html", [
+        [ "Event", "structobv_1_1channel__detail_1_1Event.html", "structobv_1_1channel__detail_1_1Event" ]
+      ] ],
+      [ "Link", "structobv_1_1Link.html", "structobv_1_1Link" ],
+      [ "Outcome", "structobv_1_1Outcome.html", "structobv_1_1Outcome" ],
+      [ "Vehicle", "structobv_1_1Vehicle.html", "structobv_1_1Vehicle" ],
+      [ "Fleet", "structobv_1_1Fleet.html", "structobv_1_1Fleet" ],
+      [ "Service", "structobv_1_1Service.html", "structobv_1_1Service" ],
+      [ "Event", "structobv_1_1Event.html", "structobv_1_1Event" ],
+      [ "Report", "structobv_1_1Report.html", "structobv_1_1Report" ],
+      [ "Sensor", "structobv_1_1Sensor.html", "structobv_1_1Sensor" ],
+      [ "Shore", "structobv_1_1Shore.html", "structobv_1_1Shore" ]
+    ] ],
     [ "AckingMac", "classAckingMac.html", null ],
     [ "ApplicationBase", "classApplicationBase.html", null ],
     [ "Arrival", "classArrival.html", null ],

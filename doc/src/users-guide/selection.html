@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -805,8 +806,9 @@ both estimates, sound scores 0.90 per joule and light scores 4.00.</p></li>
 </tbody>
 </table>
 </div>
-<p>A score of 4 per joule is possible because an attempt costs only
-0.2 J. It is a rate, so it can exceed one. These inputs are estimates.
+<p>The estimated probability for light is 0.8. Divide by the estimated
+0.2 J per attempt to get 4 per joule. The probability cannot exceed
+one, but the score can.
 The source requires all six values even if you only use one metric.
 The bulk source supports legacy selection only.</p>
 <p>Now suppose the oldest sample in a batch is 9 s old. With a 10 s
@@ -912,9 +914,10 @@ the <code class="docutils literal notranslate"><span class="pre">1.255</span> <s
 <p>In the scheduled example, subtract 4.430 s from 14.002 s. The sample
 is <strong>9.572 s old</strong>. A nine-second deadline would exclude this arrival
 even though the whole journey from gateway to shore took 8.317 s.
-That interval includes two scheduled hops and waiting at the DTN relay. Try the same calculation
-for each candidate using only the estimates available when the gateway
-had to choose. Then compare with the receipt events.</p>
+That interval includes two scheduled hops and waiting at the DTN relay.
+Try the same calculation for each candidate using only the estimates
+available when the gateway had to choose. Then compare with the receipt
+events.</p>
 <p>A useful check is to change an estimate without changing the radio.
 The chosen link can change while its true performance stays the same.
 For an example with two installed modems, revisit <a class="reference internal" href="at-sea.html"><span class="doc">3. Choosing a communication medium</span></a>.
@@ -1003,7 +1006,7 @@ watch at the receiving station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

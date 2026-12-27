@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="../../underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" checked="" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
@@ -707,7 +708,7 @@ reserves room for uncertainty and avoids all seven misses in the nominal
 runs. It also finishes later. Try the decision yourself with a 1.1 m
 radius, an estimated distance of 0.6 m and an uncertainty of 0.4 m.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/route-scenario.svg"><img alt="The vehicle compares its estimated distance with a 1.1 m acceptance radius." src="../../../_images/route-scenario.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/route-scenario.svg"><img alt="The vehicle compares its estimated distance with a 1.1 m acceptance radius." src="../../../_images/route-scenario.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The vehicle compares its estimated distance with a 1.1 m acceptance radius. Schematic, not to scale.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
@@ -725,7 +726,7 @@ be within <strong>0.5 m</strong> of the target by its own estimate. At 0.6 m the
 controller would declare arrival and the guarded one would wait. Check the
 actual position at each declaration before comparing survey times.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/acceptance-margin.svg"><img alt="An estimate 0.6 m from the target lies inside the full 1.1 m radius but outside the guarded 0.5 m limit." src="../../../_images/acceptance-margin.svg" style="width: 604px;" />
+<a class="reference internal image-reference" href="../../../_images/acceptance-margin.svg"><img alt="An estimate 0.6 m from the target lies inside the full 1.1 m radius but outside the guarded 0.5 m limit." src="../../../_images/acceptance-margin.svg" style="width: 693px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Distance increases to the right. With 0.4 m uncertainty, reserving 1.5 times
@@ -736,7 +737,7 @@ that value leaves the green interval for accepting the waypoint.</span><a class=
 <section id="arrival-error-and-survey-duration">
 <h2>Arrival error and survey duration<a class="headerlink" href="#arrival-error-and-survey-duration" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/waypoint-navigation-comparison.svg"><img alt="Mean time to complete four waypoints (s), Naive 16.75, Guarded 27.08, GuardedAdaptive 29.83, GuardedOutage 35.00." src="../../../_images/waypoint-navigation-comparison.svg" style="width: 756px;" />
+<a class="reference internal image-reference" href="../../../_images/waypoint-navigation-comparison.svg"><img alt="Mean time to complete four waypoints (s), Naive 16.75, Guarded 27.08, GuardedAdaptive 29.83, GuardedOutage 35.00." src="../../../_images/waypoint-navigation-comparison.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Three runs per configuration, using seeds 0, 1 and 2. Values are means of the per-run results.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
@@ -866,7 +867,7 @@ See the <a class="reference download internal" download="" href="../../../_downl
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

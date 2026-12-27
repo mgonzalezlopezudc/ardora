@@ -230,6 +230,83 @@
     });
   }
 
+  function initFigureViewer() {
+    if (!window.HTMLDialogElement) return;
+    const links = document.querySelectorAll('article[role="main"] a.image-reference');
+    if (!links.length) return;
+
+    const viewer = document.createElement("dialog");
+    viewer.className = "ardora-viewer";
+    viewer.setAttribute("aria-label", "Figure viewer");
+    viewer.innerHTML = `
+      <div class="viewer-tools">
+        <button type="button" aria-label="Zoom out">−</button>
+        <button type="button" aria-label="Zoom in">+</button>
+        <button type="button">Fit</button>
+        <a>Original</a>
+        <button type="button" autofocus>Close</button>
+      </div>
+      <div class="viewer-area" tabindex="0" role="region" aria-label="Scrollable figure">
+        <img alt="">
+      </div>
+      <div class="viewer-caption"></div>`;
+    document.body.append(viewer);
+
+    const [minus, plus, fit, close] = viewer.querySelectorAll("button");
+    const area = viewer.querySelector(".viewer-area");
+    const picture = area.querySelector("img");
+    const caption = viewer.querySelector(".viewer-caption");
+    let scale = 1;
+
+    function zoom(next) {
+      // Keep the same point in view as the image grows past the viewport.
+      const x = (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth;
+      const y = (area.scrollTop + area.clientHeight / 2) / area.scrollHeight;
+      scale = Math.min(8, Math.max(1, next));
+      const ratio = picture.naturalWidth / picture.naturalHeight;
+      picture.style.width = Math.min(area.clientWidth, area.clientHeight * ratio) * scale + "px";
+      area.scrollLeft = x * area.scrollWidth - area.clientWidth / 2;
+      area.scrollTop = y * area.scrollHeight - area.clientHeight / 2;
+      minus.disabled = fit.disabled = scale === 1;
+      plus.disabled = scale === 8;
+    }
+
+    plus.onclick = () => zoom(scale * 2);
+    minus.onclick = () => zoom(scale / 2);
+    fit.onclick = () => zoom(1);
+    close.onclick = () => viewer.close();
+    viewer.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "+" || event.key === "=") plus.click();
+      if (event.key === "-") minus.click();
+      if (event.key === "0") fit.click();
+    });
+    window.addEventListener("resize", () => {
+      if (viewer.open) zoom(scale);
+    });
+
+    for (const link of links) {
+      const image = link.querySelector("img");
+      // Keep links to other pages and downloads working as authored.
+      if (!image || link.href !== image.src || link.hasAttribute("download")) continue;
+      link.setAttribute("aria-haspopup", "dialog");
+      link.title = "Enlarge figure";
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const text = image.closest("figure")?.querySelector(".caption-text");
+        caption.textContent = text?.textContent.trim() || "";
+        viewer.querySelector("a").href = image.src;
+        picture.alt = image.alt;
+        picture.onload = () => zoom(1);
+        picture.src = image.src;
+        viewer.showModal();
+        caption.scrollTop = 0;
+      });
+    }
+  }
+
   function initDrawersAndPrint() {
     const printBtn = document.getElementById("ardora-print-btn");
     if (printBtn) {
@@ -260,5 +337,6 @@
     initSidebarResizer();
     initSearchBar();
     initDrawersAndPrint();
+    initFigureViewer();
   });
 })();

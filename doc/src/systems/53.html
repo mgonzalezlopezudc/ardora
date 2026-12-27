@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -711,14 +712,8 @@ The vehicle samples at 2.5, 7, 11.5 and 16 s. The buoy holds their eight
 readings until contact opens at 18 s. With one submission every 0.5 s,
 the eighth starts at 18 + 7 × 0.5 = 21.5 s. Count the seven
 intervals between eight starts. It still needs time to cross the link.</p>
-<figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Two sources produce readings before a scheduled shore contact." src="../../../_images/collection.svg" style="width: 641px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">An earlier arrival at the buoy means a longer wait in its queue
-when the shore contact still opens at 18 s.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
+<p>Trace the two sources in the <a class="reference internal" href="../users-guide/monitoring-mission.html"><span class="doc">Chapter 49 ledger</span></a>. An earlier arrival at the buoy
+means a longer wait there if the shore contact still opens at 18 s.</p>
 </section>
 <section id="turn-a-route-into-a-collection-budget">
 <h2>Turn a route into a collection budget<a class="headerlink" href="#turn-a-route-into-a-collection-budget" title="Link to this heading">¶</a></h2>
@@ -745,10 +740,9 @@ done
 python3 analyze_capstone.py "$results"
 </pre></div>
 </div>
-<p>Use the <a class="reference internal" href="../users-guide/monitoring-mission.html"><span class="doc">Chapter 49 ledger</span></a>
-to recover the source of each record. The vehicle sends its own
-measurements in both runs. The counts alone supply no evidence that
-it collected anything from the fixed sensor.</p>
+<p>Match each record to its source. In both runs the vehicle sends
+its own measurements. Seeing all eight at shore tells us nothing
+about the vehicle’s ability to collect data from the fixed sensor.</p>
 </section>
 <section id="turn-the-vehicle-into-a-relay">
 <h2>Turn the vehicle into a relay<a class="headerlink" href="#turn-the-vehicle-into-a-relay" title="Link to this heading">¶</a></h2>
@@ -768,6 +762,15 @@ offload window from 12 s up to 15 s, the vehicle submits all three
 and shore receives three. Move that window beyond the 28 s run and
 all three remain aboard. The vehicle has collected the data in
 both cases. Only one mission has returned them.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/offload.svg"><img alt="Both vehicles accept three records. At 28 s all three have reached shore in ScheduledMule and all three are still aboard in ScheduledMuleMissed." src="../../../_images/offload.svg" style="width: 620px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Follow a numbered record across each row. Count it once at
+the end of the run, either aboard or at shore. The accepted
+column shows its earlier arrival on the vehicle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>For the next design, combine that distinction with a route budget.
 In the <a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html"><span class="doc">collection planner</span></a>,
 require a vehicle to reach the site before the deadline and have
@@ -867,7 +870,7 @@ propagation still determine the final arrival times.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

@@ -108,8 +108,9 @@ delivery probability, 0.9 versus 0.8. Light takes less time and energy.
      - 4.00
      - Light
 
-A score of 4 per joule is possible because an attempt costs only
-0.2 J. It is a rate, so it can exceed one. These inputs are estimates.
+The estimated probability for light is 0.8. Divide by the estimated
+0.2 J per attempt to get 4 per joule. The probability cannot exceed
+one, but the score can.
 The source requires all six values even if you only use one metric.
 The bulk source supports legacy selection only.
 
@@ -222,9 +223,10 @@ Check the choice against an outcome
 In the scheduled example, subtract 4.430 s from 14.002 s. The sample
 is **9.572 s old**. A nine-second deadline would exclude this arrival
 even though the whole journey from gateway to shore took 8.317 s.
-That interval includes two scheduled hops and waiting at the DTN relay. Try the same calculation
-for each candidate using only the estimates available when the gateway
-had to choose. Then compare with the receipt events.
+That interval includes two scheduled hops and waiting at the DTN relay.
+Try the same calculation for each candidate using only the estimates
+available when the gateway had to choose. Then compare with the receipt
+events.
 
 A useful check is to change an estimate without changing the radio.
 The chosen link can change while its true performance stays the same.

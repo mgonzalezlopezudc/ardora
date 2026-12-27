@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -741,13 +742,15 @@ station’s schedule. Now move offshore. A ship can still talk to
 a neighbour even when shore has disappeared below the horizon.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/vdes-architecture.svg"><img alt="VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order." src="../../../_images/vdes-architecture.svg" style="width: 907px;" />
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/vdes-architecture.svg"><img alt="The ship plans AIS first, then ASM, terrestrial VDE and satellite VDE. The satellite link has a 3,000 km slant range limit in this model." src="../../../_images/vdes-architecture.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Read the priority order as a guide to planning transmissions.
-Once an admitted burst starts, a later request cannot interrupt it.
-The 3,000 km range limit on the right belongs to this satellite model.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Read the four services on the left in planning order. Now look
+at the ship’s coordinator on the right. If an AIS request arrives
+while the ship is uploading data over VDE-TER, the upload finishes
+its current burst. The 3,000 km limit applies to the sloping path
+from the ship to the satellite.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -914,8 +917,9 @@ selected shore station. What if the bulletin expires while the ship is still in 
 Terrestrial data access stops. It resumes when the same shore station sends a
 fresh usable bulletin or when the ship leaves the overlap and selects another
 station. When laying out multi-shore coastlines,
-always assign adjacent shore stations <strong>disjoint bulletin frames, announcement
-slots, and assignable data lanes</strong> so their control traffic never collides.</p>
+assign adjacent shore stations <strong>disjoint bulletin frames, announcement
+slots, and assignable data lanes</strong> to avoid conflicts between those
+stations’ planned resources. Other transmissions can still cause interference.</p>
 <p>Applications interact with VDE-TER through <code class="docutils literal notranslate"><span class="pre">VdeSocket</span></code>.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">VdeSocket::sendShortData()</span></code> sends compact, low-latency short messages.</p></li>
@@ -969,7 +973,7 @@ return message takes an extra 0.480 s in both runs.</p>
 ship. Predict the time saved at the sender from the time saved at
 the receiver, then compare the two rows.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/grants.svg"><img alt="In the fixed downlink the ship receives after 13.733 seconds and shore gets confirmation at 13.893. With adaptation those delays are 9.733 and 11.493 seconds." src="../../../_images/grants.svg" style="width: 641px;" />
+<a class="reference internal image-reference" href="../../../_images/grants.svg"><img alt="In the fixed downlink the ship receives after 13.733 seconds and shore gets confirmation at 13.893. With adaptation those delays are 9.733 and 11.493 seconds." src="../../../_images/grants.svg" style="width: 736px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Both bars start when shore submits the data. The ship has the
@@ -1127,7 +1131,7 @@ implemented packet-level behavior, not calibrated field performance.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

@@ -23,5 +23,6 @@ var searchData=
   ['opticalradio_20',['OpticalRadio',['../classinet_1_1physicallayer_1_1OpticalRadio.html',1,'inet::physicallayer']]],
   ['opticalradiomedium_21',['OpticalRadioMedium',['../classinet_1_1physicallayer_1_1OpticalRadioMedium.html',1,'inet::physicallayer']]],
   ['opticalreceiver_22',['OpticalReceiver',['../classinet_1_1physicallayer_1_1OpticalReceiver.html',1,'inet::physicallayer']]],
-  ['opticaltrackingmobility_23',['OpticalTrackingMobility',['../classinet_1_1physicallayer_1_1OpticalTrackingMobility.html',1,'inet::physicallayer']]]
+  ['opticaltrackingmobility_23',['OpticalTrackingMobility',['../classinet_1_1physicallayer_1_1OpticalTrackingMobility.html',1,'inet::physicallayer']]],
+  ['outcome_24',['Outcome',['../structobv_1_1Outcome.html',1,'obv']]]
 ];

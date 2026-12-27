@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -703,12 +704,22 @@
 more useful data. Compare the same observations over the same time
 interval, including failed contacts, listening and retransmissions.</p>
 <p>During one pass a vehicle moves out of the optical beam and
-back in. The instrument sends three 16-byte readings. The middle
-one falls between the two alignment windows. In the <a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html"><span class="doc">survey comparison</span></a>, <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> delivers
-32 bytes and <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> delivers 48 bytes over the eight-second
-survey. These are outcomes for the configured track and offered traffic,
-not universal throughput rankings. Inspect the contact windows and
-packet identities as well as the byte counts.</p>
+back in. It sends a 16-byte reading at 1, 4 and 7 s. The middle
+reading falls between the two alignment windows. Which readings
+would you expect to reach the logger on each link?</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/survey-delivery.svg"><img alt="The optical link delivers the readings sent at 1 and 7 s. The acoustic link also delivers the reading sent at 4 s." src="../../../_images/survey-delivery.svg" style="width: 620px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The columns give send times. Read down the 4 s column to find
+the single observation that accounts for the difference.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Over all eight seconds of the <a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html"><span class="doc">survey comparison</span></a>, <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> delivers
+32 bytes, or 4 B/s. <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> delivers 48 bytes, or 6 B/s.
+These rates depend on the track and the sampling times. If the
+instrument had stayed silent at 4 s, the two runs would have offered
+only the readings that both links delivered.</p>
 <p>Suppose a sensor spends 6 J over that interval and delivers three unique
 readings. Its cost is 2 J per delivered reading. If it delivers only two
 while using the same energy, the cost is 3 J per reading. Use the same
@@ -719,16 +730,10 @@ spent transmitting and listening. Splitting one report into two adds
 0.5436 J in that setup because each packet has its own framing. A
 comparison with an optical link must account for both radios’ electrical
 power and for the readings actually delivered.</p>
-<figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/acoustic-framing-cost.svg"><img alt="Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers." src="../../../_images/acoustic-framing-cost.svg" style="width: 940px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Compare the purple and orange sections with the green payload.
-Splitting the report doubles the fixed cost. It might still help
-if a link drops long frames more often. These runs deliver both
-halves, so they measure only the cost of the extra framing.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
+<p>To compare energy per reading in this survey, divide the optical
+energy by two and the acoustic energy by three. The optical link
+would have to use less than two thirds of the acoustic energy to
+win on that measure.</p>
 <section id="check-your-decision">
 <h2>Check your decision<a class="headerlink" href="#check-your-decision" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> and <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> in
@@ -816,7 +821,7 @@ inputs in <a class="reference internal" href="channel-models.html"><span class="
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

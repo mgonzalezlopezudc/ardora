@@ -4,7 +4,7 @@ var searchData=
   ['quartercircle_1',['quarterCircle',['../namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmDeliveryMessageSerializer_8cc_03.html#af4b6758eec4cba31f10a0d4d686d0ded',1,'inet::vdes::asm_::anonymous_namespace{AsmDeliveryMessageSerializer.cc}']]],
   ['query_2',['QUERY',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609aaea9454617ba40fab9419ed80d1cc796',1,'inet::OceanPeer']]],
   ['query_3',['query',['../namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02MaritimeSafetyApp_8cc_03.html#a03ec49e8b0364f608a6f037f22083b6d',1,'inet::vdes::ter::anonymous_namespace{MaritimeSafetyApp.cc}']]],
-  ['queue_4',['queue',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html#ab065bcd1b7f9aeec3a20ddf38b222fca',1,'inet::anonymous_namespace{CoastalStudy.cc}::Site']]],
+  ['queue_4',['queue',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html#ab065bcd1b7f9aeec3a20ddf38b222fca',1,'inet::anonymous_namespace{CoastalStudy.cc}::Site::queue'],['../structobv_1_1Sensor.html#a3ae74cc07bb724b6c4f3503b225692fe',1,'obv::Sensor::queue']]],
   ['queued_5',['QUEUED',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a2a1f09f166e9fbbd4ec93a0a7b958dff',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
   ['queuedchargelimit_6',['queuedChargeLimit',['../classinet_1_1CooperativeDockApp.html#a2c4b86047223cadf4e177cbaa39081d0',1,'inet::CooperativeDockApp']]],
   ['queuedrecord_7',['QueuedRecord',['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html',1,'inet::MarineObservationGateway']]],

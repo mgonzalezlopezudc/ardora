@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -735,7 +736,7 @@ from 18 s up to 28 s. At one submission every 0.5 s, the eighth can
 leave at <strong>21.5 s</strong>. Count seven gaps between eight starts. The last
 submission still needs time to cross the link.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Four sensor samples and four vehicle samples accumulate before 18 s. The eight bundled readings leave the buoy at half-second intervals from 18 to 21.5 s." src="../../../_images/collection.svg" style="width: 641px;" />
+<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Four sensor samples and four vehicle samples accumulate before 18 s. The eight bundled readings leave the buoy at half-second intervals from 18 to 21.5 s." src="../../../_images/collection.svg" style="width: 736px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The sampling times are identical in both runs. In the acoustic
@@ -816,7 +817,7 @@ covers underwater radios. It excludes propulsion and the shore link.</p>
 </table>
 </div>
 <figure class="align-default" id="id2">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/energy_comparison.svg"><img alt="Over 34 seconds the hybrid policy uses 7.01 J at the sensor, 10.47 J at the vehicle and 3.79 J at the buoy. The acoustic control uses 12.31, 10.58 and 5.38 J." class="ardora-svg-light-surface" src="../../../_images/energy_comparison.svg" style="width: 661px;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/energy_comparison.svg"><img alt="Over 34 seconds the hybrid policy uses 7.01 J at the sensor, 10.47 J at the vehicle and 3.79 J at the buoy. The acoustic control uses 12.31, 10.58 and 5.38 J." class="ardora-svg-light-surface" src="../../../_images/energy_comparison.svg" style="width: 759px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">All eight readings reach shore in both cases. The sensor saves
@@ -868,7 +869,7 @@ python3<span class="w"> </span>analyze_capstone.py<span class="w"> </span><span 
 </pre></div>
 </div>
 <figure class="align-center" id="id3">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/multihop_comparison.svg"><img alt="Four configurations deliver three of three readings. The moving relay without motion correction delivers zero of three." class="ardora-svg-light-surface" src="../../../_images/multihop_comparison.svg" style="width: 739px;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/multihop_comparison.svg"><img alt="Four configurations deliver three of three readings. The moving relay without motion correction delivers zero of three." class="ardora-svg-light-surface" src="../../../_images/multihop_comparison.svg" style="width: 848px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The static solver loses all three forwarding opportunities on the
@@ -983,7 +984,7 @@ python3<span class="w"> </span>analyze_capstone.py<span class="w"> </span><span 
 </pre></div>
 </div>
 <figure class="align-center" id="id5">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/contention_comparison.svg"><img alt="The buoy receives zero of nine readings with immediate transmission and broadcast FAMA, and nine of nine with tone contention." class="ardora-svg-light-surface" src="../../../_images/contention_comparison.svg" style="width: 739px;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/contention_comparison.svg"><img alt="The buoy receives zero of nine readings with immediate transmission and broadcast FAMA, and nine of nine with tone contention." class="ardora-svg-light-surface" src="../../../_images/contention_comparison.svg" style="width: 848px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Compare relay submissions with buoy deliveries. In the two
@@ -1158,7 +1159,7 @@ simulation records.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

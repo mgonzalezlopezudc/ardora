@@ -36,7 +36,8 @@ Do not subtract one from the other to obtain a link margin.
      - 1 dB/km = 0.001 dB/m.
      - Multiply by the distance in the matching units.
 
-Underwater acoustic pressure levels commonly use 1 µPa as reference. Include the reference and, for spectral levels, the bandwidth convention.
+Underwater acoustic pressure levels commonly use 1 µPa as reference.
+Include the reference and, for spectral levels, the bandwidth convention.
 A spectral noise density must be integrated over receiver bandwidth in
 linear units before comparison with signal power. Doubling a flat-noise
 bandwidth adds about 3 dB of noise, not 3 dB of signal.

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=932d6b3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
     
     
@@ -410,6 +410,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryfleet/doc/index.html">Autonomous Underwater Observatory II</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiii/doc/index.html">Autonomous Underwater Observatory III</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryiv/doc/index.html">Can a seabed network report for 90 days?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/observatoryv/doc/index.html">Can a second sensor prevent a false alarm?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -738,12 +739,13 @@ there. For a bundle to reach shore the relay’s agent has to store
 it and arrange a new transfer. Compare delivered and expired counts
 and the bytes still in storage at all three nodes.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/dtn-collection-scenario.svg"><img alt="Three-node DTN collection scenario from Sensor through Contact 1 (5-10 s) to Relay with IPv4 forwarding off and BundleStore, then through Contact 2 (25-30 s) to Shore Sink, paired with UDP 93 B path MTU and TCPCLv4 19 B Segment MRU framing breakdowns." src="../../../_images/dtn-collection-scenario.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/dtn-collection-scenario.svg"><img alt="The sensor can send to the relay from 5 to 10 s. The relay can send to shore from 25 to 30 s. The lower panel shows how a 59-byte bundle fits in a UDP datagram or crosses a TCPCLv4 session." src="../../../_images/dtn-collection-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Running scenario in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> (top) and the wire framing
-limits checked along the path for UDP convergence and TCPCLv4 sessions
-(bottom).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Follow the two arrows in panel A. The first contact closes at
+10 s and the next opens at 25 s. What must the relay keep during
+those 15 seconds? In panel B, start with the UDP example on the
+left. We will return to the purple segments when we switch to TCP.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.sensor.app[0].peers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"relay%ppp0 9020 93"</span>
@@ -866,7 +868,7 @@ destination use compatible profiles. The selected protection
 travels with the bundle.</p></li>
 </ul>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 907px;" />
+<a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the two sessions in the upper path. Both end at a peer.
@@ -996,7 +998,7 @@ first transmission consumes energy.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
+    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
     </body>
 </html>

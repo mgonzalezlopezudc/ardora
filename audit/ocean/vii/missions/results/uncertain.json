@@ -1,0 +1,225 @@
+{
+  "options": {
+    "error": 20
+  },
+  "vehicles": [
+    {
+      "name": "auv",
+      "kind": "AUV",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "speed": 1.0,
+      "joules_per_km": 12.0,
+      "energy": 496.0,
+      "error": 20,
+      "sector": 0,
+      "state": "base",
+      "task": null,
+      "destination": [
+        0.0,
+        0.0
+      ],
+      "propulsion": 0.0,
+      "maneuver": 4.0,
+      "returned": true,
+      "lost": false
+    },
+    {
+      "name": "glider",
+      "kind": "glider",
+      "position": [
+        2.0,
+        0.0
+      ],
+      "speed": 0.5,
+      "joules_per_km": 5.0,
+      "energy": 286.0,
+      "error": 20,
+      "sector": 1,
+      "state": "lost",
+      "task": null,
+      "destination": [
+        2.0,
+        0.0
+      ],
+      "propulsion": 10.0,
+      "maneuver": 4.0,
+      "returned": false,
+      "lost": true
+    },
+    {
+      "name": "usv",
+      "kind": "USV",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "speed": 1.5,
+      "joules_per_km": 18.0,
+      "energy": 696.0,
+      "error": 20,
+      "sector": 2,
+      "state": "base",
+      "task": null,
+      "destination": [
+        0.0,
+        0.0
+      ],
+      "propulsion": 0.0,
+      "maneuver": 4.0,
+      "returned": true,
+      "lost": false
+    }
+  ],
+  "tasks": [
+    {
+      "name": "inspection",
+      "site": [
+        2.0,
+        0.0
+      ],
+      "acquired": 0,
+      "received": 0,
+      "sector": 0,
+      "kind": "inspection",
+      "owner": "glider",
+      "status": "completed",
+      "arrived": 4
+    },
+    {
+      "name": "event-a",
+      "site": [
+        8.0,
+        0.0
+      ],
+      "acquired": 2,
+      "received": 2,
+      "sector": 0,
+      "kind": "investigation",
+      "owner": null,
+      "status": "pending",
+      "arrived": null
+    },
+    {
+      "name": "event-b",
+      "site": [
+        0.0,
+        6.0
+      ],
+      "acquired": 2,
+      "received": 2,
+      "sector": 1,
+      "kind": "investigation",
+      "owner": null,
+      "status": "pending",
+      "arrived": null
+    },
+    {
+      "name": "event-c",
+      "site": [
+        6.0,
+        7.0
+      ],
+      "acquired": 2,
+      "received": 2,
+      "sector": 2,
+      "kind": "investigation",
+      "owner": null,
+      "status": "pending",
+      "arrived": null
+    }
+  ],
+  "trace": [
+    {
+      "time": 0,
+      "event": "observation_received",
+      "task": "inspection",
+      "acquired": 0
+    },
+    {
+      "time": 0,
+      "event": "assign",
+      "vehicle": "glider",
+      "task": "inspection",
+      "kind": "inspection",
+      "reassigned": true,
+      "position": [
+        0.0,
+        0.0
+      ],
+      "energy": 296.0
+    },
+    {
+      "time": 2,
+      "event": "observation_received",
+      "task": "event-a",
+      "acquired": 2
+    },
+    {
+      "time": 2,
+      "event": "observation_received",
+      "task": "event-b",
+      "acquired": 2
+    },
+    {
+      "time": 2,
+      "event": "observation_received",
+      "task": "event-c",
+      "acquired": 2
+    },
+    {
+      "time": 4,
+      "event": "arrive_task",
+      "vehicle": "glider",
+      "task": "inspection",
+      "position": [
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "time": 4,
+      "event": "loss",
+      "vehicle": "glider",
+      "position": [
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "time": 5,
+      "event": "tracking_update",
+      "task": "event-c",
+      "site": [
+        6.0,
+        7.0
+      ]
+    },
+    {
+      "time": 45,
+      "event": "return",
+      "vehicle": "auv",
+      "energy": 496.0
+    },
+    {
+      "time": 45,
+      "event": "return",
+      "vehicle": "usv",
+      "energy": 696.0
+    },
+    {
+      "time": 46,
+      "event": "arrive_base",
+      "vehicle": "auv",
+      "energy": 496.0
+    },
+    {
+      "time": 46,
+      "event": "arrive_base",
+      "vehicle": "usv",
+      "energy": 696.0
+    }
+  ]
+}

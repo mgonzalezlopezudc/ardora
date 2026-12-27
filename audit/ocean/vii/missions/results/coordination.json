@@ -1,0 +1,210 @@
+{
+  "fix": {
+    "truth": [
+      4.0,
+      3.0
+    ],
+    "range_measurements": [
+      5.05,
+      6.628203932499369,
+      8.102257748298548
+    ],
+    "range_error_bound": 0.1,
+    "acquired": 3,
+    "published": 3,
+    "decision_time": 4,
+    "estimate": [
+      4.078470631459995,
+      2.9927959690068073
+    ],
+    "radius": 0.17588698956054813,
+    "action": "investigate",
+    "actual_error": 0.07880062223283013
+  },
+  "delayed-fix": {
+    "truth": [
+      4.0,
+      3.0
+    ],
+    "range_measurements": [
+      5.05,
+      6.628203932499369,
+      8.102257748298548
+    ],
+    "range_error_bound": 0.1,
+    "acquired": 3,
+    "published": 6,
+    "decision_time": 4,
+    "estimate": [
+      4.078470631459995,
+      2.9927959690068073
+    ],
+    "radius": 0.17588698956054813,
+    "action": "hold",
+    "actual_error": 0.07880062223283013
+  },
+  "meeting": {
+    "admitted": true,
+    "transferred_minutes": 2,
+    "collector_position": [
+      0,
+      0.0
+    ],
+    "gateway_position": [
+      8,
+      0.0
+    ],
+    "collector_energy": 44.0,
+    "gateway_energy": 60.0,
+    "collector_cost": 56.0,
+    "gateway_cost": 40.0,
+    "trace": [
+      {
+        "time": 0,
+        "event": "booking",
+        "meeting": [
+          4.0,
+          0.0
+        ],
+        "time_slot": [
+          4,
+          6
+        ],
+        "accepted": true
+      },
+      {
+        "time": 3,
+        "event": "handover",
+        "previous": "west",
+        "gateway": "east",
+        "collector_position": [
+          3,
+          0.0
+        ],
+        "east_position": [
+          5,
+          0.0
+        ]
+      },
+      {
+        "time": 4,
+        "event": "transfer_minute",
+        "collector_position": [
+          4,
+          0.0
+        ],
+        "gateway_position": [
+          4,
+          0.0
+        ]
+      },
+      {
+        "time": 5,
+        "event": "transfer_minute",
+        "collector_position": [
+          4,
+          0.0
+        ],
+        "gateway_position": [
+          4,
+          0.0
+        ]
+      },
+      {
+        "time": 8,
+        "event": "handover",
+        "previous": "east",
+        "gateway": "west",
+        "collector_position": [
+          2,
+          0.0
+        ],
+        "east_position": [
+          6,
+          0.0
+        ]
+      }
+    ]
+  },
+  "missed-meeting": {
+    "admitted": true,
+    "transferred_minutes": 0,
+    "collector_position": [
+      0,
+      0.0
+    ],
+    "gateway_position": [
+      5,
+      0.0
+    ],
+    "collector_energy": 48.0,
+    "gateway_energy": 76.0,
+    "collector_cost": 52.0,
+    "gateway_cost": 24.0,
+    "trace": [
+      {
+        "time": 0,
+        "event": "booking",
+        "meeting": [
+          4.0,
+          0.0
+        ],
+        "time_slot": [
+          4,
+          6
+        ],
+        "accepted": true
+      },
+      {
+        "time": 4,
+        "event": "handover",
+        "previous": "west",
+        "gateway": "east",
+        "collector_position": [
+          4,
+          0.0
+        ],
+        "east_position": [
+          7,
+          0.0
+        ]
+      },
+      {
+        "time": 9,
+        "event": "handover",
+        "previous": "east",
+        "gateway": "west",
+        "collector_position": [
+          1,
+          0.0
+        ],
+        "east_position": [
+          4,
+          0.0
+        ]
+      }
+    ]
+  },
+  "energy-refusal": {
+    "admitted": false,
+    "collector_energy": 55,
+    "gateway_energy": 100.0,
+    "collector_cost": 0.0,
+    "gateway_cost": 0.0,
+    "trace": [
+      {
+        "time": 0,
+        "event": "booking",
+        "meeting": [
+          4.0,
+          0.0
+        ],
+        "time_slot": [
+          4,
+          6
+        ],
+        "accepted": false
+      }
+    ]
+  }
+}

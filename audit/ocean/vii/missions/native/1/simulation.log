@@ -1,0 +1,36 @@
+OMNeT++ Discrete Event Simulation  (C) 1992-2026 Andras Varga, OpenSim Ltd.
+Version: 6.5.0, build: 261029-ccd51e11a4, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/examples:  210
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/showcases:  77
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/src:  1270
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/tests/validation:  1
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/tests/networks:  6
+Loading NED files from /home/miguel/workspace/inet-4.8.0-osg/tutorials:  52
+Loading NED files from /home/miguel/workspace/ardora/src:  224
+Loading NED files from /home/miguel/workspace/ardora/examples:  29
+Loading NED files from /home/miguel/workspace/ardora/showcases:  104
+Loading NED files from /home/miguel/workspace/ardora/tutorials:  3
+Loading NED files from /home/miguel/workspace/ardora/tests/validation:  2
+
+Preparing for running configuration GuardedNoRanges, run #0...
+Assigned runID=GuardedNoRanges-0-20261228-00:15:30-3888523
+Setting up network "AcousticFusionStudy"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 1.5e-05s (0m 00s)  0% completed  (0% total)
+     Speed:     ev/sec=0   simsec/sec=0   ev/simsec=0
+     Messages:  created: 51   present: 51   in FES: 3   Memory (RSS): 124.766MiB
+** Event #242   t=60   Elapsed: 0.066335s (0m 00s)  100% completed  (100% total)
+     Speed:     ev/sec=3648.75   simsec/sec=904.65   ev/simsec=4.03333
+     Messages:  created: 51   present: 51   in FES: 3   Memory (RSS): 125.617MiB
+
+<!> Simulation time limit reached -- at t=60s, event #242
+
+Calling finish() at end of Run #0...
+
+End.

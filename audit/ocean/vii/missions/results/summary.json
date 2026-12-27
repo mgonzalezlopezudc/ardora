@@ -1,0 +1,158 @@
+{
+  "loss": {
+    "completed": 4,
+    "pending": 0,
+    "task_arrivals": {
+      "inspection": 2,
+      "event-a": 8,
+      "event-b": 8,
+      "event-c": 13
+    },
+    "owners": {
+      "inspection": "auv",
+      "event-a": "auv",
+      "event-b": "usv",
+      "event-c": "usv"
+    },
+    "vehicles": {
+      "auv": {
+        "energy_j": 296.0,
+        "propulsion_j": 192.0,
+        "maneuver_j": 12.0,
+        "returned": true,
+        "lost": false
+      },
+      "glider": {
+        "energy_j": 291.0,
+        "propulsion_j": 5.0,
+        "maneuver_j": 4.0,
+        "returned": false,
+        "lost": true
+      },
+      "usv": {
+        "energy_j": 251.05056772762484,
+        "propulsion_j": 432.9494322723752,
+        "maneuver_j": 16.0,
+        "returned": true,
+        "lost": false
+      }
+    }
+  },
+  "no-loss": {
+    "completed": 4,
+    "pending": 0,
+    "task_arrivals": {
+      "inspection": 2,
+      "event-a": 8,
+      "event-b": 14,
+      "event-c": 9
+    },
+    "owners": {
+      "inspection": "auv",
+      "event-a": "auv",
+      "event-b": "glider",
+      "event-c": "usv"
+    },
+    "vehicles": {
+      "auv": {
+        "energy_j": 296.0,
+        "propulsion_j": 192.0,
+        "maneuver_j": 12.0,
+        "returned": true,
+        "lost": false
+      },
+      "glider": {
+        "energy_j": 232.0,
+        "propulsion_j": 60.0,
+        "maneuver_j": 8.0,
+        "returned": true,
+        "lost": false
+      },
+      "usv": {
+        "energy_j": 355.6315963547526,
+        "propulsion_j": 332.3684036452474,
+        "maneuver_j": 12.0,
+        "returned": true,
+        "lost": false
+      }
+    }
+  },
+  "delayed": {
+    "completed": 4,
+    "pending": 0,
+    "task_arrivals": {
+      "inspection": 2,
+      "event-a": 22,
+      "event-b": 11,
+      "event-c": 9
+    },
+    "owners": {
+      "inspection": "auv",
+      "event-a": "auv",
+      "event-b": "auv",
+      "event-c": "usv"
+    },
+    "vehicles": {
+      "auv": {
+        "energy_j": 168.10533615595892,
+        "propulsion_j": 315.89466384404113,
+        "maneuver_j": 16.0,
+        "returned": true,
+        "lost": false
+      },
+      "glider": {
+        "energy_j": 291.0,
+        "propulsion_j": 5.0,
+        "maneuver_j": 4.0,
+        "returned": false,
+        "lost": true
+      },
+      "usv": {
+        "energy_j": 355.6315963547526,
+        "propulsion_j": 332.3684036452474,
+        "maneuver_j": 12.0,
+        "returned": true,
+        "lost": false
+      }
+    }
+  },
+  "uncertain": {
+    "completed": 1,
+    "pending": 3,
+    "task_arrivals": {
+      "inspection": 4,
+      "event-a": null,
+      "event-b": null,
+      "event-c": null
+    },
+    "owners": {
+      "inspection": "glider",
+      "event-a": null,
+      "event-b": null,
+      "event-c": null
+    },
+    "vehicles": {
+      "auv": {
+        "energy_j": 496.0,
+        "propulsion_j": 0.0,
+        "maneuver_j": 4.0,
+        "returned": true,
+        "lost": false
+      },
+      "glider": {
+        "energy_j": 286.0,
+        "propulsion_j": 10.0,
+        "maneuver_j": 4.0,
+        "returned": false,
+        "lost": true
+      },
+      "usv": {
+        "energy_j": 696.0,
+        "propulsion_j": 0.0,
+        "maneuver_j": 4.0,
+        "returned": true,
+        "lost": false
+      }
+    }
+  }
+}

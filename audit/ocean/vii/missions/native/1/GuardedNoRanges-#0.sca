@@ -1,0 +1,1674 @@
+version 3
+run GuardedNoRanges-0-20261228-00:15:30-3888523
+attr configname GuardedNoRanges
+attr datetime 20261228-00:15:30
+attr datetimef 20261228-001530
+attr experiment GuardedNoRanges
+attr inifile /home/miguel/workspace/ardora/showcases/underwaterranging/waypoint-navigation.ini
+attr iterationvars ""
+attr iterationvarsd ""
+attr iterationvarsf ""
+attr measurement ""
+attr network AcousticFusionStudy
+attr processid 3888523
+attr repetition 0
+attr replication #0
+attr resultdir /tmp/vii-mission-native-1798413304/1
+attr runnumber 0
+attr seedset 0
+config result-dir /tmp/vii-mission-native-1798413304/1
+config seed-set 0
+config extends WaypointBase
+config *.vehicle.endpoint.acquisitionStartTime 61s
+config *.vehicle.fusion.useRanges false
+config sim-time-limit 60s
+config *.vehicle.enableWaypointController true
+config *.vehicle.mobility.typename CooperativeWaypointMobility
+config *.vehicle.mobility.startPosition [5,5,-12]
+config *.vehicle.mobility.speed 1mps
+config *.vehicle.controller.waypoints "[10,5,-12, 10,10,-14, 5,10,-12, 5,5,-12]"
+config *.vehicle.endpoint.recordRequests true
+config network AcousticFusionStudy
+config simtime-resolution ns
+config num-rngs 3
+config repeat 3
+config *.vehicle.sensor.rng-0 1
+config *.vehicle.sensor.rng-1 2
+config **.initFromDisplayString false
+config **.subjectModule "\"\""
+config **.updateFromDisplayString false
+config *.*.mobility.updateDisplayString false
+config *.vehicle.endpoint.anchorList "\"2,a,1\\n3,b,1\\n4,c,1\\n5,d,1\""
+config *.vehicle.sensor.velocityBiasX 0.16mps
+config *.vehicle.sensor.velocityBiasY -0.10mps
+config *.vehicle.sensor.velocityBiasZ 0.07mps
+config *.vehicle.sensor.rangeBias 0.5m
+config *.vehicle.fusion.initialX 5.7m
+config *.vehicle.fusion.initialY 4.3m
+config *.vehicle.fusion.initialZ -11m
+config *.vehicle.fusion.anchorPositions "\"a,0,0,-5\\nb,25,0,-5\\nc,0,25,-5\\nd,10,10,-35\""
+config *.anchor[0].anchorId 2
+config *.anchor[1].anchorId 3
+config *.anchor[2].anchorId 4
+config *.anchor[3].anchorId 5
+config *.anchor[0].mobility.initialX 0m
+config *.anchor[0].mobility.initialY 0m
+config *.anchor[0].mobility.initialZ -5m
+config *.anchor[1].mobility.initialX 25m
+config *.anchor[1].mobility.initialY 0m
+config *.anchor[1].mobility.initialZ -5m
+config *.anchor[2].mobility.initialX 0m
+config *.anchor[2].mobility.initialY 25m
+config *.anchor[2].mobility.initialZ -5m
+config *.anchor[3].mobility.initialX 10m
+config *.anchor[3].mobility.initialY 10m
+config *.anchor[3].mobility.initialZ -35m
+config **.oscillator.nominalTickLength 1ns
+config *.*.radio.radioMediumModule "\"^.^.radioMedium\""
+config *.*.radio.initialRadioMode "\"transceiver\""
+config *.*.radio.signalAnalogRepresentation "\"dimensional\""
+config *.*.radio.transmitter.bitrate 1000bps
+config *.*.radio.transmitter.headerLength 96b
+config *.*.radio.transmitter.analogModel.power 1uW
+config *.*.radio.transmitter.analogModel.centerFrequency 11520Hz
+config *.*.radio.transmitter.analogModel.bandwidth 4160Hz
+config *.*.radio.receiver.typename AcousticReceiver
+config *.*.radio.receiver.analogModel.defaultCenterFrequency 11520Hz
+config *.*.radio.receiver.analogModel.defaultBandwidth 4160Hz
+config *.*.radio.receiver.analogModel.defaultSensitivity -140dBm
+config *.radioMedium.propagation.propagationSpeed 1500mps
+config *.radioMedium.mediumLimitCache.maxTransmissionDuration 1s
+config *.radioMedium.backgroundNoise.power -120dBm
+
+par AcousticFusionStudy.radioMedium.propagation typename "\"inet.physicallayer.wireless.common.propagation.ConstantSpeedPropagation\""
+par AcousticFusionStudy.radioMedium.propagation displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium.propagation propagationSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.radioMedium.propagation ignoreMovementDuringTransmission true
+par AcousticFusionStudy.radioMedium.propagation ignoreMovementDuringPropagation true
+par AcousticFusionStudy.radioMedium.propagation ignoreMovementDuringReception true
+scalar AcousticFusionStudy.radioMedium.propagation "Arrival computation count" 0
+par AcousticFusionStudy.radioMedium.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalMediumAnalogModel\""
+par AcousticFusionStudy.radioMedium.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium.analogModel attenuateWithCenterFrequency true
+par AcousticFusionStudy.radioMedium.backgroundNoise typename "\"inet.physicallayer.wireless.common.backgroundnoise.IsotropicDimensionalBackgroundNoise\""
+par AcousticFusionStudy.radioMedium.backgroundNoise displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium.backgroundNoise powerSpectralDensity "nan dBmWpMHz"
+attr unit dBmWpMHz
+par AcousticFusionStudy.radioMedium.backgroundNoise power -120dBm
+attr unit dBm
+par AcousticFusionStudy.radioMedium.backgroundNoise bandwidth "nan Hz"
+attr unit Hz
+par AcousticFusionStudy.radioMedium.pathLoss typename "\"ardora.physicallayer.wireless.acoustic.AcousticPathLoss\""
+par AcousticFusionStudy.radioMedium.pathLoss displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium.pathLoss referenceDistance 1m
+attr unit m
+par AcousticFusionStudy.radioMedium.pathLoss spreadingFactor 1.5
+par AcousticFusionStudy.radioMedium.pathLoss enableDopplerPenalty false
+par AcousticFusionStudy.radioMedium.pathLoss dopplerCoherenceBandwidth 20Hz
+attr unit Hz
+par AcousticFusionStudy.radioMedium.mediumLimitCache typename "\"inet.physicallayer.wireless.common.medium.MediumLimitCache\""
+par AcousticFusionStudy.radioMedium.mediumLimitCache displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium.mediumLimitCache centerFrequency "nan Hz"
+attr unit Hz
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxSpeed "nan mps"
+attr unit mps
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxTransmissionPower "nan W"
+attr unit W
+par AcousticFusionStudy.radioMedium.mediumLimitCache minInterferencePower "nan dBm"
+attr unit dBm
+par AcousticFusionStudy.radioMedium.mediumLimitCache minReceptionPower "nan dBm"
+attr unit dBm
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxAntennaGain 0dB
+attr unit dB
+par AcousticFusionStudy.radioMedium.mediumLimitCache minInterferenceTime 0s
+attr unit s
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxTransmissionDuration 1s
+attr unit s
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxCommunicationRange "nan m"
+attr unit m
+par AcousticFusionStudy.radioMedium.mediumLimitCache maxInterferenceRange "nan m"
+attr unit m
+par AcousticFusionStudy.radioMedium.communicationCache typename "\"inet.physicallayer.wireless.common.communicationcache.VectorCommunicationCache\""
+par AcousticFusionStudy.radioMedium.communicationCache displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium typename "\"ardora.physicallayer.wireless.acoustic.AcousticRadioMedium\""
+par AcousticFusionStudy.radioMedium displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.radioMedium physicalEnvironmentModule "\"physicalEnvironment\""
+par AcousticFusionStudy.radioMedium signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.radioMedium rangeFilter "\"\""
+par AcousticFusionStudy.radioMedium radioModeFilter false
+par AcousticFusionStudy.radioMedium listeningFilter false
+par AcousticFusionStudy.radioMedium macAddressFilter false
+par AcousticFusionStudy.radioMedium recordTransmissionLog false
+par AcousticFusionStudy.radioMedium recordReceptionLog false
+par AcousticFusionStudy.radioMedium sameTransmissionStartTimeCheck "\"ignore\""
+attr enum ignore,warning,error
+par AcousticFusionStudy.radioMedium transmissionPurgeMode "\"timer\""
+attr enum timer,onTransmission
+scalar AcousticFusionStudy.radioMedium "transmission count" 0
+scalar AcousticFusionStudy.radioMedium "signal send count" 0
+scalar AcousticFusionStudy.radioMedium "reception computation count" 0
+scalar AcousticFusionStudy.radioMedium "interference computation count" 15
+scalar AcousticFusionStudy.radioMedium "reception decision computation count" 0
+scalar AcousticFusionStudy.radioMedium "listening decision computation count" 15
+scalar AcousticFusionStudy.radioMedium "reception cache hit" nan
+attr unit %
+scalar AcousticFusionStudy.radioMedium "interference cache hit" nan
+attr unit %
+scalar AcousticFusionStudy.radioMedium "noise cache hit" nan
+attr unit %
+scalar AcousticFusionStudy.radioMedium "snir cache hit" nan
+attr unit %
+scalar AcousticFusionStudy.radioMedium "reception decision cache hit" nan
+attr unit %
+scalar AcousticFusionStudy.radioMedium "reception result cache hit" nan
+attr unit %
+par AcousticFusionStudy.scenarioManager typename "\"inet.common.scenario.ScenarioManager\""
+par AcousticFusionStudy.scenarioManager displayStringTextFormat "\"total %c changes, %l left\\nnext at: %t\""
+attr mutable ""
+par AcousticFusionStudy.scenarioManager script "xml('<script/>\\n')"
+par AcousticFusionStudy.vehicle.mobility typename "\"ardora.mobility.single.CooperativeWaypointMobility\""
+par AcousticFusionStudy.vehicle.mobility displayStringTextFormat "\"p: {position}\\nv: {velocity}\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.mobility subjectModule "\"\""
+par AcousticFusionStudy.vehicle.mobility coordinateSystemModule "\"\""
+par AcousticFusionStudy.vehicle.mobility updateDisplayString false
+par AcousticFusionStudy.vehicle.mobility constraintAreaMinX "-inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility constraintAreaMinY "-inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility constraintAreaMinZ "-inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility constraintAreaMaxX "inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility constraintAreaMaxY "inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility constraintAreaMaxZ "inf m"
+attr unit m
+par AcousticFusionStudy.vehicle.mobility startPosition "[5, 5, -12]"
+par AcousticFusionStudy.vehicle.mobility speed 1mps
+attr unit mps
+scalar AcousticFusionStudy.vehicle.mobility waypointReached:count 0
+attr recordingmode count
+attr source waypointReached
+par AcousticFusionStudy.vehicle.clock.oscillator typename "\"inet.clock.oscillator.ConstantDriftOscillator\""
+par AcousticFusionStudy.vehicle.clock.oscillator displayStringTextFormat "\"%c (%n + %d)\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.clock.oscillator emitNumTicksSignal false
+par AcousticFusionStudy.vehicle.clock.oscillator oscillatorTickEventSchedulingPriority 0
+par AcousticFusionStudy.vehicle.clock.oscillator nominalTickLength 1e-09s
+attr unit s
+par AcousticFusionStudy.vehicle.clock.oscillator tickOffset 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock.oscillator driftRate 0ppm
+attr unit ppm
+par AcousticFusionStudy.vehicle.clock.underlyingClock typename "\"inet.clock.model.OscillatorBasedClock\""
+par AcousticFusionStudy.vehicle.clock.underlyingClock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.clock.underlyingClock referenceClock "\"\""
+par AcousticFusionStudy.vehicle.clock.underlyingClock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.vehicle.clock.underlyingClock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock.underlyingClock oscillatorModule "\"^.oscillator\""
+par AcousticFusionStudy.vehicle.clock.underlyingClock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock.underlyingClock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.vehicle.clock.underlyingClock useFutureEventSet true
+par AcousticFusionStudy.vehicle.clock.underlyingClock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock typename "\"inet.clock.model.SettableClock\""
+par AcousticFusionStudy.vehicle.clock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.clock referenceClock "\"\""
+par AcousticFusionStudy.vehicle.clock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.vehicle.clock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock oscillatorModule "\".oscillator\""
+par AcousticFusionStudy.vehicle.clock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.vehicle.clock useFutureEventSet true
+par AcousticFusionStudy.vehicle.clock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.vehicle.clock initialOscillatorCompensation 0ppm
+attr unit ppm
+par AcousticFusionStudy.vehicle.clock defaultOverdueClockEventHandlingMode "\"execute\""
+attr enum execute,skip,error
+par AcousticFusionStudy.vehicle.radio.antenna typename "\"inet.physicallayer.wireless.common.antenna.IsotropicAntenna\""
+par AcousticFusionStudy.vehicle.radio.antenna displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio.antenna mobilityModule "\"^.^.mobility\""
+par AcousticFusionStudy.vehicle.radio.antenna numAntennas 1
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalTransmitterAnalogModel\""
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel power 1e-06W
+attr unit W
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel centerFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel bandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel gainFunctionCacheLimit 0
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel timeGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel timeGainsNormalization "\"\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel frequencyGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.vehicle.radio.transmitter.analogModel frequencyGainsNormalization "\"integral\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.vehicle.radio.transmitter typename "\"inet.physicallayer.wireless.generic.GenericTransmitter\""
+par AcousticFusionStudy.vehicle.radio.transmitter displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio.transmitter signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.vehicle.radio.transmitter preambleDuration 0s
+attr unit s
+par AcousticFusionStudy.vehicle.radio.transmitter headerLength 96b
+attr unit b
+par AcousticFusionStudy.vehicle.radio.transmitter bitrate 1000bps
+attr unit bps
+par AcousticFusionStudy.vehicle.radio.receiver.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalReceiverAnalogModel\""
+par AcousticFusionStudy.vehicle.radio.receiver.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio.receiver.analogModel defaultCenterFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.vehicle.radio.receiver.analogModel defaultBandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.vehicle.radio.receiver.analogModel defaultSensitivity -140dBm
+attr unit dBm
+par AcousticFusionStudy.vehicle.radio.receiver typename "\"ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver\""
+par AcousticFusionStudy.vehicle.radio.receiver displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio.receiver ignoreInterference false
+par AcousticFusionStudy.vehicle.radio.receiver signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.vehicle.radio.receiver snirThreshold 3dB
+attr unit dB
+par AcousticFusionStudy.vehicle.radio.receiver snirThresholdMode "\"min\""
+attr enum min,mean
+par AcousticFusionStudy.vehicle.radio.receiver energyDetection -85dBm
+attr unit dBm
+par AcousticFusionStudy.vehicle.radio typename "\"inet.physicallayer.wireless.generic.GenericRadio\""
+par AcousticFusionStudy.vehicle.radio displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.radio radioMediumModule "\"^.^.radioMedium\""
+par AcousticFusionStudy.vehicle.radio energySourceModule "\"\""
+par AcousticFusionStudy.vehicle.radio initialRadioMode "\"transceiver\""
+attr enum off,sleep,receiver,transmitter,transceiver
+par AcousticFusionStudy.vehicle.radio switchingTimes "\"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\""
+par AcousticFusionStudy.vehicle.radio sendRawBytes false
+par AcousticFusionStudy.vehicle.radio separateTransmissionParts false
+par AcousticFusionStudy.vehicle.radio separateReceptionParts false
+par AcousticFusionStudy.vehicle.radio allowConcurrentTransmissions false
+par AcousticFusionStudy.vehicle.radio allowConcurrentReceptions false
+par AcousticFusionStudy.vehicle.radio displayCommunicationRange false
+par AcousticFusionStudy.vehicle.radio displayInterferenceRange false
+par AcousticFusionStudy.vehicle.radio signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+scalar AcousticFusionStudy.vehicle.radio radioMode:count 2
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source radioModeChanged
+attr title "Radio mode, count"
+attr type enum
+scalar AcousticFusionStudy.vehicle.radio receptionState:count 1
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source receptionStateChanged
+attr title "Radio reception state, count"
+attr type enum
+scalar AcousticFusionStudy.vehicle.radio transmissionState:count 1
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source transmissionStateChanged
+attr title "Radio transmission state, count"
+attr type enum
+statistic AcousticFusionStudy.vehicle.radio minSnir:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.vehicle.radio packetErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source packetErrorRate(packetSentToUpper)
+attr title "Packet error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.vehicle.radio bitErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source bitErrorRate(packetSentToUpper)
+attr title "Bit error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.vehicle.radio symbolErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source symbolErrorRate(packetSentToUpper)
+attr title "Symbol error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+par AcousticFusionStudy.vehicle.endpoint typename "\"ardora.applications.ranging.exchange.SyntheticRangingEndpoint\""
+par AcousticFusionStudy.vehicle.endpoint displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.endpoint initiator true
+par AcousticFusionStudy.vehicle.endpoint clockModule "\"^.clock\""
+par AcousticFusionStudy.vehicle.endpoint requesterId 1
+par AcousticFusionStudy.vehicle.endpoint responderId 2
+par AcousticFusionStudy.vehicle.endpoint frameId "\"tank\""
+par AcousticFusionStudy.vehicle.endpoint referenceId "\"reference\""
+par AcousticFusionStudy.vehicle.endpoint initiatorClockRate 1
+par AcousticFusionStudy.vehicle.endpoint responderClockRate 1
+par AcousticFusionStudy.vehicle.endpoint calibrateResponderRate false
+par AcousticFusionStudy.vehicle.endpoint allowRequestedTurnaround false
+par AcousticFusionStudy.vehicle.endpoint calibrationTurnaroundShort 0.06s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint calibrationTurnaroundLong 0.2s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint soundSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.vehicle.endpoint responseTimeout 0.7s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint turnaround 0.06s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint acquisitionMode "\"sequential\""
+par AcousticFusionStudy.vehicle.endpoint anchorList "\"2,a,1\\n3,b,1\\n4,c,1\\n5,d,1\""
+par AcousticFusionStudy.vehicle.endpoint acquisitionStartTime 61s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint interAnchorInterval 0.01s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint uncertaintyModule "\"\""
+par AcousticFusionStudy.vehicle.endpoint relaxedAnchorInterval 2s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint uncertaintyLowThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.vehicle.endpoint uncertaintyHighThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.vehicle.endpoint uncertaintyMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint recordRequests true
+par AcousticFusionStudy.vehicle.endpoint anchorSelectionModule "\"\""
+par AcousticFusionStudy.vehicle.endpoint anchorScoreMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint anchorRevisitInterval 12s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint anchorFailureBackoff 0s
+attr unit s
+par AcousticFusionStudy.vehicle.endpoint timestampAtMidpoint true
+par AcousticFusionStudy.vehicle.endpoint estimatorModule "\"\""
+scalar AcousticFusionStudy.vehicle.endpoint acquisitionFailures 0
+scalar AcousticFusionStudy.vehicle.endpoint requestAnchor:count 0
+attr recordingmode count
+attr source requestAnchor
+par AcousticFusionStudy.vehicle.sensor typename "\"ardora.applications.ranging.exchange.UnderwaterNavigationSensor\""
+par AcousticFusionStudy.vehicle.sensor displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.sensor mobilityModule "\"^.mobility\""
+par AcousticFusionStudy.vehicle.sensor endpointModule "\"^.endpoint\""
+par AcousticFusionStudy.vehicle.sensor interval 0.25s
+attr unit s
+par AcousticFusionStudy.vehicle.sensor velocityNoiseStd 0.12mps
+attr unit mps
+par AcousticFusionStudy.vehicle.sensor velocityBiasX 0.16mps
+attr unit mps
+par AcousticFusionStudy.vehicle.sensor velocityBiasY -0.1mps
+attr unit mps
+par AcousticFusionStudy.vehicle.sensor velocityBiasZ 0.07mps
+attr unit mps
+par AcousticFusionStudy.vehicle.sensor surfaceZ 0m
+attr unit m
+par AcousticFusionStudy.vehicle.sensor depthNoiseStd 0.3m
+attr unit m
+par AcousticFusionStudy.vehicle.sensor depthBias 0m
+attr unit m
+par AcousticFusionStudy.vehicle.sensor rangeNoiseStd 0.3m
+attr unit m
+par AcousticFusionStudy.vehicle.sensor rangeBias 0.5m
+attr unit m
+par AcousticFusionStudy.vehicle.sensor outlierAnchor "\"\""
+par AcousticFusionStudy.vehicle.sensor outlierStart 0s
+attr unit s
+par AcousticFusionStudy.vehicle.sensor outlierEnd 0s
+attr unit s
+par AcousticFusionStudy.vehicle.sensor outlierOffset 0m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion typename "\"ardora.applications.ranging.exchange.UnderwaterPositionFusion\""
+par AcousticFusionStudy.vehicle.fusion displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.fusion sensorModule "\"^.sensor\""
+par AcousticFusionStudy.vehicle.fusion frameId "\"tank\""
+par AcousticFusionStudy.vehicle.fusion anchorPositions "\"a,0,0,-5\\nb,25,0,-5\\nc,0,25,-5\\nd,10,10,-35\""
+par AcousticFusionStudy.vehicle.fusion useMotion true
+par AcousticFusionStudy.vehicle.fusion useDepth true
+par AcousticFusionStudy.vehicle.fusion useRanges false
+par AcousticFusionStudy.vehicle.fusion estimateRangeBias true
+par AcousticFusionStudy.vehicle.fusion initialX 5.7m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion initialY 4.3m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion initialZ -11m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion initialPositionStd 2m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion initialVelocityBiasStd 0.3mps
+attr unit mps
+par AcousticFusionStudy.vehicle.fusion initialRangeBiasStd 1m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion velocityNoiseStd 0.12mps
+attr unit mps
+par AcousticFusionStudy.vehicle.fusion depthNoiseStd 0.3m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion rangeNoiseStd 0.3m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion velocityBiasWalkStd 0.005
+par AcousticFusionStudy.vehicle.fusion rangeBiasWalkStd 0.005
+par AcousticFusionStudy.vehicle.fusion unmodeledMotionStd 0.8
+par AcousticFusionStudy.vehicle.fusion surfaceZ 0m
+attr unit m
+par AcousticFusionStudy.vehicle.fusion maxPlatformSpeed 1.5mps
+attr unit mps
+par AcousticFusionStudy.vehicle.fusion innovationGate 16
+par AcousticFusionStudy.vehicle.fusion maxRangeAge 4s
+attr unit s
+par AcousticFusionStudy.vehicle.fusion maxHistorySamples 512
+par AcousticFusionStudy.vehicle.controller typename "\"ardora.applications.ranging.exchange.UnderwaterWaypointController\""
+par AcousticFusionStudy.vehicle.controller displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.vehicle.controller mobilityModule "\"^.mobility\""
+par AcousticFusionStudy.vehicle.controller fusionModule "\"^.fusion\""
+par AcousticFusionStudy.vehicle.controller frameId "\"tank\""
+par AcousticFusionStudy.vehicle.controller waypoints "[10, 5, -12, 10, 10, -14, 5, 10, -12, 5, 5, -12]"
+par AcousticFusionStudy.vehicle.controller useUncertainty true
+par AcousticFusionStudy.vehicle.controller holdThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.vehicle.controller resumeThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.vehicle.controller arrivalTolerance 1.1m
+attr unit m
+par AcousticFusionStudy.vehicle.controller arrivalUncertaintyMultiplier 1.5
+par AcousticFusionStudy.vehicle.controller maxCommandDistance 1m
+attr unit m
+par AcousticFusionStudy.vehicle.controller maxEstimateAge 0.75s
+attr unit s
+par AcousticFusionStudy.vehicle typename "\"ardora.showcases.underwaterranging.FusionVehicle\""
+par AcousticFusionStudy.vehicle enableWaypointController true
+par AcousticFusionStudy.anchor[0].mobility typename "\"inet.mobility.static.StationaryMobility\""
+par AcousticFusionStudy.anchor[0].mobility displayStringTextFormat "\"p: {position}\\nv: {velocity}\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].mobility subjectModule "\"\""
+par AcousticFusionStudy.anchor[0].mobility coordinateSystemModule "\"\""
+par AcousticFusionStudy.anchor[0].mobility updateDisplayString false
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMinX "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMinY "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMinZ "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMaxX "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMaxY "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility constraintAreaMaxZ "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility initialX 0m
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility initialY 0m
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility initialZ -5m
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility initialLatitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[0].mobility initialLongitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[0].mobility initialAltitude 0m
+attr unit m
+par AcousticFusionStudy.anchor[0].mobility initialHeading 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[0].mobility initialElevation 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[0].mobility initialBank 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[0].mobility initFromDisplayString false
+par AcousticFusionStudy.anchor[0].mobility updateFromDisplayString false
+par AcousticFusionStudy.anchor[0].clock.oscillator typename "\"inet.clock.oscillator.ConstantDriftOscillator\""
+par AcousticFusionStudy.anchor[0].clock.oscillator displayStringTextFormat "\"%c (%n + %d)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].clock.oscillator emitNumTicksSignal false
+par AcousticFusionStudy.anchor[0].clock.oscillator oscillatorTickEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[0].clock.oscillator nominalTickLength 1e-09s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock.oscillator tickOffset 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock.oscillator driftRate 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[0].clock.underlyingClock typename "\"inet.clock.model.OscillatorBasedClock\""
+par AcousticFusionStudy.anchor[0].clock.underlyingClock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].clock.underlyingClock referenceClock "\"\""
+par AcousticFusionStudy.anchor[0].clock.underlyingClock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[0].clock.underlyingClock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock.underlyingClock oscillatorModule "\"^.oscillator\""
+par AcousticFusionStudy.anchor[0].clock.underlyingClock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock.underlyingClock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[0].clock.underlyingClock useFutureEventSet true
+par AcousticFusionStudy.anchor[0].clock.underlyingClock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock typename "\"inet.clock.model.SettableClock\""
+par AcousticFusionStudy.anchor[0].clock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].clock referenceClock "\"\""
+par AcousticFusionStudy.anchor[0].clock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[0].clock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock oscillatorModule "\".oscillator\""
+par AcousticFusionStudy.anchor[0].clock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[0].clock useFutureEventSet true
+par AcousticFusionStudy.anchor[0].clock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].clock initialOscillatorCompensation 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[0].clock defaultOverdueClockEventHandlingMode "\"execute\""
+attr enum execute,skip,error
+par AcousticFusionStudy.anchor[0].radio.antenna typename "\"inet.physicallayer.wireless.common.antenna.IsotropicAntenna\""
+par AcousticFusionStudy.anchor[0].radio.antenna displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio.antenna mobilityModule "\"^.^.mobility\""
+par AcousticFusionStudy.anchor[0].radio.antenna numAntennas 1
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalTransmitterAnalogModel\""
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel power 1e-06W
+attr unit W
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel centerFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel bandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel gainFunctionCacheLimit 0
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel timeGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel timeGainsNormalization "\"\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel frequencyGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[0].radio.transmitter.analogModel frequencyGainsNormalization "\"integral\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[0].radio.transmitter typename "\"inet.physicallayer.wireless.generic.GenericTransmitter\""
+par AcousticFusionStudy.anchor[0].radio.transmitter displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio.transmitter signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[0].radio.transmitter preambleDuration 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].radio.transmitter headerLength 96b
+attr unit b
+par AcousticFusionStudy.anchor[0].radio.transmitter bitrate 1000bps
+attr unit bps
+par AcousticFusionStudy.anchor[0].radio.receiver.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalReceiverAnalogModel\""
+par AcousticFusionStudy.anchor[0].radio.receiver.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio.receiver.analogModel defaultCenterFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[0].radio.receiver.analogModel defaultBandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[0].radio.receiver.analogModel defaultSensitivity -140dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[0].radio.receiver typename "\"ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver\""
+par AcousticFusionStudy.anchor[0].radio.receiver displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio.receiver ignoreInterference false
+par AcousticFusionStudy.anchor[0].radio.receiver signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[0].radio.receiver snirThreshold 3dB
+attr unit dB
+par AcousticFusionStudy.anchor[0].radio.receiver snirThresholdMode "\"min\""
+attr enum min,mean
+par AcousticFusionStudy.anchor[0].radio.receiver energyDetection -85dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[0].radio typename "\"inet.physicallayer.wireless.generic.GenericRadio\""
+par AcousticFusionStudy.anchor[0].radio displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].radio radioMediumModule "\"^.^.radioMedium\""
+par AcousticFusionStudy.anchor[0].radio energySourceModule "\"\""
+par AcousticFusionStudy.anchor[0].radio initialRadioMode "\"transceiver\""
+attr enum off,sleep,receiver,transmitter,transceiver
+par AcousticFusionStudy.anchor[0].radio switchingTimes "\"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\""
+par AcousticFusionStudy.anchor[0].radio sendRawBytes false
+par AcousticFusionStudy.anchor[0].radio separateTransmissionParts false
+par AcousticFusionStudy.anchor[0].radio separateReceptionParts false
+par AcousticFusionStudy.anchor[0].radio allowConcurrentTransmissions false
+par AcousticFusionStudy.anchor[0].radio allowConcurrentReceptions false
+par AcousticFusionStudy.anchor[0].radio displayCommunicationRange false
+par AcousticFusionStudy.anchor[0].radio displayInterferenceRange false
+par AcousticFusionStudy.anchor[0].radio signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+scalar AcousticFusionStudy.anchor[0].radio radioMode:count 2
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source radioModeChanged
+attr title "Radio mode, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[0].radio receptionState:count 1
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source receptionStateChanged
+attr title "Radio reception state, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[0].radio transmissionState:count 1
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source transmissionStateChanged
+attr title "Radio transmission state, count"
+attr type enum
+statistic AcousticFusionStudy.anchor[0].radio minSnir:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[0].radio packetErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source packetErrorRate(packetSentToUpper)
+attr title "Packet error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[0].radio bitErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source bitErrorRate(packetSentToUpper)
+attr title "Bit error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[0].radio symbolErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source symbolErrorRate(packetSentToUpper)
+attr title "Symbol error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+par AcousticFusionStudy.anchor[0].endpoint typename "\"ardora.applications.ranging.exchange.SyntheticRangingEndpoint\""
+par AcousticFusionStudy.anchor[0].endpoint displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[0].endpoint initiator false
+par AcousticFusionStudy.anchor[0].endpoint clockModule "\"^.clock\""
+par AcousticFusionStudy.anchor[0].endpoint requesterId 1
+par AcousticFusionStudy.anchor[0].endpoint responderId 2
+par AcousticFusionStudy.anchor[0].endpoint frameId "\"tank\""
+par AcousticFusionStudy.anchor[0].endpoint referenceId "\"reference\""
+par AcousticFusionStudy.anchor[0].endpoint initiatorClockRate 1
+par AcousticFusionStudy.anchor[0].endpoint responderClockRate 1
+par AcousticFusionStudy.anchor[0].endpoint calibrateResponderRate false
+par AcousticFusionStudy.anchor[0].endpoint allowRequestedTurnaround false
+par AcousticFusionStudy.anchor[0].endpoint calibrationTurnaroundShort 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint calibrationTurnaroundLong 0.2s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint soundSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.anchor[0].endpoint responseTimeout 0.7s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint turnaround 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint acquisitionMode "\"external\""
+par AcousticFusionStudy.anchor[0].endpoint anchorList "\"\""
+par AcousticFusionStudy.anchor[0].endpoint acquisitionStartTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint interAnchorInterval 0.01s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint uncertaintyModule "\"\""
+par AcousticFusionStudy.anchor[0].endpoint relaxedAnchorInterval 2s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint uncertaintyLowThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.anchor[0].endpoint uncertaintyHighThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.anchor[0].endpoint uncertaintyMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint recordRequests false
+par AcousticFusionStudy.anchor[0].endpoint anchorSelectionModule "\"\""
+par AcousticFusionStudy.anchor[0].endpoint anchorScoreMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint anchorRevisitInterval 12s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint anchorFailureBackoff 0s
+attr unit s
+par AcousticFusionStudy.anchor[0].endpoint timestampAtMidpoint false
+par AcousticFusionStudy.anchor[0].endpoint estimatorModule "\"\""
+scalar AcousticFusionStudy.anchor[0].endpoint acquisitionFailures 0
+scalar AcousticFusionStudy.anchor[0].endpoint requestAnchor:count 0
+attr recordingmode count
+attr source requestAnchor
+par AcousticFusionStudy.anchor[0] typename "\"ardora.showcases.underwaterranging.RuntimeRangingAnchor\""
+par AcousticFusionStudy.anchor[0] anchorId 2
+par AcousticFusionStudy.anchor[1].mobility typename "\"inet.mobility.static.StationaryMobility\""
+par AcousticFusionStudy.anchor[1].mobility displayStringTextFormat "\"p: {position}\\nv: {velocity}\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].mobility subjectModule "\"\""
+par AcousticFusionStudy.anchor[1].mobility coordinateSystemModule "\"\""
+par AcousticFusionStudy.anchor[1].mobility updateDisplayString false
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMinX "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMinY "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMinZ "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMaxX "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMaxY "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility constraintAreaMaxZ "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility initialX 25m
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility initialY 0m
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility initialZ -5m
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility initialLatitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[1].mobility initialLongitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[1].mobility initialAltitude 0m
+attr unit m
+par AcousticFusionStudy.anchor[1].mobility initialHeading 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[1].mobility initialElevation 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[1].mobility initialBank 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[1].mobility initFromDisplayString false
+par AcousticFusionStudy.anchor[1].mobility updateFromDisplayString false
+par AcousticFusionStudy.anchor[1].clock.oscillator typename "\"inet.clock.oscillator.ConstantDriftOscillator\""
+par AcousticFusionStudy.anchor[1].clock.oscillator displayStringTextFormat "\"%c (%n + %d)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].clock.oscillator emitNumTicksSignal false
+par AcousticFusionStudy.anchor[1].clock.oscillator oscillatorTickEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[1].clock.oscillator nominalTickLength 1e-09s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock.oscillator tickOffset 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock.oscillator driftRate 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[1].clock.underlyingClock typename "\"inet.clock.model.OscillatorBasedClock\""
+par AcousticFusionStudy.anchor[1].clock.underlyingClock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].clock.underlyingClock referenceClock "\"\""
+par AcousticFusionStudy.anchor[1].clock.underlyingClock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[1].clock.underlyingClock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock.underlyingClock oscillatorModule "\"^.oscillator\""
+par AcousticFusionStudy.anchor[1].clock.underlyingClock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock.underlyingClock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[1].clock.underlyingClock useFutureEventSet true
+par AcousticFusionStudy.anchor[1].clock.underlyingClock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock typename "\"inet.clock.model.SettableClock\""
+par AcousticFusionStudy.anchor[1].clock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].clock referenceClock "\"\""
+par AcousticFusionStudy.anchor[1].clock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[1].clock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock oscillatorModule "\".oscillator\""
+par AcousticFusionStudy.anchor[1].clock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[1].clock useFutureEventSet true
+par AcousticFusionStudy.anchor[1].clock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].clock initialOscillatorCompensation 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[1].clock defaultOverdueClockEventHandlingMode "\"execute\""
+attr enum execute,skip,error
+par AcousticFusionStudy.anchor[1].radio.antenna typename "\"inet.physicallayer.wireless.common.antenna.IsotropicAntenna\""
+par AcousticFusionStudy.anchor[1].radio.antenna displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio.antenna mobilityModule "\"^.^.mobility\""
+par AcousticFusionStudy.anchor[1].radio.antenna numAntennas 1
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalTransmitterAnalogModel\""
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel power 1e-06W
+attr unit W
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel centerFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel bandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel gainFunctionCacheLimit 0
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel timeGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel timeGainsNormalization "\"\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel frequencyGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[1].radio.transmitter.analogModel frequencyGainsNormalization "\"integral\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[1].radio.transmitter typename "\"inet.physicallayer.wireless.generic.GenericTransmitter\""
+par AcousticFusionStudy.anchor[1].radio.transmitter displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio.transmitter signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[1].radio.transmitter preambleDuration 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].radio.transmitter headerLength 96b
+attr unit b
+par AcousticFusionStudy.anchor[1].radio.transmitter bitrate 1000bps
+attr unit bps
+par AcousticFusionStudy.anchor[1].radio.receiver.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalReceiverAnalogModel\""
+par AcousticFusionStudy.anchor[1].radio.receiver.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio.receiver.analogModel defaultCenterFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[1].radio.receiver.analogModel defaultBandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[1].radio.receiver.analogModel defaultSensitivity -140dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[1].radio.receiver typename "\"ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver\""
+par AcousticFusionStudy.anchor[1].radio.receiver displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio.receiver ignoreInterference false
+par AcousticFusionStudy.anchor[1].radio.receiver signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[1].radio.receiver snirThreshold 3dB
+attr unit dB
+par AcousticFusionStudy.anchor[1].radio.receiver snirThresholdMode "\"min\""
+attr enum min,mean
+par AcousticFusionStudy.anchor[1].radio.receiver energyDetection -85dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[1].radio typename "\"inet.physicallayer.wireless.generic.GenericRadio\""
+par AcousticFusionStudy.anchor[1].radio displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].radio radioMediumModule "\"^.^.radioMedium\""
+par AcousticFusionStudy.anchor[1].radio energySourceModule "\"\""
+par AcousticFusionStudy.anchor[1].radio initialRadioMode "\"transceiver\""
+attr enum off,sleep,receiver,transmitter,transceiver
+par AcousticFusionStudy.anchor[1].radio switchingTimes "\"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\""
+par AcousticFusionStudy.anchor[1].radio sendRawBytes false
+par AcousticFusionStudy.anchor[1].radio separateTransmissionParts false
+par AcousticFusionStudy.anchor[1].radio separateReceptionParts false
+par AcousticFusionStudy.anchor[1].radio allowConcurrentTransmissions false
+par AcousticFusionStudy.anchor[1].radio allowConcurrentReceptions false
+par AcousticFusionStudy.anchor[1].radio displayCommunicationRange false
+par AcousticFusionStudy.anchor[1].radio displayInterferenceRange false
+par AcousticFusionStudy.anchor[1].radio signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+scalar AcousticFusionStudy.anchor[1].radio radioMode:count 2
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source radioModeChanged
+attr title "Radio mode, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[1].radio receptionState:count 1
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source receptionStateChanged
+attr title "Radio reception state, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[1].radio transmissionState:count 1
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source transmissionStateChanged
+attr title "Radio transmission state, count"
+attr type enum
+statistic AcousticFusionStudy.anchor[1].radio minSnir:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[1].radio packetErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source packetErrorRate(packetSentToUpper)
+attr title "Packet error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[1].radio bitErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source bitErrorRate(packetSentToUpper)
+attr title "Bit error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[1].radio symbolErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source symbolErrorRate(packetSentToUpper)
+attr title "Symbol error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+par AcousticFusionStudy.anchor[1].endpoint typename "\"ardora.applications.ranging.exchange.SyntheticRangingEndpoint\""
+par AcousticFusionStudy.anchor[1].endpoint displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[1].endpoint initiator false
+par AcousticFusionStudy.anchor[1].endpoint clockModule "\"^.clock\""
+par AcousticFusionStudy.anchor[1].endpoint requesterId 1
+par AcousticFusionStudy.anchor[1].endpoint responderId 3
+par AcousticFusionStudy.anchor[1].endpoint frameId "\"tank\""
+par AcousticFusionStudy.anchor[1].endpoint referenceId "\"reference\""
+par AcousticFusionStudy.anchor[1].endpoint initiatorClockRate 1
+par AcousticFusionStudy.anchor[1].endpoint responderClockRate 1
+par AcousticFusionStudy.anchor[1].endpoint calibrateResponderRate false
+par AcousticFusionStudy.anchor[1].endpoint allowRequestedTurnaround false
+par AcousticFusionStudy.anchor[1].endpoint calibrationTurnaroundShort 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint calibrationTurnaroundLong 0.2s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint soundSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.anchor[1].endpoint responseTimeout 0.7s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint turnaround 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint acquisitionMode "\"external\""
+par AcousticFusionStudy.anchor[1].endpoint anchorList "\"\""
+par AcousticFusionStudy.anchor[1].endpoint acquisitionStartTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint interAnchorInterval 0.01s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint uncertaintyModule "\"\""
+par AcousticFusionStudy.anchor[1].endpoint relaxedAnchorInterval 2s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint uncertaintyLowThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.anchor[1].endpoint uncertaintyHighThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.anchor[1].endpoint uncertaintyMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint recordRequests false
+par AcousticFusionStudy.anchor[1].endpoint anchorSelectionModule "\"\""
+par AcousticFusionStudy.anchor[1].endpoint anchorScoreMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint anchorRevisitInterval 12s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint anchorFailureBackoff 0s
+attr unit s
+par AcousticFusionStudy.anchor[1].endpoint timestampAtMidpoint false
+par AcousticFusionStudy.anchor[1].endpoint estimatorModule "\"\""
+scalar AcousticFusionStudy.anchor[1].endpoint acquisitionFailures 0
+scalar AcousticFusionStudy.anchor[1].endpoint requestAnchor:count 0
+attr recordingmode count
+attr source requestAnchor
+par AcousticFusionStudy.anchor[1] typename "\"ardora.showcases.underwaterranging.RuntimeRangingAnchor\""
+par AcousticFusionStudy.anchor[1] anchorId 3
+par AcousticFusionStudy.anchor[2].mobility typename "\"inet.mobility.static.StationaryMobility\""
+par AcousticFusionStudy.anchor[2].mobility displayStringTextFormat "\"p: {position}\\nv: {velocity}\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].mobility subjectModule "\"\""
+par AcousticFusionStudy.anchor[2].mobility coordinateSystemModule "\"\""
+par AcousticFusionStudy.anchor[2].mobility updateDisplayString false
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMinX "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMinY "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMinZ "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMaxX "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMaxY "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility constraintAreaMaxZ "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility initialX 0m
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility initialY 25m
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility initialZ -5m
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility initialLatitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[2].mobility initialLongitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[2].mobility initialAltitude 0m
+attr unit m
+par AcousticFusionStudy.anchor[2].mobility initialHeading 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[2].mobility initialElevation 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[2].mobility initialBank 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[2].mobility initFromDisplayString false
+par AcousticFusionStudy.anchor[2].mobility updateFromDisplayString false
+par AcousticFusionStudy.anchor[2].clock.oscillator typename "\"inet.clock.oscillator.ConstantDriftOscillator\""
+par AcousticFusionStudy.anchor[2].clock.oscillator displayStringTextFormat "\"%c (%n + %d)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].clock.oscillator emitNumTicksSignal false
+par AcousticFusionStudy.anchor[2].clock.oscillator oscillatorTickEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[2].clock.oscillator nominalTickLength 1e-09s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock.oscillator tickOffset 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock.oscillator driftRate 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[2].clock.underlyingClock typename "\"inet.clock.model.OscillatorBasedClock\""
+par AcousticFusionStudy.anchor[2].clock.underlyingClock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].clock.underlyingClock referenceClock "\"\""
+par AcousticFusionStudy.anchor[2].clock.underlyingClock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[2].clock.underlyingClock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock.underlyingClock oscillatorModule "\"^.oscillator\""
+par AcousticFusionStudy.anchor[2].clock.underlyingClock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock.underlyingClock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[2].clock.underlyingClock useFutureEventSet true
+par AcousticFusionStudy.anchor[2].clock.underlyingClock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock typename "\"inet.clock.model.SettableClock\""
+par AcousticFusionStudy.anchor[2].clock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].clock referenceClock "\"\""
+par AcousticFusionStudy.anchor[2].clock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[2].clock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock oscillatorModule "\".oscillator\""
+par AcousticFusionStudy.anchor[2].clock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[2].clock useFutureEventSet true
+par AcousticFusionStudy.anchor[2].clock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].clock initialOscillatorCompensation 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[2].clock defaultOverdueClockEventHandlingMode "\"execute\""
+attr enum execute,skip,error
+par AcousticFusionStudy.anchor[2].radio.antenna typename "\"inet.physicallayer.wireless.common.antenna.IsotropicAntenna\""
+par AcousticFusionStudy.anchor[2].radio.antenna displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio.antenna mobilityModule "\"^.^.mobility\""
+par AcousticFusionStudy.anchor[2].radio.antenna numAntennas 1
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalTransmitterAnalogModel\""
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel power 1e-06W
+attr unit W
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel centerFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel bandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel gainFunctionCacheLimit 0
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel timeGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel timeGainsNormalization "\"\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel frequencyGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[2].radio.transmitter.analogModel frequencyGainsNormalization "\"integral\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[2].radio.transmitter typename "\"inet.physicallayer.wireless.generic.GenericTransmitter\""
+par AcousticFusionStudy.anchor[2].radio.transmitter displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio.transmitter signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[2].radio.transmitter preambleDuration 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].radio.transmitter headerLength 96b
+attr unit b
+par AcousticFusionStudy.anchor[2].radio.transmitter bitrate 1000bps
+attr unit bps
+par AcousticFusionStudy.anchor[2].radio.receiver.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalReceiverAnalogModel\""
+par AcousticFusionStudy.anchor[2].radio.receiver.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio.receiver.analogModel defaultCenterFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[2].radio.receiver.analogModel defaultBandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[2].radio.receiver.analogModel defaultSensitivity -140dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[2].radio.receiver typename "\"ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver\""
+par AcousticFusionStudy.anchor[2].radio.receiver displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio.receiver ignoreInterference false
+par AcousticFusionStudy.anchor[2].radio.receiver signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[2].radio.receiver snirThreshold 3dB
+attr unit dB
+par AcousticFusionStudy.anchor[2].radio.receiver snirThresholdMode "\"min\""
+attr enum min,mean
+par AcousticFusionStudy.anchor[2].radio.receiver energyDetection -85dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[2].radio typename "\"inet.physicallayer.wireless.generic.GenericRadio\""
+par AcousticFusionStudy.anchor[2].radio displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].radio radioMediumModule "\"^.^.radioMedium\""
+par AcousticFusionStudy.anchor[2].radio energySourceModule "\"\""
+par AcousticFusionStudy.anchor[2].radio initialRadioMode "\"transceiver\""
+attr enum off,sleep,receiver,transmitter,transceiver
+par AcousticFusionStudy.anchor[2].radio switchingTimes "\"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\""
+par AcousticFusionStudy.anchor[2].radio sendRawBytes false
+par AcousticFusionStudy.anchor[2].radio separateTransmissionParts false
+par AcousticFusionStudy.anchor[2].radio separateReceptionParts false
+par AcousticFusionStudy.anchor[2].radio allowConcurrentTransmissions false
+par AcousticFusionStudy.anchor[2].radio allowConcurrentReceptions false
+par AcousticFusionStudy.anchor[2].radio displayCommunicationRange false
+par AcousticFusionStudy.anchor[2].radio displayInterferenceRange false
+par AcousticFusionStudy.anchor[2].radio signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+scalar AcousticFusionStudy.anchor[2].radio radioMode:count 2
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source radioModeChanged
+attr title "Radio mode, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[2].radio receptionState:count 1
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source receptionStateChanged
+attr title "Radio reception state, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[2].radio transmissionState:count 1
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source transmissionStateChanged
+attr title "Radio transmission state, count"
+attr type enum
+statistic AcousticFusionStudy.anchor[2].radio minSnir:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[2].radio packetErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source packetErrorRate(packetSentToUpper)
+attr title "Packet error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[2].radio bitErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source bitErrorRate(packetSentToUpper)
+attr title "Bit error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[2].radio symbolErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source symbolErrorRate(packetSentToUpper)
+attr title "Symbol error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+par AcousticFusionStudy.anchor[2].endpoint typename "\"ardora.applications.ranging.exchange.SyntheticRangingEndpoint\""
+par AcousticFusionStudy.anchor[2].endpoint displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[2].endpoint initiator false
+par AcousticFusionStudy.anchor[2].endpoint clockModule "\"^.clock\""
+par AcousticFusionStudy.anchor[2].endpoint requesterId 1
+par AcousticFusionStudy.anchor[2].endpoint responderId 4
+par AcousticFusionStudy.anchor[2].endpoint frameId "\"tank\""
+par AcousticFusionStudy.anchor[2].endpoint referenceId "\"reference\""
+par AcousticFusionStudy.anchor[2].endpoint initiatorClockRate 1
+par AcousticFusionStudy.anchor[2].endpoint responderClockRate 1
+par AcousticFusionStudy.anchor[2].endpoint calibrateResponderRate false
+par AcousticFusionStudy.anchor[2].endpoint allowRequestedTurnaround false
+par AcousticFusionStudy.anchor[2].endpoint calibrationTurnaroundShort 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint calibrationTurnaroundLong 0.2s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint soundSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.anchor[2].endpoint responseTimeout 0.7s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint turnaround 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint acquisitionMode "\"external\""
+par AcousticFusionStudy.anchor[2].endpoint anchorList "\"\""
+par AcousticFusionStudy.anchor[2].endpoint acquisitionStartTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint interAnchorInterval 0.01s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint uncertaintyModule "\"\""
+par AcousticFusionStudy.anchor[2].endpoint relaxedAnchorInterval 2s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint uncertaintyLowThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.anchor[2].endpoint uncertaintyHighThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.anchor[2].endpoint uncertaintyMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint recordRequests false
+par AcousticFusionStudy.anchor[2].endpoint anchorSelectionModule "\"\""
+par AcousticFusionStudy.anchor[2].endpoint anchorScoreMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint anchorRevisitInterval 12s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint anchorFailureBackoff 0s
+attr unit s
+par AcousticFusionStudy.anchor[2].endpoint timestampAtMidpoint false
+par AcousticFusionStudy.anchor[2].endpoint estimatorModule "\"\""
+scalar AcousticFusionStudy.anchor[2].endpoint acquisitionFailures 0
+scalar AcousticFusionStudy.anchor[2].endpoint requestAnchor:count 0
+attr recordingmode count
+attr source requestAnchor
+par AcousticFusionStudy.anchor[2] typename "\"ardora.showcases.underwaterranging.RuntimeRangingAnchor\""
+par AcousticFusionStudy.anchor[2] anchorId 4
+par AcousticFusionStudy.anchor[3].mobility typename "\"inet.mobility.static.StationaryMobility\""
+par AcousticFusionStudy.anchor[3].mobility displayStringTextFormat "\"p: {position}\\nv: {velocity}\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].mobility subjectModule "\"\""
+par AcousticFusionStudy.anchor[3].mobility coordinateSystemModule "\"\""
+par AcousticFusionStudy.anchor[3].mobility updateDisplayString false
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMinX "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMinY "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMinZ "-inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMaxX "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMaxY "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility constraintAreaMaxZ "inf m"
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility initialX 10m
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility initialY 10m
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility initialZ -35m
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility initialLatitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[3].mobility initialLongitude "nan deg"
+attr unit deg
+par AcousticFusionStudy.anchor[3].mobility initialAltitude 0m
+attr unit m
+par AcousticFusionStudy.anchor[3].mobility initialHeading 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[3].mobility initialElevation 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[3].mobility initialBank 0deg
+attr unit deg
+par AcousticFusionStudy.anchor[3].mobility initFromDisplayString false
+par AcousticFusionStudy.anchor[3].mobility updateFromDisplayString false
+par AcousticFusionStudy.anchor[3].clock.oscillator typename "\"inet.clock.oscillator.ConstantDriftOscillator\""
+par AcousticFusionStudy.anchor[3].clock.oscillator displayStringTextFormat "\"%c (%n + %d)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].clock.oscillator emitNumTicksSignal false
+par AcousticFusionStudy.anchor[3].clock.oscillator oscillatorTickEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[3].clock.oscillator nominalTickLength 1e-09s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock.oscillator tickOffset 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock.oscillator driftRate 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[3].clock.underlyingClock typename "\"inet.clock.model.OscillatorBasedClock\""
+par AcousticFusionStudy.anchor[3].clock.underlyingClock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].clock.underlyingClock referenceClock "\"\""
+par AcousticFusionStudy.anchor[3].clock.underlyingClock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[3].clock.underlyingClock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock.underlyingClock oscillatorModule "\"^.oscillator\""
+par AcousticFusionStudy.anchor[3].clock.underlyingClock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock.underlyingClock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[3].clock.underlyingClock useFutureEventSet true
+par AcousticFusionStudy.anchor[3].clock.underlyingClock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock typename "\"inet.clock.model.SettableClock\""
+par AcousticFusionStudy.anchor[3].clock displayStringTextFormat "\"%t (%c)\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].clock referenceClock "\"\""
+par AcousticFusionStudy.anchor[3].clock clockTimeChangeEventSchedulingPriority 0
+par AcousticFusionStudy.anchor[3].clock emitClockTimeInterval 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock oscillatorModule "\".oscillator\""
+par AcousticFusionStudy.anchor[3].clock initialClockTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock roundingMode "\"up\""
+attr enum down,up,closer,none
+par AcousticFusionStudy.anchor[3].clock useFutureEventSet true
+par AcousticFusionStudy.anchor[3].clock clockGranularity 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].clock initialOscillatorCompensation 0ppm
+attr unit ppm
+par AcousticFusionStudy.anchor[3].clock defaultOverdueClockEventHandlingMode "\"execute\""
+attr enum execute,skip,error
+par AcousticFusionStudy.anchor[3].radio.antenna typename "\"inet.physicallayer.wireless.common.antenna.IsotropicAntenna\""
+par AcousticFusionStudy.anchor[3].radio.antenna displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio.antenna mobilityModule "\"^.^.mobility\""
+par AcousticFusionStudy.anchor[3].radio.antenna numAntennas 1
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalTransmitterAnalogModel\""
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel power 1e-06W
+attr unit W
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel centerFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel bandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel gainFunctionCacheLimit 0
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel timeGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel timeGainsNormalization "\"\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel frequencyGains "\"left s 0dB either e 0dB right\""
+par AcousticFusionStudy.anchor[3].radio.transmitter.analogModel frequencyGainsNormalization "\"integral\""
+attr enum ,maximum,integral
+par AcousticFusionStudy.anchor[3].radio.transmitter typename "\"inet.physicallayer.wireless.generic.GenericTransmitter\""
+par AcousticFusionStudy.anchor[3].radio.transmitter displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio.transmitter signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[3].radio.transmitter preambleDuration 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].radio.transmitter headerLength 96b
+attr unit b
+par AcousticFusionStudy.anchor[3].radio.transmitter bitrate 1000bps
+attr unit bps
+par AcousticFusionStudy.anchor[3].radio.receiver.analogModel typename "\"inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalReceiverAnalogModel\""
+par AcousticFusionStudy.anchor[3].radio.receiver.analogModel displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio.receiver.analogModel defaultCenterFrequency 11520Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[3].radio.receiver.analogModel defaultBandwidth 4160Hz
+attr unit Hz
+par AcousticFusionStudy.anchor[3].radio.receiver.analogModel defaultSensitivity -140dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[3].radio.receiver typename "\"ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver\""
+par AcousticFusionStudy.anchor[3].radio.receiver displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio.receiver ignoreInterference false
+par AcousticFusionStudy.anchor[3].radio.receiver signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+par AcousticFusionStudy.anchor[3].radio.receiver snirThreshold 3dB
+attr unit dB
+par AcousticFusionStudy.anchor[3].radio.receiver snirThresholdMode "\"min\""
+attr enum min,mean
+par AcousticFusionStudy.anchor[3].radio.receiver energyDetection -85dBm
+attr unit dBm
+par AcousticFusionStudy.anchor[3].radio typename "\"inet.physicallayer.wireless.generic.GenericRadio\""
+par AcousticFusionStudy.anchor[3].radio displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].radio radioMediumModule "\"^.^.radioMedium\""
+par AcousticFusionStudy.anchor[3].radio energySourceModule "\"\""
+par AcousticFusionStudy.anchor[3].radio initialRadioMode "\"transceiver\""
+attr enum off,sleep,receiver,transmitter,transceiver
+par AcousticFusionStudy.anchor[3].radio switchingTimes "\"ms 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\""
+par AcousticFusionStudy.anchor[3].radio sendRawBytes false
+par AcousticFusionStudy.anchor[3].radio separateTransmissionParts false
+par AcousticFusionStudy.anchor[3].radio separateReceptionParts false
+par AcousticFusionStudy.anchor[3].radio allowConcurrentTransmissions false
+par AcousticFusionStudy.anchor[3].radio allowConcurrentReceptions false
+par AcousticFusionStudy.anchor[3].radio displayCommunicationRange false
+par AcousticFusionStudy.anchor[3].radio displayInterferenceRange false
+par AcousticFusionStudy.anchor[3].radio signalAnalogRepresentation "\"dimensional\""
+attr enum unitDisk,scalar,dimensional
+scalar AcousticFusionStudy.anchor[3].radio radioMode:count 2
+attr enum OFF,SLEEP,RECEIVER,TRANSMITTER,TRANSCEIVER,SWITCHING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source radioModeChanged
+attr title "Radio mode, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[3].radio receptionState:count 1
+attr enum UNDEFINED,IDLE,BUSY,RECEIVING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source receptionStateChanged
+attr title "Radio reception state, count"
+attr type enum
+scalar AcousticFusionStudy.anchor[3].radio transmissionState:count 1
+attr enum UNDEFINED,IDLE,TRANSMITTING
+attr interpolationmode sample-hold
+attr recordingmode count
+attr source transmissionStateChanged
+attr title "Radio transmission state, count"
+attr type enum
+statistic AcousticFusionStudy.anchor[3].radio minSnir:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source minimumSnir(packetSentToUpper)
+attr title "Min SNIR"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[3].radio packetErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source packetErrorRate(packetSentToUpper)
+attr title "Packet error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[3].radio bitErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source bitErrorRate(packetSentToUpper)
+attr title "Bit error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+statistic AcousticFusionStudy.anchor[3].radio symbolErrorRate:histogram
+field count 0
+field mean nan
+field stddev nan
+field min nan
+field max nan
+field sum 0
+field sqrsum 0
+attr recordingmode histogram
+attr source symbolErrorRate(packetSentToUpper)
+attr title "Symbol error rate"
+bin	-inf	0
+bin	0	0
+bin	1	0
+par AcousticFusionStudy.anchor[3].endpoint typename "\"ardora.applications.ranging.exchange.SyntheticRangingEndpoint\""
+par AcousticFusionStudy.anchor[3].endpoint displayStringTextFormat "\"\""
+attr mutable ""
+par AcousticFusionStudy.anchor[3].endpoint initiator false
+par AcousticFusionStudy.anchor[3].endpoint clockModule "\"^.clock\""
+par AcousticFusionStudy.anchor[3].endpoint requesterId 1
+par AcousticFusionStudy.anchor[3].endpoint responderId 5
+par AcousticFusionStudy.anchor[3].endpoint frameId "\"tank\""
+par AcousticFusionStudy.anchor[3].endpoint referenceId "\"reference\""
+par AcousticFusionStudy.anchor[3].endpoint initiatorClockRate 1
+par AcousticFusionStudy.anchor[3].endpoint responderClockRate 1
+par AcousticFusionStudy.anchor[3].endpoint calibrateResponderRate false
+par AcousticFusionStudy.anchor[3].endpoint allowRequestedTurnaround false
+par AcousticFusionStudy.anchor[3].endpoint calibrationTurnaroundShort 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint calibrationTurnaroundLong 0.2s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint soundSpeed 1500mps
+attr unit mps
+par AcousticFusionStudy.anchor[3].endpoint responseTimeout 0.7s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint turnaround 0.06s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint acquisitionMode "\"external\""
+par AcousticFusionStudy.anchor[3].endpoint anchorList "\"\""
+par AcousticFusionStudy.anchor[3].endpoint acquisitionStartTime 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint interAnchorInterval 0.01s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint uncertaintyModule "\"\""
+par AcousticFusionStudy.anchor[3].endpoint relaxedAnchorInterval 2s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint uncertaintyLowThreshold 0.55m
+attr unit m
+par AcousticFusionStudy.anchor[3].endpoint uncertaintyHighThreshold 0.85m
+attr unit m
+par AcousticFusionStudy.anchor[3].endpoint uncertaintyMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint recordRequests false
+par AcousticFusionStudy.anchor[3].endpoint anchorSelectionModule "\"\""
+par AcousticFusionStudy.anchor[3].endpoint anchorScoreMaxAge 0.75s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint anchorRevisitInterval 12s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint anchorFailureBackoff 0s
+attr unit s
+par AcousticFusionStudy.anchor[3].endpoint timestampAtMidpoint false
+par AcousticFusionStudy.anchor[3].endpoint estimatorModule "\"\""
+scalar AcousticFusionStudy.anchor[3].endpoint acquisitionFailures 0
+scalar AcousticFusionStudy.anchor[3].endpoint requestAnchor:count 0
+attr recordingmode count
+attr source requestAnchor
+par AcousticFusionStudy.anchor[3] typename "\"ardora.showcases.underwaterranging.RuntimeRangingAnchor\""
+par AcousticFusionStudy.anchor[3] anchorId 5
+par AcousticFusionStudy typename "\"ardora.showcases.underwaterranging.AcousticFusionStudy\""

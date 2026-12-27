@@ -1,0 +1,433 @@
+{
+  "options": {
+    "delayed": true
+  },
+  "vehicles": [
+    {
+      "name": "auv",
+      "kind": "AUV",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "speed": 1.0,
+      "joules_per_km": 12.0,
+      "energy": 168.10533615595892,
+      "error": 0.25,
+      "sector": 0,
+      "state": "base",
+      "task": null,
+      "destination": [
+        0.0,
+        0.0
+      ],
+      "propulsion": 315.89466384404113,
+      "maneuver": 16.0,
+      "returned": true,
+      "lost": false
+    },
+    {
+      "name": "glider",
+      "kind": "glider",
+      "position": [
+        0.0,
+        1.0
+      ],
+      "speed": 0.5,
+      "joules_per_km": 5.0,
+      "energy": 291.0,
+      "error": 0.25,
+      "sector": 1,
+      "state": "lost",
+      "task": null,
+      "destination": [
+        0.0,
+        6.0
+      ],
+      "propulsion": 5.0,
+      "maneuver": 4.0,
+      "returned": false,
+      "lost": true
+    },
+    {
+      "name": "usv",
+      "kind": "USV",
+      "position": [
+        2.7755575615628914e-17,
+        0.0
+      ],
+      "speed": 1.5,
+      "joules_per_km": 18.0,
+      "energy": 355.6315963547526,
+      "error": 0.25,
+      "sector": 2,
+      "state": "base",
+      "task": null,
+      "destination": [
+        0.0,
+        0.0
+      ],
+      "propulsion": 332.3684036452474,
+      "maneuver": 12.0,
+      "returned": true,
+      "lost": false
+    }
+  ],
+  "tasks": [
+    {
+      "name": "inspection",
+      "site": [
+        2.0,
+        0.0
+      ],
+      "acquired": 0,
+      "received": 0,
+      "sector": 0,
+      "kind": "inspection",
+      "owner": "auv",
+      "status": "completed",
+      "arrived": 2
+    },
+    {
+      "name": "event-a",
+      "site": [
+        8.0,
+        0.0
+      ],
+      "acquired": 2,
+      "received": 12,
+      "sector": 0,
+      "kind": "investigation",
+      "owner": "auv",
+      "status": "completed",
+      "arrived": 22
+    },
+    {
+      "name": "event-b",
+      "site": [
+        0.0,
+        6.0
+      ],
+      "acquired": 2,
+      "received": 2,
+      "sector": 1,
+      "kind": "investigation",
+      "owner": "auv",
+      "status": "completed",
+      "arrived": 11
+    },
+    {
+      "name": "event-c",
+      "site": [
+        6.0,
+        7.0
+      ],
+      "acquired": 2,
+      "received": 2,
+      "sector": 2,
+      "kind": "investigation",
+      "owner": "usv",
+      "status": "completed",
+      "arrived": 9
+    }
+  ],
+  "trace": [
+    {
+      "time": 0,
+      "event": "observation_received",
+      "task": "inspection",
+      "acquired": 0
+    },
+    {
+      "time": 0,
+      "event": "assign",
+      "vehicle": "auv",
+      "task": "inspection",
+      "kind": "inspection",
+      "reassigned": false,
+      "position": [
+        0.0,
+        0.0
+      ],
+      "energy": 496.0
+    },
+    {
+      "time": 1,
+      "event": "handover",
+      "vehicle": "auv",
+      "previous": null,
+      "gateway": "west",
+      "position": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1,
+      "event": "handover",
+      "vehicle": "glider",
+      "previous": null,
+      "gateway": "west",
+      "position": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 1,
+      "event": "handover",
+      "vehicle": "usv",
+      "previous": null,
+      "gateway": "west",
+      "position": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "time": 2,
+      "event": "arrive_task",
+      "vehicle": "auv",
+      "task": "inspection",
+      "position": [
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "time": 2,
+      "event": "observation_received",
+      "task": "event-b",
+      "acquired": 2
+    },
+    {
+      "time": 2,
+      "event": "observation_received",
+      "task": "event-c",
+      "acquired": 2
+    },
+    {
+      "time": 2,
+      "event": "assign",
+      "vehicle": "glider",
+      "task": "event-b",
+      "kind": "investigation",
+      "reassigned": false,
+      "position": [
+        0.0,
+        0.0
+      ],
+      "energy": 296.0
+    },
+    {
+      "time": 2,
+      "event": "assign",
+      "vehicle": "usv",
+      "task": "event-c",
+      "kind": "investigation",
+      "reassigned": false,
+      "position": [
+        0.0,
+        0.0
+      ],
+      "energy": 696.0
+    },
+    {
+      "time": 4,
+      "event": "interruption",
+      "vehicle": "glider",
+      "task": "event-b",
+      "reason": "vehicle_loss"
+    },
+    {
+      "time": 4,
+      "event": "loss",
+      "vehicle": "glider",
+      "position": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "time": 4,
+      "event": "assign",
+      "vehicle": "auv",
+      "task": "event-b",
+      "kind": "investigation",
+      "reassigned": true,
+      "position": [
+        2.0,
+        0.0
+      ],
+      "energy": 468.0
+    },
+    {
+      "time": 5,
+      "event": "interruption",
+      "vehicle": "usv",
+      "task": "event-c",
+      "reason": "updated_observation"
+    },
+    {
+      "time": 5,
+      "event": "tracking_update",
+      "task": "event-c",
+      "site": [
+        6.0,
+        7.0
+      ]
+    },
+    {
+      "time": 5,
+      "event": "assign",
+      "vehicle": "usv",
+      "task": "event-c",
+      "kind": "investigation",
+      "reassigned": false,
+      "position": [
+        3.181980515339464,
+        3.181980515339464
+      ],
+      "energy": 611.0
+    },
+    {
+      "time": 6,
+      "event": "handover",
+      "vehicle": "usv",
+      "previous": "west",
+      "gateway": null,
+      "position": [
+        4.072750260854603,
+        4.388848055906735
+      ]
+    },
+    {
+      "time": 8,
+      "event": "handover",
+      "vehicle": "auv",
+      "previous": "west",
+      "gateway": null,
+      "position": [
+        0.7350889359326482,
+        3.794733192202055
+      ]
+    },
+    {
+      "time": 9,
+      "event": "arrive_task",
+      "vehicle": "usv",
+      "task": "event-c",
+      "position": [
+        6.0,
+        7.0
+      ]
+    },
+    {
+      "time": 11,
+      "event": "arrive_task",
+      "vehicle": "auv",
+      "task": "event-b",
+      "position": [
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "time": 12,
+      "event": "observation_received",
+      "task": "event-a",
+      "acquired": 2
+    },
+    {
+      "time": 12,
+      "event": "assign",
+      "vehicle": "auv",
+      "task": "event-a",
+      "kind": "investigation",
+      "reassigned": false,
+      "position": [
+        0.0,
+        6.0
+      ],
+      "energy": 388.1053361559589
+    },
+    {
+      "time": 17,
+      "event": "handover",
+      "vehicle": "auv",
+      "previous": null,
+      "gateway": "west",
+      "position": [
+        4.0,
+        3.000000000000001
+      ]
+    },
+    {
+      "time": 19,
+      "event": "handover",
+      "vehicle": "auv",
+      "previous": "west",
+      "gateway": "east",
+      "position": [
+        5.6,
+        1.8000000000000007
+      ]
+    },
+    {
+      "time": 22,
+      "event": "arrive_task",
+      "vehicle": "auv",
+      "task": "event-a",
+      "position": [
+        7.999999999999999,
+        5.551115123125783e-16
+      ]
+    },
+    {
+      "time": 45,
+      "event": "return",
+      "vehicle": "auv",
+      "energy": 264.1053361559589
+    },
+    {
+      "time": 45,
+      "event": "return",
+      "vehicle": "usv",
+      "energy": 521.5833965860246
+    },
+    {
+      "time": 48,
+      "event": "handover",
+      "vehicle": "auv",
+      "previous": "east",
+      "gateway": "west",
+      "position": [
+        4.999999999999999,
+        3.469446951953614e-16
+      ]
+    },
+    {
+      "time": 48,
+      "event": "handover",
+      "vehicle": "usv",
+      "previous": null,
+      "gateway": "west",
+      "position": [
+        3.0714388194481415,
+        3.5833452893561653
+      ]
+    },
+    {
+      "time": 52,
+      "event": "arrive_base",
+      "vehicle": "usv",
+      "energy": 355.6315963547526
+    },
+    {
+      "time": 53,
+      "event": "arrive_base",
+      "vehicle": "auv",
+      "energy": 168.10533615595892
+    }
+  ]
+}

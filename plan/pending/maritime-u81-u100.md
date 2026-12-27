@@ -113,7 +113,7 @@ then review each release's evidence and outstanding limitations.
 
 ### Review decisions and exploratory follow-up
 
-* Annual results use slot-end deadlines. Use separate minute-resolution
+* The annual queue serves at minute 15. Shore scores at slot end. Use separate minute-resolution
   trigger and queue tests to resolve shorter intervals. Preserve the
   original 40-minute freshness bound for primary warning comparisons.
 * A discarded pilot let a collector consult a newer untransmitted
@@ -127,3 +127,19 @@ then review each release's evidence and outstanding limitations.
   in site order and credit any selected witness inside the patch.
   Compare hits lost and gained, additional delay, unsupported warnings
   and repeats. Keep P9 and its primary paired interval unchanged.
+
+## Implementation record
+
+Follow the [study guide](../../showcases/observatoryvii/README.md)
+and [evaluation](../../audit/ocean/vii/README.md) to reproduce the
+four releases. The archive separates annual reduced-model comparisons,
+instrumented VI attribution, short controlled experiments and native
+packet tests. The precision target and primary warning-count target
+were missed. The three-witness follow-up uses frozen P9 receipts.
+
+The [MAC coverage](../../showcases/observatoryvii/mac/README.md)
+describes the protocol subsets. The [gateway matrix](../../audit/ocean/vii/gateway/README.md)
+records the paths tested and unavailable standards clauses. Measured
+calibration, third-party interoperability, full MAC variants and one
+shared regional network remain unverified. Keep these questions open
+when interpreting the synthetic results.

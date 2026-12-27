@@ -47,14 +47,18 @@ def evaluate(folder, row):
     with (folder/"high.csv").open() as stream:
         flags = [tuple(map(int,r)) for r in csv.reader(stream)]
     first, repeat, unmatched = score(flags,events,2)
-    if len(first)!=int(row["hits"]) or len(first)+repeat+unmatched!=int(row["alerts"]):
+    with (folder/"hits.csv").open() as stream:
+        recorded = [tuple(map(int, r)) for r in csv.reader(stream)]
+    if (list(first.items()) != recorded or len(first)!=int(row["hits"]) or
+            len(first)+repeat+unmatched!=int(row["alerts"])):
         raise ValueError("pair control")
     second, repeat3, unmatched3 = score(flags,events,3)
+    delays = [20*(second[d]-first[d]) for d in first.keys() & second.keys() if second[d]>first[d]]
     return dict(seed=row["seed"], scenario=row["scenario"], pair=len(first), pairRepeat=repeat,
                 pairOutside=unmatched, triple=len(second), tripleRepeat=repeat3, tripleOutside=unmatched3,
                 gained=len(second.keys()-first.keys()), lost=len(first.keys()-second.keys()),
-                later=sum(second[d]>first[d] for d in first.keys() & second.keys()),
-                within20=sum(v==1 for v in second.values()))
+                later=len(delays), within20=sum(v==1 for v in second.values()),
+                maxAddedMinutes=max(delays, default=0))
 
 
 def main(root):

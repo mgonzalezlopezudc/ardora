@@ -313,3 +313,11 @@ Select `observatoryvi` for the native packet comparison, moving and
 seasonal arrivals, BPv7 codec, power controls and three short policies.
 The [reproduction guide](../../showcases/observatoryvi/README.md)
 covers the separate 365-day study and its precision rule.
+
+## Observatory VII
+
+Select `observatoryvii` to compare ten synthetic three-day policies and
+check sensor states, deadlines, energy conservation, channel records,
+calibration screening, missed-event scoring and seven detector responses.
+The [guide](../../showcases/observatoryvii/README.md) includes the separate
+native gateway and MAC experiments, annual campaign and replay.

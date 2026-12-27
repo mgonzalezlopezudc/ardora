@@ -1,0 +1,36 @@
+{
+  "mode": "release",
+  "inet": "/home/miguel/workspace/inet-4.8.0-osg",
+  "omnet": "/home/miguel/omnetpp-6.5.0",
+  "horizon_s": 600.0,
+  "deadline_s": 30.0,
+  "compile": [
+    "c++",
+    "-std=c++17",
+    "-fPIC",
+    "-shared",
+    "-O2",
+    "-DNDEBUG",
+    "-I/home/miguel/workspace/ardora/src",
+    "-I/home/miguel/workspace/inet-4.8.0-osg/src",
+    "-I/home/miguel/omnetpp-6.5.0/include",
+    "/home/miguel/workspace/ardora/showcases/observatoryvii/mac/plugin/ReadingService.cc",
+    "/home/miguel/workspace/ardora/showcases/observatoryvii/mac/plugin/UwanIpv4.cc",
+    "-o",
+    "/tmp/obvii-mac-clean/libObviiMac.so",
+    "-L/home/miguel/workspace/ardora/src",
+    "-lARDORA",
+    "-L/home/miguel/workspace/inet-4.8.0-osg/src",
+    "-lINET"
+  ],
+  "sha256": {
+    "showcases/observatoryvii/mac/plugin/ReadingService.cc": "4a7d84947c5cdc2d3ff9f73f5796e3537a437b29924f8036e42f27b17bf2761e",
+    "showcases/observatoryvii/mac/plugin/UwanIpv4.cc": "1e943a7f5bdd69aa75473687d81c3c9587292741017db847576d24c30a413f3d",
+    "src/ardora/applications/observatoryviimac/UwanIpv4Interface.ned": "ef69fc554b36699e0b19e7dc495bf63b7fe3c9ac0ee49559241af8942a22b0c0",
+    "src/ardora/applications/observatoryviimac/UwanIpv4.ned": "461b20920d683ac9b344d5053ef37985468f464fb5fecfeb57b0d2997b11a0bb",
+    "src/ardora/applications/observatoryviimac/ReadingService.ned": "14f8fff68534fa412e4248ce8a7f4e90474983e3d968fe7b0712dae9096392b0",
+    "src/ardora/applications/observatoryviimac/package.ned": "d8917b5f475595e7d3102f04df448ed05d45cf9f74b8ca0e03d8e4a068d8938a",
+    "showcases/observatoryvii/mac/omnetpp.ini": "ce92821bac61d3a11eaa5d7071992c4e595de2d8b1ed3b1a9e6fc5885326aa58",
+    "showcases/observatoryvii/mac/benchmark.py": "fc6a6cb637accf8892f7bbb2f488dd3fa84170db7db7b53bbb6e13cde2811464"
+  }
+}

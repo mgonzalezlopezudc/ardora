@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underwater event observatory · ARDORA VII</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#103944;font:16px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1160px;margin:auto;padding:28px 4%}header{background:#072e39;color:#fff}
+h1{font-size:clamp(28px,4.2vw,52px);line-height:1.08;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:26px;letter-spacing:-.03em;line-height:1.25;margin:10px 0}
+small,label{font-size:13px;font-weight:650}header small{color:#87e8d1;letter-spacing:.14em}
+header p{max-width:720px;color:#c3dfdf;margin:12px 0}article{padding:24px;background:white;border-radius:12px;margin-bottom:24px}
+p{margin:8px 0 16px}button,select{border:1px solid #9dbbb9;border-radius:6px;padding:8px 12px;color:inherit;background:white;font:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:white;background:#096c6a}input{accent-color:#057877;min-width:100px;flex:1}
+.wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #e1ecea}
+th{font-size:13px;color:#48666c}th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}td:nth-child(2){background:linear-gradient(to right,#c9efe4 var(--v),transparent var(--v))}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin:18px 0}
+#sites{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;min-width:0;align-self:start;aspect-ratio:1;gap:4px;padding:10px;border-radius:10px;background:#082f3a}
+#sites button{position:relative;min-width:0;min-height:0;padding:0;border:1px solid #32606a;font-size:13px;background:#103e4d;color:white}
+#sites .hot{background:#a74926}#sites .target{border:2px solid #63edd1}#sites .picked{outline:2px solid #ffd56b;z-index:2}
+#sites button::after{display:block;font-size:10px;content:attr(data-bearer)}
+#detail{font-variant-numeric:tabular-nums}dt{color:#4d686d}dd{font-weight:600;margin:0;text-align:right}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}#clock{font-weight:bold}.note{font-size:14px;color:#48666c}
+#event{max-width:100%}#explain{margin:18px 0 0;background:#edf6f3;padding:16px;border-left:4px solid #007b70}
+@media(max-width:740px){article{padding:14px}.grid{grid-template-columns:minmax(0,1fr)}#sites{gap:2px;padding:6px}#sites button{font-size:11px}}
+</style>
+<header><div><small>ARDORA &nbsp; / &nbsp; OBSERVATORY VII</small>
+<h1>Which events reached shore?</h1>
+<p>Explore a year of underwater sensing, then follow a moving temperature patch through one collector’s sector.</p></div></header>
+<main>
+<article><div class="wrap"><h2>Annual comparison</h2><select id="group" aria-label="Deployment set"><option value="paired">Original eight seeds</option><option value="validation">Eight new seeds</option></select></div>
+<p class="note">2,048 sites · 32 vehicles · 2,920 events per policy · synthetic deployments</p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Recall</th><th>Hits</th><th>Unmatched</th><th>Fresh</th><th>95th percentile</th><th>Radio kJ/year</th></tr></thead><tbody id="chart"></tbody></table></div>
+<p id="contrast"></p>
+<details style="padding:12px;background:#edf6f3;margin-bottom:12px">
+<summary style="cursor:pointer">Would requiring a third witness help?</summary>
+<p id="third"></p><div class="note">Exploratory replay on the same recorded P9 flags. Broad 4 × 4 patches and isolated spikes favor this rule. The main table keeps the two-witness requirement.</div></details><div class="note">Each step P1–P9 builds on its predecessor. P9 can purchase extra satellite capacity. Latency counts detected events only. An unmatched warning can include a repeat.</div></article>
+<article>
+<h2>Follow the front</h2>
+<p>Day 100 · sector 10 · seed 900 · integrated policy. Select a site or move through the 72 recorded slots.</p>
+<div class="wrap"><button id="play">Play</button><input id="time" type="range" min="0" max="71" value="48" aria-label="Time of day"><output id="clock"></output><button id="start">Patch onset</button></div>
+<div class="grid"><div id="sites"></div><div>
+<h2 id="selected"></h2><dl id="detail"></dl>
+<p id="vehicle"></p><p class="note">Orange marks the simulated patch. A mint outline marks the collector’s horizontal position. A gold outline marks your selection. A, O and M indicate acoustic, optical and magnetic service.</p>
+</div></div>
+<div class="note">The sensor proxy residual measures deviation from its local baseline. Collector and shore receipts in a slot can refer to different samples. Temperature zero in the trace indicates a missing reading.</div>
+</article>
+<article>
+<h2>Investigate the 795 earlier misses</h2>
+<p>These observations come from the original adaptive detector replay. Each case shows the first obstacle in the recorded warning decision.</p>
+<div class="wrap"><select id="cause" aria-label="Miss category"><option value="no_patch_receipt">No patch delivery</option><option value="no_timely_patch_flag">No timely high reading</option><option value="no_eligible_adjacent_pair">No eligible neighbor pair</option></select>
+<select id="event" aria-label="Event seed and day"></select><span id="matches"></span></div>
+<p id="explain"></p></article>
+<article>
+<h2>Follow a native packet</h2>
+<p>In a separate network simulation, a buoy forwards four acoustic observations using four routes. A bundle handed off three seconds later than the satellite observation reaches shore first.</p>
+<div class="wrap"><select id="path" aria-label="Native route"><option>0 · UDP</option><option>1 · Terrestrial VDE</option><option>2 · Satellite VDE</option><option selected>3 · BPv7</option></select>
+<button id="animate">Replay</button><input id="position" type="range" min="0" max="300" value="150" aria-label="Route progress"></div>
+<svg viewBox="0 0 760 145" width="100%" role="img" aria-label="Observation from sensor to shore through buoy queue">
+<path d="M75 64H685" stroke="#bfd7d4" stroke-width="5"/><g fill="#096c6a"><circle cx="75" cy="64" r="9"/><circle cx="278" cy="64" r="9"/><circle cx="482" cy="64" r="9"/><circle cx="685" cy="64" r="9"/></g>
+<g text-anchor="middle" fill="#103944" font-size="18"><text x="75" y="35">Source</text><text x="278" y="35">Buoy queue</text><text x="482" y="35">Handoff</text><text x="685" y="35">Shore</text></g>
+<g id="labels" fill="#103944" text-anchor="middle" font-size="15"></g>
+<circle id="ping" cx="75" cy="64" r="8" fill="none" stroke="#e57442" stroke-width="3"/>
+<circle id="dot" cx="75" cy="64" r="7" stroke="white" stroke-width="2" fill="#be4816"/>
+</svg><div id="phase"></div><p class="note">Each segment gets equal screen time. The labels show simulation times. The pulse and dot illustrate the route between recorded events.</p>
+</article>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const labels=['Fixed 17 °C','Local baseline','Sentinel','Cooperation','Fusion','Priority','Bearer choice','Investigation','Power reserve','Integrated'];
+function compare(){
+ const key=el('group').value, d=data.study[key+'_difference'];
+ const triple=data.third[key];
+ el('third').textContent='The three-site rule detected '+triple.hits+' of 2,920 events with '+triple.unmatched+' unmatched warnings. It delayed '+triple.later+' detections compared with the two-site rule.';
+ el('chart').innerHTML=Object.entries(data.study[key]).map(([p,r])=>'<tr><td>P'+p+' · '+labels[p]+'</td><td style="--v:'+r.recall+'%">'+r.recall.toFixed(2)+'%</td><td>'+r.hits+'</td><td>'+r.unmatched+'</td><td>'+r.fresh.toFixed(2)+'%</td><td>'+r.p95min+' min</td><td>'+r.radioKJ.toFixed(2)+'</td></tr>').join('');
+ el('contrast').textContent='P9 gained '+d.mean.toFixed(2)+' percentage points of recall over P1. '+(key==='validation'?'Approximate paired 95% interval '+(d.mean-d.half).toFixed(2)+' to '+(d.mean+d.half).toFixed(2)+' points.':'This comparison reuses the original deployments.');
+}
+let chosen=18,timer;
+const buttons=Array.from({length:64},(_,i)=>{
+ const b=document.createElement('button');b.textContent=640+i;b.onclick=()=>{chosen=i;render()};el('sites').appendChild(b);return b;
+});
+function render(){
+ const t=+el('time').value, f=data.frames[t], phase=t-48;
+ el('clock').value=[Math.floor(t/3),t%3*20].map(v=>String(v).padStart(2,'0')).join(':');
+ buttons.forEach((b,i)=>{
+  const x=i%8,y=Math.floor(i/8),row=f.sites[i];
+  b.classList.toggle('hot',phase>=0&&phase<3&&y>=2&&y<=5&&x>=1+phase&&x<=4+phase);
+  b.classList.toggle('target',f.x===488+32*x&&f.y===188+32*y);
+  b.classList.toggle('picked',i===chosen);b.dataset.bearer=['','A','O','M','×'][row[1]];
+ });
+ const [energy,bearer,received,shore,state,temp,residual,harvest]=f.sites[chosen];
+ el('selected').textContent='Site '+(640+chosen);
+ const fields={'Temperature':temp?temp.toFixed(2)+' °C':'Unavailable','Proxy residual':temp?residual.toFixed(2)+' °C':'—',
+ 'State':['Dormant','Normal','Suspicious','Confirming','Active','Recovery'][state],
+ 'Stored':energy.toFixed(3)+' J','Harvest input':(1000*harvest).toFixed(2)+' mJ',
+ 'Last bearer':['Idle','Acoustic','Optical','Magnetic','Offline'][bearer],'At collector':received?'Received':'—','At shore':shore?'Received':'—'};
+ el('detail').innerHTML=Object.entries(fields).map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('');
+ el('vehicle').textContent='Collector at ('+f.x+', '+f.y+') m · depth 48 m';
+}
+function explain(){
+ const [id,reason,n,delivered,timely,old]=data.misses[+el('event').value];
+ el('explain').textContent=id+' · '+n+' samples from the patch. '+delivered+' reached shore, including '+old+' older than the two-slot limit. '+timely+' high readings met both timing conditions.'+(reason==='no_patch_receipt'?' Sensor faults blocked all four scheduled sampling opportunities.':'');
+}
+function filter(){
+ el('event').replaceChildren();data.misses.forEach(([id,c],i)=>{if(c===el('cause').value)el('event').add(new Option('Seed '+id.replace(':',' · day '),i))});
+ el('matches').textContent=el('event').length+' cases';explain();
+}
+el('event').onchange=explain;el('cause').onchange=filter;el('group').onchange=compare;
+el('time').oninput=render;el('start').onclick=()=>{el('time').value=48;render()};
+el('play').onclick=()=>{if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>{el('time').value=(+el('time').value+1)%72;render()},650);el('play').textContent=timer?'Pause':'Play'};
+compare();render();filter();
+let pathTimer;
+function progress(){
+ const idx=el('path').selectedIndex, points=data.routes[idx], t=+el('position').value/100;
+ el('labels').innerHTML=points.map((p,i)=>'<text x="'+(75+610*i/3)+'" y="104">'+p.toFixed(7)+' s</text>').join('');
+ el('dot').setAttribute('cx',75+610*t/3);
+ el('ping').setAttribute('r',t>=1?0:8+14*t);
+ el('phase').textContent=['Acoustic ingress','Queued at buoy',idx===3?'Stored until contact, then UDP transfer':'Forwarded toward shore','Delivered'][Math.floor(t)]+' · total delay '+(points[3]-points[0]).toFixed(6)+' s';
+}
+el('position').oninput=progress;el('path').onchange=progress;
+el('animate').onclick=()=>{clearInterval(pathTimer);el('position').value=0;progress();pathTimer=setInterval(()=>{el('position').value=+el('position').value+1;progress();if(+el('position').value===300)clearInterval(pathTimer)},20)};
+progress();
+</script></html>

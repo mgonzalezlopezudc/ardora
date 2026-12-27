@@ -68,6 +68,43 @@ class GridTest(unittest.TestCase):
         reading = list(field.acquire(axes, values, (2, 0, 0), [0, 4], 2))[-1][1]
         self.assertAlmostEqual(reading, 7 + 4*(1-math.exp(-1))**2)
 
+    def test_valid_range(self):
+        with netcdf_file(self.path, "a") as ds:
+            var = ds.variables["temperature"]
+            var.valid_range = np.array([7., 15.])
+            var[1, 1, 1, 0] = 999
+        _, axes, values = field.read_grid(self.path)
+        self.assertEqual(field.interpolate(axes, values, (0, 2, 0, 0)), 7)
+        self.assertIsNone(field.interpolate(axes, values, (0, 2, 0, 4)))
+        self.assertEqual(list(field.acquire(axes, values, (2, 0, 0), range(5), 1)),
+                         [(0, 7, False), (1, None, False), (2, None, False),
+                          (3, None, False), (4, 15, True)])
+
+    def test_valid_limits(self):
+        with netcdf_file(self.path, "a") as ds:
+            var = ds.variables["temperature"]
+            var.valid_min = 8.
+            var.valid_max = 14.
+        _, axes, values = field.read_grid(self.path)
+        self.assertEqual([field.interpolate(axes, values, (t, 2, 0, 0)) for t in (0, 2, 4)],
+                         [None, 11, None])
+        with netcdf_file(self.path, "a") as ds:
+            ds.variables["x"].valid_max = 7.
+        with self.assertRaises(ValueError):
+            field.read_grid(self.path)
+
+    def test_bad_bounds(self):
+        with netcdf_file(self.path, "a") as ds:
+            ds.variables["temperature"].valid_range = np.array([15., 7.])
+        with self.assertRaises(ValueError):
+            field.read_grid(self.path)
+        with netcdf_file(self.path, "a") as ds:
+            var = ds.variables["temperature"]
+            var.valid_range = np.array([7., 15.])
+            var.valid_min = 7.
+        with self.assertRaises(ValueError):
+            field.read_grid(self.path)
+
     def test_multiple_sentinels(self):
         with netcdf_file(self.path, "a") as ds:
             var = ds.variables["temperature"]

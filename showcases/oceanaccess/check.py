@@ -15,7 +15,7 @@ CASES = """
     Perfect Free Fit ExactSkew AsymmetricExact Expire Refresh Restart
     Far Near Collision Separate Fixed Adaptive Clear Lost Early Boundary Late
     Recovery Removed Shortcut Stale Flood Depth
-    Silence Event Traffic Overlap Unaligned Short Blank Locate Missing ExpiredSurvey Ambiguous OtherBand
+    Silence Event Traffic Overlap Unaligned Short Blank BlankBefore BlankAt BlankAfter Locate Missing ExpiredSurvey Ambiguous OtherBand
 """.split()
 INVALID = {
     "Fit": ("window=0s", "Invalid clock, arrival or hydrophone parameters"),
@@ -82,7 +82,7 @@ class Trial:
             def duration(peer, kind):
                 if kind == 5:
                     return ns(.001 if case == "Short" else .05)
-                if case == "Blank" and peer == 2:
+                if case.startswith("Blank") and peer == 2:
                     return ns(.07)
                 return ns(.01)
 
@@ -220,6 +220,15 @@ def solutions(trial, phones):
 
 
 def survey(trials):
+    boundary = ns(15.21)
+    for case, delta in (("BlankBefore", -1000), ("BlankAt", 0), ("BlankAfter", 1000)):
+        trial = trials[case]
+        require([t for t, *_ in trial.frames("tx", 4, 2)] == [boundary + delta], case)
+        require([t for t, *_ in trial.frames("tx", 5, 6)] == [ns(15)], case)
+        ticks = [int(row[3]) for row in trial.events if row[0] == "detection" and row[2] == "2"]
+        require(ticks == ([] if delta < 0 else [boundary]) and trial.metrics[2, "triggers"] == len(ticks),
+                f"{case} wrong detections {ticks}")
+
     for case in ("Silence", "EqualSteps", "Event", "Traffic", "Overlap", "Unaligned", "Short", "Blank", "OtherBand"):
         if case not in ("Silence", "Traffic"):
             require(len(trials[case].frames("tx", 5, 6)) == 1, "missing event source " + case)

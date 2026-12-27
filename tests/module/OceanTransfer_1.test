@@ -2,7 +2,8 @@
 A real optical to acoustic handover must deliver exactly the original object.
 An independent loopback UDP peer fills three receiver slots, probes rejection
 of a fourth identity and repeats the final segment after conflict and corruption.
-A second peer sends stale replies, an invalid bitmap and unverified progress.
+A second peer repeats stale partial and full progress before valid feedback.
+It also tests wrong metadata, out-of-range bits and unverified completion.
 
 %file: probe.cc
 #include "../protocol/ProtocolCheck.h"
@@ -107,7 +108,7 @@ class OceanPeer : public UdpBasicApp, public cListener
 
 Define_Module(OceanPeer);
 
-// Single-byte generation at 2 s. A full progress bitmap alone must cause a completion probe.
+// Two segments at 2 s and 2.1 s. Unverified full progress prompts one completion probe.
 class ReplyPeer : public UdpBasicApp, public cListener
 {
     int records = 0;
@@ -122,24 +123,28 @@ class ReplyPeer : public UdpBasicApp, public cListener
 
     void receiveSignal(cComponent *, simsignal_t, intval_t progress, cObject *) override
     {
-        PROTOCOL_CHECK(progress == 1);
+        PROTOCOL_CHECK(progress == (accepted == 0 ? 1 : 2));
         ++accepted;
     }
 
     void processPacket(Packet *packet) override
     {
         std::unique_ptr<Packet> owned(packet);
-        // zlib.crc32(b"A") = 0xd3d99e8b. Creation ns = 0x77359400.
+        // Same 171-byte object and CRC as the receiver control. Creation ns = 0x77359400.
+        PROTOCOL_CHECK(records < 3);
         std::vector<uint8_t> expected = {
             1, 0,0,0,42, 0,0,0,0,0,0,0,0, 0,0,0,0,0x77,0x35,0x94,0, 0,25,
-            1,0,0,0, 0,0,0,0,0,0,0,1, 0,0,0,1, 0,0, 0,1, 0xd3,0xd9,0x9e,0x8b, 'A'
+            1,0,0,0, 0,0,0,0,0,0,0,1, 0,0,0,171, 0,0, 0,2, 0x18,0x66,0x48,0xb7
         };
         expected[12] = records;
+        expected[22] = records ? 25 : 194;
+        expected[40] = records ? 1 : 0;
+        expected.insert(expected.end(), records ? 1 : 170, records ? 'B' : 'A');
         PROTOCOL_CHECK(simTime() == SimTime(2000 + 100 * records, SIMTIME_MS));
         PROTOCOL_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
         std::vector<uint8_t> verified = {
             1,1, 0,0,0,42, 0,0,0,0,0,0,0,1, 0,0,0,0,0x77,0x35,0x94,0,
-            0,0,0,1, 0xd3,0xd9,0x9e,0x8b, 0,1, 1
+            0,0,0,171, 0x18,0x66,0x48,0xb7, 0,2, 3
         };
         auto reply = [&](std::vector<uint8_t> data) {
             socket.sendTo(new Packet("reply", makeShared<BytesChunk>(data)), L3Address("127.0.0.1"), destPort);
@@ -147,19 +152,29 @@ class ReplyPeer : public UdpBasicApp, public cListener
         if (records == 0) {
             for (int offset : {5, 13, 21, 29, 31, 32}) {
                 auto invalid = verified;
-                invalid[offset] ^= 2;
+                invalid[offset] ^= 4;
                 reply(invalid);
             }
-            verified[1] = 0;
         }
-        reply(verified);
+        // Repeat the previous bitmap first. It must leave the current timeout armed
+        // so the sender accepts the following feedback for this same generation.
+        auto progress = verified;
+        progress[1] = 0;
+        progress[32] = records < 2 ? 1 : 3;
+        reply(progress);
+        if (records == 1) {
+            progress[32] = 3;
+            reply(progress);
+        }
+        else if (records == 2)
+            reply(verified);
         ++records;
     }
 
     using cListener::finish;
     void finish() override
     {
-        PROTOCOL_CHECK(records == 2 && accepted == 2);
+        PROTOCOL_CHECK(records == 3 && accepted == 3);
         UdpBasicApp::finish();
     }
 
@@ -258,7 +273,7 @@ abstract = false
 
 *.logger.app[4].typename = "OceanTransferSender"
 *.logger.app[4].sourceId = 42
-*.logger.app[4].objectPayload = "A"
+*.logger.app[4].objectPayload = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB"
 *.logger.app[4].localPort = 7002
 *.logger.app[4].destPort = 7000
 *.logger.app[4].destAddresses = "127.0.0.2 127.0.0.1"

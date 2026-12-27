@@ -33,7 +33,7 @@ tests/unit/MarineObservationBatchFormat_1.test,0,13,exception+stdout
 tests/unit/MarineObservationFormat_1.test,0,29,exception+postrun+stdout
 tests/unit/MaritimePacketInspection_1.test,0,7,exception+stdout
 tests/unit/OceanCurrentMobility_1.test,0,1,exception+stdout
-tests/unit/OceanMeasurement_1.test,0,5,exception+stdout
+tests/unit/OceanMeasurement_1.test,0,8,exception+stdout
 tests/unit/OpticalPathLoss_1.test,0,34,exception+stdout
 tests/unit/RuntimeDepthAdapter_1.test,0,12,exception+stdout
 tests/unit/RuntimeMobileRangePosition_1.test,0,4,exception+stdout
@@ -115,7 +115,8 @@ tests/module/MaritimeIconRotation_1.test,0,6,exception+stdout
 tests/module/MaritimeMobility_1.test,0,3,exception+file+postrun+stdout
 tests/module/NativeRangeDbrCapture.test,0,5,exception+file+stdout
 tests/module/OceanCurrentMobility_1.test,0,1,exception+postrun+stdout
-tests/module/OceanTransfer_1.test,0,17,exception+stdout
+tests/module/OceanTransferBlackout.test,0,0,postrun
+tests/module/OceanTransfer_1.test,0,18,exception+stdout
 tests/module/OpticalGeometryComposition_1.test,0,3,exception+stdout
 tests/module/OpticalRadio_1.test,0,16,exception+stdout
 tests/module/OpticalUdpInterface_1.test,0,24,exception+stdout

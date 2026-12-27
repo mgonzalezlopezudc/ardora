@@ -25,8 +25,7 @@ class TimedPeer : public OceanPeer, public cListener
     uint64_t stamp = 0, mappedStamp = 0;
     uint8_t requester = 0;
     uint64_t sequence = 0;
-    simtime_t window, listenEnd, blankUntil;
-    bool blank = false;
+    simtime_t window, listenEnd, txStart, txEnd, previousTxEnd;
 
     double local() const { return CLOCKTIME_AS_SIMTIME(oscillatorClock->getClockTime()).dbl(); }
     bool valid() const { return !synchronized || id == 1 || (updates && local() < expiry); }
@@ -68,15 +67,18 @@ class TimedPeer : public OceanPeer, public cListener
         if (!active)
             return;
         auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
-        blankUntil = tx->getEndTime();
-        if (simTime() >= par("listenTime").doubleValue())
-            blank = true;
+        previousTxEnd = txEnd;
+        txStart = tx->getStartTime();
+        txEnd = tx->getEndTime();
     }
 
     void sample()
     {
         auto begin = simTime() - window;
-        if (!blank && blankUntil <= begin) {
+        // A transmission starting at the right boundary belongs to the next
+        // window. The previous transmission may still overlap this one.
+        auto lastEnd = txStart < simTime() ? txEnd : previousTxEnd;
+        if (lastEnd <= begin) {
             double power = janus::measureJanusChannelPower(*radio, begin, simTime()).get();
             bool high = power >= par("threshold").doubleValue();
             if (high && !above) {
@@ -97,7 +99,6 @@ class TimedPeer : public OceanPeer, public cListener
         }
         else
             above = false;
-        blank = false;
         if (simTime() + window <= listenEnd)
             at(WINDOW, simTime() + window);
     }

@@ -24,3 +24,12 @@ class CooperativeTest(unittest.TestCase):
         self.assertEqual(relay(rows, False)["covered"], 0)
         self.assertEqual(relay(rows, True)["covered"], 3)
         self.assertIsNone(relay([], True)["rmseC"])
+
+    def test_late_arrival_keeps_newer_reading_and_its_age(self):
+        newest = [(11, 1, 10, 16)]
+        for connected in (False, True):
+            expected = relay(newest, connected)
+            self.assertEqual(expected["covered"], 4)
+            self.assertEqual(expected["rmseC"], 0)
+            for arrival in (11.5, 12):
+                self.assertEqual(relay(newest + [(arrival, 1, 9, 12)], connected), expected)

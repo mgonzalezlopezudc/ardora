@@ -213,8 +213,16 @@ class OceanTransferSender : public UnderwaterProbeApp
         if (status > FAILED)
             return;
         std::vector<bool> present(acknowledged.size());
-        for (size_t i = 0; i < present.size(); ++i)
+        bool advances = false;
+        for (size_t i = 0; i < present.size(); ++i) {
             present[i] = bytes[REPLY_HEADER + i / 8] & (1 << (i % 8));
+            if (present[i] && !acknowledged[i])
+                advances = true;
+        }
+        // A delayed bitmap from a previous burst must not cancel the current
+        // timeout. A terminal reply can still confirm or reject unchanged bits.
+        if (status == PROGRESS && !advances)
+            return;
         // Re-encoding validates identity, count and zero padding outside the index range.
         if (object.reply(static_cast<Outcome>(status), present) != bytes ||
             (status == VERIFIED && std::find(present.begin(), present.end(), false) != present.end()))

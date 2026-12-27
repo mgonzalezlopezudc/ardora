@@ -36,6 +36,11 @@ def locate(rows, surface_side):
     return x, height - 150
 
 
+def keep_newest(cache, source, pair):
+    if source not in cache or pair[0] > cache[source][0]:
+        cache[source] = pair
+
+
 def relay(rows, connected):
     # Three caches each see one source stream. Only prior-round state may cross an edge.
     caches = {k: {} for k in STATIONS}
@@ -45,7 +50,7 @@ def relay(rows, connected):
         at = tick + .9
         for received, source, acquired, value in rows:
             if at - 1 < received <= at:
-                caches[source][source] = (acquired, value)
+                keep_newest(caches[source], source, (acquired, value))
         for k in STATIONS:
             caches[k] = {i: pair for i, pair in caches[k].items() if at - pair[0] < 5}
         for source, (_, value) in caches[1].items():
@@ -55,8 +60,7 @@ def relay(rows, connected):
             for sender, receiver in ((1, 2), (2, 1), (2, 3), (3, 2)):
                 for source, pair in caches[sender].items():
                     messages += 1
-                    if source not in after[receiver] or pair[0] > after[receiver][source][0]:
-                        after[receiver][source] = pair
+                    keep_newest(after[receiver], source, pair)
             caches = after
     return dict(covered=len(errors), uncovered=123-len(errors), offeredCopies=messages,
                 rmseC=math.sqrt(sum(errors)/len(errors)) if errors else None)

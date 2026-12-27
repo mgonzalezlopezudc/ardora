@@ -199,6 +199,13 @@ The 1 ms `Short` control misses all four stations. `Silence` and
 all are ambiguous. In `Blank` the transmitting detector misses the
 event and the others hear its transmission as three additional triggers.
 
+Compare `BlankBefore`, `BlankAt` and `BlankAfter`. The first pulse
+window at peer 2 spans [15.2, 15.21) s. Starting a transmission at
+15.209999 s overlaps the last clock tick, so there is no detection.
+At 15.21 s or 15.210001 s the window is complete and the detector
+reports the pulse at 15.21 s. The same-time result must hold even
+when the radio starts transmitting before the sampling callback runs.
+
 `Locate` sends reports over the same acoustic path to a collector
 at (150,150) m. The offline solver uses only reports received there
 and the configured array geometry. It searches both horizontal axes
@@ -281,3 +288,7 @@ interoperability. The measurements cover link timing and frame counts.
 They do not estimate electrical energy or perform species classification.
 
 See the [offline algorithm comparisons](pilots.md) for U31–U33 clock correction, receiver energy and relay choices on these captures.
+
+For over-the-air clock, wake, reservation and routing controls, run the
+[live acoustic trials](live.md). The [observatory](../autonomousobservatory/README.md)
+uses the clock exchange to decide whether the vehicle can offload.

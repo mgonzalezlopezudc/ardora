@@ -7,6 +7,9 @@ Use a device specification for a sensitivity case and an independent
 series for evaluation. Never infer ocean link accuracy from transport
 of a temperature series.
 
+The [Phase 1 stabilisation report](../../audit/ocean/stabilisation.md)
+covers the review, new failure cases and verification of the pilots.
+
 ## Starting experiments
 
 | Package | First controlled comparison | Gate for a larger model |
@@ -28,27 +31,28 @@ second transport model. They cannot establish control airtime or feedback
 causality. Use independent run directories and retain seeds and library
 hashes. See the [audit](../../audit/ocean/README.md) for completed gates.
 
-## First results and remaining work
+## Results and qualification limits
 
-* **U31–U33.** The [clock, reservation and routing replays](../../showcases/oceanaccess/pilots.md)
-  reduce moving clock error from 2.846 ms to 62 µs in magnitude, recover
-  two colliding offers at higher receiver energy, and distinguish a sink
-  rank escape from a stalled depth policy. One timestamp is reconstructed.
-  Live MU-Sync, R-MAC, UWAN-MAC, VAPR and energy-aware DBR still require
-  on-air control and independent protocol checks.
-* **U34.** The [recorded phase check](../../audit/ocean/modems.md)
-  failed in 26 later Red 1 windows. Evaluate shorter tracking intervals
-  on fresh records before using the correction in a receiver.
-* **U35–U37.** [Buoy geometry, neighbor replay and two new units](../../showcases/livingocean/PROGRAMME.md)
-  exercise ambiguity, age and wrong-port rejection. Add moving anchors,
-  wireless neighbor traffic and simultaneous instrument channels next.
-* **U38.** The [docking trials](../../showcases/oceantransfer/README.md#how-much-berth-time-buys-a-survey)
-  separate 4.85 s and 4.86 s contact limits. Replace ideal contact and
-  charging parameters with measured curves before estimating endurance.
-* **U39.** The [CoAP adapter](../../showcases/livingocean/management.md)
-  replays selected requests. Object definitions, network transactions
-  and ISO conformance remain open.
+* **U31–U33.** The [offline comparisons](../../showcases/oceanaccess/pilots.md)
+  isolate clock, listening and routing calculations. The [live trials](../../showcases/oceanaccess/live.md)
+  add clock probes, wake announcements, reservations, data acknowledgements,
+  rank advertisements and battery-dependent forwarding. These are selected
+  mechanisms with bounded traffic. Full protocol state machines, general
+  mobility and interoperability remain open.
+* **U34.** The [original phase check](../../audit/ocean/modems.md)
+  failed in 26 later Red 1 windows. The [shorter tracking experiment](../../audit/ocean/physical.md)
+  passed two fresh recordings. The separate synthetic waveform fit and
+  radio energy integration do not establish modem performance at sea.
+* **U35–U37 and U39.** The [cooperative experiments](../../showcases/cooperativesensing/README.md)
+  cover a moving anchor, ambiguous geometry, neighbour interpolation during
+  acoustic loss, concurrent channels, unit mismatch and a networked CoAP
+  bridge. The CoAP subset does not establish ISO object conformance.
+* **U38.** The [berth controls](../../showcases/oceantransfer/README.md#how-much-berth-time-buys-a-survey)
+  separate 4.85 s and 4.86 s contact limits. The [observatory](../../showcases/autonomousobservatory/README.md)
+  checks seven charging operating points, energy losses, departure,
+  return and reserve endurance. Mechanical contact and battery chemistry
+  still need independent measurements.
 * **U40.** The [array comparison](../../showcases/livingocean/PROGRAMME.md)
-  checks all 192 transmissions at 48 stations for both distinct and
-  overlapping slots. Vary density and randomize starts before estimating
-  deployment capacity.
+  checks 192 transmissions at 48 stations. The [paired observatory study](../../audit/ocean/observatory.md)
+  varies array size, start times and vehicle queue lifetime. The results
+  depend on the surface link, offered load and time of the front.

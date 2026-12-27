@@ -56,6 +56,7 @@ snir_db,per
 %file: probe.cc
 #include <cmath>
 #include <memory>
+#include <random>
 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
@@ -173,12 +174,15 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
                     0.19897000433601875, 0.19897000433601875, 0.6226482973260365,
                     0.5379880530862067, 0, 0, 1, 1e-18};
             const double expected = reference[scenario];
+            // Seed set 42 with two streams gives receiver RNG 1 seed 85.
+            // Its first uniform draw (~0.620374) passes flat but fails faded.
+            const double draw = std::mt19937(42 * 2 + 1)() / 4294967296.0;
             if (!shouldCommit() || std::string(packet->getName()) != "wanted" ||
                 time->getStartTime() != wantedStart() || time->getEndTime() != wantedEnd() || simTime() != wantedEnd() ||
                 !std::isfinite(per->getPacketErrorRate()) || std::abs(per->getPacketErrorRate() - expected) > (scenario == TINY_BANDS ? 1e-30 : 1e-10) ||
                 packet->getDataLength() != b(40) ||
-                packet->hasBitError() == receptionSuccessful)
-                throw cRuntimeError("Unexpected imported PER packet result");
+                receptionSuccessful != (draw >= expected) || packet->hasBitError() == receptionSuccessful)
+                throw cRuntimeError("Unexpected imported PER packet result in case %d (reference draw %g, PER %g)", scenario, draw, expected);
             const double snir = packet->getTag<SnirInd>()->getAverageSnir();
             const double expectedSnir = overlap() ? 0.2 * 40 + 0.8 * (40.0 / 81) :
                     scenario == ONE_BANDS ? 0.4 : scenario == ZERO_BANDS ? 400 : wantedPowerPicowatts();
@@ -220,9 +224,7 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
                 const auto before = draws();
                 receptionSuccessful = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
                 const bool reread = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
-                if (receptionSuccessful != reread || draws() != before ||
-                    ((scenario < FLAT_STANDARD || scenario >= ZERO_BANDS) && !overlap() &&
-                     receptionSuccessful != (scenario != ONE_PER && scenario != ONE_BANDS)))
+                if (receptionSuccessful != reread || draws() != before)
                     throw cRuntimeError("Imported PER completion was not cached");
             }
         }

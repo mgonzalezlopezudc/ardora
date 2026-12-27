@@ -14,6 +14,25 @@ import numpy as np
 from scipy.io import netcdf_file
 
 
+def read_values(variable):
+    """Apply validity metadata in the file's units before axis normalization."""
+    values = variable[:].astype(float)
+    for key in ("_FillValue", "missing_value"):
+        if hasattr(variable, key):
+            values[np.isin(values, getattr(variable, key))] = np.nan
+    if hasattr(variable, "valid_range"):
+        if hasattr(variable, "valid_min") or hasattr(variable, "valid_max"):
+            raise ValueError("Conflicting validity bounds")
+        bounds = np.asarray(variable.valid_range, dtype=float)
+    else:
+        bounds = np.asarray([getattr(variable, "valid_min", -math.inf),
+                             getattr(variable, "valid_max", math.inf)], dtype=float)
+    if bounds.shape != (2,) or not bounds[0] <= bounds[1]:
+        raise ValueError("Expected ordered lower and upper bounds")
+    values[(values < bounds[0]) | (values > bounds[1])] = np.nan
+    return values
+
+
 def read_grid(path):
     """Return axes in seconds, depth (positive down), north and east metres."""
     with netcdf_file(path, mmap=False) as ds:
@@ -23,10 +42,7 @@ def read_grid(path):
         if (data.dimensions != ("time", "depth", "y", "x") or data.units != b"degree_Celsius"
                 or data.standard_name != b"sea_water_temperature"):
             raise ValueError("Expected sea_water_temperature(time,depth,y,x) in Celsius")
-        values = data[:].astype(float)
-        for key in ("_FillValue", "missing_value"):
-            if hasattr(data, key):
-                values[np.isin(values, getattr(data, key))] = np.nan
+        values = read_values(data)
         axes = []
         for index, name in enumerate(data.dimensions):
             coord = ds.variables[name]
@@ -40,8 +56,8 @@ def read_grid(path):
                     raise ValueError("Specify a UTC epoch")
             elif coord.units != b"m":
                 raise ValueError("Local coordinates must use metres")
-            axis = coord[:].astype(float)
-            if any(hasattr(coord, key) and np.isin(axis, getattr(coord, key)).any() for key in ("_FillValue", "missing_value")):
+            axis = read_values(coord)
+            if not np.isfinite(axis).all():
                 raise ValueError("Missing axis coordinate")
             if name == "depth":
                 if coord.positive not in (b"up", b"down"):
@@ -51,7 +67,7 @@ def read_grid(path):
             if len(axis) > 1 and axis[0] > axis[-1]:
                 axis = axis[::-1]
                 values = np.flip(values, axis=index)
-            if not len(axis) or not np.isfinite(axis).all() or np.any(np.diff(axis) <= 0):
+            if not len(axis) or np.any(np.diff(axis) <= 0):
                 raise ValueError("Expected finite monotonic coordinates")
             axes.append(axis)
         for var in (data, *(ds.variables[k] for k in data.dimensions)):

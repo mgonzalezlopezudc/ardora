@@ -17,6 +17,16 @@ class OceanSensor : public MarineObservationSource
 {
   protected:
     simtime_t lastSample, deadline, interval, slow, nextRegular, pendingInterval;
+    // A propagation delay or restart may fall between wire timestamp ticks.
+    // Acquire on the next representable instant, never before the requested time.
+    static simtime_t acquisitionTime(simtime_t requested)
+    {
+        if (SimTime::getScaleExp() >= SIMTIME_NS)
+            return requested;
+        auto tick = requested.trunc(SIMTIME_NS);
+        return tick == requested ? tick : tick + SimTime(1, SIMTIME_NS);
+    }
+
     double arrival = INFINITY;
     double responseValue = 0;
     double previousReading = 0;
@@ -84,7 +94,7 @@ class OceanSensor : public MarineObservationSource
         listener = L3AddressResolver().resolve(par("alertDestination"));
         // Lifecycle restart resumes at the next available tick. The sensor retains its state.
         if (nextRegular < simTime())
-            nextRegular = simTime();
+            nextRegular = simTime() <= deadline ? acquisitionTime(simTime()) : simTime();
         MarineObservationSource::handleStartOperation(operation);
     }
 
@@ -174,8 +184,11 @@ class OceanSensor : public MarineObservationSource
                 lastAlert = request.id;
                 if (simTime() < nextRegular && delay < nextRegular - simTime() && delay <= deadline - simTime() &&
                     (!sendTimer->isScheduled() || sendTimer->getArrivalTime() == nextRegular)) {
-                    rescheduleAt(simTime() + delay, sendTimer);
-                    emit(registerSignal("extraSampleAt"), simTime() + delay);
+                    auto extra = acquisitionTime(simTime() + delay);
+                    if (extra >= nextRegular)
+                        return;
+                    rescheduleAt(extra, sendTimer);
+                    emit(registerSignal("extraSampleAt"), extra);
                     alerts++;
                 }
             }

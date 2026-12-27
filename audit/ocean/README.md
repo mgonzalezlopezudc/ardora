@@ -1,5 +1,12 @@
 # Underwater programme audit and qualification
 
+The [Phase 1 follow-up](stabilisation.md) covers U17–U40 on top of
+`d8d0d3d7`. For phases 2–5, read the [live network trials](../../showcases/oceanaccess/live.md),
+[physical evidence](physical.md), [cooperative sensing trials](../../showcases/cooperativesensing/README.md)
+and [integrated study](observatory.md).
+
+The original review below retains the earlier build hashes.
+
 The review targets the U17–U30 worktree over a10da33c, including untracked
 sources and fixtures. Compare against the [requirements and original
 controls](../../plan/pending/maritime-u17-u30.md). Separate synthetic

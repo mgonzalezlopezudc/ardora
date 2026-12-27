@@ -46,14 +46,8 @@ class OceanEstimate : public cSimpleModule, public cListener
             return;
         const auto& bytes = data->getBytes();
         auto offset = MarineObservationCodec::HEADER_BYTES;
-        if (!MarineNumericReading::isValid(bytes.data() + offset, bytes.size() - offset))
-            return;
-        uint64_t bits = 0;
-        for (size_t i = offset + 10; i < bytes.size(); ++i)
-            bits = bits << 8 | bytes[i];
-        double reading;
-        std::memcpy(&reading, &bits, sizeof(reading));
-        latest.accept(created.raw(), reading);
+        if (auto reading = MarineNumericReading::decodeValue(bytes.data() + offset, bytes.size() - offset))
+            latest.accept(created.raw(), *reading);
     }
 
     virtual void refreshDisplay() const override

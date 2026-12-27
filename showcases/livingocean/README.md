@@ -141,7 +141,12 @@ it returns to four seconds. Between those limits it retains the last
 interval. Hysteresis shows this at 13 and 14 s. Pulse lasts one second.
 Two stations miss it between acquisitions. Constant checks a zero-error map.
 Alert sends one 12 B message when station 1 observes the rise. Station 2
-adds a sample at 12.176666667 s and keeps the 15 s sample. NoAlert
+adds a sample at 12.176666667 s and keeps the 15 s sample. If a
+propagation delay puts the requested acquisition between whole
+nanoseconds, the sensor samples at the next whole nanosecond. This
+also applies when restarting after a missed sample. If the rounded
+alert coincides with the regular sample, the station takes only the
+regular sample. NoAlert
 removes that message. EarlyAlert uses the buoy to send the same ID twice.
 Only one extra measurement at 3 s falls between 0 and 5 s.
 
@@ -215,6 +220,9 @@ Depth is normalized to positive down. The acoustic link's synthetic
 150 m depth has no bearing on the instrument's geographic depth.
 
 For another local grid use `python3 field.py grid.nc samples.csv --depth-north-east 2 0 0 --period 1 --stop 40 --tau 2`.
+The importer masks declared missing values and temperatures outside
+the inclusive `valid_range` or `valid_min` and `valid_max` bounds.
+It rejects invalid coordinates and conflicting bounds.
 Multilinear interpolation requires valid nonzero-weight corners and
 never extrapolates. An unavailable attempt goes into the JSON sidecar
 and consumes the configured per-attempt energy. The first valid reading

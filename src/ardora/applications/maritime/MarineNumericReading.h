@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <optional>
 
 #include "inet/common/packet/chunk/BytesChunk.h"
 
@@ -46,7 +47,8 @@ class MarineNumericReading
     static Ptr<const BytesChunk> encode(uint64_t sampleSequence, double value, uint8_t unit = CELSIUS)
     {
         static_assert(sizeof(double) == sizeof(uint64_t) && std::numeric_limits<double>::is_iec559);
-        ASSERT(std::isfinite(value));
+        if (!std::isfinite(value) || unit < CELSIUS || unit > CHLOROPHYLL_UG_PER_L)
+            throw cRuntimeError("Expected a finite reading with a supported numeric unit");
         if (value == 0)
             value = 0; // Canonical positive zero.
         uint64_t bits;
@@ -63,15 +65,24 @@ class MarineNumericReading
     }
 
     /** Require the exact version, unit and length and a canonical finite value. */
-    static bool isValid(const uint8_t *bytes, size_t length, uint8_t unit = CELSIUS)
+    static std::optional<double> decodeValue(const uint8_t *bytes, size_t length, uint8_t unit = CELSIUS)
     {
-        if (length != BYTES || bytes[0] != 1 || bytes[1] != unit || unit < CELSIUS || unit > CHLOROPHYLL_UG_PER_L)
-            return false;
+        if (!bytes || length != BYTES || bytes[0] != 1 || bytes[1] != unit || unit < CELSIUS || unit > CHLOROPHYLL_UG_PER_L)
+            return std::nullopt;
         uint64_t bits = 0;
         for (int i = 10; i < BYTES; ++i)
             bits = (bits << 8) | bytes[i];
         // All-ones exponent represents a NaN or infinity.
-        return ((bits >> 52) & 0x7ff) != 0x7ff && bits != UINT64_C(0x8000000000000000);
+        if (((bits >> 52) & 0x7ff) == 0x7ff || bits == UINT64_C(0x8000000000000000))
+            return std::nullopt;
+        double value;
+        std::memcpy(&value, &bits, sizeof(value));
+        return value;
+    }
+
+    static bool isValid(const uint8_t *bytes, size_t length, uint8_t unit = CELSIUS)
+    {
+        return decodeValue(bytes, length, unit).has_value();
     }
 };
 

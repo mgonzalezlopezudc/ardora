@@ -1,0 +1,72 @@
+%description:
+A surveyor leaves the optical beam after sending segments 0 and 1.
+Induction probes fail and neither acoustic segment reaches the logger.
+The same route regains optical contact at 8 s. Only the longer lifetime
+allows the sender to resume the object after its feedback timeout.
+
+%extraargs: -c Blackout -r 0..1
+%postrun-command: python3 verify.py
+
+%file: return.trace
+0 0 0 -5 3 0 0 -5 5 9 1 -5 6 9 1 -5 8 0 0 -5 20 0 0 -5
+
+%inifile: omnetpp.ini
+include ../../../../showcases/oceantransfer/omnetpp.ini
+
+[Config Blackout]
+extends = Handover
+abstract = false
+*.surveyor.mobility.traceFile = "return.trace"
+*.logger.wlan[1].radio.receiver.analogModel.defaultSensitivity = 20dBm
+**.app[0].maximumAge = ${age=6s,18s}
+output-scalar-file = "results/run-${runnumber}.sca"
+output-vector-file = "results/run-${runnumber}.vec"
+
+%file: verify.py
+from decimal import Decimal
+from pathlib import Path
+
+
+def check(actual, expected):
+    if actual != expected:
+        raise ValueError(f"{actual!r} differs from {expected!r}")
+
+
+for run in (0, 1):
+    path = Path("results") / f"run-{run}"
+    scalars, vectors, ids = {}, {}, {}
+    for line in path.with_suffix(".sca").read_text().splitlines():
+        if line.startswith("scalar "):
+            _, module, key, value = line.split(maxsplit=3)
+            if " " not in value:
+                scalars[module, key] = float(value)
+    for line in path.with_suffix(".vec").read_text().splitlines():
+        if line.startswith("vector "):
+            _, index, module, key, *_ = line.split()
+            ids[index] = vectors[module, key] = []
+        elif line and line[0].isdigit():
+            index, _, time, value = line.split()
+            ids[index].append((Decimal(time), Decimal(value)))
+
+    sender = "TransferSurvey.surveyor.app[0]"
+    receiver = "TransferSurvey.logger.app[0]"
+    def values(module, name):
+        return [value for _, value in vectors[module, name + ":vector"]]
+
+    frames = "sentDownPk:vector(packetBytes)"
+    check(vectors["TransferSurvey.surveyor.wlan[1].mac", frames],
+          [(Decimal("5.129144176"), 268), (Decimal("5.529144176"), 188)])
+    check(vectors["TransferSurvey.surveyor.wlan[2].mac", frames], [(Decimal("5.109144176"), 59)])
+    for index in (1, 2):
+        check(vectors[f"TransferSurvey.logger.wlan[{index}].mac", frames], [])
+    check(values(sender, "bearerSelected"), [0, 1, 0, 0] if run else [0, 1])
+    check(values(sender, "segmentSent"), [0, 1, 2, 3, 3, 2] if run else [0, 1, 2, 3])
+    check(values(receiver, "segmentReceived"), [0, 1, 3, 2] if run else [0, 1])
+    check(values(sender, "progress"), [2, 3, 4] if run else [2])
+    check(scalars[sender, "probes"], 5 if run else 3)
+    check(scalars[sender, "expired"], 1 - run)
+    check(scalars[receiver, "expiredIncomplete"], 1 - run)
+    check(scalars[sender, "timeouts"], run)
+    check(scalars[sender, "confirmed"], run)
+    check(values(receiver, "deliveredOctet"), list(b"0123456789ABCDEFGHIJ" * 30) * run)
+    check(vectors[receiver, "objectReceived:vector(packetBytes)"], [(Decimal("12.836024484"), 600)] * run)

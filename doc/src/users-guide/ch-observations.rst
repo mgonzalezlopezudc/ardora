@@ -459,3 +459,8 @@ printed output directory. Both 48-station runs send 192 reports. With
 only 24 slots assigned to stations, pairs overlap at the buoy and no
 readings reach shore. Check the transmission vectors before attributing
 a missing reading to a silent sensor.
+
+For a complete return path, follow the
+:doc:`autonomous observatory </showcases/autonomousobservatory/doc/index>`.
+Compare the report that triggers a coastal warning with the copy sent
+back through the buoy to the seabed station.

@@ -255,3 +255,21 @@ replacing any baseline. Machine timing and absolute paths stay out of
 the mode comparison. The [measured Doppler study](../../audit/ocean/modems.md)
 and [MIoT comparisons](../../audit/ocean/transfer.md) use additional
 data or libraries and run separately.
+
+The environment record also includes Python, NumPy and SciPy versions.
+The `ocean_inputs` hashes cover scenario, analysis and data files in the
+programme directories, including inherited optical, docking and IoT
+inputs. The runner rechecks these hashes at completion. Use a fresh
+directory outside the source tree. The inventory includes local
+untracked inputs and excludes documentation and capture media.
+The summary checks case membership before comparing modes. See the
+[Phase 1 review](../../audit/ocean/stabilisation.md) for negative controls.
+
+The same suite runs the [live underwater network](../../showcases/oceanaccess/live.md),
+[cooperative sensing](../../showcases/cooperativesensing/README.md), the
+[synthetic modem fit](../../audit/ocean/physical.md) and twelve
+[observatory controls](../../showcases/autonomousobservatory/README.md).
+The release/debug comparison includes the fitted curve, radio-state check,
+wire submissions, estimates, alarms and energy accounting. The larger
+[paired study](../../audit/ocean/observatory.md) and the two measured channel
+files are opt-in. The CI controls require no downloads of field recordings.

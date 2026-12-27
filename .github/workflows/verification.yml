@@ -397,7 +397,8 @@ jobs:
                     tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test
                     tests/unit/OceanMeasurement_1.test tests/unit/AcousticPerTable_1.test
                     tests/protocol/oceanaccess/OceanAccess.test tests/protocol/oceanaccess/OceanControl.test
-                    tests/module/OceanTransfer_1.test tests/protocol/janus/JanusEnvironmentalRequest.test
+                    tests/module/OceanTransfer_1.test tests/module/OceanTransferBlackout.test
+                    tests/protocol/janus/JanusEnvironmentalRequest.test
                     tests/module/ImportedAcousticPer_1.test tests/module/AcousticTwoBandInvalidLength.test
                     tests/protocol/maritime/MarineVdeTerGateway.test)
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}" 2>&1 | tee "$RUNNER_TEMP/focused.log"

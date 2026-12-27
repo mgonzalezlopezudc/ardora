@@ -128,6 +128,26 @@ deliberately clears local progress on a bearer change. Data uses port 5000
 and probe echoes use 5001. This profile assumes trusted peers, a shared
 time base and one transfer at a time on the modem.
 
+## Recover after a blackout
+
+Run `MODE=release tests/run-test tests/module/OceanTransferBlackout.test`
+from an activated checkout. The surveyor sends indices 0 and 1 optically,
+then leaves the beam. Optical and induction probes go unanswered. Both
+acoustic segments are transmitted, but the logger's acoustic sensitivity
+is deliberately too high for reception. The surveyor returns to optical
+range by 8 s.
+
+| Maximum age from creation at 1 s | Logger outcome |
+|---|---|
+| 6 s | Both ends expire the partial object at 7 s. No later retry delivers it. |
+| 18 s | The retry sends index 3 first, learns that 2 is missing and supplies it. The logger delivers the 600 bytes once at 12.836024484 s. |
+
+A repeated progress bitmap with no new segments leaves the sender's
+feedback timer running. A verified completion still ends the transfer
+when its bitmap equals the previous progress report. The
+[scripted peer](../../tests/module/OceanTransfer_1.test) tests both
+cases in one generation.
+
 ## Compare the bearers
 
 [The turn](turn.trace) uses seconds and local x, y, z metres, positive

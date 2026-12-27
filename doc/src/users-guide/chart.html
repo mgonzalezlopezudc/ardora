@@ -3,11 +3,11 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Radio propagation over the sea" href="horizon.html"><link rel="prev" title="Received power and packet reception" href="reception.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="3. Choosing a communication medium" href="at-sea.html"><link rel="prev" title="1. A network at sea" href="network-at-sea.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Vessel motion and position reports - ARDORA documentation</title>
+        <title>2. Understanding motion and geography - ARDORA documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -229,34 +229,81 @@
   
   
 </a><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
-<li class="toctree-l1"><a class="reference internal" href="at-sea.html">Communication above and below the waterline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
-</ul>
-<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+  <p class="caption" role="heading"><span class="caption-text">Part I — The maritime environment</span></p>
 <ul class="current">
-<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">Maritime networks</a><input aria-label="Toggle navigation of Maritime networks" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="reception.html">Received power and packet reception</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Vessel motion and position reports</a></li>
-<li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Automatic Identification System (AIS)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="maritime-services.html">When can the ship clear a warning?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater vehicle motion, access and routing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">Relay timers in depth-based routing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">JANUS acoustic signalling and channel access</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant networking and the Bundle Protocol</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
-<li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
-<li class="toctree-l2"><a class="reference internal" href="measured-links.html">What does a field comparison establish?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network-at-sea.html">1. A network at sea</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">2. Understanding motion and geography</a></li>
+<li class="toctree-l1"><a class="reference internal" href="at-sea.html">3. Choosing a communication medium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-maritime.html">4. Our first maritime network</a></li>
 </ul>
-</li>
+<p class="caption" role="heading"><span class="caption-text">Part II — Radio communications at sea</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="reception.html">5. Radio propagation over the sea</a></li>
+<li class="toctree-l1"><a class="reference internal" href="horizon.html">6. Antenna height, diffraction and the radio horizon</a></li>
+<li class="toctree-l1"><a class="reference internal" href="radio-services.html">7. Maritime radio services and spectrum organization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-ais.html">8. The Automatic Identification System (AIS)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ais-access.html">9. Sharing the AIS channel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-vdes.html">10. The VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="satellite.html">11. Maritime satellite communications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="maritime-services.html">12. Maritime information services and navigational warnings</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part III — The underwater communication channel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="water-column.html">13. The physical properties of seawater</a></li>
+<li class="toctree-l1"><a class="reference internal" href="acoustic-loss.html">14. Underwater acoustic propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multipath.html">15. Refraction, reflection and multipath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ocean-noise.html">16. Ambient noise and interference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-acoustic.html">17. Acoustic modems and packet reception</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optical.html">18. Underwater optical communications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hybrid.html">19. Choosing between acoustic and optical links</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel-models.html">20. Measured channels and propagation models</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IV — Underwater networking</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="sharing.html">21. The consequences of long propagation delays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="carrier-sensing.html">22. Random access and carrier sensing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scheduled-access.html">23. Reservation protocols and scheduled access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-janus.html">24. JANUS and underwater interoperability</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">25. Underwater network architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relay-timing.html">26. Flooding and depth-based routing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geographic-routing.html">27. Geographic and link-aware routing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reliability.html">28. Reliability, retransmissions and energy consumption</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part V — Localization, mobility and autonomous vehicles</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ch-underwater.html">29. Underwater positioning and navigation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ranging.html">30. Acoustic ranging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">31. Localization from multiple measurements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fusion.html">32. Dead reckoning and sensor fusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vehicle-motion.html">33. Vehicle motion and environmental disturbances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survey.html">34. Autonomous survey missions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cooperation.html">35. Cooperation between underwater vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docking.html">36. Energy management, rendezvous and docking</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part VI — Connecting the underwater and surface networks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ch-observations.html">37. Surface gateways and protocol interworking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="representation.html">38. Marine observations and their representation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contacts.html">39. Intermittent connectivity and store-carry-forward communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-bundles.html">40. Delay-tolerant networking and the Bundle Protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scheduling.html">41. Scheduling contacts and selecting routes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="selection.html">42. Selecting among multiple communication technologies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="freshness.html">43. Information freshness and observation quality</a></li>
+<li class="toctree-l1"><a class="reference internal" href="confirmation.html">44. End-to-end reliability and delivery confirmation</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part VII — Designing and evaluating maritime networks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="fidelity.html">45. Choosing the appropriate level of model fidelity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="controlled-experiments.html">46. Designing controlled simulation experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measured-links.html">47. Comparing simulation results with field measurements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Experiments and research</span></p>
 <ul>
@@ -264,8 +311,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Three labs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/reef.html">Listening to the reef</a></li>
@@ -278,7 +325,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From chart positions to a vessel track</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">How does vessel motion become an AIS position report?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Can a second path weaken a maritime radio signal?</a></li>
@@ -293,7 +340,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When does an AIS report change a vessel’s course?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
@@ -304,7 +351,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Can four VDES services share one harbour?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -316,14 +363,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From a BELLHOP ray trace to a packet arrival</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Why can two periodic senders lose every reading?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Can a common clock prevent an underwater collision?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">When does reserving an acoustic channel help?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">When should a second underwater relay stay silent?</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">Why can a better position fix stop forwarding?</a><input aria-label="Toggle navigation of Why can a better position fix stop forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">Why can a better position fix stop forwarding?</a><input aria-label="Toggle navigation of Why can a better position fix stop forwarding?" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
@@ -332,7 +380,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
@@ -342,7 +390,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">How long does a JANUS signal spend in the water?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">When can two listening JANUS senders collide?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Measuring motion from the spacing of JANUS arrivals</a></li>
@@ -350,13 +398,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">How long must a JANUS decoder stay awake?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Can a vessel carry a bundle between disconnected contacts?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">How does a bundle cross a short TCP connection?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Which parts of a bundle change at a relay?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Where does a coastal observatory lose time?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Checking an imported channel at the gateway</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">When does a JANUS message become an observation?</a></li>
@@ -372,7 +420,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
@@ -381,14 +429,14 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development and migration</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES station architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radio and navigation architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Maritime visualization in 2D and 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation and bundle delivery architecture</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/contribute.html">Contribute a change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/requirement/scope.html">What a maritime model must preserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/design/architecture.html">Who owns an event?</a></li>
@@ -408,7 +456,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/autonomy-and-energy.html">Autonomy and energy</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">Connecting the two AIS listening paths</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Renaming an AIS shore station</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">Mapping ASM channel occupancy to receiving radios</a></li>
@@ -603,17 +651,22 @@
           <span>Back to top</span>
         </a>
         <article role="main" id="furo-main-content">
-          <section id="vessel-motion-and-position-reports">
-<h1>Vessel motion and position reports<a class="headerlink" href="#vessel-motion-and-position-reports" title="Link to this heading">¶</a></h1>
+          <section id="understanding-motion-and-geography">
+<span id="vessel-motion-and-position-reports"></span><h1>2. Understanding motion and geography<a class="headerlink" href="#understanding-motion-and-geography" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/chart.webp"><img alt="A ferry leaves a stone quay as a tidal stream sweeps across its course." class="chapter-art" src="../../../_images/chart.webp" style="width: 100%;" />
 </a>
-<p>The ferry’s bow points due north as it leaves its berth. Half a minute
-later the coast station puts it 90 m east of the line you drew from the
-berth. You check the compass. Still north.</p>
-<p>The compass and the station can both be right. Before adjusting either
-instrument, draw a second arrow for the water moving past the quay. You’ll
-need both arrows to predict where the ferry will be when the next report
-arrives.</p>
+<p>Mark the ferry’s <strong>berth</strong>, the place where it ties up, on a map.
+Draw a line due north from that point. As the ferry sets off, its
+<strong>bow</strong>, the front of the vessel, points along the line.
+Thirty seconds later a station on the coast plots the ferry 90 m east
+of it. The compass still reads north.</p>
+<p>A <strong>nautical chart</strong> is a map for navigation. Its fixed features, such
+as the edge of the dock or <strong>quay</strong>, give us a reference for motion
+over the ground. The ferry also moves relative to the water. In a
+<strong>tidal stream</strong> the water itself moves relative to the quay as the
+tide rises or falls. Try drawing both movements on the same chart.
+Should the coast station predict the next position from the direction
+the bow points, or from the movement it sees on the chart?</p>
 <section id="two-ways-to-measure-motion">
 <h2>Two ways to measure motion<a class="headerlink" href="#two-ways-to-measure-motion" title="Link to this heading">¶</a></h2>
 <p>Suppose the ferry makes 4 m/s north <strong>through the water</strong>. A tidal
@@ -662,6 +715,11 @@ a survey line faces the same problem when it turns around.</p>
 of fixes gives a <strong>track</strong>. A nautical chart places the track in the
 context of the coast, water depths and fixed landmarks. Start by
 checking the coordinates and the time attached to each fix.</p>
+<p>Latitude describes angular position north or south of the equator.
+Longitude describes angular position east or west of the reference
+meridian. Neither coordinate alone is a distance in metres. The distance
+represented by a longitude change also depends on latitude, as the next
+example shows.</p>
 <p>For example, the <a class="reference internal" href="../../../showcases/ais/chart/doc/index.html"><span class="doc">chart exercise</span></a>
 starts off A Coruña near latitude 43.45° north. In 180 s the cargo
 ship’s latitude increases by 0.005° and its longitude decreases by
@@ -682,12 +740,47 @@ fixes give a mean velocity with magnitude 5.44 m/s, or 10.6 knots.</p></li>
 </ul>
 <p>The distance between fixes is a lower bound on distance travelled.
 The ship might have turned between them. Use a geographic model for
-a long voyage. For an acoustic hop, add the vertical separation as
-you did in <a class="reference internal" href="at-sea.html"><span class="doc">Communication above and below the waterline</span></a>. In either case, check which way the axes
-point before interpreting an arrow on a screen.</p>
+a long voyage. For an underwater link, the horizontal distance is only part of the
+separation. Check which way the axes point before interpreting an arrow
+on a screen.</p>
+</section>
+<section id="how-much-water-lies-beneath-the-vehicle">
+<h2>How much water lies beneath the vehicle?<a class="headerlink" href="#how-much-water-lies-beneath-the-vehicle" title="Link to this heading">¶</a></h2>
+<p>The survey vehicle must stay above the seabed while it moves between
+instruments. A chart position tells us where to look for the bottom,
+but it does not by itself tell us how much water lies below the vehicle.
+Draw a vertical cross-section with the surface at zero and the vertical
+axis pointing upward. Put the vehicle at −15 m and the seabed directly
+below it at −40 m. How far below the vehicle is the bottom at that point?</p>
+<p><strong>Depth</strong> is measured downward from a stated surface. <strong>Elevation</strong> is
+measured upward from a stated reference level, or <strong>datum</strong>. With the
+same datum and units for both positions, the vertical clearance below
+the vehicle is its elevation minus the seabed elevation. For this
+example the clearance is −15 − (−40) = <strong>25 m</strong>. The bottom depth is
+40 m and the vehicle depth is 15 m, so subtracting the depths in the
+opposite order gives the same answer.</p>
+<p>Now hold the vehicle at 15 m depth while the bottom rises to 20 m depth.
+Its elevation is still −15 m, but the bottom elevation is −20 m and
+clearance falls to <strong>5 m</strong>. A route that holds depth constant does not
+hold clearance constant. Conversely, to keep 25 m clearance over this
+shallower bottom, the vehicle would need to be at 5 m above the surface.
+That target is impossible for a submerged vehicle. A controller needs
+another route or a smaller clearance target.</p>
+<p>The example assumes a flat, stationary surface and bottom values at the
+vehicle’s horizontal position. Real chart depths and water levels may use
+different reference levels. Convert both to one datum before subtracting,
+and account for uncertainty and changes in water level when making an
+operational clearance decision. The local survey coordinate convention
+in <a class="reference internal" href="ch-underwater.html"><span class="doc">29. Underwater positioning and navigation</span></a> uses height increasing upward. <strong>Bathymetry</strong> describes
+the shape of the seabed. A simulated bottom can be synthetic or come
+from a survey. Check the source before applying the result to a site.</p>
 </section>
 <section id="what-if-the-next-report-goes-missing">
 <h2>What if the next report goes missing?<a class="headerlink" href="#what-if-the-next-report-goes-missing" title="Link to this heading">¶</a></h2>
+<p>Between fixes a display can either leave the last position in place or
+estimate a new one. The latter is a prediction, not another measurement.
+Its usefulness depends on how closely the assumed motion matches the
+vessel’s actual manoeuvres.</p>
 <p>Return to the ferry. A tracker receives the fix at 30 s and predicts
 another 90 m east and 120 m north over the next 30 s. If the ferry
 continues as before, the prediction is exact in this example. If it
@@ -720,8 +813,38 @@ course. It cannot tell the tracker that the ferry turned.</p>
 At one instant mark the last fix, the predicted position and the
 simulated position. The distance from the fix to the ship measures
 displacement. The distance from the prediction to the ship measures
-tracking error. To investigate a gap that starts as the ferry leaves
-port, estimate the <a class="reference internal" href="horizon.html"><span class="doc">radio horizon</span></a>.</p>
+tracking error. The showcase gives commands and a recorded run for both
+cases. In that run the outage produces 159 predictions in 300 samples,
+compared with 299 in the reliable case. A low mean error among available
+predictions does not describe the missing positions. If your counts
+differ, check the selected configuration, run number, matching navigation
+trace and warm-up interval before interpreting the result. A missed report
+can have several causes, including the transmitter being offline or a
+failed radio path. The counts alone do not identify which occurred.</p>
+</section>
+<section id="check-your-understanding">
+<h2>Check your understanding<a class="headerlink" href="#check-your-understanding" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Calculate.</strong> The ferry keeps its 4 m/s northward velocity through
+water, but the eastward current drops to 1 m/s for 30 s. Plot both
+arrows and calculate the ground displacement. The check is 120 m north,
+30 m east and about 124 m along a course of 014°.</p></li>
+<li><p><strong>Reason.</strong> A vehicle is at elevation −12 m and the bottom is at
+elevation −32 m, both relative to the same surface. What is its
+clearance? If the bottom rises by 7 m and the vehicle holds elevation,
+clearance falls from 20 m to 13 m. A different datum
+for either number would require conversion first.</p></li>
+<li><p><strong>Simulate.</strong> Run <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> and <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> using the
+commands in the <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a>. Compare prediction
+availability as well as error, and identify the reference trace used for
+each case. The recorded outcomes above give a check for run 0, not a
+guarantee for different settings.</p></li>
+</ul>
+<p>You can now use a chart to distinguish a vessel’s heading from its track
+and a cross-section to calculate clearance. In <a class="reference internal" href="at-sea.html"><span class="doc">3. Choosing a communication medium</span></a>, place the
+buoy and instrument at different horizontal and vertical positions, then
+use their separation to compare communication media. To investigate a
+reporting gap as the ferry leaves port, see the <a class="reference internal" href="horizon.html"><span class="doc">radio horizon</span></a>.</p>
 </section>
 </section>
 
@@ -730,23 +853,23 @@ port, estimate the <a class="reference internal" href="horizon.html"><span class
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="horizon.html">
+          <a class="next-page" href="at-sea.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Radio propagation over the sea</div>
+                <div class="title">3. Choosing a communication medium</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="reception.html">
+          <a class="prev-page" href="network-at-sea.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Received power and packet reception</div>
+                <div class="title">1. A network at sea</div>
                 
               </div>
             </a>
@@ -783,11 +906,13 @@ port, estimate the <a class="reference internal" href="horizon.html"><span class
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Vessel motion and position reports</a><ul>
+<li><a class="reference internal" href="#">2. Understanding motion and geography</a><ul>
 <li><a class="reference internal" href="#two-ways-to-measure-motion">Two ways to measure motion</a></li>
 <li><a class="reference internal" href="#read-a-position-from-a-chart">Read a position from a chart</a></li>
+<li><a class="reference internal" href="#how-much-water-lies-beneath-the-vehicle">How much water lies beneath the vehicle?</a></li>
 <li><a class="reference internal" href="#what-if-the-next-report-goes-missing">What if the next report goes missing?</a></li>
 <li><a class="reference internal" href="#tracking-a-vessel-in-ardora">Tracking a vessel in ARDORA</a></li>
+<li><a class="reference internal" href="#check-your-understanding">Check your understanding</a></li>
 </ul>
 </li>
 </ul>

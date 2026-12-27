@@ -1,19 +1,26 @@
-Vessel motion and position reports
-==================================
+.. _vessel-motion-and-position-reports:
+
+2. Understanding motion and geography
+=====================================
 
 .. image:: ../chapter-art/users-guide/chart.webp
    :class: chapter-art
    :width: 100%
    :alt: A ferry leaves a stone quay as a tidal stream sweeps across its course.
 
-The ferry’s bow points due north as it leaves its berth. Half a minute
-later the coast station puts it 90 m east of the line you drew from the
-berth. You check the compass. Still north.
+Mark the ferry’s **berth**, the place where it ties up, on a map.
+Draw a line due north from that point. As the ferry sets off, its
+**bow**, the front of the vessel, points along the line.
+Thirty seconds later a station on the coast plots the ferry 90 m east
+of it. The compass still reads north.
 
-The compass and the station can both be right. Before adjusting either
-instrument, draw a second arrow for the water moving past the quay. You’ll
-need both arrows to predict where the ferry will be when the next report
-arrives.
+A **nautical chart** is a map for navigation. Its fixed features, such
+as the edge of the dock or **quay**, give us a reference for motion
+over the ground. The ferry also moves relative to the water. In a
+**tidal stream** the water itself moves relative to the quay as the
+tide rises or falls. Try drawing both movements on the same chart.
+Should the coast station predict the next position from the direction
+the bow points, or from the movement it sees on the chart?
 
 Two ways to measure motion
 ---------------------------
@@ -66,6 +73,12 @@ of fixes gives a **track**. A nautical chart places the track in the
 context of the coast, water depths and fixed landmarks. Start by
 checking the coordinates and the time attached to each fix.
 
+Latitude describes angular position north or south of the equator.
+Longitude describes angular position east or west of the reference
+meridian. Neither coordinate alone is a distance in metres. The distance
+represented by a longitude change also depends on latitude, as the next
+example shows.
+
 For example, the :doc:`chart exercise </showcases/ais/chart/doc/index>`
 starts off A Coruña near latitude 43.45° north. In 180 s the cargo
 ship's latitude increases by 0.005° and its longitude decreases by
@@ -87,12 +100,52 @@ For a short leg, use about 111 km per degree of latitude and
 
 The distance between fixes is a lower bound on distance travelled.
 The ship might have turned between them. Use a geographic model for
-a long voyage. For an acoustic hop, add the vertical separation as
-you did in :doc:`at-sea`. In either case, check which way the axes
-point before interpreting an arrow on a screen.
+a long voyage. For an underwater link, the horizontal distance is only part of the
+separation. Check which way the axes point before interpreting an arrow
+on a screen.
+
+How much water lies beneath the vehicle?
+----------------------------------------
+
+The survey vehicle must stay above the seabed while it moves between
+instruments. A chart position tells us where to look for the bottom,
+but it does not by itself tell us how much water lies below the vehicle.
+Draw a vertical cross-section with the surface at zero and the vertical
+axis pointing upward. Put the vehicle at −15 m and the seabed directly
+below it at −40 m. How far below the vehicle is the bottom at that point?
+
+**Depth** is measured downward from a stated surface. **Elevation** is
+measured upward from a stated reference level, or **datum**. With the
+same datum and units for both positions, the vertical clearance below
+the vehicle is its elevation minus the seabed elevation. For this
+example the clearance is −15 − (−40) = **25 m**. The bottom depth is
+40 m and the vehicle depth is 15 m, so subtracting the depths in the
+opposite order gives the same answer.
+
+Now hold the vehicle at 15 m depth while the bottom rises to 20 m depth.
+Its elevation is still −15 m, but the bottom elevation is −20 m and
+clearance falls to **5 m**. A route that holds depth constant does not
+hold clearance constant. Conversely, to keep 25 m clearance over this
+shallower bottom, the vehicle would need to be at 5 m above the surface.
+That target is impossible for a submerged vehicle. A controller needs
+another route or a smaller clearance target.
+
+The example assumes a flat, stationary surface and bottom values at the
+vehicle's horizontal position. Real chart depths and water levels may use
+different reference levels. Convert both to one datum before subtracting,
+and account for uncertainty and changes in water level when making an
+operational clearance decision. The local survey coordinate convention
+in :doc:`ch-underwater` uses height increasing upward. **Bathymetry** describes
+the shape of the seabed. A simulated bottom can be synthetic or come
+from a survey. Check the source before applying the result to a site.
 
 What if the next report goes missing?
 --------------------------------------
+
+Between fixes a display can either leave the last position in place or
+estimate a new one. The latter is a prediction, not another measurement.
+Its usefulness depends on how closely the assumed motion matches the
+vessel's actual manoeuvres.
 
 Return to the ferry. A tracker receives the fix at 30 s and predicts
 another 90 m east and 120 m north over the next 30 s. If the ferry
@@ -130,5 +183,37 @@ Compare ``ReliableTracking`` with ``TrackingOutage`` in the
 At one instant mark the last fix, the predicted position and the
 simulated position. The distance from the fix to the ship measures
 displacement. The distance from the prediction to the ship measures
-tracking error. To investigate a gap that starts as the ferry leaves
-port, estimate the :doc:`radio horizon <horizon>`.
+tracking error. The showcase gives commands and a recorded run for both
+cases. In that run the outage produces 159 predictions in 300 samples,
+compared with 299 in the reliable case. A low mean error among available
+predictions does not describe the missing positions. If your counts
+differ, check the selected configuration, run number, matching navigation
+trace and warm-up interval before interpreting the result. A missed report
+can have several causes, including the transmitter being offline or a
+failed radio path. The counts alone do not identify which occurred.
+
+Check your understanding
+------------------------
+
+* **Calculate.** The ferry keeps its 4 m/s northward velocity through
+  water, but the eastward current drops to 1 m/s for 30 s. Plot both
+  arrows and calculate the ground displacement. The check is 120 m north,
+  30 m east and about 124 m along a course of 014°.
+* **Reason.** A vehicle is at elevation −12 m and the bottom is at
+  elevation −32 m, both relative to the same surface. What is its
+  clearance? If the bottom rises by 7 m and the vehicle holds elevation,
+  clearance falls from 20 m to 13 m. A different datum
+  for either number would require conversion first.
+* **Simulate.** Run ``ReliableTracking`` and ``TrackingOutage`` using the
+  commands in the :doc:`tracking showcase
+  </showcases/ais/vesseltracking/doc/index>`. Compare prediction
+  availability as well as error, and identify the reference trace used for
+  each case. The recorded outcomes above give a check for run 0, not a
+  guarantee for different settings.
+
+You can now use a chart to distinguish a vessel's heading from its track
+and a cross-section to calculate clearance. In :doc:`at-sea`, place the
+buoy and instrument at different horizontal and vertical positions, then
+use their separation to compare communication media. To investigate a
+reporting gap as the ferry leaves port, see the :doc:`radio horizon
+<horizon>`.

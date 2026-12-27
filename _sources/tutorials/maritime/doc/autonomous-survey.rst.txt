@@ -4,21 +4,32 @@ Can an autonomous vehicle finish a survey?
 .. image:: ../../../doc/src/chapter-art/photorealistic/beyond-the-planned-route.svg
    :alt: The four planned sampling sites lie along the dashed route. How close did the vehicle actually get?
 
-The survey log says the vehicle reached all four waypoints. In the first
-run, three of those declarations came while the vehicle was still outside
-the sampling radius. The controller acted on the position it had. The
-evaluator knew where the vehicle really was.
+An autonomous underwater vehicle (AUV) must collect samples at four
+planned locations. Each target is a **waypoint**. A sample counts if
+the vehicle is within a specified radius of the target when it declares
+arrival. Who can tell whether it succeeded?
 
-**Keep both tracks.** Compare them when the controller estimates its
-position, steers to a site, shares work with other vehicles and decides
-whether to stop for a charge. What information did it have at each
-decision?
+Draw two tracks. On one, mark the positions available to the controller
+when it decides to sample. On the other, mark the positions recorded by
+the simulator at those same instants. The first track explains the
+vehicle's decisions. The second lets us evaluate them. In one run the
+controller declares four arrivals, yet only one falls inside the
+sampling radius.
+
+We will use the two tracks first to examine navigation errors and then
+to decide how to judge a completed survey. When other vehicles join
+in, keep a separate record of what each could know.
 
 How a small speed error moves a sampling site
 ---------------------------------------------
 
-An autonomous underwater vehicle (AUV) must act on what it can
-estimate. **Dead reckoning** starts from a known position and adds
+A satellite navigation receiver can give the vehicle a position fix
+at the surface. Once submerged, it loses that regular reference.
+Pressure gives an estimate of depth, but many points in the survey
+area share the same depth. To keep track of horizontal motion the
+vehicle must estimate its displacement.
+
+**Dead reckoning** starts from a known position and adds
 the motion estimated since then. A speed error of just 0.1 m/s in
 one direction accumulates to 6 m in a minute. A range measurement
 from a fixed beacon can help correct that drift, but the vehicle
@@ -75,6 +86,13 @@ own configuration. No estimate, assignment or battery carries over.
 1. Can the vehicle correct accumulated drift?
 ---------------------------------------------
 
+Imagine a measured distance of 50 m to a beacon directly at the
+surface. The vehicle knows it is 30 m deep. Its horizontal distance
+from the beacon is then :math:`\sqrt{50^2-30^2}=40` m. Draw that circle
+on a chart. Every point on it satisfies both measurements. A second
+beacon can narrow the possibilities, provided the vehicle accounts
+for motion between replies.
+
 In :ned:`AcousticFusionStudy`, a vehicle follows a 40 s trace starting at
 (5, 5, −12) m. Its filter starts at (5.7, 4.3, −11) m. The recorded
 motion has a synthetic velocity bias. The filter has no control over the
@@ -125,6 +143,11 @@ three seeds. To isolate the contribution of depth, compare
 
 2. Does earlier completion mean better sampling?
 ------------------------------------------------
+
+A waypoint is a target position, but a vehicle normally accepts a finite
+region around it because neither steering nor position estimates are exact.
+A small estimated distance does not guarantee that the true vehicle is
+inside that region.
 
 In :ned:`AcousticFusionStudy`, start again at (5, 5, −12) m with the same
 filter offset. This time the controller moves the vehicle through four
@@ -187,6 +210,10 @@ to see how uncertainty affects motion when ranges disappear.
 3. Can the fleet recover from missing bids?
 -------------------------------------------
 
+Vehicles can divide survey sites by exchanging bids, such as a cost for
+reaching each site. A decision made with incomplete bids need not agree with
+a peer’s decision. Here each participant waits for a complete set.
+
 In :ned:`CooperativeFleetTasks`, three vehicles start at x = 0 m, with
 y = 0, 2 and 4 m at 10 m depth. Each knows its own simulated position
 and broadcasts costs for three tasks. Each needs all cost rows to commit.
@@ -233,6 +260,13 @@ uses :ned:`AcousticBackgroundNoise` with a time-dependent noise scale.
 
 4. Is there enough energy to return?
 -------------------------------------
+
+A vehicle that can reach the last waypoint still has to get home.
+Estimate the energy needed for propulsion on the return leg and the
+energy used by equipment that stays on while the vehicle waits. The
+latter demand is often called the **hotel load**. A charger can help
+only if the vehicle can reach it and obtain a turn before running out
+of energy.
 
 In :ned:`CooperativeVehicles`, the vehicle starts at (0, 4, −10) m with
 30 J in a 100 J battery. It must visit (20, 4, −10) m and return.
@@ -288,7 +322,7 @@ Where to go next
 ----------------
 
 - Trace a missed waypoint back to a range measurement in
-  :doc:`/doc/src/users-guide/ch-underwater`.
+  :doc:`/doc/src/users-guide/ranging`.
 - Check whether the difference survives a change of seed. Use paired
   runs and confidence intervals from the
   :doc:`Researcher’s guide </doc/src/researchers-guide/index>`.

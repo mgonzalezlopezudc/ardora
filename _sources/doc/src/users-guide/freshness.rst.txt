@@ -1,19 +1,50 @@
-Age of information at the shore station
-=======================================
+.. _age-of-information-at-the-shore-station:
+
+43. Information freshness and observation quality
+=================================================
 
 .. image:: ../chapter-art/users-guide/freshness.webp
    :class: chapter-art
    :width: 100%
    :alt: At a shore station overlooking a buoy, an operator watches a clock and a graph that stops at the last reading received.
 
-At the end of a 36 s watch, two displays show the same salinity reading.
-Both say it’s 25 s old. The archive has all three samples from each run.
-But the operator needs a reading no more than ten seconds old. Which
-display stayed useful longer?
+A shore station monitors salinity, a measure of how much salt the
+water contains. Its operator will use a sample for at most ten seconds
+after collection. That limit is a choice for this exercise. A suitable
+limit in the field would depend on how quickly the water changes and
+what decision the operator has to make.
 
-**Replay the watch.** Count the readings that arrive, mark the ones that
-meet the deadline and shade every second the operator has a usable reading.
-You can recover all three measures from the same ARDORA trace.
+Consider two ways of carrying the samples ashore. Both deliver every
+reading. At the end of a 36 s observation period, or **watch**, both
+displays show the same value and both say it is 25 s old. Can we tell
+which link served the operator better?
+
+We need the history of the display. Start by drawing the interval during
+which a single sample is useful. Then combine the intervals for a whole
+watch and compare the result with a count of timely packets.
+
+Which timestamp should the display keep?
+-----------------------------------------
+
+**At shore, track the freshest reading from each source.** Suppose a
+sample taken at 7 s arrives at 10 s. At 11 s a delayed sample taken
+at 4 s arrives. You have received two readings, but the freshest one
+is still the 7 s sample. Its **Age of Information (AoI)** at 11 s
+is 11 − 7 = 4 s.
+
+In general, :math:`\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)`.
+Age grows by one second per second until a fresher reading arrives.
+It then drops to that reading's delivery delay. This produces the
+sawtooth below. Before the first sample arrives, the receiver
+has no sample age to report.
+
+.. figure:: maritime/display-age.svg
+   :width: 100%
+   :alt: Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s.
+
+   At 11 s the newly arrived sample is seven seconds old. The
+   display already has one only four seconds old. At 13 s a sample
+   taken at 11 s arrives, so the age falls to two seconds.
 
 How long does a sample remain useful?
 --------------------------------------
@@ -100,6 +131,11 @@ of service per second.
   21 − 17.306 = 3.694 s. Together they give about 3.988 s, or
   **11.1%** of the watch.
 
+As a check, imagine adding the three cable intervals separately.
+You would get about 19 s. From 9 to 11 s alone, that calculation
+credits two samples for the same two seconds. Taking the union counts
+exactly what the operator experienced.
+
 The denominator is the entire 36 s, including the time before the
 first receipt. For a mean age, the age before that first receipt
 is undefined. Report how long the display had data alongside that
@@ -157,3 +193,13 @@ Would a faster optical transfer help both senders? Look at the
 listening energy of the vehicle as well as the receipts ashore.
 The :doc:`researcher’s guide </doc/src/researchers-guide/index>`
 shows how to test whether a difference survives another set of runs.
+
+
+A display can also be fresh and incomplete. In :doc:`representation`
+the threshold policy omitted three values on purpose. If the task is
+to reconstruct the entire temperature curve, report the fraction of
+samples represented and the reconstruction error as well as age.
+
+We have used the receiver's log throughout this chapter. Could the
+sender reconstruct the same history from acknowledgements alone?
+Test that assumption in :doc:`confirmation`.

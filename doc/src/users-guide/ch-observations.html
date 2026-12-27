@@ -3,11 +3,11 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Age of information at the shore station" href="freshness.html"><link rel="prev" title="Delay-tolerant networking and the Bundle Protocol" href="ch-bundles.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="38. Marine observations and their representation" href="representation.html"><link rel="prev" title="36. Energy management, rendezvous and docking" href="docking.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Marine observations and gateways - ARDORA documentation</title>
+        <title>37. Surface gateways and protocol interworking - ARDORA documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -229,34 +229,81 @@
   
   
 </a><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+  <p class="caption" role="heading"><span class="caption-text">Part I — The maritime environment</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
-<li class="toctree-l1"><a class="reference internal" href="at-sea.html">Communication above and below the waterline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="network-at-sea.html">1. A network at sea</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chart.html">2. Understanding motion and geography</a></li>
+<li class="toctree-l1"><a class="reference internal" href="at-sea.html">3. Choosing a communication medium</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-maritime.html">4. Our first maritime network</a></li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<p class="caption" role="heading"><span class="caption-text">Part II — Radio communications at sea</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="reception.html">5. Radio propagation over the sea</a></li>
+<li class="toctree-l1"><a class="reference internal" href="horizon.html">6. Antenna height, diffraction and the radio horizon</a></li>
+<li class="toctree-l1"><a class="reference internal" href="radio-services.html">7. Maritime radio services and spectrum organization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-ais.html">8. The Automatic Identification System (AIS)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ais-access.html">9. Sharing the AIS channel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-vdes.html">10. The VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="satellite.html">11. Maritime satellite communications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="maritime-services.html">12. Maritime information services and navigational warnings</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part III — The underwater communication channel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="water-column.html">13. The physical properties of seawater</a></li>
+<li class="toctree-l1"><a class="reference internal" href="acoustic-loss.html">14. Underwater acoustic propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multipath.html">15. Refraction, reflection and multipath</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ocean-noise.html">16. Ambient noise and interference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-acoustic.html">17. Acoustic modems and packet reception</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optical.html">18. Underwater optical communications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="hybrid.html">19. Choosing between acoustic and optical links</a></li>
+<li class="toctree-l1"><a class="reference internal" href="channel-models.html">20. Measured channels and propagation models</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part IV — Underwater networking</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="sharing.html">21. The consequences of long propagation delays</a></li>
+<li class="toctree-l1"><a class="reference internal" href="carrier-sensing.html">22. Random access and carrier sensing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scheduled-access.html">23. Reservation protocols and scheduled access</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-janus.html">24. JANUS and underwater interoperability</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architectures.html">25. Underwater network architectures</a></li>
+<li class="toctree-l1"><a class="reference internal" href="relay-timing.html">26. Flooding and depth-based routing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="geographic-routing.html">27. Geographic and link-aware routing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reliability.html">28. Reliability, retransmissions and energy consumption</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part V — Localization, mobility and autonomous vehicles</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="ch-underwater.html">29. Underwater positioning and navigation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ranging.html">30. Acoustic ranging</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">31. Localization from multiple measurements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fusion.html">32. Dead reckoning and sensor fusion</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vehicle-motion.html">33. Vehicle motion and environmental disturbances</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survey.html">34. Autonomous survey missions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cooperation.html">35. Cooperation between underwater vehicles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docking.html">36. Energy management, rendezvous and docking</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Part VI — Connecting the underwater and surface networks</span></p>
 <ul class="current">
-<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">Maritime networks</a><input aria-label="Toggle navigation of Maritime networks" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="reception.html">Received power and packet reception</a></li>
-<li class="toctree-l2"><a class="reference internal" href="chart.html">Vessel motion and position reports</a></li>
-<li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Automatic Identification System (AIS)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="maritime-services.html">When can the ship clear a warning?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater vehicle motion, access and routing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">Relay timers in depth-based routing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">JANUS acoustic signalling and channel access</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant networking and the Bundle Protocol</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Marine observations and gateways</a></li>
-<li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
-<li class="toctree-l2"><a class="reference internal" href="measured-links.html">What does a field comparison establish?</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">37. Surface gateways and protocol interworking</a></li>
+<li class="toctree-l1"><a class="reference internal" href="representation.html">38. Marine observations and their representation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contacts.html">39. Intermittent connectivity and store-carry-forward communication</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch-bundles.html">40. Delay-tolerant networking and the Bundle Protocol</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scheduling.html">41. Scheduling contacts and selecting routes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="selection.html">42. Selecting among multiple communication technologies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="freshness.html">43. Information freshness and observation quality</a></li>
+<li class="toctree-l1"><a class="reference internal" href="confirmation.html">44. End-to-end reliability and delivery confirmation</a></li>
 </ul>
-</li>
+<p class="caption" role="heading"><span class="caption-text">Part VII — Designing and evaluating maritime networks</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="fidelity.html">45. Choosing the appropriate level of model fidelity</a></li>
+<li class="toctree-l1"><a class="reference internal" href="controlled-experiments.html">46. Designing controlled simulation experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="measured-links.html">47. Comparing simulation results with field measurements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="uncertainty.html">48. Understanding uncertainty and model limitations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="monitoring-mission.html">49. A complete maritime monitoring mission</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Practical work</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Experiments and research</span></p>
 <ul>
@@ -264,8 +311,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Three labs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/reef.html">Listening to the reef</a></li>
@@ -278,7 +325,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From chart positions to a vessel track</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">How does vessel motion become an AIS position report?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Can a second path weaken a maritime radio signal?</a></li>
@@ -293,7 +340,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When does an AIS report change a vessel’s course?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
@@ -304,7 +351,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Can four VDES services share one harbour?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -316,14 +363,15 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From a BELLHOP ray trace to a packet arrival</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html">When should an underwater observatory discard a reading?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Why can two periodic senders lose every reading?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Can a common clock prevent an underwater collision?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">When does reserving an acoustic channel help?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">When should a second underwater relay stay silent?</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">Why can a better position fix stop forwarding?</a><input aria-label="Toggle navigation of Why can a better position fix stop forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">Why can a better position fix stop forwarding?</a><input aria-label="Toggle navigation of Why can a better position fix stop forwarding?" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
@@ -332,7 +380,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
@@ -342,7 +390,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">How long does a JANUS signal spend in the water?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">When can two listening JANUS senders collide?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Measuring motion from the spacing of JANUS arrivals</a></li>
@@ -350,13 +398,13 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">How long must a JANUS decoder stay awake?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Can a vessel carry a bundle between disconnected contacts?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">How does a bundle cross a short TCP connection?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Which parts of a bundle change at a relay?</a></li>
 </ul>
 </li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Where does a coastal observatory lose time?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Checking an imported channel at the gateway</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">When does a JANUS message become an observation?</a></li>
@@ -372,7 +420,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
@@ -381,14 +429,14 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development and migration</span></p>
 <ul>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES station architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radio and navigation architecture</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Maritime visualization in 2D and 3D</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation and bundle delivery architecture</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/contribute.html">Contribute a change</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/requirement/scope.html">What a maritime model must preserve</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/design/architecture.html">Who owns an event?</a></li>
@@ -408,7 +456,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/autonomy-and-energy.html">Autonomy and energy</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">Connecting the two AIS listening paths</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Renaming an AIS shore station</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">Mapping ASM channel occupancy to receiving radios</a></li>
@@ -603,81 +651,41 @@
           <span>Back to top</span>
         </a>
         <article role="main" id="furo-main-content">
-          <section id="marine-observations-and-gateways">
-<span id="ug-cha-observations"></span><h1>Marine observations and gateways<a class="headerlink" href="#marine-observations-and-gateways" title="Link to this heading">¶</a></h1>
+          <section id="surface-gateways-and-protocol-interworking">
+<span id="ug-cha-observations"></span><span id="marine-observations-and-gateways"></span><h1>37. Surface gateways and protocol interworking<a class="headerlink" href="#surface-gateways-and-protocol-interworking" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-observations.webp"><img alt="Among mussel rafts, a buoy receives a sensor reading through its submerged acoustic modem and radios it to a coastal laboratory." class="chapter-art" src="../../../_images/ch-observations.webp" style="width: 100%;" />
 </a>
-<p>The sensor takes three temperature readings. The water stays at exactly the
-same temperature. The buoy retries one packet. Four identical values turn
-up at shore.</p>
-<p>Count distinct values and you get one. Count packets and you get four. The
-operator needs three entries in the archive.</p>
-<p><strong>Give each measurement an identity.</strong> Carry it and the sampling time
-through every change of packet format.</p>
-<section id="observation-identity-and-age">
-<h2>Observation identity and age<a class="headerlink" href="#observation-identity-and-age" title="Link to this heading">¶</a></h2>
-<p>Give each instrument a source identifier and number its readings in
-order. If source 42 sends sequences 0, 1, 1 and 2, the shore archive
-contains <strong>three distinct observations</strong>. Both copies of sequence 1
-refer to the same measurement. Sequence 1 from source 43 would be a
-fourth observation.</p>
-<p>Keep the original creation time with the pair. Even if a buoy sends
-a new packet for the final hop, time already spent underwater counts
-towards the age of the sample.</p>
-<p>Keep two questions apart. An oceanographer reconstructing yesterday’s
-temperature curve may want every missing sample. An operator deciding
-whether to dispatch a vehicle wants the latest usable reading now.
-A late packet can improve the historical record without changing
-what the operator sees.</p>
-</section>
-<section id="which-reading-is-freshest-and-which-link-should-carry-it">
-<h2>Which reading is freshest, and which link should carry it?<a class="headerlink" href="#which-reading-is-freshest-and-which-link-should-carry-it" title="Link to this heading">¶</a></h2>
-<ol class="arabic">
-<li><p><strong>At shore, track the freshest reading from each source.</strong> Suppose a
-sample taken at 7 s arrives at 10 s. At 11 s a delayed sample taken
-at 4 s arrives. You have received two readings, but the freshest one
-is still the 7 s sample. Its <strong>Age of Information (AoI)</strong> at 11 s
-is 11 − 7 = 4 s.</p>
-<p>In general, <span class="math notranslate nohighlight">\(\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)\)</span>.
-Age grows by one second per second until a fresher reading arrives.
-It then drops to that reading’s delivery delay. This produces the
-sawtooth below. Before the first sample arrives, the receiver
-has no sample age to report.</p>
+<p>After the survey, a buoy has eight records to send. The underwater
+modem is idle. The radio to shore is idle too. Can the buoy still
+have work waiting?</p>
+<p>Draw a box around the buoy. A frame arrives at a transducer, a
+datagram reaches a local socket, and an application decides whether
+to accept a record. Only then can another interface carry the data
+towards shore. Each step has its own queue or decision. A line drawn
+from sensor to laboratory hides them all.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/display-age.svg"><img alt="Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s." src="../../../_images/display-age.svg" style="width: 572px;" />
+<a class="reference internal image-reference" href="../../../_images/qtenv-maritimegateway.png"><img alt="Underwater sources send readings to a surface gateway with a link to shore." src="../../../_images/qtenv-maritimegateway.png" style="width: 88%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">At 11 s the newly arrived sample is seven seconds old. The
-display already has one only four seconds old. At 13 s a sample
-taken at 11 s arrives, so the age falls to two seconds.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The charted coastal observatory in Qtenv (<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>).
+Always inspect the buoy’s receiving interface and its surface-facing gateway
+application separately: a queued record can sit inside the buoy while both
+radios look completely idle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-</li>
-<li><p><strong>At the sender, compare the available links.</strong> Each delivery option
-is called a <em>bearer</em>. For example, a sensor might send the same
-reading by sound or light. With a deadline in force, exclude any
-bearer whose predicted arrival is at or after the deadline.</p>
-<p>For each remaining bearer <span class="math notranslate nohighlight">\(i\)</span>, divide its estimated delivery
-probability <span class="math notranslate nohighlight">\(\hat{p}_i\)</span> by its estimated delay <span class="math notranslate nohighlight">\(\hat{D}_i\)</span>
-or energy per attempt <span class="math notranslate nohighlight">\(\hat{E}_i\)</span>. The two formulas use a
-minimum denominator of one simulation tick or the configured energy
-floor, respectively.</p>
-<div class="math-wrapper docutils container">
-<div class="math notranslate nohighlight">
-\[U_i^{\text{delay}} = \frac{\hat{p}_i}{\max(\hat{D}_i, \delta_{\text{tick}})},
-\qquad
-U_i^{\text{energy}} = \frac{\hat{p}_i}{\max(\hat{E}_i, E_{\text{floor}})}\]</div>
-</div>
-<p>A higher score is better. To avoid switching on small differences,
-set <code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span></code>. With a margin of 0.1 and a current score
-of 1.0, a challenger scoring 1.1 ties the switching threshold.
-The sender keeps its current bearer if it is still eligible. A score
-of 1.11 clears the threshold.</p>
-<p>Compare scores only within the same metric. A score per second
-and a score per joule answer different questions. The worked
-example below uses the same two links for both decisions.</p>
-</li>
-</ol>
+<section id="where-the-packet-ends">
+<h2>Where the packet ends<a class="headerlink" href="#where-the-packet-ends" title="Link to this heading">¶</a></h2>
+<p>Consider source 42, reporting through the buoy. The sensor addresses a UDP
+datagram to the buoy. There a process extracts the observation and
+prepares another datagram for the station ashore. On this second hop
+the buoy is itself a sender. It can submit
+the record immediately, keep it until a service opportunity or drop it
+when a local limit is reached.</p>
+<p>Keep four columns in your notebook. Enter the sampling time, admission
+at the buoy, submission by the buoy and receipt at shore. An empty
+column tells you where to inspect the trace next. Never fill it in
+from the following row just because the two measurements have the same
+temperature.</p>
 </section>
 <section id="arrival-rate-and-service-rate">
 <h2>Arrival rate and service rate<a class="headerlink" href="#arrival-rate-and-service-rate" title="Link to this heading">¶</a></h2>
@@ -687,6 +695,12 @@ cycle five arrive and at most three leave in steady operation. With
 no expiry or drops the backlog grows by two per cycle. More storage
 buys time during a short outage. For sustained traffic you must also
 reduce the offered load or increase the service rate.</p>
+<p>Now impose a two-second age limit. Suppose each reading takes 0.1935 s
+to reach the buoy and the first leaves at 1.1935 s. A sample taken
+at 4 s expires at 6 s. The next transmission opportunity is at
+6.1935 s. Even an infinite buffer would lose this reading. In
+<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a>, check whether discarding
+it also costs the next reading its turn.</p>
 </section>
 <section id="an-observation-network-in-ardora">
 <h2>An observation network in ARDORA<a class="headerlink" href="#an-observation-network-in-ardora" title="Link to this heading">¶</a></h2>
@@ -694,40 +708,6 @@ reduce the offered load or increase the service rate.</p>
 <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> through the gateway to the sink. A packet
 identifier from the first UDP hop ends at the gateway. The observation
 identifier survives the next submission.</p>
-<section id="sampling-and-reporting">
-<h3>Sampling and reporting<a class="headerlink" href="#sampling-and-reporting" title="Link to this heading">¶</a></h3>
-<p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> can send a periodic synthetic payload
-or read a time series from a CSV file. Compare <code class="docutils literal notranslate"><span class="pre">NumericEverySample</span></code>
-and <code class="docutils literal notranslate"><span class="pre">NumericThreshold</span></code> in <code class="docutils literal notranslate"><span class="pre">numeric-workload.ini</span></code>. Both use the same
-absolute sampling times (<code class="docutils literal notranslate"><span class="pre">timeNs</span></code>) and temperatures (<code class="docutils literal notranslate"><span class="pre">valueC</span></code>).</p>
-<div class="admonition-a-temperature-that-rises-by-0-4-c-per-sample admonition">
-<p class="admonition-title">A temperature that rises by 0.4 °C per sample</p>
-<p>The source reports 12.0 °C. With a change threshold of 1.0 °C,
-the next values, 12.4 and 12.8 °C, stay below the threshold.
-At 13.2 °C the source reports again. The reference is still
-<strong>12.0 °C</strong>, the last value that generated a report.</p>
-<p>What if the temperature stays steady? Set <code class="docutils literal notranslate"><span class="pre">maxSilence</span></code> to
-request a heartbeat when the next sample arrives after a long
-silence. The source evaluates the limit when it reads a sample.
-An empty input stream produces no heartbeat.</p>
-</div>
-<p>To share the framing cost across samples, set a positive
-<code class="docutils literal notranslate"><span class="pre">maxBatchItems</span></code> and bound the wait with <code class="docutils literal notranslate"><span class="pre">maxBatchWait</span></code>. Match
-the limits on <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a>. Each item retains its
-sequence number and creation time. The first item may already be
-old before the batch leaves the sensor. Inspect the sink’s history
-and age limits for individual items alongside the batch count.</p>
-<figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/qtenv-maritimegateway.png"><img alt="Underwater sources send readings to a surface gateway with a link to shore." src="../../../_images/qtenv-maritimegateway.png" style="width: 88%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">The charted coastal observatory in Qtenv (<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>).
-Always inspect the buoy’s receiving interface and its surface-facing gateway
-application separately: a queued record can sit inside the buoy while both
-radios look completely idle.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-</section>
 </section>
 <section id="size-and-pace-the-gateway-queue">
 <h2>Size and pace the gateway queue<a class="headerlink" href="#size-and-pace-the-gateway-queue" title="Link to this heading">¶</a></h2>
@@ -763,13 +743,13 @@ before their deadlines? Check the shore sink separately for delivery.</p></li>
 </section>
 <section id="connect-different-underwater-and-surface-services">
 <h2>Connect different underwater and surface services<a class="headerlink" href="#connect-different-underwater-and-surface-services" title="Link to this heading">¶</a></h2>
-<figure class="align-center" id="id3">
+<figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../../../_images/observatory-scenario.svg"><img alt="End-to-end marine observatory scenario from seabed source (id=42) and underwater relays (DBR, JANUS, optical) into a surface gateway buoy ranking UDP, VDE-TER, VDE-SAT, and BPv7 DTN bearers toward a shore sink." src="../../../_images/observatory-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow source 42 from the seabed to shore. Each transmission
 can acquire a different network header. To recognize a retry
-after the change of link, find the identifier inside the record.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+after the change of link, find the identifier inside the record.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>When you change the input to a gateway, check where the observation’s
@@ -787,228 +767,36 @@ the acoustic message spent reaching the buoy.</p></li>
 VDE message. The coast station forwards the reading over UDP. The
 shore application must still receive that datagram.</p></li>
 </ul>
-<section id="when-two-successful-transfers-deliver-no-object">
-<h3>When two successful transfers deliver no object<a class="headerlink" href="#when-two-successful-transfers-deliver-no-object" title="Link to this heading">¶</a></h3>
-<p>Open <code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde</span></code>.
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSource.html">MarineBulkObservationSource</a> splits a 320-byte object across two
-segments. <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a> needs both segments and a
-valid checksum before the deadline.</p>
-<p>Use <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">bulk-observatory.ini</span></code> and run number 0 for each configuration.
-The ship reports <code class="docutils literal notranslate"><span class="pre">completedSuccess</span> <span class="pre">=</span> <span class="pre">2</span></code> in all three runs. Check the
-shore application to see which run produced a complete object.</p>
-<div class="table-wrapper colwidths-given docutils container" id="id4">
-<table class="docutils align-default" id="id4">
-<caption><span class="caption-text">Same sender count, three different shore outcomes (<code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code>)</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
-<colgroup>
-<col style="width: 28.0%" />
-<col style="width: 18.0%" />
-<col style="width: 54.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Configuration</p></th>
-<th class="head"><p>Ship <code class="docutils literal notranslate"><span class="pre">completedSuccess</span></code></p></th>
-<th class="head"><p>Outcome at <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code></p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BulkTer</span></code></p></td>
-<td><p>2</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">completedObjects</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">completedObjectBytes</span> <span class="pre">=</span> <span class="pre">320</span></code> (complete object)</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BulkTerShoreExpiry</span></code></p></td>
-<td><p>2</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">expiredObjects</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">expiredSegments</span> <span class="pre">=</span> <span class="pre">1</span></code> (12 s age limit exceeded)</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BulkTerUnboundShorePort</span></code></p></td>
-<td><p>2</p></td>
-<td><p>Neither completion nor expiry (bridge sent to unbound UDP port 3001)</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 </section>
-</section>
-<section id="which-record-goes-next-and-which-link-carries-it">
-<h2>Which record goes next, and which link carries it?<a class="headerlink" href="#which-record-goes-next-and-which-link-carries-it" title="Link to this heading">¶</a></h2>
-<p>The gateway makes two decisions. First it chooses a queued record.
-Then it compares the services that could carry that record.</p>
-<figure class="align-center" id="id5">
-<a class="reference internal image-reference" href="../../../_images/gateway-queue-pipeline.svg"><img alt="Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking." src="../../../_images/gateway-queue-pipeline.svg" style="width: 940px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Cross-link wire-size budget (top) and the two-stage decision pipeline inside
-<a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a> and <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>
-(bottom). Always check the narrowest payload limit along the route before
-tuning queue sizes or bearer scores.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<p>On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a>, set <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code>
-to compare UDP and terrestrial VDE (VDE-TER) for the same record.
-By default, the oldest queue entry goes first. With a positive
-<code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>, you can set <code class="docutils literal notranslate"><span class="pre">udpOldestFirstInterval</span></code> to 2 or more.
-For example, 3 gives the first two turns to the earliest deadlines
-and the third to the record waiting longest. Arrival order breaks
-ties. Set the interval to 0 for first-in, first-out service.</p>
-<p>To see how ranking works with just two links, start at the sensor.
-Give <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> separate acoustic and optical IPv4
-interfaces and destinations. Configure an optical availability window,
-then supply these estimates.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.source.app[0].bearerSelectionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"adaptive"</span>
-<span class="na">*.source.app[0].bearerUtilityMetric</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"delay"</span>
-<span class="na">*.source.app[0].adaptiveRecordAge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10s</span>
-<span class="na">*.source.app[0].acousticDeliveryProbability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.9</span>
-<span class="na">*.source.app[0].acousticEstimatedDelay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2s</span>
-<span class="na">*.source.app[0].acousticAttemptEnergy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1J</span>
-<span class="na">*.source.app[0].opticalDeliveryProbability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.8</span>
-<span class="na">*.source.app[0].opticalEstimatedDelay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1s</span>
-<span class="na">*.source.app[0].opticalAttemptEnergy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.2J</span>
+<section id="diagnose-a-silent-station">
+<h2>Diagnose a silent station<a class="headerlink" href="#diagnose-a-silent-station" title="Link to this heading">¶</a></h2>
+<p>From a release environment at the ARDORA root, compare the three
+configurations on the same measurement boundary.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/maritimegateway
+<span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>DirectPathUdp<span class="w"> </span>ContendedAcoustic<span class="w"> </span>BufferedSurface<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">' (accepted|expiredInQueue|submitted|unique) '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">"</span>/*.sca
+<span class="k">done</span>
 </pre></div>
 </div>
-<p>Which link wins if both are available? Sound has the higher estimated
-delivery probability, 0.9 versus 0.8. Light takes less time and energy.</p>
-<ul class="simple">
-<li><p>With <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;delay&quot;</span></code>, divide probability by delay.
-Sound scores 0.9 / 2 = 0.45 per second. Light scores
-0.8 / 1 = 0.80 per second.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;energy&quot;</span></code>, divide probability by energy
-per attempt, subject to <code class="docutils literal notranslate"><span class="pre">bearerEnergyFloor</span></code>. With the floor below
-both estimates, sound scores 0.90 per joule and light scores 4.00.</p></li>
-</ul>
-<div class="table-wrapper docutils container" id="id6">
-<table class="docutils align-default" id="id6">
-<caption><span class="caption-text">Compare the two links across each row</span><a class="headerlink" href="#id6" title="Link to this table">¶</a></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Goal</p></th>
-<th class="head"><p>Sound</p></th>
-<th class="head"><p>Light</p></th>
-<th class="head"><p>Higher score</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Probability of delivery in one attempt</p></td>
-<td><p>0.90</p></td>
-<td><p>0.80</p></td>
-<td><p>Sound</p></td>
-</tr>
-<tr class="row-odd"><td><p>Delivery probability per second</p></td>
-<td><p>0.45</p></td>
-<td><p>0.80</p></td>
-<td><p>Light</p></td>
-</tr>
-<tr class="row-even"><td><p>Delivery probability per joule</p></td>
-<td><p>0.90</p></td>
-<td><p>4.00</p></td>
-<td><p>Light</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>A score of 4 per joule is possible because an attempt costs only
-0.2 J. It is a rate, so it can exceed one. These inputs are estimates.
-The source requires all six values even if you only use one metric.
-The bulk source supports legacy selection only.</p>
-<p>Now suppose the oldest sample in a batch is 9 s old. With a 10 s
-age limit, even the faster link would arrive exactly at the deadline.
-Neither qualifies. With <code class="docutils literal notranslate"><span class="pre">adaptiveRecordAge</span> <span class="pre">=</span> <span class="pre">0s</span></code>, the source skips
-that deadline check.</p>
+<p>In run 0 the direct and buffered cases each admit eight readings and
+deliver eight. The contended case admits zero and delivers zero. Could
+you rescue the latter by adding queue space at the buoy? Nothing entered
+that queue. Check the first hop. Conversely, eight deliveries in both
+successful cases tell you little about how long a record waited.</p>
+<p>For a separate admission exercise, give the store 100 free bytes and
+one free record slot. A payload of 90 bytes needs 113 with the observation
+header. The byte limit wins. Reducing the payload to 77 bytes removes
+that particular obstacle. In <a class="reference internal" href="representation.html"><span class="doc">38. Marine observations and their representation</span></a> we ask which pieces
+of information those extra bytes must preserve.</p>
 </section>
-<section id="trace-a-multi-bearer-decision-to-shore">
-<h2>Trace a multi-bearer decision to shore<a class="headerlink" href="#trace-a-multi-bearer-decision-to-shore" title="Link to this heading">¶</a></h2>
-<p>At the gateway, enable <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code> and
-<code class="docutils literal notranslate"><span class="pre">bearerSelectionMode</span> <span class="pre">=</span> <span class="pre">&quot;adaptive&quot;</span></code>. Supply probability, delay and energy
-estimates for <code class="docutils literal notranslate"><span class="pre">udp</span></code> and <code class="docutils literal notranslate"><span class="pre">ter</span></code>. On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>,
-add the <code class="docutils literal notranslate"><span class="pre">sat</span></code> estimates for satellite VDE (VDE-SAT).</p>
-<p>The satellite socket must be bound and idle, with room in its submission
-history. A full history can temporarily rule out satellite service while
-other links remain available. A duplicate matching a live satellite entry
-is discarded before ranking and consumes no service interval. Configure
-a positive history limit and record lifetime.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code>, start with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code>
-for one satellite transfer. Then run <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> to see what
-happens when a second reading arrives while the first is in flight.
-Read the <code class="docutils literal notranslate"><span class="pre">ready_mask</span></code> column of the gateway’s <code class="docutils literal notranslate"><span class="pre">handoff</span></code> rows. Add
-1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
-7 means all three are locally ready. The deadline check comes next.</p>
-<figure class="align-default" id="id7">
-<a class="only-light reference internal image-reference" href="../../../_images/qtenv-adaptive.png"><img alt="Qtenv canvas of the adaptive multi-bearer showcase combining underwater sensor, surface buoy gateway, coastal station, and satellite." class="only-light" src="../../../_images/qtenv-adaptive.png" style="width: 74%;" />
-</a>
-<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-adaptive-dark.png"><img alt="Qtenv canvas of the adaptive multi-bearer showcase combining underwater sensor, surface buoy gateway, coastal station, and satellite." class="only-dark" src="../../../_images/qtenv-adaptive-dark.png" style="width: 74%;" />
-</a>
-<figcaption>
-<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code> opened in Qtenv,
-showing the multi-bearer coastal and satellite topology.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<figure class="align-default" id="id8">
-<a class="reference internal image-reference" href="../../../_images/sequence.svg"><img alt="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." src="../../../_images/sequence.svg" style="width: 940px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0), the satellite request for record 42/0
-stays open from 64.000 s to 101.192 s. Record 42/1 takes terrestrial
-VDE at 66.001 s and reaches shore 30.368 s ahead of 42/0. Each socket
-assigns request ID 1 independently.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<p>Follow source 42 in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code>. The time scale is
-<code class="docutils literal notranslate"><span class="pre">scale_exp</span> <span class="pre">=</span> <span class="pre">-12</span></code>, so divide <code class="docutils literal notranslate"><span class="pre">time_ticks</span></code> by a trillion for seconds.</p>
-<ol class="arabic simple">
-<li><p>At <strong>64 s</strong>, the gateway chooses satellite service for sequence 0.
-The readiness mask is 7. The satellite socket assigns request ID 1.</p></li>
-<li><p>At <strong>66.001 s</strong>, sequence 1 finds the satellite busy. The mask is
-now 3, leaving UDP and terrestrial VDE. The gateway chooses terrestrial
-VDE. Its socket also assigns request ID 1.</p></li>
-<li><p>At <strong>66.053 s</strong>, shore receives sequence 1. The terrestrial service
-reports completion later, at <strong>66.266 s</strong>.</p></li>
-<li><p>At <strong>96.421 s</strong>, shore finally receives sequence 0. By then sequences
-2 and 3 have also arrived. Count all four deliveries, but keep
-sequence 3 on the display because it has the latest creation time.</p></li>
-</ol>
-<p>To match <code class="docutils literal notranslate"><span class="pre">handoff</span></code> with <code class="docutils literal notranslate"><span class="pre">completion</span></code>, use <code class="docutils literal notranslate"><span class="pre">(bearer,</span> <span class="pre">request_id)</span></code>
-within the socket’s lifetime. To find the corresponding <code class="docutils literal notranslate"><span class="pre">receipt</span></code>,
-use <code class="docutils literal notranslate"><span class="pre">(source_id,</span> <span class="pre">sequence)</span></code>. A request ID alone would pair two
-different readings. If you collect these events directly, copy the
-fields you need while the signal is being delivered.</p>
-</section>
-<section id="forward-through-an-underwater-relay-and-store-between-contacts">
-<h2>Forward through an underwater relay and store between contacts<a class="headerlink" href="#forward-through-an-underwater-relay-and-store-between-contacts" title="Link to this heading">¶</a></h2>
-<p>With depth-based routing (DBR), a seabed instrument sends a reading towards
-the surface via shallower relays. Place <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a>
-at the source. Inside the buoy connect the DBR sink’s <code class="docutils literal notranslate"><span class="pre">observationOut</span></code> gate
-to <code class="docutils literal notranslate"><span class="pre">observationIn</span></code> on <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a>.</p>
-<p>Point <code class="docutils literal notranslate"><span class="pre">gatewayModule</span></code> at the local observation gateway and bind its IPv4
-address. Match the sink’s <code class="docutils literal notranslate"><span class="pre">maxAge</span></code> to the gateway’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>. The
-adapter keeps the original sampling time, so waiting underwater uses part of
-the time the gateway has left. Compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code> and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code>
-in <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>. All three offer the same four readings.</p>
-<p>If the link to shore opens only occasionally, use
-<a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with <a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.
-The gateway supports legacy preferences and adaptive ranking. For
-the adaptive case, follow Step 4 of the
-<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a>. Alongside the UDP
-and VDE-TER estimates, configure the probability, delay and energy
-for delivery through the Bundle Protocol.</p>
-<p>Set a positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> and an explicit <code class="docutils literal notranslate"><span class="pre">egressIpv4Mtu</span></code>.
-Match <code class="docutils literal notranslate"><span class="pre">dtnProducerId</span></code> to the local bundle producer and <code class="docutils literal notranslate"><span class="pre">dtnDestination</span></code>
-to the shore service’s endpoint ID. Include the 23-byte observation
-header in <code class="docutils literal notranslate"><span class="pre">maxDtnAduBytes</span></code>.</p>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>Follow one record through three events. At <code class="docutils literal notranslate"><span class="pre">dtnHandoff</span></code> the gateway
-asks the local agent to store it. At <code class="docutils literal notranslate"><span class="pre">dtnAdmitted</span></code> the agent accepts
-it. Check <code class="docutils literal notranslate"><span class="pre">unique</span></code> and <code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span></code> at shore to find
-out whether it arrived in time. A record can expire while waiting
-for the next contact.</p>
-</div>
-<p>In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>, sequence <code class="docutils literal notranslate"><span class="pre">1</span></code> from source <code class="docutils literal notranslate"><span class="pre">42</span></code> is
-generated on the seabed at <code class="docutils literal notranslate"><span class="pre">4.430</span> <span class="pre">s</span></code>, arrives at the surface gateway around
-<code class="docutils literal notranslate"><span class="pre">5.685</span> <span class="pre">s</span></code>, and reaches shore via scheduled DTN at <code class="docutils literal notranslate"><span class="pre">14.002</span> <span class="pre">s</span></code>. Measure
-age from creation. Starting the clock at the gateway would leave out
-the <code class="docutils literal notranslate"><span class="pre">1.255</span> <span class="pre">s</span></code> the reading spent underwater.</p>
-<p>How long did the operator have a usable reading? In
-<a class="reference internal" href="freshness.html"><span class="doc">Age of information at the shore station</span></a>, take the log of one source, mark the seconds
-each reading can serve the operator and compare a cable with
-a coastal radio service. Then try the same reasoning on the
-<a class="reference internal" href="../../../showcases/maritime/gateways.html"><span class="doc">gateway showcases</span></a>.</p>
+<section id="follow-the-reading-beyond-the-gateway">
+<h2>Follow the reading beyond the gateway<a class="headerlink" href="#follow-the-reading-beyond-the-gateway" title="Link to this heading">¶</a></h2>
+<p id="when-a-station-misses-a-change"><span id="sampling-and-reporting"></span><span id="observation-identity-and-age"></span><a class="reference internal" href="representation.html"><span class="doc">Keep the identity, units and sampling time with the value</span></a>.</p>
+<p id="forward-through-an-underwater-relay-and-store-between-contacts"><span id="trace-a-multi-bearer-decision-to-shore"></span><span id="which-record-goes-next-and-which-link-carries-it"></span><a class="reference internal" href="selection.html"><span class="doc">Choose a link for the next reading and trace it to shore</span></a>.</p>
+<p id="which-reading-is-freshest-and-which-link-should-carry-it"><a class="reference internal" href="freshness.html"><span class="doc">Measure how long the operator can use each reading</span></a>.</p>
+<p id="when-two-successful-transfers-deliver-no-object"><a class="reference internal" href="confirmation.html"><span class="doc">Determine what a sender can prove about delivery</span></a>.</p>
 </section>
 </section>
 
@@ -1017,23 +805,23 @@ a coastal radio service. Then try the same reasoning on the
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="freshness.html">
+          <a class="next-page" href="representation.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Age of information at the shore station</div>
+                <div class="title">38. Marine observations and their representation</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="ch-bundles.html">
+          <a class="prev-page" href="docking.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Delay-tolerant networking and the Bundle Protocol</div>
+                <div class="title">36. Energy management, rendezvous and docking</div>
                 
               </div>
             </a>
@@ -1070,22 +858,14 @@ a coastal radio service. Then try the same reasoning on the
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Marine observations and gateways</a><ul>
-<li><a class="reference internal" href="#observation-identity-and-age">Observation identity and age</a></li>
-<li><a class="reference internal" href="#which-reading-is-freshest-and-which-link-should-carry-it">Which reading is freshest, and which link should carry it?</a></li>
+<li><a class="reference internal" href="#">37. Surface gateways and protocol interworking</a><ul>
+<li><a class="reference internal" href="#where-the-packet-ends">Where the packet ends</a></li>
 <li><a class="reference internal" href="#arrival-rate-and-service-rate">Arrival rate and service rate</a></li>
-<li><a class="reference internal" href="#an-observation-network-in-ardora">An observation network in ARDORA</a><ul>
-<li><a class="reference internal" href="#sampling-and-reporting">Sampling and reporting</a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#an-observation-network-in-ardora">An observation network in ARDORA</a></li>
 <li><a class="reference internal" href="#size-and-pace-the-gateway-queue">Size and pace the gateway queue</a></li>
-<li><a class="reference internal" href="#connect-different-underwater-and-surface-services">Connect different underwater and surface services</a><ul>
-<li><a class="reference internal" href="#when-two-successful-transfers-deliver-no-object">When two successful transfers deliver no object</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#which-record-goes-next-and-which-link-carries-it">Which record goes next, and which link carries it?</a></li>
-<li><a class="reference internal" href="#trace-a-multi-bearer-decision-to-shore">Trace a multi-bearer decision to shore</a></li>
-<li><a class="reference internal" href="#forward-through-an-underwater-relay-and-store-between-contacts">Forward through an underwater relay and store between contacts</a></li>
+<li><a class="reference internal" href="#connect-different-underwater-and-surface-services">Connect different underwater and surface services</a></li>
+<li><a class="reference internal" href="#diagnose-a-silent-station">Diagnose a silent station</a></li>
+<li><a class="reference internal" href="#follow-the-reading-beyond-the-gateway">Follow the reading beyond the gateway</a></li>
 </ul>
 </li>
 </ul>
@@ -1101,7 +881,6 @@ a coastal radio service. Then try the same reasoning on the
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script src="../../../_static/ardora-ui.js?v=a861936e"></script>
     </body>
 </html>

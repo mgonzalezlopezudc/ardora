@@ -1,26 +1,30 @@
-Received power and packet reception
-===================================
+.. _received-power-and-packet-reception:
+
+5. Radio propagation over the sea
+=================================
 
 .. image:: ../chapter-art/users-guide/reception.webp
    :class: chapter-art
    :width: 100%
    :alt: A tug’s radio signal reaches a buoy along two paths, one direct and one reflected off a wave.
 
-A ship sends a radio report to a buoy. At the same instant a submerged
-instrument sends the buoy a reading by sound. Each signal has a kilometre
-to travel. You’d happily bet on which one gets there first. Would you make
-the same bet on which message the buoy can read?
+Suppose the buoy in the :doc:`gateway experiment <ch-maritime>` hears
+the beginning of an acoustic frame at the expected time. Which part of
+our calculation can we trust? We have evidence for the travel time of
+the leading edge. We still need the rest of the frame.
 
-You can answer the first question if you compare the **leading edges**.
-The radio wave takes about 3.3 microseconds and the sound takes about
-0.67 seconds. To answer the second, put yourself at the buoy. What
-reaches each receiver, what else arrives with it, and how does the
-receiver decide?
+Imagine a ship and a submerged instrument each a kilometre from the
+buoy. They transmit simultaneously, the ship by radio and the instrument
+by sound. The first radio energy arrives after about 3.3 microseconds.
+The first acoustic energy takes about 0.67 seconds. The two signals
+reach separate receivers. Either message could be the only one the
+buoy decodes.
 
-This chapter builds a link budget from the direct and reflected
-paths. You will then compare two bursts with the same worst
-interference level and see why ARDORA's choice of receiver matters.
-The radio and acoustic examples use separate networks.
+For each receiver we need to answer three questions. How much power
+arrives along the available paths? How much of it belongs to competing
+transmissions? Which part of the frame does the interference affect?
+We will work out the first answer for a smooth sea and then use two
+different interference timings to test the other two.
 
 How can a second path weaken the signal?
 -----------------------------------------
@@ -42,10 +46,49 @@ receiver crosses the surface at the reflection point.
 
 The two paths span the same horizontal kilometre. Their vertical spans
 are 15 and 25 m. Subtract the two hypotenuses and you get only 20 cm
-of extra travel. At 162 MHz that is about a ninth of a wavelength.
+of extra travel.
+
+.. math::
+
+   \Delta d = \sqrt{1000^2+25^2} - \sqrt{1000^2+15^2}
+            \simeq 0.20\ \mathrm{m}.
+
+At 162 MHz the wavelength in air is about 1.85 m. The extra path
+alone therefore shifts the phase by about 39 degrees.
 Reflection itself can also change the phase. The receiver adds the
 two electric fields, so a reflected wave nearly opposite in phase can
 cancel much of the direct wave.
+
+To calculate the combination, represent each field as a complex number
+whose magnitude is the field amplitude and whose angle is its phase.
+Take the direct field as the reference and write the reflected field as
+:math:`a e^{j\phi}` times that field. Here :math:`a` is the reflected
+amplitude relative to the direct amplitude and :math:`\phi` includes
+both the extra travel and the phase change on reflection. The combined
+power relative to the direct path alone is
+
+.. math::
+
+   \frac{P}{P_{\rm direct}}=|1+a e^{j\phi}|^2
+       =1+a^2+2a\cos\phi.
+
+For a separate pencil-and-paper example, let :math:`a=0.8` and
+:math:`\phi=140^\circ`. The power ratio is about 0.414, or
+:math:`10\log_{10}(0.414)=-3.83` dB. Adding the two powers would
+instead give 1.64 and miss the cancellation. If the two fields were
+in phase, the ratio would be 3.24. Field amplitudes add coherently
+here because both paths carry the same transmission. Independent
+interferers are accounted for as powers when evaluating SNIR.
+
+The 39 degrees above accounts only for travel. It is not the full
+:math:`\phi`, so it cannot reproduce the plotted 6.92 nW on its own.
+The model calculates a complex reflection coefficient from frequency,
+polarization and the surface's electrical properties. Its flat,
+smooth surface and single reflected ray do not represent waves,
+shoreline obstacles or changing antenna orientation. The code uses
+the direct-path spreading factor for both terms. The underlying
+free-space relation is described in `ITU-R P.525
+<https://www.itu.int/rec/R-REC-P.525/en>`_.
 
 This is why a change of mast height can have a surprising effect even
 when the horizon is far away. The :doc:`sea reflection experiment
@@ -63,6 +106,23 @@ is the **margin**. Use the same reference for both levels. For example,
 that leaves 3.4 dB. An extra 4 dB of cable loss would put it 0.6 dB
 below the requirement.
 
+The same result can be checked from the transmitter. In the showcase,
+1 W is 30 dBm and the antennas are isotropic, with 0 dBi gain. The
+observed 6.92 nW corresponds to a total propagation loss of about
+81.6 dB. With no other gains or losses, the accounting is
+
+.. math::
+
+   P_{\rm rx} = 30 + 0 + 0 - 81.6 = -51.6\ {\rm dBm}.
+
+The free-space run gives about 76.6 dB of loss for the same geometry,
+so the coherent reflection adds about 5.0 dB of loss in this case.
+This difference is specific to the geometry and surface. The assumed
+receiver requirement and cable are not settings in those runs. A real
+budget must use gains and losses at consistent reference points and
+compare power with a requirement for the chosen bandwidth, modulation
+and error rate. A positive margin alone does not guarantee decoding.
+
 .. figure:: margin.svg
    :width: 100%
    :alt: Power falls from −46.64 dBm to −51.60 dBm after adding reflection, then to −55.60 dBm after an illustrative cable loss. The final level is below −55 dBm.
@@ -79,6 +139,12 @@ same factor. Their ratio stays the same.
 
 Interference during a packet
 ----------------------------
+
+The **Automatic Identification System (AIS)** lets ships broadcast
+short reports about themselves. A receiver must synchronize with each
+burst before interpreting the report. If interference covers the known
+training symbols at the beginning, the receiver may have trouble finding
+the timing even when the rest of the burst is clear.
 
 In the :doc:`AIS reception experiment </showcases/ais/phy/doc/index>`,
 two shore transmitters imitate competing reports. During the overlap,
@@ -113,7 +179,9 @@ worse.
 Receiver models in ARDORA
 --------------------------
 
-Open ``showcases/ais/phy/omnetpp.ini``. The monitor has two
+Predict what happens if a receiver reduces each burst to a single
+minimum SNIR. It has thrown away the very information that distinguishes
+the two cases. Test that prediction in ``showcases/ais/phy/omnetpp.ini``. The monitor has two
 choices for each interference pattern.
 
 .. code-block:: ini
@@ -143,7 +211,21 @@ A report disappears from a receiver's log. What would you measure first?
 * **The receiver decoded the packet.** Follow its destination address
   and age. An application can discard a perfectly decoded old reading.
 
+Check your calculation
+----------------------
+
+A link has 20 dBm transmit power, 3 dBi gain at each antenna, 2 dB
+of total cable loss and 90 dB of propagation loss. The receiver needs
+at least −70 dBm. Find received power and margin. Then suppose an
+interferer has the same received power as the wanted signal and ignore
+noise. What is the signal-to-interference ratio?
+
+The budget gives :math:`20+3+3-2-90=-66` dBm and a 4 dB margin.
+Equal powers give a ratio of one, or 0 dB. The positive power margin
+does not determine whether that interference permits decoding.
+
 What did the lost packet cost? A missed position report can leave
-a ferry hundreds of metres from its last known position. Turn to
-:doc:`chart` to predict where it went. For the seabed instrument,
-follow the sound through the :doc:`water-column`.
+a ferry hundreds of metres from its last known position. Use the
+:doc:`motion calculation <chart>` to predict where it went. Next,
+:doc:`horizon` asks how far out to sea a station can hear the ferry.
+For the seabed instrument, follow the sound through the :doc:`water-column`.

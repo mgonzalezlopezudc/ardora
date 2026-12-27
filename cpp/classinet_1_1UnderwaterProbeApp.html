@@ -94,15 +94,17 @@ $(function(){initNavTree('classinet_1_1UnderwaterProbeApp.html','','classinet_1_
   <div class="headertitle"><div class="title">inet::UnderwaterProbeApp Class Reference<div class="ingroups"><a class="el" href="group__maritime.html">Maritime networks</a> &raquo; <a class="el" href="group__maritime__underwater.html">Underwater missions and routing</a></div></div></div>
 </div><!--header-->
 <div class="contents">
+
+<p><code>#include &lt;<a class="el" href="UnderwaterProbeApp_8h_source.html">UnderwaterProbeApp.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for inet::UnderwaterProbeApp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1UnderwaterProbeApp__inherit__graph.svg" width="203" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1UnderwaterProbeApp__inherit__graph.svg" width="203" height="190"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for inet::UnderwaterProbeApp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1UnderwaterProbeApp__coll__graph.svg" width="766" height="184"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1UnderwaterProbeApp__coll__graph.svg" width="871" height="184"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
@@ -117,6 +119,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a4f3f9419c9bebf6e85ef77276a51a725" id="r_a4f3f9419c9bebf6e85ef77276a51a725"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f3f9419c9bebf6e85ef77276a51a725">sendProbe</a> (int bearer, simtime_t probeTimeout)</td></tr>
 <tr class="memitem:a63d54f099a6b79608d1e1ba0a88edbd9" id="r_a63d54f099a6b79608d1e1ba0a88edbd9"><td class="memItemLeft" align="right" valign="top">virtual L3Address&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63d54f099a6b79608d1e1ba0a88edbd9">chooseDestAddr</a> () override</td></tr>
 <tr class="memitem:aa0c0f3ea0d377dc08a564921cec26de0" id="r_aa0c0f3ea0d377dc08a564921cec26de0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0c0f3ea0d377dc08a564921cec26de0">sendObservation</a> (int bearer)</td></tr>
+<tr class="memitem:a60cc9a6eb4c8e3307f3782c4e1cde869" id="r_a60cc9a6eb4c8e3307f3782c4e1cde869"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60cc9a6eb4c8e3307f3782c4e1cde869">sendSelected</a> ()</td></tr>
 <tr class="memitem:a8f1287f5abee72fd8109a825b40bd8b5" id="r_a8f1287f5abee72fd8109a825b40bd8b5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f1287f5abee72fd8109a825b40bd8b5">processPacket</a> (Packet *packet) override</td></tr>
 <tr class="memitem:af1f23cae18849498c0fea788e748bb38" id="r_af1f23cae18849498c0fea788e748bb38"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1f23cae18849498c0fea788e748bb38">handleMessageWhenUp</a> (<a class="el" href="classcMessage.html">cMessage</a> *msg) override</td></tr>
 <tr class="memitem:a493c40d7f2e08b3328b535d9a1f5b145" id="r_a493c40d7f2e08b3328b535d9a1f5b145"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a493c40d7f2e08b3328b535d9a1f5b145">processStop</a> () override</td></tr>
@@ -130,6 +133,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a4074e4aaa66716f187d563ca1b2f6426" id="r_a4074e4aaa66716f187d563ca1b2f6426"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4074e4aaa66716f187d563ca1b2f6426">inductionTimeout</a></td></tr>
 <tr class="memitem:a5f039680f59aecde347c817ec27534e2" id="r_a5f039680f59aecde347c817ec27534e2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f039680f59aecde347c817ec27534e2">probePort</a> = -1</td></tr>
 <tr class="memitem:a6f3bc71fc416b45d709ccb8ed2b39ebb" id="r_a6f3bc71fc416b45d709ccb8ed2b39ebb"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f3bc71fc416b45d709ccb8ed2b39ebb">sequence</a> = 0</td></tr>
+<tr class="memitem:a53385fc0edb938bbd5c2328b4429cfc2" id="r_a53385fc0edb938bbd5c2328b4429cfc2"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53385fc0edb938bbd5c2328b4429cfc2">probesSent</a> = 0</td></tr>
 <tr class="memitem:a021b7c9eac50e6a98d34781ad98c0e5d" id="r_a021b7c9eac50e6a98d34781ad98c0e5d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a021b7c9eac50e6a98d34781ad98c0e5d">probing</a> = 0</td></tr>
 <tr class="memitem:a4cb3dfb66d77c7378b1ef74f6eeded82" id="r_a4cb3dfb66d77c7378b1ef74f6eeded82"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cb3dfb66d77c7378b1ef74f6eeded82">selected</a> = 0</td></tr>
 <tr class="memitem:ac8e3cc3f0887974d82e45f7ff8aae527" id="r_ac8e3cc3f0887974d82e45f7ff8aae527"><td class="memItemLeft" align="right" valign="top">simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8e3cc3f0887974d82e45f7ff8aae527">selectionSignal</a> = SIMSIGNAL_NULL</td></tr>
@@ -443,6 +447,31 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a60cc9a6eb4c8e3307f3782c4e1cde869" name="a60cc9a6eb4c8e3307f3782c4e1cde869"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60cc9a6eb4c8e3307f3782c4e1cde869">&#9670;&#160;</a></span>sendSelected()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::UnderwaterProbeApp::sendSelected </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a28aa52d3e78d3801e1dcd94c053d1f74" name="a28aa52d3e78d3801e1dcd94c053d1f74"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a28aa52d3e78d3801e1dcd94c053d1f74">&#9670;&#160;</a></span>bearerSignal</h2>
@@ -521,6 +550,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">int inet::UnderwaterProbeApp::probePort = -1</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a53385fc0edb938bbd5c2328b4429cfc2" name="a53385fc0edb938bbd5c2328b4429cfc2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53385fc0edb938bbd5c2328b4429cfc2">&#9670;&#160;</a></span>probesSent</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::UnderwaterProbeApp::probesSent = 0</td>
         </tr>
       </table>
   </td>
@@ -643,7 +694,7 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>ardora/applications/underwater/<a class="el" href="UnderwaterProbeApp_8cc.html">UnderwaterProbeApp.cc</a></li>
+<li>ardora/applications/underwater/<a class="el" href="UnderwaterProbeApp_8h_source.html">UnderwaterProbeApp.h</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

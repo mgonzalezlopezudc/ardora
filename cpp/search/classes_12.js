@@ -14,7 +14,8 @@ var searchData=
   ['sphericalearthdiffractionpathloss_11',['SphericalEarthDiffractionPathLoss',['../classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html',1,'inet::physicallayer']]],
   ['submission_12',['Submission',['../structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Submission.html',1,'inet::visualizer::MaritimeCanvasVisualizer']]],
   ['surveypropulsionenergyconsumer_13',['SurveyPropulsionEnergyConsumer',['../classinet_1_1power_1_1SurveyPropulsionEnergyConsumer.html',1,'inet::power']]],
-  ['syntheticrangeobservationgroup_14',['SyntheticRangeObservationGroup',['../classinet_1_1SyntheticRangeObservationGroup.html',1,'inet']]],
-  ['syntheticrangereplay_15',['SyntheticRangeReplay',['../classinet_1_1SyntheticRangeReplay.html',1,'inet']]],
-  ['syntheticrangingendpoint_16',['SyntheticRangingEndpoint',['../classinet_1_1SyntheticRangingEndpoint.html',1,'inet']]]
+  ['surveyreturngateway_14',['SurveyReturnGateway',['../classinet_1_1SurveyReturnGateway.html',1,'inet']]],
+  ['syntheticrangeobservationgroup_15',['SyntheticRangeObservationGroup',['../classinet_1_1SyntheticRangeObservationGroup.html',1,'inet']]],
+  ['syntheticrangereplay_16',['SyntheticRangeReplay',['../classinet_1_1SyntheticRangeReplay.html',1,'inet']]],
+  ['syntheticrangingendpoint_17',['SyntheticRangingEndpoint',['../classinet_1_1SyntheticRangingEndpoint.html',1,'inet']]]
 ];

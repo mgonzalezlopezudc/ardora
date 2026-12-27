@@ -99,12 +99,12 @@ $(function(){initNavTree('classinet_1_1MarineObservationSource.html','','classin
 <div class="dynheader">
 Inheritance diagram for inet::MarineObservationSource:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__inherit__graph.svg" width="320" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__inherit__graph.svg" width="382" height="207"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for inet::MarineObservationSource:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__coll__graph.svg" width="898" height="1650"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineObservationSource__coll__graph.svg" width="898" height="1704"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -120,8 +120,9 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a4d22f908353719bd9151a4948f0fef46" id="r_a4d22f908353719bd9151a4948f0fef46"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d22f908353719bd9151a4948f0fef46">loadSampleTrace</a> (const std::string &amp;path, size_t maxRows)</td></tr>
-<tr class="memitem:a38e0ceea13c35ec0270427024df4a2b2" id="r_a38e0ceea13c35ec0270427024df4a2b2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38e0ceea13c35ec0270427024df4a2b2">scheduleNextSample</a> ()</td></tr>
-<tr class="memitem:a1917ebeca01bbdc92e01ba827dbfa480" id="r_a1917ebeca01bbdc92e01ba827dbfa480"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1917ebeca01bbdc92e01ba827dbfa480">processSample</a> ()</td></tr>
+<tr class="memitem:a38e0ceea13c35ec0270427024df4a2b2" id="r_a38e0ceea13c35ec0270427024df4a2b2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38e0ceea13c35ec0270427024df4a2b2">scheduleNextSample</a> ()</td></tr>
+<tr class="memitem:a1917ebeca01bbdc92e01ba827dbfa480" id="r_a1917ebeca01bbdc92e01ba827dbfa480"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1917ebeca01bbdc92e01ba827dbfa480">processSample</a> ()</td></tr>
+<tr class="memitem:aa503006f64eaddb8c9eb46a6e39dbb9c" id="r_aa503006f64eaddb8c9eb46a6e39dbb9c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa503006f64eaddb8c9eb46a6e39dbb9c">reportSample</a> (const <a class="el" href="structinet_1_1MarineObservationSource_1_1Sample.html">Sample</a> &amp;sample)</td></tr>
 <tr class="memitem:a0593b29949f4194c65aea7a3a7b2a7e7" id="r_a0593b29949f4194c65aea7a3a7b2a7e7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0593b29949f4194c65aea7a3a7b2a7e7">appendBatchSample</a> (uint64_t sampleSequence, const <a class="el" href="structinet_1_1MarineObservationSource_1_1Sample.html">Sample</a> &amp;sample)</td></tr>
 <tr class="memitem:ad866b92b042fc100b85d845ec16d09af" id="r_ad866b92b042fc100b85d845ec16d09af"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad866b92b042fc100b85d845ec16d09af">flushBatch</a> ()</td></tr>
 <tr class="memitem:a2ecd356b06ed2acd06ec4ff7e221ec00" id="r_a2ecd356b06ed2acd06ec4ff7e221ec00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ecd356b06ed2acd06ec4ff7e221ec00">discardBatch</a> ()</td></tr>
@@ -170,7 +171,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a5da1cc54d926e2e82f0aa0d103b72c31" id="r_a5da1cc54d926e2e82f0aa0d103b72c31"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da1cc54d926e2e82f0aa0d103b72c31">missed</a> = 0</td></tr>
 <tr class="memitem:a14dfd0138d1121d6c9a01a8d28e613dc" id="r_a14dfd0138d1121d6c9a01a8d28e613dc"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14dfd0138d1121d6c9a01a8d28e613dc">suppressed</a> = 0</td></tr>
 <tr class="memitem:abb21139da58974c60a1335b285b588d7" id="r_abb21139da58974c60a1335b285b588d7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb21139da58974c60a1335b285b588d7">suppressedByCap</a> = 0</td></tr>
-<tr class="memitem:acfa3dc553c32dd1a56a554dcfb1e07c0" id="r_acfa3dc553c32dd1a56a554dcfb1e07c0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfa3dc553c32dd1a56a554dcfb1e07c0">traceWorkload</a> = false</td></tr>
+<tr class="memitem:ac6341b67854ce16b31f945baad850a6e" id="r_ac6341b67854ce16b31f945baad850a6e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6341b67854ce16b31f945baad850a6e">numericWorkload</a> = false</td></tr>
+<tr class="memitem:afb34bfbba9384c99f52df723ec7431ce" id="r_afb34bfbba9384c99f52df723ec7431ce"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb34bfbba9384c99f52df723ec7431ce">liveSensor</a> = false</td></tr>
+<tr class="memitem:a24e2f568f0ff1e960ef0c26527d6ea00" id="r_a24e2f568f0ff1e960ef0c26527d6ea00"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24e2f568f0ff1e960ef0c26527d6ea00">readingUnit</a> = 1</td></tr>
 <tr class="memitem:a30e788fe9f86f738b3fc99eff62dddde" id="r_a30e788fe9f86f738b3fc99eff62dddde"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30e788fe9f86f738b3fc99eff62dddde">reportEverySample</a> = false</td></tr>
 <tr class="memitem:a1f0298db64eb1d369b793414720b2a0c" id="r_a1f0298db64eb1d369b793414720b2a0c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f0298db64eb1d369b793414720b2a0c">hasReference</a> = false</td></tr>
 <tr class="memitem:adf96e7cb7e66ad6788ab36ef387ca037" id="r_adf96e7cb7e66ad6788ab36ef387ca037"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf96e7cb7e66ad6788ab36ef387ca037">threshold</a> = 0</td></tr>
@@ -346,6 +349,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#ae7706456c4306d464fe4c531c295d97f">inet::OceanSensor</a>.</p>
+
 </div>
 </div>
 <a id="ad866b92b042fc100b85d845ec16d09af" name="ad866b92b042fc100b85d845ec16d09af"></a>
@@ -471,6 +476,8 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#ac1c9e23f21d0cd25e9845cda8d0f0010">inet::OceanSensor</a>.</p>
+
 </div>
 </div>
 <a id="a43d571782829e876d17f03a115993e26" name="a43d571782829e876d17f03a115993e26"></a>
@@ -520,6 +527,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#a4e0ad1d22530283d79aaec7149647f70">inet::OceanSensor</a>.</p>
 
 </div>
 </div>
@@ -624,6 +633,33 @@ Protected Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#a115b948f5671548df26cefd4ba8c9374">inet::OceanSensor</a>.</p>
+
+</div>
+</div>
+<a id="aa503006f64eaddb8c9eb46a6e39dbb9c" name="aa503006f64eaddb8c9eb46a6e39dbb9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa503006f64eaddb8c9eb46a6e39dbb9c">&#9670;&#160;</a></span>reportSample()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::MarineObservationSource::reportSample </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1MarineObservationSource_1_1Sample.html">Sample</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>sample</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
@@ -649,10 +685,12 @@ Protected Attributes</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+<span class="mlabels"><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#a89d2260490fe81a6a325f38187d57adc">inet::OceanSensor</a>.</p>
 
 </div>
 </div>
@@ -795,6 +833,8 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Reimplemented in <a class="el" href="classinet_1_1OceanSensor.html#a77e51e55414cf1c32e35a879f12bdfa0">inet::OceanSensor</a>.</p>
 
 </div>
 </div>
@@ -1092,6 +1132,28 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="afb34bfbba9384c99f52df723ec7431ce" name="afb34bfbba9384c99f52df723ec7431ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb34bfbba9384c99f52df723ec7431ce">&#9670;&#160;</a></span>liveSensor</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::MarineObservationSource::liveSensor = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a6f1829fa3b450572ede5ea71710d7bb4" name="a6f1829fa3b450572ede5ea71710d7bb4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6f1829fa3b450572ede5ea71710d7bb4">&#9670;&#160;</a></span>maxBatchBytes</h2>
 
@@ -1268,6 +1330,28 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ac6341b67854ce16b31f945baad850a6e" name="ac6341b67854ce16b31f945baad850a6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6341b67854ce16b31f945baad850a6e">&#9670;&#160;</a></span>numericWorkload</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::MarineObservationSource::numericWorkload = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a73abe96999f5e0a30459323f115386b1" name="a73abe96999f5e0a30459323f115386b1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a73abe96999f5e0a30459323f115386b1">&#9670;&#160;</a></span>opticalAvailability</h2>
 
@@ -1367,6 +1451,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::optional&lt;<a class="el" href="group__maritime__observations.html#ga8af7cf6fff96be977dceb6464a398f46">marineobservation::BearerId</a>&gt; inet::MarineObservationSource::previousBearer</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a24e2f568f0ff1e960ef0c26527d6ea00" name="a24e2f568f0ff1e960ef0c26527d6ea00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24e2f568f0ff1e960ef0c26527d6ea00">&#9670;&#160;</a></span>readingUnit</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t inet::MarineObservationSource::readingUnit = 1</td>
         </tr>
       </table>
   </td>
@@ -1697,28 +1803,6 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">double inet::MarineObservationSource::threshold = 0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="acfa3dc553c32dd1a56a554dcfb1e07c0" name="acfa3dc553c32dd1a56a554dcfb1e07c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acfa3dc553c32dd1a56a554dcfb1e07c0">&#9670;&#160;</a></span>traceWorkload</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool inet::MarineObservationSource::traceWorkload = false</td>
         </tr>
       </table>
   </td>

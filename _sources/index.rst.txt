@@ -1,70 +1,141 @@
-ARDORA Maritime Network Simulator
-=================================
+Maritime and Underwater Communications
+======================================
+
+*Principles, protocols and simulation with ARDORA*
 
 .. image:: doc/src/chapter-art/ardora-at-sea.webp
    :class: chapter-art
    :width: 100%
    :alt: A seabed sensor sends a reading by sound to a buoy, which relays it by radio to shore. A research ship communicates with a satellite while an autonomous vehicle surveys the water below.
 
-At 3.384 s a buoy receives a temperature reading from an instrument on the
-seabed. The instrument took the measurement at 1 s. That’s a 2.384-second
-trip. Sound needs just a tenth of a second to travel the 150 m to the
-surface.
+A ferry turns while its old course remains on a chart. An underwater
+vehicle takes a sample outside its target area. A buoy receives every
+temperature reading while a laboratory misses one. What could each
+receiver have known when it had to act?
 
-Where did the other 2.284 seconds go?
+Begin with :doc:`a network at sea <doc/src/users-guide/network-at-sea>`.
+By the end of Part I you will be able to draw the path of a reading,
+choose how to carry it across the water and predict its arrival time.
+Then you will test that prediction in ARDORA, a maritime network
+simulator built on OMNeT++ and INET.
 
-The first two frames to cross the water carry no temperature data at all.
-The sensor is finding out where to send the third. You can trace all three
-in ARDORA, then follow the reading to shore. In one OMNeT++ simulation you
-can see how underwater communication, vessel motion and marine radio each
-affect the age of the reading on the operator’s screen.
+How to read this book
+---------------------
 
-Follow :doc:`install` to build ARDORA and receive three packets at
-a buoy. The :doc:`user guide <doc/src/users-guide/ch-maritime>`
-explains the physics and protocols behind the experiments, from the
-:doc:`radio horizon <doc/src/users-guide/horizon>` to the
-:doc:`water column <doc/src/users-guide/water-column>`. The
-:doc:`developer guide <doc/src/developers-guide/ch-maritime>`
-follows the events through the code.
+The book assumes familiarity with digital communications, networking,
+OMNeT++ and INET. It introduces navigation, marine radio and underwater
+communication from the beginning. You can work through the calculations
+on paper. For the experiments, check the :doc:`build options <COMPATIBILITY>`
+and :doc:`install ARDORA <install>`.
 
-Choose a first experiment
--------------------------
+For the complete course, follow the seven parts in order. Each part
+ends with a practical question. Keep your predictions and measurements
+for the :doc:`final observatory design <doc/src/users-guide/monitoring-mission>`.
 
-* **On the coast**, :doc:`predict the course of a ferry
-  <doc/src/users-guide/chart>`. Then follow :doc:`a ship that stops
-  reporting for 90 seconds <showcases/ais/vesseltracking/doc/index>`.
-  Why does the gap on the chart last longer than the silence?
-* **Underwater**, :doc:`move the buoy <doc/src/users-guide/sharing>`
-  until the second packet arrives first. Compare :doc:`four ways of
-  sharing the channel <showcases/underwater/scheduling/doc/index>` with
-  the sensors sending the same readings.
-* **At the gateway**, :doc:`find the missing reading in Step 2
-  <tutorials/maritime/doc/index>`. Then compare :doc:`two paths to shore
-  <doc/src/users-guide/freshness>` that deliver every reading. For how much
-  of the watch can the operator see a recent sample?
+For a shorter route after Part I, follow the :doc:`radio path <doc/src/users-guide/reception>`
+to a ship's position report or go straight to :doc:`sound in the water
+column <doc/src/users-guide/water-column>`. Both paths lead to the
+:doc:`gateway <doc/src/users-guide/ch-observations>`, where we decide
+which readings can still reach shore in time.
 
-You can work through the diagrams and the :doc:`interactive calculations
-<tutorials/maritime/doc/explorer>` in a browser. For the experiments you
-will need ARDORA and the :doc:`INET features for your network <COMPATIBILITY>`.
-Use the :doc:`learning map <tutorials/maritime/doc/learning-map>` to
-find a term or the :doc:`showcase index <showcases/maritime/index>`
-to choose a comparison. The :doc:`researcher’s guide
-<doc/src/researchers-guide/index>` shows how to design your own.
+In the :doc:`tutorial <tutorials/maritime/doc/index>` you build the path
+in stages and diagnose a missing reading. Use the :doc:`learning map
+<tutorials/maritime/doc/learning-map>` to look up a term, the
+:doc:`showcases <showcases/maritime/index>` to choose another comparison
+and the :doc:`researcher’s guide <doc/src/researchers-guide/index>` to
+design your own.
 
 .. toctree::
-   :caption: Getting started
+   :caption: Part I — The maritime environment
    :maxdepth: 1
 
-   Installation and first run <install>
-   Choosing an INET build <COMPATIBILITY>
+   doc/src/users-guide/network-at-sea
+   doc/src/users-guide/chart
    doc/src/users-guide/at-sea
-   Tutorial <tutorials/maritime/doc/index>
+   doc/src/users-guide/ch-maritime
 
 .. toctree::
-   :caption: User guide
-   :maxdepth: 2
+   :caption: Part II — Radio communications at sea
+   :maxdepth: 1
 
-   doc/src/users-guide/ch-maritime
+   doc/src/users-guide/reception
+   doc/src/users-guide/horizon
+   doc/src/users-guide/radio-services
+   doc/src/users-guide/ch-ais
+   doc/src/users-guide/ais-access
+   doc/src/users-guide/ch-vdes
+   doc/src/users-guide/satellite
+   doc/src/users-guide/maritime-services
+
+.. toctree::
+   :caption: Part III — The underwater communication channel
+   :maxdepth: 1
+
+   doc/src/users-guide/water-column
+   doc/src/users-guide/acoustic-loss
+   doc/src/users-guide/multipath
+   doc/src/users-guide/ocean-noise
+   doc/src/users-guide/ch-acoustic
+   doc/src/users-guide/optical
+   doc/src/users-guide/hybrid
+   doc/src/users-guide/channel-models
+
+.. toctree::
+   :caption: Part IV — Underwater networking
+   :maxdepth: 1
+
+   doc/src/users-guide/sharing
+   doc/src/users-guide/carrier-sensing
+   doc/src/users-guide/scheduled-access
+   doc/src/users-guide/ch-janus
+   doc/src/users-guide/architectures
+   doc/src/users-guide/relay-timing
+   doc/src/users-guide/geographic-routing
+   doc/src/users-guide/reliability
+
+.. toctree::
+   :caption: Part V — Localization, mobility and autonomous vehicles
+   :maxdepth: 1
+
+   doc/src/users-guide/ch-underwater
+   doc/src/users-guide/ranging
+   doc/src/users-guide/localization
+   doc/src/users-guide/fusion
+   doc/src/users-guide/vehicle-motion
+   doc/src/users-guide/survey
+   doc/src/users-guide/cooperation
+   doc/src/users-guide/docking
+
+.. toctree::
+   :caption: Part VI — Connecting the underwater and surface networks
+   :maxdepth: 1
+
+   doc/src/users-guide/ch-observations
+   doc/src/users-guide/representation
+   doc/src/users-guide/contacts
+   doc/src/users-guide/ch-bundles
+   doc/src/users-guide/scheduling
+   doc/src/users-guide/selection
+   doc/src/users-guide/freshness
+   doc/src/users-guide/confirmation
+
+.. toctree::
+   :caption: Part VII — Designing and evaluating maritime networks
+   :maxdepth: 1
+
+   doc/src/users-guide/fidelity
+   doc/src/users-guide/controlled-experiments
+   doc/src/users-guide/measured-links
+   doc/src/users-guide/uncertainty
+   doc/src/users-guide/monitoring-mission
+
+.. toctree::
+   :caption: Practical work
+   :maxdepth: 1
+
+   Choosing an INET build <COMPATIBILITY>
+   Installation and first run <install>
+   Tutorial <tutorials/maritime/doc/index>
 
 .. toctree::
    :caption: Experiments and research

@@ -4,10 +4,15 @@ Three maritime networking labs
 .. image:: ../../../doc/src/chapter-art/photorealistic/three-reasons-for-silence.svg
    :alt: A missing delivery can depend on power at the underwater receiver, overlapping bursts or the wait for a new contact.
 
-A receiver shows zero packets. In one experiment you can help by moving the
-receiver. In another you can leave everything where it is and change the
-time a sender starts. In the third you need to know when a satellite will
-be in view.
+Three receivers deliver zero packets. In the first network the signal
+may be too weak. In the second, two strong packets may have overlapped.
+In the third, a perfectly good packet may be waiting in storage.
+
+Choose a measurement that would distinguish those explanations before
+changing anything. Received power helps with the first. For the second,
+plot both arrivals on the receiver's clock. For the third, mark the
+next time the satellite can accept a transfer and the next time it can
+forward one. Each lab gives you a pair of runs to test your reasoning.
 
 Each lab takes about an hour. Before you change a setting, choose the
 observation that would tell you why the receiver was silent.
@@ -44,6 +49,11 @@ burst could save energy. But the operator needs readings at shore.
 Keep two accounts as you work, the energy spent by the sensor and
 the number of distinct readings received. A cheap transmission can
 be an expensive way to deliver data.
+
+Sound spreads and is absorbed as it travels through water. Light also loses
+power to absorption and scattering, and the receiving aperture must lie in
+the beam. A receiver threshold turns a continuous change in received power
+into a discrete success or failure in these examples.
 
 **Preparation (10 min)**
 
@@ -119,6 +129,12 @@ With zero deliveries the ratio is undefined.
 Lab 2. Sharing the channel with a moving vehicle
 ------------------------------------------------
 
+Underwater sound travels roughly 1,500 m in a second. Two nodes can
+therefore begin transmitting before either hears the other, even though
+both signals later overlap at the receiver. A moving vehicle adds another
+complication. Measurements taken seconds apart may describe different
+positions.
+
 **What can a node learn by listening?** In the first experiment
 three sensors have data ready at the same instant. Ask which of
 them can tell that a neighbour is about to send. In the second,
@@ -143,20 +159,41 @@ Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explor
 
 **Experiments (35 min)**
 
-Install NumPy and Matplotlib for the plots. This lab runs
-``MobileLocalized3d`` even in command-line mode. Enable INET's
-``VisualizationOsg`` before building both libraries as described in
-:doc:`/COMPATIBILITY`.
+**Part IV. Can listening prevent a collision?** From the repository
+root, run the three access rules against the same nine offers.
+For each one, count the distinct observations at the buoy.
 
 .. code-block:: bash
 
    cd showcases/maritimecapstone
    results=$(mktemp -d)
    echo "$results"
-   for cfg in ContentionUnscheduled ContentionFama ContentionTLohi \
-              MobileLocalizedVbf MobileUncompensatedVbf MobileLocalized3d; do
+   for cfg in ContentionUnscheduled ContentionFama ContentionTLohi; do
        ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
    done
+   grep 'buoy.app\[0\] sinkUnique ' "$results"/Contention*.sca
+
+**Part V. Can the relay use its ranges?** After :doc:`sensor fusion
+</doc/src/users-guide/fusion>`, continue in the same shell. If you
+start here, first enter ``showcases/maritimecapstone`` and create
+``results`` as above. Look for an unavailable estimate before
+blaming interference for an empty sink.
+
+.. code-block:: bash
+
+   for cfg in MobileLocalizedVbf MobileUncompensatedVbf; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+   grep -E 'relay.app\[0\] estimateUnavailable |buoy.app\[0\] sinkUnique ' "$results"/Mobile*.sca
+
+**Optional 3D comparison.** Keep all five runs together for the
+combined plots. Install NumPy and Matplotlib and enable INET's
+``VisualizationOsg`` before building both libraries as described in
+:doc:`/COMPATIBILITY`. Only the sixth run needs this feature.
+
+.. code-block:: bash
+
+   ardora --release -u Cmdenv -c MobileLocalized3d -r 0 --result-dir="$results"
    python3 analyze_capstone.py "$results" --plot-dir "$results/plots"
    grep -E 'relay.app\[0\] estimateUnavailable |buoy.app\[0\] sinkUnique ' "$results"/Mobile*.sca
 
@@ -178,8 +215,10 @@ To inspect the 3D scene interactively, optionally run the following command.
   ``sinkUnique = 0``). Both use live positions. Check the
   :ref:`motion controls <capstone-motion-controls>` before deciding
   whether fusion was necessary.
-- **Check 3 (20%)** Attach the generated ``contention_comparison.svg`` and
-  ``multihop_comparison.svg`` plots. Check that the relay's unavailable
+- **Check 3 (20%)** Draw a timeline for one missing delivery in each
+  experiment. Mark the first event that distinguishes the two causes.
+  For the optional extension, attach ``contention_comparison.svg`` and
+  ``multihop_comparison.svg``. Check that the relay's unavailable
   estimate count and the buoy's unique delivery count match for
   ``MobileLocalized3d`` and ``MobileLocalizedVbf`` in Cmdenv.
 
@@ -189,6 +228,12 @@ To inspect the 3D scene interactively, optionally run the following command.
 
 Lab 3. Can the buoy wait for the next satellite?
 ------------------------------------------------
+
+A low Earth orbit satellite moves across the local sky. Its pass is the
+interval during which it is visible under the chosen elevation constraint.
+Visibility is only an opportunity. The schedule, the available capacity and
+later connections determine whether the observation reaches its destination
+while still useful.
 
 **Is another satellite enough to save the reading?** Mark the pass when a
 satellite comes into view. Then find the first time the ground relay can

@@ -281,18 +281,32 @@ schedule: AcousticListenSchedule if scheduled {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.acousticchannels.ScheduledListening-usage.png" width="374" height="114" usemap="#ardora.showcases.acousticchannels.ScheduledListening-usage"/>
 <map id="ardora.showcases.acousticchannels.ScheduledListening-usage" name="ardora.showcases.acousticchannels.ScheduledListening-usage">
-<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.ScheduledListening.html" target="_parent" title="Network ScheduledListening" alt="" coords="110,6,257,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.IdealEpEnergyStorage.html" target="_parent" title="Simple Module IdealEpEnergyStorage [from inet] ↗" alt="" coords="6,81,170,109"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" target="_parent" title="Simple Module AcousticListenSchedule" alt="" coords="194,81,368,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.acousticchannels.ScheduledListening.html" target="_parent" title="Network ScheduledListening" alt="" coords="115,6,262,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" target="_parent" title="Simple Module AcousticListenSchedule" alt="" coords="6,81,180,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.IdealEpEnergyStorage.html" target="_parent" title="Simple Module IdealEpEnergyStorage [from inet] ↗" alt="" coords="204,81,368,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.acousticchannels.ScheduledListening-inheritance.png" width="218" height="114" usemap="#ardora.showcases.acousticchannels.ScheduledListening-inheritance"/>
+<img src="ardora.showcases.acousticchannels.ScheduledListening-inheritance.png" width="218" height="190" usemap="#ardora.showcases.acousticchannels.ScheduledListening-inheritance"/>
 <map id="ardora.showcases.acousticchannels.ScheduledListening-inheritance" name="ardora.showcases.acousticchannels.ScheduledListening-inheritance">
 <area shape="rect" id="node1" href="ardora.showcases.acousticchannels.ScheduledListening.html" target="_parent" title="Network ScheduledListening" alt="" coords="36,81,183,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.oceantransfer.WakeTrial.html" target="_parent" title="Network WakeTrial" alt="" coords="68,157,151,185"/>
 <area shape="rect" id="node2" href="ardora.showcases.acousticchannels.AcousticChannelComparison.html" target="_parent" title="Network AcousticChannelComparison" alt="" coords="6,6,213,33"/>
 </map>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceantransfer.WakeTrial" href="ardora.showcases.oceantransfer.WakeTrial.html">WakeTrial</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>
@@ -925,11 +939,19 @@ configurations.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html">schedule</a>.initiallyListening</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>True selects sleep/wake pairs on an idle receiver.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html">schedule</a>.windows</td>
       <td>string</td>
       <td></td>
       <td>
-<p>Increasing wake and sleep command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.</p>
+<p>Increasing command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.</p>
 </td>
    </tr>
 </table>

@@ -31,6 +31,7 @@ var classinet_1_1MarineObservationSink =
     [ "maxOuterRecords", "classinet_1_1MarineObservationSink.html#a675c56d86dd24a2bf802ee52667e16b3", null ],
     [ "maxPayloadBytes", "classinet_1_1MarineObservationSink.html#ab23f239a191a3e6fb6b4d99b5de807ce", null ],
     [ "numericPayload", "classinet_1_1MarineObservationSink.html#a4e3d72e2958cfe9077d2b9652dd56510", null ],
+    [ "readingUnit", "classinet_1_1MarineObservationSink.html#a009af8d66f78245513bc8387bf148ed1", null ],
     [ "received", "classinet_1_1MarineObservationSink.html#ace923202bcce3c80efe4e3b29ffe2722", null ],
     [ "rejectedBatches", "classinet_1_1MarineObservationSink.html#aa8e1a783afaf8c60d6229f95cb74e73a", null ],
     [ "socket", "classinet_1_1MarineObservationSink.html#aa85e2e72ad0fad44dd54195ca76c7eff", null ],

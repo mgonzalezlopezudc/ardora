@@ -1,21 +1,22 @@
-Sharing an underwater acoustic channel
-======================================
+.. _sharing-an-underwater-acoustic-channel:
+
+21. The consequences of long propagation delays
+===============================================
 
 .. image:: ../chapter-art/users-guide/sharing.webp
    :class: chapter-art
    :width: 100%
    :alt: Two seabed sensors send acoustic pulses toward the same receiver beneath a buoy.
 
-Sensor A has been transmitting for 150 ms when sensor B checks the channel.
-B hears silence and starts sending. At the buoy the two packets overlap for
-a quarter of a second.
+Sensor A has been transmitting for 150 ms when sensor B listens.
+B hears silence and starts sending. At the buoy the packets overlap
+for a quarter of a second. Did B's carrier-sense mechanism fail?
 
-Both senders listened. Both got the right answer for the water around them.
-Neither was listening at the buoy.
-
-**Draw the arrivals at all three places.** Then move just the buoy. Use the
-timing diagram to work out how much space the senders need between frames
-and compare random access with an assigned schedule in ARDORA.
+To answer, draw three timelines. Mark the start of A's transmission
+on the first. On the second, mark when its sound reaches B. On the
+third, mark when each burst reaches the buoy. A rule for sharing the
+channel has to work with the second timeline even though we judge its
+success on the third.
 
 How long does silence last?
 ----------------------------
@@ -79,89 +80,31 @@ the buoy also changes received powers in a real link. Here we only
 calculate *when* the waves overlap. Whether the receiver can recover
 either packet is a :doc:`separate question <reception>`.
 
-How much silence should a schedule leave?
-------------------------------------------
+Exercises and next step
+-----------------------
 
-Call the travel times to the buoy :math:`\tau_A` and :math:`\tau_B`.
-After A stops transmitting, B leaves a silent interval :math:`g`
-called a **guard time**. Start the clock at the end of A's transmission.
-The last bit of A reaches the buoy at :math:`\tau_A`. The first bit
-of B arrives at :math:`g+\tau_B`. To keep them in order without
-overlap, choose
+1. A transmitter 450 m from a receiver sends a 0.4 s frame at 1 s.
+   At 1,500 m/s, its arrival runs from 1.3 to 1.7 s. A second sender
+   150 m from the receiver starts at 1.4 s for 0.4 s. Its arrival runs
+   from 1.5 to 1.9 s. The overlap is 0.2 s.
+2. Repeat with the second sender starting at 1.6 s. The arrivals touch
+   at 1.7 s but do not overlap in this ideal timing calculation. Power,
+   multipath and receiver recovery may impose further constraints.
+3. Move the receiver in the interactive diagram above and verify the
+   order of the two arrivals before deciding which packet survives.
 
-.. math::
+The :doc:`acoustic channel chapter <channel-models>` explains the
+propagation and receiver assumptions. Continue with
+:doc:`carrier-sensing` to decide what a sender can learn in time to act.
 
-   g \ge \max(0,\tau_A-\tau_B).
+How can the senders avoid a collision?
+--------------------------------------
 
-At the 240 m mark, A needs a 120 ms guard before B can send.
-**Reverse the order.** A can follow B immediately because A's
-signal has farther to travel. If one schedule must work in both
-directions, use the larger guard. With several receivers, check
-the worst difference across all of them. Allow extra time for
-clock error, movement and late echoes. A full maximum flight time
-is a conservative allowance for propagation alone.
+.. _when-does-a-collision-repeat:
 
-A clock tells a sender when a slot begins. **Slotted ALOHA** lets
-several senders try that slot. **Time division multiple access**
-(TDMA) can give it to a particular sender. A guard helps with
-neighbouring slots. It cannot separate two packets sent in the
-same slot at the same range.
+:doc:`Predict when two senders can hear each other <carrier-sensing>`.
 
-When does a collision repeat?
-------------------------------
+.. _how-much-silence-should-a-schedule-leave:
+.. _testing-access-rules-in-ardora:
 
-Put the buoy back at the midpoint. Let both sensors send once
-every five seconds, always at the same offset within the five
-seconds. If their first packets overlap by 250 ms, what happens
-to the next pair? Both arrivals move right by exactly five seconds.
-**Every pair overlaps**, even though each sensor transmits for
-only 8% of the time.
-
-Now imagine a large population whose attempts occur independently
-at random. Count arrivals of competing bursts, each of duration
-:math:`T`. If a wanted burst begins at zero, a competitor that
-starts just before zero can still spoil it. So can one starting
-just before :math:`T`. The vulnerable interval for competing starts
-is :math:`(-T,T)`, twice the burst duration.
-
-.. figure:: maritime/overlap-window.svg
-   :width: 680px
-   :alt: A wanted 400 ms burst can overlap competitors starting from just after minus 400 ms until just before plus 400 ms. A competitor ending exactly at zero does not overlap.
-
-   Look at the left end of each blue bar. A start in the shaded
-   interval gives some overlap. The bars that touch the boundary
-   without sharing any time are safe in this ideal calculation.
-
-If competing arrivals follow a Poisson process with rate :math:`\lambda`
-per second, the mean count in that interval is :math:`2\lambda T`.
-The chance of no arrival is :math:`e^{-2\lambda T}`. At 0.4 competing
-starts per second and 0.4 s per burst, the probability of at least
-one overlap is :math:`1-e^{-0.32}\approx 27\%`.
-
-That probability describes the random example. Applying it to the
-periodic pair would hide the repeated collisions. Before using the
-:ref:`access calculator <maritime-explorer-mac>`, decide whether
-the senders in your experiment actually choose independent times.
-
-Testing access rules in ARDORA
-------------------------------
-
-Open ``showcases/acousticnetwork/schedule.ini``. The experiment
-uses longer frames than the 400 ms bars above. Follow one reading
-from each source through four configurations.
-
-* In ``Immediate``, start with the instant each reading becomes
-  ready and add its frame duration and travel time.
-* In ``Sense``, ask what the sender could hear at that instant.
-  Listening also changes the frame overhead in this experiment.
-* In ``Slots``, round the attempt up to a slot boundary. Two
-  senders can still choose the same boundary.
-* In ``Assigned``, locate each source's own slot. Measure the wait
-  it incurs to avoid another sender.
-
-Run the :doc:`four schedules </showcases/underwater/scheduling/doc/index>`
-and check ``packetReceived:count`` at ``sink.app[0]``. Only one
-source changes its start time between the two runs of each schedule.
-Predict which arrivals move before comparing the counts. Next,
-:doc:`let the vehicles move <ch-underwater>` and the propagation
-delays change from slot to slot.
+:doc:`Compare reservations, short tones and assigned turns <scheduled-access>`.

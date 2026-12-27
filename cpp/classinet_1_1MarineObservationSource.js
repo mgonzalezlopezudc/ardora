@@ -19,6 +19,7 @@ var classinet_1_1MarineObservationSource =
     [ "loadSampleTrace", "classinet_1_1MarineObservationSource.html#a4d22f908353719bd9151a4948f0fef46", null ],
     [ "numInitStages", "classinet_1_1MarineObservationSource.html#ab8ef861f697d1c4b0d268065db143f3f", null ],
     [ "processSample", "classinet_1_1MarineObservationSource.html#a1917ebeca01bbdc92e01ba827dbfa480", null ],
+    [ "reportSample", "classinet_1_1MarineObservationSource.html#aa503006f64eaddb8c9eb46a6e39dbb9c", null ],
     [ "scheduleNextSample", "classinet_1_1MarineObservationSource.html#a38e0ceea13c35ec0270427024df4a2b2", null ],
     [ "sendObservation", "classinet_1_1MarineObservationSource.html#a54951ea91662092304e83b456392fe0f", null ],
     [ "sendObservation", "classinet_1_1MarineObservationSource.html#a46846e7e1949f9460e6194971b7f7412", null ],
@@ -38,6 +39,7 @@ var classinet_1_1MarineObservationSource =
     [ "hasReference", "classinet_1_1MarineObservationSource.html#a1f0298db64eb1d369b793414720b2a0c", null ],
     [ "lastGeneratedTime", "classinet_1_1MarineObservationSource.html#a7ebd83fe7db5f03b19d711ee2c4d49ce", null ],
     [ "lastGeneratedValue", "classinet_1_1MarineObservationSource.html#aed4068f1453b9a6ff10ca6ce6d1f5613", null ],
+    [ "liveSensor", "classinet_1_1MarineObservationSource.html#afb34bfbba9384c99f52df723ec7431ce", null ],
     [ "maxBatchBytes", "classinet_1_1MarineObservationSource.html#a6f1829fa3b450572ede5ea71710d7bb4", null ],
     [ "maxBatchItems", "classinet_1_1MarineObservationSource.html#a2b9dd135ee2c83fdd12bd3c0f736484e", null ],
     [ "maxBatchWait", "classinet_1_1MarineObservationSource.html#aa52f4ac7bd4d96ee450e1504aebb2943", null ],
@@ -46,11 +48,13 @@ var classinet_1_1MarineObservationSource =
     [ "minimumSample", "classinet_1_1MarineObservationSource.html#a1cd628cad93acb1f83101143adb0a370", null ],
     [ "missed", "classinet_1_1MarineObservationSource.html#a5da1cc54d926e2e82f0aa0d103b72c31", null ],
     [ "nextSequence", "classinet_1_1MarineObservationSource.html#a7ac5866811bdcbd42ea126943dd5149b", null ],
+    [ "numericWorkload", "classinet_1_1MarineObservationSource.html#ac6341b67854ce16b31f945baad850a6e", null ],
     [ "opticalAvailability", "classinet_1_1MarineObservationSource.html#a73abe96999f5e0a30459323f115386b1", null ],
     [ "opticalBearer", "classinet_1_1MarineObservationSource.html#a0c389496510d30d533a2dde6536d31ce", null ],
     [ "payload", "classinet_1_1MarineObservationSource.html#a2f7a15452e6b9d5a88ee1f70979b4f63", null ],
     [ "pendingBatch", "classinet_1_1MarineObservationSource.html#a79266e54c10119b7a27f57c5edd06f2d", null ],
     [ "previousBearer", "classinet_1_1MarineObservationSource.html#a27639fb2f5d4b086ec606742016a11f0", null ],
+    [ "readingUnit", "classinet_1_1MarineObservationSource.html#a24e2f568f0ff1e960ef0c26527d6ea00", null ],
     [ "refused", "classinet_1_1MarineObservationSource.html#a77ee7190d5bf73453412c068a1e681a3", null ],
     [ "remaining", "classinet_1_1MarineObservationSource.html#a064380b1e230990023dc320a9e63e751", null ],
     [ "reportEverySample", "classinet_1_1MarineObservationSource.html#a30e788fe9f86f738b3fc99eff62dddde", null ],
@@ -65,6 +69,5 @@ var classinet_1_1MarineObservationSource =
     [ "startTime", "classinet_1_1MarineObservationSource.html#a5cac0556faf4756a2d5d0b80f413e7ae", null ],
     [ "suppressed", "classinet_1_1MarineObservationSource.html#a14dfd0138d1121d6c9a01a8d28e613dc", null ],
     [ "suppressedByCap", "classinet_1_1MarineObservationSource.html#abb21139da58974c60a1335b285b588d7", null ],
-    [ "threshold", "classinet_1_1MarineObservationSource.html#adf96e7cb7e66ad6788ab36ef387ca037", null ],
-    [ "traceWorkload", "classinet_1_1MarineObservationSource.html#acfa3dc553c32dd1a56a554dcfb1e07c0", null ]
+    [ "threshold", "classinet_1_1MarineObservationSource.html#adf96e7cb7e66ad6788ab36ef387ca037", null ]
 ];

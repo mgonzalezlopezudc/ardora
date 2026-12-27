@@ -13,6 +13,7 @@ var group__maritime__janus =
       [ "receiveExperimentFrame", "classinet_1_1janus_1_1JanusApplication.html#a60b7c9aef356a8eaf0acc7a04f908b52", null ],
       [ "baselineHeader", "classinet_1_1janus_1_1JanusApplication.html#a85affcfa318d2dce64b57d59adf906c4", null ],
       [ "consumer", "classinet_1_1janus_1_1JanusApplication.html#a84ee79e224c31dc40fb74c4ee20101ac", null ],
+      [ "environmentalStation", "classinet_1_1janus_1_1JanusApplication.html#af18fad9889b14eacc29cab08409f77c4", null ],
       [ "experimentSender", "classinet_1_1janus_1_1JanusApplication.html#a06afb96bcfa07a71bfc9ec6d3f9d7412", null ],
       [ "experimentSink", "classinet_1_1janus_1_1JanusApplication.html#aec3e6ffb940746bca22819effe26b4ba", null ],
       [ "repeatAnnouncement", "classinet_1_1janus_1_1JanusApplication.html#a11418095f8abe1b09c5a48ffa91271c0", null ],

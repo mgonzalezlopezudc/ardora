@@ -175,17 +175,17 @@ radio: &lt;default(&quot;JanusRadio&quot;)&gt; like IRadio {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.node.janus.JanusNode-usage.png" width="711" height="190" usemap="#ardora.node.janus.JanusNode-usage"/>
+<img src="ardora.node.janus.JanusNode-usage.png" width="709" height="190" usemap="#ardora.node.janus.JanusNode-usage"/>
 <map id="ardora.node.janus.JanusNode-usage" name="ardora.node.janus.JanusNode-usage">
-<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="323,81,413,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.contract.IPacketQueue.html" target="_parent" title="Module Interface IPacketQueue [from inet] ↗" alt="" coords="136,157,245,185"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="269,157,341,185"/>
-<area shape="rect" id="node5" href="ardora.applications.janus.JanusApplication.html" target="_parent" title="Simple Module JanusApplication" alt="" coords="366,157,495,185"/>
-<area shape="rect" id="node6" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="520,157,603,185"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="628,157,706,185"/>
-<area shape="rect" id="node8" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="224,6,336,33"/>
-<area shape="rect" id="node9" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="359,6,553,33"/>
+<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="286,81,377,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="6,157,84,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="108,157,214,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="238,157,310,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.contract.IPacketQueue.html" target="_parent" title="Module Interface IPacketQueue [from inet] ↗" alt="" coords="334,157,443,185"/>
+<area shape="rect" id="node6" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="467,157,550,185"/>
+<area shape="rect" id="node7" href="ardora.applications.janus.JanusApplication.html" target="_parent" title="Simple Module JanusApplication" alt="" coords="575,157,704,185"/>
+<area shape="rect" id="node8" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="188,6,299,33"/>
+<area shape="rect" id="node9" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="323,6,516,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -307,6 +307,62 @@ the shore sink.</p>
       <td>0</td>
       <td>
 <p>Unsigned 34-bit baseline application field before any scheduled repeat encoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.environmentalRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Band A, v4 008-50. Requester replaces the three generic baseline fields. Station only listens.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestBathy</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select bathythermal observations (bit 29).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestVelo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select sound velocity profile (bit 32).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestedPhy</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVI raw code 0..15. No change to baseline modulation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.soundVelocityCode</td>
+      <td>int</td>
+      <td>255</td>
+      <td>
+<p>Table XXV raw 0..255, 255 denotes at least 1548 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--m.html">m</a>/s.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestTimeCode</td>
+      <td>int</td>
+      <td>1023</td>
+      <td>
+<p>Raw 0..1023, 1023 denotes empty.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.channelModelCode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVII raw 0..3.</p>
 </td>
    </tr>
    <tr>

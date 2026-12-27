@@ -57,6 +57,7 @@ ray-tracing channels and optical links.
    bellhop/doc/index
    ../acousticmobilereplay/doc/index
    ../underwateroptical/doc/index
+   ../autonomousobservatory/doc/index
 
 Once a single link is well understood, add multiple contending transmitters and
 multi-hop relays in :doc:`networking`.

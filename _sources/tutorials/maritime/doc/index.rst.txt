@@ -4,14 +4,20 @@ Follow a reading from seabed to shore
 .. image:: ../../../doc/src/chapter-art/photorealistic/the-missing-reading.svg
    :alt: The buoy receives three readings. Just two appear at shore. Where did the other one go?
 
-The buoy has received all three readings. At shore the first and third
-appear in the log. The middle one is missing. If the link failed, how did
-the third reading get through?
+A sensor on the seabed sends three temperature readings by sound. A
+buoy receives all three and forwards them over a separate link to
+shore. In one run the laboratory gets the first and third readings.
+The second is missing. Where would you put a probe to find out why?
 
-In Step 2 you’ll slow the gateway down and give each reading a two-second
-lifetime. The middle reading misses its turn by less than a quarter of a
-second. Find that interval in the log. Start with one hop and add a place
-for the reading to wait.
+Start with what the two receivers tell us. If the buoy has the second
+reading, changes to underwater propagation cannot recover it for the
+laboratory. We need to know what happened between reception at the
+buoy and delivery ashore. The buoy is a **gateway**. It accepts a
+reading on one network and can hold it before sending on another.
+
+Build up the experiment in five steps. Before each run write down
+the event you expect to see, the node where it should happen and the
+time you expect it. Keep the same log as the path grows.
 
 1. **Send three packets to a buoy.** Predict when the last bit of each
    packet will arrive.
@@ -37,18 +43,23 @@ for the reading to wait.
 Two clocks for one reading
 ---------------------------
 
-The first clock measures **propagation**. In the first panel the
-straight path is :math:`\sqrt{15^2+20^2}=25` m. At 1,500 m/s the
-first bit takes 16.7 ms to reach the buoy. The last bit takes
-just as long, but leaves much later. In Step 1, look for a complete
-datagram at the receiving application. The :doc:`cross-section of
-the mooring </doc/src/users-guide/at-sea>` shows how to find the
-path length if you move the buoy.
+Draw a row for each sample. Leave space for the sampling time, arrival
+at the buoy, departure from the buoy and arrival at shore. When an event
+is missing, leave its cell blank. A zero would put it at the very start
+of the simulation.
 
-The second clock measures **age**. It starts when the sensor samples
-the water and keeps running while the buoy waits. From Step 2 onward,
-use the source and sequence number to follow the same sample across
-a change of packet. A new UDP datagram still carries the old time.
+The **link clock** starts when the first bit leaves the sensor. In
+the first panel of the figure the straight path is
+:math:`\sqrt{15^2+20^2}=25` m. At 1,500 m/s the leading edge reaches
+the buoy 16.7 ms later. The modem is still sending. To predict the
+arrival of the complete frame, add its airtime once. Revisit the
+:doc:`cross-section of the mooring </doc/src/users-guide/at-sea>` if
+you want to move the buoy.
+
+The **age of the reading** starts at sampling. Subtract the sampling
+time from any later entry in the row to obtain the age at that point.
+From Step 2 onwards, use the source and sequence number to match events.
+The gateway builds a new datagram but preserves the sampling time.
 
 The five networks in ARDORA
 ----------------------------
@@ -203,12 +214,18 @@ modem spends about 188.8 ms sending the complete frame.
 Step 2. Find the missing reading
 -----------------------------------------------
 
-The buoy now sends a new packet to shore. To recognize the same reading
-in both packets, follow its source ID and sequence number.
+Use the :doc:`gateway timeline </doc/src/users-guide/ch-observations>`
+to distinguish receipt at the buoy from departure towards shore.
+A packet can make every crossing and still arrive too late. In this
+step the buoy limits both the rate at which it sends and the age of
+the readings it will forward. Predict which limit acts first by
+comparing the next available departure time with the time a reading
+expires.
 
 :ned:`Step2GatewayToShore` adds a 100 Mbps
 `EthernetLink <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html>`__
-between ``buoy`` and ``shore``. Follow one reading through three applications.
+between ``buoy`` and ``shore``. Follow one row of your log through three
+applications.
 
 - :ned:`MarineObservationSource` on ``sensor`` sends ``"temp=12.4C"`` at
   1, 4 and 7 s. All three readings have ``sourceId = 42``.
@@ -265,11 +282,23 @@ single bit error.
 Step 3. Compare energy over equal intervals
 ------------------------------------------------
 
+Use the :doc:`optical budget </doc/src/users-guide/optical>` to
+predict which transmissions can reach the buoy. Keep the
+:doc:`listening cost </doc/src/users-guide/hybrid>` in both accounts.
+
 Can a sensor save energy even if it keeps both modems powered?
 In :ned:`Step3HybridOpticalAcoustic` the two underwater endpoints
 face each other at 5 m depth, 10 m apart. The transmitter sends
 520 nm light in a cone with a 20° half-angle. The geometry is the
 same in both runs below.
+
+A narrow optical beam concentrates power at a nearby receiver. It also
+makes pointing important. At 10 m the radius of the cone is
+:math:`10\tan(20^\circ) \approx 3.64` m in a plane perpendicular to
+its axis. A receiver inside that circle still needs enough light and
+must face the transmitter. Keep both modems aligned here so that you
+can study the cost of changing interface. Include idle listening in
+the energy you charge to the sensor.
 
 The sensor chooses between an optical interface (``wlan[0]``) and
 an acoustic one (``wlan[1]``). Its optical window runs from 0 to 6 s.
@@ -342,12 +371,21 @@ accounts for most of the sensor's energy.
 Step 4. Wait for a contact with shore
 ----------------------------------------------
 
+Draw the :doc:`contact window </doc/src/users-guide/contacts>`
+on your timeline before starting the run.
+
 Keep the two underwater links from Step 3. This time the buoy
 stores the readings until it has permission to send them to shore.
 
 The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
 anything to shore until 10 s. By then the oldest reading is already
 9 s old. Would you still use it?
+
+Work out the ages at opening before looking at the table. The three
+samples are 9, 6 and 3 s old. If the buoy sends them one second apart
+in arrival order, their ages at departure will be 9, 7 and 5 s. Which
+one will fail an eight-second age check even if the surface link is
+almost instantaneous?
 
 The buoy now stores each observation in a Bundle Protocol version 7
 (BPv7) message called a **bundle**. This form of delay-tolerant networking
@@ -494,36 +532,43 @@ Where did the missing reading go?
    :align: center
    :alt: Trace a missing reading through reception, channel access, IP addressing, gateway expiry and bundle contacts.
 
-   Five-stage bottom-up diagnostic flow for locating dropped maritime packets
-   across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.
+   Start with the last event you can confirm. For the lost reading in
+   Step 2, the buoy has already decoded and accepted the packet. Start
+   at its queue. For a silent buoy in Step 1, start at the underwater
+   receiver.
 
-If a reading goes missing, rerun the case in Cmdenv with
-``--cmdenv-express-mode=false`` to see individual events. Follow one
-reading and stop at the first stage where it disappears.
+Rerun the affected configuration with ``--cmdenv-express-mode=false``.
+Use the following questions to locate the first missing event.
+For each answer, check :doc:`what the sender can confirm
+</doc/src/users-guide/confirmation>` against the receiver's log.
 
-1. **PHY sensitivity & SNIR:** Check whether the receiver's
-   ``defaultSensitivity`` (acoustic) or ``sensitivity`` (optical) is tighter
-   than the received power, or whether ``mediumLimitCache.maxTransmissionDuration``
-   is shorter than the slow acoustic frame airtime. For optical links, verify
-   both nodes' ``initialHeading``/orientation keep the partner inside
-   ``beamHalfAngle`` and ``fieldOfViewHalfAngle`` and beyond ``minimumDistance``.
-2. **MAC deferral, contention, or broadcast support:** Check MAC drop counters
-   and queue overflow scalars. Long acoustic propagation delays amplify
-   the interval during which another sender cannot detect a burst.
-   Check whether the MAC reserves the channel for this frame type.
-   Broadcasts in the :doc:`capstone </showcases/maritimecapstone/doc/index>`
-   bypass the Slotted FAMA handshake.
-3. **IPv4 MTU & ARP:** Acoustic and optical links often configure small MTUs
-   (e.g., ``100B``–``256B``). Ensure ``egressIpv4Mtu`` and payload sizes fit
-   without unexpected fragmentation, and verify `GlobalArp <https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ or static routes
-   match ``interfaces.xml``.
-4. **Gateway queue & freshness:** Inspect ``expiredOnArrival``,
-   ``expiredInQueue``, ``overflow``, and ``admissionRefused`` on
-   :ned:`MarineObservationGateway` / :ned:`MarineDtnMultiBearerGateway`.
-5. **DTN contact and storage:** On :ned:`BundleProtocolAgent` and :ned:`BundleUdpCla` /
-   :ned:`BundleTcpCla`, verify ``contacts`` overlap ``sim-time-limit``, EIDs
-   (``dtn://...``) match ``routes`` and ``localServiceEids``, and
-   ``maxRecordAge`` at the sink accommodates the scheduled contact delay.
+1. **Did enough power reach the receiver?** Compare the received power
+   with ``defaultSensitivity`` for sound or ``sensitivity`` for light.
+   Check interference as well. Allow the full acoustic frame duration
+   in ``mediumLimitCache.maxTransmissionDuration``. For light, use the
+   nodes' orientations (``initialHeading``) to check both
+   ``beamHalfAngle`` and ``fieldOfViewHalfAngle``. Verify the separation
+   exceeds ``minimumDistance``.
+2. **Did the sender get a turn?** Look for MAC drops and queue overflow.
+   A distant sender can start before hearing a competing burst.
+   Check which frames reserve the channel. Broadcasts in the
+   :doc:`capstone </showcases/maritimecapstone/doc/index>` bypass
+   the Slotted FAMA handshake.
+3. **Could the datagram cross the interface?** Some examples have MTUs
+   of just 100 to 256 bytes. Include headers when comparing the datagram
+   with ``egressIpv4Mtu``. Check address resolution and static routes
+   against ``interfaces.xml``.
+4. **Did the gateway keep the reading long enough to send it?** Look
+   for ``expiredOnArrival`` and ``expiredInQueue`` to distinguish a late
+   arrival from a long wait. Check ``overflow`` and ``admissionRefused``
+   on the relevant gateway, :ned:`MarineObservationGateway` or
+   :ned:`MarineDtnMultiBearerGateway`.
+5. **Was there a usable contact?** Inspect :ned:`BundleProtocolAgent`
+   and its adapter (:ned:`BundleUdpCla` or :ned:`BundleTcpCla`). Check
+   that ``contacts`` open before ``sim-time-limit`` and that the destination
+   endpoint ID agrees with ``routes`` and ``localServiceEids``. Finally,
+   compute the age on arrival and compare it with the sink's
+   ``maxRecordAge``.
 
 Check all five steps
 --------------------
@@ -543,7 +588,7 @@ whether the application got the reading.
    * - **Step 1**
      - 3 packets, mean 0.2055 s
      - 3 km range / −80 dBm cutoff
-     - Frame airtime (188.8 ms) dominates short acoustic links; sensitivity cuts off 3 km
+     - Airtime accounts for 188.8 ms at 25 m. At 3 km the tighter sensitivity limit prevents reception.
    * - **Step 2**
      - ``unique = 3`` (30 B)
      - 5 s spacing, 2 s max age
@@ -576,17 +621,21 @@ navigation and cooperative fleet experiments. The runner guide
 ``tests/maritime/README.md`` gives the commands and the study-specific source
 and checker paths.
 
-Where the first packet spends its time
----------------------------------------
+What the missing reading taught us
+----------------------------------
 
-Step 1 gave the sensor the address it needed to send its frame. Imagine
-that it had to ask the buoy for that address first. How many times
-would sound have to cross the water before the reading arrived?
-Look for the request, reply and data in the next experiment.
+Return to the blank cells in your log. In Step 2 the buoy received
+the second reading but never submitted it. In Step 4 the oldest reading
+could cross the surface link and still fail the age check at shore.
+Counting accepted readings at shore alone cannot tell these cases apart.
 
-Continue with :doc:`/doc/src/users-guide/ch-maritime` to trace a ship's
-report and a seabed measurement. If you want more practice first, try
-one of these exercises.
+Now change the first row. Suppose the sensor has to learn the buoy's
+address over the water. Add a request and a reply before the first
+data frame. In :doc:`the gateway example </doc/src/users-guide/ch-maritime>`,
+compare the time spent on those two frames with the entire time spent
+on the surface link.
+
+For further practice, choose a different observation point.
 
 - Find out how a vehicle can report arrival and miss its sampling
   site in the :doc:`autonomous survey tutorial <autonomous-survey>`.

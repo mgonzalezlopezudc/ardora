@@ -66,3 +66,27 @@ If the loader reports an unresolved OpenSceneGraph symbol, check which
 INET build supplied `features.h` at compile time and which library
 `INET_ROOT` selects at launch. Rebuild ARDORA against the intended INET
 feature set before interpreting any simulation output.
+
+## Capture Qtenv screenshots and video
+
+Always use the **Fusion** application style and its standard color palette
+for Qtenv captures. In Qtenv preferences select Fusion and reset the
+palette. A style override alone can retain desktop colors. For a repeatable
+session on Linux, start in the example directory with a temporary home.
+This leaves the desktop profile intact.
+
+```bash
+capture_home=$(mktemp -d)
+cat > "$capture_home/.qtenvrc" <<'SETTINGS'
+[General]
+application-style=Fusion
+application-reset-palette=true
+SETTINGS
+HOME="$capture_home" QT_STYLE_OVERRIDE=Fusion QT_FONT_DPI=96 \
+  QT_AUTO_SCREEN_SCALE_FACTOR=0 QT_SCALE_FACTOR=1 \
+  ardora --release -u Qtenv --result-dir="$capture_home/results"
+```
+
+Check the style and palette before recording. Keep the same display
+scale, zoom, labels and window dimensions for paired runs. The network
+canvas retains scenario colors.

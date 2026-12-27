@@ -74,7 +74,7 @@
 
 <p>Issues timed receive and sleep commands to a dedicated acoustic receiver.
 The radio owns switching delays and any interruption of reception.
-Use a radio initially in sleep mode without another mode controller.</p>
+Use a radio with no competing mode changes during the schedule.</p>
 <img src="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule-type.png" width="204" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html" title="" alt="" coords="0,35,204,75">
 </map>
@@ -92,6 +92,13 @@ Unresolved types are missing from the diagram.</p>
       <th class="name">Name</th>
       <th class="type">Type</th>
       <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.livingocean.LivingOcean" href="ardora.showcases.livingocean.LivingOcean.html">LivingOcean</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Three sampling stations share an acoustic uplink to a wired buoy.</p>
+</td>
    </tr>
    <tr>
       <td><a title="ardora.showcases.acousticchannels.ScheduledListening" href="ardora.showcases.acousticchannels.ScheduledListening.html">ScheduledListening</a></td>
@@ -141,11 +148,19 @@ Unresolved types are missing from the diagram.</p>
 </td>
    </tr>
    <tr class="local">
+      <td>initiallyListening</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>True selects sleep/wake pairs on an idle receiver.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>windows</td>
       <td>string</td>
       <td></td>
       <td>
-<p>Increasing wake and sleep command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.</p>
+<p>Increasing command pairs with time units, e.g. "1s 2s 6s 7s". Empty keeps the radio asleep.</p>
 </td>
    </tr>
 </table>
@@ -171,12 +186,13 @@ Unresolved types are missing from the diagram.</p>
 <pre class="src">
 <span style="color: #a9a9a9; font-style: italic; ">// Issues timed receive and sleep commands to a dedicated acoustic receiver.
 // The radio owns switching delays and any interruption of reception.
-// Use a radio initially in sleep mode without another mode controller.
+// Use a radio with no competing mode changes during the schedule.
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticListenSchedule</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Path of the controlled radio.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">windows</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Increasing wake and sleep command pairs with time units, e.g. &quot;1s 2s 6s 7s&quot;. Empty keeps the radio asleep.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">initiallyListening</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// True selects sleep/wake pairs on an idle receiver.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">windows</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Increasing command pairs with time units, e.g. &quot;1s 2s 6s 7s&quot;. Empty keeps the radio asleep.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">AcousticListenSchedule</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/block/duty_cycle&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
 }

@@ -143,6 +143,7 @@ var annotated_dup =
       ] ],
       [ "janus", "namespaceinet_1_1janus.html", [
         [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
+        [ "JanusEnvironmentalRequest", "structinet_1_1janus_1_1JanusEnvironmentalRequest.html", "structinet_1_1janus_1_1JanusEnvironmentalRequest" ],
         [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
         [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
         [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],
@@ -155,6 +156,10 @@ var annotated_dup =
         [ "BearerEstimate", "structinet_1_1marineobservation_1_1BearerEstimate.html", "structinet_1_1marineobservation_1_1BearerEstimate" ],
         [ "BearerSelectionConfig", "structinet_1_1marineobservation_1_1BearerSelectionConfig.html", "structinet_1_1marineobservation_1_1BearerSelectionConfig" ],
         [ "AvailabilityInterval", "structinet_1_1marineobservation_1_1AvailabilityInterval.html", "structinet_1_1marineobservation_1_1AvailabilityInterval" ]
+      ] ],
+      [ "ocean", "namespaceinet_1_1ocean.html", [
+        [ "Control", "structinet_1_1ocean_1_1Control.html", "structinet_1_1ocean_1_1Control" ],
+        [ "Latest", "structinet_1_1ocean_1_1Latest.html", "structinet_1_1ocean_1_1Latest" ]
       ] ],
       [ "maritimejanus", "namespaceinet_1_1maritimejanus.html", [
         [ "MarineJanusEventMapper", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper.html", "classinet_1_1maritimejanus_1_1MarineJanusEventMapper" ],
@@ -231,6 +236,9 @@ var annotated_dup =
       [ "maritimevde", "namespaceinet_1_1maritimevde.html", [
         [ "MarineBearerReadiness", "structinet_1_1maritimevde_1_1MarineBearerReadiness.html", "structinet_1_1maritimevde_1_1MarineBearerReadiness" ]
       ] ],
+      [ "anonymous_namespace{OceanTransfer.cc}", "namespaceinet_1_1anonymous__namespace_02OceanTransfer_8cc_03.html", [
+        [ "Object", "structinet_1_1anonymous__namespace_02OceanTransfer_8cc_03_1_1Object.html", "structinet_1_1anonymous__namespace_02OceanTransfer_8cc_03_1_1Object" ]
+      ] ],
       [ "anonymous_namespace{UnderwaterSensorFusion.cc}", "namespaceinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03.html", [
         [ "FusionState", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState.html", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState" ]
       ] ],
@@ -266,6 +274,12 @@ var annotated_dup =
       [ "MarineReceiptSender", "classinet_1_1MarineReceiptSender.html", "classinet_1_1MarineReceiptSender" ],
       [ "MarineObservationSink", "classinet_1_1MarineObservationSink.html", "classinet_1_1MarineObservationSink" ],
       [ "MarineObservationSource", "classinet_1_1MarineObservationSource.html", "classinet_1_1MarineObservationSource" ],
+      [ "SurveyReturnGateway", "classinet_1_1SurveyReturnGateway.html", "classinet_1_1SurveyReturnGateway" ],
+      [ "CoastalWatch", "classinet_1_1CoastalWatch.html", null ],
+      [ "OceanEstimate", "classinet_1_1OceanEstimate.html", "classinet_1_1OceanEstimate" ],
+      [ "OceanManager", "classinet_1_1OceanManager.html", "classinet_1_1OceanManager" ],
+      [ "OceanLossGateway", "classinet_1_1OceanLossGateway.html", "classinet_1_1OceanLossGateway" ],
+      [ "OceanSensor", "classinet_1_1OceanSensor.html", "classinet_1_1OceanSensor" ],
       [ "MarineDbrObservationAdapter", "classinet_1_1MarineDbrObservationAdapter.html", "classinet_1_1MarineDbrObservationAdapter" ],
       [ "MarineDbrObservationForwarder", "classinet_1_1MarineDbrObservationForwarder.html", "classinet_1_1MarineDbrObservationForwarder" ],
       [ "ScheduledObservationRecorder", "classinet_1_1ScheduledObservationRecorder.html", "classinet_1_1ScheduledObservationRecorder" ],
@@ -286,6 +300,21 @@ var annotated_dup =
       [ "MarineVdeUdpEgress", "classinet_1_1MarineVdeUdpEgress.html", "classinet_1_1MarineVdeUdpEgress" ],
       [ "MarineVdeUdpIngress", "classinet_1_1MarineVdeUdpIngress.html", "classinet_1_1MarineVdeUdpIngress" ],
       [ "MarineBearerRecorder", "classinet_1_1MarineBearerRecorder.html", "classinet_1_1MarineBearerRecorder" ],
+      [ "CoapManagement", "classinet_1_1CoapManagement.html", null ],
+      [ "NeighbourField", "classinet_1_1NeighbourField.html", null ],
+      [ "DistanceAccess", "classinet_1_1DistanceAccess.html", null ],
+      [ "LiveAccess", "classinet_1_1LiveAccess.html", null ],
+      [ "LiveRoute", "classinet_1_1LiveRoute.html", null ],
+      [ "LiveSync", "classinet_1_1LiveSync.html", null ],
+      [ "OceanPeer", "classinet_1_1OceanPeer.html", "classinet_1_1OceanPeer" ],
+      [ "TimedPeer", "classinet_1_1TimedPeer.html", null ],
+      [ "VoidPeer", "classinet_1_1VoidPeer.html", null ],
+      [ "OceanParitySender", "classinet_1_1OceanParitySender.html", null ],
+      [ "OceanParityReceiver", "classinet_1_1OceanParityReceiver.html", null ],
+      [ "AddressWakeController", "classinet_1_1AddressWakeController.html", "classinet_1_1AddressWakeController" ],
+      [ "HarvestController", "classinet_1_1HarvestController.html", "classinet_1_1HarvestController" ],
+      [ "OceanTransferSender", "classinet_1_1OceanTransferSender.html", "classinet_1_1OceanTransferSender" ],
+      [ "OceanTransferReceiver", "classinet_1_1OceanTransferReceiver.html", "classinet_1_1OceanTransferReceiver" ],
       [ "AdaptiveAcousticAccess", "classinet_1_1AdaptiveAcousticAccess.html", "classinet_1_1AdaptiveAcousticAccess" ],
       [ "FusedPositionEstimate", "classinet_1_1FusedPositionEstimate.html", "classinet_1_1FusedPositionEstimate" ],
       [ "RuntimeRangePositionEstimator", "classinet_1_1RuntimeRangePositionEstimator.html", "classinet_1_1RuntimeRangePositionEstimator" ],

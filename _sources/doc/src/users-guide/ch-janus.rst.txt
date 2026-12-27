@@ -1,22 +1,26 @@
-JANUS acoustic signalling and channel access
-============================================
+.. _janus-acoustic-signalling-and-channel-access:
+
+24. JANUS and underwater interoperability
+=========================================
 
 .. image:: ../chapter-art/users-guide/ch-janus.webp
    :class: chapter-art
    :width: 100%
    :alt: An autonomous underwater vehicle sends a short acoustic alert to a receiver hanging beneath a buoy.
 
-The vehicle has an alert for a buoy whose usual modem it can’t use. They do
-share **JANUS**, a common acoustic signal for announcing their presence and
-exchanging short messages. The buoy is 150 m away. Sound can cover that in
-a tenth of a second.
+The previous chapters considered how devices share an acoustic channel. They also need a signalling format that both ends
+understand. **JANUS** is a standard underwater acoustic signalling format
+for discovery and short messages between participating devices.
 
-In the first ARDORA exchange the buoy waits 3.4 s for the complete alert.
-The longest part of the wait comes before the vehicle makes a sound.
+Suppose a vehicle has an alert for a buoy whose usual modem it cannot use,
+but both support JANUS. The buoy is 150 m away, a tenth of a second of
+sound travel at 1,500 m/s. In ARDORA's first exchange the complete alert
+arrives 3.4 s after the start of the run. Most of the delay comes before
+the vehicle begins transmitting.
 
-Separate the time spent listening from the time spent sending. Use the
-JANUS baseline format in NATO ANEP-87 (Edition A, Version 2) to calculate
-the frame duration. Then compare two ways to announce a later transmission.
+This chapter separates listening, airtime and propagation, then uses the
+JANUS baseline format in NATO ANEP-87 (Edition A, Version 2) to explain
+the frame duration and two ways to announce future channel use.
 
 How the receiver finds the signal
 ---------------------------------
@@ -24,7 +28,8 @@ How the receiver finds the signal
 The Band A example uses frequency-hopped binary frequency shift
 keying (FH-BFSK) between 9.44 and 13.6 kHz.
 
-In binary frequency shift keying a listener distinguishes two tones.
+**Binary frequency shift keying** represents a binary choice by transmitting
+one of two frequencies. The receiver distinguishes the tones.
 With hopping, the pair of candidate frequencies changes according
 to a sequence known to both ends. A persistent narrowband interferer
 may then affect only some of the symbols. The preamble helps the
@@ -74,7 +79,10 @@ for access reduces the rate seen by the application further.
 Reserving time on the channel
 -----------------------------
 
-ANEP-87 gives the receiver two different instructions. An Annex B
+An announcement is information decoded from a frame, rather than a
+measurement that the water is currently busy. A device that misses the
+announcement cannot rely on its contents. ANEP-87 gives the receiver
+two different instructions. An Annex B
 **reservation** protects an interval starting at the end of the
 baseline. An Annex C **repeat** points to one later frame, measured
 from the start of the baseline. The intervening water can be quiet
@@ -139,6 +147,10 @@ Adding both durations would count the frame twice.
 a half-duplex :ned:`JanusRadio` and a mobility model. The radio can
 transmit or receive at a given instant. :ned:`AcousticRadioMedium`
 models straight-line travel, spreading, absorption, noise and interference.
+
+The channel and receiver models serve the same roles introduced in
+:doc:`ch-acoustic`. The medium describes arriving signals, while the
+receiver decides whether a frame is successfully received.
 
 The default receiver checks sensitivity, selects a reception to
 attempt and tests the minimum signal-to-noise-and-interference
@@ -237,6 +249,22 @@ compare the two :doc:`contending senders </showcases/janus/doc/contention>`
 to see busy windows in a trace. A receive-only buoy has no pending
 transmission and can receive a packet without taking any access samples.
 
+Ask an offshore station for a profile
+-------------------------------------
+
+From ``examples/janus`` run
+``ardora --release -u Cmdenv -f environmental.ini -c Bathy -r 0``.
+The requester sends an 008-50 baseline at 2.2 s. After 1.1 s on air
+and 0.1 s of propagation the station records ``environmentalSelection``
+as 8 for a bathythermal observation. Repeat with ``Velo`` for a sound
+velocity profile (1) or ``Both`` (9). The station reports the choice
+and stays silent. There is no profile upload.
+
+Set ``environmentalRole`` to ``"requester"`` or ``"station"`` on the
+application. At least one of ``requestBathy`` and ``requestVelo`` must
+be true for a requester. The receiver records other request flags in
+``unsupportedSelection``. A corrupted baseline never reaches this step.
+
 Choose a reception model
 ------------------------
 
@@ -249,6 +277,21 @@ See :doc:`ch-acoustic` for the trade-offs between threshold and PER
 receivers. The :doc:`JANUS showcases </showcases/janus/index>` vary
 sound speed, contention, movement and scheduling.
 
-The alert has reached the buoy. Its next connection to shore opens
-after the vehicle has left. In :doc:`ch-bundles`, see why the order
-of those two encounters matters more than the peak bit rate.
+Exercises and sources
+---------------------
+
+1. At 6.25 ms per chip, 32 preamble chips and 144 encoded chips take
+   0.200 s and 0.900 s. Together they occupy 1.100 s. Extra wake tones
+   or cargo add time and are not included.
+2. A baseline starts at 2.2 s and announces a repeat nine seconds later.
+   The second preamble starts at 11.2 s, measured from the first start.
+   At a stationary receiver 150 m away, it starts at 11.3 s.
+3. Run ``PointToPoint`` and ``SimultaneousStart`` in ``examples/janus``.
+   Follow transmission, arrival and application delivery separately.
+   The simultaneous pair reaches the central listener together in the
+   supplied example. An energy indication alone is not a decoded packet.
+
+ARDORA models the baseline from NATO ANEP-87 Edition A Version 2 at
+packet level. The :doc:`JANUS showcases </showcases/janus/index>` document
+its scenarios and limits. Continue with :doc:`architectures` to choose
+how the information reaches a surface station.

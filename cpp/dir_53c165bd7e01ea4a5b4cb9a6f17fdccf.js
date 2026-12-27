@@ -3,6 +3,7 @@ var dir_53c165bd7e01ea4a5b4cb9a6f17fdccf =
     [ "MarineBearerSelection.cc", "MarineBearerSelection_8cc.html", "MarineBearerSelection_8cc" ],
     [ "MarineBearerSelection.h", "MarineBearerSelection_8h.html", "MarineBearerSelection_8h" ],
     [ "MarineBulkObservation.cc", "MarineBulkObservation_8cc.html", "MarineBulkObservation_8cc" ],
+    [ "MarineBulkObservation.h", "MarineBulkObservation_8h.html", "MarineBulkObservation_8h" ],
     [ "MarineNumericReading.h", "MarineNumericReading_8h.html", null ],
     [ "MarineObservationAck.h", "MarineObservationAck_8h.html", "MarineObservationAck_8h" ],
     [ "MarineObservationBatch.h", "MarineObservationBatch_8h.html", "MarineObservationBatch_8h" ],
@@ -17,5 +18,11 @@ var dir_53c165bd7e01ea4a5b4cb9a6f17fdccf =
     [ "MarineObservationSink.h", "MarineObservationSink_8h.html", "MarineObservationSink_8h" ],
     [ "MarineObservationSource.cc", "MarineObservationSource_8cc.html", "MarineObservationSource_8cc" ],
     [ "MarineObservationSource.h", "MarineObservationSource_8h.html", "MarineObservationSource_8h" ],
-    [ "MarineObservationTiming.h", "MarineObservationTiming_8h.html", "MarineObservationTiming_8h" ]
+    [ "MarineObservationTiming.h", "MarineObservationTiming_8h.html", "MarineObservationTiming_8h" ],
+    [ "Observatory.cc", "Observatory_8cc.html", "Observatory_8cc" ],
+    [ "OceanControl.h", "OceanControl_8h.html", "OceanControl_8h" ],
+    [ "OceanEstimate.cc", "OceanEstimate_8cc.html", "OceanEstimate_8cc" ],
+    [ "OceanManager.cc", "OceanManager_8cc.html", "OceanManager_8cc" ],
+    [ "OceanMeasurement.h", "OceanMeasurement_8h.html", "OceanMeasurement_8h" ],
+    [ "OceanSensor.cc", "OceanSensor_8cc.html", "OceanSensor_8cc" ]
 ];

@@ -81,13 +81,15 @@ precede closing. Records can expire while the queue waits for the next window.</
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.applications.maritime.MarineObservationGateway-inheritance.png" width="422" height="190" usemap="#ardora.applications.maritime.MarineObservationGateway-inheritance"/>
+<img src="ardora.applications.maritime.MarineObservationGateway-inheritance.png" width="786" height="190" usemap="#ardora.applications.maritime.MarineObservationGateway-inheritance"/>
 <map id="ardora.applications.maritime.MarineObservationGateway-inheritance" name="ardora.applications.maritime.MarineObservationGateway-inheritance">
-<area shape="rect" id="node1" href="ardora.applications.maritime.MarineObservationGateway.html" target="_parent" title="Simple Module MarineObservationGateway" alt="" coords="105,81,308,109"/>
+<area shape="rect" id="node1" href="ardora.applications.maritime.MarineObservationGateway.html" target="_parent" title="Simple Module MarineObservationGateway" alt="" coords="313,81,516,109"/>
 <area shape="rect" id="node4" href="ardora.applications.maritime.MarineFeedbackGateway.html" target="_parent" title="Simple Module MarineFeedbackGateway" alt="" coords="6,157,192,185"/>
 <area shape="rect" id="node5" href="ardora.applications.maritimevde.MarineMultiBearerGateway.html" target="_parent" title="Simple Module MarineMultiBearerGateway" alt="" coords="216,157,416,185"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="91,6,205,33"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="229,6,301,33"/>
+<area shape="rect" id="node6" href="ardora.applications.maritime.OceanLossGateway.html" target="_parent" title="Simple Module OceanLossGateway" alt="" coords="440,157,589,185"/>
+<area shape="rect" id="node7" href="ardora.applications.maritime.SurveyReturnGateway.html" target="_parent" title="Simple Module SurveyReturnGateway" alt="" coords="614,157,781,185"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="299,6,413,33"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="437,6,509,33"/>
 </map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
@@ -112,6 +114,20 @@ the last confirmed generation time per source. Set a finite maxRecordAge.</p>
 explicit egressIpv4Mtu. Adaptive selection and deadline ordering require
 exactRecordSelection. In adaptive mode configure probability, delay and energy for
 both bearers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.OceanLossGateway" href="ardora.applications.maritime.OceanLossGateway.html">OceanLossGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Deterministic failure at gateway ingress for controlled loss experiments.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.SurveyReturnGateway" href="ardora.applications.maritime.SurveyReturnGateway.html">SurveyReturnGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Carry observations until the vehicle returns with a usable clock fit.</p>
 </td>
    </tr>
 </table>

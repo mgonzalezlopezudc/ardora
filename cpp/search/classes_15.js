@@ -42,5 +42,6 @@ var searchData=
   ['vdetrafficapp_39',['VdeTrafficApp',['../classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html',1,'inet::vdes::ter']]],
   ['vessel_40',['Vessel',['../structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html',1,'inet::ais::AisVesselTracker::Vessel'],['../structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html',1,'inet::MaritimeCoSimulationCoordinator::Vessel']]],
   ['vesseltrackmobility_41',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]],
-  ['visualizerbase_42',['VisualizerBase',['../classVisualizerBase.html',1,'']]]
+  ['visualizerbase_42',['VisualizerBase',['../classVisualizerBase.html',1,'']]],
+  ['voidpeer_43',['VoidPeer',['../classinet_1_1VoidPeer.html',1,'inet']]]
 ];

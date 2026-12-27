@@ -276,6 +276,13 @@ MTU.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="ardora.applications.maritime.CoastalWatch" href="ardora.applications.maritime.CoastalWatch.html">CoastalWatch</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Issue one coastal warning when a fresh high reading first arrives.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.applications.maritime.MarineBulkObservationSink" href="ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
@@ -339,6 +346,43 @@ probability, delay and energy estimates for each path.</p>
 <p>Return a compact receipt over UDP for each nonconflicting observation
 accepted by the selected sinks on this host. The return link can be
 unavailable independently of the forward bearer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.OceanEstimate" href="ardora.applications.maritime.OceanEstimate.html">OceanEstimate</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Observe admitted Celsius records without consulting the field or the sensor.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.OceanLossGateway" href="ardora.applications.maritime.OceanLossGateway.html">OceanLossGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Deterministic failure at gateway ingress for controlled loss experiments.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.OceanManager" href="ardora.applications.maritime.OceanManager.html">OceanManager</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Send one local research command per interval. Triples are operation,
+transaction number and value in ms. The socket remains open for replies.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.OceanSensor" href="ardora.applications.maritime.OceanSensor.html">OceanSensor</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A fixed point sensor. The field is a moving step or a finite pulse.
+Values use degC, mg/L, g/kg or micrograms/L according to quantity. Times are absolute.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.SurveyReturnGateway" href="ardora.applications.maritime.SurveyReturnGateway.html">SurveyReturnGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Carry observations until the vehicle returns with a usable clock fit.</p>
 </td>
    </tr>
 </table>
@@ -621,6 +665,141 @@ must fit the satellite record size limit, including the observation header.</p>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Records observation identities and gateway service events for a single sink.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_observatory"> </span>
+<h2 class="subtitle">ardora.applications.observatory</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatory.CoapManagement" href="ardora.applications.observatory.CoapManagement.html">CoapManagement</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A bounded CoAP CON client or single-transaction OC-v1 bridge.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.observatory.NeighbourField" href="ardora.applications.observatory.NeighbourField.html">NeighbourField</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A three-station, directed-ring exchange of timestamped synthetic readings.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_oceanaccess"> </span>
+<h2 class="subtitle">ardora.applications.oceanaccess</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.DistanceAccess" href="ardora.applications.oceanaccess.DistanceAccess.html">DistanceAccess</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Asynchronous no-ACK, single-offer distance-aware access over acoustic UDP.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.LiveAccess" href="ardora.applications.oceanaccess.LiveAccess.html">LiveAccess</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Two wake-up or request/grant cycles over the acoustic radio.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.LiveRoute" href="ardora.applications.oceanaccess.LiveRoute.html">LiveRoute</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Fresh acoustic advertisements and two samples with duplicate suppression.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.LiveSync" href="ardora.applications.oceanaccess.LiveSync.html">LiveSync</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Bounded two-exchange motion-aware clock fit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.OceanPeer" href="ardora.applications.oceanaccess.OceanPeer.html">OceanPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Single-trial, one-hop UDP peer on wlan0. Instantiate a concrete subtype.
+Id zero is reserved for broadcast.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.TimedPeer" href="ardora.applications.oceanaccess.TimedPeer.html">TimedPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>The reference is node 1. Clients 2..5 fit their local clocks from three
+beacons before an optional arrival slot or a passive listening trial.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceanaccess.VoidPeer" href="ardora.applications.oceanaccess.VoidPeer.html">VoidPeer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Three-link, single-observation forwarding trial. Only the origin can start recovery.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_oceantransfer"> </span>
+<h2 class="subtitle">ardora.applications.oceantransfer</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.AddressWakeController" href="ardora.applications.oceantransfer.AddressWakeController.html">AddressWakeController</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Connect a continuously receiving low-power radio to in. One byte carries the wake address.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">HarvestController</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Dedicated generator and switchable constant load sharing one INET bounded store.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.OceanParityReceiver" href="ardora.applications.oceantransfer.OceanParityReceiver.html">OceanParityReceiver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One dedicated stream, five slots. Deliver the first checksum-valid reconstruction.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.OceanParitySender" href="ardora.applications.oceantransfer.OceanParitySender.html">OceanParitySender</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One systematic transmission of a 600-byte test object per start.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.OceanTransferReceiver" href="ardora.applications.oceantransfer.OceanTransferReceiver.html">OceanTransferReceiver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Reply on the return path after a burst. Terminal entries count toward the capacity limit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.OceanTransferSender" href="ardora.applications.oceantransfer.OceanTransferSender.html">OceanTransferSender</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One object per application start. Use distinct UDP ports for data, replies and probes.
+List optical, acoustic and induction peers as in <a title="ardora.applications.underwater.UnderwaterProbeApp" href="ardora.applications.underwater.UnderwaterProbeApp.html">UnderwaterProbeApp</a>.</p>
 </td>
    </tr>
 </table>
@@ -1719,7 +1898,7 @@ thresholds must use the same pressure-to-power reference convention.</p>
       <td>
 <p>Issues timed receive and sleep commands to a dedicated acoustic receiver.
 The radio owns switching delays and any interruption of reception.
-Use a radio initially in sleep mode without another mode controller.</p>
+Use a radio with no competing mode changes during the schedule.</p>
 </td>
    </tr>
    <tr>
@@ -2508,6 +2687,11 @@ and path snapshots from the same dataset.</p>
 parameters.</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmodems.WaveformPerEnergy" href="ardora.showcases.acousticmodems.WaveformPerEnergy.html">WaveformPerEnergy</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
 </table>
 <span id="ardora_showcases_acousticnetwork"> </span>
 <h2 class="subtitle">ardora.showcases.acousticnetwork</h2>
@@ -2691,6 +2875,36 @@ the fleet change over time.</p>
 </td>
    </tr>
 </table>
+<span id="ardora_showcases_autonomousobservatory"> </span>
+<h2 class="subtitle">ardora.showcases.autonomousobservatory</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.autonomousobservatory.AutonomousObservatory" href="ardora.showcases.autonomousobservatory.AutonomousObservatory.html">AutonomousObservatory</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The dock and survey vehicle retain their EnergyMission host names.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_cooperativesensing"> </span>
+<h2 class="subtitle">ardora.showcases.cooperativesensing</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.cooperativesensing.NeighbourNetwork" href="ardora.showcases.cooperativesensing.NeighbourNetwork.html">NeighbourNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
 <span id="ardora_showcases_dtncollection"> </span>
 <h2 class="subtitle">ardora.showcases.dtncollection</h2>
 <table class="typestable">
@@ -2787,6 +3001,22 @@ or suppress its peer. The crash uses an INET lifecycle operation.</p>
       <td>
 <p>The detector and decoder share one dedicated battery. The transmitting
 station has its own supply and the receiver radio represents the detector.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_livingocean"> </span>
+<h2 class="subtitle">ardora.showcases.livingocean</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.livingocean.LivingOcean" href="ardora.showcases.livingocean.LivingOcean.html">LivingOcean</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Three sampling stations share an acoustic uplink to a wired buoy.</p>
 </td>
    </tr>
 </table>
@@ -3258,6 +3488,48 @@ then crosses into the eastern cell.</p>
    <tr>
       <td><a title="ardora.showcases.maritimeswarm.SwarmDtnShore" href="ardora.showcases.maritimeswarm.SwarmDtnShore.html">SwarmDtnShore</a></td>
       <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_oceanaccess"> </span>
+<h2 class="subtitle">ardora.showcases.oceanaccess</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceanaccess.OceanAccess" href="ardora.showcases.oceanaccess.OceanAccess.html">OceanAccess</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Independent trials share a fixed, direct-path modem profile.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_oceantransfer"> </span>
+<h2 class="subtitle">ardora.showcases.oceantransfer</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceantransfer.HarvestTrial" href="ardora.showcases.oceantransfer.HarvestTrial.html">HarvestTrial</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceantransfer.TransferSurvey" href="ardora.showcases.oceantransfer.TransferSurvey.html">TransferSurvey</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Use the same prescribed manoeuvre in every mobile comparison.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.oceantransfer.WakeTrial" href="ardora.showcases.oceantransfer.WakeTrial.html">WakeTrial</a></td>
+      <td><i>network</i></td>
       <td><i>(no description)</i></td>
    </tr>
 </table>

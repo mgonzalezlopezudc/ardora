@@ -19,6 +19,7 @@ var namespaceinet_1_1janus =
       [ "preamble", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusCargo_8cc_03.html#a96be9e80ae09ebe4d98be516d5f1d400", null ]
     ] ],
     [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
+    [ "JanusEnvironmentalRequest", "structinet_1_1janus_1_1JanusEnvironmentalRequest.html", "structinet_1_1janus_1_1JanusEnvironmentalRequest" ],
     [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
     [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
     [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],

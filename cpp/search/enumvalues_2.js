@@ -19,5 +19,6 @@ var searchData=
   ['constant_16',['CONSTANT',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a2000c8293d3abe98f288687abad02ba4a8d6b5cada83510220f59e00ce86d4d92',1,'inet::physicallayer::AcousticSspPropagation']]],
   ['contention_17',['CONTENTION',['../classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba082d8eb6297af8c240df68f4051c690f',1,'inet::janus::JanusMac']]],
   ['controlled_5fsimplex_18',['CONTROLLED_SIMPLEX',['../group__maritime__ter.html#ggab8a1c9e5d57a904d0a6a74ad12efce96a488b9b0cbf7b13b1efe69637678cc9ce',1,'inet::vdes::ter']]],
-  ['current_5freport_19',['CURRENT_REPORT',['../classinet_1_1ais_1_1AisMac.html#a7802deb70af8742f4e44804d7b8417a1ad8489451bd751e4bb0456a6395db6ebe',1,'inet::ais::AisMac']]]
+  ['cts_19',['CTS',['../classinet_1_1OceanPeer.html#a865e2dc997aa74aaf37aa12af3d28609abe6390e8306bbf5551cac3d30a145a59',1,'inet::OceanPeer']]],
+  ['current_5freport_20',['CURRENT_REPORT',['../classinet_1_1ais_1_1AisMac.html#a7802deb70af8742f4e44804d7b8417a1ad8489451bd751e4bb0456a6395db6ebe',1,'inet::ais::AisMac']]]
 ];

@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>HarvestTrial</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">HarvestTrial</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_oceantransfer">ardora.showcases.oceantransfer</a></p>
+<h2 class="comptitle" style="float: left;">HarvestTrial</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.oceantransfer.HarvestTrial-type.png" width="368" height="263" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="store : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+store: SimpleEpEnergyStorage {
+    @display(&quot;p=100,100&quot;);
+}" alt="store : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+store: SimpleEpEnergyStorage {
+    @display(&quot;p=100,100&quot;);
+}" coords="82,120,126,185">
+<area shape="rect" href="ardora.applications.oceantransfer.HarvestController.html" title="controller : HarvestController
+
+Dedicated generator and switchable constant load sharing one INET bounded store.
+
+Source:
+controller: HarvestController {
+    storageModule = &quot;^.store&quot;;
+    @display(&quot;p=250,100&quot;);
+}" alt="controller : HarvestController
+
+Dedicated generator and switchable constant load sharing one INET bounded store.
+
+Source:
+controller: HarvestController {
+    storageModule = &quot;^.store&quot;;
+    @display(&quot;p=250,100&quot;);
+}" coords="219,120,286,185">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.oceantransfer.HarvestTrial-usage.png" width="349" height="114" usemap="#ardora.showcases.oceantransfer.HarvestTrial-usage"/>
+<map id="ardora.showcases.oceantransfer.HarvestTrial-usage" name="ardora.showcases.oceantransfer.HarvestTrial-usage">
+<area shape="rect" id="node1" href="ardora.showcases.oceantransfer.HarvestTrial.html" target="_parent" title="Network HarvestTrial" alt="" coords="135,6,235,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="6,81,183,109"/>
+<area shape="rect" id="node3" href="ardora.applications.oceantransfer.HarvestController.html" target="_parent" title="Simple Module HarvestController" alt="" coords="207,81,344,109"/>
+</map>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">store</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"%c (%p)"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">store</a>.nominalCapacity</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>The maximum amount of energy stored</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">store</a>.initialCapacity</td>
+      <td>double</td>
+      <td>nominalCapacity</td>
+      <td>
+<p>The initially stored amount of energy</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">store</a>.printCapacityStep</td>
+      <td>double</td>
+      <td>0.01 * nominalCapacity</td>
+      <td>
+<p>Displays residual capacity changes in the log</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">controller</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">controller</a>.inputTrace</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Increasing absolute time and nonnegative electrical power pairs starting at zero</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">controller</a>.activeLoad</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Nonnegative, off-state load is zero</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">controller</a>.shutdown</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Positive, below restart</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.oceantransfer.HarvestController" href="ardora.applications.oceantransfer.HarvestController.html">controller</a>.restart</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>At most the storage capacity</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">HarvestTrial</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">store</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SimpleEpEnergyStorage</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">HarvestController</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">storageModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.store&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=250,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="showcases-oceantransfer-OceanPower.ned.html">showcases/oceantransfer/OceanPower.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

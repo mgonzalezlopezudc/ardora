@@ -1,0 +1,149 @@
+{
+  "duration": 160,
+  "geometry": {
+    "coordinates": "ECEF metres, prescribed linear trajectory",
+    "satellite_track": [
+      [
+        0,
+        6978137,
+        -20000,
+        0
+      ],
+      [
+        90,
+        6978137,
+        0,
+        0
+      ],
+      [
+        240,
+        6978137,
+        30000,
+        0
+      ]
+    ],
+    "ship": [
+      6378137,
+      0,
+      0
+    ]
+  },
+  "runs": {
+    "early": {
+      "config": "LastLightEarly",
+      "events": [
+        {
+          "kind": "schedule_acquired",
+          "time": 62.391668158
+        },
+        {
+          "kind": "generated",
+          "time": 64.0
+        },
+        {
+          "kind": "submitted",
+          "time": 64.00000709
+        },
+        {
+          "kind": "access_start",
+          "time": 76.8
+        },
+        {
+          "kind": "access_arrival",
+          "time": 76.802001408
+        },
+        {
+          "kind": "uplink_start",
+          "time": 94.4
+        },
+        {
+          "kind": "satellite_receipt",
+          "time": 94.420662101
+        },
+        {
+          "kind": "relay_accepted",
+          "time": 96.420669191
+        },
+        {
+          "kind": "sat_outcome",
+          "time": 101.191668064
+        },
+        {
+          "kind": "shore_delivery",
+          "time": 110.00101216
+        },
+        {
+          "kind": "schedule_ended",
+          "time": 120.0
+        }
+      ],
+      "metrics": {
+        "generated": 1,
+        "relay_accepted": 1,
+        "relay_udp_submitted": 1,
+        "sat_failure": 0,
+        "sat_interrupted": 0,
+        "sat_submitted": 1,
+        "sat_success": 1,
+        "satellite_receipts": 1,
+        "shore_unique": 1
+      }
+    },
+    "late": {
+      "config": "LastLightLate",
+      "events": [
+        {
+          "kind": "schedule_acquired",
+          "time": 62.391668158
+        },
+        {
+          "kind": "generated",
+          "time": 119.0
+        },
+        {
+          "kind": "submitted",
+          "time": 119.00000709
+        },
+        {
+          "kind": "access_start",
+          "time": 119.066666667
+        },
+        {
+          "kind": "access_arrival",
+          "time": 119.068668146
+        },
+        {
+          "kind": "sat_outcome",
+          "time": 120.0
+        },
+        {
+          "kind": "schedule_ended",
+          "time": 120.0
+        }
+      ],
+      "metrics": {
+        "generated": 1,
+        "relay_accepted": 0,
+        "relay_udp_submitted": 0,
+        "sat_failure": 1,
+        "sat_interrupted": 1,
+        "sat_submitted": 1,
+        "sat_success": 0,
+        "satellite_receipts": 0,
+        "shore_unique": 0
+      }
+    }
+  },
+  "schedule": {
+    "ground_contact": [
+      110.0,
+      160.0
+    ],
+    "satellite_board": [
+      60,
+      120
+    ]
+  },
+  "time_unit": "s",
+  "title": "Last Light"
+}

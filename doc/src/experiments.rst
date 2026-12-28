@@ -17,6 +17,7 @@ Ships, charts and maritime radio
 
 * :doc:`2. Where is the ship, and what did the receiver plot? <users-guide/chart>`
 
+  :doc:`/showcases/nightwatch/doc/turn`,
   :doc:`/showcases/ais/chart/doc/index`,
   :doc:`/showcases/ais/vesselmobility/doc/index`,
   :doc:`/showcases/ais/vesseltracking/doc/index`.
@@ -55,6 +56,7 @@ Ships, charts and maritime radio
 
 * :doc:`11. Which part of a pass is usable? <users-guide/satellite>`
 
+  :doc:`/showcases/nightwatch/doc/pass`,
   :doc:`/showcases/ais/space/doc/index`,
   :doc:`/showcases/vdes/satellite/doc/index`,
   :doc:`/showcases/vdes/constellation/doc/index`.
@@ -82,6 +84,10 @@ Sound and light in water
 
   :doc:`/showcases/acousticmodems/doc/index`,
   :doc:`/showcases/underwater/reception/doc/index`.
+
+* :doc:`18. How wide should the optical beam be? <users-guide/optical>`
+
+  :doc:`/showcases/nightwatch/doc/beam`.
 
 * :doc:`19. Does a shorter burst reduce the cost per reading? <users-guide/hybrid>`
 

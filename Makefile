@@ -73,6 +73,7 @@ check-manual:
 SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
 
 check-showcases:
+	python3 showcases/nightwatch/replay.py --offline --check
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/ais/analysis
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/maritimecooperation
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/underwaterranging

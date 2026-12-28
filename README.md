@@ -30,6 +30,12 @@ pair a question with the result of a control run. No simulator is needed
 for playback. On GitHub, download the checkout first so the browser can
 load the videos alongside the page.
 
+**[Night Watch](showcases/nightwatch/README.md)** lets you switch between
+two runs at the same instant. Follow a satellite upload, a ship that
+turns during a radio outage and an underwater beam that loses a receiver
+in plain sight. [Watch the 33-second preview](showcases/nightwatch/doc/night-watch.mp4)
+or open [all three offline](showcases/nightwatch/night-watch.html).
+
 ## Choose a question
 
 | Question | Start here | What to measure |

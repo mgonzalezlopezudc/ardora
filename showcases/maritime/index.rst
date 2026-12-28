@@ -41,9 +41,19 @@ speed only controls how long you have to inspect each event.
 Watch a packet exchange
 -----------------------
 
+In **Night Watch**, switch between two runs without moving the clock.
+Follow an access request in :doc:`../nightwatch/doc/pass`, find the ship
+behind a stale position report in :doc:`../nightwatch/doc/turn`, or catch
+three distant readings with a narrower beam in :doc:`../nightwatch/doc/beam`.
+Each page plays the experiment in your browser. For a quick tour,
+:download:`watch the 33-second preview <../nightwatch/doc/night-watch.mp4>`.
+
 .. toctree::
    :maxdepth: 1
 
+   ../nightwatch/doc/pass
+   ../nightwatch/doc/turn
+   ../nightwatch/doc/beam
    ../field/doc/index
    radio
    navigation

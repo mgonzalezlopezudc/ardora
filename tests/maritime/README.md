@@ -321,3 +321,10 @@ check sensor states, deadlines, energy conservation, channel records,
 calibration screening, missed-event scoring and seven detector responses.
 The [guide](../../showcases/observatoryvii/README.md) includes the separate
 native gateway and MAC experiments, annual campaign and replay.
+
+## Observatory VIII
+
+Select `observatoryviii` for three matched short runs. They check
+local and shore decisions, distress capacity, deadline boundaries,
+duplicate handling and energy accounting. The [study guide](../../showcases/observatoryviii/README.md)
+covers the separate 40-year pairs, packet tests and regional controls.

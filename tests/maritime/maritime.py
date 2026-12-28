@@ -304,6 +304,16 @@ class Suite:
             result.check("groundRelay.agent", "expired", 1)
             result.check("shore.app[1]", "unique", 0)
 
+    def observatoryviii(self):
+        """Check warning deadlines, storm recovery and endpoint evidence."""
+        cmd = [sys.executable, "run.py", str(self.output / "observatoryviii"), "--jobs", str(self.jobs)]
+        if self.mode == "debug":
+            cmd.append("--debug")
+        directory = ROOT / "showcases/observatoryviii"
+        run_command(cmd, directory, self.output / "observatoryviii.log")
+        run_command([sys.executable, "check.py", str(self.output / "observatoryviii")],
+                    directory, self.output / "observatoryviii-controls.log")
+
     def observatoryvii(self):
         """Check matched alarm, power, transport and independent scoring controls."""
         cmd = [sys.executable, "run.py", str(self.output / "observatoryvii"), "--jobs", str(self.jobs)]
@@ -684,7 +694,7 @@ def main():
         compare_studies(parser.parse_args(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", "observatoryiv", "observatoryv", "observatoryvi", "observatoryvii", *SUITES, *STUDIES])
+    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", "observatoryiv", "observatoryv", "observatoryvi", "observatoryvii", "observatoryviii", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")

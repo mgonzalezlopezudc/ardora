@@ -324,7 +324,7 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
-            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi observatoryvii --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
+            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi observatoryvii observatoryviii --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
       - uses: actions/upload-artifact@v7
         if: always() && matrix.shard != 2
         with:
@@ -332,6 +332,12 @@ jobs:
           path: |
             ${{ runner.temp }}/ocean/nativeobservatory.log
             ${{ runner.temp }}/ocean/nativeobservatory/sites.csv
+            ${{ runner.temp }}/ocean/observatoryviii.log
+            ${{ runner.temp }}/ocean/observatoryviii-controls.log
+            ${{ runner.temp }}/ocean/observatoryviii/runs.csv
+            ${{ runner.temp }}/ocean/observatoryviii/scores.csv
+            ${{ runner.temp }}/ocean/observatoryviii/events.csv
+            ${{ runner.temp }}/ocean/observatoryviii/traffic.csv
             ${{ runner.temp }}/ocean/observatoryvii.log
             ${{ runner.temp }}/ocean/observatoryvii-controls.log
             ${{ runner.temp }}/ocean/observatoryvii/runs.csv
@@ -541,7 +547,8 @@ jobs:
           path: measurements
       - name: Compare release and debug underwater results
         run: |
-          for f in observatoryvii/runs.csv observatoryvii/detectors.csv observatoryvii/latency.csv \
+          for f in observatoryviii/runs.csv observatoryviii/scores.csv observatoryviii/events.csv observatoryviii/traffic.csv \
+                   observatoryvii/runs.csv observatoryvii/detectors.csv observatoryvii/latency.csv \
                    observatoryvi/native/results.csv observatoryvi/runs.csv observatoryvi/checks.txt \
                    observatoryv/runs.csv observatoryv/timeline.csv observatoryv/checks.txt \
                    ocean.json observatoryiii/controls.csv observatoryiii/path/results.json \

@@ -40,6 +40,7 @@ or open [all three offline](showcases/nightwatch/night-watch.html).
 
 | Question | Start here | What to measure |
 |---|---|---|
+| Can you move a collision without moving a modem? | [The Silent Line](showcases/underwater/silentline/doc/index.rst) · [Watch the 36-second film](showcases/underwater/silentline/doc/silent-line.mp4) | Which of nine stations receive both packets as you change the transmit times and payload |
 | Can position reports continue during a satellite transfer? | [Shared AIS and VDES radio](showcases/vdes/integrated/doc/index.rst) | Reports transmitted per ship and successful data transfers |
 | Can an underwater vehicle find its sampling sites? | [Autonomous survey](tutorials/maritime/doc/autonomous-survey.rst) | True position error at each declared arrival |
 | Can three vehicles agree after losing a round of bids? | [Fleet allocation](showcases/maritimecooperation/doc/fleet-autonomy.rst) | Vehicles committing to a task at 3 and 18 s |

@@ -48,6 +48,11 @@ three distant readings with a narrower beam in :doc:`../nightwatch/doc/beam`.
 Each page plays the experiment in your browser. For a quick tour,
 :download:`watch the 33-second preview <../nightwatch/doc/night-watch.mp4>`.
 
+Try :doc:`The Silent Line <../underwater/silentline/doc/index>` to
+follow two packets in opposite directions. Delay one sender until
+every station receives both. Will the same delay work if each sender
+adds 100 bytes?
+
 .. toctree::
    :maxdepth: 1
 

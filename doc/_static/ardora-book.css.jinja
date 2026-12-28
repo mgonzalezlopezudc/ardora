@@ -6,9 +6,11 @@
   --ardora-sidebar-width: 18.75rem;
   --ardora-topbar-height: 2.85rem;
   --ardora-content-max-width: 64rem;
+  --ardora-body-font-size: 0.9375rem;
+  --ardora-body-line-height: 1.56;
   --ardora-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ardora-heading-weight: 700;
-  --ardora-heading-tracking: -0.025em;
+  --ardora-heading-tracking: 0em;
 }
 
 html body {
@@ -33,11 +35,11 @@ html body {
 /* --- Theme 1: Bioluminescent Atlas (Default) --- */
 html body,
 html body[data-style="atlas"] {
-  --font-stack: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-stack--headings: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-stack: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-stack--headings: "Instrument Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-stack--monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ardora-heading-weight: 700;
-  --ardora-heading-tracking: -0.025em;
+  --ardora-heading-tracking: 0em;
 
   --color-background-primary: #FAFDFE;
   --color-background-secondary: #EFF6FA;
@@ -85,6 +87,13 @@ html body[data-style="atlas"] {
   --ardora-menu-shadow: 0 12px 30px rgba(13, 37, 56, 0.14), 0 2px 6px rgba(13, 37, 56, 0.06);
   --ardora-logo-bg: #FFFFFF;
   --ardora-logo-border: #D4E4EE;
+}
+
+html body:not([data-style]),
+html body[data-style="atlas"] {
+  --ardora-content-max-width: 68rem;
+  --ardora-body-font-size: 1rem;
+  --ardora-body-line-height: 1.4;
 }
 
 {% set atlas_dark -%}
@@ -862,7 +871,7 @@ html.ardora-sidebar-resizing .main {
   list-style: none;
   margin: 0;
   padding: 0.4rem;
-  min-width: 16.5rem;
+  min-width: 18.5rem;
   background: var(--ardora-menu-bg);
   border: 1px solid var(--color-background-border);
   border-radius: 0.75rem;
@@ -1155,8 +1164,8 @@ a.back-to-top {
    -------------------------------------------------------------------------- */
 
 article[role="main"] {
-  font-size: 0.9375rem;
-  line-height: 1.56;
+  font-size: var(--ardora-body-font-size);
+  line-height: var(--ardora-body-line-height);
 }
 
 article[role="main"] p {

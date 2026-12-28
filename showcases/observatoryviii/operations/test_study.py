@@ -1,6 +1,6 @@
 import math
 import unittest
-from study import CASES, link, simulate
+from study import CASES, docking_link, link, simulate
 
 class StudyTests(unittest.TestCase):
     def test_delay_is_acoustic_only(self):
@@ -20,17 +20,34 @@ class StudyTests(unittest.TestCase):
         self.assertFalse(link('magnetic',2,0)['delivered'])
         with self.assertRaises(ValueError): link('invalid',1,0)
 
+    def test_sampled_profile_clearance_and_docking(self):
+        clear=link('acoustic', 4, 0, bottom=1)
+        blocked=link('acoustic', 4, 0, bottom=3)
+        self.assertEqual(len(clear['samples']),9)
+        expected=sum(math.hypot(4000,20)/8*(1/a['speed_m_s']+1/b['speed_m_s'])/2 for a,b in zip(clear['samples'],clear['samples'][1:]))
+        self.assertAlmostEqual(clear['delay_s'],expected)
+        self.assertTrue(clear['path_clear'])
+        self.assertFalse(blocked['path_clear'])
+        self.assertFalse(blocked['delivered'])
+        self.assertNotEqual(clear['samples'][0]['speed_m_s'],clear['samples'][-1]['speed_m_s'])
+        bright=docking_link(1,.2,1); turbid=docking_link(1,1,1); misaligned=docking_link(1,.2,.5)
+        self.assertLess(turbid['optical_margin'],bright['optical_margin'])
+        self.assertLess(misaligned['optical_margin'],bright['optical_margin'])
+        self.assertLess(misaligned['magnetic_margin'],bright['magnetic_margin'])
+        self.assertEqual(turbid['magnetic_margin'],bright['magnetic_margin'])
+
     def test_accounting_and_exclusivity(self):
         for config in CASES.values():
             r=simulate(config)
-            self.assertAlmostEqual(sum(v['charge'] for v in r['vehicles'])+r['charge_remaining'],config.get('charge_pool',180.))
+            self.assertAlmostEqual(sum(v['charge'] for v in r['vehicles'])+r['charge_remaining'],config.get('charge_pool',67500.))
             for v in r['vehicles']:
-                self.assertAlmostEqual(150+v['charge']-v['propulsion'],v['energy'])
-                self.assertAlmostEqual(v['distance']*8,v['propulsion'])
+                self.assertAlmostEqual(56250+v['charge']-v['propulsion'],v['energy'])
+                self.assertAlmostEqual(v['distance']*3000,v['propulsion'])
                 self.assertGreaterEqual(v['energy'],-1e-8)
             self.assertEqual(r['cost']['total'],25*r['service_visits']+3*r['satellite_messages'])
             owners={}; assigned={}
             for e in r['events']:
+                self.assertEqual(e['time_min'],20*e['frame'])
                 if e['kind']=='assign':
                     self.assertNotIn(e['task'],owners); self.assertNotIn(e['vehicle'],assigned)
                     owners[e['task']]=e['vehicle']; assigned[e['vehicle']]=e['task']
@@ -42,8 +59,8 @@ class StudyTests(unittest.TestCase):
 
     def test_loss_release_and_reassignment(self):
         r=simulate(CASES['loss']); events=r['events']
-        release=next(e for e in events if e['kind']=='release' and e['t']==14)
-        retry=next(e for e in events if e['kind']=='assign' and e['task']==release['task'] and e['t']>=14)
+        release=next(e for e in events if e['kind']=='release' and e['frame']==14)
+        retry=next(e for e in events if e['kind']=='assign' and e['task']==release['task'] and e['frame']>=14)
         self.assertNotEqual(release['vehicle'],retry['vehicle'])
         self.assertTrue(any(e['kind']=='complete' and e['task']==retry['task'] for e in events))
 

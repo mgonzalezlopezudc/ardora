@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=d7bf8e2b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -570,7 +570,7 @@
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Bioluminescent Atlas</span>
-                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                  <span class="ardora-style-sub">Instrument Sans · Atkinson Hyperlegible Next</span>
                 </span>
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
@@ -708,52 +708,67 @@
 <span id="maritime-networks"></span><span id="ug-cha-maritime"></span><h1>4. Our first maritime network<a class="headerlink" href="#our-first-maritime-network" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/ch-maritime.webp"><img alt="A seabed instrument sends a reading by sound to a buoy. The buoy forwards it by radio to a station across the bay." class="chapter-art" src="../../../_images/ch-maritime.webp" style="width: 100%;" />
 </a>
-<p>The instrument is 25 m from the buoy. At 1,500 m/s the sound takes
-16.7 ms to reach it. A colleague offers two ways to reduce the wait
-for the first reading. Move the buoy directly overhead or double the
-modem’s bit rate. Which would you choose?</p>
-<p>Draw two marks on the buoy’s timeline. The first is when the receiver
-hears the start of the frame. The second is when it has enough bits to
-deliver the packet. Moving the buoy shifts both marks. Sending the
-bits faster changes the distance between them.</p>
-<p id="two-journeys-through-the-book">We will time the link twice. First give the sensor everything it needs
-to transmit immediately. Then put it in deeper water and make it learn
-the address of its neighbour. Finally, keep that second underwater link
-fixed while changing the way the buoy reaches shore.</p>
+<p>Sound takes 16.7 ms to cross the 25 m from the instrument to the
+buoy. If the instrument starts sending a temperature reading at 1 s,
+what will the buoy have received at 1.0167 s?</p>
+<p>Only the beginning of the signal has reached it. Draw two marks on
+the buoy’s timeline, one for the start of reception and one for the
+arrival of the last bit. Moving the buoy directly overhead brings
+both marks forward. Doubling the modem’s bit rate brings the second
+mark closer to the first. Which change lets the buoy deliver the
+complete reading sooner?</p>
+<p id="two-journeys-through-the-book">On a single hop the answer depends on the frame length and the
+distance it travels. On the way to shore the reading may also have
+to wait, first while the instrument learns the buoy’s address and
+later while the buoy serves other readings. We will measure each
+delay separately so that we can explain the loss in
+<a class="reference internal" href="network-at-sea.html"><span class="doc">Chapter 1</span></a>.</p>
 <section id="where-does-a-packet-spend-its-time">
 <span id="how-long-did-delivery-take-and-how-old-is-the-reading"></span><h2>Where does a packet spend its time?<a class="headerlink" href="#where-does-a-packet-spend-its-time" title="Link to this heading">¶</a></h2>
-<p>For one successful hop with no processing delay, start the clock when the packet enters
-the queue and stop it when the last bit arrives. The elapsed time has
-three parts.</p>
+<p>Follow the last bit of a packet from the sender’s queue to the
+receiver. Before that bit can arrive, three things must happen.</p>
+<ol class="arabic simple">
+<li><p>The packet <strong>waits</strong> for its turn in the queue and for access to
+the channel. Call this interval <span class="math notranslate nohighlight">\(T_{\text{wait}}\)</span>.</p></li>
+<li><p>The modem sends a preamble followed by <span class="math notranslate nohighlight">\(L\)</span> bits at a rate of
+<span class="math notranslate nohighlight">\(R\)</span> bits per second. The <strong>transmission time</strong> up to the
+instant the last bit leaves is <span class="math notranslate nohighlight">\(T_{\text{preamble}} + L/R\)</span>.</p></li>
+<li><p>That last bit crosses a distance <span class="math notranslate nohighlight">\(d\)</span> at speed <span class="math notranslate nohighlight">\(c\)</span>.
+Its <strong>propagation time</strong> is <span class="math notranslate nohighlight">\(d/c\)</span>.</p></li>
+</ol>
+<p>For one successful transmission with negligible processing time,
+the delay from entering the queue to receiving the last bit is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}\]</div>
+\[T_{\text{total}} =
+T_{\text{wait}} +
+\underbrace{T_{\text{preamble}} + L/R}_{T_{\text{tx}}} +
+\underbrace{d/c}_{T_{\text{prop}}}.\]</div>
 </div>
-<ul class="simple">
-<li><p><strong>Waiting</strong> (<span class="math notranslate nohighlight">\(T_{\text{wait}}\)</span>). How long did the packet spend in
-the queue or waiting for the channel?</p></li>
-<li><p><strong>Transmission</strong>. Sending <span class="math notranslate nohighlight">\(L\)</span> bits at <span class="math notranslate nohighlight">\(R\)</span> bits per second
-takes <span class="math notranslate nohighlight">\(L/R\)</span> seconds. Add any fixed preamble sent separately.</p></li>
-<li><p><strong>Propagation</strong> (<span class="math notranslate nohighlight">\(T_{\text{prop}} = d/c\)</span>). How long did each bit
-take to travel distance <span class="math notranslate nohighlight">\(d\)</span> at speed <span class="math notranslate nohighlight">\(c\)</span>?</p></li>
-</ul>
-<p>For a gateway that waits for the entire frame, repeat the calculation
-for each hop and add any processing time between hops.</p>
+<p>Every bit has to cross the water, but most of those journeys overlap.
+While the sender is transmitting the end of the frame, the receiver
+may already be listening to its beginning. Following the last bit
+shows why we add the propagation time only once.</p>
+<p>At the buoy the reading enters another queue. Because this gateway
+waits for the complete frame before forwarding it, we can add the
+delays of the two hops and any processing time between them.</p>
 </section>
 <section id="propagation-time-and-frame-duration">
 <h2>Propagation time and frame duration<a class="headerlink" href="#propagation-time-and-frame-duration" title="Link to this heading">¶</a></h2>
-<p>Predict the first result of the tutorial. Suppose the sensor starts a
-frame at 1 s. The sound takes 25 / 1,500 = 0.0167 s to travel to the
-buoy. That puts the <strong>start</strong> of reception at 1.0167 s. The receiver
-still needs the rest of the frame.</p>
-<ul class="simple">
-<li><p>The application supplies 48 bytes. The simulated protocols and modem
-add 63 bytes. Sending 111 × 8 bits at 10,000 bit/s takes 88.8 ms.</p></li>
-<li><p>A 100 ms preamble lets the receiver detect and synchronize with the
-transmission. The transmitter occupies the channel for 188.8 ms.</p></li>
-<li><p>The trailing edge takes the same 16.7 ms to travel. The complete
-frame arrives at about <strong>1.2055 s</strong>, a delay of <strong>205.5 ms</strong>.</p></li>
-</ul>
+<p>In tutorial Step 1 the sensor can transmit as soon as the application
+hands it a packet, so the waiting time is zero. Start the transmission
+at 1 s. The leading edge of the preamble takes 25 / 1,500 ≈ 0.0167 s
+to reach the buoy. That gives us the first mark on the receiver’s
+timeline, at <strong>1.0167 s</strong>.</p>
+<p>To place the second mark, follow the transmitter until it falls silent.
+It sends the 100 ms preamble first. The application supplies 48 bytes,
+to which the protocols and modem add 63 bytes. Sending those 111 bytes
+at 10,000 bit/s takes another 111 × 8 / 10,000 = 0.0888 s. The last
+bit therefore leaves the sensor at <strong>1.1888 s</strong>.</p>
+<p>By then the buoy has been receiving for about 172 ms, but the last bit
+still has the full 25 m to travel. It reaches the buoy at approximately
+1.1888 + 0.0167 = <strong>1.2055 s</strong>. Subtracting the start time of 1 s gives
+a delay of <strong>205.5 ms</strong>.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/arrival.svg"><img alt="The sensor sends a preamble from 0 to 100 ms and frame bits until 188.8 ms. Both intervals shift by 16.7 ms at the buoy, ending at 205.5 ms." src="../../../_images/arrival.svg" style="width: 940px;" />
 </a>
@@ -763,14 +778,19 @@ sending when the buoy begins receiving. Add the travel time once to
 the total time on the channel.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The 63 bytes of overhead come from UDP (8), IPv4 (20), the acoustic
-medium access control header (23) and the physical header (12).
-The fixed preamble takes longer than all 111 bytes put together.
-Even a modem that sent the frame bits instantaneously would still
-need 100 ms for the preamble and 16.7 ms for propagation here.</p>
-<p>Try the two proposals on paper. Moving the buoy cuts the path to 15 m.
-Doubling the bit rate leaves the distance and preamble unchanged.
-Write a prediction for each before running the comparisons.</p>
+<p>Why did the 48-byte application message become a 111-byte frame?
+UDP adds 8 bytes and IPv4 adds 20. The acoustic interface then adds
+a 23-byte medium access control header and a 12-byte physical header.
+The same 63 bytes of overhead accompanied the 33 bytes of application
+data in <a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>, giving the 96-byte frame used in
+the energy calculation.</p>
+<p>Here the preamble takes longer than all 111 bytes put together. Even
+if the modem could send the bits instantaneously, the buoy would still
+have to wait 100 ms for the preamble and 16.7 ms for propagation.</p>
+<p>Now compare the two proposals. Moving the buoy overhead cuts the
+range from 25 m to 15 m. Doubling the bit rate halves the 88.8 ms
+spent sending the bits, while the preamble still takes 100 ms.
+Predict the complete delay in each case before running the experiment.</p>
 </section>
 <section id="the-sensor-and-buoy-in-ardora">
 <h2>The sensor and buoy in ARDORA<a class="headerlink" href="#the-sensor-and-buoy-in-ardora" title="Link to this heading">¶</a></h2>
@@ -841,30 +861,40 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 </tbody>
 </table>
 </div>
-<p>The shorter path saves 6.7 ms. The faster modem saves 44.4 ms.
-All three packets arrived in each run, so the means cover the same
-workload. If a counter is zero, leave the delay undefined and check
-the receiver before comparing means. The <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a> extends the path to 3 km so you can
-test that case with different sensitivities.</p>
-<div class="admonition-at-what-distance-would-you-change-your-answer admonition">
-<p class="admonition-title">At what distance would you change your answer?</p>
-<p>Suppose you can shorten a path by 100 m without changing the modem.
-At 1,500 m/s you save 66.7 ms. That now beats the same rate increase.
-The break-even reduction is 1,500 × 0.0444 = <strong>66.6 m</strong>. This assumes
-the same 111-byte frame can be decoded at either rate on both paths.</p>
+<p>Doubling the bit rate saves <strong>44.4 ms</strong>, whereas moving the buoy
+overhead saves <strong>6.7 ms</strong>. All three packets arrived in each run, so
+the means cover the same set of packets. If no packets arrive, the
+mean delay is undefined. The <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a>
+extends the path to 3 km so you can test how receiver sensitivity
+affects delivery.</p>
+<div class="admonition-how-much-shorter-would-the-path-have-to-be admonition">
+<p class="admonition-title">How much shorter would the path have to be?</p>
+<p>For this frame, the faster modem saves 0.0444 s regardless of range.
+How far can sound travel in that time? At 1,500 m/s it covers
+<span class="math notranslate nohighlight">\(1{,}500\times 0.0444 = 66.6\)</span> m. To save as much time by
+moving the receiver, we would have to shorten the path by <strong>66.6 m</strong>.</p>
+<p>The entire path in Step 1 is only 25 m. On a longer link we might
+be able to shorten the path by 100 m, saving 66.7 ms. Then moving
+the receiver would save more time. This comparison assumes that the
+receiver can decode the same frame at either rate on both paths.</p>
 </div>
 </section>
 <section id="a-sensor-a-gateway-and-a-shore-station-in-ardora">
 <h2>A sensor, a gateway and a shore station in ARDORA<a class="headerlink" href="#a-sensor-a-gateway-and-a-shore-station-in-ardora" title="Link to this heading">¶</a></h2>
-<p>The sensor, buoy and shore station each run an application.
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> timestamps a reading. The buoy’s
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> accepts it on one interface and
-submits it on another. <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> counts distinct
-readings at shore. Keep the first hop fixed and change the second.</p>
-<p>Move the instrument to a depth of 150 m directly beneath the buoy.
-This time the payload is a named observation. The sensor knows the
-buoy’s IP address, but it has to ask for the corresponding link-layer
-address over the water. Draw three arrows for the request, reply and
+<p>So far the buoy has been the destination. Now it must forward a
+reading to shore. If we replace the cable from the buoy to shore with
+a radio link, how much later will the laboratory receive the reading?</p>
+<p>Follow one observation through three applications. At the instrument,
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> timestamps the sample. At the buoy,
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> accepts it on one interface and submits
+it on another. At shore, <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> counts distinct
+readings. Recording the time at all three points lets us tell which
+part of the journey changed.</p>
+<p>The new experiment places the instrument 150 m directly beneath the
+buoy. The sensor knows the buoy’s IP address, but it needs the
+corresponding link-layer address to send the data frame. Unlike the
+local lookup in Step 1, finding that address now requires an exchange
+over the acoustic link. Draw three arrows for the request, reply and
 data frame. Which direction does each travel?</p>
 <p>Before running the model, fill in the last row of this comparison.
 The preamble lasts 100 ms in both cases. Treat the address request and
@@ -896,22 +926,23 @@ next one starts.</p>
 <td><p>111 bytes</p></td>
 <td><p>97 bytes</p></td>
 </tr>
-<tr class="row-even"><td><p>Time to receive the first packet</p></td>
+<tr class="row-even"><td><p>Time to receive the first data frame</p></td>
 <td><p>205.5 ms</p></td>
 <td><p>How long for all three frames?</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The gateway example has a smaller data frame. Even so, its bits alone
-take 776 ms to send. To isolate the effect of the surface link, compare
-the two gateway runs below with each other. Switching from Step 1
-to the gateway example changes range, rate, frame size and address
-resolution together.</p>
-<p>The buoy and shore station are 50 m apart. The radio configuration
-uses INET’s <code class="docutils literal notranslate"><span class="pre">WirelessInterface</span></code> with <code class="docutils literal notranslate"><span class="pre">AckingMac</span></code>. This is a simple
-comparison with Ethernet. We will examine the rules for sharing marine
-radio channels separately.</p>
+<p>Be careful about which runs you compare. Between Step 1 and the
+gateway example we changed the range, bit rate, frame size and address
+lookup together. A difference in arrival time would tell us little
+about the effect of any one of those changes.</p>
+<p>To isolate the contribution of the surface link, run the gateway
+example twice. In both runs the buoy and shore station are 50 m apart.
+<code class="docutils literal notranslate"><span class="pre">AcousticToWired</span></code> connects them by Ethernet. <code class="docutils literal notranslate"><span class="pre">AcousticToRadio</span></code> uses
+INET’s <code class="docutils literal notranslate"><span class="pre">WirelessInterface</span></code> with <code class="docutils literal notranslate"><span class="pre">AckingMac</span></code>. This simple radio model
+lets us compare the two paths before we study the access rules of a
+particular marine radio system.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>../../examples/maritimegateway
 <span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>AcousticToWired<span class="w"> </span>AcousticToRadio<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
@@ -923,13 +954,15 @@ grep<span class="w"> </span><span class="s1">'Transmission started:'</span><span
 </div>
 <section id="why-does-one-reading-take-three-crossings">
 <h3>Why does one reading take three crossings?<a class="headerlink" href="#why-does-one-reading-take-three-crossings" title="Link to this heading">¶</a></h3>
-<p>The first transmission is called <code class="docutils literal notranslate"><span class="pre">arpREQ</span></code>. Where is the temperature
-reading?</p>
-<p>With the <strong>Address Resolution Protocol (ARP)</strong> the sensor broadcasts
-a request for the link-layer address of the buoy. The reply travels
-from buoy to sensor. Only then can the sensor send the reading to the
-buoy. Tutorial Step 1 uses <code class="docutils literal notranslate"><span class="pre">GlobalArp</span></code>, which looks up the answer
-inside the simulator without sending these frames.</p>
+<p>Look for the first transmission in the log. Its name, <code class="docutils literal notranslate"><span class="pre">arpREQ</span></code>,
+identifies a request sent by the <strong>Address Resolution Protocol (ARP)</strong>.
+The reading is still waiting at the sensor.</p>
+<p>The sensor broadcasts a request asking which link-layer address
+belongs to the buoy’s IP address. The buoy replies, and the sensor
+uses the address in the reply to send the waiting reading. From the
+reading’s point of view, the entire request and reply exchange counts
+as waiting time. From the channel’s point of view, two frames have
+already crossed the water.</p>
 <figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/first-experiment-scenario.svg"><img alt="Request from 1 to 1.704 seconds, reply until 2.408 seconds and observation until 3.384 seconds. Each crossing includes 100 ms of propagation." src="../../../_images/first-experiment-scenario.svg" style="width: 940px;" />
 </a>
@@ -940,21 +973,32 @@ reaches the other end. The first two crossings carry no temperature
 data.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div class="admonition-time-on-the-acoustic-link admonition">
-<p class="admonition-title">Time on the acoustic link</p>
-<p>Each 63-byte ARP frame takes 100 ms of preamble plus 504 ms for its
-bits. Add 100 ms for the last bit to travel 150 m. The request and
-reply together take <strong>2 × 704 = 1,408 ms</strong>.</p>
-<p>The reading contains 11 bytes of text, 23 bytes identifying and dating
-the observation, and 63 bytes of network and modem overhead. Sending
-97 bytes takes 776 ms. Add the preamble and travel time again for
-<strong>976 ms</strong>. The first two frames took longer together than the reading
-itself. If a later reading used a cached address and encountered no
-queueing, it would need just the last 976 ms. Check the sum for
-this first reading. Three preambles take 300 ms, the bits take
-1,784 ms and three crossings take 300 ms. Together they account
-for all <strong>2,384 ms</strong>.</p>
+<p>At 1,500 m/s the last bit takes 100 ms to travel 150 m. The
+preamble also lasts 100 ms, so each crossing costs 200 ms plus
+the time needed to send the frame bits.</p>
+<ul class="simple">
+<li><p><strong>Request and reply.</strong> Each 63-byte frame takes 504 ms to send at
+1,000 bit/s, in addition to the preamble. Each crossing therefore
+takes 100 + 504 + 100 = 704 ms. The sensor learns the address
+1,408 ms after it sent the request, at <strong>2.408 s</strong>.</p></li>
+<li><p><strong>Reading.</strong> The application provides 11 bytes of text and 23 bytes
+identifying the observation and recording when it was made. With
+the usual 63 bytes of overhead, the frame contains 97 bytes. Its
+crossing takes 100 + 776 + 100 = 976 ms, so the reading reaches
+the buoy at <strong>3.384 s</strong>.</p></li>
+</ul>
+<p>We can now fill in the last row of the comparison. From the moment the
+reading was ready at 1 s, the delay was</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[T_{\text{total}} =
+\underbrace{1{,}408}_{\text{waiting for ARP}} +
+\underbrace{876}_{\text{transmission}} +
+\underbrace{100}_{\text{propagation}} = 2{,}384\ \mathrm{ms}.\]</div>
 </div>
+<p>A later reading could take just 976 ms if the sensor still had the
+address in its cache and the channel was free. For the first reading,
+waiting for the address took longer than delivering the data frame.</p>
 </section>
 <section id="what-did-the-surface-link-change">
 <h3>What did the surface link change?<a class="headerlink" href="#what-did-the-surface-link-change" title="Link to this heading">¶</a></h3>
@@ -969,36 +1013,49 @@ The end-to-end delay is <strong>2.384019 s</strong>.</p></li>
 <li><p><strong>At shore over radio</strong>, it arrives at 3.384893 s.
 The end-to-end delay is <strong>2.384893 s</strong>.</p></li>
 </ul>
-<p>Switching to radio added about <strong>0.874 ms</strong>. This difference
-includes address resolution on the surface link too. In each 15 s run the buoy
-accepted and submitted one record, and shore counted one unique reading
-with 11 bytes of payload. With only one reading, neither run tells you
-how long a second reading would wait behind the first.</p>
-<p>If the reading is missing, find the last event you can confirm.</p>
-<ol class="arabic simple">
-<li><p>Check <code class="docutils literal notranslate"><span class="pre">accepted</span></code> at the buoy. If it is zero, check acoustic reception
-and the gateway’s input address and port.</p></li>
-<li><p>If the buoy accepted the reading, check <code class="docutils literal notranslate"><span class="pre">submitted</span></code> and <code class="docutils literal notranslate"><span class="pre">queueWait</span></code>.
-A closed service window can keep a record waiting until it expires.</p></li>
-<li><p>If the buoy submitted the record but shore counted no unique reading,
-check the surface route, destination address and UDP port.</p></li>
-</ol>
-<p>To trace an observation by its persistent identity across multiple hops and
-protocol translations, see <a class="reference internal" href="ch-observations.html"><span class="doc">Chapter 37</span></a>.</p>
+<p>Subtract the buoy’s submission time from each shore arrival time.
+The surface leg took about 0.019 ms over Ethernet and 0.893 ms over
+radio. The difference, <strong>0.874 ms</strong>, includes address resolution on
+the surface link. Both times are small compared with the 2,384 ms
+the reading had already spent reaching the buoy.</p>
+<p>In each 15 s run the buoy forwarded one reading and the laboratory
+received it well within the one-minute deadline of
+<a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>. A single delivery tells us little about
+how long a second reading might wait behind the first.</p>
+<div class="admonition-if-the-reading-is-missing admonition">
+<p class="admonition-title">If the reading is missing</p>
+<p>Work back from the laboratory to find the last confirmed event.</p>
+<ul class="simple">
+<li><p>If the buoy recorded a submission but shore recorded no distinct
+reading, check the surface route, destination address and UDP port.</p></li>
+<li><p>If the buoy accepted the reading but never submitted it, examine
+its queue and the times at which it was allowed to send. A reading
+can expire while the buoy waits.</p></li>
+<li><p>If the buoy accepted nothing, check acoustic reception and the
+gateway’s input address and port.</p></li>
+</ul>
+</div>
+<p>The counters <code class="docutils literal notranslate"><span class="pre">accepted</span></code> and <code class="docutils literal notranslate"><span class="pre">submitted</span></code> locate the stage at which
+a reading disappeared. For readings the buoy did submit, <code class="docutils literal notranslate"><span class="pre">queueWait</span></code>
+tells us how long they waited. <a class="reference internal" href="ch-observations.html"><span class="doc">Chapter 37</span></a>
+shows how to follow a particular observation across several hops even
+when a gateway changes the protocol carrying it.</p>
 </section>
 </section>
 <section id="how-old-is-the-reading-on-the-display">
 <h2>How old is the reading on the display?<a class="headerlink" href="#how-old-is-the-reading-on-the-display" title="Link to this heading">¶</a></h2>
-<p>The delay of a delivered packet is fixed. The reading on the display
-keeps getting older. Try this short log from an independent example.</p>
-<ul class="simple">
-<li><p>At <strong>4 s</strong> the sensor takes a sample. The buoy receives it at <strong>6 s</strong>.</p></li>
-<li><p>At <strong>14 s</strong> the sample reaches shore. Its delivery delay is 14 − 4 = 10 s.</p></li>
-<li><p>At <strong>17 s</strong> a duplicate arrives. It carries the same creation time,
-so the displayed reading is already 13 s old.</p></li>
-<li><p>At <strong>19 s</strong>, if no newer sample has arrived, the age is 15 s. The
-original delivery delay is still 10 s.</p></li>
-</ul>
+<p>The laboratory asks for every reading to arrive within one minute
+of sampling. An operator watching the display asks for the temperature
+shown there to be less than a minute old. Can a network satisfy the
+laboratory and still disappoint the operator?</p>
+<p>Suppose the instrument samples once a minute and every reading takes
+10 s to reach shore. The first sample is taken at <strong>4 s</strong>, reaches
+the buoy at <strong>6 s</strong> and appears on the display at <strong>14 s</strong>. Its
+delivery delay is 14 − 4 = 10 s.</p>
+<p>At <strong>17 s</strong> a duplicate arrives. It carries the same sampling time,
+so the most recent information available to the operator is already
+17 − 4 = 13 s old. By <strong>19 s</strong> its age has risen to 15 s, although
+the original delivery delay remains 10 s.</p>
 <figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/delay-vs-aoi.svg"><img alt="Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s." src="../../../_images/delay-vs-aoi.svg" style="width: 940px;" />
 </a>
@@ -1009,35 +1066,97 @@ The displayed reading has aged another three seconds since the
 first copy arrived.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The time since the newest available sample was taken is the <strong>age of
-information</strong>. A late copy of an old sample cannot make the display
-fresher. In <a class="reference internal" href="freshness.html"><span class="doc">Chapter 43</span></a> we will use a full watch at a shore station
-to measure how long a display stays useful.</p>
+<p>The <strong>age of information</strong> is the time elapsed since the newest
+sample available at the receiver was taken. A new copy of an old
+sample cannot make the display fresher.</p>
+<p>At <strong>64 s</strong> the instrument samples again. The display still shows
+the sample taken at 4 s, which is now a minute old. The new reading
+arrives at <strong>74 s</strong> and the displayed age drops from almost 70 s to
+10 s. Every reading meets the delivery deadline, yet the display
+is too old for ten seconds in every minute.</p>
+<p>With periodic sampling and a fixed delay, the age just before each
+update approaches the sampling interval plus the delay. A shorter
+sampling interval could therefore help the operator, provided the
+network can carry the extra readings. In <a class="reference internal" href="freshness.html"><span class="doc">Chapter 43</span></a>
+we will see how to measure freshness when updates arrive irregularly.</p>
 </section>
 <section id="return-to-the-missing-sample">
 <h2>Return to the missing sample<a class="headerlink" href="#return-to-the-missing-sample" title="Link to this heading">¶</a></h2>
-<p>In <a class="reference internal" href="network-at-sea.html"><span class="doc">Chapter 1</span></a> a reading expired just before the buoy could
-send it. The network in tutorial Step 2 uses the 25 m path from Step 1.
-A 23-byte observation header and 10 bytes of text replace the 48-byte
-payload. How much earlier does the first packet reach the buoy?</p>
-<p>At 10,000 bit/s the reduction saves 15 × 8 / 10,000 = 0.012 s. The first
-reading reaches the buoy at about <strong>1.1935 s</strong>. In the slow gateway run,
-add five seconds to find the next opportunity at 6.1935 s. The sample
-taken at 4 s with a two-second age limit expired at 6 s. The difference
-we set out to explain is <strong>193.5 ms</strong>.</p>
-<p>Would doubling the underwater rate save that sample? The preamble and
-propagation time alone put the first departure after 1 s. The five-second
-spacing therefore still puts the next opportunity after 6 s. Test a
-different remedy in <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a>. Keep
-the age limit at 2 s and reduce the spacing to 3 s. All three readings
-should reach shore.</p>
+<p>What happens when the instrument produces readings faster than the
+buoy can forward them? Return to the three samples taken at 1, 4 and
+7 s in <a class="reference internal" href="network-at-sea.html"><span class="doc">Chapter 1</span></a>. In this experiment the
+two-second age limit applies at the buoy. A reading must leave the
+queue before it reaches that age.</p>
+<p>Tutorial Step 2 uses the 25 m path from Step 1, with the same bit
+rate and preamble. The application now sends 10 bytes of temperature
+data and a 23-byte observation header in place of the original
+48 bytes. How much earlier does the first packet reach the buoy?</p>
+<p>The frame is 15 bytes shorter, saving 15 × 8 / 10,000 = 0.012 s.
+The first reading therefore reaches the buoy at about <strong>1.1935 s</strong>
+and leaves immediately. Two clocks determine the fate of the next
+reading.</p>
+<ul class="simple">
+<li><p><strong>The buoy’s service interval</strong> starts at the first submission.
+With five seconds between submissions, the buoy can next send at
+1.1935 + 5 = <strong>6.1935 s</strong>.</p></li>
+<li><p><strong>The second reading’s lifetime</strong> starts when the instrument samples
+at 4 s. With a two-second age limit, the reading expires at
+4 + 2 = <strong>6 s</strong>, even though it reaches the buoy at 4.1935 s.</p></li>
+</ul>
+<p>The reading misses its opportunity by <strong>193.5 ms</strong>. Would doubling
+the underwater bit rate save it? Even if the bits took no time to
+send, the preamble and propagation would still put the first submission
+after 1 s. The next opportunity would still fall after 6 s.</p>
+<section id="can-we-save-all-three-readings">
+<h3>Can we save all three readings?<a class="headerlink" href="#can-we-save-all-three-readings" title="Link to this heading">¶</a></h3>
+<p>Try reducing the interval by 200 ms, just enough to recover the
+193.5 ms we lost. Keep the two-second age limit. Before running the
+experiment, predict the fate of the <strong>third</strong> reading as well as the
+second.</p>
+<p>With a 4.8 s interval the buoy can submit the second reading at
+1.1935 + 4.8 = <strong>5.9935 s</strong>, just before its deadline. That submission
+starts a new interval. The next opportunity comes at 10.7935 s, but
+the third reading expires at 9 s. We have changed <em>which</em> reading
+expires without changing the number delivered.</p>
+<p>Now set the interval to 3 s, the time between samples. The second
+reading can leave as soon as it arrives at 4.1935 s, and the third
+can leave at 7.1935 s. The interval between submissions now ends
+just as the next reading arrives, so waiting time no longer accumulates.</p>
+<p>Run the three cases from the same shell, which should still be in
+<code class="docutils literal notranslate"><span class="pre">examples/maritimegateway</span></code>. The first command returns to the
+<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2 tutorial</span></a>. Compare the
+application counters with the arrival times at shore.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>../../tutorials/maritime
+<span class="k">for</span><span class="w"> </span>gap<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">4</span>.8<span class="w"> </span><span class="m">3</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"Service interval </span><span class="si">${</span><span class="nv">gap</span><span class="si">}</span><span class="s2"> s"</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step2<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/gap</span><span class="nv">$gap</span><span class="s2">"</span><span class="w"> </span><span class="s2">"--*.buoy.app[0].serviceInterval=</span><span class="si">${</span><span class="nv">gap</span><span class="si">}</span><span class="s2">s"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s1">'--*.buoy.app[0].maxRecordAge=2s'</span><span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$results</span><span class="s2">/gap</span><span class="nv">$gap</span><span class="s2">.log"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'expiredInQueue |unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/gap</span><span class="nv">$gap</span><span class="s2">"</span>/*.sca
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^\*\* Event.*observation .*shore\.app\[0\]'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/gap</span><span class="nv">$gap</span><span class="s2">.log"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>With both 5 s and 4.8 s between submissions, the counters read
+<code class="docutils literal notranslate"><span class="pre">expiredInQueue</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">2</span></code>. Look at the time of the
+second delivery. With 5 s spacing it occurs at about <strong>7.1945 s</strong>,
+just after the third sample was taken. With 4.8 s spacing it occurs
+at <strong>5.9945 s</strong>, before the third sample even exists. At 3 s spacing
+the laboratory receives all three readings.</p>
+<p>This is why we began by asking where the missing reading was last
+seen. The counters located the loss at the buoy, the timestamps
+explained it and the final run tested a remedy. In a network with
+more senders or variable delays, use the identity of each reading
+to match events across stations.</p>
 </section>
-<section id="choosing-a-second-experiment">
-<h2>Choosing a second experiment<a class="headerlink" href="#choosing-a-second-experiment" title="Link to this heading">¶</a></h2>
-<p>We have accounted for every millisecond by assuming that each frame
-arrived intact. To test that assumption next, turn to <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a>.
-For the underwater route, continue with <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a>. Use the list
-below when you want to explore a particular question.</p>
+</section>
+<section id="choosing-the-next-experiment">
+<h2>Choosing the next experiment<a class="headerlink" href="#choosing-the-next-experiment" title="Link to this heading">¶</a></h2>
+<p>The timing calculations assumed that each frame arrived intact.
+To investigate when a receiver can decode a signal, continue with
+<a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a>. For the underwater route, turn to
+<a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a> to examine how conditions along
+the path affect sound propagation.</p>
 <p>For a moving vehicle, first decide whose position matters. To control a
 survey from uncertain onboard measurements, start with
 <a class="reference internal" href="survey.html#ug-underwater-guidance"><span class="std std-ref">navigation and waypoint arrival</span></a>. To study
@@ -1077,9 +1196,12 @@ as the random seed.</p>
 </section>
 <section id="read-the-network-display">
 <h2>Read the network display<a class="headerlink" href="#read-the-network-display" title="Link to this heading">¶</a></h2>
-<p>The display observes the simulation. A line between two nodes might
-show a radio signal or a completed application transfer, depending on
-the selected overlay. Check the receiver log before counting deliveries.</p>
+<p>Suppose you see a line from the buoy to the coast station in Qtenv.
+Can you count a delivery? First check what the selected overlay draws.
+A line marking a radio transmission can appear even if the receiver
+fails to decode the frame. An overlay that marks completed application
+transfers answers a different question. Compare the display with the
+receiving application’s log before counting deliveries.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>In Qtenv, open <span class="menuselection">View ‣ ARDORA palette</span> after the network
@@ -1105,8 +1227,11 @@ node icons live between <strong>Detailed 3D</strong> (<code class="docutils lite
 remembers the choice across runs. Internal module blocks
 (<code class="docutils literal notranslate"><span class="pre">ardora/block/</span></code>) stay in the dark-tile block style.</p>
 </div>
-<p>When a receiver detects a signal, how much of the message can it
-actually read? In <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a> we will keep the path length fixed
+<p>In the bay we could account for every reading because the buoy
+received all three. Suppose instead that the instrument sent three
+frames and the buoy accepted only two. How could we tell whether the
+receiver detected the third signal but failed to recover the data?
+In <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a> we will keep the path length fixed
 and change what reaches the antenna.</p>
 </section>
 </section>
@@ -1179,8 +1304,11 @@ and change what reaches the antenna.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#how-old-is-the-reading-on-the-display">How old is the reading on the display?</a></li>
-<li><a class="reference internal" href="#return-to-the-missing-sample">Return to the missing sample</a></li>
-<li><a class="reference internal" href="#choosing-a-second-experiment">Choosing a second experiment</a></li>
+<li><a class="reference internal" href="#return-to-the-missing-sample">Return to the missing sample</a><ul>
+<li><a class="reference internal" href="#can-we-save-all-three-readings">Can we save all three readings?</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#choosing-the-next-experiment">Choosing the next experiment</a></li>
 <li><a class="reference internal" href="#read-the-network-display">Read the network display</a></li>
 </ul>
 </li>

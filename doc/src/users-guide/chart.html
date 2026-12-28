@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=d7bf8e2b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -570,7 +570,7 @@
                 </span>
                 <span class="ardora-style-text">
                   <span class="ardora-style-name">Bioluminescent Atlas</span>
-                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                  <span class="ardora-style-sub">Instrument Sans · Atkinson Hyperlegible Next</span>
                 </span>
                 <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
               </button>
@@ -708,24 +708,24 @@
 <span id="vessel-motion-and-position-reports"></span><h1>2. Understanding motion and geography<a class="headerlink" href="#understanding-motion-and-geography" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/chart.webp"><img alt="A ferry leaves a stone quay as a tidal stream sweeps across its course." class="chapter-art" src="../../../_images/chart.webp" style="width: 100%;" />
 </a>
-<p>Mark the ferry’s <strong>berth</strong>, the place where it ties up, on a map.
-Draw a line due north from that point. As the ferry sets off, its
-<strong>bow</strong>, the front of the vessel, points along the line.
-Thirty seconds later a station on the coast plots the ferry 90 m east
-of it. The compass still reads north.</p>
-<p>A <strong>nautical chart</strong> is a map for navigation. Its fixed features, such
-as the edge of the dock or <strong>quay</strong>, give us a reference for motion
-over the ground. The ferry also moves relative to the water. In a
-<strong>tidal stream</strong> the water itself moves relative to the quay as the
-tide rises or falls. Try drawing both movements on the same chart.
-Should the coast station predict the next position from the direction
-the bow points, or from the movement it sees on the chart?</p>
+<p>The ferry leaves its berth with its bow pointing due north. Draw a
+line north from the berth on the chart. Thirty seconds later the
+coast station plots the ferry 90 m east of that line, although the
+compass aboard the ferry has read north throughout. How can both
+observations be correct?</p>
 <section id="two-ways-to-measure-motion">
 <h2>Two ways to measure motion<a class="headerlink" href="#two-ways-to-measure-motion" title="Link to this heading">¶</a></h2>
-<p>Suppose the ferry makes 4 m/s north <strong>through the water</strong>. A tidal
-current carries the water east at 3 m/s <strong>over the ground</strong>. In the
-30 s between reports, the ferry moves 120 m north relative to the
-water. The water itself moves 90 m east relative to the quay.</p>
+<p>Imagine two observers watching the departure. One stands on the
+<strong>quay</strong>, the fixed structure alongside which the ferry was moored.
+The other sits in a small boat drifting with the water. A current
+caused by the tide, called a <strong>tidal stream</strong>, carries both vessels
+east. The observer in the boat shares this motion. The observer on
+the quay sees its full effect.</p>
+<p>Suppose the ferry moves north at 4 m/s <strong>through the water</strong> while
+the stream flows east at 3 m/s <strong>over the ground</strong>. After 30 s the
+ferry is 120 m farther north relative to the drifting boat. In that
+same time the boat has drifted 90 m east relative to the quay.
+To locate the ferry on the chart, combine those two displacements.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/course.svg"><img alt="A northward run of 120 m and an eastward drift of 90 m give a 150 m track at 037 degrees. Projecting the bow direction alone misses the ferry by 90 m." src="../../../_images/course.svg" style="width: 650px;" />
 </a>
@@ -735,76 +735,178 @@ The diagonal joins the same endpoints. The coast station sees
 the diagonal, even though the bow points north the whole time.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Three quantities in a position report now have distinct jobs.</p>
+<p>The triangle gives us three quantities we will encounter in vessel
+reports. All directions here are measured clockwise from true north,
+so north is written 000° and east 090°.</p>
 <ul class="simple">
-<li><p><strong>Heading</strong> is where the bow points. True heading here is 000°.
-We assume the ferry moves straight along its hull through the water.
-Wind can push a real vessel sideways as well.</p></li>
-<li><p><strong>Course over ground</strong> (COG) is the direction of motion on the
-chart. Measure clockwise from true north. East is 090°. Here
-<span class="math notranslate nohighlight">\(\tan^{-1}(90/120)\approx 37^\circ\)</span>, written 037°.</p></li>
-<li><p><strong>Speed over ground</strong> (SOG) is the length of the diagonal divided
-by elapsed time. The ferry covered 150 m in 30 s, giving 5 m/s.
-One <strong>knot</strong> is one nautical mile (1,852 m) per hour, so a
-display in knots would read about 9.7.</p></li>
+<li><p><strong>Heading</strong> describes the direction of the bow. The ferry’s heading
+remains 000°. In this example the ferry moves straight ahead through
+the water. A crosswind could also push it sideways relative to the
+water.</p></li>
+<li><p><strong>Course over ground</strong> (COG) describes the direction of motion on
+the chart. Since we measure the angle from north, the eastward
+displacement is the opposite side of the triangle. The course is
+therefore <span class="math notranslate nohighlight">\(\tan^{-1}(90/120)\approx 37^\circ\)</span>, written 037°.</p></li>
+<li><p><strong>Speed over ground</strong> (SOG) tells us how fast the ferry moves along
+that course. The diagonal measures <span class="math notranslate nohighlight">\(\sqrt{120^2+90^2}=150\)</span> m.
+Covering it in 30 s gives 5 m/s. Marine displays often use <strong>knots</strong>.
+One knot is one nautical mile (1,852 m) per hour, so the display
+would show about <span class="math notranslate nohighlight">\(5\times 3600/1852\approx 9.7\)</span> knots.</p></li>
 </ul>
-<p>The speeds make the triangle easy to check. They describe an
-illustrative current and ferry, with both velocities held constant.
-In general, add the velocity of the hull relative to the water to
-the velocity of the water relative to land. Add the <strong>vectors</strong>.
-Adding the two speeds would predict 210 m in 30 s.</p>
+<p>Which quantities should the coast station use to predict the ferry’s
+next position? The reported course and speed over ground already
+include the eastward drift. Adding the current again would count it
+twice.</p>
+<p>If all we know is how the ferry moves through the water, we must add
+the current ourselves. The direction matters. A 3 m/s current flowing
+north would increase the ferry’s speed over ground from 4 to 7 m/s.
+The same current flowing east gives us the 5 m/s diagonal we just
+calculated.</p>
 <div class="admonition-the-return-crossing admonition">
 <p class="admonition-title">The return crossing</p>
-<p>Keep the same current and steer due south
-through the water at 4 m/s for another 30 s. Where are you? The two
-north–south contributions cancel. Both eastward drifts remain.
-You finish 180 m east of the berth. An underwater vehicle following
-a survey line faces the same problem when it turns around.</p>
+<p>Suppose the ferry turns and steers due south through the water at
+4 m/s for another 30 s. Will it return to its berth?</p>
+<p>The southward leg cancels the 120 m of northward motion. The stream,
+however, carries the ferry another 90 m east. After a minute the
+ferry is <strong>180 m east of its berth</strong>. A survey vehicle that reverses
+direction in a steady current has the same problem.</p>
 </div>
 </section>
 <section id="read-a-position-from-a-chart">
 <h2>Read a position from a chart<a class="headerlink" href="#read-a-position-from-a-chart" title="Link to this heading">¶</a></h2>
-<p>A <strong>fix</strong> is an estimate of position at a particular time. A series
-of fixes gives a <strong>track</strong>. A nautical chart places the track in the
-context of the coast, water depths and fixed landmarks. Start by
-checking the coordinates and the time attached to each fix.</p>
-<p>Latitude describes angular position north or south of the equator.
-Longitude describes angular position east or west of the reference
-meridian. Neither coordinate alone is a distance in metres. The distance
-represented by a longitude change also depends on latitude, as the next
-example shows.</p>
-<p>For example, the <a class="reference internal" href="../../../showcases/ais/chart/doc/index.html"><span class="doc">chart exercise</span></a>
-starts off A Coruña near latitude 43.45° north. In 180 s the cargo
-ship’s latitude increases by 0.005° and its longitude decreases by
-0.010°. Positive longitude points east here. The ship is moving
-northwest over the ground. We have no
-measurement of bow direction from those two positions alone.</p>
-<p>Why does twice the change in longitude give less than twice the
-distance? Imagine circles drawn around the Earth parallel to the
-equator. They get smaller toward the poles. On a sphere, the radius
-of the circle at latitude <span class="math notranslate nohighlight">\(\phi\)</span> is <span class="math notranslate nohighlight">\(R\cos\phi\)</span>.
-For a short leg, use about 111 km per degree of latitude and
-<span class="math notranslate nohighlight">\(111\cos\phi\)</span> km per degree of longitude.</p>
+<p>The ferry’s course and speed let us predict a new position from an
+old one. Often we need to work in the opposite direction. Given two
+reported positions and their times, what can we learn about the
+vessel’s motion?</p>
+<p>An estimate of position at a particular time is a <strong>fix</strong>. A series
+of fixes gives us a <strong>track</strong>. On a nautical chart, a fix is usually
+specified by two angles. <strong>Latitude</strong> measures angular position north
+or south of the equator and <strong>longitude</strong> measures angular position
+east or west of the prime meridian, the line of zero longitude.</p>
+<p>In the <a class="reference internal" href="../../../showcases/ais/chart/doc/index.html"><span class="doc">chart exercise</span></a> a cargo
+ship starts off A Coruña near latitude 43.45° north. Over 180 s its
+latitude increases by 0.005° and its longitude decreases by 0.010°.
+With east taken as positive, the second fix lies northwest of the
+first. We can infer the direction of the displacement even though
+neither fix tells us which way the bow pointed.</p>
+<p>The change in longitude is twice the change in latitude. Does that
+mean the ship went twice as far west as it went north?</p>
+<p>Imagine a series of circles around the Earth parallel to the equator.
+Each circle spans 360° of longitude, but the circles shrink towards
+the poles. On a spherical Earth of radius <span class="math notranslate nohighlight">\(R\)</span>, the circle at
+latitude <span class="math notranslate nohighlight">\(\phi\)</span> has radius <span class="math notranslate nohighlight">\(R\cos\phi\)</span>. A degree of
+longitude therefore covers only <span class="math notranslate nohighlight">\(\cos\phi\)</span> times the distance
+it covers at the equator.</p>
+<p>For a short leg near A Coruña, take one degree of latitude as 111 km.
+One degree of longitude then spans about
+<span class="math notranslate nohighlight">\(111\cos(43.45^\circ)\approx 80.6\)</span> km. Multiplying each angular
+change by its own scale gives <span class="math notranslate nohighlight">\(0.005 \times 111 = 0.555\)</span> km
+north and <span class="math notranslate nohighlight">\(0.010 \times 80.6 = 0.806\)</span> km west. The westward
+displacement is about 1.45 times the northward displacement.</p>
+<p>The straight line between the fixes measures about
+<span class="math notranslate nohighlight">\(\sqrt{555^2 + 806^2}\approx 979\)</span> m. Dividing by 180 s gives
+5.44 m/s, or 10.6 knots. This is the magnitude of the ship’s mean
+velocity over the interval. If the ship turned between fixes, it
+travelled farther and its average speed was higher.</p>
+<p>That last conclusion assumes exact positions. With noisy fixes even
+a stationary ship can appear to move. The calculation also assumes
+that a single scale for longitude applies throughout the leg. On a
+voyage spanning many degrees of latitude we would need to account
+for the changing scale.</p>
+</section>
+<section id="what-if-the-next-report-goes-missing">
+<h2>What if the next report goes missing?<a class="headerlink" href="#what-if-the-next-report-goes-missing" title="Link to this heading">¶</a></h2>
+<p>Suppose the coast station has to show the ferry’s position at 60 s,
+but the latest fix dates from 30 s. It could leave the marker at the
+last reported position or advance it along the reported course. Which
+would put the marker closer to the ferry?</p>
+<p>At 30 s the ferry was 90 m east and 120 m north of the berth. Projecting
+its motion for another 30 s puts the marker 180 m east and 240 m north.
+Consider the two possible continuations of the crossing.</p>
 <ul class="simple">
-<li><p>Northward distance is roughly 555 m.</p></li>
-<li><p>Westward distance is roughly 806 m.</p></li>
-<li><p>The straight line on this local chart is about 979 m. The two
-fixes give a mean velocity with magnitude 5.44 m/s, or 10.6 knots.</p></li>
+<li><p><strong>The ferry holds its course.</strong> The prediction is exact. A marker
+left at the last fix would be 150 m behind the ferry.</p></li>
+<li><p><strong>The ferry turns south at 30 s.</strong> As in the return crossing above,
+the ferry ends up 180 m east of the berth, level with it in the
+north–south direction. The prediction is now <strong>240 m too far north</strong>.
+The last fix is still only 150 m from the ferry.</p></li>
 </ul>
-<p>If both fixes are exact, their separation is a lower bound on distance
-travelled. The ship might have turned between them. With noisy fixes,
-even a stationary ship can appear to move. For a long voyage, replace
-the local approximation with a geographic model. For an underwater
-link, we also need the vertical separation.</p>
+<p>The same prediction improves the display in one case and makes it worse
+in the other. The operator cannot tell from the age of the fix alone
+which case applies. A tracker therefore needs a rule for how long it
+will keep projecting an old report.</p>
+</section>
+<section id="tracking-a-vessel-in-ardora">
+<h2>Tracking a vessel in ARDORA<a class="headerlink" href="#tracking-a-vessel-in-ardora" title="Link to this heading">¶</a></h2>
+<p>We projected the ferry’s motion 30 s ahead on paper. Would the
+simulated tracker still offer a prediction after such a long gap? In ARDORA’s
+<a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a>
+the answer depends on three settings.</p>
+<p>The simulated ship broadcasts position reports through the Automatic
+Identification System (AIS). At shore, <a class="reference external" href="../../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> has
+access to the received reports. We can independently check its
+predictions against the ship’s simulated motion. The two runs below
+share these settings from <code class="docutils literal notranslate"><span class="pre">Track</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/ais/vesseltracking/omnetpp.ini</span></code>.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.shore.tracker.predictionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"constantVelocity"</span>
+<span class="na">*.shore.tracker.staleAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">15s</span>
+<span class="na">*.shore.tracker.predictionHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20s</span>
+<span class="na">*.shore.tracker.expireAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">25s</span>
+</pre></div>
+</div>
+<p>Start the clock when a report with usable course and speed reaches
+shore. If no further report arrives, the tracker marks the fix
+<strong>stale</strong> at 15 s. This warns the operator that the report is old,
+but the tracker continues to project the vessel along its last
+reported course through 20 s.</p>
+<p>Beyond that <strong>prediction horizon</strong> the tracker supplies only the last
+fix. At 25 s the fix itself <strong>expires</strong>. The tracker can still retain
+the vessel’s entry until <code class="docutils literal notranslate"><span class="pre">retentionTime</span></code> has elapsed since its last
+reception. By the time we ask for our 30 s projection, neither a
+prediction nor a usable fix is available.</p>
+<p>These times are measured from reception. If a fix was already two
+seconds old when it reached shore, it describes a position 17 s in
+the past when the tracker first marks it stale.</p>
+<section id="how-should-we-judge-a-tracker">
+<h3>How should we judge a tracker?<a class="headerlink" href="#how-should-we-judge-a-tracker" title="Link to this heading">¶</a></h3>
+<p>In <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> the ship reports throughout a straight voyage.
+In <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> it follows the same route but goes offline for
+90 s. At each one-second sample we would like to know how far the
+predicted position lies from the ship’s actual position at that
+instant. That distance is the <strong>prediction error</strong>.</p>
+<p>What error should we record when the tracker supplies no prediction?
+Assigning zero would reward a tracker for going silent. Leaving the
+sample out of the mean is appropriate only if we also report how
+often a prediction was available.</p>
+<p>In run 0 the mean error was about <strong>20 cm in both cases</strong>. The
+difference appears when we count the samples. Of 300 sampling
+instants, the reliable run supplied 299 predictions and the outage
+run supplied 159. The fraction of instants with a prediction is
+called <strong>prediction availability</strong>.</p>
+<p>Why did a 90 s outage cost 140 predictions? The ship went offline at
+150 s, but the tracker could still use the last report through the
+sample at 160 s. That covered the first 11 samples of the outage.
+When the ship restarted at 240 s, the station still had to wait for
+a new report. The first sample with a prediction came at 301 s,
+another 61 samples after restart.</p>
+<p>The gap in predictions therefore lasted <strong>90 − 11 + 61 = 140 samples</strong>,
+from 161 s through 300 s inclusive. The <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a> shows how to find both ends
+of the gap in the recorded trace.</p>
+<p>The counts alone cannot distinguish a silent transmitter from a failed
+radio path. If your counts differ, check the configuration, run number,
+navigation trace and warm-up interval before interpreting the difference.</p>
+</section>
 </section>
 <section id="how-much-water-lies-beneath-the-vehicle">
 <h2>How much water lies beneath the vehicle?<a class="headerlink" href="#how-much-water-lies-beneath-the-vehicle" title="Link to this heading">¶</a></h2>
-<p>The survey vehicle must stay above the seabed while it moves between
-instruments. A chart position tells us where to look for the bottom,
-but it does not by itself tell us how much water lies below the vehicle.
-Draw a vertical cross-section with the surface at zero and the vertical
-axis pointing upward. Put the vehicle at −15 m and the seabed directly
-below it at −40 m. How far below the vehicle is the bottom at that point?</p>
+<p>So far we have used the horizontal separation between two positions.
+An underwater survey adds a third coordinate. Even a perfect fix on
+the chart leaves an important question open. Can the vehicle follow
+its route at the chosen depth without hitting the seabed?</p>
+<p>Draw a vertical cross-section with the sea surface at zero and the
+vertical axis pointing upward. Put the vehicle at −15 m and the seabed
+directly below it at −40 m. The gap between them is the vehicle’s
+<strong>vertical clearance</strong>.</p>
 <p><strong>Depth</strong> is measured downward from a stated surface. <strong>Elevation</strong> is
 measured upward from a stated reference level, or <strong>datum</strong>. With the
 same datum and units for both positions, the vertical clearance below
@@ -819,83 +921,37 @@ hold clearance constant. Conversely, to keep 25 m clearance over this
 shallower bottom, the vehicle would need to be at 5 m above the surface.
 That target is impossible for a submerged vehicle. A controller needs
 another route or a smaller clearance target.</p>
-<p>The example assumes a flat, stationary surface and bottom values at the
-vehicle’s horizontal position. Real chart depths and water levels may use
-different reference levels. Convert both to one datum before subtracting,
-and account for uncertainty and changes in water level when making an
-operational clearance decision. The local survey coordinate convention
-in <a class="reference internal" href="ch-underwater.html"><span class="doc">Chapter 29</span></a> uses height increasing upward. <strong>Bathymetry</strong> describes
-the shape of the seabed. A simulated bottom can be synthetic or come
-from a survey. Check the source before applying the result to a site.</p>
-</section>
-<section id="what-if-the-next-report-goes-missing">
-<h2>What if the next report goes missing?<a class="headerlink" href="#what-if-the-next-report-goes-missing" title="Link to this heading">¶</a></h2>
-<p>Between fixes a display can either leave the last position in place or
-estimate a new one. The latter is a prediction, not another measurement.
-Its usefulness depends on how closely the assumed motion matches the
-vessel’s actual manoeuvres.</p>
-<p>Return to the ferry. A tracker receives the fix at 30 s and predicts
-another 90 m east and 120 m north over the next 30 s. If the ferry
-continues as before, the prediction is exact in this example. If it
-turns immediately for the return leg, the prediction is <strong>240 m</strong>
-too far north. The last fix is equally old in both cases. Age tells
-you how long you have been predicting. The manoeuvre determines how
-wrong that prediction becomes.</p>
-</section>
-<section id="tracking-a-vessel-in-ardora">
-<h2>Tracking a vessel in ARDORA<a class="headerlink" href="#tracking-a-vessel-in-ardora" title="Link to this heading">¶</a></h2>
-<p>In <code class="docutils literal notranslate"><span class="pre">showcases/ais/vesseltracking</span></code>, the ship’s mobility module
-knows its simulated position. The shore station’s <a class="reference external" href="../../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a>
-has to work from reports. The abstract <code class="docutils literal notranslate"><span class="pre">Track</span></code> configuration sets three
-different limits on what happens between reports.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.shore.tracker.predictionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"constantVelocity"</span>
-<span class="na">*.shore.tracker.staleAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">15s</span>
-<span class="na">*.shore.tracker.predictionHorizon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20s</span>
-<span class="na">*.shore.tracker.expireAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">25s</span>
-</pre></div>
-</div>
-<p>Suppose a fresh fix with usable course and speed arrives and no
-update follows. After 17 s the track is stale but the prediction
-can still advance. The horizon
-allows prediction through 20 s after receipt. At 21 s the
-station still stores the position but returns no prediction. At
-25 s the tracker marks the stored fix as expired.
-The tracker can retain the vessel entry longer, up to its separate
-<code class="docutils literal notranslate"><span class="pre">retentionTime</span></code> limit measured from the last reception.
-Increasing the horizon lets the marker move farther along the old
-course. It cannot tell the tracker that the ferry turned.</p>
-<p>Compare <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> with <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> in the
-<a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a>.
-At one instant mark the last fix, the predicted position and the
-simulated position. The distance from the fix to the ship measures
-displacement. The distance from the prediction to the ship measures
-tracking error. The showcase gives commands and a recorded run for both
-cases. In that run the outage produces 159 predictions in 300 samples,
-compared with 299 in the reliable case. A low mean error among available
-predictions does not describe the missing positions. If your counts
-differ, check the selected configuration, run number, matching navigation
-trace and warm-up interval before interpreting the result. A missed report
-can have several causes, including the transmitter being offline or a
-failed radio path. The counts alone do not identify which occurred.</p>
+<p>The shape of the seabed is called <strong>bathymetry</strong>. A simulation may
+use a synthetic seabed or one derived from survey measurements. Before
+applying a clearance calculation to a particular site, check where the
+bottom elevations came from and which datum they use.</p>
+<p>Here we assumed a flat, stationary water surface. If the tide changes
+the water level, a vehicle holding a constant depth below the surface
+also changes its elevation relative to the chart datum. Express both
+positions relative to the same datum and account for uncertainty in
+the water level and bottom survey. The local survey coordinates in
+<a class="reference internal" href="ch-underwater.html"><span class="doc">Chapter 29</span></a> use height increasing upward.</p>
 </section>
 <section id="check-your-understanding">
 <h2>Check your understanding<a class="headerlink" href="#check-your-understanding" title="Link to this heading">¶</a></h2>
-<ul class="simple">
-<li><p><strong>Calculate.</strong> The ferry keeps its 4 m/s northward velocity through
-water, but the eastward current drops to 1 m/s for 30 s. Plot both
-arrows and calculate the ground displacement. The check is 120 m north,
-30 m east and about 124 m along a course of 014°.</p></li>
-<li><p><strong>Reason.</strong> A vehicle is at elevation −12 m and the bottom is at
-elevation −32 m, both relative to the same surface. What is its
-clearance? If the bottom rises by 7 m and the vehicle holds elevation,
-clearance falls from 20 m to 13 m. A different datum
-for either number would require conversion first.</p></li>
-<li><p><strong>Simulate.</strong> Run <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> and <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> using the
-commands in the <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a>. Compare prediction
-availability as well as error, and identify the reference trace used for
-each case. The recorded outcomes above give a check for run 0, not a
-guarantee for different settings.</p></li>
-</ul>
+<ol class="arabic simple">
+<li><p>The ferry still makes 4 m/s north through the water, but the
+eastward current drops to 1 m/s. How far and in which direction
+does the ferry travel over the ground in 30 s?</p></li>
+<li><p>A vehicle is at elevation −12 m and the seabed is at −32 m relative
+to the same datum. How does clearance change if the bottom rises
+by 7 m while the vehicle holds its elevation?</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> and <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> using the
+<a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a>.
+Identify the reference trace for each run. What fraction of the
+sample times contributes to each mean prediction error?</p></li>
+</ol>
+<p><strong>Check your results.</strong> The ferry travels 120 m north and 30 m east,
+about 124 m on course 014°. The vehicle’s clearance falls from 20 m
+to 13 m. Both tracking runs use
+<code class="docutils literal notranslate"><span class="pre">linear.csv</span></code> as the reference. Dividing the prediction counts by 300
+gives 99.7% availability in the reliable case and 53% in the outage
+experiment.</p>
 <p>You can now use a chart to distinguish a vessel’s heading from its track
 and a cross-section to calculate clearance. In <a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>, place the
 buoy and instrument at different horizontal and vertical positions, then
@@ -965,9 +1021,12 @@ reporting gap as the ferry leaves port, see the <a class="reference internal" hr
 <li><a class="reference internal" href="#">2. Understanding motion and geography</a><ul>
 <li><a class="reference internal" href="#two-ways-to-measure-motion">Two ways to measure motion</a></li>
 <li><a class="reference internal" href="#read-a-position-from-a-chart">Read a position from a chart</a></li>
-<li><a class="reference internal" href="#how-much-water-lies-beneath-the-vehicle">How much water lies beneath the vehicle?</a></li>
 <li><a class="reference internal" href="#what-if-the-next-report-goes-missing">What if the next report goes missing?</a></li>
-<li><a class="reference internal" href="#tracking-a-vessel-in-ardora">Tracking a vessel in ARDORA</a></li>
+<li><a class="reference internal" href="#tracking-a-vessel-in-ardora">Tracking a vessel in ARDORA</a><ul>
+<li><a class="reference internal" href="#how-should-we-judge-a-tracker">How should we judge a tracker?</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#how-much-water-lies-beneath-the-vehicle">How much water lies beneath the vehicle?</a></li>
 <li><a class="reference internal" href="#check-your-understanding">Check your understanding</a></li>
 </ul>
 </li>

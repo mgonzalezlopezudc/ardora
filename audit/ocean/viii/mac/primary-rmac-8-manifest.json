@@ -1,0 +1,41 @@
+{
+  "mode": "release",
+  "horizon_s": 6000,
+  "deadline_s": 300,
+  "compile": [
+    "c++",
+    "-std=c++17",
+    "-fPIC",
+    "-shared",
+    "-O2",
+    "-DNDEBUG",
+    "-I/home/miguel/workspace/ardora/src",
+    "-I/home/miguel/workspace/inet-4.8.0-osg/src",
+    "-I/home/miguel/omnetpp-6.5.0/include",
+    "/home/miguel/workspace/ardora/showcases/observatoryviii/mac/plugin/ReadingService.cc",
+    "/home/miguel/workspace/ardora/showcases/observatoryviii/mac/plugin/UwanIpv4.cc",
+    "-o",
+    "/var/tmp/ard8-access-rmac-primary/libObviiiMac.so",
+    "-L/var/tmp/ard8-main/build/src",
+    "-lARDORA",
+    "-L/home/miguel/workspace/inet-4.8.0-osg/src",
+    "-lINET"
+  ],
+  "sources": {
+    "showcases/observatoryviii/mac/plugin/ReadingService.cc": "638e7147c43344dc4c2e41200f29de5bfff76a8e780b9a5760b8d1243cf56844",
+    "showcases/observatoryviii/mac/plugin/UwanIpv4.cc": "d41b991cf66aec928b1b173ecf540491a835dfd27f8e5a83ff96b8c2495056a5",
+    "src/ardora/applications/observatoryviiimac/ReadingService.ned": "5893ce9b9f0e1f63bfe0d0c6c2d7d038dfe56d48138db6751bd56937efcefd5d",
+    "src/ardora/applications/observatoryviiimac/UwanIpv4.ned": "682a46b6fbb23ca15f94b24afb8e046b234b129d7ab7644569431914781c8a56",
+    "src/ardora/applications/observatoryviiimac/UwanIpv4Interface.ned": "ff998f4d39322641e25a25c6b8213bd4f6126ecf859bba5c6c6e756ef6e6c3e6",
+    "src/ardora/applications/observatoryviiimac/package.ned": "d30e1759e908ac7db70d6a692df0c3d1c02f7777fdba7f814faead0efd6adfdd",
+    "showcases/observatoryviii/mac/AccessNetwork.ned": "cd6db13abfeadbfed4853767fd596b7ea34499f48dd16d714e2a53f5f4025148",
+    "showcases/observatoryviii/mac/current.ini": "3c3429505d4e6c5c7e90451c492e7465fd738979b6735098ff9f8eb81dd3686a",
+    "showcases/observatoryviii/mac/benchmark_current.py": "32815dd72789cf70716640bf8bcb79372963b6c26f2b9c135971d251cfca9771"
+  },
+  "binaries": {
+    "/var/tmp/ard8-main/build/src/libARDORA.so": "3fb58f43d5fe04721ecf9b8b94a3fc69289c925dfa2529d17d33a9bd0cf09411",
+    "/home/miguel/workspace/inet-4.8.0-osg/src/libINET.so": "76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b",
+    "/home/miguel/omnetpp-6.5.0/bin/opp_run_release": "9097aa6ca404c2a1bd3724e07a62b0c1a31add921b5e327ee6ce36a041187c34",
+    "/var/tmp/ard8-access-rmac-primary/libObviiiMac.so": "5400b7f386c7d610e89162b94c16efa09c7a0af8df55cb258a3bbc1a238ca091"
+  }
+}

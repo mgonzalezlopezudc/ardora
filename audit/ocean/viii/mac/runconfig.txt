@@ -1,0 +1,144 @@
+OMNeT++ Discrete Event Simulation  (C) 1992-2026 Andras Varga, OpenSim Ltd.
+Version: 6.5.0, build: 261029-ccd51e11a4, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Config: ViiiRmac
+Number of runs: 12
+Number of runs selected: 1
+
+Run 0: $range=38m, $seed=0, $secondStart=1.35s, $interval=2s, $repetition=0
+	**.wlan[0].mac.period = 18s
+	**.wlan[0].mac.setupSlot = 4s
+	**.wlan[0].mac.setupSlots = 9
+	*.sensor[*].app[0].firstOffer = 4750s
+	*.sensor[0].app[0].nodeId = 2
+	*.sensor[0].mobility.initialX = 38.000000000m
+	*.sensor[0].mobility.initialY = 0.000000000m
+	*.sensor[0].mobility.initialZ = -50m
+	*.sensor[0].wlan[0].mac.phase = 2s
+	*.sensor[0].wlan[0].mac.setupIndex = 1
+	*.sensor[1].app[0].nodeId = 3
+	*.sensor[1].mobility.initialX = 26.870057685m
+	*.sensor[1].mobility.initialY = 26.870057685m
+	*.sensor[1].mobility.initialZ = -50m
+	*.sensor[1].wlan[0].mac.phase = 4s
+	*.sensor[1].wlan[0].mac.setupIndex = 2
+	*.sensor[2].app[0].nodeId = 4
+	*.sensor[2].mobility.initialX = 0.000000000m
+	*.sensor[2].mobility.initialY = 38.000000000m
+	*.sensor[2].mobility.initialZ = -50m
+	*.sensor[2].wlan[0].mac.phase = 6s
+	*.sensor[2].wlan[0].mac.setupIndex = 3
+	*.sensor[3].app[0].nodeId = 5
+	*.sensor[3].mobility.initialX = -26.870057685m
+	*.sensor[3].mobility.initialY = 26.870057685m
+	*.sensor[3].mobility.initialZ = -50m
+	*.sensor[3].wlan[0].mac.phase = 8s
+	*.sensor[3].wlan[0].mac.setupIndex = 4
+	*.sensor[4].app[0].nodeId = 6
+	*.sensor[4].mobility.initialX = -38.000000000m
+	*.sensor[4].mobility.initialY = 0.000000000m
+	*.sensor[4].mobility.initialZ = -50m
+	*.sensor[4].wlan[0].mac.phase = 10s
+	*.sensor[4].wlan[0].mac.setupIndex = 5
+	*.sensor[5].app[0].nodeId = 7
+	*.sensor[5].mobility.initialX = -26.870057685m
+	*.sensor[5].mobility.initialY = -26.870057685m
+	*.sensor[5].mobility.initialZ = -50m
+	*.sensor[5].wlan[0].mac.phase = 12s
+	*.sensor[5].wlan[0].mac.setupIndex = 6
+	*.sensor[6].app[0].nodeId = 8
+	*.sensor[6].mobility.initialX = -0.000000000m
+	*.sensor[6].mobility.initialY = -38.000000000m
+	*.sensor[6].mobility.initialZ = -50m
+	*.sensor[6].wlan[0].mac.phase = 14s
+	*.sensor[6].wlan[0].mac.setupIndex = 7
+	*.sensor[7].app[0].nodeId = 9
+	*.sensor[7].mobility.initialX = 26.870057685m
+	*.sensor[7].mobility.initialY = -26.870057685m
+	*.sensor[7].mobility.initialZ = -50m
+	*.sensor[7].wlan[0].mac.phase = 16s
+	*.sensor[7].wlan[0].mac.setupIndex = 8
+	*.sensors = 8
+	*.sink.wlan[0].mac.phase = 0s
+	*.sink.wlan[0].mac.setupIndex = 0
+	result-dir = /var/tmp/ard8-access-corrected/full-8
+	seed-set = 0
+	sim-time-limit = 6000s
+	extends = ViiiBase, AlohaShortRange
+	**.wlan[0].typename = "RMacInterface"
+	**.wlan[0].mac.listen = 1.2s
+	**.wlan[0].mac.maxBurst = 1
+	network = ardora.showcases.observatoryviii.mac.AccessNetwork
+	*.sink.numApps = 1
+	*.sensor[*].numApps = 1
+	*.sensor[*].app[0].typename = "ardora.applications.observatoryviiimac.ReadingService"
+	*.sink.app[0].typename = "ardora.applications.observatoryviiimac.ReadingService"
+	*.sink.app[0].sink = true
+	*.sink.app[0].localPort = 5981
+	*.sensor[*].app[0].localPort = 5981
+	*.sink.app[0].nodeId = 1
+	*.sensor[*].app[0].offerCount = 2
+	*.sensor[*].app[0].interval = 60s
+	*.sensor[*].app[0].timeout = 300s
+	*.sink.app[0].timeout = 300s
+	*.sensor[*].app[0].readingDelay:vector.vector-recording = true
+	*.sink.app[0].receiptDelay:vector.vector-recording = true
+	**.energyStorage.nominalCapacity = 100000J
+	description = "Unslotted no-ACK ALOHA at short range"
+	*.sensorA.mobility.initialX = -38m
+	*.sensorB.mobility.initialX = 38m
+	**.wlan[0].centerFrequency = 25000Hz
+	**.wlan[0].bandwidth = 2000Hz
+	*.radioMedium.backgroundNoise.power = nan dBm
+	*.radioMedium.backgroundNoise.powerSpectralDensity = -96.2dBmWpMHz
+	simtime-resolution = ns
+	num-rngs = 2
+	*.configurator.addDefaultRoutes = false
+	**.numWlanInterfaces = 1
+	*.sensor*.numApps = 1
+	*.sensor*.app[0].typename = "UdpBasicApp"
+	*.sensor*.app[0].destAddresses = "sink"
+	*.sensorA.app[0].destPort = 5000
+	*.sensorB.app[0].destPort = 5001
+	*.sensor*.app[0].dontFragment = true
+	*.sensor*.app[0].messageLength = 192B
+	*.sensorA.app[0].startTime = 1s
+	*.sensorB.app[0].startTime = 1.35s
+	*.sensor*.app[0].sendInterval = 2s
+	*.sensor*.app[0].stopTime = 21s
+	*.sink.app[*].typename = "MeasuredAcousticSink"
+	*.sink.app[1].localPort = 5001
+	*.*.mobility.typename = "StationaryMobility"
+	**.initFromDisplayString = false
+	**.updateFromDisplayString = false
+	*.sink.mobility.initialX = 0m
+	**.initialY = 0m
+	**.initialZ = 0m
+	**.wlan[0].bitrate = 3200bps
+	**.wlan[0].mac.mtu = 220B
+	**.wlan[0].queue.packetCapacity = 8
+	**.wlan[0].radio.transmitter.preambleDuration = 0.155s
+	**.wlan[0].radio.sendRawBytes = true
+	**.wlan[0].radio.receiver.analogModel.defaultSensitivity = -140dBm
+	**.wlan[0].radio.receiver.energyDetection = -115dBm
+	**.checksumMode = "computed"
+	**.arp.typename = "GlobalArp"
+	*.radioMedium.macAddressFilter = false
+	*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1s
+	**.hasStatus = true
+	**.energyStorage.typename = "SimpleEpEnergyStorage"
+	**.wlan[0].radio.energyConsumer.typename = "StateBasedEpEnergyConsumer"
+	**.wlan[0].radio.energyConsumer.receiverIdlePowerConsumption = 0.1W
+	**.wlan[0].radio.energyConsumer.receiverBusyPowerConsumption = 0.3W
+	**.wlan[0].radio.energyConsumer.receiverReceivingPowerConsumption = 0.2W
+	**.wlan[0].radio.energyConsumer.transmitterTransmittingPowerConsumption = 1W
+	*.sensor*.app[0].packetSent:vector(packetBytes).vector-recording = true
+	*.sink.app[*].applicationDelay:vector.vector-recording = true
+	**.wlan[0].radio.transmissionState:vector.vector-recording = true
+	**.wlan[0].radio.energyConsumer.powerConsumption:vector.vector-recording = true
+	**.vector-recording = false
+
+End.

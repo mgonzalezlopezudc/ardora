@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which warnings make it to shore? · ARDORA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#113746;background:#f8faf8;font:16px/1.53 system-ui,sans-serif}
+main,header>div{max-width:1120px;padding:0 32px;margin:auto}header{background:#0b3145;color:white;padding:38px 0 42px}
+h1,h2,p{margin:0 0 14px}h1{font-size:clamp(34px,5vw,54px);line-height:1.12;letter-spacing:-.04em}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.025em;line-height:1.2}
+header p{max-width:68ch;color:#ddedf4;margin:0}section{padding:36px 0;border-bottom:1px solid #aac3c7}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#116759;margin-bottom:12px}
+header .kicker{color:#8fddc8}p{max-width:82ch}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0}label{cursor:pointer;display:flex;align-items:center;gap:5px}
+input{accent-color:#086958}button,select{font:inherit;color:inherit;border:1px solid #8da7a9;border-radius:4px;padding:7px;background:white;cursor:pointer}
+button:hover,select:hover{border-color:#116759}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e78f1c;outline-offset:3px}
+#days{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:18px 0 12px}
+#days button{font-weight:600;background:#deefe9;border-color:transparent;border-radius:3px;color:#005647;padding:9px 0}
+#days .lost{background:#f9e3ce;color:#863e0a}#days button[aria-pressed=true]{outline:3px solid #123747;outline-offset:1px}
+.result{font-weight:700;font-size:21px;margin:12px 0 0}
+.note{font-size:14px;color:#476374}.card{padding:22px;border:1px solid #c9d8d8;background:white;border-radius:8px}
+.metric{font-size:38px;font-weight:700;color:#09685d;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.scale{height:12px;margin:9px 0;background:#e6eeef;border-radius:3px;overflow:hidden}.scale div{height:100%;background:#167f6b}
+#readout{padding:12px 0;border-top:1px solid #ccd9d7;font-weight:600}
+#map{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,324px);margin:0 auto 16px}
+#map i{aspect-ratio:1;display:grid;place-items:center;background:#e5efee}
+#map i:after{content:"";width:21%;height:21%;background:#729497;border-radius:50%}
+#map .patch{background:#b3dbd1}#map .hot:after{background:#036352;width:47%;height:47%}
+#map .selected:after{outline:2px solid #123747;outline-offset:3px}
+.tick{display:flex;align-items:center;gap:14px;margin:12px 0 20px}#slider{min-width:80px;flex:1}
+#play{background:#0a5852;color:white;width:84px}output{font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #d5e0df;padding:11px 6px}th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:#436271}#caption{margin-top:24px;min-height:80px}
+footer{padding:24px 0 50px;color:#476374;font-size:14px}strong{font-weight:700}
+@media(max-width:780px){main,header>div{padding:0 18px}.two{grid-template-columns:1fr;gap:20px}.card{padding:16px}#days{grid-template-columns:repeat(6,1fr)}section{padding:28px 0}td,th{padding:8px 3px;font-size:14px}#map{width:min(90%,265px)}.tick{gap:7px}#play{width:65px}#caption{min-height:unset}select{max-width:100%}}
+</style></head>
+<body><header><div><div class="kicker">ARDORA &nbsp; / &nbsp; Observatory VIII</div>
+<h1>Which warnings make it to shore?</h1>
+<p>Explore 30 simulated days with 2,048 underwater sensors. Each day a moving temperature patch crosses one sector. During a storm the normal shore link closes from 04:00 to noon.</p>
+</div></header>
+<main>
+<section>
+<div class="kicker">01 &nbsp; / &nbsp; Disruption experiment</div>
+<div class="two">
+<div>
+<h2>Isolate a failure</h2>
+<p>Switch failures on or off in the original VII system. Select a day to inspect the outcome. All 16 combinations use the same event calendar.</p>
+<div class="controls" id="factors"><label><input type="checkbox" value="1" checked> Shore outage</label><label><input type="checkbox" value="2" checked> Lost contacts</label><label><input type="checkbox" value="4" checked> Sensor failures</label><label><input type="checkbox" value="8" checked> Extra noise</label></div>
+<div class="result" id="old"></div><div id="days"></div>
+<p class="note">Green means detected. Amber means missed. Days start at zero.</p>
+<div id="readout" aria-live="polite"></div></div>
+<div class="card">
+<h2>Restore a path</h2>
+<p>Compare the new VIII policies on the same day. Storm cases here always include all four disruptions.</p>
+<label for="mode" class="note">Resources</label>
+<select id="mode"><option value="rescue">Storm · both backups</option><option value="satellite">Storm · satellite only</option><option value="relay">Storm · receiver only</option><option value="blackout">Storm · neither backup</option><option value="clear">Ordinary service · both</option></select>
+<div class="metric" id="score"></div><div class="scale"><div id="bar"></div></div>
+<div id="exposed"></div><table><thead><tr><th>Endpoint</th><th>Hits</th><th id="selectedDay"></th></tr></thead><tbody id="results"></tbody></table>
+<p class="note" id="cost"></p>
+</div></div>
+<p class="note">VII scores at 20-minute boundaries. VIII samples faster, uses instrument flags and schedules service by minute. Compare backup choices within VIII to isolate resource changes.</p>
+</section>
+<section>
+<div class="kicker">02 &nbsp; / &nbsp; Recorded evidence</div>
+<h2>Follow day 5 from the seabed to shore</h2>
+<p>The normal vehicle contact in sector 28 is missing. A spare acoustic receiver can still hear the instruments. Watch the two runs advance together from 06:20.</p>
+<div class="two"><div class="card"><div id="map" role="img" aria-label="Eight by eight grid of instruments in sector 28"></div>
+<div class="note">Tint marks the simulated patch. Larger dots are local high readings. Rings identify the three sites used in the local alarm.</div></div>
+<div>
+<div class="tick"><button id="play">Play</button><input id="slider" type="range" min="0" max="10" value="0" aria-label="Minutes after onset"><output id="time">+0 min</output></div>
+<table><thead><tr><th>High readings</th><th>Receiver<br>only</th><th>With<br>satellite</th></tr></thead><tbody id="stages"></tbody></table>
+<p id="caption"></p>
+<div class="note">A tick marks an alarm. The diagram shows received evidence within the first frame. The links use modeled service times.</div>
+</div></div>
+</section>
+<section>
+<div class="kicker">03 &nbsp; / &nbsp; Field sensitivity</div>
+<h2>When do nearby instruments agree for the wrong reason?</h2>
+<p>Compare three decision rules under ordinary service. The adaptive rule accepts a pair only when both instruments persist across two frames, otherwise it requires a third witness.</p>
+<select id="field" aria-label="Synthetic field"></select>
+<table><thead><tr><th>Rule</th><th>Hits</th><th>Unmatched</th><th>p95</th></tr></thead><tbody id="rules"></tbody></table>
+<p id="explanation" class="note"></p>
+</section>
+<footer>Development seed 899 · Synthetic workload · p95 is the 95th percentile delay among detected events. A missing delay means no warning was credited. These controls are separate from the 40 paired annual deployments.</footer>
+</main>
+<script>
+const data={"masks":{"0":[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20],"1":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,null,null,null,20,20,null,20,20,null,60,20,null,20],"2":[20,20,20,20,20,null,20,null,20,null,20,20,20,20,null,20,20,20,null,null,20,20,20,20,20,20,20,20,20,20],"3":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20],"4":[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20],"5":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20],"6":[20,20,20,20,20,null,20,null,20,null,20,20,20,20,null,20,20,20,null,null,20,20,20,20,20,20,20,20,20,20],"7":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20],"8":[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20],"9":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,null,null,null,20,20,null,20,20,null,60,20,null,20],"10":[20,20,20,20,20,null,20,null,20,null,20,20,20,20,null,20,20,20,null,null,20,20,20,20,20,20,20,20,20,20],"11":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20],"12":[20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20],"13":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20],"14":[20,20,20,20,20,null,20,null,20,null,20,20,20,20,null,20,20,20,null,null,20,20,20,20,20,20,20,20,20,20],"15":[20,null,null,null,20,null,null,null,null,null,20,null,20,20,null,20,20,60,null,null,20,20,null,20,20,null,40,20,null,20]},"calendar":[[39,5],[12,13],[20,2],[26,5],[51,12],[19,28],[19,15],[30,16],[30,15],[32,20],[10,22],[25,25],[58,1],[56,10],[16,12],[46,22],[43,8],[34,26],[22,12],[33,8],[46,3],[47,26],[28,27],[47,10],[47,2],[23,25],[35,3],[50,13],[32,17],[47,10]],"arms":{"clear":{"local":[3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"gateway":[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"shore":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],"fresh":99.82,"rescue":3},"blackout":{"local":[3,3,3,3,3,null,3,null,3,null,3,3,3,3,null,3,3,3,null,63,3,3,3,3,3,3,3,3,3,3],"gateway":[4,4,4,4,4,null,4,null,4,null,4,4,4,4,null,4,4,4,null,64,4,4,4,4,4,4,4,4,4,4],"shore":[5,null,null,null,5,null,null,null,null,null,5,null,5,5,null,5,5,45,null,65,5,5,null,5,5,null,25,5,null,5],"fresh":67.22,"rescue":0},"relay":{"local":[3,3,3,3,3,3,3,23,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"gateway":[4,4,4,4,4,4,4,24,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"shore":[5,null,null,null,5,null,null,null,null,null,5,null,5,5,null,5,5,45,null,null,5,5,null,5,5,null,25,5,null,5],"fresh":67.21,"rescue":0},"satellite":{"local":[3,3,3,3,3,null,3,null,3,null,3,3,3,3,null,3,3,3,null,63,3,3,3,3,3,3,3,3,3,3],"gateway":[4,4,4,4,4,null,4,null,4,null,4,4,4,4,null,4,4,4,null,64,4,4,4,4,4,4,4,4,4,4],"shore":[5,5,5,5,5,null,6,null,6,null,5,5,5,5,null,5,5,5,null,65,5,5,6,5,5,6,6,5,6,5],"fresh":67.31,"rescue":660},"rescue":{"local":[3,3,3,3,3,3,3,23,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"gateway":[4,4,4,4,4,4,4,24,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"shore":[5,5,5,6,5,6,6,25,6,7,5,6,5,5,5,5,5,5,7,6,5,5,6,5,5,6,6,5,6,5],"fresh":67.35,"rescue":943}},"detectors":[{"field":"normal","rule":"pair","events":"30","hits":"30","unmatched":"1","p95":"5","persistent":"0"},{"field":"normal","rule":"triple","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"normal","rule":"adaptive","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"thin","rule":"pair","events":"30","hits":"30","unmatched":"1","p95":"5","persistent":"0"},{"field":"thin","rule":"triple","events":"30","hits":"30","unmatched":"0","p95":"25","persistent":"0"},{"field":"thin","rule":"adaptive","events":"30","hits":"30","unmatched":"0","p95":"25","persistent":"0"},{"field":"ragged","rule":"pair","events":"30","hits":"30","unmatched":"1","p95":"5","persistent":"0"},{"field":"ragged","rule":"triple","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"ragged","rule":"adaptive","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"front","rule":"pair","events":"30","hits":"30","unmatched":"1","p95":"5","persistent":"0"},{"field":"front","rule":"triple","events":"30","hits":"30","unmatched":"0","p95":"25","persistent":"0"},{"field":"front","rule":"adaptive","events":"30","hits":"30","unmatched":"0","p95":"25","persistent":"0"},{"field":"dual","rule":"pair","events":"60","hits":"60","unmatched":"1","p95":"5","persistent":"0"},{"field":"dual","rule":"triple","events":"60","hits":"60","unmatched":"0","p95":"6","persistent":"0"},{"field":"dual","rule":"adaptive","events":"60","hits":"60","unmatched":"0","p95":"6","persistent":"0"},{"field":"offset","rule":"pair","events":"30","hits":"30","unmatched":"31","p95":"25","persistent":"0"},{"field":"offset","rule":"triple","events":"30","hits":"30","unmatched":"30","p95":"25","persistent":"0"},{"field":"offset","rule":"adaptive","events":"30","hits":"30","unmatched":"30","p95":"25","persistent":"0"},{"field":"drift","rule":"pair","events":"30","hits":"30","unmatched":"1","p95":"5","persistent":"0"},{"field":"drift","rule":"triple","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"drift","rule":"adaptive","events":"30","hits":"30","unmatched":"0","p95":"5","persistent":"0"},{"field":"interference","rule":"pair","events":"30","hits":"29","unmatched":"61","p95":"5","persistent":"0"},{"field":"interference","rule":"triple","events":"30","hits":"29","unmatched":"60","p95":"5","persistent":"0"},{"field":"interference","rule":"adaptive","events":"30","hits":"29","unmatched":"60","p95":"5","persistent":"0"},{"field":"quiet","rule":"pair","events":"0","hits":"0","unmatched":"31","p95":"","persistent":"0"},{"field":"quiet","rule":"triple","events":"0","hits":"0","unmatched":"30","p95":"","persistent":"0"},{"field":"quiet","rule":"adaptive","events":"0","hits":"0","unmatched":"30","p95":"","persistent":"0"}],"trace":[{"arm":"0","point":"0","minute":"3","site":"1809","selected":"1","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1809","selected":"1","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1810","selected":"1","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1810","selected":"1","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1811","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1811","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1812","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1812","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1817","selected":"1","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1817","selected":"1","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1818","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1818","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1819","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1819","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1820","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1820","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1825","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1825","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1826","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1826","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1827","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1827","selected":"0","alarm":"4"},{"arm":"0","point":"0","minute":"3","site":"1828","selected":"0","alarm":"3"},{"arm":"0","point":"1","minute":"4","site":"1828","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1809","selected":"1","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1809","selected":"1","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1810","selected":"1","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1810","selected":"1","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1811","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1811","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1812","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1812","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1817","selected":"1","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1817","selected":"1","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1818","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1818","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1819","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1819","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1820","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1820","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1825","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1825","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1826","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1826","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1827","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1827","selected":"0","alarm":"4"},{"arm":"1","point":"0","minute":"3","site":"1828","selected":"0","alarm":"3"},{"arm":"1","point":"1","minute":"4","site":"1828","selected":"0","alarm":"4"},{"arm":"1","point":"2","minute":"5","site":"1809","selected":"1","alarm":"6"},{"arm":"1","point":"2","minute":"5","site":"1810","selected":"1","alarm":"6"},{"arm":"1","point":"2","minute":"5","site":"1811","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"5","site":"1812","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"6","site":"1817","selected":"1","alarm":"6"},{"arm":"1","point":"2","minute":"6","site":"1818","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"6","site":"1819","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"6","site":"1820","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"7","site":"1825","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"7","site":"1826","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"7","site":"1827","selected":"0","alarm":"6"},{"arm":"1","point":"2","minute":"7","site":"1828","selected":"0","alarm":"6"}]};
+const el=id=>document.getElementById(id);
+let day=5, timer=null;
+const count=arr=>arr.filter(n=>n!==null).length;
+const fmt=n=>n===null?"Missed":n+" min";
+const during=i=>data.calendar[i][0]>=12&&data.calendar[i][0]<36;
+function update(){
+ const mask=[...document.querySelectorAll('#factors input:checked')].reduce((a,v)=>a+Number(v.value),0);
+ const old=data.masks[mask],arm=data.arms[el('mode').value];
+ el('old').textContent=count(old)+" of 30 detected at shore";
+ [...el('days').children].forEach((b,i)=>{b.className=old[i]===null?'lost':'';b.setAttribute("aria-pressed",i===day);b.setAttribute("aria-label","Day "+i+" · "+fmt(old[i]));});
+ const [slot,sector]=data.calendar[day],clock=String(Math.floor(slot/3)).padStart(2,"0")+":"+String(slot%3*20).padStart(2,"0");
+ el('readout').textContent="Day "+day+" · "+clock+" · sector "+sector+" · "+fmt(old[day]);
+ el('score').textContent=count(arm.shore)+" / 30 at shore";el('bar').style.width=count(arm.shore)/30*100+"%";
+ el('exposed').textContent=count(arm.shore.filter((x,i)=>during(i)))+" of 17 onsets during 04:00–12:00";
+ el('selectedDay').textContent="Day "+day;
+ el('results').innerHTML=['local','gateway','shore'].map((p,i)=>'<tr><td>'+['Local','Gateway','Shore'][i]+'</td><td>'+count(arm[p])+'</td><td>'+fmt(arm[p][day])+'</td></tr>').join('');
+ el('cost').textContent=arm.fresh+"% of site checks were fresh. The emergency satellite link carried "+arm.rescue+" records.";
+}
+for(let i=0;i<30;i++){const b=document.createElement("button");b.textContent=i;b.onclick=()=>{day=i;update()};el('days').append(b)}
+el('factors').onchange=el('mode').onchange=update;
+update();
+function show(){
+ const m=+el('slider').value;
+ el('time').textContent="+"+m+" min";
+ const seen=data.trace.filter(r=>+r.minute<=m);
+ const local=seen.filter(r=>r.arm==="1"&&r.point==="0");
+ el('map').replaceChildren();
+ for(let i=0;i<64;i++){
+  const c=document.createElement("i"),v=local.find(r=>+r.site===1792+i);
+  if(i%8>=1&&i%8<=4&&i>=16&&i<48)c.classList.add("patch");
+  if(v)c.classList.add("hot");if(v&&v.selected==="1"&&m>=+v.alarm)c.classList.add("selected");
+  c.title="Site "+(1792+i);el('map').append(c);
+ }
+ el('stages').innerHTML=["Local","Gateway","Shore"].map((p,i)=>'<tr><td>'+p+'</td>'+[0,1].map(a=>{
+ const r=seen.filter(r=>+r.point===i&&+r.arm===a);
+ return '<td>'+r.length+(r.some(x=>+x.alarm>=0&&+x.alarm<=m)?' ✓':'')+'</td>'}).join('')+'</tr>').join('');
+ el('caption').textContent=m<3?"The patch reaches 16 sites. Sampling finishes at minute two.":m<4?"The reserve receiver can already confirm the event using sites 1817, 1809 and 1810.":m<5?"Both gateways have the evidence. Only one has a path to shore.":m<6?"Four reports have reached shore in a line. No arriving site has yet seen two adjacent peers.":"At minute six, site 1817 joins sites 1809 and 1810 at shore. Without satellite service the warning remains local.";
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent="Play"}
+el('slider').oninput=()=>{stop();show()};
+el('play').onclick=()=>{if(timer){stop();return}if(+el('slider').value===10){el('slider').value=0;show()}el('play').textContent="Pause";timer=setInterval(()=>{el('slider').stepUp();show();if(+el('slider').value===10)stop()},1000)};
+show();
+const fields={normal:"Original patch",thin:"Narrow plume",front:"Moving front",ragged:"Irregular patch",dual:"Two simultaneous events",offset:"Shared offset",drift:"Gradual drift",interference:"Shared interference",quiet:"Offset without a patch"};
+for(const [id,title] of Object.entries(fields))el('field').add(new Option(title,id));
+el('field').value="interference";
+el('field').onchange=()=>{
+ const rows=data.detectors.filter(r=>r.field===el('field').value);
+ el('rules').innerHTML=rows.map((r,i)=>'<tr><td>'+["Pair","Triple","Adaptive"][i]+'</td><td>'+(+r.events?r.hits+"/"+r.events:"—")+'</td><td>'+r.unmatched+'</td><td>'+(r.p95?r.p95+" min":"—")+'</td></tr>').join('');
+ el('explanation').textContent=(+rows[0].events?"":"No event occurred, so recall is undefined. ")+"The persistent-pair exception fired "+rows[2].persistent+" times. Shared faults can make several sites agree without a patch.";
+};
+el('field').onchange();
+</script></body></html>

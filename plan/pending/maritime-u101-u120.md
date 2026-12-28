@@ -183,3 +183,35 @@ the unfinished VIII panel and regenerate all VIII runs with relay stream
 test to the preceding evidence for a persistent pair as well as both
 selected observations. Add a delayed-pair control. Preserve the baseline
 panel, time limits, seeds, policy definitions and fixed analysis.
+
+## Implementation record · 28 December 2026
+
+The [results](../../audit/ocean/viii/README.md) and
+[evidence map](../../audit/ocean/viii/coverage.md) distinguish the
+paired annual panel, development controls, native runs and operational
+sensitivities. The [guide](../../showcases/observatoryviii/README.md)
+contains the commands, interactive comparison and Fusion replay.
+
+* Phases 41–42 separated the four stressors on all 16 masks, then
+  compared three rules at three endpoints across 13 development cases.
+  The combined backup met the storm detection target. Routine freshness
+  remained impaired. Correlated errors still produced false warnings.
+* Phase 43 exposed an IPv4 R-MAC initialization error. Correcting it
+  required slots long enough for the measured control frame duration.
+  The first 28 runs used offers at 550 and 610 seconds and a 1,800-second
+  horizon. Keep them separate from the corrected comparison. Move all
+  seven profiles to 4,750 and 4,810 seconds and extend the horizon to
+  6,000 seconds to allow discovery before the first offer. The 300-second
+  deadline and the number of offers per sensor are unchanged. Compare
+  radio energy only within the same horizon. Gateway experiments use
+  separate compatible native profiles.
+* Phase 44 used the VII travel cost, finite charging and sampled
+  path clearance. The medium-specific ingestion controls ran. U114
+  remains open for measured calibration because none of the screened
+  sources established the required independent attempt records.
+* Phase 45 evaluated the 16-district workload separately. All 40
+  annual pairs passed verification. The one-year diagnostic is exploratory
+  and did not change the frozen policies or analysis. The difference
+  in annual recall is inconclusive. The short regression is configured
+  for both build modes. The [remote VII workflow](https://github.com/mgonzalezlopezudc/ardora/actions/runs/52189922399)
+  covers revision a9c8a80a only.

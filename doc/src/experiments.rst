@@ -62,6 +62,7 @@ Ships, charts and maritime radio
 * :doc:`12. Which message lets the crew act? <users-guide/maritime-services>`
 
   :doc:`/showcases/vdes/coruna/doc/index`,
+  :doc:`/showcases/vdes/departure/doc/index`,
   :doc:`/showcases/field/doc/gate`.
 
 Sound and light in water

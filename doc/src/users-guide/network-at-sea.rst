@@ -6,14 +6,16 @@
    :width: 100%
    :alt: A seabed instrument sends sound to a buoy while a ferry crosses the bay towards a coastal laboratory.
 
-The laboratory has received two of the three temperature readings it
-expected from an instrument on the seabed. A colleague suggests increasing
-the power of the underwater transmitter. What would you want to see before
-agreeing?
+A seabed instrument takes three temperature readings, but the coastal
+laboratory receives only two. A colleague suggests increasing the power
+of the underwater transmitter. How could you tell whether the reading
+was lost underwater or somewhere farther along its journey?
 
-Start by drawing the path to the laboratory. We need a place to put each
-piece of equipment and a way to tell how far each reading travelled. The
-most useful question to ask first is **who last saw the missing reading?**
+Imagine finding a copy of that reading in a receiver at the surface.
+You could now concentrate on what happened between that receiver and
+the laboratory. This gives us a practical way to investigate a loss.
+Trace the reading from station to station. **Which station last
+recorded it?**
 
 A sketch of the bay
 -------------------
@@ -41,16 +43,18 @@ send a radio message to shore.
    the instrument directly to the buoy to recover our first sketch.
 
 The buoy acts as a **gateway**. It receives a complete reading through
-one interface and sends it through another. We can put a probe between
-the two. If the buoy received the reading intact, the underwater link
-did its job. Follow the reading through the buoy's queue and on to shore.
+one interface and submits it for transmission through another. Between
+those events the reading may spend time in a queue. A log at the buoy
+can therefore answer two separate questions. Did the reading arrive
+intact? If so, did it ever leave the queue for transmission?
 
 What does each station know?
 ----------------------------
 
-The same sketch gives us three problems. For each one, draw a small box
-around the equipment that makes the decision. Cover the rest of the
-drawing. Which facts can still get into the box?
+The laboratory sees only the end of the journey. Other stations in the
+bay face a similar difficulty whenever they have to act on incomplete
+information. Consider what each station can observe for itself, what it
+must infer and how much can change while it waits for an update.
 
 The ferry turns
 ~~~~~~~~~~~~~~~
@@ -60,11 +64,17 @@ each reported position on a **nautical chart**, a map used for navigation.
 It can use the latest report to estimate where the ferry will be when
 the next one is due.
 
-Suppose the ferry reports that it is moving north at 5 m/s. Thirty
-seconds later, the station projects it 150 m north. If the ferry turned
-east immediately after reporting and maintained its speed, it is now
-150 m east. The two positions are about 212 m apart. The example assumes
-an instantaneous turn. The station needs a new observation to detect it.
+Suppose the last report puts the ferry on a northward course at 5 m/s.
+If it holds that course and speed for 30 s, it will travel 150 m north.
+Now suppose it turns east immediately after sending the report. At the
+same speed it will travel 150 m east instead. Draw both displacements
+from the reported position. The prediction error is the distance between
+their tips, :math:`\sqrt{150^2 + 150^2} \approx 212` m.
+
+An instantaneous turn makes the geometry simple. The important feature
+of the example is that the station receives exactly the same report
+in both cases. Until it gets another observation, it has no way to
+distinguish the two tracks.
 
 The survey vehicle declares arrival
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -75,13 +85,15 @@ is a **waypoint**. Underwater, the vehicle can estimate its distance
 from a beacon by timing a sound signal. It moves while waiting for a
 reply. A range measured earlier may describe a position it has left.
 
-Imagine a sampling site with a radius of 1 m. The controller estimates
-that the vehicle is 0.8 m from the centre and takes a sample. An
-independent measurement later places the vehicle 1.3 m away at that
-instant. The controller followed its rule. The sample missed the site.
-In a simulation we can compare both positions at the same time. Giving
-the controller access to the simulator's true position would change
-the experiment.
+Suppose the controller takes a sample as soon as it estimates that
+the vehicle is within 1 m of the waypoint. At an estimated distance of
+0.8 m it triggers the sampler. Was the sample taken inside the site?
+
+In a simulation we can look up the vehicle's position at the instant
+of sampling. If the true distance was 1.3 m, the controller applied
+its rule correctly and still missed the site. We need the true position
+to evaluate the rule. Feeding that position to the controller would
+remove the very uncertainty we want to study.
 
 The buoy waits
 ~~~~~~~~~~~~~~
@@ -92,29 +104,34 @@ the local sky. The interval during which it is visible to an observer
 is a **pass**. The buoy might have to wait for the next pass and then
 for permission to transmit.
 
-Suppose the instrument sampled at 1 s and the buoy received the reading
-at 1.2 s. The next opportunity to transmit opens at 10 s. The buoy
-waits 8.8 s, but the reading is already **9 s old**. Even instantaneous
-underwater delivery would leave the reading nine seconds old at opening.
-A better design might change when the instrument samples. That only
-works if the laboratory can choose when to observe the water.
+Suppose the instrument samples at 1 s, the buoy receives the reading
+at 1.2 s and the next transmission opportunity opens at 10 s. How long
+has the reading been waiting at the buoy? How old is it?
+
+The answers differ because the two clocks start at different events.
+The buoy has waited 10 − 1.2 = 8.8 s since reception, while **9 s** have
+elapsed since sampling. A faster underwater link would simply make
+the reading wait longer at the buoy if it still had to use the same
+pass. Sampling closer to the pass could give the laboratory a fresher
+reading, provided the time of observation is flexible.
 
 Read the logs from shore back to the seabed
 -------------------------------------------
 
-Return to the missing temperature reading. We can settle the question
-about transmitter power using a short experiment with a cable from the
-buoy to shore. The cable removes the need to wait for a satellite.
-The buoy still limits how often it forwards readings.
+Return to the missing temperature reading. To isolate the effect of
+waiting at the buoy, connect it to shore by cable. The buoy can now
+reach shore at any time, but its application still limits how often
+it submits a reading to the network.
 
-The instrument samples at 1, 4 and 7 s. The buoy must leave at least
-5 s between submissions. A reading expires 20 s after sampling in
-the first run and 2 s after sampling in the second. In both runs the
-first reading reaches the buoy just after 1 s and leaves immediately.
+In both runs of tutorial Step 2 below, the instrument samples at 1, 4
+and 7 s. The buoy must leave at least 5 s between submissions. Only
+the maximum age of a reading changes, from 20 s in the first run to
+2 s in the second. Age is measured from the instant of sampling.
 
-**Predict the fate of the second reading.** Its two seconds run out
-at 6 s. Can it leave five seconds after the first? If the buoy discards
-it without transmitting, when could the third reading leave?
+**Predict which reading will expire under the shorter limit.** The
+first reading arrives and leaves just after 1 s. The second expires
+at 6 s. When is the buoy first allowed to submit it? If it expires
+in the queue, which submission determines when the third can leave?
 
 .. list-table:: Application counters from the two runs of tutorial Step 2
    :header-rows: 1
@@ -144,41 +161,24 @@ it without transmitting, when could the third reading leave?
      - 3
      - 2
 
-Read up from the bottom. The laboratory counted two readings and the
-buoy submitted two. The buoy had accepted three. Its expiry counter
-accounts for the difference. Since the first submission occurred just
-after 1 s, the next opportunity came just after 6 s. The second sample
-had expired. The third could go as soon as it arrived just after 7 s.
+Read up the last column from the laboratory. Its two distinct readings
+match the buoy's two submissions. The next row accounts for the gap.
+The buoy discarded one of the three readings it had already accepted.
+Increasing transmitter power cannot rescue a reading that reached the
+buoy intact and then expired in its queue.
 
-The counters tell us where one reading was lost. Here the schedule
-tells us which one. To confirm its identity independently we would
-need a trace of individual readings with source and sequence numbers.
+The counters locate the loss. To identify the reading, we also need
+the schedule. The first submission put the next opportunity just after
+6 s, too late for the second reading. Discarding that reading did not
+restart the five-second interval, so the third could leave as soon as
+it arrived just after 7 s. With several instruments sharing the queue,
+we could check the identity directly by tracing each reading's source
+and sequence number.
+
 The :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>` gives
 the commands for the two runs, called ``slow`` and ``queue``. In
 :doc:`Chapter 4 <ch-maritime>` we will calculate the fraction of a second that
 made the difference.
-
-A ship that can hear the seabed
--------------------------------
-
-Return to the bay with a real chart in mind. The passenger ship
-*Mar de Lúa* is approaching A Coruña, on the Atlantic coast of Spain.
-The ship has a radio above the waterline and an acoustic receiver
-below it. A simulated instrument at sampling site E4CO measures water
-temperature.
-A laboratory on land wants to know the temperature at the instrument.
-
-Start a second page in your notebook for this voyage. Write one row
-for the ship's request for a berth, the place where it can tie up.
-Write another for a temperature measurement. Both use the ship's radio.
-Only one originates aboard the ship. For each row, leave space for
-the time of creation, the first possible transmission, the first
-receipt and the time the sender learns of success.
-
-In the :doc:`harbour replays <../course>` the chart is geographical
-and the exchanges are simulated. We will compare several runs on this
-route. Keep a separate clock for each. A request in one run cannot
-cause a queue to form in another.
 
 Try a different diagnosis
 --------------------------
@@ -193,6 +193,31 @@ coast station and then delivery to the laboratory application. Even a
 perfectly decoded packet can go to the wrong application port. The
 :doc:`gateway experiment </showcases/maritimegateway/freshness/doc/index>`
 lets you test that explanation.
+
+A ship that can hear the seabed
+-------------------------------
+
+In the A Coruña simulations, the passenger ship *Mar de Lúa* approaches
+the Atlantic coast of Spain. With an acoustic receiver below the waterline
+and a radio above it, the ship can take the buoy's place as gateway for
+a temperature instrument at sampling site E4CO. The same radio also
+carries the ship's request for a **berth**, a place to tie up.
+
+Compare the two messages. The ship knows when it creates its own
+request. How could it know when the instrument took the temperature
+reading? The instrument must supply that information, for example by
+including a timestamp that the ship can interpret.
+
+As you follow the voyage, keep a row for each message in your notebook.
+Record when it was created, when it could first be transmitted, when
+the destination received it and when the sender learned of success.
+Leave an entry blank if the station you are observing has no way to
+know the time.
+
+In the :doc:`harbour replays <../course>` the chart is geographical
+and the exchanges are simulated. We will compare several runs on this
+route. Keep a separate clock for each. A request in one run cannot
+cause a queue to form in another.
 
 Now return to the ferry. Its reported northward motion gave the coast
 station a prediction, but did not tell it which way the bow (the front

@@ -8,12 +8,17 @@
    :width: 100%
    :alt: A fishing boat broadcasts its position above a seabed sensor. The radio signal stays above the waterline.
 
-The observatory needs a seabed reading at shore. A buoy floats 20 m
-horizontally from the instrument, which is 15 m below the surface.
-Would you use radio, sound, light, a cable or a visiting vehicle?
-Which options can you rule out from the geometry alone? For the others,
-list what you would need to know about the equipment, the water and
-the time at which the laboratory needs the reading.
+The laboratory wants each temperature reading within a minute of
+sampling. The instrument lies 15 m below the surface, and the buoy
+is 20 m away on the chart. An underwater vehicle passes the instrument
+once an hour. Could it carry the readings to shore?
+
+Consider a sample taken just after the vehicle leaves. Even if the
+next download were instantaneous, the sample would be nearly an hour
+old by then. The deadline rules out relying on those visits alone.
+To choose among the remaining options, we need to know how the signal
+travels, whether the receiver can recover the data and how much energy
+the equipment uses between readings.
 
 .. _why-change-links-at-the-surface:
 
@@ -42,7 +47,7 @@ antennas and coverage, or an available satellite contact.
    :header-rows: 1
    :widths: 23 38 39
 
-   * - Medium
+   * - Method
      - When to use it
      - What can limit it
    * - Sound
@@ -61,12 +66,12 @@ antennas and coverage, or an available satellite contact.
      - Above the surface
      - Coverage and channel access
 
-A mooring is a line and anchor that hold an instrument in place. A cable
-can follow that line to a buoy, but it does not follow a freely moving
-vehicle. An autonomous underwater vehicle, or **AUV**, can instead
-collect readings and surface. If it visits hourly, a reading sampled just
-after departure waits nearly an hour. Doubling a download rate that
-already empties the queue in seconds changes that wait very little.
+For a fixed instrument, a data cable can run along the mooring line
+to the buoy. Installation and maintenance may be worthwhile if the
+laboratory needs continuous access. A vehicle collecting stored data
+becomes attractive if the laboratory can wait several hours. For a
+one-minute deadline at a site where laying cable is impractical, we
+need to examine the two underwater wireless options more closely.
 
 At the transmitting end, an acoustic transducer converts an electrical
 signal into a pressure disturbance in the water. At an assumed
@@ -84,9 +89,13 @@ illustrates this idea at sea.
 How long is the underwater path?
 ---------------------------------
 
-A chart shows horizontal separation, but the sound travels in three
-dimensions. With 20 m horizontally and 15 m vertically, the straight
-line or **slant range** is :math:`\sqrt{20^2 + 15^2} = 25` m.
+The 20 m separation on the chart accounts for only part of the path.
+For this calculation take the buoy's receiver to be at the surface.
+The vertical separation is then 15 m. The direct distance between
+the two devices, called the **slant range**, is the hypotenuse of
+a right triangle, :math:`\sqrt{20^2 + 15^2} = 25` m. If the receiver
+hangs below the buoy, use the difference between the two device
+depths for the vertical side.
 
 .. figure:: slant-range.svg
    :width: 100%
@@ -104,12 +113,17 @@ for reflected paths.
 Will enough signal reach the receiver?
 --------------------------------------
 
-Distance affects more than travel time. **Spreading** distributes
-energy over a growing wavefront. **Absorption** removes energy along
-the path. A receiver must then detect and decode the remaining signal.
-The receiver in our example will only attempt reception above a
-chosen threshold. A burst that clears the threshold can still be lost
-to interference.
+A travel time of 16.7 ms leaves ample time within a minute, provided
+the receiver can decode the signal. As a sound wave travels, two
+processes reduce the power available at the receiver. **Spreading**
+distributes the energy over an expanding wavefront, so a receiver of
+fixed area intercepts a smaller share. **Absorption** converts some
+of the sound energy into heat.
+
+To see how a change of range can prevent reception altogether, consider
+a longer acoustic link, first at 1 km and then at 2 km. We will compare
+the predicted received power with the receiver's **sensitivity**, the
+minimum power at which this model will attempt reception.
 
 Use **decibels** (dB) to compare powers. A tenfold drop in power
 costs 10 dB, so a hundredfold drop costs 20 dB. In general the loss
@@ -125,20 +139,27 @@ spreading factor 1.5 and assume 12 kHz sound. At 1 km, spreading costs
 coefficient is about 1.645 dB/km, adding 1.64 dB over the 999 m beyond
 the reference. Total loss is approximately **46.64 dB**.
 
-Suppose the received signal at the reference distance is -40 dBm in
-this model. Subtracting the loss gives **-86.64 dBm** at 1 km. A
-receiver with a -90 dBm sensitivity has 3.36 dB of power margin. A
--80 dBm sensitivity fails this check by 6.64 dB. These values are
-illustrative model powers. An acoustic source level given in decibels
-relative to a pressure needs a :doc:`conversion <ocean-noise>` before
-it can enter this calculation. The reference power and spreading
-factor here are assumptions.
+Suppose the receiver would measure −40 dBm at 1 m. Subtracting
+46.64 dB gives **−86.64 dBm** at 1 km. How much more loss could
+the link tolerate? Subtract the receiver's sensitivity from the
+predicted power to find the **power margin**.
 
-At 2 km, the same model adds about 4.52 dB of spreading and 1.64 dB
-of absorption. The predicted power falls to about -92.80 dBm, below
-both thresholds. A threshold crossing can turn a longer delay into a
-missing packet. Noise, interference, multipath and decoding requirements
-can still prevent reception above the threshold. See :doc:`Chapter 14
+* At a sensitivity of −90 dBm the margin is −86.64 − (−90) = **3.36 dB**.
+  The signal can lose another 3.36 dB before it reaches the threshold.
+* At −80 dBm the margin is **−6.64 dB**. This receiver needs a stronger
+  signal than the link supplies even at 1 km.
+
+Doubling the range adds about 4.52 dB of spreading loss and 1.64 dB
+of absorption loss. Together they exceed even the first receiver's
+3.36 dB margin. At 2 km the predicted power is about −92.80 dBm,
+below both thresholds. A receiver waiting twice as long for the sound
+may therefore receive no packet at all.
+
+The reference power and spreading factor are illustrative assumptions.
+An acoustic source level expressed relative to a reference pressure
+requires a :doc:`conversion <ocean-noise>` before it can enter this
+power calculation. Even a positive margin leaves open the effects of
+noise, interference and reflected signals. See :doc:`Chapter 14
 <acoustic-loss>` for the loss equation and :doc:`Chapter 17 <ch-acoustic>`
 for the receiver's decision.
 
@@ -156,21 +177,33 @@ delay.
 In the :doc:`first acoustic experiment <ch-maritime>` a 100 ms preamble
 precedes every data frame. On the 25 m path the preamble alone lasts
 six times as long as sound takes to cross the water. For a fixed number
-of frame bits, what part of the wait can a faster modem remove?
+of frame bits, a higher bit rate shortens the time spent sending those
+bits. The fixed preamble and the travel time stay the same.
 
-Energy requires a time interval and a boundary. Power in watts multiplied
-by time in seconds gives joules. Sending faster may shorten a burst, but
-idle listening, receive power, retries and propulsion can dominate the
-whole mission. Count successful unique readings as well as energy, so
-that a failed low-energy transmission does not look like a saving.
+How much energy would the shorter burst save? For a device drawing
+constant power, multiply watts by seconds to obtain joules. Over a
+whole mission we must also include the time spent listening, receiving
+and retrying. If a vehicle moves to establish the link, propulsion
+may cost more than communication. For a fair comparison, specify which
+devices we count, how long we observe them and how many distinct
+readings reach the laboratory.
 
-To compare sound and light, move the two endpoints to the same depth
-of 5 m, face them towards each other and separate them by 10 m. This
-is the geometry of tutorial Step 3. Keep both modems powered throughout
-the 18 s experiment. The sensor draws 0.05 W for idle optical listening and 0.10 W
-for idle acoustic listening, or 2.70 J if both stayed idle for
-the entire run. Replacing idle acoustic listening with three 0.1768 s
-bursts at 10 W gives
+Energy between readings
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Tutorial Step 3 gives us a controlled comparison. Set aside the 25 m
+diagonal for now. Place the sensor and buoy modems at a depth of 5 m,
+facing each other across 10 m of water. Each end has an acoustic modem
+and an optical modem. We will first calculate the energy drawn by the
+sensor's two modems over 18 s. Both stay powered even when only one
+transmits.
+
+The idle optical receiver draws 0.05 W and the idle acoustic receiver
+draws 0.10 W. If both spent all 18 s listening, they would consume
+(0.05 + 0.10) × 18 = **2.70 J**. During each acoustic transmission,
+10 W replaces the acoustic receiver's idle draw of 0.10 W. Since we
+already counted the idle power for every second, we add only the
+difference for the duration of each burst. Three 0.1768 s bursts give
 
 .. math::
 
@@ -199,9 +232,10 @@ and 4 s. At 7 s only sound is available. The control (``acoustic``)
 moves the optical window beyond the run. The third run (``matched``)
 keeps the hybrid schedule and changes one receiver power setting.
 
-Compare that decision with what the two radios actually draw in the
-simulation. Read time-average power at the battery and count distinct
-readings at the laboratory before comparing joules.
+The estimates guide the sensor's choice. To measure the consequences,
+read the simulated time-average power at each battery and multiply by
+18 s. Check the number of distinct readings delivered before comparing
+the energy totals.
 
 .. code-block:: bash
 
@@ -237,21 +271,26 @@ readings at the laboratory before comparing joules.
      - 4.45408 J
      - 2.73551 J
 
-**How can the buoy use less than the 2.70 J idle baseline?** Inspect
-``receptionState:vector`` on ``buoy.wlan[0].radio``. In the hybrid run
-the optical receiver stays in the busy state between bursts and after
-the last optical reception. INET's default busy power is 5 mW. Step 3
-sets idle power to 50 mW. Nearly 17 s at that 45 mW difference accounts
-for about **0.765 J**.
+**How can the buoy use less than the 2.70 J idle baseline?** The
+baseline assumes both receivers stay idle. Inspect the optical
+receiver's state in ``receptionState:vector`` on ``buoy.wlan[0].radio``.
+Between bursts and after the last optical reception the model reports
+the receiver as busy. INET assigns that state a default power of 5 mW,
+whereas Step 3 assigns the idle state 50 mW. For nearly 17 s the
+receiver therefore draws 45 mW less than our baseline assumes.
+The expected difference is about 0.045 × 17 = **0.765 J**.
 
-The third run sets optical busy power equal to idle power. The
-acoustic control has no optical bursts, so changing this setting
-there leaves its energy unchanged. The buoy's saving
-relative to the acoustic control falls from 0.8355 J to 0.0706 J. Most
-of the apparent saving at the buoy comes from the state power settings.
-The sensor's saving of 3.497 J holds in both comparisons. See
-:doc:`Step 3 </tutorials/maritime/doc/index>` for why the time average
-includes more listening time than the last battery sample.
+The ``matched`` run tests this explanation by assigning the same power
+to both states. The buoy's energy rises by 2.73551 − 1.97058 =
+**0.76493 J**, almost exactly the predicted difference. The acoustic
+control has no optical bursts, so its optical receiver stays idle.
+
+Which savings survive this change? At the buoy the advantage of the
+hybrid schedule falls from 0.8355 J to 0.0706 J. At the sensor it
+remains 3.497 J. The distinction matters if the battery that is hardest
+to replace is the one on the seabed. See :doc:`Step 3
+</tutorials/maritime/doc/index>` for why the time average includes
+more listening time than the last battery sample.
 
 Check your choice
 -----------------
@@ -268,6 +307,8 @@ Check your choice
   angle and the power after attenuation at 25 m before using those
   numbers for the observatory.
 
-Sound remains a candidate for the diagonal link. We know the travel
-time of a pulse. In :doc:`Chapter 4 <ch-maritime>` we will predict the arrival of
-a complete packet and measure which part of the delay we can reduce.
+For the original site, sound remains a candidate. We know that the
+leading edge of a pulse can cross the 25 m path in 16.7 ms. To check
+the one-minute deadline we need the time at which the laboratory has
+the whole reading. In :doc:`Chapter 4 <ch-maritime>` we will predict
+the arrival of a complete packet and measure how much time we can save.

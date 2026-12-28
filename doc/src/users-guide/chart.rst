@@ -8,27 +8,25 @@
    :width: 100%
    :alt: A ferry leaves a stone quay as a tidal stream sweeps across its course.
 
-Mark the ferry’s **berth**, the place where it ties up, on a map.
-Draw a line due north from that point. As the ferry sets off, its
-**bow**, the front of the vessel, points along the line.
-Thirty seconds later a station on the coast plots the ferry 90 m east
-of it. The compass still reads north.
-
-A **nautical chart** is a map for navigation. Its fixed features, such
-as the edge of the dock or **quay**, give us a reference for motion
-over the ground. The ferry also moves relative to the water. In a
-**tidal stream** the water itself moves relative to the quay as the
-tide rises or falls. Try drawing both movements on the same chart.
-Should the coast station predict the next position from the direction
-the bow points, or from the movement it sees on the chart?
+The ferry leaves its berth with its bow pointing due north. Draw a
+line north from the berth on the chart. Thirty seconds later the coast
+station plots the ferry 90 m east of that line, although the compass
+has read north throughout. Could both instruments be right?
 
 Two ways to measure motion
 ---------------------------
 
-Suppose the ferry makes 4 m/s north **through the water**. A tidal
-current carries the water east at 3 m/s **over the ground**. In the
-30 s between reports, the ferry moves 120 m north relative to the
-water. The water itself moves 90 m east relative to the quay.
+Imagine watching the ferry from the **quay**, the fixed structure
+alongside which it was moored. Now imagine watching it from a small
+boat drifting with the water. A **tidal stream** is a current caused
+by the tide. It carries the drifting boat along with the ferry, so
+the two observers see different paths.
+
+Suppose the ferry moves north at 4 m/s **through the water** while
+the stream flows east at 3 m/s **over the ground**. In 30 s the ferry
+travels 120 m north relative to the drifting boat. In that same time
+the boat drifts 90 m east relative to the quay. To locate the ferry
+on the chart, we need both displacements.
 
 .. figure:: maritime/course.svg
    :width: 650px
@@ -51,11 +49,15 @@ Three quantities in a position report now have distinct jobs.
   One **knot** is one nautical mile (1,852 m) per hour, so a
   display in knots would read about 9.7.
 
-The speeds make the triangle easy to check. They describe an
-illustrative current and ferry, with both velocities held constant.
-In general, add the velocity of the hull relative to the water to
-the velocity of the water relative to land. Add the **vectors**.
-Adding the two speeds would predict 210 m in 30 s.
+Both instruments can therefore be right. The compass tells us which
+way the ferry points. To predict its next position on the chart, the
+coast station needs its course and speed over ground.
+
+The general rule is to add **velocities**. Each has a direction as
+well as a magnitude. Adding the speeds alone would give 7 m/s, or
+210 m in 30 s, as if the current were carrying the ferry along its
+bow direction. We chose perpendicular, constant velocities here to
+make the geometry easy to check.
 
 .. admonition:: The return crossing
 
@@ -73,30 +75,32 @@ of fixes gives a **track**. A nautical chart places the track in the
 context of the coast, water depths and fixed landmarks. Start by
 checking the coordinates and the time attached to each fix.
 
-Latitude describes angular position north or south of the equator.
-Longitude describes angular position east or west of the reference
-meridian. Neither coordinate alone is a distance in metres. The distance
-represented by a longitude change also depends on latitude, as the next
-example shows.
+A fix often gives two angles. **Latitude** measures how far north or
+south of the equator the ship lies. **Longitude** measures how far
+east or west it lies from the prime meridian, the line of zero
+longitude. To estimate speed from two fixes we must first convert
+the changes in angle to distances.
 
-For example, the :doc:`chart exercise </showcases/ais/chart/doc/index>`
-starts off A Coruña near latitude 43.45° north. In 180 s the cargo
-ship's latitude increases by 0.005° and its longitude decreases by
-0.010°. Positive longitude points east here. The ship is moving
-northwest over the ground. We have no
-measurement of bow direction from those two positions alone.
+In the :doc:`chart exercise </showcases/ais/chart/doc/index>` a cargo
+ship starts off A Coruña near latitude 43.45° north. Over 180 s its
+latitude increases by 0.005° and its longitude decreases by 0.010°.
+With east taken as positive, the second fix lies northwest of the
+first. We can infer the direction of the displacement even though
+neither fix tells us which way the bow pointed.
 
 Why does twice the change in longitude give less than twice the
 distance? Imagine circles drawn around the Earth parallel to the
 equator. They get smaller toward the poles. On a sphere, the radius
-of the circle at latitude :math:`\phi` is :math:`R\cos\phi`.
+of the circle at latitude :math:`\phi` is :math:`R\cos\phi`,
+where :math:`R` is the radius of the Earth.
 For a short leg, use about 111 km per degree of latitude and
 :math:`111\cos\phi` km per degree of longitude.
 
-* Northward distance is roughly 555 m.
-* Westward distance is roughly 806 m.
-* The straight line on this local chart is about 979 m. The two
-  fixes give a mean velocity with magnitude 5.44 m/s, or 10.6 knots.
+* Northward, :math:`0.005 \times 111` km gives 555 m.
+* Westward, :math:`0.010 \times 111 \cos(43.45^\circ)` km gives about 806 m.
+* Combining these perpendicular displacements gives a separation of
+  about 979 m. Dividing by 180 s gives the magnitude of the mean
+  velocity, 5.44 m/s or 10.6 knots.
 
 If both fixes are exact, their separation is a lower bound on distance
 travelled. The ship might have turned between them. With noisy fixes,
@@ -130,14 +134,17 @@ shallower bottom, the vehicle would need to be at 5 m above the surface.
 That target is impossible for a submerged vehicle. A controller needs
 another route or a smaller clearance target.
 
-The example assumes a flat, stationary surface and bottom values at the
-vehicle's horizontal position. Real chart depths and water levels may use
-different reference levels. Convert both to one datum before subtracting,
-and account for uncertainty and changes in water level when making an
-operational clearance decision. The local survey coordinate convention
-in :doc:`Chapter 29 <ch-underwater>` uses height increasing upward. **Bathymetry** describes
-the shape of the seabed. A simulated bottom can be synthetic or come
-from a survey. Check the source before applying the result to a site.
+The shape of the seabed is called **bathymetry**. A simulation may
+use a synthetic seabed or one derived from survey measurements. Before
+applying a clearance calculation to a particular site, check where the
+bottom elevations came from and which datum they use.
+
+Here we assumed a flat, stationary water surface. If the tide changes
+the water level, a vehicle holding a constant depth below the surface
+also changes its elevation relative to the chart datum. Express both
+positions relative to the same datum and account for uncertainty in
+the water level and bottom survey. The local survey coordinates in
+:doc:`Chapter 29 <ch-underwater>` use height increasing upward.
 
 What if the next report goes missing?
 --------------------------------------
@@ -170,49 +177,68 @@ different limits on what happens between reports.
    *.shore.tracker.predictionHorizon = 20s
    *.shore.tracker.expireAfter = 25s
 
-Suppose a fresh fix with usable course and speed arrives and no
-update follows. After 17 s the track is stale but the prediction
-can still advance. The horizon
-allows prediction through 20 s after receipt. At 21 s the
-station still stores the position but returns no prediction. At
-25 s the tracker marks the stored fix as expired.
-The tracker can retain the vessel entry longer, up to its separate
-``retentionTime`` limit measured from the last reception.
-Increasing the horizon lets the marker move farther along the old
-course. It cannot tell the tracker that the ferry turned.
+Start a clock when the tracker receives a position report with usable
+course and speed. Suppose no further report arrives. The three limits
+answer different questions about the same fix.
+
+* **How recent is it?** At 15 s the tracker labels the fix stale.
+  At 17 s it can still project the vessel along the reported course.
+* **How far ahead may we predict?** The tracker returns a prediction
+  through 20 s inclusive. At 21 s it still holds the fix, but a request
+  for a prediction returns no position.
+* **When does the fix expire?** At 25 s the tracker marks it expired.
+  The vessel entry itself can remain until a separate limit,
+  ``retentionTime``, measured from the last reception.
+
+These intervals start at reception. If a report spent time in transit,
+the position it describes is already that much older. Extending the
+prediction horizon lets the marker move farther along the old course
+without giving the station any new evidence of a turn.
+
+How should we judge a tracker?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Compare ``ReliableTracking`` with ``TrackingOutage`` in the
 :doc:`tracking showcase </showcases/ais/vesseltracking/doc/index>`.
 At one instant mark the last fix, the predicted position and the
-simulated position. The distance from the fix to the ship measures
-displacement. The distance from the prediction to the ship measures
-tracking error. The showcase gives commands and a recorded run for both
-cases. In that run the outage produces 159 predictions in 300 samples,
-compared with 299 in the reliable case. A low mean error among available
-predictions does not describe the missing positions. If your counts
-differ, check the selected configuration, run number, matching navigation
-trace and warm-up interval before interpreting the result. A missed report
-can have several causes, including the transmitter being offline or a
-failed radio path. The counts alone do not identify which occurred.
+ship's simulated position. Measure from the fix to the ship to find
+how far it lies from the last reported point. Then measure from the
+prediction to the ship to find the **prediction error**.
+
+What happens to that second measurement at 21 s without an update?
+There is no prediction to score. A tracker could report a small mean
+error simply by withholding predictions when conditions are difficult.
+Report **availability** alongside error, using the fraction of sample
+times at which the tracker supplied a prediction.
+
+In run 0 the mean prediction error was about **20 cm in both cases**.
+Yet the reliable case supplied 299 predictions in 300 samples, compared
+with just 159 in the outage case. A reader looking only at the two
+means would miss the 140 additional instants at which the station had
+no prediction.
+
+The counts alone cannot distinguish a silent transmitter from a failed
+radio path. If your counts differ, check the configuration, run number,
+navigation trace and warm-up interval before interpreting the difference.
 
 Check your understanding
 ------------------------
 
-* **Calculate.** The ferry keeps its 4 m/s northward velocity through
-  water, but the eastward current drops to 1 m/s for 30 s. Plot both
-  arrows and calculate the ground displacement. The check is 120 m north,
-  30 m east and about 124 m along a course of 014°.
-* **Reason.** A vehicle is at elevation −12 m and the bottom is at
-  elevation −32 m, both relative to the same surface. What is its
-  clearance? If the bottom rises by 7 m and the vehicle holds elevation,
-  clearance falls from 20 m to 13 m. A different datum
-  for either number would require conversion first.
-* **Simulate.** Run ``ReliableTracking`` and ``TrackingOutage`` using the
-  commands in the :doc:`tracking showcase
-  </showcases/ais/vesseltracking/doc/index>`. Compare prediction
-  availability as well as error, and identify the reference trace used for
-  each case. The recorded outcomes above give a check for run 0, not a
-  guarantee for different settings.
+1. The ferry still makes 4 m/s north through the water, but the
+   eastward current drops to 1 m/s. How far and in which direction
+   does the ferry travel over the ground in 30 s?
+2. A vehicle is at elevation −12 m and the seabed is at −32 m relative
+   to the same datum. How does clearance change if the bottom rises
+   by 7 m while the vehicle holds its elevation?
+3. Run ``ReliableTracking`` and ``TrackingOutage`` using the
+   :doc:`tracking showcase </showcases/ais/vesseltracking/doc/index>`.
+   Identify the reference trace for each run. What fraction of the
+   sample times contributes to each mean prediction error?
+
+**Check your results.** The ferry travels 120 m north and 30 m east,
+about 124 m on course 014°. The vehicle's clearance falls from 20 m
+to 13 m. For run 0 the recorded prediction counts give about 99.7%
+availability in the reliable case and 53% during the outage experiment.
 
 You can now use a chart to distinguish a vessel's heading from its track
 and a cross-section to calculate clearance. In :doc:`Chapter 3 <at-sea>`, place the

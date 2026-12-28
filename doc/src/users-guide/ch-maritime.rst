@@ -9,45 +9,52 @@
    :width: 100%
    :alt: A seabed instrument sends a reading by sound to a buoy. The buoy forwards it by radio to a station across the bay.
 
-The instrument is 25 m from the buoy. At 1,500 m/s the sound takes
-16.7 ms to reach it. A colleague offers two ways to reduce the wait
-for the first reading. Move the buoy directly overhead or double the
-modem's bit rate. Which would you choose?
+Sound takes 16.7 ms to cross the 25 m from the instrument to the
+buoy. If the instrument starts sending a temperature reading at 1 s,
+what will the buoy have received at 1.0167 s?
 
-Draw two marks on the buoy's timeline. The first is when the receiver
-hears the start of the frame. The second is when it has enough bits to
-deliver the packet. Moving the buoy shifts both marks. Sending the
-bits faster changes the distance between them.
+Only the beginning of the signal has reached it. Draw two marks on
+the buoy's timeline, one for the start of reception and one for the
+arrival of the last bit. Moving the buoy directly overhead brings
+both marks forward. Doubling the modem's bit rate brings the second
+mark closer to the first. Which change lets the buoy deliver the
+complete reading sooner?
 
 .. _two-journeys-through-the-book:
 
-We will time the link twice. First give the sensor everything it needs
-to transmit immediately. Then put it in deeper water and make it learn
-the address of its neighbour. Finally, keep that second underwater link
-fixed while changing the way the buoy reaches shore.
+We can answer that question by timing a single acoustic transmission.
+Then we will follow a reading all the way to shore, where the delay
+also depends on what the sensor has to learn before it can transmit
+and how long the buoy holds the reading before forwarding it.
 
 .. _how-long-did-delivery-take-and-how-old-is-the-reading:
 
 Where does a packet spend its time?
 -----------------------------------
 
-For one successful hop with no processing delay, start the clock when the packet enters
-the queue and stop it when the last bit arrives. The elapsed time has
-three parts.
+Start the clock when a packet enters the sender's queue and stop it
+when the last bit arrives at the receiver. For a single successful
+transmission with negligible processing time, the delay is
 
 .. math::
 
-   T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}
+   T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}.
 
-* **Waiting** (:math:`T_{\text{wait}}`). How long did the packet spend in
-  the queue or waiting for the channel?
-* **Transmission**. Sending :math:`L` bits at :math:`R` bits per second
-  takes :math:`L/R` seconds. Add any fixed preamble sent separately.
-* **Propagation** (:math:`T_{\text{prop}} = d/c`). How long did each bit
-  take to travel distance :math:`d` at speed :math:`c`?
+The packet first **waits** for its turn in the queue and for access
+to the channel. Once the transmitter starts, it takes time to put
+the entire frame on the channel. This **transmission time** is
+:math:`T_{\text{tx}} = T_{\text{preamble}} + L/R` for a fixed preamble
+followed by :math:`L` bits sent at :math:`R` bits per second.
 
-For a gateway that waits for the entire frame, repeat the calculation
-for each hop and add any processing time between hops.
+By the time the transmitter finishes, the first part of the frame
+may already have reached the receiver. What remains is the journey
+of the last bit. Its **propagation time** is :math:`T_{\text{prop}} = d/c`
+for a path of length :math:`d` and constant signal speed :math:`c`.
+This is why we add the travel time only once, however long the frame.
+
+A gateway that waits for the entire frame starts the next hop only
+after the first one finishes. For such a path, add the delays of the
+individual hops and any processing time between them.
 
 Propagation time and frame duration
 -----------------------------------
@@ -78,9 +85,10 @@ The fixed preamble takes longer than all 111 bytes put together.
 Even a modem that sent the frame bits instantaneously would still
 need 100 ms for the preamble and 16.7 ms for propagation here.
 
-Try the two proposals on paper. Moving the buoy cuts the path to 15 m.
-Doubling the bit rate leaves the distance and preamble unchanged.
-Write a prediction for each before running the comparisons.
+Now compare the two proposals. Moving the buoy overhead cuts the
+range from 25 m to 15 m. Doubling the bit rate halves the 88.8 ms
+spent sending the bits, while the preamble still takes 100 ms.
+Predict the complete delay in each case before running the experiment.
 
 The sensor and buoy in ARDORA
 --------------------------------
@@ -148,12 +156,12 @@ root and keep this shell open for the rest of the chapter.
      - 3
      - 161.1 ms
 
-The shorter path saves 6.7 ms. The faster modem saves 44.4 ms.
-All three packets arrived in each run, so the means cover the same
-workload. If a counter is zero, leave the delay undefined and check
-the receiver before comparing means. The :doc:`tutorial
-</tutorials/maritime/doc/index>` extends the path to 3 km so you can
-test that case with different sensitivities.
+For this frame the faster modem wins. It saves **44.4 ms**, whereas
+moving the buoy saves **6.7 ms**. All three packets arrived in each
+run, so each mean describes the same set of packets. If a counter is
+zero, the mean delay is undefined. Check reception first. The
+:doc:`tutorial </tutorials/maritime/doc/index>` extends the path to 3 km
+so you can test that case with different sensitivities.
 
 .. admonition:: At what distance would you change your answer?
 
@@ -165,16 +173,22 @@ test that case with different sensitivities.
 A sensor, a gateway and a shore station in ARDORA
 -------------------------------------------------
 
-The sensor, buoy and shore station each run an application.
-:ned:`MarineObservationSource` timestamps a reading. The buoy's
-:ned:`MarineObservationGateway` accepts it on one interface and
-submits it on another. :ned:`MarineObservationSink` counts distinct
-readings at shore. Keep the first hop fixed and change the second.
+So far the buoy has been the destination. Now it must forward a
+reading to shore. If we replace the cable from the buoy to shore with
+a radio link, how much later will the laboratory receive the reading?
 
-Move the instrument to a depth of 150 m directly beneath the buoy.
-This time the payload is a named observation. The sensor knows the
-buoy's IP address, but it has to ask for the corresponding link-layer
-address over the water. Draw three arrows for the request, reply and
+Follow one observation through three applications. At the instrument,
+:ned:`MarineObservationSource` timestamps the sample. At the buoy,
+:ned:`MarineObservationGateway` accepts it on one interface and submits
+it on another. At shore, :ned:`MarineObservationSink` counts distinct
+readings. Recording the time at all three points lets us tell which
+part of the journey changed.
+
+The new experiment places the instrument 150 m directly beneath the
+buoy. The sensor knows the buoy's IP address, but it needs the
+corresponding link-layer address to send the data frame. Unlike the
+local lookup in Step 1, finding that address now requires an exchange
+over the acoustic link. Draw three arrows for the request, reply and
 data frame. Which direction does each travel?
 
 Before running the model, fill in the last row of this comparison.
@@ -228,14 +242,16 @@ radio channels separately.
 Why does one reading take three crossings?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The first transmission is called ``arpREQ``. Where is the temperature
-reading?
+Look for the first transmission in the log. Its name, ``arpREQ``,
+identifies a request sent by the **Address Resolution Protocol (ARP)**.
+The reading is still waiting at the sensor.
 
-With the **Address Resolution Protocol (ARP)** the sensor broadcasts
-a request for the link-layer address of the buoy. The reply travels
-from buoy to sensor. Only then can the sensor send the reading to the
-buoy. Tutorial Step 1 uses ``GlobalArp``, which looks up the answer
-inside the simulator without sending these frames.
+The sensor broadcasts a request asking which link-layer address
+belongs to the buoy's IP address. The buoy replies, and the sensor
+uses the address in the reply to send the waiting reading. From the
+reading's point of view, the entire request and reply exchange counts
+as waiting time. From the channel's point of view, two frames have
+already crossed the water.
 
 .. figure:: maritime/first-experiment-scenario.svg
    :width: 100%
@@ -297,8 +313,11 @@ protocol translations, see :doc:`Chapter 37 <ch-observations>`.
 How old is the reading on the display?
 ---------------------------------------
 
-The delay of a delivered packet is fixed. The reading on the display
-keeps getting older. Try this short log from an independent example.
+Suppose the laboratory must display a reading less than one minute
+old. Even if every packet arrives within a minute of sampling, can
+the display still fall behind? To answer that question, follow one
+sample in a separate experiment. Assume the display always keeps
+the sample with the latest creation time.
 
 * At **4 s** the sensor takes a sample. The buoy receives it at **6 s**.
 * At **14 s** the sample reaches shore. Its delivery delay is 14 − 4 = 10 s.
@@ -317,10 +336,17 @@ keeps getting older. Try this short log from an independent example.
    The displayed reading has aged another three seconds since the
    first copy arrived.
 
-The time since the newest available sample was taken is the **age of
-information**. A late copy of an old sample cannot make the display
-fresher. In :doc:`Chapter 43 <freshness>` we will use a full watch at a shore station
-to measure how long a display stays useful.
+The time elapsed since the newest available sample was taken is the
+**age of information**. Immediately after the first delivery its age
+equals the delivery delay. From then on the age increases by one second
+every second until a newer sample arrives. A duplicate leaves it
+unchanged at the instant of reception.
+
+If the display still shows the sample taken at 4 s when the clock
+reaches 64 s, the reading is a minute old. It fails the display's
+freshness requirement even though the first copy took only 10 s to
+arrive. In :doc:`Chapter 43 <freshness>` we will measure how long a
+display stays useful over a full watch at a shore station.
 
 Return to the missing sample
 -----------------------------
@@ -330,26 +356,37 @@ send it. The network in tutorial Step 2 uses the 25 m path from Step 1.
 A 23-byte observation header and 10 bytes of text replace the 48-byte
 payload. How much earlier does the first packet reach the buoy?
 
-At 10,000 bit/s the reduction saves 15 × 8 / 10,000 = 0.012 s. The first
-reading reaches the buoy at about **1.1935 s**. In the slow gateway run,
-add five seconds to find the next opportunity at 6.1935 s. The sample
-taken at 4 s with a two-second age limit expired at 6 s. The difference
-we set out to explain is **193.5 ms**.
+The frame is 15 bytes shorter, saving 15 × 8 / 10,000 = 0.012 s.
+The first reading therefore reaches the buoy at about **1.1935 s**
+and leaves immediately. Two clocks determine the fate of the next
+reading.
 
-Would doubling the underwater rate save that sample? The preamble and
-propagation time alone put the first departure after 1 s. The five-second
-spacing therefore still puts the next opportunity after 6 s. Test a
-different remedy in :doc:`Step 2 </tutorials/maritime/doc/index>`. Keep
-the age limit at 2 s and reduce the spacing to 3 s. All three readings
-should reach shore.
+* **The buoy's service interval** starts at the first submission.
+  With five seconds between submissions, the buoy can next send at
+  1.1935 + 5 = **6.1935 s**.
+* **The second reading's lifetime** starts when the instrument samples
+  at 4 s. With a two-second age limit, the reading expires at
+  4 + 2 = **6 s**, even though it reaches the buoy at 4.1935 s.
+
+The reading misses its opportunity by **193.5 ms**. Would doubling
+the underwater bit rate save it? Even if the bits took no time to
+send, the preamble and propagation would still put the first submission
+after 1 s. The next opportunity would still fall after 6 s.
+
+Instead, keep the age limit at 2 s and reduce the service interval to
+3 s in :doc:`Step 2 </tutorials/maritime/doc/index>`. The next opportunity
+now falls at 4.1935 s, just as the second reading arrives. The third
+can leave at 7.1935 s. Check both ends of the path. The buoy should
+report ``expiredInQueue = 0`` and the laboratory ``unique = 3``.
 
 Choosing a second experiment
 -----------------------------
 
-We have accounted for every millisecond by assuming that each frame
-arrived intact. To test that assumption next, turn to :doc:`Chapter 5 <reception>`.
-For the underwater route, continue with :doc:`Chapter 13 <water-column>`. Use the list
-below when you want to explore a particular question.
+The timing calculations assumed that each frame arrived intact.
+To investigate when a receiver can decode a signal, continue with
+:doc:`Chapter 5 <reception>`. For the underwater route, turn to
+:doc:`Chapter 13 <water-column>` to examine how conditions along
+the path affect sound propagation.
 
 For a moving vehicle, first decide whose position matters. To control a
 survey from uncertain onboard measurements, start with

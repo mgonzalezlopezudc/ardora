@@ -817,7 +817,10 @@ void RMac::stop()
 void RMac::handleStartOperation(LifecycleOperation *operation)
 {
     MacProtocolBase::handleStartOperation(operation);
-    if (!native || controlTime > 0)
+    // On initial start the base class calls this before initialize() has
+    // obtained the radio timing. Defer slot validation and random offsets
+    // until then. Subsequent lifecycle starts already have the frame times.
+    if (controlTime > 0)
         beginSetup();
 }
 

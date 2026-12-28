@@ -79,6 +79,19 @@ def check(case, folder, log):
     expected = {(a, b): delay(a, b) for a in range(3) for b in range(3)
                 if a != b and (case != 'OffBand' or 1 not in (a, b))}
     require(learned == expected, f'path delays {learned}')
+    if case == 'Burst':
+        # Four 500 ms slots per setup round. Check the fixed run's nonzero
+        # offsets as well as the grid to catch a premature zero frame time.
+        for kind, start in (('ND', 0), ('SYN', 4000 * MS)):
+            frames = [f for f in tx if f.kind == kind]
+            require([f.source for f in frames] == [0, 1, 2], f'{kind} sources')
+            offsets = [f.time - start - f.source * 500 * MS for f in frames]
+            require(any(offsets) and all(t in range(0, 4 * CONTROL, CONTROL) for t in offsets),
+                    f'{kind} discovery offsets {offsets}')
+        for i in range(3):
+            replies = [f.time for f in tx if f.kind == 'ACK-ND' and f.source == i]
+            start = (2000 + i * 500) * MS
+            require(replies == [start, start + CONTROL + 1], f'peer {i} discovery replies')
     for i in range(3):
         require({1, 2, 3} <= {value for _, value in samples[i, 'radioMode']}, f'peer {i} radio modes')
         actual = samples[i, 'transmissionState']
@@ -146,6 +159,24 @@ def check(case, folder, log):
             'mac': {f'{i}.{key}': value for (i, key), value in scalars.items()}}
 
 
+def check_setup(mode, output):
+    # Burst has four discovery slots, 200 ms maximum propagation and
+    # 10 ms control frames. Each reply needs one extra nanosecond tick.
+    for slot, valid in ((240000003, False), (240000004, True)):
+        folder = output / f'setup-{slot}'
+        run = subprocess.run(['ardora', '--' + mode, '-u', 'Cmdenv', '-f', 'omnetpp.ini',
+                              '-c', 'Burst', '-r', '0', '--sim-time-limit=1ms',
+                              f'--*.peer[*].wlan[0].mac.setupSlot={slot}ns', '--result-dir=' + str(folder)],
+                             cwd=HERE, capture_output=True, text=True, timeout=90)
+        log = run.stdout + run.stderr
+        folder.with_suffix('.log').write_text(log)
+        if valid:
+            if run.returncode or 'Calling finish()' not in log:
+                raise RuntimeError(f'valid R-MAC setup rejected at {slot} ns')
+        elif not run.returncode or 'R-MAC setup slots must fit discovery replies and propagation' not in log:
+            raise RuntimeError(f'R-MAC setup guard failed at {slot} ns')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--mode', choices=('release', 'debug'), required=True)
@@ -153,6 +184,7 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    check_setup(args.mode, output)
     cases = {}
     for case in CASES:
         folder = output / case

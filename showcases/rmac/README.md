@@ -31,6 +31,13 @@ the queue and radio modes and matches receiver delivery to sender confirmation.
 The log gives times in nanoseconds. The last byte of each MAC address is the
 one-based station number, so address 01 belongs to `peer[0]`.
 
+The checker first tests the shortest valid discovery slot for `Burst`.
+Allow 200 ms for propagation and four replies of 10 ms plus one 1 ns
+simulation tick each. A slot of 240,000,004 ns fits exactly. A slot one
+tick shorter must fail at startup. R-MAC now waits for the transmitter
+timing before this check and before drawing the discovery and announcement
+offsets. Earlier IPv4 runs could use zero for the frame duration at startup.
+
 | Configuration | What to look for | UDP deliveries | DATA transmissions |
 | --- | --- | ---: | ---: |
 | Burst | One grant, one window skip and bitmap 7 | 3 | 3 |

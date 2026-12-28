@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -711,17 +716,15 @@ changing anything. Received power helps with the first. For the second,
 plot both arrivals on the receiver’s clock. For the third, mark the
 next time the satellite can accept a transfer and the next time it can
 forward one. Each lab gives you a pair of runs to test your reasoning.</p>
-<p>Each lab takes about an hour. Before you change a setting, choose the
-observation that would tell you why the receiver was silent.</p>
-<p>Use the <a class="reference internal" href="explorer.html"><span class="doc">physics explorer</span></a> to calculate one expected
-result. Then run the corresponding pair of ARDORA configurations
-in <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code>. Check the prediction against the recorded events
-before reading the answer.</p>
+<p>Allow about an hour per lab. Use the <a class="reference internal" href="explorer.html"><span class="doc">physics explorer</span></a>
+to predict a result, run the ARDORA configurations in <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code>
+and check your prediction against the recorded events.</p>
 <section id="what-to-record-for-each-comparison">
 <h2>What to record for each comparison<a class="headerlink" href="#what-to-record-for-each-comparison" title="Link to this heading">¶</a></h2>
-<p>Keep a prediction, a measurement and an explanation for each pair.
-If the receiver delivers nothing, record zero deliveries and leave
-delivery delay undefined. A delay of zero would mean instant delivery.</p>
+<p>Record the first event at which the two runs differ. If the receiver
+delivers nothing, record zero deliveries and leave delivery delay
+undefined. The summary may print <code class="docutils literal notranslate"><span class="pre">nan</span></code> for this empty average.
+A delay of zero would mean instant delivery.</p>
 <p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
 Each lab prints the path to a new results directory.
@@ -741,13 +744,12 @@ power to absorption and scattering, and the receiving aperture must lie in
 the beam. A receiver threshold turns a continuous change in received power
 into a discrete success or failure in these examples.</p>
 <p><strong>Preparation (10 min)</strong></p>
-<p>Open the <a class="reference internal" href="explorer.html#maritime-explorer-acoustic"><span class="std std-ref">acoustic</span></a> and
-<a class="reference internal" href="explorer.html#maritime-explorer-optical"><span class="std std-ref">optical</span></a> link budgets in the explorer:</p>
 <ol class="arabic simple">
-<li><p>Compute the acoustic propagation delay and transmission loss at
-d = 25 m vs. d = 3000 m (12 kHz,
-k = 1.5).</p></li>
-<li><p>Keep the beam aligned over 10 m. Compare two illustrative
+<li><p>In the <a class="reference internal" href="explorer.html#maritime-explorer-acoustic"><span class="std std-ref">acoustic calculator</span></a>,
+set the carrier to 12 kHz and the spreading factor to 1.5.
+Record propagation delay and transmission loss at 25 m and 3,000 m.</p></li>
+<li><p>In the <a class="reference internal" href="explorer.html#maritime-explorer-optical"><span class="std std-ref">optical calculator</span></a>,
+keep the beam aligned over 10 m. Compare two illustrative
 extinction coefficients, 0.10 and 0.60 m⁻¹. The second leaves
 <span class="math notranslate nohighlight">\(e^{-(0.60-0.10)10}\)</span> times the received power of the first.
 Check the ratio in the explorer before inspecting the threshold.</p></li>
@@ -786,19 +788,20 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'sensor.e
 </div>
 <p><strong>Explain your results (15 min)</strong></p>
 <ul class="simple">
-<li><p><strong>Check 1 (30%)</strong> Report mean <code class="docutils literal notranslate"><span class="pre">endToEndDelay</span></code> at 25 m (<code class="docutils literal notranslate"><span class="pre">0.2055</span> <span class="pre">s</span></code>) vs.
-3000 m (<code class="docutils literal notranslate"><span class="pre">2.1888</span> <span class="pre">s</span></code>) and explain why <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code> drops all 3 frames.</p></li>
-<li><p><strong>Check 2 (40%)</strong> Multiply each mean sensor power by 18 s. Explain
-why the hybrid run uses <strong>4.45 J</strong> and the acoustic control <strong>7.95 J</strong>.
-How would the percentage saving change if both sensors continued
-listening for another minute with no more traffic?</p></li>
-<li><p><strong>Check 3 (30%)</strong> Increase <code class="docutils literal notranslate"><span class="pre">opticalMedium.pathLoss.extinctionCoefficient</span></code>
-from 0.32 to 0.34 per metre. Explain why three deliveries become one.
-Check the 10 µW detection threshold at 10 m. Then divide sensor
-energy by unique receipts at shore. Both sensors spend about
-4.45 J in 18 s, so the cost rises from <strong>1.48 to 4.45 J per
-delivered reading</strong>. Why can a transmitter spend the same energy
-even if the receiver misses two bursts?</p></li>
+<li><p><strong>Check 1 (30%)</strong> Subtract the travel time from the mean
+<code class="docutils literal notranslate"><span class="pre">endToEndDelay</span></code> in the near and far runs. What accounts for the
+time left over? Explain why the buoy receives nothing when you
+raise its threshold to −80 dBm at the same far position.</p></li>
+<li><p><strong>Check 2 (40%)</strong> Multiply each mean sensor power by 18 s. How many
+joules does the hybrid save over the acoustic control? Express the
+saving as a percentage of the control’s energy. Both runs keep
+both modems installed. What happens to that percentage if the
+modems listen for another minute with no more traffic?</p></li>
+<li><p><strong>Check 3 (30%)</strong> Compare the runs at 0.32 and 0.34 per metre.
+Which side of the 10 µW detection threshold does each optical
+signal reach at 10 m? Divide sensor energy by the number of unique
+readings at shore. Why can the cost per reading change even
+when the transmitter spends the same energy?</p></li>
 </ul>
 <p>The last ratio charges the sensor’s entire run, including listening,
 to its successful readings. It excludes energy at the buoy and shore.
@@ -818,13 +821,14 @@ them can tell that a neighbour is about to send. In the second,
 a moving relay needs a position estimate before it can forward.
 Ask whether the ranges it has collected describe the same position.</p>
 <p><strong>Preparation (10 min)</strong></p>
-<p>Open <a class="reference internal" href="explorer.html#maritime-explorer-dbr"><span class="std std-ref">3. How long can a relay or a moving vehicle wait?</span></a> and <a class="reference internal" href="explorer.html#maritime-explorer-mac"><span class="std std-ref">5. How long is a packet exposed to collisions?</span></a> in the explorer:</p>
 <ol class="arabic simple">
-<li><p>At the defaults, calculate the chance of an overlap for independent
+<li><p>At the defaults in the <a class="reference internal" href="explorer.html#maritime-explorer-mac"><span class="std std-ref">access calculator</span></a>,
+calculate the chance of an overlap for independent
 ALOHA starts. Would that probability apply if all three sources
 emitted on the same clock tick? In the <a class="reference internal" href="../../../doc/src/users-guide/sharing.html"><span class="doc">arrival diagram</span></a> set B’s start to zero. Move the
 buoy and watch which signal arrives first. Use the <a class="reference internal" href="../../../doc/src/users-guide/scheduled-access.html#ug-tone-round"><span class="std std-ref">pilot diagram</span></a> to distinguish stations from active senders.</p></li>
-<li><p>At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
+<li><p>Use the last two controls in the <a class="reference internal" href="explorer.html#maritime-explorer-dbr"><span class="std std-ref">motion and relay calculator</span></a>. At 1.5 m/s over three seconds the vehicle
+travels 4.5 m. How far
 is each endpoint from the midpoint? Explain why that distance
 alone cannot tell you the error in a range to a particular anchor.
 Sketch a beacon ahead of the vehicle and one off to the side.
@@ -868,16 +872,17 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'relay.ap
 </div>
 <p><strong>Explain your results (15 min)</strong></p>
 <ul class="simple">
-<li><p><strong>Check 1 (40%)</strong> Explain why <code class="docutils literal notranslate"><span class="pre">ContentionUnscheduled</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">9</span></code>) and
-<code class="docutils literal notranslate"><span class="pre">ContentionFama</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">9</span></code>) collapse while <code class="docutils literal notranslate"><span class="pre">ContentionTLohi</span></code> achieves
-<code class="docutils literal notranslate"><span class="pre">9</span> <span class="pre">/</span> <span class="pre">9</span></code>. Read the first backoff draws in the
-<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone</span></a>. Explain
-why two instruments could still choose the same next slot.</p></li>
-<li><p><strong>Check 2 (40%)</strong> Contrast <code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code> (<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">0</span></code>,
-<code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">3</span></code>) against <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code> (<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code>,
-<code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">0</span></code>). Both use live positions. Check the
-<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html#capstone-motion-controls"><span class="std std-ref">motion controls</span></a> before deciding
-whether fusion was necessary.</p></li>
+<li><p><strong>Check 1 (40%)</strong> For each access rule, write the number of unique
+deliveries as a fraction of the nine offers. Why can listening fail
+when all three sensors start together? Use the first backoff draws in
+the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone</span></a> to
+reconstruct the next T-Lohi attempt. Could two sensors still choose
+the same slot?</p></li>
+<li><p><strong>Check 2 (40%)</strong> Compare the relay’s <code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span></code> with the
+buoy’s <code class="docutils literal notranslate"><span class="pre">sinkUnique</span></code> in the two moving runs. Both use live positions.
+Use the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html#capstone-motion-controls"><span class="std std-ref">motion controls</span></a> to separate
+the effect of compensating for movement from the effect of fusing
+a new fix with a prediction. Which change restores forwarding?</p></li>
 <li><p><strong>Check 3 (20%)</strong> Draw a timeline for one missing delivery in each
 experiment. Mark the first event that distinguishes the two causes.
 For the optional extension, attach <code class="docutils literal notranslate"><span class="pre">contention_comparison.svg</span></code> and
@@ -900,14 +905,15 @@ forward the reading. Compare the actual arrival at shore with the reading’s
 deadline. An earlier pass can leave the reading waiting for exactly the same
 ground connection.</p>
 <p><strong>Preparation (10 min)</strong></p>
-<p>Open <a class="reference internal" href="explorer.html#maritime-explorer-vdesat"><span class="std std-ref">4. Will a reading survive until the next pass?</span></a> in the explorer:</p>
 <ol class="arabic simple">
-<li><p>For a 600 km LEO orbit at 10° minimum elevation, compare the overhead pass
-duration and in-plane revisit gap for N = 2 vs. N = 4
-satellites.</p></li>
+<li><p>In the <a class="reference internal" href="explorer.html#maritime-explorer-vdesat"><span class="std std-ref">satellite calculator</span></a>,
+set the altitude to 600 km and minimum elevation to 10°. Change
+the number of satellites from two to four. Which changes, the
+duration of one overhead pass or the gap before the next?</p></li>
 <li><p>Suppose a ship takes a reading just as a pass ends and the user
-accepts readings up to 30 minutes old. Subtract each gap from
-that allowance. What still has to happen in the time left?
+needs a reading less than 30 minutes old. Set the age limit to
+<strong>1,800 s</strong>. Subtract each gap from that allowance. What still
+has to happen in the time left?
 This is a planning exercise. The simulation below uses separate,
 much shorter time limits to make expiry easy to observe.</p></li>
 </ol>
@@ -939,27 +945,30 @@ python3<span class="w"> </span>generate_leo_pass.py<span class="w"> </span><span
 <span class="w">    </span>--min-elevation-deg<span class="w"> </span><span class="m">10</span><span class="w"> </span>--duration-s<span class="w"> </span><span class="m">3600</span><span class="w"> </span>--sample-step-s<span class="w"> </span><span class="m">30</span><span class="w"> </span>&gt;&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span>
 grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^# Satellite|groundRelay.app\[0\].contacts'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span>
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-c<span class="w"> </span>GeneratedPasses<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
-grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'shore.app[1] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/GeneratedPasses-#0.sca"</span>
+grep<span class="w"> </span>-F<span class="w"> </span>-e<span class="w"> </span><span class="s1">'groundRelay.app[0] pacingSeconds '</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-e<span class="w"> </span><span class="s1">'source.app[0] generated '</span><span class="w"> </span>-e<span class="w"> </span><span class="s1">'shore.app[1] unique '</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/GeneratedPasses-#0.sca"</span>
 </pre></div>
 </div>
 <p><strong>Explain your results (15 min)</strong></p>
 <ul class="simple">
-<li><p><strong>Check 1 (30%)</strong> Explain why <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span> <span class="pre">=</span> <span class="pre">8s</span></code> in <code class="docutils literal notranslate"><span class="pre">Step4</span></code> delivers
-<code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span> <span class="pre">=</span> <span class="pre">1</span></code> while admitting all 3 bundles
-at the buoy.</p></li>
-<li><p><strong>Check 2 (35%)</strong> Confirm <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span> <span class="pre">=</span> <span class="pre">2</span></code> on both vessels in
-<code class="docutils literal notranslate"><span class="pre">ConstellationHandover</span></code> and describe the Pass 1 → Pass 2 bulletin expiry
-transition for ship 0 (1 → 0 → 2 → 0, where 0 means no active satellite assignment).
-Explain why the two delivery runs both acquire the second
-satellite but only one delivers the second record to shore. Expect two
-unique records for the delivery run and one for the missed contact.
-Both relays report one expiry. Which copy expired? Check your
-explanation against the <a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">relay timeline</span></a>.</p></li>
-<li><p><strong>Check 3 (35%)</strong> Inspect the generated 4-satellite Keplerian pass windows
-and explain how <code class="docutils literal notranslate"><span class="pre">BundleUdpCla.pacingSeconds</span></code> limits submissions per ground
-contact. Count the opening instant and exclude the closing instant.
-The generated example delivers one unique record. Visibility alone does
-not determine how many observations are ready to send.</p></li>
+<li><p><strong>Check 1 (30%)</strong> In <code class="docutils literal notranslate"><span class="pre">Step4</span></code>, compare bundle admissions at the
+buoy with unique and expired observations at shore. Subtract each
+sampling time from its shore arrival time. Which observation does
+the 8 s age limit exclude? Why can the buoy still admit it?</p></li>
+<li><p><strong>Check 2 (35%)</strong> Read ship 0’s <code class="docutils literal notranslate"><span class="pre">activeSatelliteId</span></code> vector in
+<code class="docutils literal notranslate"><span class="pre">ConstellationHandover</span></code>. Zero means no active assignment. Write
+down the sequence of assignments and compare it with the handover
+count on each ship. Then compare the two delivery runs. Both acquire
+the second satellite. Why do the shore counts differ even though
+both relays report one expiry? Identify the expired copy in the
+<a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">relay timeline</span></a>.</p></li>
+<li><p><strong>Check 3 (35%)</strong> Read the generated <code class="docutils literal notranslate"><span class="pre">contacts</span></code> in triples.
+Each gives a peer index, opening time and closing time in seconds.
+Using the recorded <code class="docutils literal notranslate"><span class="pre">pacingSeconds</span></code>, how many submissions could
+the relay start during the first contact if it always had a bundle
+waiting? Include the opening instant and exclude the closing instant.
+Why does shore receive only one distinct observation in the run?</p></li>
 </ul>
 </section>
 <section id="following-up-a-result">
@@ -1056,7 +1065,7 @@ after recording your own predictions and results.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

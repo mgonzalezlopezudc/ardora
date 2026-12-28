@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -711,9 +716,17 @@ a test have to record to catch that error?</p>
 probability controls whether a ready sender tries an eligible
 slot. Test zero and one first. In the alternating MAC the slot
 index determines eligibility. Both inherit frame-size and timer
-checks from the same base. Inspect
-<code class="docutils literal notranslate"><span class="pre">tests/module/AcousticSlotConfiguration_1.test</span></code> before adding
-cases for oversized packets or a stopped module.</p>
+checks from the same base. Start with two existing tests.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/unit/AcousticSlotTiming_1.test</span></code> isolates the arithmetic.
+With an epoch of 10 ticks and a duration of 4 ticks, tick 14
+still qualifies for slot 1. Tick 15 must wait for slot 2.
+If slot 1 was already tried, even tick 14 must wait for slot 2.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/module/AcousticSlotConfiguration_1.test</span></code> exercises the
+configured MAC. One case injects a packet requesting 500 bit/s
+into a 1,000 bit/s interface. The MAC must reject it before
+scheduling access.</p></li>
+</ul>
 <section id="separate-three-kinds-of-evidence">
 <h2>Separate three kinds of evidence<a class="headerlink" href="#separate-three-kinds-of-evidence" title="Link to this heading">¶</a></h2>
 <ul class="simple">
@@ -742,7 +755,7 @@ claim.</p>
 </section>
 <section id="would-the-test-detect-the-wrong-slot">
 <h2>Would the test detect the wrong slot?<a class="headerlink" href="#would-the-test-detect-the-wrong-slot" title="Link to this heading">¶</a></h2>
-<p>Use the extension in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> as a timing test. A report generated at
+<p>Use the extension in <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a> as a timing test. A report generated at
 3 s has its first ordinary slot at 4 s and its first even-numbered slot at
 6 s. On the checked reference setup, the ALOHA run starts at 4 s, the
 alternating run and the two-slot TDMA run start at 6 s, and all three sinks
@@ -768,7 +781,7 @@ capture or collision outcome without examining the configured receiver.</p>
 at 3 s under an ideal shared clock. It would catch the wrong slot
 even if the sink still received the report. It tells us nothing
 about how stations agree on the clock or divide slots among
-themselves. In <a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a> we test that second question directly.</p>
+themselves. In <a class="reference internal" href="70.html"><span class="doc">Chapter 70</span></a> we test that second question directly.</p>
 <p>Use <a class="reference internal" href="../appendices/f.html"><span class="doc">Appendix F</span></a> to check which edition and
 feature your test can support.</p>
 </section>
@@ -851,7 +864,7 @@ feature your test can support.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

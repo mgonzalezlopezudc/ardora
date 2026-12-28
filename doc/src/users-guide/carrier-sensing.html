@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -755,12 +760,19 @@ not a prediction for every receiver.</p>
 periodic pair would hide the repeated collisions. Before using the
 <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-mac"><span class="std std-ref">access calculator</span></a>, decide whether
 the senders in your experiment actually choose independent times.</p>
-<p>Set five competing sources to 0.08 attempts per second each.
+<p>Set five competing sources to 0.08 attempts per second each and
+the range to 300 m. The calculator’s rate is <strong>per node</strong>, so
+the combined rate is 5 × 0.08 = 0.4 attempts per second.
 At 2 kbit/s, 100 bytes occupy 400 ms in this calculation. Check the
-overlap probability, then double the rate. Which time stays fixed?
-Compare the propagation delay with the guard interval. The reservation
-and pilot outputs refer to the alternatives in <a class="reference internal" href="scheduled-access.html"><span class="doc">23. Reservation protocols and scheduled access</span></a>.</p>
+overlap probability, then double the <strong>bitrate</strong> to 4 kbit/s while
+keeping the attempt rate fixed. The burst now lasts 200 ms.
+The overlap probability falls from <strong>27.4% to 14.8%</strong>, but sound
+still takes <strong>200 ms</strong> to reach the other sensor. A whole burst
+can now leave before the other sensor hears its first bit.
+The pilot warning at 300 m concerns a different access method
+in <a class="reference internal" href="scheduled-access.html"><span class="doc">Chapter 23</span></a>.</p>
 <div class="mpe-panel" id="mpe-panel-mac">
+  <div class="mpe-title">Airtime and channel access</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="mac-n">Nodes in each example (N) <span class="mpe-val" id="mac-n-val">5</span></label>
@@ -788,27 +800,27 @@ and pilot outputs refer to the alternatives in <a class="reference internal" hre
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Time to send the bits (no preamble)</div>
       <div class="mpe-card-value" id="mac-out-tx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Max propagation (τ_max)</div>
       <div class="mpe-card-value" id="mac-out-prop">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-amber">
       <div class="mpe-card-label">Pure ALOHA overlap probability</div>
       <div class="mpe-card-value" id="mac-out-aloha">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">FAMA control slot minimum</div>
       <div class="mpe-card-value" id="mac-out-fama">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Pilot span including gaps</div>
       <div class="mpe-card-value" id="mac-out-pilots">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">T-Lohi contention round</div>
       <div class="mpe-card-value" id="mac-out-cr">—</div>
     </div>
@@ -827,10 +839,12 @@ and pilot outputs refer to the alternatives in <a class="reference internal" hre
 <section id="a-controlled-comparison">
 <h2>A controlled comparison<a class="headerlink" href="#a-controlled-comparison" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork/schedule.ini</span></code> A and B are 300 m apart
-with a buoy midway. In the baseline <code class="docutils literal notranslate"><span class="pre">Sense</span></code> configuration A starts
-at 1.300 s. Its leading edge reaches B at 1.500 s. B’s report is ready
-at 1.600 s, so B hears A and starts at 2.480 s. The buoy receives all
-four reports. What changes if B is ready at 1.400 s?</p>
+with a buoy midway. In the baseline <code class="docutils literal notranslate"><span class="pre">Sense</span></code> configuration A has a
+report ready at 1 s. Its MAC draws three 100 ms backoff slots and
+starts transmitting at 1.300 s. The leading edge reaches B at 1.500 s.
+B’s report is ready at 1.600 s, so B hears A and starts at 2.480 s.
+The buoy receives all four reports. What changes if B is ready at
+1.400 s?</p>
 <p>Run the following pair from <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code> with an
 activated release build. Each output directory is independent.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
@@ -840,15 +854,20 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 <span class="w">    </span><span class="s1">'--*.sensorB.app[0].startTime=1.4s'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/early"</span><span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$results</span><span class="s2">/early.log"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
 grep<span class="w"> </span>-B1<span class="w"> </span><span class="s1">'Transmission started:'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/*.log
+grep<span class="w"> </span><span class="s1">'backoff period'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/early.log"</span>
 grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'sink.app[0] packetReceived:count '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/*/*.sca
 </pre></div>
 </div>
 <p>In the early run B starts at 1.400 s, before A’s sound reaches it.
 The first two arrivals overlap for 880 ms and two of four reports reach
-the buoy. The baseline delivers four. The second pair survives in the
-early run, so a first collision does not imply that every later pair
-collides. If counts differ, inspect both actual start times and the
-arrival intervals before attributing the result to sensing.</p>
+the buoy. The baseline delivers four.</p>
+<p>Why does the second pair survive in the early run? The applications
+keep their five-second period, but the MACs draw new backoffs. A starts
+at 6.300 s. B has a report ready at 6.400 s and draws three slots.
+After just one slot, A’s signal reaches B at 6.500 s. B freezes the
+countdown until the signal ends at 7.480 s, waits the remaining
+200 ms and transmits at <strong>7.680 s</strong>. Only the application schedule
+repeats exactly.</p>
 <p>The baseline and early runs change only B’s report time. Comparing
 <code class="docutils literal notranslate"><span class="pre">Sense</span></code> with <code class="docutils literal notranslate"><span class="pre">Immediate</span></code> also changes the frame overhead in this
 experiment. <code class="docutils literal notranslate"><span class="pre">Sense</span></code> sends a 0.980 s frame while <code class="docutils literal notranslate"><span class="pre">Immediate</span></code> sends
@@ -871,8 +890,8 @@ when the report becomes ready.</p></li>
 may repeat even at low load. Every pair of arrival intervals shifts by
 the same period.</p></li>
 </ol>
-<p><a class="reference internal" href="sharing.html"><span class="doc">21. The consequences of long propagation delays</span></a> derives the travel times. The packet-level limitations are
-in <a class="reference internal" href="reception.html"><span class="doc">5. Radio propagation over the sea</span></a>. Continue with <a class="reference internal" href="scheduled-access.html"><span class="doc">23. Reservation protocols and scheduled access</span></a> to compare
+<p><a class="reference internal" href="sharing.html"><span class="doc">Chapter 21</span></a> derives the travel times. The packet-level limitations are
+in <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a>. Continue with <a class="reference internal" href="scheduled-access.html"><span class="doc">Chapter 23</span></a> to compare
 contention with reserved time.</p>
 </section>
 </section>
@@ -956,7 +975,7 @@ contention with reserved time.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

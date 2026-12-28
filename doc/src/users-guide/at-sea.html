@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -709,20 +714,17 @@ Would you use radio, sound, light, a cable or a visiting vehicle?
 Which options can you rule out from the geometry alone? For the others,
 list what you would need to know about the equipment, the water and
 the time at which the laboratory needs the reading.</p>
-<p>Sound, light and a cable are all possible at this distance. To choose
-among them, check the equipment and installation.
-A vehicle can collect stored data without maintaining that path. The
-marine very high frequency (VHF) radio used above the surface is a poor
-choice for the submerged leg because of attenuation in seawater.</p>
 <section id="where-can-each-medium-reach">
 <span id="why-change-links-at-the-surface"></span><h2>Where can each medium reach?<a class="headerlink" href="#where-can-each-medium-reach" title="Link to this heading">¶</a></h2>
 <p>The surface divides two very different paths. Marine very high frequency
 (VHF) radio can connect a vessel or buoy to a coastal station through
 open air. Seawater conducts electricity and attenuates that same radio
 signal rapidly, so the submerged instrument needs another path. This
-observation concerns VHF in seawater, not every possible radio frequency.</p>
+observation applies to VHF in seawater. At this distance, sound, light
+and a cable are all candidates for the submerged leg.</p>
 <p id="what-happens-above-the-surface">A <strong>gateway</strong> can bridge the two paths. For example, a buoy receives
-sound through a submerged transducer, then forwards the reading by
+sound through a submerged <strong>transducer</strong>, a device that converts
+pressure waves into electrical signals, then forwards the reading by
 radio through an antenna above the waves. Forwarding introduces its own
 waiting time and energy cost. A radio path to shore also needs suitable
 antennas and coverage, or an available satellite contact.</p>
@@ -770,8 +772,8 @@ vehicle. An autonomous underwater vehicle, or <strong>AUV</strong>, can instead
 collect readings and surface. If it visits hourly, a reading sampled just
 after departure waits nearly an hour. Doubling a download rate that
 already empties the queue in seconds changes that wait very little.</p>
-<p>Sound and light make different compromises. A transducer launches a
-pressure disturbance that a submerged receiver detects. At an assumed
+<p>At the transmitting end, an acoustic transducer converts an electrical
+signal into a pressure disturbance in the water. At an assumed
 1,500 m/s, sound takes one second to travel 1.5 km. Light can carry a
 fast burst over a nearby path, but suspended particles scatter it and
 movement can turn the receiver out of the beam. A wider beam tolerates
@@ -786,7 +788,7 @@ illustrates this idea at sea.</p>
 dimensions. With 20 m horizontally and 15 m vertically, the straight
 line or <strong>slant range</strong> is <span class="math notranslate nohighlight">\(\sqrt{20^2 + 15^2} = 25\)</span> m.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/slant-range.svg"><img alt="A 20 m horizontal separation and a 15 m depth difference give 25 m slant range. Moving directly over the sensor leaves a 15 m vertical link." src="../../../_images/slant-range.svg" style="width: 656px;" />
+<a class="reference internal image-reference" href="../../../_images/slant-range.svg"><img alt="A 20 m horizontal separation and a 15 m depth difference give 25 m slant range. Moving directly over the sensor leaves a 15 m vertical link." src="../../../_images/slant-range.svg" style="width: 930px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The cross-section is a right triangle. Even directly overhead, the
@@ -796,7 +798,7 @@ buoy is 15 m from the sensor.</span><a class="headerlink" href="#id2" title="Lin
 <p>At 1,500 m/s the 25 m path takes 16.7 ms. Moving the buoy overhead
 reduces the travel time to 10 ms, a saving of 6.7 ms. This straight-line
 estimate does not account for sound bending as its speed changes with
-depth. See <a class="reference internal" href="water-column.html"><span class="doc">13. The physical properties of seawater</span></a> for bending and <a class="reference internal" href="multipath.html"><span class="doc">15. Refraction, reflection and multipath</span></a>
+depth. See <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a> for bending and <a class="reference internal" href="multipath.html"><span class="doc">Chapter 15</span></a>
 for reflected paths.</p>
 </section>
 <section id="will-enough-signal-reach-the-receiver">
@@ -807,8 +809,14 @@ the path. A receiver must then detect and decode the remaining signal.
 The receiver in our example will only attempt reception above a
 chosen threshold. A burst that clears the threshold can still be lost
 to interference.</p>
+<p>Use <strong>decibels</strong> (dB) to compare powers. A tenfold drop in power
+costs 10 dB, so a hundredfold drop costs 20 dB. In general the loss
+is <span class="math notranslate nohighlight">\(10\log_{10}(P_{\rm in}/P_{\rm out})\)</span>. Successive power
+ratios multiply, so their losses in decibels add. A level in <strong>dBm</strong>
+compares a power to 1 mW. For example, 0.1 mW is −10 dBm. Subtract
+a 20 dB loss and the remaining power is −30 dBm, or 0.001 mW.</p>
 <p>For an illustrative acoustic link, use the same simplified loss model
-as <a class="reference internal" href="acoustic-loss.html"><span class="doc">14. Underwater acoustic propagation</span></a>. Measure distances from a 1 m reference, choose
+as <a class="reference internal" href="acoustic-loss.html"><span class="doc">Chapter 14</span></a>. Measure distances from a 1 m reference, choose
 spreading factor 1.5 and assume 12 kHz sound. At 1 km, spreading costs
 <span class="math notranslate nohighlight">\(10(1.5)\log_{10}(1000/1) = 45\)</span> dB. The model’s absorption
 coefficient is about 1.645 dB/km, adding 1.64 dB over the 999 m beyond
@@ -817,16 +825,16 @@ the reference. Total loss is approximately <strong>46.64 dB</strong>.</p>
 this model. Subtracting the loss gives <strong>-86.64 dBm</strong> at 1 km. A
 receiver with a -90 dBm sensitivity has 3.36 dB of power margin. A
 -80 dBm sensitivity fails this check by 6.64 dB. These values are
-illustrative model powers. The unit dBm refers to a milliwatt. An
-acoustic source level given in decibels relative to a pressure needs
-a conversion before it can enter this calculation. The reference
-power and spreading factor here are assumptions.</p>
-<p>At 2 km, the same model adds about 4.52 dB of spreading and 1.65 dB
-of absorption. The predicted power falls to about -92.81 dBm, below
+illustrative model powers. An acoustic source level given in decibels
+relative to a pressure needs a <a class="reference internal" href="ocean-noise.html"><span class="doc">conversion</span></a> before
+it can enter this calculation. The reference power and spreading
+factor here are assumptions.</p>
+<p>At 2 km, the same model adds about 4.52 dB of spreading and 1.64 dB
+of absorption. The predicted power falls to about -92.80 dBm, below
 both thresholds. A threshold crossing can turn a longer delay into a
 missing packet. Noise, interference, multipath and decoding requirements
-can still prevent reception above the threshold. For the equations and
-model boundaries see <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a>.</p>
+can still prevent reception above the threshold. See <a class="reference internal" href="acoustic-loss.html"><span class="doc">Chapter 14</span></a> for the loss equation and <a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a>
+for the receiver’s decision.</p>
 </section>
 <section id="what-costs-energy-and-time">
 <span id="propagation-time-and-frame-duration"></span><h2>What costs energy and time?<a class="headerlink" href="#what-costs-energy-and-time" title="Link to this heading">¶</a></h2>
@@ -860,18 +868,19 @@ by sound. Each optical burst takes 0.000768 s at 2.5 W. Its extra
 energy above idle is (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. Predict
 the total by adding two of these increments and one acoustic increment
 to the same 2.70 J. Which cost now dominates?</p>
-<p>Of the <strong>4.454 J</strong> total, idle consumption accounts for 2.70 J,
+<p>Of the <strong>4.454 J</strong> total, the idle baseline accounts for 2.70 J,
 more than the extra energy of the three transmissions combined.</p>
 </section>
 <section id="try-the-choices-in-ardora">
 <span id="the-sensor-and-buoy-in-ardora"></span><h2>Try the choices in ARDORA<a class="headerlink" href="#try-the-choices-in-ardora" title="Link to this heading">¶</a></h2>
-<p>From the ARDORA root with a <a class="reference internal" href="../../../install.html"><span class="doc">release build</span></a>, run the
-two configurations in a fresh Bash shell. Both use the same equipment.
+<p>Start a fresh Bash shell at the ARDORA root with a <a class="reference internal" href="../../../install.html"><span class="doc">release
+build</span></a>. Compare three runs of tutorial Step 3.
 In the hybrid run (<code class="docutils literal notranslate"><span class="pre">Step3</span></code>), the source can choose light from 0 to
 6 s. It ranks the available links using configured estimates of
 delivery probability and energy per attempt. It chooses light at 1
 and 4 s. At 7 s only sound is available. The control (<code class="docutils literal notranslate"><span class="pre">acoustic</span></code>)
-moves the optical window beyond the run.</p>
+moves the optical window beyond the run. The third run (<code class="docutils literal notranslate"><span class="pre">matched</span></code>)
+keeps the hybrid schedule and changes one receiver power setting.</p>
 <p>Compare that decision with what the two radios actually draw in the
 simulation. Read time-average power at the battery and count distinct
 readings at the laboratory before comparing joules.</p>
@@ -881,7 +890,9 @@ readings at the laboratory before comparing joules.</p>
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step3<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/Step3"</span>
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step3<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/acoustic"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.sensor.app[0].opticalAvailability="40s 41s"'</span>
-<span class="k">for</span><span class="w"> </span>run<span class="w"> </span><span class="k">in</span><span class="w"> </span>Step3<span class="w"> </span>acoustic<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step3<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/matched"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--**.wlan[0].radio.energyConsumer.receiverBusyPowerConsumption=0.05W'</span>
+<span class="k">for</span><span class="w"> </span>run<span class="w"> </span><span class="k">in</span><span class="w"> </span>Step3<span class="w"> </span>acoustic<span class="w"> </span>matched<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$run</span><span class="s2">"</span>
 <span class="w">    </span>awk<span class="w"> </span><span class="s1">'/shore.app\[0\] unique / {print "Delivered", $NF}</span>
 <span class="s1">         /energyStorage powerConsumption:timeavg / {</span>
@@ -890,11 +901,45 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 <span class="k">done</span>
 </pre></div>
 </div>
-<p>Both runs deliver three readings. The hybrid run uses 4.45408 J at
-the sensor and 1.97058 J at the buoy. The acoustic control uses
-7.95096 J and 2.80608 J respectively. If you obtain a smaller value, check the
-end time of the last battery sample. The time average includes the
-quiet interval after the last packet. See <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 3</span></a> for the battery trace.</p>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Energy over 18 s, with three distinct readings delivered in each run</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Run</p></th>
+<th class="head"><p>Sensor</p></th>
+<th class="head"><p>Buoy</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hybrid (<code class="docutils literal notranslate"><span class="pre">Step3</span></code>)</p></td>
+<td><p>4.45408 J</p></td>
+<td><p>1.97058 J</p></td>
+</tr>
+<tr class="row-odd"><td><p>Acoustic control (<code class="docutils literal notranslate"><span class="pre">acoustic</span></code>)</p></td>
+<td><p>7.95096 J</p></td>
+<td><p>2.80608 J</p></td>
+</tr>
+<tr class="row-even"><td><p>Hybrid with equal busy and idle power (<code class="docutils literal notranslate"><span class="pre">matched</span></code>)</p></td>
+<td><p>4.45408 J</p></td>
+<td><p>2.73551 J</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>How can the buoy use less than the 2.70 J idle baseline?</strong> Inspect
+<code class="docutils literal notranslate"><span class="pre">receptionState:vector</span></code> on <code class="docutils literal notranslate"><span class="pre">buoy.wlan[0].radio</span></code>. In the hybrid run
+the optical receiver stays in the busy state between bursts and after
+the last optical reception. INET’s default busy power is 5 mW. Step 3
+sets idle power to 50 mW. Nearly 17 s at that 45 mW difference accounts
+for about <strong>0.765 J</strong>.</p>
+<p>The third run sets optical busy power equal to idle power. The
+acoustic control has no optical bursts, so changing this setting
+there leaves its energy unchanged. The buoy’s saving
+relative to the acoustic control falls from 0.8355 J to 0.0706 J. Most
+of the apparent saving at the buoy comes from the state power settings.
+The sensor’s saving of 3.497 J holds in both comparisons. See
+<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 3</span></a> for why the time average
+includes more listening time than the last battery sample.</p>
 </section>
 <section id="check-your-choice">
 <h2>Check your choice<a class="headerlink" href="#check-your-choice" title="Link to this heading">¶</a></h2>
@@ -903,7 +948,8 @@ quiet interval after the last packet. See <a class="reference internal" href="..
 readings delivered to shore. The hybrid costs about 1.48 J per reading
 and the control 2.65 J. Would you make the same choice if a vehicle had to spend
 an extra 5 J manoeuvring into alignment? The two underwater nodes
-together saved about 4.33 J, less than that illustrative extra cost.</p></li>
+together saved about 4.33 J with the original settings and 3.57 J with
+equal busy and idle power. Neither saving covers that extra cost.</p></li>
 <li><p><strong>Change the path.</strong> Return to the original 25 m diagonal. Can you
 promise the same savings? The 10 m comparison established delivery
 with aligned modems in one set of water conditions. Check the receiver
@@ -911,7 +957,7 @@ angle and the power after attenuation at 25 m before using those
 numbers for the observatory.</p></li>
 </ul>
 <p>Sound remains a candidate for the diagonal link. We know the travel
-time of a pulse. In <a class="reference internal" href="ch-maritime.html"><span class="doc">4. Our first maritime network</span></a> we will predict the arrival of
+time of a pulse. In <a class="reference internal" href="ch-maritime.html"><span class="doc">Chapter 4</span></a> we will predict the arrival of
 a complete packet and measure which part of the delay we can reduce.</p>
 </section>
 </section>
@@ -997,7 +1043,7 @@ a complete packet and measure which part of the delay we can reduce.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

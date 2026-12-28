@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="322" viewBox="0 0 800 322" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" width="860" height="384" viewBox="0 0 860 384">
 <title>Two observations wait for the same pair of contacts</title>
+<desc>Compare the time each observation reaches the gateway with its arrival at shore.</desc>
 <defs id="mm-theme-defs">
   <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#fafdff" />
@@ -56,46 +57,50 @@
   <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
     <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
   </filter>
-</defs><rect width="100%" height="100%" rx="12" fill="#f5f9fb" />
-<text x="26" y="39" text-anchor="start" fill="#12334c" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Two observations wait for the same pair of contacts</text>
+</defs>
+<rect x="1" y="1" width="858" height="382" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Two observations wait for the same pair of contacts</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare the time each observation reaches the gateway with its arrival at shore.</text>
+<rect x="22" y="74" width="816" height="292" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 36)">
 <path d="M180.0 85 L180.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="180.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">4 s</text>
+<text x="180.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">4 s</text>
 <path d="M276.0 85 L276.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="276.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">6 s</text>
+<text x="276.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">6 s</text>
 <path d="M372.0 85 L372.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="372.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">8 s</text>
+<text x="372.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">8 s</text>
 <path d="M468.0 85 L468.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="468.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">10 s</text>
+<text x="468.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">10 s</text>
 <path d="M564.0 85 L564.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="564.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">12 s</text>
+<text x="564.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">12 s</text>
 <path d="M660.0 85 L660.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="660.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">14 s</text>
+<text x="660.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">14 s</text>
 <path d="M756.0 85 L756.0 263" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="756.0" y="287" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">16 s</text>
+<text x="756.0" y="287" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">16 s</text>
 <rect x="516.0" y="84" width="48.0" height="179" rx="5" fill="#dce8fa" />
 <text x="530" y="73" text-anchor="middle" fill="#2856a1" font-size="13" font-weight="700">First link</text>
 <rect x="660.0" y="84" width="48.0" height="179" rx="5" fill="#dce8fa" />
 <text x="682" y="73" text-anchor="middle" fill="#2856a1" font-size="13" font-weight="700">Second link</text>
-<text x="26" y="134" text-anchor="start" fill="#12334c" font-size="13.5" font-weight="700">Sequence 1</text>
+<text x="26" y="134" text-anchor="start" fill="#103550" font-size="13.5" font-weight="700">Sequence 1</text>
 <path d="M200.64 128 L260.87 128" stroke="#2856a1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="200.64" cy="128" r="8" fill="#2856a1" stroke="white" stroke-width="2" />
-<path d="M260.87 128 L516.0 128" stroke="#00756f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="260.87" cy="128" r="8" fill="#00756f" stroke="white" stroke-width="2" />
-<path d="M516.0 128 L660.0 128" stroke="#12334c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="516.0" cy="128" r="8" fill="#12334c" stroke="white" stroke-width="2" />
+<path d="M260.87 128 L516.0 128" stroke="#00776f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="260.87" cy="128" r="8" fill="#00776f" stroke="white" stroke-width="2" />
+<path d="M516.0 128 L660.0 128" stroke="#103550" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="516.0" cy="128" r="8" fill="#103550" stroke="white" stroke-width="2" />
 <rect x="653.1" y="121" width="14" height="14" fill="#b34619" stroke="white" stroke-width="2" />
 <text x="661.1" y="157" text-anchor="middle" fill="#b34619" font-size="13" font-weight="700">14.002 s</text>
-<text x="260.87" y="111" text-anchor="middle" fill="#00756f" font-size="12" font-weight="700">5.685 s</text>
-<text x="26" y="223" text-anchor="start" fill="#12334c" font-size="13.5" font-weight="700">Sequence 3</text>
+<text x="260.87" y="111" text-anchor="middle" fill="#00776f" font-size="12" font-weight="700">5.685 s</text>
+<text x="26" y="223" text-anchor="start" fill="#103550" font-size="13.5" font-weight="700">Sequence 3</text>
 <path d="M392.64 217 L452.87 217" stroke="#2856a1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="392.64" cy="217" r="8" fill="#2856a1" stroke="white" stroke-width="2" />
-<path d="M452.87 217 L520.8 217" stroke="#00756f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="452.87" cy="217" r="8" fill="#00756f" stroke="white" stroke-width="2" />
-<path d="M520.8 217 L664.8 217" stroke="#12334c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="520.8" cy="217" r="8" fill="#12334c" stroke="white" stroke-width="2" />
+<path d="M452.87 217 L520.8 217" stroke="#00776f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="452.87" cy="217" r="8" fill="#00776f" stroke="white" stroke-width="2" />
+<path d="M520.8 217 L664.8 217" stroke="#103550" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="520.8" cy="217" r="8" fill="#103550" stroke="white" stroke-width="2" />
 <rect x="657.9" y="210" width="14" height="14" fill="#b34619" stroke="white" stroke-width="2" />
 <text x="665.9" y="246" text-anchor="middle" fill="#b34619" font-size="13" font-weight="700">14.102 s</text>
-<text x="452.87" y="200" text-anchor="middle" fill="#00756f" font-size="12" font-weight="700">9.685 s</text>
+<text x="452.87" y="200" text-anchor="middle" fill="#00776f" font-size="12" font-weight="700">9.685 s</text>
   <use href="#ardora-buoy" x="461.5" y="50.5" width="35" height="35"/>
   <use href="#ardora-asv" x="582" y="47" width="42" height="42"/>
   <use href="#ardora-dtn_server" x="738" y="51" width="34" height="34"/>
@@ -105,4 +110,5 @@
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-dtn_server" viewBox="0 0 48 48"><defs><linearGradient id="mi-ds-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b" /><stop offset="100%" stop-color="#1e293b" /></linearGradient><linearGradient id="mi-ds-unit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#94a3b8" /></linearGradient></defs><g id="icon-dtn_server"><rect x="9" y="5" width="30" height="38" rx="3" fill="url(#mi-ds-rack)" stroke="#0f172a" stroke-width="1.4" /><rect x="11.5" y="8" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="17" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="26" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="35" width="25" height="5.6" rx="1.6" fill="#0f766e" stroke="#042f2e" stroke-width="1" /><circle cx="15" cy="11.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="11.5" r="1.3" fill="#22c55e" /><circle cx="15" cy="20.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="20.5" r="1.3" fill="#f59e0b" /><circle cx="15" cy="29.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="29.5" r="1.3" fill="#22c55e" /><path d="M25 11.5 H33.5 M25 20.5 H33.5 M25 29.5 H33.5" stroke="#475569" stroke-width="1.3" stroke-linecap="round" /><path d="M16 38 H32" stroke="#99f6e4" stroke-width="1.3" stroke-linecap="round" /><path d="M27 38 l2.8 0 M29.8 38 l-1.6 -1.6 M29.8 38 l-1.6 1.6" stroke="#ccfbf1" stroke-width="1" stroke-linecap="round" fill="none" /><rect x="41" y="12" width="6" height="12" rx="1.6" fill="#fde047" stroke="#78350f" stroke-width="1.1" /><path d="M42.5 14 H45.5 M42.5 18 H45.5 M42.5 22 H45.5" stroke="#78350f" stroke-width="0.9" /><path d="M39 18 H41" stroke="#475569" stroke-width="1.5" /></g></symbol>
 </defs><!-- end ardora-icons -->
+</g>
 </svg>

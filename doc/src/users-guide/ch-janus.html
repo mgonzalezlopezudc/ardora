@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -785,7 +790,7 @@ a complete frame late. Sound travelling at 1,500 m/s takes
 the two preambles start at <strong>2.3 s</strong> and <strong>11.3 s</strong>.</p>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><img alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start." src="../../../_images/repeat-reference.svg" style="width: 693px;" />
+<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><img alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start." src="../../../_images/repeat-reference.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Use the sender’s clock. The 1.1 s frame is part of the nine-second interval.
@@ -832,7 +837,7 @@ a half-duplex <a class="reference external" href="../../../ned/ardora.physicalla
 transmit or receive at a given instant. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>
 models straight-line travel, spreading, absorption, noise and interference.</p>
 <p>The channel and receiver models serve the same roles introduced in
-<a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a>. The medium describes arriving signals, while the
+<a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a>. The medium describes arriving signals, while the
 receiver decides whether a frame is successfully received.</p>
 <p>The default receiver checks sensitivity, selects a reception to
 attempt and tests the minimum signal-to-noise-and-interference
@@ -965,7 +970,7 @@ be true for a requester. The receiver records other request flags in
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>. Supply a baseline profile and a packet error
 rate (PER) table. The receiver uses both the 0.2 s preamble and the
 0.9 s encoded data phase to make one decision for the whole frame.</p>
-<p>See <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a> for the trade-offs between threshold and PER
+<p>See <a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a> for the trade-offs between threshold and PER
 receivers. The <a class="reference internal" href="../../../showcases/janus/index.html"><span class="doc">JANUS showcases</span></a> vary
 sound speed, contention, movement and scheduling.</p>
 </section>
@@ -978,14 +983,19 @@ or cargo add time and are not included.</p></li>
 <li><p>A baseline starts at 2.2 s and announces a repeat nine seconds later.
 The second preamble starts at 11.2 s, measured from the first start.
 At a stationary receiver 150 m away, it starts at 11.3 s.</p></li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> and <code class="docutils literal notranslate"><span class="pre">SimultaneousStart</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code>.
-Follow transmission, arrival and application delivery separately.
-The simultaneous pair reaches the central listener together in the
-supplied example. An energy indication alone is not a decoded packet.</p></li>
+<li><p>Run both <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> and <code class="docutils literal notranslate"><span class="pre">SimultaneousStart</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code>. The showcase imports the first configuration
+from <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code> and adds the second. Follow reception at
+<code class="docutils literal notranslate"><span class="pre">node[1]</span></code> in the first run and <code class="docutils literal notranslate"><span class="pre">node[2]</span></code> in the second.
+Both listeners detect energy at 2.3 s. At 3.4 s only
+<code class="docutils literal notranslate"><span class="pre">node[1]</span></code> in <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> delivers a packet to its application.
+In <code class="docutils literal notranslate"><span class="pre">SimultaneousStart</span></code> both signals reach <code class="docutils literal notranslate"><span class="pre">node[2]</span></code> together
+at equal power. Even without noise, their ratio is 0 dB, below
+the configured 3 dB threshold.</p></li>
 </ol>
 <p>ARDORA models the baseline from NATO ANEP-87 Edition A Version 2 at
 packet level. The <a class="reference internal" href="../../../showcases/janus/index.html"><span class="doc">JANUS showcases</span></a> document
-its scenarios and limits. Continue with <a class="reference internal" href="architectures.html"><span class="doc">25. Underwater network architectures</span></a> to choose
+its scenarios and limits. Continue with <a class="reference internal" href="architectures.html"><span class="doc">Chapter 25</span></a> to choose
 how the information reaches a surface station.</p>
 </section>
 </section>
@@ -1080,7 +1090,7 @@ how the information reaches a surface station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

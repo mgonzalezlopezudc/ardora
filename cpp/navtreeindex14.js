@@ -1,5 +1,12 @@
 var NAVTREEINDEX14 =
 {
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a664f50188b2df6cc2161f5b7a0ddb221":[2,0,0,1,15,4],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a6f12edae4a32a10fafbb9387d181ba50":[1,0,0,1,18,6],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a6f12edae4a32a10fafbb9387d181ba50":[2,0,0,1,15,6],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7":[1,0,0,1,18,17],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7":[2,0,0,1,15,17],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a93e0e51cbc4af88b1c51ce01f6c913f8":[1,0,0,1,18,3],
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a93e0e51cbc4af88b1c51ce01f6c913f8":[2,0,0,1,15,3],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a9a9b4314d1c3cfabe2409bd737f68478":[1,0,0,1,18,20],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a9a9b4314d1c3cfabe2409bd737f68478":[2,0,0,1,15,20],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a9d85b97b5c4d3a2b270ce58dc9d2edf4":[1,0,0,1,18,15],
@@ -242,12 +249,5 @@ var NAVTREEINDEX14 =
 "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#a7233b3478d0b31660103547038a4fc06":[0,0,2,3,8],
 "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#a765dc7b7541d46ec37cc0b5257c5819d":[0,0,2,3,7],
 "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#ab9163590f40fc3dc140f90bd4fdc2128":[0,0,2,3,9],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#ae73f15ca7f7f1c663d7419be14055a71":[0,0,2,3,4],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html":[0,0,2,3,0],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a08d3436783ad91e65e0fcdde95fdfbdc":[0,0,2,3,0,4],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a1127912d7614417e10a21531ade90f06":[0,0,2,3,0,13],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a2f3a4f9d3eb179bdd5b6841128da5bb4":[0,0,2,3,0,2],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a38f93bc9d2c98e255577b09c1527d245":[0,0,2,3,0,1],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a685279d8a2bea6cfa67a11b940ac00a8":[0,0,2,3,0,12],
-"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss_1_1ReceptionPathLoss.html#a6db743a877c2a3cafa376aeef44a8736":[0,0,2,3,0,10]
+"classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html#ae73f15ca7f7f1c663d7419be14055a71":[0,0,2,3,4]
 };

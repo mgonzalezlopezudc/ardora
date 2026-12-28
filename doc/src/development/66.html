@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -707,14 +712,14 @@
 may wait until a vehicle enters range, or a gateway may become available only
 when the vehicle surfaces. Model the mission and the communication protocol
 as separate state machines connected by explicit events.</p>
-<p><code class="docutils literal notranslate"><span class="pre">UnderwaterMissionMobility.ned</span></code> describes a prevalidated approach, sampling
-dwell and departure. Its configured start, sample and completed or timed-out
-endpoints are in the same local Cartesian frame. It emits a phase change and a
-sample request and accepts an <code class="docutils literal notranslate"><span class="pre">UnderwaterSampleCompletion</span></code> on a direct input.
-The completion and timeout branches are both part of the model. A request ID
-is local to the module. Do not assume it is a globally unique observation ID.
-Read the implementation before adding a new mission phase, particularly its
-timer cancellation and handling of late completion.</p>
+<p>In <a class="reference external" href="../../../ned/ardora.mobility.single.UnderwaterMissionMobility.html">UnderwaterMissionMobility</a> the vehicle approaches a
+sampling site, waits for a measurement and departs. A completed
+sample and a timeout can send it to different destinations.
+The vehicle emits a sample request when it starts waiting. A
+sensor answers with an <code class="docutils literal notranslate"><span class="pre">UnderwaterSampleCompletion</span></code> message on
+<code class="docutils literal notranslate"><span class="pre">sampleCompletedIn</span></code>. Each vehicle issues at most one request,
+with ID 1. Include the vehicle identity when matching requests
+across a fleet.</p>
 <section id="work-an-example">
 <h2>Work an example<a class="headerlink" href="#work-an-example" title="Link to this heading">¶</a></h2>
 <p>The vehicle starts at 0 s and reaches the sampling site at 60 s.
@@ -727,42 +732,11 @@ It waits there for up to 20 s. This stationary interval is the
 </ol>
 <p>Predict the departure time and the branch taken in each trial.
 Why would a log of departure times alone be insufficient?</p>
-<p>For the access exercise, hold the radio and traffic parameters fixed while
-moving the receiving vehicle. Record position and mission phase alongside
-packet attempts and arrivals. The propagation model may sample positions at
-particular event times, so a continuous trajectory does not imply continuous
-recalculation of an in-flight packet’s path. Verify the selected model’s
-sampling rule before attributing an outcome to movement.</p>
-<p>Extend the mission with a new action only after specifying its duration,
-completion event, timeout and behavior on stop and restart. Test early, late,
-duplicate and wrong-ID completions as well as a nominal completion. Separate
-mission failure from communication failure in the reported results.</p>
-</section>
-<section id="connect-control-motion-and-radio-timing">
-<h2>Connect control, motion and radio timing<a class="headerlink" href="#connect-control-motion-and-radio-timing" title="Link to this heading">¶</a></h2>
-<p>An action completion is an event, not an instantaneous physical explanation.
-A sensor module may model sampling time, success and measurement contents
-separately from the vehicle’s motion. The mission component then needs only a
-well-defined completion message and a rule for waiting or timing out. Keep
-that interface narrow enough to substitute a controlled test responder for a
-full sensing model.</p>
-<p>The access extension illustrates why the distinction matters. Suppose a
-report is produced at 3 s during an approach. The even-slot policy waits
-until 6 s, independently of whether a later mission event starts a new leg.
-The radio’s chosen propagation model determines which endpoint positions it
-samples. If a vehicle moves between packet creation, transmission and arrival,
-these three times can correspond to three different positions. Record enough
-information to tell which was actually used.</p>
-<p>For a deterministic test, give the vehicle known endpoints and durations,
-then place a completion at a known time inside the dwell. Assert the resulting
-phase and position at the start and end of each leg. Run the same setup with
-no completion to exercise timeout. Add a completion at the exact timeout and
-inspect the implementation’s event priority before deciding the expected
-winner. A test that accepts either branch would hide an ordering regression.</p>
 </section>
 <section id="exercise-answer">
 <h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>A valid completion after five seconds ends the dwell at 65 s.
+<p>A valid completion after five seconds sets <code class="docutils literal notranslate"><span class="pre">sampleCompleted</span></code> and
+moves the phase timer to 65 s. The timer then ends the dwell.
 Without it, the timeout ends the dwell at 80 s. At exactly 80 s
 the order matters. In <code class="docutils literal notranslate"><span class="pre">UnderwaterMissionMobility.cc</span></code> the phase
 timer has scheduling priority +1. An ordinary priority-zero
@@ -771,6 +745,29 @@ the matching request ID during the dwell it selects the completed
 branch. A mismatched ID cannot do so. Check the selected endpoint
 as well as the timestamp, because at equality both branches can
 begin at the same time.</p>
+<p>Try one more boundary. Stop the vehicle at 64 s. The lifecycle
+handler calls <code class="docutils literal notranslate"><span class="pre">park()</span></code>, cancels the phase timer and keeps the
+vehicle at the sampling site. A completion at 65 s then finds
+the vehicle parked. Starting the module again does not restart
+the mission.</p>
+</section>
+<section id="connect-motion-to-radio-timing">
+<h2>Connect motion to radio timing<a class="headerlink" href="#connect-motion-to-radio-timing" title="Link to this heading">¶</a></h2>
+<p>Suppose the vehicle approaches the site at 1.5 m/s in a straight
+line. A report is ready at 3 s. Under the even-slot policy in
+<a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>, the radio starts at 6 s. The vehicle has
+already moved <strong>4.5 m</strong> since it took the reading. Does that
+shorten the acoustic path by 4.5 m?</p>
+<p>Only if the vehicle moves directly towards a fixed receiver.
+For a crossing track, calculate the distance between the endpoints
+at each event. Record position and mission phase at sampling,
+transmission and arrival. Check which positions the propagation
+model actually uses before attributing a delay change to motion.</p>
+<p>When adding a mission action, test it first with a responder that
+returns a completion at a known time. Repeat with no reply, a late
+reply and a wrong request ID. Check the destination and departure
+time in every case. Once these work, substitute the sensor model
+and investigate communication failures separately.</p>
 </section>
 </section>
 
@@ -834,8 +831,8 @@ begin at the same time.</p>
             <ul>
 <li><a class="reference internal" href="#">66. Modelling autonomous behaviour</a><ul>
 <li><a class="reference internal" href="#work-an-example">Work an example</a></li>
-<li><a class="reference internal" href="#connect-control-motion-and-radio-timing">Connect control, motion and radio timing</a></li>
 <li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
+<li><a class="reference internal" href="#connect-motion-to-radio-timing">Connect motion to radio timing</a></li>
 </ul>
 </li>
 </ul>
@@ -851,7 +848,7 @@ begin at the same time.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

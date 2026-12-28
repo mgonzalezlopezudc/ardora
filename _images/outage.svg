@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="295" viewBox="0 0 800 295" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" width="860" height="357" viewBox="0 0 860 357">
 <title>The transmitter restarts before the track returns</title>
+<desc>Compare the gaps in the last reported position and the prediction.</desc>
 <defs id="mm-theme-defs">
   <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#fafdff" />
@@ -56,39 +57,43 @@
   <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
     <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
   </filter>
-</defs><rect width="100%" height="100%" rx="12" fill="#f5f9fb" />
-<text x="26" y="39" text-anchor="start" fill="#12334c" font-size="16.5" font-weight="700" letter-spacing="-0.015em">The transmitter restarts before the track returns</text>
+</defs>
+<rect x="1" y="1" width="858" height="355" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">The transmitter restarts before the track returns</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare the gaps in the last reported position and the prediction.</text>
+<rect x="22" y="74" width="816" height="265" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 36)">
 <path d="M180.0 80 L180.0 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="180.0" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">60 s</text>
+<text x="180.0" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">60 s</text>
 <path d="M295.2 80 L295.2 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="295.2" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">120 s</text>
+<text x="295.2" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">120 s</text>
 <path d="M410.4 80 L410.4 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="410.4" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">180 s</text>
+<text x="410.4" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">180 s</text>
 <path d="M525.6 80 L525.6 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="525.6" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">240 s</text>
+<text x="525.6" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">240 s</text>
 <path d="M640.8 80 L640.8 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="640.8" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">300 s</text>
+<text x="640.8" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">300 s</text>
 <path d="M756.0 80 L756.0 238" stroke="#d9e7ed" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
-<text x="756.0" y="262" text-anchor="middle" fill="#435f71" font-size="15" font-weight="400">360 s</text>
-<text x="62" y="110" text-anchor="start" fill="#12334c" font-size="15" font-weight="700">Transmitter</text>
+<text x="756.0" y="262" text-anchor="middle" fill="#4b6b82" font-size="15" font-weight="400">360 s</text>
+<text x="62" y="110" text-anchor="start" fill="#103550" font-size="15" font-weight="700">Transmitter</text>
 <rect x="180.0" y="87" width="172.8" height="34" rx="0" fill="#cfede8" />
-<text x="266.4" y="110" text-anchor="middle" fill="#00756f" font-size="15" font-weight="700">On</text>
+<text x="266.4" y="110" text-anchor="middle" fill="#00776f" font-size="15" font-weight="700">On</text>
 <rect x="352.8" y="87" width="172.8" height="34" rx="0" fill="#f9e3ce" />
 <text x="439.2" y="110" text-anchor="middle" fill="#b34619" font-size="15" font-weight="700">Offline</text>
 <rect x="525.6" y="87" width="230.39999999999998" height="34" rx="0" fill="#cfede8" />
-<text x="640.8" y="110" text-anchor="middle" fill="#00756f" font-size="15" font-weight="700">On</text>
+<text x="640.8" y="110" text-anchor="middle" fill="#00776f" font-size="15" font-weight="700">On</text>
 <text x="352.8" y="75" text-anchor="middle" fill="#b34619" font-size="15" font-weight="700">150 s</text>
-<text x="525.6" y="75" text-anchor="middle" fill="#00756f" font-size="15" font-weight="700">240 s</text>
-<text x="26" y="168" text-anchor="start" fill="#12334c" font-size="15" font-weight="700">Last position</text>
+<text x="525.6" y="75" text-anchor="middle" fill="#00776f" font-size="15" font-weight="700">240 s</text>
+<text x="26" y="168" text-anchor="start" fill="#103550" font-size="15" font-weight="700">Last position</text>
 <rect x="181.92" y="153" width="201.6" height="18" rx="3" fill="url(#mm-accent-blue)" filter="url(#mm-shadow-sm)" />
 <rect x="642.72" y="153" width="113.27999999999997" height="18" rx="3" fill="url(#mm-accent-blue)" filter="url(#mm-shadow-sm)" />
 <text x="392.52" y="168" text-anchor="start" fill="#2856a1" font-size="15" font-weight="700">166 s</text>
 <text x="633.72" y="168" text-anchor="end" fill="#2856a1" font-size="15" font-weight="700">301 s</text>
-<text x="26" y="218" text-anchor="start" fill="#12334c" font-size="15" font-weight="700">Prediction</text>
-<rect x="181.92" y="203" width="192" height="18" rx="3" fill="#00756f" />
-<rect x="642.72" y="203" width="113.27999999999997" height="18" rx="3" fill="#00756f" />
-<text x="382.92" y="218" text-anchor="start" fill="#00756f" font-size="15" font-weight="700">161 s</text>
-<text x="633.72" y="218" text-anchor="end" fill="#00756f" font-size="15" font-weight="700">301 s</text>
+<text x="26" y="218" text-anchor="start" fill="#103550" font-size="15" font-weight="700">Prediction</text>
+<rect x="181.92" y="203" width="192" height="18" rx="3" fill="#00776f" />
+<rect x="642.72" y="203" width="113.27999999999997" height="18" rx="3" fill="#00776f" />
+<text x="382.92" y="218" text-anchor="start" fill="#00776f" font-size="15" font-weight="700">161 s</text>
+<text x="633.72" y="218" text-anchor="end" fill="#00776f" font-size="15" font-weight="700">301 s</text>
 <use href="#icon-cargo" transform="translate(19.5 84.5) scale(0.8125)"/>
 <defs>
 <linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
@@ -127,4 +132,5 @@
   <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8"/>
 </g>
 </defs>
+</g>
 </svg>

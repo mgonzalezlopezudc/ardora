@@ -34,6 +34,10 @@ sample can carry less data than a slow link available throughout.
 Motion and physical links
 -------------------------
 
+Start with :doc:`silentline/doc/index`. Send two packets across nine
+listening stations. Can you move a collision 300 m east by changing
+only one transmitter’s clock?
+
 Follow a temperature reading from a submerged sensor to shore. In
 :doc:`coruna/doc/index`, the closest reading takes the longest to arrive.
 In :doc:`coruna/doc/collection`, two stations share a receiver. Compare
@@ -46,6 +50,7 @@ ray-tracing channels and optical links.
 .. toctree::
    :maxdepth: 1
 
+   silentline/doc/index
    ../underwatermobility/doc/index
    coruna/doc/index
    coruna/doc/collection

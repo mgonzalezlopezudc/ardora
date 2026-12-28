@@ -7,9 +7,11 @@
    :alt: A direct sound path and a longer surface reflection connect two underwater instruments.
 
 A transmitter can send one pulse while a hydrophone hears several
-arrivals. Different path lengths produce different delays. The delays
-and relative amplitudes also shape the frequency response seen by a
-modem.
+arrivals. In :doc:`Chapter 13 <water-column>` the speed of sound
+varied with depth, bending the path by refraction. Here we hold
+the speed constant and add a single reflection. How far behind
+the direct pulse will the echo arrive? Will it make the received
+signal stronger at every frequency?
 
 One pulse, two paths
 --------------------
@@ -65,8 +67,12 @@ this example.
    can help one part of a modem's band and hurt another.
 
 For this sketch, give the echo half the direct pressure amplitude
-and invert its sign at the surface. Relative to the direct wave, the
-received power is
+and invert its sign at the surface. Air offers much less resistance
+to acoustic motion than water. In the ideal limit the sound pressure
+at the surface vanishes, so the reflected pressure there must cancel
+the incident pressure. At the hydrophone the extra travel introduces
+another phase change. Relative to the direct wave, the received
+power is
 
 .. math::
 
@@ -82,9 +88,11 @@ Try moving both instruments deeper in the :ref:`echo experiment
 before touching the slider.
 
 
-At 20 m depth the longer reflected path increases the excess delay,
-so the minima move closer together. Their spacing falls to about
-286 Hz. Turn the reflected amplitude down to zero. The geometric delay
+At 20 m depth the mirror source is 40 m above the receiver. The
+reflected path grows to about 155.24 m, while the direct path
+stays at 150 m. The excess delay increases to 3.49 ms, so the
+spacing of the minima falls to about **286 Hz**.
+Turn the reflected amplitude down to zero. The geometric delay
 survives, but you can no longer infer it from a ripple in received power.
 
 .. raw:: html
@@ -101,4 +109,4 @@ change these values during a packet. Compare the direct and surface
 paths in the :doc:`BELLHOP exercise
 </showcases/underwater/bellhop/doc/index>`. The replay summarizes
 arrivals and does not synthesize an equalized modem waveform. Next,
-calculate the competing energy in :doc:`ocean-noise`.
+calculate the competing energy in :doc:`Chapter 16 <ocean-noise>`.

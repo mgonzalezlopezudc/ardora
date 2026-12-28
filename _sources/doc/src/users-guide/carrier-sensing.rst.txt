@@ -68,11 +68,17 @@ periodic pair would hide the repeated collisions. Before using the
 :ref:`access calculator <maritime-explorer-mac>`, decide whether
 the senders in your experiment actually choose independent times.
 
-Set five competing sources to 0.08 attempts per second each.
+Set five competing sources to 0.08 attempts per second each and
+the range to 300 m. The calculator's rate is **per node**, so
+the combined rate is 5 × 0.08 = 0.4 attempts per second.
 At 2 kbit/s, 100 bytes occupy 400 ms in this calculation. Check the
-overlap probability, then double the rate. Which time stays fixed?
-Compare the propagation delay with the guard interval. The reservation
-and pilot outputs refer to the alternatives in :doc:`scheduled-access`.
+overlap probability, then double the **bitrate** to 4 kbit/s while
+keeping the attempt rate fixed. The burst now lasts 200 ms.
+The overlap probability falls from **27.4% to 14.8%**, but sound
+still takes **200 ms** to reach the other sensor. A whole burst
+can now leave before the other sensor hears its first bit.
+The pilot warning at 300 m concerns a different access method
+in :doc:`Chapter 23 <scheduled-access>`.
 
 .. raw:: html
    :file: ../instruments/mac.html
@@ -81,10 +87,12 @@ A controlled comparison
 -----------------------
 
 In ``showcases/acousticnetwork/schedule.ini`` A and B are 300 m apart
-with a buoy midway. In the baseline ``Sense`` configuration A starts
-at 1.300 s. Its leading edge reaches B at 1.500 s. B's report is ready
-at 1.600 s, so B hears A and starts at 2.480 s. The buoy receives all
-four reports. What changes if B is ready at 1.400 s?
+with a buoy midway. In the baseline ``Sense`` configuration A has a
+report ready at 1 s. Its MAC draws three 100 ms backoff slots and
+starts transmitting at 1.300 s. The leading edge reaches B at 1.500 s.
+B's report is ready at 1.600 s, so B hears A and starts at 2.480 s.
+The buoy receives all four reports. What changes if B is ready at
+1.400 s?
 
 Run the following pair from ``showcases/acousticnetwork`` with an
 activated release build. Each output directory is independent.
@@ -98,14 +106,20 @@ activated release build. Each output directory is independent.
        '--*.sensorB.app[0].startTime=1.4s' \
        --cmdenv-express-mode=false --result-dir="$results/early" >"$results/early.log" 2>&1
    grep -B1 'Transmission started:' "$results"/*.log
+   grep 'backoff period' "$results/early.log"
    grep -F 'sink.app[0] packetReceived:count ' "$results"/*/*.sca
 
 In the early run B starts at 1.400 s, before A's sound reaches it.
 The first two arrivals overlap for 880 ms and two of four reports reach
-the buoy. The baseline delivers four. The second pair survives in the
-early run, so a first collision does not imply that every later pair
-collides. If counts differ, inspect both actual start times and the
-arrival intervals before attributing the result to sensing.
+the buoy. The baseline delivers four.
+
+Why does the second pair survive in the early run? The applications
+keep their five-second period, but the MACs draw new backoffs. A starts
+at 6.300 s. B has a report ready at 6.400 s and draws three slots.
+After just one slot, A's signal reaches B at 6.500 s. B freezes the
+countdown until the signal ends at 7.480 s, waits the remaining
+200 ms and transmits at **7.680 s**. Only the application schedule
+repeats exactly.
 
 The baseline and early runs change only B's report time. Comparing
 ``Sense`` with ``Immediate`` also changes the frame overhead in this
@@ -130,6 +144,6 @@ Exercises and sources
    may repeat even at low load. Every pair of arrival intervals shifts by
    the same period.
 
-:doc:`sharing` derives the travel times. The packet-level limitations are
-in :doc:`reception`. Continue with :doc:`scheduled-access` to compare
+:doc:`Chapter 21 <sharing>` derives the travel times. The packet-level limitations are
+in :doc:`Chapter 5 <reception>`. Continue with :doc:`Chapter 23 <scheduled-access>` to compare
 contention with reserved time.

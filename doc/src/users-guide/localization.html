@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -704,8 +709,8 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/localization.webp"><img alt="An underwater vehicle hovers among four acoustic reference stations at different heights." class="chapter-art" src="../../../_images/localization.webp" style="width: 100%;" />
 </a>
 <p>Each measured range constrains a vehicle to a sphere around a surveyed
-anchor. With multiple anchors, the position estimate is a point that best
-agrees with the spheres. Measurement errors generally prevent a perfect
+anchor. With multiple anchors, look for a common intersection of
+the spheres. Measurement errors generally prevent a perfect
 intersection. This geometric method is called <strong>trilateration</strong>. An
 excellent fit can still leave the position uncertain. The arrangement
 of the anchors matters too.</p>
@@ -720,9 +725,10 @@ the position satisfies</p>
 <div class="math notranslate nohighlight">
 \[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N, \quad N \ge 4.\]</div>
 </div>
-<p>Why use four noncoplanar anchors? A point and its reflection across
-the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. This assumes
+<p>Why use four noncoplanar anchors? A point off the plane of three
+noncollinear anchors and its reflection across that plane have the
+same ranges to all three. A fourth anchor outside that plane
+distinguishes the two positions. This assumes
 the anchor coordinates and ranges are known. With noisy measurements,
 look for a best fit. If the vehicle moves between replies, the ranges may
 describe different positions. Test the geometry first, then introduce motion.</p>
@@ -737,9 +743,9 @@ It cannot by itself tell you how tightly the geometry constrains it.</p>
 <a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Two-way acoustic ranging with turnaround subtraction (left) and the 3D
-geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
-ambiguity left by three anchors (right).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Cover anchor D on the right. From A, B and C the vehicle and its
+mirror image are equally far away. Uncover D. Which position is
+closer to it? Only the upper one agrees with the short amber range.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="connecting-a-ranging-system-in-ardora">
@@ -793,7 +799,24 @@ same coordinate frame to <a class="reference external" href="../../../ned/ardora
 <span class="na">*.requester.estimator.maxRangeResidual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.1m</span>
 </pre></div>
 </div>
-<p>Two settings control which measurements the estimator can use.</p>
+<p>The estimator squares each range equation and subtracts the first
+from the others. The squared position terms cancel, leaving linear
+equations in x, y and z. It needs at least four usable ranges and
+three independent coordinate constraints. It then checks the
+distances from the resulting position to the anchors.</p>
+<p>Try a vehicle at (1, 1, 1) m in this tank. Its squared distances
+to <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> are 3 and 11 m². Subtract the first equation
+from the second. The y and z terms cancel because both anchors
+have the same y and z coordinates. With coordinates in metres,
+that leaves</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[(x-4)^2 - x^2 = 11-3, \qquad 16 - 8x = 8.\]</div>
+</div>
+<p>This recovers <strong>x = 1 m</strong>. The distances to <code class="docutils literal notranslate"><span class="pre">c</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code> give
+y and z in the same way. Other layouts can mix all three
+coordinates in each equation. Two further checks determine whether
+the estimator can use the result.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">maxObservationAge</span></code> limits the age of each range. In this example,
 a range older than 5.5 s can no longer contribute to the solution.</p></li>
@@ -883,11 +906,18 @@ so the extra deliveries don’t look like evidence of better navigation.</p>
 lines tell the forwarder to read depth from the adapter in the
 <code class="docutils literal notranslate"><span class="pre">tank</span></code> frame. When the estimate becomes unavailable, the forwarder
 cannot fall back to a configured depth.</p>
-<p>In run 0, reading 0 reaches the relay before the first fix at 2.562 s.
-At 5.743 s a request times out. The estimator immediately replaces
+<p>In run 0, reading 0 leaves at 2.430 s. Add 50 ms for its frame
+and 20 ms for the 30 m path. The relay has the reading at <strong>2.500 s</strong>,
+about 62 ms before the fourth reply completes the first fix.
+Reading 1 reaches the relay at 4.500 s, while the fix is valid.
+Its 30 m of apparent progress gives a <a class="reference internal" href="relay-timing.html"><span class="doc">DBR hold</span></a>
+of 0.800 s. The relay forwards at 5.300 s and the sink receives
+the reading at 5.370 s.</p>
+<p>At 5.743 s a request times out. The estimator immediately replaces
 the earlier range for that anchor with an invalid measurement.
 It does not wait for the old range to reach the 5 s age limit.
-The relay has no usable fix until 8.215 s, so it misses reading 2. See the
+The relay has no usable fix when reading 2 arrives at 6.500 s.
+It regains a fix at 8.215 s, in time for reading 3 at 8.500 s. See the
 <a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">ranging trace</span></a> to follow
 the timeout and recovery on separate data and ranging channels.</p>
 </section>
@@ -919,7 +949,7 @@ interpreting the larger count as better localization.</p></li>
 </ol>
 <p>The showcase supplies its configurations and recorded trace. The estimator
 uses the configured anchor survey and a residual test, so an accepted fix
-remains conditional on those inputs. Continue to <a class="reference internal" href="fusion.html"><span class="doc">32. Dead reckoning and sensor fusion</span></a> to account
+remains conditional on those inputs. Continue to <a class="reference internal" href="fusion.html"><span class="doc">Chapter 32</span></a> to account
 for motion between replies.</p>
 </section>
 </section>
@@ -1006,7 +1036,7 @@ for motion between replies.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

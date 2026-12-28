@@ -16,10 +16,10 @@ the instrument reads 16 °C again. Should it transmit?
 * In ``Lost``, the station reports every sample. The 11 s reading
   reaches the buoy at 11.2932 s.
 
-The buoy sees the same loss at 10 s in both cases. What happens next
-depends on what the instrument remembers. The front and the straight
-line of stations are synthetic. Think of them as a way to test a
-reporting policy before considering a real site off A Coruña.
+In both cases the buoy's gateway deliberately discards the report
+sampled at 10 s. This isolates what the instrument does after a
+loss. The front and the line of stations are synthetic. They let
+us test the reporting policy before considering a site off A Coruña.
 
 .. figure:: ../../../showcases/livingocean/media/lost.png
    :width: 85%
@@ -28,15 +28,16 @@ reporting policy before considering a real site off A Coruña.
    The periodic-reporting scenario displays the source and buoy states.
    Acquisition and reception are distinct events.
 
-Design the meaning of freshness
--------------------------------
+What does the buoy know at 12 s?
+--------------------------------
 
 At 12 s in ``Lost``, the newest reading from station 1 is **1 s old**.
 It spent 0.2932 s in transit and another 0.7068 s on display.
 Measure age from acquisition to the instant someone consults the
 display. Measuring only the time in transit misses the second interval.
 
-In ``Missed`` the buoy has no confirmation of the rise. The instrument
+In ``Missed`` the buoy still has the 12 °C sample taken at 0 s.
+At 12 s that reading is **12 s old** and **4 °C too low**. The instrument
 has no acknowledgement to tell it to try again. Taking more samples
 of the same warm water leaves the two views just as far apart.
 
@@ -57,14 +58,22 @@ From an activated, built checkout run the comparison in fresh storage::
    cd showcases/livingocean
    results=$(mktemp -d); echo "$results"
    for cfg in Lost Missed; do
-       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results/$cfg"
    done
 
-Follow timestamps and generated versus received records. The fuller
-checker and documented comparison are in ``showcases/livingocean/README.md``.
-The front and radio conditions are controlled inputs. This demonstrates a
-failure mechanism rather than its field frequency. See also
-:doc:`/doc/src/users-guide/freshness` for the difference between delivery and age.
+Open ``Lost/observations.csv`` and ``Missed/observations.csv`` under
+the printed directory. Station 1 is ``sensor[0]`` with source ID 1.
+In each file find the ``sent,1,10`` row. The 10 is the sending time
+in seconds. The report sequence is 10 in ``Lost`` but only 1 in
+``Missed``, where the source skipped nine unchanged samples.
+Search within each file for that row's ``recordHex`` value.
+No matching ``ingress0`` row appears at the buoy.
+Repeat for ``sent,1,11``. Only ``Lost`` has this row. Its matching
+``ingress0`` marks buoy acceptance and ``received`` marks shore receipt.
+
+The checker in ``showcases/livingocean/README.md`` also compares
+the two policies against the known temperature field. See also
+:doc:`Chapter 43 </doc/src/users-guide/freshness>` for the difference between delivery and age.
 
 Watch the missed observation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,8 +104,10 @@ can the change go unnoticed at the buoy?
 
 **Check your reasoning.** Allow S seconds to detect the change,
 T to send the refresh and D for delivery. The bound is S + T + D
-from the physical change, or T + D from the lost report. A second
-loss invalidates this bound.
+from the physical change, or T + D from the lost report. In ``Lost``
+the change coincides with sampling, so the first delay is zero.
+The buoy waits 1 + 0.2932 = **1.2932 s**. In ``Missed`` there is
+no guaranteed refresh. A second loss would also invalidate the bound.
 
 Use the :doc:`freshness study </showcases/maritimegateway/freshness/doc/index>`
 to test whether a faster shore link would change your decision.

@@ -22,7 +22,7 @@ for all 100 packets, add 20 with no attempt, 16 failed attempts and
 How the receiver makes one decision
 -----------------------------------
 
-The ``SlottedAloha`` example in :doc:`61` uses the threshold
+The ``SlottedAloha`` example in :doc:`Chapter 61 <61>` uses the threshold
 receiver :ned:`AcousticReceiver`. To study a probability of error
 we need a different experiment. The following one uses
 :ned:`AcousticPerRadio` and :ned:`AcousticPerMedium`, with a
@@ -34,9 +34,12 @@ it checks the payload size, bit rate and SNIR statistic against the
 profile. During reception it also checks frame length, frequency
 band and phase durations.
 
-For a compatible attempt, a PER of zero means success and a PER
-of one means failure. Between those limits the receiver draws one
-random outcome. Only the paired medium can request that decision.
+Follow ``AcousticPerReceiver::commitDecision``. The receiver first
+checks whether reception is possible and attempted. Only attempts
+enter the PER counters. PER zero always succeeds and PER one
+always fails. For an intermediate PER the receiver draws once
+from RNG 0. A draw below the predicted PER gives a failure.
+Only the paired medium can request that decision.
 A second observer cannot give the same packet another chance.
 
 Check a known probability first
@@ -80,7 +83,7 @@ Follow a decision through an experiment
 Now return to the single-sender access example. Its radio
 starts at 6 s under the even-slot policy, and the sink receives
 one report. To test interference, add a second sender as in
-:doc:`70`. Calculate both arrival intervals **at the sink**.
+:doc:`Chapter 70 <70>`. Calculate both arrival intervals **at the sink**.
 Different travel times can separate frames that started together.
 
 If the arrivals overlap, check the power and interference at

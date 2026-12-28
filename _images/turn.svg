@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" fill="#103550" font-size="11">
-  <title>From local AIS reception to a change in course</title>
-  <defs id="mm-theme-defs">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" fill="#103550" font-size="11" width="940" height="528" viewBox="0 0 940 528">
+<title>From local AIS reception to a change in course</title>
+<desc>Follow vessel v1 on the left. The times on the right show when each station hears a report.</desc>
+<defs id="mm-theme-defs">
   <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#fafdff" />
     <stop offset="100%" stop-color="#ebf3f9" />
@@ -69,8 +70,13 @@
     <stop offset="0%" stop-color="#ffffff" />
     <stop offset="100%" stop-color="#c9dae8" />
   </linearGradient>
-</defs><rect width="880" height="420" rx="16" fill="#eff6fa" />
-  <rect x="14" y="14" width="371" height="392" rx="12" fill="#d7edf3" />
+</defs>
+<rect x="1" y="1" width="938" height="526" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">From local AIS reception to a change in course</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Follow vessel v1 on the left. The times on the right show when each station hears a report.</text>
+<rect x="22" y="74" width="896" height="436" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
+<rect x="14" y="14" width="371" height="392" rx="12" fill="#d7edf3" />
   <text x="40" y="50" font-size="13.5" font-weight="bold" letter-spacing="-0.015em">Tracks over 150 s</text>
   <path d="M66 98h91.5v267" stroke="#006d69" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round" />
   <path d="M66 248h225" stroke="#3158a1" stroke-width="5" stroke-dasharray="10 5" stroke-linecap="round" stroke-linejoin="round" />
@@ -81,14 +87,14 @@
   <text x="177" y="126">61 m east</text>
   <text x="177" y="374" fill="#006d69">178 m south</text>
   <text x="191" y="286" fill="#3158a1">150 m east</text>
-  <g transform="rotate(90 158 365)"><g transform="translate(158 365) scale(1.35) translate(-20 -20)" filter="url(#mm-icon-shadow)"><g id="icon-cargo" transform="translate(-2 -2) scale(0.9167)">
+  <g transform="rotate(90 158 365)"><g transform="translate(158 365) scale(1.35) translate(-20 -20)" filter="url(#mm-icon-shadow)"><g transform="translate(-2 -2) scale(0.9167)">
   <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" />
   <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" />
-  
+
   <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" />
   <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" />
   <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" />
-  
+
   <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
   <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
   <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
@@ -98,7 +104,7 @@
   <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
   <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
   <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" />
-  
+
   <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" />
   <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" />
 </g>
@@ -106,11 +112,11 @@
   <g transform="translate(291 248) scale(1.35) translate(-20 -20)" filter="url(#mm-icon-shadow)"><g id="icon-cargo" transform="translate(-2 -2) scale(0.9167)">
   <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" />
   <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" />
-  
+
   <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" />
   <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" />
   <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" />
-  
+
   <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
   <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
   <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
@@ -120,7 +126,7 @@
   <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
   <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
   <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" />
-  
+
   <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" />
   <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" />
 </g>
@@ -136,4 +142,5 @@
   <text x="468" y="143">v1 receives a position from the source.</text>
   <text x="468" y="252">The controller turns v1 south.</text>
   <text x="468" y="363">Shore receives v1’s new course.</text>
+</g>
 </svg>

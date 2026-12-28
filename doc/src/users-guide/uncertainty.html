@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -710,7 +715,7 @@ stand between these observations and that promise.</p>
 <section id="how-much-does-the-start-time-matter">
 <h2>How much does the start time matter?<a class="headerlink" href="#how-much-does-the-start-time-matter" title="Link to this heading">¶</a></h2>
 <p>Recover the five differences in <code class="docutils literal notranslate"><span class="pre">paired.json</span></code> from
-<a class="reference internal" href="controlled-experiments.html"><span class="doc">46. Designing controlled simulation experiments</span></a>. If you have only the totals, try to
+<a class="reference internal" href="controlled-experiments.html"><span class="doc">Chapter 46</span></a>. If you have only the totals, try to
 reconstruct the individual outcomes. Could every ALOHA run have lost
 12 packets? That would also account for 60 losses. It would tell a
 very different story about how the choice of start time affects
@@ -759,7 +764,7 @@ to start on the minute after a common wake-up. A listening sensor
 may hear silence because its neighbour’s transmission is still
 travelling. Five hundred random starts drawn from the old distribution
 would still represent the wrong workload.</p>
-<p>Return to the two <code class="docutils literal notranslate"><span class="pre">Sense</span></code> runs in <a class="reference internal" href="carrier-sensing.html"><span class="doc">22. Random access and carrier sensing</span></a>. B has
+<p>Return to the two <code class="docutils literal notranslate"><span class="pre">Sense</span></code> runs in <a class="reference internal" href="carrier-sensing.html"><span class="doc">Chapter 22</span></a>. B has
 a report ready at 1.4 s in one run and 1.6 s in the other. A’s
 signal reaches B at 1.5 s. Compare actual transmission times and
 buoy deliveries on either side of that boundary. Treat this as a separate experiment. It
@@ -795,7 +800,7 @@ still tell us nothing about the energy needed to listen.</p>
 <p>For each conclusion, name the evidence that could change it. More
 independent pairs address sampling variation. Instrument logs address
 the workload. A comparison with drift enabled addresses a missing
-mechanism. Bring all three questions to <a class="reference internal" href="monitoring-mission.html"><span class="doc">49. A complete maritime monitoring mission</span></a>,
+mechanism. Bring all three questions to <a class="reference internal" href="monitoring-mission.html"><span class="doc">Chapter 49</span></a>,
 where you will have just one matched pair and a decision to defend.</p>
 <p>Before presenting the interval, check the <a class="reference internal" href="../researchers-guide/reporting.html"><span class="doc">reporting guide</span></a> for the inputs another group will need.</p>
 </section>
@@ -880,7 +885,7 @@ where you will have just one matched pair and a decision to defend.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -734,9 +739,9 @@ modem is ten times slower and the buoy six times farther away.</p>
 </a>
 <figcaption>
 <p><span class="caption-text">Transmission time vs. propagation delay for a 72-byte UDP report over 150 m
-of water at 1,500 m/s. Both the leading and trailing edges shift by 100 ms,
-meaning a half-duplex sensor finishes transmitting before the buoy has
-finished receiving.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+of water at 1,500 m/s. Both edges shift by 100 ms. At 2.180 s the
+sensor has finished sending, but the last 100 bits are still in
+the water.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -761,9 +766,9 @@ changing how sound propagates between them.</p>
 <a class="reference internal image-reference" href="../../../_images/acoustic-optical-scenario.svg"><img alt="Three physical link scenarios: a 150 m seabed-to-buoy acoustic path, a 10 m aligned blue-green optical beam with 20 degree half-angle, and a moving AUV experiencing sound-speed profiles, ocean currents, and Doppler shift." src="../../../_images/acoustic-optical-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Start with the vertical acoustic path in A. In B the vehicle
-approaches within 10 m of the sensor. In C the vehicle changes
-depth and speed. Only the first two links have fixed geometry.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Start with the vertical acoustic path in A. Panel B previews the
+fixed 10 m optical link in <a class="reference internal" href="optical.html"><span class="doc">Chapter 18</span></a>. Panel C
+adds motion and the depth-dependent effects from <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -794,9 +799,27 @@ The last three belong to the medium.</p>
 </pre></div>
 </div>
 <p>Run 1 uses 21 bytes for the MAC header and frame check sequence
-together. Two fewer bytes save 16 ms. Listening before transmitting
-can cost much more than that. Measure how long a packet waits to
-start separately from its time on the channel.</p>
+together. Two fewer bytes save 16 ms. Does the packet arrive earlier?
+From <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>, compare the radio starts and the
+packet events at the sink.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>run<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>PointToPoint<span class="w"> </span>-r<span class="w"> </span><span class="s2">"</span><span class="nv">$run</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$run</span><span class="s2">"</span><span class="w"> </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s1">'--cmdenv-log-prefix=[%t|%d] '</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$run</span><span class="s2">.log"</span>
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'backoff period set|Transmission started:|Event.*UdpBasicAppData.*sink.app'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$run</span><span class="s2">.log"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>In run 0 the sensor transmits at 1 s and the sink receives at
+2.280 s. In run 1 the MAC draws a random backoff of three 100 ms
+slots even though no other host is sending. The frame starts at
+1.300 s and arrives at 1.300 + 1.164 + 0.100 = <strong>2.564 s</strong>.
+The 300 ms wait outweighs the 16 ms saving. A different backoff
+draw could change the comparison.</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span></code> at <code class="docutils literal notranslate"><span class="pre">sink.app[0]</span></code>. Both runs record
+one packet. In these runs the <code class="docutils literal notranslate"><span class="pre">endToEndDelay:histogram</span></code> at the
+same sink has zero samples, so use the event times for this check.</p>
 <p>If you reduce the bit rate or increase the payload, check that
 <code class="docutils literal notranslate"><span class="pre">mediumLimitCache.maxTransmissionDuration</span></code> still covers the
 longest frame.</p>
@@ -931,7 +954,7 @@ preamble. The range is 300 m and sound speed is 1,500 m/s. When does
 its last bit arrive? The frame occupies 2.2 s and its propagation delay
 is 0.2 s. The last bit arrives at 4.4 s. This assumes a constant delay
 across the frame and no access wait. Next, compare light in
-<a class="reference internal" href="optical.html"><span class="doc">18. Underwater optical communications</span></a>.</p>
+<a class="reference internal" href="optical.html"><span class="doc">Chapter 18</span></a>.</p>
 </section>
 <section id="which-part-of-the-link-needs-a-closer-look">
 <h2>Which part of the link needs a closer look?<a class="headerlink" href="#which-part-of-the-link-needs-a-closer-look" title="Link to this heading">¶</a></h2>
@@ -1028,7 +1051,7 @@ across the frame and no access wait. Next, compare light in
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

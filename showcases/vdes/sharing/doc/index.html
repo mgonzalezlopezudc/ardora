@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../../../maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="../../index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="../../coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -748,7 +753,7 @@ satellite has to wait to learn of that success. Compare the time
 when the ship receives the last byte with the time when the
 satellite receives confirmation.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/reply-opportunity.svg"><img alt="Ship 1 receives data at 127.992 s but its reply at 136.133 s would fall inside the terrestrial grant. It replies at 155.333 s." src="../../../../_images/reply-opportunity.svg" style="width: 693px;" />
+<a class="reference internal image-reference" href="../../../../_images/reply-opportunity.svg"><img alt="Ship 1 receives data at 127.992 s but its reply at 136.133 s would fall inside the terrestrial grant. It replies at 155.333 s." src="../../../../_images/reply-opportunity.svg" style="width: 847px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read the clock at ship 1 in <code class="docutils literal notranslate"><span class="pre">SharedChannelsWithAllocation</span></code>, run 1. The grant
@@ -864,7 +869,8 @@ pair-C runs, ship 1 receives the payload at the exact same instant (127.992 s);
 the 19.2 s shift in sender confirmation comes solely from deferring the
 conflicting uplink acknowledgment.</p>
 <figure class="align-default" id="id4">
-<img alt="Pair A confirms in 96.261 seconds. Pair C confirms in 36.261 seconds without a terrestrial grant and in 55.461 seconds with the grant." src="../../../../_images/downlink-latency.png" />
+<a class="reference internal image-reference" href="../../../../_images/downlink-latency.svg"><img alt="Pair A confirms in 96.261 seconds. Pair C confirms in 36.261 seconds without a terrestrial grant and in 55.461 seconds with the grant." src="../../../../_images/downlink-latency.svg" style="width: 930px;" />
+</a>
 <figcaption>
 <p><span class="caption-text">Time from downlink submission to complete delivery at ship 1 and
 confirmation at the satellite. The overlapping grant adds 19.2 s to
@@ -872,7 +878,8 @@ confirmation with pair C.</span><a class="headerlink" href="#id4" title="Link to
 </figcaption>
 </figure>
 <figure class="align-default" id="id5">
-<img alt="Two pair-C timelines showing the terrestrial grant and later satellite acknowledgment." src="../../../../_images/shared-acknowledgment.png" />
+<a class="reference internal image-reference" href="../../../../_images/shared-acknowledgment.svg"><img alt="Two pair-C timelines showing the terrestrial grant and later satellite acknowledgment." src="../../../../_images/shared-acknowledgment.svg" style="width: 940px;" />
+</a>
 <figcaption>
 <p><span class="caption-text">Selected RF starts from the debug traces, with the first shared
 acknowledgment opportunity marked in both runs.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
@@ -960,7 +967,7 @@ acknowledgment opportunity marked in both runs.</span><a class="headerlink" href
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -77,7 +77,9 @@ reach the buoy **first**.
   start.
 * **Send B at 400 ms.** The transmitters take turns with no gap.
   The buoy hears both signals from 440 to 560 ms. How much more
-  time must B allow? Try 520 ms.
+  time must B allow? At a start time of **520 ms**, B's first bit
+  arrives at 560 ms, just as A's last bit arrives. The extra 120 ms
+  compensates for B's shorter path.
 
 The exercise shifts whole frames at a constant sound speed. Moving
 the buoy also changes received powers in a real link. Here we only
@@ -123,12 +125,14 @@ Exercises and next step
 2. Repeat with the second sender starting at 1.6 s. The arrivals touch
    at 1.7 s but do not overlap in this ideal timing calculation. Power,
    multipath and receiver recovery may impose further constraints.
-3. Move the receiver in the interactive diagram above and verify the
-   order of the two arrivals before deciding which packet survives.
+3. Keep B's start at 100 ms and move the buoy from 240 m back to
+   the midpoint. A now arrives first by 100 ms. The diagram shows
+   **300 ms of overlap**. You still need a receiver model to decide
+   which packet survives.
 
 The :doc:`acoustic channel chapter <channel-models>` explains the
 propagation and receiver assumptions. Continue with
-:doc:`carrier-sensing` to decide what a sender can learn in time to act.
+:doc:`Chapter 22 <carrier-sensing>` to decide what a sender can learn in time to act.
 
 How can the senders avoid a collision?
 --------------------------------------

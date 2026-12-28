@@ -16,7 +16,7 @@ var searchData=
   ['heartbeatsignal_13',['heartbeatSignal',['../classinet_1_1CooperativeFleetFormationApp.html#a00e8ed18b5550342910a3e33a9777fe7',1,'inet::CooperativeFleetFormationApp']]],
   ['heartbeattimer_14',['heartbeatTimer',['../classinet_1_1CooperativeFleetFormationApp.html#a7a480498deef1d3725ae1c1c19fb30c6',1,'inet::CooperativeFleetFormationApp']]],
   ['heaveamplitude_15',['heaveAmplitude',['../classinet_1_1OceanCurrentMobility.html#a07934ca45a6088c0137d2590e7e5a5f1',1,'inet::OceanCurrentMobility']]],
-  ['high_16',['high',['../structobv_1_1Shore.html#ab4465b77ca56e293545534cdf1aeff65',1,'obv::Shore::high'],['../structobvi_1_1Shore.html#a1bd06ef74e82e56e54e96baaf440142d',1,'obvi::Shore::high']]],
+  ['high_16',['high',['../structobv_1_1Shore.html#ab4465b77ca56e293545534cdf1aeff65',1,'obv::Shore::high'],['../structobvi_1_1Shore.html#a1bd06ef74e82e56e54e96baaf440142d',1,'obvi::Shore::high'],['../structobviii_1_1Reading.html#a01e0ec4f8b2e791b93a670808b948818',1,'obviii::Reading::high']]],
   ['highdb_17',['highDb',['../structinet_1_1physicallayer_1_1CoastalTrackPathLoss_1_1Sample.html#ae0dfeb960f374a40401dbd93d75af5b9',1,'inet::physicallayer::CoastalTrackPathLoss::Sample']]],
   ['highfrequencyhz_18',['highFrequencyHz',['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#ab42641850b0862386f3b8e6a60a6a4d6',1,'inet::physicallayer::AcousticChannelData::Dataset']]],
   ['highhz_19',['highHz',['../classinet_1_1physicallayer_1_1CoastalTrackPathLoss.html#a6a571049a9b0e7594297a5f909d56ed1',1,'inet::physicallayer::CoastalTrackPathLoss']]],

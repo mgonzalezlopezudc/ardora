@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -708,8 +713,8 @@ home with 18.410 J. Where did the other 59.590 J go?</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">EnergyMission</span></code> the battery powers propulsion, the radio and
 the <strong>hotel load</strong>, the equipment that keeps the vehicle running
 even when it is stationary. Charging supplies 8 W for 6 s. The
-vehicle continues drawing power after it gets home, so its final
-reading is only 16.624 J. Always attach a time to a battery reading.</p>
+vehicle continues drawing power after it gets home, so the energy
+remaining at 40 s falls to 16.624 J. Always attach a time to a battery reading.</p>
 <p>Predict how the mission changes if the vehicle skips the dock.
 The controller that ignores its energy budget runs out of charge
 with 30 J initially. In a separate run, starting with 70 J lets
@@ -740,7 +745,7 @@ that much. Then check whether the vehicle can reach the berth
 and wait for its turn on its initial charge.</p>
 <p>A reservation alone supplies no energy. The dock confirms arrival
 before charging starts. Compare the lost confirmation in
-<a class="reference internal" href="../users-guide/docking.html"><span class="doc">36. Energy management, rendezvous and docking</span></a> with the successful detour here.</p>
+<a class="reference internal" href="../users-guide/docking.html"><span class="doc">Chapter 36</span></a> with the successful detour here.</p>
 <p>The autonomous observatory includes a separate charging sensitivity based
 on selected points digitized from a published tank experiment. Its model
 uses a constant operating point and omits alignment, charging taper and
@@ -759,22 +764,32 @@ for cfg in EnergyMissionUnaware EnergyMission EnergyMissionSufficient; do
 done
 </pre></div>
 </div>
-<p>Follow the battery, request, confirmation and release events. See
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation/doc/energy-shared-dock.rst</span></code> for the
-checker and assumptions. This is an implemented controller with a
-specified charging rate, not a qualification of connectors, alignment,
-cell chemistry or charging safety in seawater.</p>
+<p>The last battery sample in <code class="docutils literal notranslate"><span class="pre">EnergyMission</span></code> shows <strong>17 J</strong> at
+38.496 s. Account for the remaining 1.504 s at 0.25 W. The vehicle
+draws another 0.376 J, which explains the 16.624 J in the chart.
+The <a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html"><span class="doc">shared dock study</span></a>
+shows how to check the balance and trace the reservation messages.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
 <p>If a vehicle must travel 40 m at 2 m/s with a total 2.35 W load,
 calculate travel energy. Add an 8 J reserve and 25 J margin. What other
 loads or uncertainty might change this target?</p>
-<p><strong>Check your reasoning.</strong> Travel takes 20 s and consumes 47 J. Adding 8 J reserve and 25 J
-margin gives 80 J. Currents, maneuvering, waiting for the berth and
+<p><strong>Check your reasoning.</strong> Travel takes 20 s and consumes 47 J. Adding 8 J reserve and
+25 J margin gives 80 J. Currents, maneuvering, waiting for the berth and
 charging losses can change the requirement.</p>
-<p>Reconstruct the waiting vehicle’s energy budget in the
-<a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html"><span class="doc">shared dock study</span></a>.</p>
+</section>
+<section id="who-pays-for-priority">
+<h2>Who pays for priority?<a class="headerlink" href="#who-pays-for-priority" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">SharedDockFifo</span></code> and <code class="docutils literal notranslate"><span class="pre">SharedDockPriority</span></code> in the same INI
+file. Read <code class="docutils literal notranslate"><span class="pre">reservationWait:vector</span></code> at <code class="docutils literal notranslate"><span class="pre">dock.app[0]</span></code> in service
+order. The order changes from 0, 1, 2 to 0, 2, 1. Vehicle 2’s wait
+falls from 23.741 to 10.870 s. Whose wait increases?</p>
+<p>Vehicle 1 now waits 28.030 s instead of 11.871 s. At the 0.25 W
+idle load from the earlier mission, those extra 16.159 s would
+cost <strong>4.04 J</strong>. This is a planning estimate. The two queue
+configurations specify a different hotel load of 0.1 W and
+measure the wait from request arrival to grant at the dock.</p>
 </section>
 </section>
 
@@ -840,6 +855,7 @@ charging losses can change the requirement.</p>
 <li><a class="reference internal" href="#budget-the-whole-mission">Budget the whole mission</a></li>
 <li><a class="reference internal" href="#experiment">Experiment</a></li>
 <li><a class="reference internal" href="#test-the-design">Test the design</a></li>
+<li><a class="reference internal" href="#who-pays-for-priority">Who pays for priority?</a></li>
 </ul>
 </li>
 </ul>
@@ -855,7 +871,7 @@ charging losses can change the requirement.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

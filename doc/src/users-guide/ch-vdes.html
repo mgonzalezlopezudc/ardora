@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -711,7 +716,7 @@ that can share a transmitter. During a satellite pass, how much time does
 the ship actually get to send data? Check the channel assignments in
 ARDORA, then compare when the file arrives with when the sender learns of
 its delivery.</p>
-<p>In <a class="reference internal" href="ais-access.html"><span class="doc">9. Sharing the AIS channel</span></a>, position broadcasts helped nearby stations build a
+<p>In <a class="reference internal" href="ais-access.html"><span class="doc">Chapter 9</span></a>, position broadcasts helped nearby stations build a
 picture of vessel traffic. VDES retains AIS and provides additional
 channels for application messages and data exchange. These services
 share equipment and may share spectrum, so access to one service can
@@ -741,7 +746,7 @@ in the same listening band. Look for different evidence in each case.</p>
 <p><span class="caption-text">Start with the vessel near the coast. It can hear the shore
 station’s schedule. Now move offshore. A ship can still talk to
 a neighbour even when shore has disappeared below the horizon.
-A passing satellite can offer another path. In <a class="reference internal" href="satellite.html"><span class="doc">11. Maritime satellite communications</span></a>
+A passing satellite can offer another path. In <a class="reference internal" href="satellite.html"><span class="doc">the satellite chapter</span></a>
 you will check how much of a pass the ship can actually use.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
@@ -765,7 +770,7 @@ power to decode the message. <strong>Geographical multicast</strong> uses positi
 to decide which receivers should act on it. Radio coverage decides
 who can hear it in the first place.</p>
 <p>Why move a message off AIS? Consider the 100 ships in
-<a class="reference internal" href="ais-access.html"><span class="doc">9. Sharing the AIS channel</span></a>. Give each ship one extra two-slot AIS broadcast per
+<a class="reference internal" href="ais-access.html"><span class="doc">Chapter 9</span></a>. Give each ship one extra two-slot AIS broadcast per
 minute. Demand rises from 600 to 800 slots. Moving those broadcasts
 to ASM returns 200 slot opportunities to AIS. It still costs the
 ship time on its transmitter. The number of ASM slots depends on
@@ -776,8 +781,8 @@ shore station’s periodically broadcast map of the local service.
 A <strong>grant</strong> assigns specific transmission resources to a request.
 Hearing the map lets the ship ask. Receiving a grant tells it when
 and where it can send.</p>
-<p>The grant is an opportunity, not confirmation of delivery. For an
-addressed transfer, the data and the receiver’s acknowledgment use
+<p>A grant tells us nothing yet about delivery. For an addressed
+transfer, the data and the receiver’s acknowledgment use
 separate transmissions. If the acknowledgment is delayed or lost,
 the receiver and sender can temporarily have different knowledge of
 the transfer. The rate-adaptation example below measures both times.</p>
@@ -800,9 +805,14 @@ over-the-air radio reception from application delivery at an addressed station.<
 <p>The examples below combine services on one ship. Start in
 <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code> for data exchange or <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> for the
 position-report baseline. The priorities describe the model’s
-transmitter planning order. The M.2092-2 priority groups VDE as one
-service. The model also orders terrestrial ahead of satellite VDE. A
+transmitter planning order. ITU-R M.2092-2 groups both VDE services at one
+priority. The model also orders terrestrial ahead of satellite VDE. A
 transmission already in progress runs to completion.</p>
+<p>Read the frequencies in <a class="reference internal" href="radio-services.html"><span class="doc">Chapter 7</span></a> as channel centres.
+The widths below describe the bands over which the model collects
+power. A terrestrial data lane is a resource the shore scheduler can
+assign. A satellite channel pair provides an uplink from the ship
+and a downlink to it.</p>
 <div class="table-wrapper colwidths-given docutils container" id="id3">
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Comparing the four VDES services at a glance</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
@@ -849,10 +859,14 @@ transmission already in progress runs to completion.</p>
 </tbody>
 </table>
 </div>
-<p>Run <code class="docutils literal notranslate"><span class="pre">AisAsmOffloading</span></code> and compare the two settings of <code class="docutils literal notranslate"><span class="pre">offload</span></code> to see how
-moving application traffic onto ASM preserves AIS channel headroom. Start with
-<code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> to verify bulletin acquisition and short exchanges before
-scaling up to long segmented satellite transfers.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">AisAsmOffloading</span></code>, <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> submits the same six bytes,
+<code class="docutils literal notranslate"><span class="pre">HARBOR</span></code>, at 132 s in both runs. Follow those bytes to shore.
+In run 0 (<code class="docutils literal notranslate"><span class="pre">offload=false</span></code>) look for <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> at
+<code class="docutils literal notranslate"><span class="pre">shore.aisApp</span></code> at about 132.658 s. In run 1 look for
+<code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">ASM</span> <span class="pre">Message</span> <span class="pre">2</span></code> at <code class="docutils literal notranslate"><span class="pre">shore.asmApp</span></code> at about 132.639 s.
+Both logs end with the same hexadecimal payload, <code class="docutils literal notranslate"><span class="pre">484152424f52</span></code>.
+The second run frees an AIS slot. The small timing difference in
+this pair of runs does not establish that ASM is generally faster.</p>
 <figure class="align-default" id="id4">
 <a class="only-light reference internal image-reference" href="../../../_images/vdes.webp"><img alt="Three vessels share the coverage of a terrestrial station and a satellite." class="only-light" src="../../../_images/vdes.webp" style="width: 95%;" />
 </a>
@@ -876,7 +890,7 @@ TDMA blocks. A ship that decodes the reservation excludes those slots
 from its own autonomous choices. As in the AIS example, the ship
 listens for a minute before starting autonomous access.</p>
 <p>Compare the noise powers at the two receivers. The ASM model
-integrates a flat noise spectrum over <strong>16 kHz</strong>, the AIS model
+integrates a flat noise spectrum over <strong>16 kHz</strong> and the AIS model
 over <strong>25 kHz</strong>. At the same noise density the ratio is 16/25,
 about 1.94 dB less noise in the ASM band. This calculation alone
 cannot predict the success of either packet.</p>
@@ -976,7 +990,7 @@ return message takes an extra 0.480 s in both runs.</p>
 ship. Predict the time saved at the sender from the time saved at
 the receiver, then compare the two rows.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/grants.svg"><img alt="In the fixed downlink the ship receives after 13.733 seconds and shore gets confirmation at 13.893. With adaptation those delays are 9.733 and 11.493 seconds." src="../../../_images/grants.svg" style="width: 736px;" />
+<a class="reference internal image-reference" href="../../../_images/grants.svg"><img alt="In the fixed downlink the ship receives after 13.733 seconds and shore gets confirmation at 13.893. With adaptation those delays are 9.733 and 11.493 seconds." src="../../../_images/grants.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Both bars start when shore submits the data. The ship has the
@@ -1134,7 +1148,7 @@ implemented packet-level behavior, not calibrated field performance.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

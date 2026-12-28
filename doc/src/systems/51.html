@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -713,10 +718,10 @@ its last <strong>generated</strong> report. Its local reference is already
 <li><p>In <code class="docutils literal notranslate"><span class="pre">Lost</span></code>, the station reports every sample. The 11 s reading
 reaches the buoy at 11.2932 s.</p></li>
 </ul>
-<p>The buoy sees the same loss at 10 s in both cases. What happens next
-depends on what the instrument remembers. The front and the straight
-line of stations are synthetic. Think of them as a way to test a
-reporting policy before considering a real site off A Coruña.</p>
+<p>In both cases the buoy’s gateway deliberately discards the report
+sampled at 10 s. This isolates what the instrument does after a
+loss. The front and the line of stations are synthetic. They let
+us test the reporting policy before considering a site off A Coruña.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/lost.png"><img alt="The simulated sensors and buoy during the periodic-reporting case." src="../../../_images/lost.png" style="width: 85%;" />
 </a>
@@ -725,13 +730,14 @@ reporting policy before considering a real site off A Coruña.</p>
 Acquisition and reception are distinct events.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<section id="design-the-meaning-of-freshness">
-<h2>Design the meaning of freshness<a class="headerlink" href="#design-the-meaning-of-freshness" title="Link to this heading">¶</a></h2>
+<section id="what-does-the-buoy-know-at-12-s">
+<h2>What does the buoy know at 12 s?<a class="headerlink" href="#what-does-the-buoy-know-at-12-s" title="Link to this heading">¶</a></h2>
 <p>At 12 s in <code class="docutils literal notranslate"><span class="pre">Lost</span></code>, the newest reading from station 1 is <strong>1 s old</strong>.
 It spent 0.2932 s in transit and another 0.7068 s on display.
 Measure age from acquisition to the instant someone consults the
 display. Measuring only the time in transit misses the second interval.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">Missed</span></code> the buoy has no confirmation of the rise. The instrument
+<p>In <code class="docutils literal notranslate"><span class="pre">Missed</span></code> the buoy still has the 12 °C sample taken at 0 s.
+At 12 s that reading is <strong>12 s old</strong> and <strong>4 °C too low</strong>. The instrument
 has no acknowledgement to tell it to try again. Taking more samples
 of the same warm water leaves the two views just as far apart.</p>
 <p>Before deploying a service, choose a maximum usable age and describe what
@@ -749,15 +755,22 @@ uncertain spatial coverage.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd showcases/livingocean
 results=$(mktemp -d); echo "$results"
 for cfg in Lost Missed; do
-    ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+    ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results/$cfg"
 done
 </pre></div>
 </div>
-<p>Follow timestamps and generated versus received records. The fuller
-checker and documented comparison are in <code class="docutils literal notranslate"><span class="pre">showcases/livingocean/README.md</span></code>.
-The front and radio conditions are controlled inputs. This demonstrates a
-failure mechanism rather than its field frequency. See also
-<a class="reference internal" href="../users-guide/freshness.html"><span class="doc">43. Information freshness and observation quality</span></a> for the difference between delivery and age.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">Lost/observations.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">Missed/observations.csv</span></code> under
+the printed directory. Station 1 is <code class="docutils literal notranslate"><span class="pre">sensor[0]</span></code> with source ID 1.
+In each file find the <code class="docutils literal notranslate"><span class="pre">sent,1,10</span></code> row. The 10 is the sending time
+in seconds. The report sequence is 10 in <code class="docutils literal notranslate"><span class="pre">Lost</span></code> but only 1 in
+<code class="docutils literal notranslate"><span class="pre">Missed</span></code>, where the source skipped nine unchanged samples.
+Search within each file for that row’s <code class="docutils literal notranslate"><span class="pre">recordHex</span></code> value.
+No matching <code class="docutils literal notranslate"><span class="pre">ingress0</span></code> row appears at the buoy.
+Repeat for <code class="docutils literal notranslate"><span class="pre">sent,1,11</span></code>. Only <code class="docutils literal notranslate"><span class="pre">Lost</span></code> has this row. Its matching
+<code class="docutils literal notranslate"><span class="pre">ingress0</span></code> marks buoy acceptance and <code class="docutils literal notranslate"><span class="pre">received</span></code> marks shore receipt.</p>
+<p>The checker in <code class="docutils literal notranslate"><span class="pre">showcases/livingocean/README.md</span></code> also compares
+the two policies against the known temperature field. See also
+<a class="reference internal" href="../users-guide/freshness.html"><span class="doc">Chapter 43</span></a> for the difference between delivery and age.</p>
 <section id="watch-the-missed-observation">
 <h3>Watch the missed observation<a class="headerlink" href="#watch-the-missed-observation" title="Link to this heading">¶</a></h3>
 <p>At 10 s, compare the temperature at station 1 with the value at the
@@ -779,8 +792,10 @@ and the refresh arrives within D seconds of transmission. How long
 can the change go unnoticed at the buoy?</p>
 <p><strong>Check your reasoning.</strong> Allow S seconds to detect the change,
 T to send the refresh and D for delivery. The bound is S + T + D
-from the physical change, or T + D from the lost report. A second
-loss invalidates this bound.</p>
+from the physical change, or T + D from the lost report. In <code class="docutils literal notranslate"><span class="pre">Lost</span></code>
+the change coincides with sampling, so the first delay is zero.
+The buoy waits 1 + 0.2932 = <strong>1.2932 s</strong>. In <code class="docutils literal notranslate"><span class="pre">Missed</span></code> there is
+no guaranteed refresh. A second loss would also invalidate the bound.</p>
 <p>Use the <a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html"><span class="doc">freshness study</span></a>
 to test whether a faster shore link would change your decision.</p>
 </section>
@@ -845,7 +860,7 @@ to test whether a faster shore link would change your decision.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">51. Monitoring the coastal environment</a><ul>
-<li><a class="reference internal" href="#design-the-meaning-of-freshness">Design the meaning of freshness</a></li>
+<li><a class="reference internal" href="#what-does-the-buoy-know-at-12-s">What does the buoy know at 12 s?</a></li>
 <li><a class="reference internal" href="#experiment">Experiment</a><ul>
 <li><a class="reference internal" href="#watch-the-missed-observation">Watch the missed observation</a></li>
 </ul>
@@ -866,7 +881,7 @@ to test whether a faster shore link would change your decision.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -151,7 +151,7 @@ environment equipped with the OMNeT++ result API and Matplotlib:
 Results
 -------
 
-.. figure:: figures/comparison.png
+.. figure:: figures/comparison.svg
    :align: center
    :width: 100%
    :alt: Imported delay and loss increase at the third departure.

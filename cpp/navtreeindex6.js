@@ -1,5 +1,12 @@
 var NAVTREEINDEX6 =
 {
+"classinet_1_1CooperativeTaskApp.html#afa9928b771fd7bddf6eda52a79c57e17":[1,0,0,129,3],
+"classinet_1_1CooperativeTaskApp.html#afa9928b771fd7bddf6eda52a79c57e17":[2,0,0,117,3],
+"classinet_1_1CooperativeWaypointMobility.html":[1,0,0,152],
+"classinet_1_1CooperativeWaypointMobility.html":[2,0,0,140],
+"classinet_1_1CooperativeWaypointMobility.html#a00eebe1415ee3519a30ddb2feb48e5ba":[1,0,0,152,14],
+"classinet_1_1CooperativeWaypointMobility.html#a00eebe1415ee3519a30ddb2feb48e5ba":[2,0,0,140,14],
+"classinet_1_1CooperativeWaypointMobility.html#a014d03d9f53aec0433c2d78b6ff63ee5":[1,0,0,152,21],
 "classinet_1_1CooperativeWaypointMobility.html#a014d03d9f53aec0433c2d78b6ff63ee5":[2,0,0,140,21],
 "classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c":[1,0,0,152,17],
 "classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c":[2,0,0,140,17],
@@ -242,12 +249,5 @@ var NAVTREEINDEX6 =
 "classinet_1_1MarineObservationGateway.html#a3eeae5ec6fbac244d7765d39448c1856":[0,0,6,8,22],
 "classinet_1_1MarineObservationGateway.html#a4b69df5b56962e13e830f189c7dd5084":[0,0,6,8,48],
 "classinet_1_1MarineObservationGateway.html#a4ba67d82a84ee39e74eda1c2684e5c26":[0,0,6,8,42],
-"classinet_1_1MarineObservationGateway.html#a4bfa6b3bf163e2d41a01dfb5b70ecc6d":[0,0,6,8,50],
-"classinet_1_1MarineObservationGateway.html#a4d6c3e1b72e75af6ddd3dabe6ea1ac00":[0,0,6,8,19],
-"classinet_1_1MarineObservationGateway.html#a657b3bd44ac86d50dc2bcb7e5d366443":[0,0,6,8,27],
-"classinet_1_1MarineObservationGateway.html#a68e10cfd1bb901cd8ca0cb22babfdf88":[0,0,6,8,25],
-"classinet_1_1MarineObservationGateway.html#a6c3aa9b3482a523d2e6da54888c28e00":[0,0,6,8,33],
-"classinet_1_1MarineObservationGateway.html#a6d3883c120324b310faac7c6b6ff088d":[0,0,6,8,6],
-"classinet_1_1MarineObservationGateway.html#a6f7150567e30de661607723c0f9b7dca":[0,0,6,8,32],
-"classinet_1_1MarineObservationGateway.html#a79058acfc8aebef9d0f7ba39c3c3b0ec":[0,0,6,8,13]
+"classinet_1_1MarineObservationGateway.html#a4bfa6b3bf163e2d41a01dfb5b70ecc6d":[0,0,6,8,50]
 };

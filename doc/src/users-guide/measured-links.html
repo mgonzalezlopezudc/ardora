@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -814,7 +819,7 @@ and 11.446660 ms when speed varies linearly between the endpoints.
 The cast supplies sound speeds. Arrival times are calculated.</p>
 <p>Measure from the start of transmission to the start of reception.
 Using the end of reception would add 1.1 s of airtime to an 11 ms
-propagation measurement. See <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a> for the radio states.</p>
+propagation measurement. See <a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a> for the radio states.</p>
 </section>
 <section id="when-does-the-buoy-learn-of-a-change">
 <h2>When does the buoy learn of a change?<a class="headerlink" href="#when-does-the-buoy-learn-of-a-change" title="Link to this heading">¶</a></h2>
@@ -828,7 +833,7 @@ in <code class="docutils literal notranslate"><span class="pre">SenmlLoss</span>
 <p>Compare <code class="docutils literal notranslate"><span class="pre">SenmlDelayed</span></code> to <code class="docutils literal notranslate"><span class="pre">SenmlLoss</span></code>. Both use 291 CoAP bytes.
 Holding the next sample at the sensor for 1.5 s increases the total
 time displaying old values from 2.943 to 4.443 s. The measured
-quantity is now the <a class="reference internal" href="freshness.html"><span class="doc">43. Information freshness and observation quality</span></a> of the display. The cast above
+quantity is now the <a class="reference internal" href="freshness.html"><span class="doc">freshness</span></a> of the display. The cast above
 cannot tell us how long the sensor waits before sending.</p>
 </section>
 <section id="from-measurements-to-an-experiment">
@@ -843,7 +848,7 @@ Which residual vanishes? The median now matches exactly, while the
 10% residual grows to +19.825 dB. A fit at the median can make the
 strong-signal prediction worse. Reserve a second path or observation
 period for checking a correction chosen from the first.</p>
-<p>In <a class="reference internal" href="uncertainty.html"><span class="doc">48. Understanding uncertainty and model limitations</span></a> we return to the five fleet comparisons. Would
+<p>In <a class="reference internal" href="uncertainty.html"><span class="doc">Chapter 48</span></a> we return to the five fleet comparisons. Would
 running another hundred seeds tell us whether we used the right
 propagation model for the crossing?</p>
 <p>Use the <a class="reference internal" href="../researchers-guide/validation.html"><span class="doc">validation guide</span></a> to
@@ -932,7 +937,7 @@ separate observations used for fitting from those used to test a prediction.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

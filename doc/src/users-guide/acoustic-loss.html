@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -719,10 +724,10 @@ Spherical spreading uses <span class="math notranslate nohighlight">\(k=2\)</spa
 energy to a layer of fixed height, the idealized wavefront resembles
 a cylinder and <span class="math notranslate nohighlight">\(k=1\)</span>. The intermediate value 1.5 is a modelling
 choice. Depth alone does not determine the exponent.</p></li>
-<li><p><strong>Thorp absorption</strong> converts sound energy into heat through chemical
+<li><p><strong>Absorption</strong> converts sound energy into heat through chemical
 relaxation (boric acid and magnesium sulfate) and water viscosity. For
 frequency <span class="math notranslate nohighlight">\(f\)</span> in kHz (above a few hundred hertz), Thorp’s empirical
-formula gives the absorption coefficient <span class="math notranslate nohighlight">\(\alpha(f)\)</span> in dB/km:</p>
+formula gives the absorption coefficient <span class="math notranslate nohighlight">\(\alpha(f)\)</span> in dB/km.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\alpha(f) = \frac{0.11\,f^2}{1 + f^2}
@@ -753,9 +758,12 @@ At a fixed frequency, absorption loss in decibels grows linearly with
 distance. Spreading loss grows logarithmically, so absorption eventually
 dominates if the same model still applies at that range.</p>
 <p>Keep the carrier at 12 kHz. Change only the distance from 1,000 to
-2,000 m, then restore it. Record the transmission loss and travel time
-separately. We will return to the noise controls in <a class="reference internal" href="ocean-noise.html"><span class="doc">16. Ambient noise and interference</span></a>.</p>
+2,000 m. At 1,500 m/s the travel time doubles from 666.7 ms to
+1.33 s. The loss rises from 46.6 to 52.8 dB. That extra 6.2 dB
+leaves roughly a quarter of the power received at 1 km.
+We will return to the noise controls in <a class="reference internal" href="ocean-noise.html"><span class="doc">Chapter 16</span></a>.</p>
 <div class="mpe-panel" id="mpe-panel-acoustic">
+  <div class="mpe-title">Acoustic loss and received signal</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
@@ -790,27 +798,27 @@ separately. We will return to the noise controls in <a class="reference internal
     The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Thorp absorption</div>
       <div class="mpe-card-value" id="ac-out-alpha">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Transmission loss</div>
       <div class="mpe-card-value" id="ac-out-tl">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Received power</div>
       <div class="mpe-card-value" id="ac-out-prx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Wenz band noise</div>
       <div class="mpe-card-value" id="ac-out-noise">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Received SNR</div>
       <div class="mpe-card-value" id="ac-out-snr">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Propagation delay (1500 m/s)</div>
       <div class="mpe-card-value" id="ac-out-delay">—</div>
     </div>
@@ -841,7 +849,7 @@ increases from 100 m to 1 km with exponent 1.5? The ratio is ten, so
 the increase is 15 dB. Add absorption for the extra 900 m separately.
 This comparison assumes the same reference distance and propagation
 regime. The <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-acoustic"><span class="std std-ref">acoustic calculator</span></a>
-lets you check both terms. Follow additional paths in <a class="reference internal" href="multipath.html"><span class="doc">15. Refraction, reflection and multipath</span></a>.</p>
+lets you check both terms. Follow additional paths in <a class="reference internal" href="multipath.html"><span class="doc">Chapter 15</span></a>.</p>
 </section>
 </section>
 
@@ -925,7 +933,7 @@ lets you check both terms. Follow additional paths in <a class="reference intern
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

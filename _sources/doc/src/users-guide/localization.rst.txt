@@ -7,8 +7,8 @@
    :alt: An underwater vehicle hovers among four acoustic reference stations at different heights.
 
 Each measured range constrains a vehicle to a sphere around a surveyed
-anchor. With multiple anchors, the position estimate is a point that best
-agrees with the spheres. Measurement errors generally prevent a perfect
+anchor. With multiple anchors, look for a common intersection of
+the spheres. Measurement errors generally prevent a perfect
 intersection. This geometric method is called **trilateration**. An
 excellent fit can still leave the position uncertain. The arrangement
 of the anchors matters too.
@@ -25,9 +25,10 @@ the position satisfies
 
    \left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N, \quad N \ge 4.
 
-Why use four noncoplanar anchors? A point and its reflection across
-the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. This assumes
+Why use four noncoplanar anchors? A point off the plane of three
+noncollinear anchors and its reflection across that plane have the
+same ranges to all three. A fourth anchor outside that plane
+distinguishes the two positions. This assumes
 the anchor coordinates and ranges are known. With noisy measurements,
 look for a best fit. If the vehicle moves between replies, the ranges may
 describe different positions. Test the geometry first, then introduce motion.
@@ -45,9 +46,9 @@ It cannot by itself tell you how tightly the geometry constrains it.
    :align: center
    :alt: Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor.
 
-   Two-way acoustic ranging with turnaround subtraction (left) and the 3D
-   geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
-   ambiguity left by three anchors (right).
+   Cover anchor D on the right. From A, B and C the vehicle and its
+   mirror image are equally far away. Uncover D. Which position is
+   closer to it? Only the upper one agrees with the short amber range.
 
 Connecting a ranging system in ARDORA
 -------------------------------------
@@ -111,7 +112,26 @@ same coordinate frame to :ned:`RuntimeRangePositionEstimator`.
    *.requester.estimator.maxObservationAge = 5.5s
    *.requester.estimator.maxRangeResidual = 0.1m
 
-Two settings control which measurements the estimator can use.
+The estimator squares each range equation and subtracts the first
+from the others. The squared position terms cancel, leaving linear
+equations in x, y and z. It needs at least four usable ranges and
+three independent coordinate constraints. It then checks the
+distances from the resulting position to the anchors.
+
+Try a vehicle at (1, 1, 1) m in this tank. Its squared distances
+to ``a`` and ``b`` are 3 and 11 m². Subtract the first equation
+from the second. The y and z terms cancel because both anchors
+have the same y and z coordinates. With coordinates in metres,
+that leaves
+
+.. math::
+
+   (x-4)^2 - x^2 = 11-3, \qquad 16 - 8x = 8.
+
+This recovers **x = 1 m**. The distances to ``c`` and ``d`` give
+y and z in the same way. Other layouts can mix all three
+coordinates in each equation. Two further checks determine whether
+the estimator can use the result.
 
 * ``maxObservationAge`` limits the age of each range. In this example,
   a range older than 5.5 s can no longer contribute to the solution.
@@ -195,11 +215,19 @@ lines tell the forwarder to read depth from the adapter in the
 ``tank`` frame. When the estimate becomes unavailable, the forwarder
 cannot fall back to a configured depth.
 
-In run 0, reading 0 reaches the relay before the first fix at 2.562 s.
+In run 0, reading 0 leaves at 2.430 s. Add 50 ms for its frame
+and 20 ms for the 30 m path. The relay has the reading at **2.500 s**,
+about 62 ms before the fourth reply completes the first fix.
+Reading 1 reaches the relay at 4.500 s, while the fix is valid.
+Its 30 m of apparent progress gives a :doc:`DBR hold <relay-timing>`
+of 0.800 s. The relay forwards at 5.300 s and the sink receives
+the reading at 5.370 s.
+
 At 5.743 s a request times out. The estimator immediately replaces
 the earlier range for that anchor with an invalid measurement.
 It does not wait for the old range to reach the 5 s age limit.
-The relay has no usable fix until 8.215 s, so it misses reading 2. See the
+The relay has no usable fix when reading 2 arrives at 6.500 s.
+It regains a fix at 8.215 s, in time for reading 3 at 8.500 s. See the
 :doc:`ranging trace </showcases/underwaterranging/doc/index>` to follow
 the timeout and recovery on separate data and ranging channels.
 
@@ -240,5 +268,5 @@ Exercises
 
 The showcase supplies its configurations and recorded trace. The estimator
 uses the configured anchor survey and a residual test, so an accepted fix
-remains conditional on those inputs. Continue to :doc:`fusion` to account
+remains conditional on those inputs. Continue to :doc:`Chapter 32 <fusion>` to account
 for motion between replies.

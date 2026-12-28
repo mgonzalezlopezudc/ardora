@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,7 +708,7 @@
 <h1>52. Designing an underwater sensor network<a class="headerlink" href="#designing-an-underwater-sensor-network" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/sensor-array.webp"><img alt="Three seabed stations share an acoustic channel to a single receiver under a buoy." class="chapter-art" src="../../../_images/sensor-array.webp" style="width: 100%;" />
 </a>
-<p>The buoy in <a class="reference internal" href="51.html"><span class="doc">51. Monitoring the coastal environment</span></a> recovered a lost update when the sensor reported
+<p>The buoy in <a class="reference internal" href="51.html"><span class="doc">Chapter 51</span></a> recovered a lost update when the sensor reported
 again. What happens if every station reports every second and all
 three try to use the same slot?</p>
 <p>Keep the stations at x = 0, 10 and 20 m. Compare two configurations
@@ -711,11 +716,12 @@ of <code class="docutils literal notranslate"><span class="pre">livingocean</spa
 they share a slot. Predict the number of samples taken and the number
 received at shore separately.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="Acoustic transmissions and arrivals on a shared timeline." src="../../../_images/underwater-mac-timeline.svg" style="width: 675px;" />
+<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="Acoustic transmissions and arrivals on a shared timeline." src="../../../_images/underwater-mac-timeline.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Separation at the sources does not necessarily mean separation at a
-receiver: different paths add different propagation delays.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">In this separate timing example, B starts 150 ms after A.
+Both signals take 100 ms to reach the buoy. Their 400 ms
+transmissions overlap there for 250 ms.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="choose-locations-and-schedules-together">
@@ -734,13 +740,13 @@ the buoy if their propagation delays differ. Guard intervals can reduce
 that risk, but cost capacity and must allow for clock uncertainty as well
 as path differences. A guard designed for fixed distances does not
 necessarily remain adequate when a collector moves.</p>
-<p>For this study, trace a single observation from acquisition through the
-source’s transmit and buoy receive events. Then count observations across
-all stations. A lower total in the shared-slot control shows that the
-chosen access pattern has consequences under the modeled conditions. It
-does not by itself establish the cause of every missing packet. Inspect
-reception events and timing before attributing a loss to collision.
-Compare the traffic actually generated by both configurations as well.</p>
+<p>Work out the first arrival in <code class="docutils literal notranslate"><span class="pre">Full</span></code>. Station 1 samples at 0 s,
+waits 10 ms for its slot and sends a frame that lasts 183.2 ms.
+Sound takes 100 ms to reach the buoy, so reception runs from
+110 to 293.2 ms. Station 2 starts transmitting at 260 ms, while
+the buoy is still receiving. Will the two frames overlap there?
+The second signal needs just over 100 ms to travel. It reaches
+the buoy just after 360 ms, leaving about <strong>67 ms of silence</strong>.</p>
 </section>
 <section id="experiment">
 <h2>Experiment<a class="headerlink" href="#experiment" title="Link to this heading">¶</a></h2>
@@ -748,14 +754,21 @@ Compare the traffic actually generated by both configurations as well.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>cd showcases/livingocean
 results=$(mktemp -d); echo "$results"
 for cfg in Full Collide; do
-    ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results"
+    ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results/$cfg"
 done
 </pre></div>
 </div>
+<p>Check for <code class="docutils literal notranslate"><span class="pre">ingress0,,0.2932</span></code> in <code class="docutils literal notranslate"><span class="pre">Full/observations.csv</span></code>.
+Compare the <code class="docutils literal notranslate"><span class="pre">sourceTotal</span></code> and <code class="docutils literal notranslate"><span class="pre">sinkTotal</span></code> rows at the end of each
+<code class="docutils literal notranslate"><span class="pre">observations.csv</span></code>. Each instrument samples once a second from
+0 through 40 s inclusive and sends 41 reports. In <code class="docutils literal notranslate"><span class="pre">Full</span></code> the
+transmitters start at 10, 260 and 510 ms in each second. In
+<code class="docutils literal notranslate"><span class="pre">Collide</span></code> all three start at 10 ms. With the stations 150 m
+below the buoy and at most 20 m to one side, their travel times
+differ by less than 1 ms. The shared starts produce almost complete
+overlap. All 123 readings reach shore in <code class="docutils literal notranslate"><span class="pre">Full</span></code> and none in <code class="docutils literal notranslate"><span class="pre">Collide</span></code>.</p>
 <p>Read the <strong>45 s</strong> accounts in <code class="docutils literal notranslate"><span class="pre">showcases/livingocean/README.md</span></code>.
-Each of the three instruments samples 41 times and sends 41 reports.
-In <code class="docutils literal notranslate"><span class="pre">Full</span></code> all 123 reach shore. In <code class="docutils literal notranslate"><span class="pre">Collide</span></code> none does. The
-energy consumed by all four acoustic radios over 45 s falls
+The energy consumed by all four acoustic radios over 45 s falls
 from 45.04032 to 39.31195 J. Would that
 saving be useful? The cost per delivery in the second run is undefined.
 The receiver has no covered points on which to calculate a map error.</p>
@@ -857,7 +870,7 @@ Any uncertainty in the path delays needs a further allowance.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

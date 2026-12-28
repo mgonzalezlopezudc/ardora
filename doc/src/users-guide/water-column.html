@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -701,29 +706,30 @@
         <article role="main" id="furo-main-content">
           <section id="the-physical-properties-of-seawater">
 <span id="underwater-sound-propagation"></span><h1>13. The physical properties of seawater<a class="headerlink" href="#the-physical-properties-of-seawater" title="Link to this heading">¶</a></h1>
-<a class="chapter-art reference internal image-reference" href="../../../_images/water-column.webp"><img alt="Two boats exchange sound through the water." class="chapter-art" src="../../../_images/water-column.webp" style="width: 100%;" />
+<a class="chapter-art reference internal image-reference" href="../../../_images/water-column.webp"><img alt="Two submerged instruments beneath boats are linked by a direct path and a longer path reflected from the surface." class="chapter-art" src="../../../_images/water-column.webp" style="width: 100%;" />
 </a>
-<p>After the <a class="reference internal" href="maritime-services.html"><span class="doc">maritime services</span></a> above the surface,
-we turn to communication through water. A <strong>water column</strong> extends
-from the surface to the seabed. Temperature, salinity and pressure
-change with depth and affect sound speed. A
-current transports water and devices. A sound-speed gradient can bend
-a sound path even in still water. The distinction matters when a vehicle
-moves through water whose acoustic properties also vary.</p>
+<p>Two boats lower instruments into the water. A pulse from one can
+reach the other directly or bounce off the surface. Can the direct
+path curve even if both boats hold still?</p>
+<p>A <strong>water column</strong> extends from the surface to the seabed. Temperature,
+salinity (the amount of dissolved salt) and pressure can change with
+depth. All three affect sound speed. A change in sound speed can bend
+the path even in still water. A current can also carry a drifting
+instrument away from its original position.</p>
 <section id="when-the-water-itself-bends-the-path">
 <h2>When the water itself bends the path<a class="headerlink" href="#when-the-water-itself-bends-the-path" title="Link to this heading">¶</a></h2>
 <p>A survey may measure temperature, salinity and pressure at successive depths
 to estimate how sound speed changes through that column. The resulting
 curve is a <strong>sound-speed profile</strong>.</p>
-<p>The profile changes travel direction as well as travel time. This bending
-is <strong>refraction</strong>. Imagine a wavefront entering a layer obliquely. The part that enters
-slower water first falls behind. The wavefront turns and the direction
+<p>The bending of a sound path is called <strong>refraction</strong>. Imagine a
+wavefront entering a slower layer at an angle. The part that enters
+first falls behind. The wavefront turns and the direction
 of travel bends toward lower sound speed. A succession of such small
 turns gives a curved ray. A ray is a way of tracing the direction
 energy travels when the wavelength is small compared with the scale
 of changes in the water.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/sound-channel.svg"><img alt="Sound speed decreases toward a minimum then increases below it. A ray launched obliquely near the minimum bends back toward that depth from above and below." src="../../../_images/sound-channel.svg" style="width: 736px;" />
+<a class="reference internal image-reference" href="../../../_images/sound-channel.svg"><img alt="Sound speed decreases toward a minimum then increases below it. A ray launched obliquely near the minimum bends back toward that depth from above and below." src="../../../_images/sound-channel.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read the two panels at the same depth. Above the dashed line
@@ -742,11 +748,13 @@ Island’s illustrated account of
 <a class="reference external" href="https://dosits.org/science/advanced-topics/shallow-water-propagation/">shallow-water propagation</a>.</p>
 </section>
 <section id="depth-dependent-sound-speed-ocean-currents-and-doppler">
-<h2>Depth-dependent sound speed, ocean currents, and Doppler<a class="headerlink" href="#depth-dependent-sound-speed-ocean-currents-and-doppler" title="Link to this heading">¶</a></h2>
-<p>A water column can contain a <strong>thermocline</strong>,
-a layer in which temperature changes rapidly with depth. A decrease
-in temperature can slow the sound. At greater depth, rising pressure
-can increase its speed again. See
+<h2>Depth-dependent sound speed, ocean currents and Doppler<a class="headerlink" href="#depth-dependent-sound-speed-ocean-currents-and-doppler" title="Link to this heading">¶</a></h2>
+<p>A <strong>thermocline</strong> is a layer in which temperature changes rapidly
+with depth. In the calculator below, the gradient describes how
+<strong>sound speed</strong> changes across that layer. A gradient of −0.08 per
+second means a drop of 0.08 m/s for each metre of depth. Over 200 m
+the linear profile falls from 1,520 to 1,504 m/s. The Munk profile
+illustrates the speed minimum of a deep sound channel. See
 <a class="reference external" href="https://oceanservice.noaa.gov/facts/sound.html">NOAA’s explanation of the ocean sound channel</a>.</p>
 <p>A straight-path timing model answers a narrower question. If half a path
 crosses slower water and half crosses faster water, add the two travel
@@ -756,23 +764,36 @@ straight segment follows this principle without tracing bent rays.</p>
 <p>Now hold the source stationary in still water and move the receiver
 towards it. The receiver meets successive wave crests a little sooner,
 so the frequency it hears increases. This <strong>Doppler shift</strong> depends on
-the component of velocity along the line between the two nodes. At 12 kHz a closing speed of
-2.5 m/s relative to the source, with sound travelling at 1,500 m/s, gives a shift of
-about <span class="math notranslate nohighlight">\(12{,}000 \times 2.5/1{,}500 = 20\)</span> Hz. A receiver moving
+the component of velocity along the line between the two nodes.
+This is the <strong>radial velocity</strong>. At 12 kHz, a closing speed of 2.5 m/s
+with sound travelling at 1,500 m/s gives a shift of
+<span class="math notranslate nohighlight">\(12{,}000 \times 2.5/1{,}500 = 20\)</span> Hz. A receiver moving
 sideways at the same speed has zero shift at that instant.</p>
-<p>Set the radial velocity to zero and vary depth. A current can still
-carry the receiver away from its intended position even when this
-instantaneous Doppler estimate vanishes. Now reverse the radial
-velocity. Which changes sign, the frequency shift or the power loss?
-The loss here is a receiver approximation with a symmetric response.</p>
+<p>Try this calculation in the panel. Set the depth to <strong>250 m</strong> and
+leave the gradient at −0.08 per second. The linear profile now gives
+1,500 m/s. Reverse the radial velocity from +2.5 to −2.5 m/s. The
+shift changes from +20 to −20 Hz. The panel uses the optional
+Doppler loss from <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a>. Divide the shift by the
+selected 20 Hz tolerance to get a ratio <span class="math notranslate nohighlight">\(x\)</span>. The fraction of
+power retained is <span class="math notranslate nohighlight">\(1/(1+x^2)\)</span>. For either sign this leaves
+half the power, a loss of about 3 dB. The panel uses the local
+sound speed. In a simulation check the configured propagation speed
+and whether <code class="docutils literal notranslate"><span class="pre">enableDopplerPenalty</span></code> is on.</p>
+<p>Now set the radial velocity to zero. A cross-current can still
+carry the receiver sideways. With the default surface current of
+0.50 m/s and decay depth of 50 m, the panel gives about 0.184 m/s
+at 50 m depth. A freely drifting instrument at that depth would
+move about 11 m in a minute. The panel lets you change current and
+radial velocity independently.</p>
 <div class="mpe-panel" id="mpe-panel-ocean">
+  <div class="mpe-title">Sound speed, current and Doppler shift</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="oc-depth">Operating depth (d) <span class="mpe-val" id="oc-depth-val">200 m</span></label>
       <input type="range" id="oc-depth" min="0" max="3000" step="25" value="200">
     </div>
     <div class="mpe-control">
-      <label for="oc-grad">Thermocline gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
+      <label for="oc-grad">Sound-speed gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
       <input type="range" id="oc-grad" min="-0.20" max="0.05" step="0.01" value="-0.08">
     </div>
     <div class="mpe-control">
@@ -784,44 +805,46 @@ The loss here is a receiver approximation with a symmetric response.</p>
       <input type="range" id="oc-decay" min="10" max="200" step="10" value="50">
     </div>
     <div class="mpe-control">
-      <label for="oc-vrad">Radial velocity (positive towards receiver) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
+      <label for="oc-vrad">Radial velocity (+ closing) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
       <input type="range" id="oc-vrad" min="-6" max="6.0" step="0.1" value="2.5">
     </div>
     <div class="mpe-control">
-      <label for="oc-fc">Carrier frequency (f_c) <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
+      <label for="oc-fc">Carrier frequency <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
       <input type="range" id="oc-fc" min="2" max="40" step="0.5" value="12">
     </div>
     <div class="mpe-control">
-      <label for="oc-bcoh">Coherence BW (B_coh) <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
+      <label for="oc-bcoh">Offset for 3 dB loss <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
       <input type="range" id="oc-bcoh" min="5" max="100" step="5" value="20">
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
-      <div class="mpe-card-label">Linear SSP c(d)</div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Sound speed · Linear</div>
       <div class="mpe-card-value" id="oc-out-lin">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Munk SOFAR c(d)</div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Sound speed · Munk</div>
       <div class="mpe-card-value" id="oc-out-munk">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Ekman current u(d)</div>
+    <div class="mpe-card mpe-teal">
+      <div class="mpe-card-label">Current at depth</div>
       <div class="mpe-card-value" id="oc-out-curr">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Acoustic Doppler shift</div>
       <div class="mpe-card-value" id="oc-out-df">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Doppler SNR penalty</div>
+    <div class="mpe-card mpe-purple">
+      <div class="mpe-card-label">SNR change from Doppler</div>
       <div class="mpe-card-value" id="oc-out-pen">—</div>
     </div>
   </div>
   <div class="mpe-note">
-    Matches <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html"><code>AcousticSspPropagation</code></a> (linear/Munk), <a href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html"><code>OceanCurrentMobility</code></a>
-    (<code>u₀ exp(-d / D_decay)</code>), and <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html"><code>AcousticPathLoss</code></a> opt-in Lorentzian Doppler penalty
-    (<code>1 / (1 + (Δf / B_coh)²)</code>).
+    Compare the two <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">sound-speed profiles</a>
+    with the <a href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html">current</a> at the selected depth.
+    The panel estimates Doppler shift using the local speed from the linear profile.
+    ARDORA’s <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">optional loss model</a>
+    uses the configured propagation speed (1,520 m/s in the snippet) and the magnitude of the shift.
   </div>
 </div>
 </section>
@@ -831,14 +854,19 @@ The loss here is a receiver approximation with a symmetric response.</p>
 How long does the straight path take? The sum is 0.500 + 0.536,
 or about 1.036 s. Dividing 1,500 m by the mean speed gives 1.034 s.
 A bent path would need its own geometry and cannot be inferred from
-these two segment speeds alone. Next, estimate loss along a specified
-path in <a class="reference internal" href="acoustic-loss.html"><span class="doc">14. Underwater acoustic propagation</span></a>.</p>
+these two segment speeds alone.</p>
 </section>
 <section id="what-will-the-receiver-hear">
 <h2>What will the receiver hear?<a class="headerlink" href="#what-will-the-receiver-hear" title="Link to this heading">¶</a></h2>
-<p id="an-echo-seen-in-frequency"><span id="one-pulse-two-paths"></span><a class="reference internal" href="multipath.html"><span class="doc">Separate the direct pulse from its echo</span></a>.</p>
-<p id="what-would-a-hydrophone-measure"><a class="reference internal" href="ocean-noise.html"><span class="doc">Compare the noise a hydrophone hears in different bands</span></a>.</p>
-<p id="modelling-the-water-column-in-ardora"><a class="reference internal" href="channel-models.html"><span class="doc">Choose a model for a fixed or moving path</span></a>.</p>
+<p id="an-echo-seen-in-frequency"><span id="one-pulse-two-paths"></span>Return to the two boats. We can now estimate when sound arrives.
+To decide whether the receiver can detect it, first estimate
+<a class="reference internal" href="acoustic-loss.html"><span class="doc">how much power survives the journey</span></a>.
+Then ask what happens when <a class="reference internal" href="multipath.html"><span class="doc">the surface echo arrives
+alongside the direct signal</span></a>.</p>
+<p id="what-would-a-hydrophone-measure">The instrument also hears <a class="reference internal" href="ocean-noise.html"><span class="doc">noise from ships, wind and waves</span></a>. Changing frequency can affect both the loss on
+the path and the noise in the listening band.</p>
+<p id="modelling-the-water-column-in-ardora">Once you know which effects could change the result, you can
+<a class="reference internal" href="channel-models.html"><span class="doc">choose a model for a fixed or moving path</span></a>.</p>
 </section>
 </section>
 
@@ -902,7 +930,7 @@ path in <a class="reference internal" href="acoustic-loss.html"><span class="doc
             <ul>
 <li><a class="reference internal" href="#">13. The physical properties of seawater</a><ul>
 <li><a class="reference internal" href="#when-the-water-itself-bends-the-path">When the water itself bends the path</a></li>
-<li><a class="reference internal" href="#depth-dependent-sound-speed-ocean-currents-and-doppler">Depth-dependent sound speed, ocean currents, and Doppler</a></li>
+<li><a class="reference internal" href="#depth-dependent-sound-speed-ocean-currents-and-doppler">Depth-dependent sound speed, ocean currents and Doppler</a></li>
 <li><a class="reference internal" href="#check-your-understanding">Check your understanding</a></li>
 <li><a class="reference internal" href="#what-will-the-receiver-hear">What will the receiver hear?</a></li>
 </ul>
@@ -921,7 +949,7 @@ path in <a class="reference internal" href="acoustic-loss.html"><span class="doc
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -704,9 +709,11 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/multipath.webp"><img alt="A direct sound path and a longer surface reflection connect two underwater instruments." class="chapter-art" src="../../../_images/multipath.webp" style="width: 100%;" />
 </a>
 <p>A transmitter can send one pulse while a hydrophone hears several
-arrivals. Different path lengths produce different delays. The delays
-and relative amplitudes also shape the frequency response seen by a
-modem.</p>
+arrivals. In <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a> the speed of sound
+varied with depth, bending the path by refraction. Here we hold
+the speed constant and add a single reflection. How far behind
+the direct pulse will the echo arrive? Will it make the received
+signal stronger at every frequency?</p>
 <section id="one-pulse-two-paths">
 <h2>One pulse, two paths<a class="headerlink" href="#one-pulse-two-paths" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
@@ -749,7 +756,7 @@ the extra travel time <span class="math notranslate nohighlight">\(\Delta\tau\)<
 Reinforcement and cancellation repeat roughly every <strong>1,130 Hz</strong> in
 this example.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/echo-spectrum.svg"><img alt="With an inverted echo half as strong in pressure, received power oscillates between 0.25 and 2.25 times direct power. Two adjacent minima are about 1130 Hz apart." src="../../../_images/echo-spectrum.svg" style="width: 736px;" />
+<a class="reference internal image-reference" href="../../../_images/echo-spectrum.svg"><img alt="With an inverted echo half as strong in pressure, received power oscillates between 0.25 and 2.25 times direct power. Two adjacent minima are about 1130 Hz apart." src="../../../_images/echo-spectrum.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the dashed line for the direct path alone. The extra path
@@ -758,8 +765,12 @@ can help one part of a modem’s band and hurt another.</span><a class="headerli
 </figcaption>
 </figure>
 <p>For this sketch, give the echo half the direct pressure amplitude
-and invert its sign at the surface. Relative to the direct wave, the
-received power is</p>
+and invert its sign at the surface. Air offers much less resistance
+to acoustic motion than water. In the ideal limit the sound pressure
+at the surface vanishes, so the reflected pressure there must cancel
+the incident pressure. At the hydrophone the extra travel introduces
+another phase change. Relative to the direct wave, the received
+power is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\left|1-0.5\,e^{-j2\pi f\Delta\tau}\right|^2
@@ -771,11 +782,14 @@ The half-amplitude echo is a teaching choice. A rough surface, a
 moving boat and reflections from sediment would all change the curve.
 Try moving both instruments deeper in the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-echo"><span class="std std-ref">echo experiment</span></a>. Predict which way the minima will move
 before touching the slider.</p>
-<p>At 20 m depth the longer reflected path increases the excess delay,
-so the minima move closer together. Their spacing falls to about
-286 Hz. Turn the reflected amplitude down to zero. The geometric delay
+<p>At 20 m depth the mirror source is 40 m above the receiver. The
+reflected path grows to about 155.24 m, while the direct path
+stays at 150 m. The excess delay increases to 3.49 ms, so the
+spacing of the minima falls to about <strong>286 Hz</strong>.
+Turn the reflected amplitude down to zero. The geometric delay
 survives, but you can no longer infer it from a ripple in received power.</p>
 <div class="mpe-panel" id="echo-panel">
+  <div class="mpe-title">Received power with a surface echo</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="echo-depth">Depth of both instruments <span id="echo-depth-val" class="mpe-val"></span></label>
@@ -786,32 +800,36 @@ survives, but you can no longer infer it from a ripple in received power.</p>
       <input type="range" id="echo-ratio" min="0" max="1" step="0.05" value="0.5">
     </div>
   </div>
-  <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc" style="width:100%;display:block">
-    <title id="echo-title">Received power relative to the direct path alone</title>
-    <desc id="echo-desc"></desc>
-    <g stroke="currentColor" opacity=".25"><path d="M47 24H617M47 112H617M47 200H617"/></g>
-    <path d="M47 156H617" stroke="currentColor" stroke-dasharray="6 4" stroke-width="2"/>
-    <g font-size="16" fill="currentColor" text-anchor="middle">
-      <text x="26" y="30">4</text><text x="26" y="118">2</text>
-      <text x="26" y="162">1</text><text x="26" y="206">0</text>
-      <text x="47" y="223">10</text><text x="161" y="223">10.5</text>
-      <text x="275" y="223">11</text><text x="389" y="223">11.5</text>
-      <text x="503" y="223">12</text><text x="617" y="223">12.5</text>
-      <text x="332" y="248">Frequency (kHz)</text>
-      <text x="47" y="17" text-anchor="start">Power ratio</text>
-    </g>
-    <polyline id="echo-curve" fill="none" stroke="var(--color-brand-content)" stroke-width="3"/>
-  </svg>
+  <div class="mpe-chart">
+    <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc">
+      <title id="echo-title">Received power relative to the direct path alone</title>
+      <desc id="echo-desc"></desc>
+      <path d="M47 24H617M47 68H617M47 112H617M47 200H617M47 24V200M161 24V200M275 24V200M389 24V200M617 24V200" stroke="#d0e0ea"/>
+      <path d="M47 156H617" stroke="#00776f" stroke-dasharray="6 4" stroke-width="2"/>
+      <path d="M503 24V200" stroke="#6d4c9e" stroke-dasharray="4 4" stroke-width="2"/>
+      <g fill="#4b6b82" text-anchor="middle">
+        <text x="26" y="30">4</text><text x="26" y="74">3</text>
+        <text x="26" y="118">2</text><text x="26" y="162" fill="#00776f" font-weight="700">1</text>
+        <text x="26" y="206">0</text>
+        <text x="47" y="224">10</text><text x="161" y="224">10.5</text>
+        <text x="275" y="224">11</text><text x="389" y="224">11.5</text>
+        <text x="503" y="224" fill="#6d4c9e" font-weight="700">12</text><text x="635" y="224" text-anchor="end">12.5</text>
+        <text x="332" y="252" fill="#103550" font-weight="700">Frequency (kHz)</text>
+        <text x="47" y="19" fill="#103550" font-weight="700" text-anchor="start">Power ratio</text>
+      </g>
+      <polyline id="echo-curve" fill="none" stroke="#2856a1" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
   <div class="mpe-results" aria-live="polite">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Excess travel time</div>
       <div id="echo-delay" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Spacing of minima</div>
       <div id="echo-period" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Power ratio at 12 kHz</div>
       <div id="echo-power" class="mpe-card-value"></div>
     </div>
@@ -827,7 +845,7 @@ relative amplitudes and phase, not delay alone. A moving surface can
 change these values during a packet. Compare the direct and surface
 paths in the <a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP exercise</span></a>. The replay summarizes
 arrivals and does not synthesize an equalized modem waveform. Next,
-calculate the competing energy in <a class="reference internal" href="ocean-noise.html"><span class="doc">16. Ambient noise and interference</span></a>.</p>
+calculate the competing energy in <a class="reference internal" href="ocean-noise.html"><span class="doc">Chapter 16</span></a>.</p>
 </section>
 </section>
 
@@ -909,7 +927,7 @@ calculate the competing energy in <a class="reference internal" href="ocean-nois
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

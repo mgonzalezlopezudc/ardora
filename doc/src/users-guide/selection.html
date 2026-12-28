@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -710,9 +715,9 @@ Now imagine that a late record has no value. Does the same choice
 still make sense?</p>
 <section id="filter-before-ranking">
 <h2>Filter before ranking<a class="headerlink" href="#filter-before-ranking" title="Link to this heading">¶</a></h2>
-<p><strong>At the sender, compare the available links.</strong> Each delivery option
-is called a <em>bearer</em>. For example, a sensor might send the same
-reading by sound or light. With a deadline in force, exclude any
+<p>Each delivery option is called a <strong>bearer</strong>. The adaptive selector
+first excludes bearers that are unavailable or have zero estimated
+delivery probability. With a deadline in force, it also excludes any
 bearer whose predicted arrival is at or after the deadline.</p>
 <p>For each remaining bearer <span class="math notranslate nohighlight">\(i\)</span>, divide its estimated delivery
 probability <span class="math notranslate nohighlight">\(\hat{p}_i\)</span> by its estimated delay <span class="math notranslate nohighlight">\(\hat{D}_i\)</span>
@@ -726,10 +731,10 @@ floor, respectively.</p>
 U_i^{\text{energy}} = \frac{\hat{p}_i}{\max(\hat{E}_i, E_{\text{floor}})}\]</div>
 </div>
 <p>A higher score is better. To avoid switching on small differences,
-set <code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span></code>. With a margin of 0.1 and a current score
-of 1.0, a challenger scoring 1.1 ties the switching threshold.
-The sender keeps its current bearer if it is still eligible. A score
-of 1.11 clears the threshold.</p>
+set <code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span></code>. A margin of 0.1 requires a challenger
+to beat the current bearer’s score by <strong>more than 10%</strong> while that
+bearer remains eligible. If the current score is 2.0, a score of
+2.2 keeps the current bearer and 2.21 triggers a switch.</p>
 <p>Compare scores only within the same metric. A score per second
 and a score per joule answer different questions. The worked
 example below uses the same two links for both decisions.</p>
@@ -870,8 +875,11 @@ assigns request ID 1 independently.</span><a class="headerlink" href="#id4" titl
 <p>Follow source 42 in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code>. The time scale is
 <code class="docutils literal notranslate"><span class="pre">scale_exp</span> <span class="pre">=</span> <span class="pre">-12</span></code>, so divide <code class="docutils literal notranslate"><span class="pre">time_ticks</span></code> by a trillion for seconds.</p>
 <ol class="arabic simple">
-<li><p>At <strong>64 s</strong>, the gateway chooses satellite service for sequence 0.
-The readiness mask is 7. The satellite socket assigns request ID 1.</p></li>
+<li><p>At <strong>64 s</strong>, all three services are ready for sequence 0 (mask 7).
+Divide the configured probabilities by the attempt energies in
+joules. Satellite scores 0.9 / 0.5 = <strong>1.8</strong>, terrestrial VDE
+scores 0.95 / 3 ≈ <strong>0.317</strong> and UDP scores 0.1 / 1 = <strong>0.1</strong>.
+The satellite socket wins and assigns request ID 1.</p></li>
 <li><p>At <strong>66.001 s</strong>, sequence 1 finds the satellite busy. The mask is
 now 3, leaving UDP and terrestrial VDE. The gateway chooses terrestrial
 VDE. Its socket also assigns request ID 1.</p></li>
@@ -881,6 +889,13 @@ reports completion later, at <strong>66.266 s</strong>.</p></li>
 2 and 3 have also arrived. Count all four deliveries, but keep
 sequence 3 on the display because it has the latest creation time.</p></li>
 </ol>
+<p>Check the prediction for sequence 0. At 64 s the gateway estimates
+delays of 1, 5 and 12 s for UDP, terrestrial VDE and satellite VDE.
+All three predicted arrivals (65, 69 and 76 s) precede the deadline
+of 113 s, 50 s after sampling. The selected satellite path takes
+<strong>32.421 s</strong> from handoff to receipt. It meets the deadline despite
+taking over 20 s longer than predicted. This trace gives no observed
+delay for the two alternatives for that record.</p>
 <p>To match <code class="docutils literal notranslate"><span class="pre">handoff</span></code> with <code class="docutils literal notranslate"><span class="pre">completion</span></code>, use <code class="docutils literal notranslate"><span class="pre">(bearer,</span> <span class="pre">request_id)</span></code>
 within the socket’s lifetime. To find the corresponding <code class="docutils literal notranslate"><span class="pre">receipt</span></code>,
 use <code class="docutils literal notranslate"><span class="pre">(source_id,</span> <span class="pre">sequence)</span></code>. A request ID alone would pair two
@@ -917,11 +932,20 @@ it. Check <code class="docutils literal notranslate"><span class="pre">unique</s
 out whether it arrived in time. A record can expire while waiting
 for the next contact.</p>
 </div>
-<p>In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>, sequence <code class="docutils literal notranslate"><span class="pre">1</span></code> from source <code class="docutils literal notranslate"><span class="pre">42</span></code> is
-generated on the seabed at <code class="docutils literal notranslate"><span class="pre">4.430</span> <span class="pre">s</span></code>, arrives at the surface gateway around
-<code class="docutils literal notranslate"><span class="pre">5.685</span> <span class="pre">s</span></code>, and reaches shore via scheduled DTN at <code class="docutils literal notranslate"><span class="pre">14.002</span> <span class="pre">s</span></code>. Measure
-age from creation. Starting the clock at the gateway would leave out
-the <code class="docutils literal notranslate"><span class="pre">1.255</span> <span class="pre">s</span></code> the reading spent underwater.</p>
+<p>In <a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html"><span class="doc">DbrLive</span></a>, the gateway
+offers only DTN. The contact plan determines when the bundle can move.
+Follow source 42, sequence 1 in <code class="docutils literal notranslate"><span class="pre">DbrLive-#0.csv</span></code>. Here the ticks are
+nanoseconds. Divide by a billion to read the times in seconds.</p>
+<ul class="simple">
+<li><p>The sensor samples at 4.430 s. After 1.255 s underwater, the
+reading reaches the surface. At 5.685 s <code class="docutils literal notranslate"><span class="pre">gatewayModule</span></code> records
+the gateway handing it to the local DTN service.</p></li>
+<li><p>The bundle waits <strong>5.315 s in the DTN service</strong>. At 11 s the
+first contact opens and <code class="docutils literal notranslate"><span class="pre">surfaceClaModule</span></code> records the bundle
+adapter’s UDP submission. The gateway’s own UDP counter stays
+at zero because it handed the reading to DTN.</p></li>
+<li><p>The relay forwards at 14 s. Shore receives the reading at 14.002 s.</p></li>
+</ul>
 </section>
 <section id="check-the-choice-against-an-outcome">
 <h2>Check the choice against an outcome<a class="headerlink" href="#check-the-choice-against-an-outcome" title="Link to this heading">¶</a></h2>
@@ -929,13 +953,14 @@ the <code class="docutils literal notranslate"><span class="pre">1.255</span> <s
 is <strong>9.572 s old</strong>. A nine-second deadline would exclude this arrival
 even though the whole journey from gateway to shore took 8.317 s.
 That interval includes two scheduled hops and waiting at the DTN relay.
-Try the same calculation for each candidate using only the estimates
-available when the gateway had to choose. Then compare with the receipt
-events.</p>
+Now check sequence 3. It was taken four seconds later, at 8.430 s,
+but arrives only 0.1 s later, at 14.102 s. At <strong>5.672 s old</strong> it
+would meet the same nine-second target. Both readings used the same
+contacts. The later one spent less time waiting for them.</p>
 <p>A useful check is to change an estimate without changing the radio.
 The chosen link can change while its true performance stays the same.
-For an example with two installed modems, revisit <a class="reference internal" href="at-sea.html"><span class="doc">3. Choosing a communication medium</span></a>.
-In <a class="reference internal" href="freshness.html"><span class="doc">43. Information freshness and observation quality</span></a> the comparison moves from one choice to a whole
+For an example with two installed modems, revisit <a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>.
+In <a class="reference internal" href="freshness.html"><span class="doc">Chapter 43</span></a> the comparison moves from one choice to a whole
 watch at the receiving station.</p>
 </section>
 </section>
@@ -1020,7 +1045,7 @@ watch at the receiving station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

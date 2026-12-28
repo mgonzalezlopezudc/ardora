@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -713,13 +718,17 @@ acknowledgements and duplicates before deciding whether a retry helped.</p>
 acknowledgement, but the source misses the acknowledgement. On timeout the
 source sends reading 7 again. If the receiver recognizes the source and
 sequence number, it can count one unique reading and one duplicate. The
-retry was useful to the sender’s confidence but did not add another reading.
+retry adds no new reading. It can still help the sender if the second
+acknowledgement gets through.
 Without a matching identifier, a receipt count can overstate delivery.</p>
-<p>If independent attempts succeed with probability 0.8, one initial attempt
-and one retry succeed with probability <span class="math notranslate nohighlight">\(1-(1-0.8)^2=0.96\)</span>. This
-assumes the retry occurs and the two outcomes are independent. Shared
-interference, a persistent outage or a deadline can invalidate that model.
-Waiting for an acknowledgement also requires a timeout long enough to cover
+<p>Suppose each attempt delivers the reading with probability 0.8.
+If the first fails, the sender always has time for one retry. With
+independent outcomes, both attempts fail with probability
+0.2 × 0.2 = 0.04. The probability of <strong>delivery</strong> is therefore
+<strong>0.96</strong>. The probability that the sender receives confirmation
+also depends on the return link. Shared interference, a persistent
+outage or a deadline can invalidate the independent retry calculation.</p>
+<p>Waiting for an acknowledgement also requires a timeout long enough to cover
 both propagation directions, frame durations and processing or access waits.
 A premature timeout can generate a retry while the original reply is still
 on its way.</p>
@@ -735,23 +744,37 @@ separate accounting if they are outside the model.</p>
 <section id="test-a-timeout-against-propagation">
 <h2>Test a timeout against propagation<a class="headerlink" href="#test-a-timeout-against-propagation" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a>
-compares route discovery with acoustic and default timing. Route discovery
-uses control frames before unicast data. In the supplied case a 200 ms
-per-hop estimate produces four control frames, whereas a 40 ms default
-causes a retry before the first reply arrives and produces six. Both deliver
-three readings with the same 0.343 s mean delay. The premature control
-retry adds 89 ms of total transmit time. The control timeout is a route
-setup example, not a measurement of data retransmission energy.</p>
+uses Ad hoc On-Demand Distance Vector (AODV) routing. A route request
+crosses two acoustic hops to the sink. A route reply crosses two hops
+back. That accounts for four control frames before the first unicast
+reading can leave. Here the retry is a second route request. The
+data packet stays queued during discovery.</p>
+<p>How long will the source wait? INET starts with a hop limit
+(<code class="docutils literal notranslate"><span class="pre">ttlStart</span></code>) of 2 and adds a margin (<code class="docutils literal notranslate"><span class="pre">timeoutBuffer</span></code>) of 2.
+It doubles the sum to allow for the return trip, then multiplies
+by the estimated time per hop, <code class="docutils literal notranslate"><span class="pre">nodeTraversalTime</span></code>. With the
+default estimate, the first timeout is <strong>2 × (2 + 2) × 40 ms =
+320 ms</strong>. Raising the estimate to 200 ms gives the reply <strong>1.6 s</strong>.</p>
 <p>Run from <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code> with AODV enabled.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>AodvAcoustic<span class="w"> </span>AodvDefaultTimers<span class="w"> </span>AodvVoid<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>aodv.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>aodv.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$config</span><span class="s2">.log"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="k">done</span>
 python3<span class="w"> </span>summarize.py<span class="w"> </span>--aodv<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^\*\* Event.*(WaitForRrep|on aodv::Rrep ).*source\.aodv'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/AodvDefaultTimers.log"</span>
 </pre></div>
 </div>
-<p>Compare control frames, unique deliveries and total transmit time. The void
-control tests a missing route. If results differ, check that AODV support is
+<p>With the default 40 ms estimate, discovery starts at 1 s and the
+source’s timer expires at <strong>1.320 s</strong>. By then the relay has the
+reply, but the source receives it only at <strong>1.434 s</strong>. The second
+request and the relay’s answer bring the total to six control frames.
+With a 200 ms estimate the source waits long enough and sends no
+retry. Both runs deliver three readings with a mean delay of 0.343 s.
+The retry costs 89 ms of extra airtime across the network. To convert
+that time to energy we would need the power in each radio state.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">AodvVoid</span></code>, the relay moves out of range. Four control frames
+go out but no data frame leaves the source. If results differ, check that AODV support is
 enabled and inspect the request and reply timestamps. Delivery alone cannot
 identify an unnecessary retry.</p>
 <p>A second experiment in <a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html"><span class="doc">reliable docking</span></a> compares lost
@@ -774,7 +797,7 @@ without the power and state durations.</p></li>
 </section>
 <section id="part-iv-practical-work-find-the-first-extra-transmission">
 <h2>Part IV practical work — Find the first extra transmission<a class="headerlink" href="#part-iv-practical-work-find-the-first-extra-transmission" title="Link to this heading">¶</a></h2>
-<p>Return to <a class="reference internal" href="scheduled-access.html"><span class="doc">23. Reservation protocols and scheduled access</span></a>. Draw the four departures for
+<p>Return to <a class="reference internal" href="scheduled-access.html"><span class="doc">Chapter 23</span></a>. Draw the four departures for
 <code class="docutils literal notranslate"><span class="pre">Slots</span></code> and <code class="docutils literal notranslate"><span class="pre">Assigned</span></code> in the first phase. Compare two and four
 deliveries. Now run the contention portion of <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">Lab 2</span></a>. All three instruments have data
 ready at once. How can they separate their attempts when the first
@@ -786,7 +809,7 @@ forward and any cancellation. Flooding uses nine transmissions and
 depth-based routing six for the same three unique deliveries. In
 your report separate waiting to access a medium from deciding whether
 a second copy needs to travel at all.</p>
-<p>Save the moving relay for <a class="reference internal" href="ch-underwater.html"><span class="doc">29. Underwater positioning and navigation</span></a>. How does a vehicle
+<p>Save the moving relay for <a class="reference internal" href="ch-underwater.html"><span class="doc">Chapter 29</span></a>. How does a vehicle
 obtain the position that a forwarding rule assumes it knows?</p>
 </section>
 </section>
@@ -869,8 +892,7 @@ obtain the position that a forwarding rule assumes it knows?</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

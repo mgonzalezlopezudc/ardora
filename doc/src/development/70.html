@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,7 +708,7 @@
 <h1>70. From a research idea to a reproducible contribution<a class="headerlink" href="#from-a-research-idea-to-a-reproducible-contribution" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/shared-channel.webp"><img alt="Two seabed transmitters send overlapping acoustic signals towards a listening ship." class="chapter-art" src="../../../_images/shared-channel.webp" style="width: 100%;" />
 </a>
-<p>The timing test in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> passed with one sensor. Can we now
+<p>The timing test in <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a> passed with one sensor. Can we now
 put two sensors on the same channel? Each obeys our new rule and leaves every
 other slot idle. Predict which reports a ship will hear if the instruments
 agree perfectly on <em>which</em> slots to leave idle.</p>
@@ -714,7 +719,7 @@ offers two 49-byte reports, five seconds apart. A starts at 1 s. In run 0,
 B starts at 1.6 s. In run 1, B starts at 2.1 s, just after the first slot
 opens. The outcome is the number of reports delivered to the ship’s
 application out of the four created. Count them over the full run.</p>
-<p>Use the release build from <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. From the ARDORA root run</p>
+<p>Use the release build from <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>. From the ARDORA root run</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>./setenv<span class="w"> </span>-q
 bash<span class="w"> </span>doc/src/development/access-example/run.sh<span class="w"> </span>--compare
 </pre></div>
@@ -770,9 +775,14 @@ first slot and waits until 6 s. Which report does it meet there? A has
 just generated its second report. Both arrive at 6.100 s. The same
 delivery count hides a change in <strong>which observation the ship lost</strong>.
 Inspect the two radio state vectors in the printed results directory
-before looking at the sink count. A count alone cannot identify a collision.</p>
+before looking at the sink count. The checker verifies the offered
+packets, radio starts and total delivery count. To verify which
+reports survived, inspect the sink’s <code class="docutils literal notranslate"><span class="pre">packetReceived</span></code> vector.
+In run 0 expect arrivals at 7.096 and 11.096 s. In run 1 expect
+3.096 and 11.096 s. Match those times to the isolated bursts in
+the diagram.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/receiver-slots.svg"><img alt="B1 overlaps A1 in BothEven run 0 and A2 in run 1. Assigned run 1 separates all four arrivals." src="../../../_images/receiver-slots.svg" style="width: 620px;" />
+<a class="reference internal image-reference" href="../../../_images/receiver-slots.svg"><img alt="B1 overlaps A1 in BothEven run 0 and A2 in run 1. Assigned run 1 separates all four arrivals." src="../../../_images/receiver-slots.svg" style="width: 806px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read each pair of rows as one run. A1 and A2 are A’s first
@@ -781,8 +791,8 @@ radio starts, so add 0.100 s to locate each arrival here.</span><a class="header
 </figcaption>
 </figure>
 <p>Now try the same reasoning for <code class="docutils literal notranslate"><span class="pre">Slots</span></code>. B can use 4 s in run 1. Its frame
-finishes arriving at 5.096 s, 1.004 s before A’s second arrival. For these two traffic patterns,
-choose <code class="docutils literal notranslate"><span class="pre">Assigned</span></code> if every report matters. Removing half the opportunities
+finishes arriving at 5.096 s, 1.004 s before A’s second arrival.
+For these two traffic patterns, choose <code class="docutils literal notranslate"><span class="pre">Assigned</span></code> if every report matters. Removing half the opportunities
 gave the two instruments no way to distinguish their turns.</p>
 <p>Return to <a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html"><span class="doc">A Coruña</span></a>.
 A moving ship changes the two path lengths unequally. For each burst add
@@ -817,10 +827,11 @@ to identify the evidence for each assumption and the
 <a class="reference internal" href="../contributors-guide/index.html"><span class="doc">contribution guide</span></a> to package the change.</p>
 <p>Return to the missing temperature reading in <a class="reference internal" href="../users-guide/network-at-sea.html"><span class="doc">Chapter 1</span></a>. Would you raise the transmit power?
 In this experiment the two strong bursts reached the ship together.
-Increasing both powers equally leaves the overlap intact. Before changing
-a real installation, reconstruct the arrival intervals and check whether
-the lost reading ever left the ship. A shore log alone cannot tell you
-which link to repair.</p>
+Increasing both powers equally leaves the overlap intact. In the
+opening example, check the buoy’s log first. If the buoy received
+the reading, follow its onward radio transmission to shore. If it
+did not, reconstruct the acoustic arrivals at the buoy. A shore
+log alone cannot tell you which link to repair.</p>
 </section>
 </section>
 
@@ -902,7 +913,7 @@ which link to repair.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

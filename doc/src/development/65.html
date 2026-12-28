@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -740,10 +745,11 @@ improvement can otherwise be a change in offered load or link quality.</p>
 </section>
 <section id="from-decision-to-packet-ownership">
 <h2>From decision to packet ownership<a class="headerlink" href="#from-decision-to-packet-ownership" title="Link to this heading">¶</a></h2>
-<p>Read the generated packet header definition and its serializer together.
-The header’s fields describe data that crosses the modeled link, whereas a
-local timer or candidate cache is state at one node. Changing one without the
-other can lead to a packet that works in memory but fails when serialized.
+<p>Read the message definition and its serializer together. The
+previous sender’s depth travels in the packet. A relay’s local
+timer and pending records stay at the relay. When adding a field
+to the header, check that serialization and deserialization agree
+on its size and units.
 Follow each code path that creates, copies, forwards, drops or expires a
 packet. The decision must identify a next hop or broadcast scope, while the
 lower layers remain responsible for their own queues and access.</p>
@@ -752,7 +758,7 @@ sink hear the original broadcast. If the relay forwards it, the
 sink may hear two copies of one report. Count unique deliveries by
 source and sequence number. Now remove the direct path. The same
 relay transmission can become essential for delivery.</p>
-<p>The slot policy from <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a> makes the distinction visible. A relay may
+<p>The slot policy from <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a> makes the distinction visible. A relay may
 decide at 5 s to forward, yet its MAC can wait until 6 s for an eligible
 slot. A routing expiry measured at 5 s must be rechecked at the place the
 protocol actually specifies. If the forwarding model hands the packet to a
@@ -762,15 +768,24 @@ propagation.</p>
 </section>
 <section id="when-is-it-too-late-to-cancel">
 <h2>When is it too late to cancel?<a class="headerlink" href="#when-is-it-too-late-to-cancel" title="Link to this heading">¶</a></h2>
-<p>Design a rule that cancels a pending forward if a shallower relay
-has already forwarded the same report. Suppose your forwarding timer
-fires at 5 s and hands the packet to the MAC. What if the duplicate
-arrives at 4.9 s? At 5.1 s?</p>
+<p>Trace depth-based routing (DBR) in <code class="docutils literal notranslate"><span class="pre">UnderwaterForwarder.cc</span></code>.
+The relay subtracts its own depth from the previous sender’s depth,
+both in millimetres. At the 50 m relay, the original 100 m source
+gives <strong>+50,000 mm</strong> of progress. Suppose the relay schedules a
+forward for 5 s. A matching copy from a 40 m relay gives <strong>−10,000 mm</strong>.
+For a valid copy within the configured depth range, zero or
+negative progress cancels a pending forward.</p>
+<p>What if this copy arrives at 4.9 s? At 5.1 s? Assume the packet
+passes immediately from routing through UDP and IP to an idle
+slotted MAC when the timer fires.</p>
 <p>At 4.9 s the routing module can cancel its timer and release its
 copy. At 5.1 s the MAC already owns the packet, even though its
 slot has yet to open. Cancelling the routing timer cannot withdraw
 that packet. To suppress it now, the interface would need a way to
-identify and remove the queued copy. Test both sides of the handoff.</p>
+identify and remove its waiting frame. Test both sides of the
+handoff. Also try a copy from another relay at exactly 50 m
+depth. The zero-progress case should increment <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> if
+the forward is still pending.</p>
 </section>
 </section>
 
@@ -851,7 +866,7 @@ identify and remove the queued copy. Test both sides of the handoff.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

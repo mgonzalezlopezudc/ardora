@@ -5,7 +5,7 @@ var searchData=
   ['range_2',['Range',['../structinet_1_1dtn_1_1ltp_1_1Range.html',1,'inet::dtn::ltp::Range'],['../structinet_1_1navigation_1_1Range.html',1,'inet::navigation::Range']]],
   ['rangingfix_3',['RangingFix',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1RangingFix.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],
   ['ray_4',['Ray',['../structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}']]],
-  ['reading_5',['Reading',['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Reading.html',1,'inet::anonymous_namespace{Fleet.cc}::Reading'],['../structinet_1_1survey_1_1Reading.html',1,'inet::survey::Reading']]],
+  ['reading_5',['Reading',['../structinet_1_1anonymous__namespace_02Fleet_8cc_03_1_1Reading.html',1,'inet::anonymous_namespace{Fleet.cc}::Reading'],['../structinet_1_1survey_1_1Reading.html',1,'inet::survey::Reading'],['../structobviii_1_1Reading.html',1,'obviii::Reading']]],
   ['receiveddata_6',['ReceivedData',['../structinet_1_1AcousticFamaMac_1_1ReceivedData.html',1,'inet::AcousticFamaMac']]],
   ['receptiondecision_7',['ReceptionDecision',['../classReceptionDecision.html',1,'']]],
   ['receptionhalo_8',['ReceptionHalo',['../structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1ReceptionHalo.html',1,'inet::visualizer::MaritimeOsgVisualizer']]],

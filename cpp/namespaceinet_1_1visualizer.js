@@ -50,8 +50,10 @@ var namespaceinet_1_1visualizer =
     [ "MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", "classinet_1_1visualizer_1_1MaritimeVisualizerBase" ],
     [ "MaritimeCanvasVisualizer", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer" ],
     [ "PortCallVisualizer", "classinet_1_1visualizer_1_1PortCallVisualizer.html", "classinet_1_1visualizer_1_1PortCallVisualizer" ],
+    [ "TrackDepthObserver", "classinet_1_1visualizer_1_1TrackDepthObserver.html", "classinet_1_1visualizer_1_1TrackDepthObserver" ],
     [ "MaritimeOsgVisualizer", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer" ],
     [ "Define_Module", "namespaceinet_1_1visualizer.html#ae12ccb27dc026bd12cbe35ee9c86c92e", null ],
     [ "Define_Module", "namespaceinet_1_1visualizer.html#afe57d2c02d03fd64898a2e8c9ed895cf", null ],
-    [ "Define_Module", "namespaceinet_1_1visualizer.html#aacfda7a83d9cc627c604a36e6c19641a", null ]
+    [ "Define_Module", "namespaceinet_1_1visualizer.html#aacfda7a83d9cc627c604a36e6c19641a", null ],
+    [ "Define_Module", "namespaceinet_1_1visualizer.html#a5fc7a8c4e7b68e0cc66b01874e7dfddc", null ]
 ];

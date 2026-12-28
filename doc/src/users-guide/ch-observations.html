@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -716,9 +721,8 @@ from sensor to laboratory hides them all.</p>
 </a>
 <figcaption>
 <p><span class="caption-text">The charted coastal observatory in Qtenv (<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>).
-Always inspect the buoy’s receiving interface and its surface-facing gateway
-application separately: a queued record can sit inside the buoy while both
-radios look completely idle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+Inspect the receiving interface and the gateway application separately.
+A record can wait inside the buoy while both interfaces are idle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="where-the-packet-ends">
@@ -748,9 +752,11 @@ at 1 s, each reading takes 0.1935 s to reach the buoy and the first
 leaves at 1.1935 s. The next sample is taken at 4 s and expires at
 6 s. The next transmission opportunity is at 6.1935 s, when that
 sample would already be 2.1935 s old. Even an infinite buffer would
-lose this reading. In
-<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a>, check whether discarding
-it also costs the next reading its turn.</p>
+lose this reading. When can the third one leave?</p>
+<p>In <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a> the gateway measures
+the five-second spacing from its last <strong>submission</strong>. Removing an
+expired reading consumes no turn. When the third reading arrives
+at 7.1935 s, the gateway can send it immediately.</p>
 </section>
 <section id="an-observation-network-in-ardora">
 <h2>An observation network in ARDORA<a class="headerlink" href="#an-observation-network-in-ardora" title="Link to this heading">¶</a></h2>
@@ -762,7 +768,8 @@ identifier survives the next submission.</p>
 <section id="size-and-pace-the-gateway-queue">
 <h2>Size and pace the gateway queue<a class="headerlink" href="#size-and-pace-the-gateway-queue" title="Link to this heading">¶</a></h2>
 <p>Whenever an observation crosses from one link technology to another, check its
-<strong>wire-size budget</strong>. The version 1 observation header occupies <strong>23 bytes</strong>:</p>
+<strong>wire-size budget</strong>. The version 1 observation header occupies <strong>23 bytes</strong>
+on each of these paths.</p>
 <ul class="simple">
 <li><p>On a 256-byte IPv4 path, subtracting 20 bytes (IPv4) and 8 bytes (UDP) leaves
 <strong>205 bytes</strong> of application payload after the 23-byte observation header.</p></li>
@@ -821,10 +828,11 @@ shore application must still receive that datagram.</p></li>
 <section id="a-coruna-finish-the-temperature-log">
 <h2>A Coruña — Finish the temperature log<a class="headerlink" href="#a-coruna-finish-the-temperature-log" title="Link to this heading">¶</a></h2>
 <p>Return to the single-instrument run. E4CO takes its sample at 286 s.
-We accounted for 39 ms of propagation in <a class="reference internal" href="acoustic-loss.html"><span class="doc">14. Underwater acoustic propagation</span></a>.
-At 1,000 bit/s the remaining 832 bits and a 100 ms preamble occupy
-932 ms. The ship can submit the reading at 286.971 s. When should
-the laboratory expect to see it?</p>
+We accounted for 39 ms of propagation in <a class="reference internal" href="acoustic-loss.html"><span class="doc">the acoustic link budget</span></a>.
+The 92-byte frame and 96-bit physical header total 832 bits.
+At 1,000 bit/s, sending them takes 832 ms. Add the 100 ms preamble
+and the ship finishes receiving at 286.971 s. It can now submit the
+reading for radio transmission. When should the laboratory expect it?</p>
 <div  class="sphinx-contrib-video-container align-left"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/coruna-telemetry.mp4" type="video/mp4">A temperature reading crosses to the ship by sound and waits for a VDE transmission opportunity to the harbour.</video></div><p>At <strong>0:24</strong> pause the clip as the vessel passes the instrument.
 The radio starts at 293.973 s. The shore application receives the
 sample about 26 ms later. Add the four intervals on the same clock.</p>
@@ -835,9 +843,12 @@ sample about 26 ms later. Add the four intervals on the same clock.</p>
 <p>At <strong>0:44</strong> the ship is farther away. The next reading still
 arrives in only 1.333 s. Which interval shrank? Compare the
 <a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html"><span class="doc">five records</span></a>.
-At <strong>1:06</strong> look for a successful radio exchange with no delivery
-to the laboratory. Check the destination port before adjusting
-transmit power.</p>
+Sound travel grows from 39 to 264 ms, but the wait for a radio
+slot falls from 7.002 s to just 111 ms.</p>
+<p>At <strong>1:06</strong> look for a successful radio exchange with no delivery
+to the laboratory. The bridge sends to UDP port 3001 while the
+application listens on 3000. No increase in transmit power can
+change the destination port.</p>
 <p>Chart © Instituto Hidrográfico de la Marina. Noncommercial use only.
 Unsuitable for navigation.</p>
 </section>
@@ -861,7 +872,7 @@ successful cases tell you little about how long a record waited.</p>
 <p>For a separate admission exercise, give the store 100 free bytes and
 one free record slot. A payload of 90 bytes needs 113 with the observation
 header. The byte limit wins. Reducing the payload to 77 bytes removes
-that particular obstacle. In <a class="reference internal" href="representation.html"><span class="doc">38. Marine observations and their representation</span></a> we ask which pieces
+that particular obstacle. In <a class="reference internal" href="representation.html"><span class="doc">Chapter 38</span></a> we ask which pieces
 of information those extra bytes must preserve.</p>
 </section>
 <section id="follow-the-reading-beyond-the-gateway">
@@ -956,7 +967,7 @@ of information those extra bytes must preserve.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

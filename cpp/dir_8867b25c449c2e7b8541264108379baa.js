@@ -21,6 +21,8 @@ var dir_8867b25c449c2e7b8541264108379baa =
     [ "observatoryiv", "dir_52e5ed5bac27780f24d7b5053a0db349.html", "dir_52e5ed5bac27780f24d7b5053a0db349" ],
     [ "observatoryv", "dir_5a7cf1e09738ecf371e8ff72c38fe26e.html", "dir_5a7cf1e09738ecf371e8ff72c38fe26e" ],
     [ "observatoryvi", "dir_2b0c97eb4e0e1bfe39f564486a332e77.html", "dir_2b0c97eb4e0e1bfe39f564486a332e77" ],
+    [ "observatoryvii", "dir_eb1f34d89ffd0a7bdf6efe40524d05fb.html", "dir_eb1f34d89ffd0a7bdf6efe40524d05fb" ],
+    [ "observatoryviii", "dir_96476ac78bb16f6321ca31050101c862.html", "dir_96476ac78bb16f6321ca31050101c862" ],
     [ "observatoryvinative", "dir_40664f0b3b2f37480bd30f44354bc41f.html", "dir_40664f0b3b2f37480bd30f44354bc41f" ],
     [ "oceanaccess", "dir_cda02552bbd71fb6db196c66dfb68239.html", "dir_cda02552bbd71fb6db196c66dfb68239" ],
     [ "oceannavigation", "dir_77602a49c70d2931fc891bcfc785979f.html", "dir_77602a49c70d2931fc891bcfc785979f" ],

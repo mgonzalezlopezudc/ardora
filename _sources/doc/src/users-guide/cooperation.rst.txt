@@ -35,8 +35,8 @@ depending on what the group has to agree on.
 A vehicle may know its own position exactly and still have an outdated
 view of its neighbors. In ``showcases/maritimecooperation``, choose the experiment
 by the information that must cross the acoustic channel. These are
-independent networks. The waypoint filter above does not automatically
-supply their local positions.
+independent networks. They use simulated local positions. The
+:doc:`waypoint filter <survey>` belongs to a separate experiment.
 
 .. list-table::
    :header-rows: 1
@@ -75,13 +75,14 @@ senders. Local feasibility can include a travel budget, battery and
 reserve. The fixture isolates allocation and does not by itself model
 propulsion expenditure.
 
-Leader recovery asks a different question. A strict majority of a
-configured three-vehicle roster is two votes. Two surviving members can
-agree on a leader, while one survivor must hold. A stale position report
-can also affect avoidance or formation following even when the local
-vehicle knows its own position perfectly. These examples use simulated
-local positions and do not automatically consume the filter from the
-previous chapter.
+Try ``FleetTaskAsymmetricLoss`` in ``fleet-tasks.ini``. Noise spoils
+vehicle 0's broadcast. Both other vehicles lack row 0. Vehicle 0
+already knows its own costs and receives rows 1 and 2, so **only
+the sender of the lost bid can commit** at 3 s. To check the result,
+draw a three-by-three table with one row per receiver and one column
+per bidder. Fill the diagonal before counting any packets. Read
+``bidReceived`` up to 3 s, then check ``taskSelected`` at 3 s. Vehicle
+0 selects task 0 and the other two record −1 for no assignment.
 
 In ``showcases/maritimecooperation`` compare ``FleetTaskNominal`` and
 ``FleetTaskRecovery`` from ``fleet-tasks.ini`` with run 0. Record each
@@ -116,9 +117,12 @@ Exercises
    With five, the answer is **three**, even if only two remain reachable.
 2. Three reported assignments have task identities A, A and B. Only
    **two distinct tasks** are covered. Count ownership as well as messages.
-3. Compare the nominal and recovery task runs. Mark each received bid
-   against the decision deadline and confirm whether each controller had
-   a complete current-round matrix. Check recovery in a later round.
+3. Compare the nominal and recovery task runs. In the nominal run,
+   each round has **six peer receptions** and **three commitments**.
+   The recovery run has zero of each in the first round and six
+   receptions and three commitments in the second. Count the bids
+   sent from 16 s onward for the 18 s decision. Earlier bids
+   belong to the previous round.
 
-Continue with :doc:`docking` to budget the energy and coordinate access
+Continue with :doc:`Chapter 36 <docking>` to budget the energy and coordinate access
 to a shared berth.

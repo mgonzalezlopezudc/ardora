@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -710,30 +715,30 @@ only use the observations made available to it. Confusing those two
 positions can make an impossible navigation system appear reliable.</p>
 <p>An autonomous underwater vehicle (AUV) moves and makes decisions without
 continuous remote control. A surface satellite receiver supplies an
-absolute reference when it has a usable view of the sky. Underwater,
-pressure can estimate depth, motion sensors estimate displacement, and
-acoustic exchanges with surveyed anchors can constrain position. Each
-has delay and error. The vehicle needs a common frame and a timestamp
-before it can combine them.</p>
+absolute reference when it has a usable view of the sky. Seawater
+attenuates the satellite signals so strongly that the submerged
+vehicle loses that reference. It can estimate depth from pressure
+and displacement from motion sensors. It can also exchange acoustic
+signals with <strong>anchors</strong>, stations whose positions have been surveyed.
+Each observation has delay and error. The vehicle needs a common
+coordinate frame and a timestamp before it can combine them.</p>
 <section id="keep-every-depth-in-the-same-coordinate-frame">
 <span id="ug-underwater-depth"></span><h2>Keep every depth in the same coordinate frame<a class="headerlink" href="#keep-every-depth-in-the-same-coordinate-frame" title="Link to this heading">¶</a></h2>
-<p>Depth is distance below the water surface. It increases downward. The
-simulation instead represents position using a vertical coordinate that
-increases upward, so translating between the two requires a sign change.</p>
-<p>The survey scenarios use a local Cartesian coordinate frame in which <strong>height
-increases upward</strong>. The sea surface sits at Z = 0 m, so a
-seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
-Z = -10 m is directly overhead horizontally, the vertical
-separation is still 20 m, which at 1,500 m/s
-adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.</p>
+<p>In the survey showcase, x increases east, y south and z upward.
+<strong>Depth increases downward</strong> from the water surface. For a surface
+at height <span class="math notranslate nohighlight">\(z_s\)</span>, a vehicle at height <span class="math notranslate nohighlight">\(z\)</span> has depth
+<span class="math notranslate nohighlight">\(d = z_s - z\)</span>. Here the surface is at zero, so a seabed
+sensor 30 m deep has z = −30 m. An AUV directly above it at
+z = −10 m is still 20 m away. At 1,500 m/s sound takes 13.33 ms
+to cross that gap.</p>
 </section>
 <section id="a-position-is-more-than-three-numbers">
 <h2>A position is more than three numbers<a class="headerlink" href="#a-position-is-more-than-three-numbers" title="Link to this heading">¶</a></h2>
 <p>Record the origin, horizontal axes, vertical datum and measurement time.
-In the survey showcase x increases east, y south and z upward from the
-surface. The example’s 30 m depth is therefore z = −30 m. A frame with
-a different surface height or downward axis requires a different
-conversion. The hull and an offset acoustic transducer may also move
+The <strong>vertical datum</strong> is the level chosen as zero height. Suppose
+the tide raises the surface to +2 m above a fixed chart datum.
+A sensor fixed at −30 m in that frame is now 32 m deep.</p>
+<p>The hull and an offset acoustic transducer may also move
 differently during a turn. Measure the sound path between the
 transducers at the two ends of the link.</p>
 <figure class="align-default" id="id1">
@@ -749,10 +754,10 @@ vehicle 30 m below a surface beacon and 50 m away from it lies 40 m
 from the beacon horizontally, since <span class="math notranslate nohighlight">\(50^2-30^2=40^2\)</span>. Every
 point on that horizontal circle fits these two observations. Another
 measurement is needed to choose a location on it.</p>
-<p>In <a class="reference internal" href="reliability.html"><span class="doc">28. Reliability, retransmissions and energy consumption</span></a> the question was whether a message arrived. Here
+<p>In <a class="reference internal" href="reliability.html"><span class="doc">Chapter 28</span></a> the question was whether a message arrived. Here
 it also matters when an observation was taken and whether it is still
-valid at a decision. Start with <a class="reference internal" href="ranging.html"><span class="doc">30. Acoustic ranging</span></a>, then build a position
-in <a class="reference internal" href="localization.html"><span class="doc">31. Localization from multiple measurements</span></a>. The <a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html"><span class="doc">underwater mobility showcase</span></a> shows the frame and the
+valid at a decision. Start with <a class="reference internal" href="ranging.html"><span class="doc">Chapter 30</span></a>, then build a position
+in <a class="reference internal" href="localization.html"><span class="doc">Chapter 31</span></a>. The <a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html"><span class="doc">underwater mobility showcase</span></a> shows the frame and the
 difference between the planned horizontal track and actual 3D motion.</p>
 </section>
 <section id="exercises">
@@ -864,7 +869,7 @@ does not automatically steer around terrain.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

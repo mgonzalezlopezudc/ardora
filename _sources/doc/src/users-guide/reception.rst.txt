@@ -78,7 +78,8 @@ For a separate pencil-and-paper example, let :math:`a=0.8` and
 instead give 1.64 and miss the cancellation. If the two fields were
 in phase, the ratio would be 3.24. Field amplitudes add coherently
 here because both paths carry the same transmission. Independent
-interferers are accounted for as powers when evaluating SNIR.
+interferers contribute power to the denominator of the
+signal-to-noise-and-interference ratio (SNIR).
 
 The 39 degrees above accounts only for travel. It is not the full
 :math:`\phi`, so it cannot reproduce the plotted 6.92 nW on its own.
@@ -100,8 +101,8 @@ How much loss can the receiver tolerate?
 ----------------------------------------
 
 A **link budget** accounts for gains and losses from transmitter to
-receiver. The remaining distance in decibels above a chosen requirement
-is the **margin**. Use the same reference for both levels. For example,
+receiver. Subtract the required level from the received level to get
+the **margin**. Use the same reference for both levels. For example,
 6.92 nW is about −51.6 dBm. If a hypothetical receiver needs −55 dBm,
 that leaves 3.4 dB. An extra 4 dB of cable loss would put it 0.6 dB
 below the requirement.
@@ -149,8 +150,8 @@ the timing even when the rest of the burst is clear.
 In the :doc:`AIS reception experiment </showcases/ais/phy/doc/index>`,
 two shore transmitters imitate competing reports. During the overlap,
 the wanted burst is about 2 dB stronger. Including background noise
-gives a minimum signal-to-noise-and-interference ratio (SNIR) of
-about 1.83 dB. Now slide the second burst to the right.
+gives a minimum SNIR of about 1.83 dB. Now slide the second burst
+to the right.
 
 .. figure:: /showcases/ais/phy/doc/figures/overlap.svg
    :width: 100%
@@ -166,16 +167,6 @@ To isolate the cost of disturbing training alone, you would need two
 equal-duration bursts of interference at different positions. These
 runs tell you why the minimum alone is insufficient.
 
-Now compare two parts of an underwater signal’s **frequency band**. Water can
-absorb far more energy at the upper edge than at the lower edge. A modem that
-needs the whole band can struggle even when the average signal quality
-improves.
-
-Look at both measurements in the :doc:`acoustic experiment
-</showcases/acoustic/doc/index>`. Allowing absorption to vary with frequency
-raises the mean signal quality while making the weakest part of the band
-worse.
-
 Receiver models in ARDORA
 --------------------------
 
@@ -190,12 +181,20 @@ choices for each interference pattern.
 
 In ``TrainingOverlap`` the second transmitter starts about 0.417 ms
 after the first. In ``LateOverlap`` it starts 20 ms later. Compare
-the two configurations with the threshold receiver first, then with
-the Gaussian minimum shift keying (GMSK) model. The first comparison
-tests a limit on the ratio. The second estimates packet error
-probability. A single successful reception tells you the outcome of
-one attempt. To compare probabilities use the values in the
-:doc:`receiver experiment </showcases/ais/phy/doc/index>`.
+the two configurations with the threshold receiver first (run 0),
+then with the Gaussian minimum shift keying (GMSK) model (run 1).
+The threshold receiver rejects both wanted reports. The GMSK model
+estimates a **45.6%** probability of error for the early overlap and
+**11.7%** for the late one. The :doc:`receiver experiment
+</showcases/ais/phy/doc/index>` also records the outcome of each
+attempt. A single decoded report cannot tell us its probability of
+success.
+
+The same problem arises across frequency. In the :doc:`acoustic
+experiment </showcases/acoustic/doc/index>`, water absorbs more energy
+at the upper edge of the band than at the lower edge. Allowing
+absorption to vary with frequency raises the mean SNIR while making
+the weakest part of the band worse.
 
 Choose a measurement before changing the model
 ----------------------------------------------
@@ -227,5 +226,5 @@ does not determine whether that interference permits decoding.
 What did the lost packet cost? A missed position report can leave
 a ferry hundreds of metres from its last known position. Use the
 :doc:`motion calculation <chart>` to predict where it went. Next,
-:doc:`horizon` asks how far out to sea a station can hear the ferry.
-For the seabed instrument, follow the sound through the :doc:`water-column`.
+:doc:`Chapter 6 <horizon>` asks how far out to sea a station can hear the ferry.
+For the seabed instrument, follow the sound through the :doc:`water column <water-column>`.

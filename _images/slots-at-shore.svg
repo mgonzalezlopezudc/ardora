@@ -1,30 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="730" height="278" viewBox="0 0 730 278" font-family="Lato, sans-serif" font-size="16" fill="#103550">
-  <title>Two local plans and one overlap at shore</title>
-  <desc>A reserved slot is missing from ship B's map. B also chooses it and the bursts overlap at shore.</desc>
-  <rect width="730" height="278" rx="14" fill="#f3f8fb"/>
-  <rect x="427" y="12" width="96" height="249" rx="10" fill="#fbe6cb"/>
-  <text x="22" y="39" font-weight="bold">AIS 1 · Slot number</text>
-  <g text-anchor="middle" font-weight="bold">
-    <text x="275" y="39">102</text><text x="375" y="39">103</text>
-    <text x="475" y="39">104</text><text x="575" y="39">105</text><text x="675" y="39">106</text>
-  </g>
-  <g stroke="#c1d9e8" fill="white">
-    <rect x="228" y="54" width="493" height="43" rx="6"/>
-    <rect x="228" y="118" width="493" height="43" rx="6"/>
-    <rect x="228" y="195" width="493" height="56" rx="6"/>
-    <path d="M325 54V97M425 54V97M525 54V97M625 54V97M325 118V161M425 118V161M525 118V161M625 118V161M325 195V251M425 195V251M525 195V251M625 195V251"/>
-  </g>
-  <text x="59" y="81">A announces its plan</text>
-  <text x="59" y="134">B misses the plan</text><text x="59" y="155">and picks a slot</text>
-  <text x="59" y="217">Shore hears both</text><text x="59" y="238">on one frequency</text>
-  <g fill="#20578a"><rect x="430" y="58" width="90" height="35" rx="4"/><rect x="430" y="198" width="90" height="24" rx="3"/></g>
-  <g fill="#00685e"><rect x="430" y="122" width="90" height="35" rx="4"/><rect x="430" y="224" width="90" height="24" rx="3"/></g>
-  <g text-anchor="middle" font-weight="bold" fill="white">
-    <text x="475" y="81">A</text><text x="475" y="145">B</text><text x="475" y="216">A</text><text x="475" y="242">B</text>
-  </g>
-  <use href="#ardora-cargo" x="7.5" y="52.5" width="45" height="45"/>
-  <use href="#ardora-tanker" x="7.5" y="116.5" width="45" height="45"/>
-  <use href="#ardora-coaststation" x="7" y="200" width="46" height="46"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="364" viewBox="0 0 840 364" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Two local slot plans and one overlap at shore</title>
+<desc id="description">Slots 102 to 106 are shown for one channel. Ship A and ship B both choose slot 104. The shore receiver sees two simultaneous bursts in this slot.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="362.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Two local slot plans and one overlap at shore</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">Ship B misses A’s reservation and selects the same slot. Both bursts reach the coast station on AIS 1.</text>
+<rect x="24" y="76" width="792" height="45" fill="#ffffff" rx="8" stroke="#d0e1ec"/>
+<text x="47" y="104" fill="#103550" font-size="14" font-weight="700">AIS 1 · Slot number</text>
+<rect x="24" y="133" width="792" height="58" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="24" y="133" width="8" height="58" fill="url(#mm-accent-blue)" rx="3"/>
+<rect x="24" y="201" width="792" height="58" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="24" y="201" width="8" height="58" fill="url(#mm-accent-teal)" rx="3"/>
+<rect x="24" y="269" width="792" height="74" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="24" y="269" width="8" height="74" fill="url(#mm-accent-purple)" rx="3"/>
+<rect x="474" y="81" width="106" height="257" fill="#ffefd6" rx="7" stroke="#f2c487"/>
+<text x="307" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">102</text>
+<text x="417" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">103</text>
+<text x="527" y="104" fill="#ad501d" font-size="14" font-weight="700" text-anchor="middle">104</text>
+<text x="637" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">105</text>
+<text x="747" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">106</text>
+<use href="#ardora-cargo" x="41.5" y="140.5" width="43" height="43"/>
+<text x="96" y="160.0" fill="#2856a1" font-size="14" font-weight="700">Ship A</text>
+<text x="96" y="179.0" fill="#4b6b82" font-size="12.5">Announces its plan</text>
+<rect x="257" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="143" width="92" height="38" fill="url(#mm-accent-blue)" rx="4" filter="url(#mm-shadow-sm)"/>
+<text x="527.0" y="166.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<use href="#ardora-tanker" x="41.5" y="208.5" width="43" height="43"/>
+<text x="96" y="228.0" fill="#00776f" font-size="14" font-weight="700">Ship B</text>
+<text x="96" y="247.0" fill="#4b6b82" font-size="12.5">Misses A’s reservation</text>
+<rect x="257" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="211" width="92" height="38" fill="url(#mm-accent-teal)" rx="4" filter="url(#mm-shadow-sm)"/>
+<text x="527.0" y="234.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<use href="#ardora-coaststation" x="41.5" y="284.5" width="43" height="43"/>
+<text x="96" y="304.0" fill="#6d4c9e" font-size="14" font-weight="700">Shore</text>
+<text x="96" y="323.0" fill="#4b6b82" font-size="12.5">Hears both bursts</text>
+<rect x="257" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="279" width="92" height="25" fill="url(#mm-accent-blue)" rx="4" filter="url(#mm-shadow-sm)"/>
+<text x="527.0" y="296.0" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<rect x="481" y="308" width="92" height="25" fill="url(#mm-accent-teal)" rx="4" filter="url(#mm-shadow-sm)"/>
+<text x="527.0" y="325.0" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">B</text>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>

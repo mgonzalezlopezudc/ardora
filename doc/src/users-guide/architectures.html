@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -738,14 +743,16 @@ geometry changes.</p>
 hour before receiving a newly sampled reading. If collection and delivery
 contacts are separate, their order matters. A delivery contact before
 collection cannot carry the future reading. Later chapters develop this
-store-carry-forward timing and expiration in <a class="reference internal" href="ch-bundles.html"><span class="doc">40. Delay-tolerant networking and the Bundle Protocol</span></a>.</p>
+store-carry-forward timing and expiration in <a class="reference internal" href="ch-bundles.html"><span class="doc">Chapter 40</span></a>.</p>
 </section>
 <section id="test-whether-a-relay-is-necessary">
 <h2>Test whether a relay is necessary<a class="headerlink" href="#test-whether-a-relay-is-necessary" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">underwater routing experiment</span></a>
 provides sparse, dense and void layouts with the same source workload. The
-source offers three readings. In the sparse layout one relay is present, in
-the dense layout two are present, and in the void layout neither can forward.
+source offers three readings. The sparse layout enables one relay and
+the dense layout enables two. The <strong>void</strong> layout disables the acoustic
+interfaces and forwarding applications on both relays. Their icons
+can still appear on the canvas.
 For the supplied geometry three readings reach the sink in sparse and dense
 runs, and none in void runs. The direct signal alone is insufficient in
 this scenario. This is a result for the specified geometry and receiver,
@@ -758,12 +765,18 @@ not a universal acoustic range.</p>
 python3<span class="w"> </span>summarize.py<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
 </pre></div>
 </div>
-<p>The summary script also needs runs with depth-based routing (DBR)
-and vector-based forwarding (VBF). The command runs both. Record the
-source submissions, unique deliveries and relay transmissions.
-If the void result differs, check which interfaces are enabled and whether
+<p>Read the three flooding rows first. A relay forwards the first copy
+of each reading it hears. Compare source submissions, unique deliveries
+and total transmissions. Then repeat for depth-based routing (DBR)
+and vector-based forwarding (VBF), which restrict who can forward.
+Compare <code class="docutils literal notranslate"><span class="pre">airtime_s</span></code> as well as <code class="docutils literal notranslate"><span class="pre">acoustic_frames</span></code>. In this experiment
+a flooding or DBR frame is 98 bytes and a VBF frame is 130 bytes.
+At 19,600 bit/s with a 10 ms preamble, that means <strong>50.0 ms</strong> and
+<strong>63.1 ms</strong> respectively. Equal packet counts can occupy different
+amounts of channel time.</p>
+<p>If the void result differs, check which interfaces are enabled and whether
 the sink receives the direct signal. Duplicate receipts are not new readings.
-The relay rule and actual holding times are examined in <a class="reference internal" href="relay-timing.html"><span class="doc">26. Flooding and depth-based routing</span></a>.</p>
+The relay rule and actual holding times are examined in <a class="reference internal" href="relay-timing.html"><span class="doc">Chapter 26</span></a>.</p>
 </section>
 <section id="exercises-and-sources">
 <h2>Exercises and sources<a class="headerlink" href="#exercises-and-sources" title="Link to this heading">¶</a></h2>
@@ -777,9 +790,9 @@ shore at minute 50 through that visit.</p></li>
 <li><p>Run the sparse and void controls above. Check the source offered three
 readings in both before treating the missing deliveries as a routing gap.</p></li>
 </ol>
-<p>See <a class="reference internal" href="channel-models.html"><span class="doc">20. Measured channels and propagation models</span></a> for the physical link assumptions and the
+<p>See <a class="reference internal" href="channel-models.html"><span class="doc">Chapter 20</span></a> for the physical link assumptions and the
 <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a> for the
-scenario and counters. Continue with <a class="reference internal" href="relay-timing.html"><span class="doc">26. Flooding and depth-based routing</span></a> to decide which
+scenario and counters. Continue with <a class="reference internal" href="relay-timing.html"><span class="doc">Chapter 26</span></a> to decide which
 eligible relay should transmit.</p>
 </section>
 </section>
@@ -861,7 +874,7 @@ eligible relay should transmit.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

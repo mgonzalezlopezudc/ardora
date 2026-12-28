@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -750,7 +755,7 @@ transmission. The transmitter occupies the channel for 188.8 ms.</p></li>
 frame arrives at about <strong>1.2055 s</strong>, a delay of <strong>205.5 ms</strong>.</p></li>
 </ul>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/arrival.svg"><img alt="The sensor sends a preamble from 0 to 100 ms and frame bits until 188.8 ms. Both intervals shift by 16.7 ms at the buoy, ending at 205.5 ms." src="../../../_images/arrival.svg" style="width: 656px;" />
+<a class="reference internal image-reference" href="../../../_images/arrival.svg"><img alt="The sensor sends a preamble from 0 to 100 ms and frame bits until 188.8 ms. Both intervals shift by 16.7 ms at the buoy, ending at 205.5 ms." src="../../../_images/arrival.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Times are relative to the start of transmission. The sensor is still
@@ -900,8 +905,9 @@ next one starts.</p>
 </div>
 <p>The gateway example has a smaller data frame. Even so, its bits alone
 take 776 ms to send. To isolate the effect of the surface link, compare
-the two runs below with each other. The tutorial changes several
-variables at once.</p>
+the two gateway runs below with each other. Switching from Step 1
+to the gateway example changes range, rate, frame size and address
+resolution together.</p>
 <p>The buoy and shore station are 50 m apart. The radio configuration
 uses INET’s <code class="docutils literal notranslate"><span class="pre">WirelessInterface</span></code> with <code class="docutils literal notranslate"><span class="pre">AckingMac</span></code>. This is a simple
 comparison with Ethernet. We will examine the rules for sharing marine
@@ -919,12 +925,13 @@ grep<span class="w"> </span><span class="s1">'Transmission started:'</span><span
 <h3>Why does one reading take three crossings?<a class="headerlink" href="#why-does-one-reading-take-three-crossings" title="Link to this heading">¶</a></h3>
 <p>The first transmission is called <code class="docutils literal notranslate"><span class="pre">arpREQ</span></code>. Where is the temperature
 reading?</p>
-<p>The <strong>Address Resolution Protocol (ARP)</strong> lets the sensor broadcast
-a question and the buoy reply with its link-layer address. The reading waits at the sensor until the
-reply comes back. Tutorial Step 1 uses <code class="docutils literal notranslate"><span class="pre">GlobalArp</span></code>, which looks up the answer
+<p>With the <strong>Address Resolution Protocol (ARP)</strong> the sensor broadcasts
+a request for the link-layer address of the buoy. The reply travels
+from buoy to sensor. Only then can the sensor send the reading to the
+buoy. Tutorial Step 1 uses <code class="docutils literal notranslate"><span class="pre">GlobalArp</span></code>, which looks up the answer
 inside the simulator without sending these frames.</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/first-experiment-scenario.svg"><img alt="Request from 1 to 1.704 seconds, reply until 2.408 seconds and observation until 3.384 seconds. Each crossing includes 100 ms of propagation." src="../../../_images/first-experiment-scenario.svg" style="width: 841px;" />
+<a class="reference internal image-reference" href="../../../_images/first-experiment-scenario.svg"><img alt="Request from 1 to 1.704 seconds, reply until 2.408 seconds and observation until 3.384 seconds. Each crossing includes 100 ms of propagation." src="../../../_images/first-experiment-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read the bars in time order. Each dark segment ends when the
@@ -977,7 +984,7 @@ A closed service window can keep a record waiting until it expires.</p></li>
 check the surface route, destination address and UDP port.</p></li>
 </ol>
 <p>To trace an observation by its persistent identity across multiple hops and
-protocol translations, see <a class="reference internal" href="ch-observations.html"><span class="doc">37. Surface gateways and protocol interworking</span></a>.</p>
+protocol translations, see <a class="reference internal" href="ch-observations.html"><span class="doc">Chapter 37</span></a>.</p>
 </section>
 </section>
 <section id="how-old-is-the-reading-on-the-display">
@@ -1004,12 +1011,12 @@ first copy arrived.</span><a class="headerlink" href="#id5" title="Link to this 
 </figure>
 <p>The time since the newest available sample was taken is the <strong>age of
 information</strong>. A late copy of an old sample cannot make the display
-fresher. In <a class="reference internal" href="freshness.html"><span class="doc">43. Information freshness and observation quality</span></a> we will use a full watch at a shore station
+fresher. In <a class="reference internal" href="freshness.html"><span class="doc">Chapter 43</span></a> we will use a full watch at a shore station
 to measure how long a display stays useful.</p>
 </section>
 <section id="return-to-the-missing-sample">
 <h2>Return to the missing sample<a class="headerlink" href="#return-to-the-missing-sample" title="Link to this heading">¶</a></h2>
-<p>In <a class="reference internal" href="network-at-sea.html"><span class="doc">1. A network at sea</span></a> a reading expired just before the buoy could
+<p>In <a class="reference internal" href="network-at-sea.html"><span class="doc">Chapter 1</span></a> a reading expired just before the buoy could
 send it. The network in tutorial Step 2 uses the 25 m path from Step 1.
 A 23-byte observation header and 10 bytes of text replace the 48-byte
 payload. How much earlier does the first packet reach the buoy?</p>
@@ -1028,8 +1035,8 @@ should reach shore.</p>
 <section id="choosing-a-second-experiment">
 <h2>Choosing a second experiment<a class="headerlink" href="#choosing-a-second-experiment" title="Link to this heading">¶</a></h2>
 <p>We have accounted for every millisecond by assuming that each frame
-arrived intact. To test that assumption next, turn to <a class="reference internal" href="reception.html"><span class="doc">5. Radio propagation over the sea</span></a>.
-For the underwater route, continue with <a class="reference internal" href="water-column.html"><span class="doc">13. The physical properties of seawater</span></a>. Use the list
+arrived intact. To test that assumption next, turn to <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a>.
+For the underwater route, continue with <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a>. Use the list
 below when you want to explore a particular question.</p>
 <p>For a moving vehicle, first decide whose position matters. To control a
 survey from uncertain onboard measurements, start with
@@ -1099,7 +1106,7 @@ remembers the choice across runs. Internal module blocks
 (<code class="docutils literal notranslate"><span class="pre">ardora/block/</span></code>) stay in the dark-tile block style.</p>
 </div>
 <p>When a receiver detects a signal, how much of the message can it
-actually read? In <a class="reference internal" href="reception.html"><span class="doc">5. Radio propagation over the sea</span></a> we will keep the path length fixed
+actually read? In <a class="reference internal" href="reception.html"><span class="doc">Chapter 5</span></a> we will keep the path length fixed
 and change what reaches the antenna.</p>
 </section>
 </section>
@@ -1191,7 +1198,7 @@ and change what reaches the antenna.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

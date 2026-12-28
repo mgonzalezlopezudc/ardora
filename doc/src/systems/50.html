@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -752,12 +757,16 @@ done
 <p><code class="docutils literal notranslate"><span class="pre">TrackSensitive</span></code> recovers all nine. This isolates the effect of
 the threshold in the model. In a harbour, interference and receiver
 design also limit which signals a station can decode.</p>
-<p>Compare decoded counts and time gaps in the scalar and vector files. For
-the computed link budget and its threshold controls see
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimecoast/README.md</span></code>. This fixed-profile path-loss
-experiment is implemented, but it does not measure a real harbour or
-predict a probability of missed reports. A second receiver or a different
-track would require new geometry and path calculations.</p>
+<p>Use the burst at <strong>120.400 s</strong> to explain why. The ship transmits
+at 40.969 dBm. Subtract the ridge path loss of 121.716 dB to get
+−80.747 dBm at shore. The receiver detects energy but skips the
+decode attempt at −80 dBm. At −90 dBm the same signal qualifies.</p>
+<p>Compare the counts and the gaps between consecutive entries in
+the shore <code class="docutils literal notranslate"><span class="pre">reportsReceived</span></code> vector. See
+<code class="docutils literal notranslate"><span class="pre">showcases/maritimecoast/README.md</span></code> for the path calculations.
+The profiles give deterministic losses along this track. They cannot
+predict how often a harbour station would miss a report. A second
+receiver or a different track would need new path calculations.</p>
 </section>
 <section id="test-the-design">
 <h2>Test the design<a class="headerlink" href="#test-the-design" title="Link to this heading">¶</a></h2>
@@ -776,8 +785,11 @@ Check the station clocks and vessel identity before pairing the logs.</p>
 compare the ship’s packet history with the shore track. That replay
 uses different geometry. Treat the ridge calculation as a controlled
 explanation to test, never as a surveyed obstacle on the harbour chart.</p>
-<p>Compare the gap with <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">a ship reporting a turn</span></a>.
-Which fixes would the coast have needed to see the manoeuvre?</p>
+<p>Compare the gap with <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">a ship that switches off its transmitter</span></a>. The radio restarts at
+240 s, but the next report reaches shore at about 300.158 s.
+The ship spends time listening for occupied slots before it can
+report again. A gap in the shore log can outlast the outage at
+either end of the link.</p>
 </section>
 </section>
 
@@ -858,7 +870,7 @@ Which fixes would the coast have needed to see the manoeuvre?</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

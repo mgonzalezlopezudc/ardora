@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -733,7 +738,7 @@ Step 4 to check whether adding the visualizer changed them.</p></li>
 <figcaption>
 <p><span class="caption-text">In Steps 1 and 2, the sensor is 15 m deep and the buoy is 20 m
 away horizontally. Step 3 puts both ends at 5 m depth, 10 m
-apart inside a 20° optical cone. Find the contact from 10 s
+apart with an optical beam half-angle of 20°. Find the contact from 10 s
 up to 14 s in Step 4. Step 5 adds a 3D view of the same exchange.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
@@ -815,8 +820,8 @@ selected. If it stopped early, look for the first error in the terminal.</p>
 <h2>Step 1. Time a single hop<a class="headerlink" href="#step-1-time-a-single-hop" title="Link to this heading">¶</a></h2>
 <p>The sensor sits 15 m below the surface and the buoy is 20 m away
 horizontally. The sound travels along the diagonal, so the distance is
-25 m. At 1,500 m/s that takes about 16.7 ms. Should you expect the
-application to receive each 48-byte UDP datagram that quickly?</p>
+25 m. At 1,500 m/s that takes about 16.7 ms. How much longer must
+the buoy wait for all 48 bytes of application data?</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step1AcousticLink.html">Step1AcousticLink</a> in <code class="docutils literal notranslate"><span class="pre">MaritimeTutorial.ned</span></code> connects two <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html">StandardHost</a>
 nodes through <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> using <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> (10 kbps) and
 <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.arp.ipv4.GlobalArp.html">GlobalArp</a>:</p>
@@ -832,10 +837,14 @@ nodes through <a class="reference external" href="../../../ned/ardora.physicalla
 <span class="na">**.wlan[0].radio.receiver.analogModel.defaultSensitivity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-130dBm</span>
 </pre></div>
 </div>
-<p>Read the buoy’s packet count and mean delay from
-<code class="docutils literal notranslate"><span class="pre">$results/Step1/Step1-#0.sca</span></code>. Expect <strong>3 packets</strong> and a mean of
-<strong>0.2055 s</strong>. Only 16.7 ms of that delay comes from propagation. The
-modem spends about 188.8 ms sending the complete frame.</p>
+<p>The sensor hands 48 bytes to UDP. The headers from UDP down to the
+modem add <a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html"><span class="doc">63 bytes</span></a>. Sending
+all 111 bytes at 10,000 bit/s takes 88.8 ms. Add the 100 ms preamble
+to get <strong>188.8 ms of airtime</strong>. The first and last bits each take
+16.7 ms to reach the buoy, so the last bit arrives 205.5 ms after
+transmission starts.</p>
+<p>Check the buoy’s packet count and mean delay in
+<code class="docutils literal notranslate"><span class="pre">$results/Step1/Step1-#0.sca</span></code>. Expect <strong>3 packets</strong> and <strong>0.2055 s</strong>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>awk<span class="w"> </span><span class="s1">'/buoy.app\[0\] packetReceived:count / {print $NF, "received"}</span>
 <span class="s1">     /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}</span>
 <span class="s1">     delay &amp;&amp; /^field mean / {print $3, "s"; delay=0}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/Step1/*.sca
@@ -861,24 +870,26 @@ can change.</p>
 <div class="admonition-will-the-packets-arrive-later-or-disappear admonition">
 <p class="admonition-title">Will the packets arrive later or disappear?</p>
 <ol class="arabic">
-<li><p>Move the surface buoy 3 km away and compare the mean end-to-end delay:</p>
+<li><p>Move the buoy 3 km horizontally from the sensor. Predict the
+new delay before running the command.</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/distant"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.buoy.mobility.initialX=3000m'</span>
 </pre></div>
 </div>
-<p><strong>Expected result:</strong> <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">3</span></code> and
-<code class="docutils literal notranslate"><span class="pre">endToEndDelay:histogram</span></code> mean jumps to <code class="docutils literal notranslate"><span class="pre">2.1888</span> <span class="pre">s</span></code> (+1.983 s of
-underwater acoustic propagation delay at 1500 m/s).</p>
+<p>All three packets arrive. Sound now takes about 2 s to reach
+the buoy. The frame still occupies 0.1888 s, giving a mean
+delay of <strong>2.1888 s</strong>.</p>
 </li>
-<li><p>Keep the distance fixed and raise the minimum received power to <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>:</p>
+<li><p>Keep that distance and raise the receiver threshold to −80 dBm.</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/cutoff"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.buoy.mobility.initialX=3000m'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'</span>
 </pre></div>
 </div>
-<p><strong>Expected result:</strong> <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">0</span></code> because geometric
-spreading and Thorp absorption push received power below <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>.
-Use the <a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a> to explore
+<p>Spreading and absorption leave too little power to meet the
+new threshold. The buoy reports <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">0</span></code>.
+If the delay command prints <code class="docutils literal notranslate"><span class="pre">nan</span></code>, there were no arrivals
+to average. Use the <a class="reference internal" href="explorer.html"><span class="doc">physics explorer</span></a> to see
 how distance changes transmission loss.</p>
 </li>
 </ol>
@@ -907,8 +918,10 @@ and applies a 20 s age limit.</p></li>
 <li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> on <code class="docutils literal notranslate"><span class="pre">shore</span></code> counts each
 <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> pair once.</p></li>
 </ul>
-<p>Check <code class="docutils literal notranslate"><span class="pre">$results/Step2/Step2-#0.sca</span></code>. Each reading contains 10 bytes,
-so <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code> should report <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">30</span></code>.</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">$results/Step2/Step2-#0.sca</span></code>. Each reading carries 10 bytes
+of temperature text, so <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code> should report <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>
+and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">30</span></code>. The payload counter excludes the
+observation header.</p>
 <p>Why did the first arrival at the buoy move from 1.2055 to
 <strong>1.1935 s</strong>? The observation has a 23-byte header and 10 bytes of
 text. Together they replace the 48-byte payload from Step 1.
@@ -926,7 +939,7 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'expiredI
 </pre></div>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><img alt="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." src="../../../_images/queue-deadlines.svg" style="width: 654px;" />
+<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><img alt="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." src="../../../_images/queue-deadlines.svg" style="width: 766px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow record 1 in both panels. In A the buoy sends it at 6.1935 s.
@@ -991,7 +1004,7 @@ time-average power in watts by 18 s to obtain joules.</p>
 <tr class="row-odd"><th class="head"><p>Node</p></th>
 <th class="head"><p>Light twice, sound once</p></th>
 <th class="head"><p>Sound three times</p></th>
-<th class="head"><p>Saving</p></th>
+<th class="head"><p>Difference</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1021,6 +1034,13 @@ with a 10 W transmission. Add only the extra power for that interval.</p>
 bursts that each last 0.000768 s at 2.5 W. The extra cost per optical
 burst is only (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. The idle cost now
 accounts for most of the sensor’s energy.</p>
+<p><strong>Why does the buoy draw less than 2.70 J?</strong> In the hybrid run its
+optical receiver stays in the busy state between and after optical
+receptions. INET charges 5 mW for that state in this configuration,
+compared with 50 mW for idle listening. Most of the buoy’s apparent
+saving comes from that difference. In the <a class="reference internal" href="../../../doc/src/users-guide/at-sea.html"><span class="doc">Chapter 3 control</span></a>, assigning 50 mW to both states raises
+the hybrid buoy’s consumption to <strong>2.73551 J</strong>. The sensor still
+uses 4.45408 J.</p>
 <div class="admonition caution">
 <p class="admonition-title">Caution</p>
 <p>The last battery sample can precede the end of the run. In the
@@ -1251,7 +1271,7 @@ whether the application got the reading.</p>
 <tr class="row-odd"><td><p><strong>Step 2</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> (30 B)</p></td>
 <td><p>5 s spacing, 2 s max age</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">expiredInQueue</span> <span class="pre">=</span> <span class="pre">1</span></code> catches a stalled gateway queue</p></td>
+<td><p>Record 1 expires at the buoy before its turn to leave.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Step 3</strong></p></td>
 <td><p>3 delivered, 4.45 J sensor</p></td>
@@ -1261,12 +1281,12 @@ whether the application got the reading.</p>
 <tr class="row-odd"><td><p><strong>Step 4</strong></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">dtnAdmitted</span> <span class="pre">=</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code></p></td>
 <td><p>8 s sink <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span> <span class="pre">=</span> <span class="pre">1</span></code> (record 0 is 9.001 s old at 10 s contact)</p></td>
+<td><p>Record 0 is 9 s old at contact opening and 9.001 s old when shore rejects it.</p></td>
 </tr>
 <tr class="row-even"><td><p><strong>Step 5</strong></p></td>
 <td><p>Same selected scalars as Step 4</p></td>
 <td><p>Live 3D OSG overlays</p></td>
-<td><p>The selected measurements agree with Step 4</p></td>
+<td><p>Compare the recorded deliveries and power even if the animation looks right.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1286,10 +1306,12 @@ and checker paths.</p>
 </section>
 <section id="what-the-missing-reading-taught-us">
 <h2>What the missing reading taught us<a class="headerlink" href="#what-the-missing-reading-taught-us" title="Link to this heading">¶</a></h2>
-<p>Return to the blank cells in your log. In Step 2 the buoy received
-the second reading but never submitted it. In Step 4 the oldest reading
-could cross the surface link and still fail the age check at shore.
-Counting accepted readings at shore alone cannot tell these cases apart.</p>
+<p>Return to the two runs that each delivered only two useful readings.
+With the 2 s queue limit in Step 2, the buoy received the second
+reading but never submitted it. With the 8 s sink limit in Step 4,
+the oldest reading crossed the surface link and failed the age check
+at shore. The count alone cannot tell these cases apart. The first
+blank cell in each row tells you where to look.</p>
 <p>Now change the first row. Suppose the sensor has to learn the buoy’s
 address over the water. Add a request and a reply before the first
 data frame. In <a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html"><span class="doc">the gateway example</span></a>,
@@ -1401,7 +1423,7 @@ from the point where your reading disappeared.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

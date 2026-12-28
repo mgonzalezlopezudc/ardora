@@ -6,6 +6,9 @@
    :width: 100%
    :alt: Light falls through layers of water between a shallow acoustic source and a receiver lower on the slope.
 
+In :doc:`Chapter 61 <61>`, doubling the distance added 100 ms of travel time.
+Can a frame arrive later even if the distance stays the same?
+
 Propagation answers when a transmitted signal arrives. Path loss answers how
 much power remains. A model that changes both needs to keep their geometry
 consistent. In the exercise, a constant-speed 150 m path takes 0.1 s at
@@ -45,13 +48,14 @@ A development recipe
 Change the depth while keeping the distance fixed
 --------------------------------------------------
 
-The 300 m run in :doc:`61` uses ``ConstantSpeedPropagation``.
+The 300 m run in :doc:`Chapter 61 <61>` uses ``ConstantSpeedPropagation``.
 Simply selecting a depth-dependent model on the same horizontal
 path would sample just one depth. Instead, leave the source at the
 surface and move the sink 240 m horizontally and 180 m down.
 The straight path is still :math:`\sqrt{240^2 + 180^2} = 300` m.
 
-Use :ned:`AcousticSspPropagation` for both runs below. In the first,
+Use :ned:`AcousticSspPropagation` for both runs below. Its
+**sound speed profile** (SSP) gives speed as a function of depth. In the first,
 sound travels at 1,500 m/s everywhere. In the second, its speed
 falls by 0.05 m/s per metre of depth, reaching 1,491 m/s at the
 sink. Predict which frame arrives later. Run these commands from
@@ -78,10 +82,18 @@ Subtract that time from each receipt time to recover the two travel
 times in this example. With added receiver processing you would
 need the radio arrival events to isolate propagation.
 
-This comparison keeps the ray straight. The model adds the time
-spent along each part of the path, where a metre in slower water
-takes longer to cross. Enabling refraction changes the geometry
-too. See :doc:`../users-guide/channel-models` before combining
+Check the result independently. At fraction :math:`u` along the
+straight path, depth is :math:`180u` metres and speed is
+:math:`1500 - 9u` m/s. Sum distance divided by local speed.
+
+.. math::
+
+   t = \int_0^1 \frac{300}{1500-9u}\,du
+     = \frac{300}{9}\ln\left(\frac{1500}{1491}\right)
+     \approx 0.200602411\ \mathrm{s}.
+
+The straight path makes depth proportional to distance travelled.
+Enabling refraction changes the geometry too. See :doc:`Chapter 20 <../users-guide/channel-models>` before combining
 the two effects.
 
 Keep the power calculation consistent
@@ -98,7 +110,7 @@ must refer to the same image geometry that produced its delay.
 
 For a timing check on paper, keep the 300 m horizontal path
 and let the transmitter start at 6 s, as in the even-slot case in
-:doc:`64`. At 1,500 m/s, when should the leading and trailing edges
+:doc:`Chapter 64 <64>`. At 1,500 m/s, when should the leading and trailing edges
 reach the receiver? Which of those times would you compare with a
 packet delivery event?
 

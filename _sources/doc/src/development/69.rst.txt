@@ -15,9 +15,16 @@ Keep the two implementations separate. In slotted ALOHA the
 probability controls whether a ready sender tries an eligible
 slot. Test zero and one first. In the alternating MAC the slot
 index determines eligibility. Both inherit frame-size and timer
-checks from the same base. Inspect
-``tests/module/AcousticSlotConfiguration_1.test`` before adding
-cases for oversized packets or a stopped module.
+checks from the same base. Start with two existing tests.
+
+* ``tests/unit/AcousticSlotTiming_1.test`` isolates the arithmetic.
+  With an epoch of 10 ticks and a duration of 4 ticks, tick 14
+  still qualifies for slot 1. Tick 15 must wait for slot 2.
+  If slot 1 was already tried, even tick 14 must wait for slot 2.
+* ``tests/module/AcousticSlotConfiguration_1.test`` exercises the
+  configured MAC. One case injects a packet requesting 500 bit/s
+  into a 1,000 bit/s interface. The MAC must reject it before
+  scheduling access.
 
 Separate three kinds of evidence
 --------------------------------
@@ -49,7 +56,7 @@ claim.
 Would the test detect the wrong slot?
 --------------------------------------
 
-Use the extension in :doc:`64` as a timing test. A report generated at
+Use the extension in :doc:`Chapter 64 <64>` as a timing test. A report generated at
 3 s has its first ordinary slot at 4 s and its first even-numbered slot at
 6 s. On the checked reference setup, the ALOHA run starts at 4 s, the
 alternating run and the two-slot TDMA run start at 6 s, and all three sinks
@@ -78,7 +85,7 @@ The timing test verifies the even-slot rule for a report ready
 at 3 s under an ideal shared clock. It would catch the wrong slot
 even if the sink still received the report. It tells us nothing
 about how stations agree on the clock or divide slots among
-themselves. In :doc:`70` we test that second question directly.
+themselves. In :doc:`Chapter 70 <70>` we test that second question directly.
 
 Use :doc:`Appendix F <../appendices/f>` to check which edition and
 feature your test can support.

@@ -1,32 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="690" height="350" viewBox="0 0 690 350" font-family="Lato, sans-serif" font-size="17" fill="#103550">
-  <title>Converting an elevation at sea into an angle along an orbit</title>
-  <desc>The ship looks up from the horizon. The satellite moves in a circle centred on Earth, so time is proportional to the angle at the centre.</desc>
-  <rect width="690" height="350" rx="14" fill="#f3f8fb"/>
-  <path d="M0 223.1A172 172 0 0 1 316.9 346H14Q0 346 0 332Z" fill="#d3eaf5"/>
-  <path d="M0 223.1A172 172 0 0 1 316.9 346" stroke="#367392" stroke-width="2" fill="none"/>
-  <path d="M353.7 0A371.65 371.65 0 0 1 519.6 281" fill="none" stroke="#7696ad" stroke-width="2" stroke-dasharray="6 5"/>
-  <text x="537" y="270">Circular orbit</text>
-  <path d="M149 137V309L427.2 62.45" stroke="#214762" stroke-width="2.4" fill="none"/>
-  <path d="M149 137H630" stroke="#44657c" stroke-dasharray="6 4" stroke-width="1.8"/>
-  <path d="M149 152H164V137" stroke="#44657c" fill="none"/>
-  <text x="515" y="127">Local horizon</text>
-  <path d="M149 137L254 108.86A108.7 108.7 0 0 1 257.7 137Z" fill="#f9d1ab"/>
-  <path d="M254 108.86A108.7 108.7 0 0 1 257.7 137" stroke="#aa470f" stroke-width="2.6" fill="none"/>
-  <text x="270" y="128" font-size="20" font-style="italic" font-weight="bold" fill="#9b3e0a">E</text>
-  <path d="M149 137L427.2 62.45" stroke="#a63d04" stroke-width="3"/>
-  <text transform="translate(239 100) rotate(-15)" fill="#9b3e0a" font-weight="bold">Slant range</text>
-  <path d="M149 241A68 68 0 0 1 199.89 263.91" fill="none" stroke="#00685e" stroke-width="3"/>
-  <text x="178" y="234" font-size="21" font-style="italic" font-weight="bold" fill="#00685e">φ</text>
-  <g font-size="18" font-weight="bold">
-    <text x="71" y="98">Ship</text><text x="473" y="56">Satellite</text>
-    <text x="129" y="221" font-style="italic">R</text>
-    <text x="300" y="202" font-style="italic">R + h</text>
-    <text x="82" y="337">Earth’s centre</text>
-  </g>
-  <circle cx="149" cy="309" r="5" fill="#12334c"/>
-  <circle cx="149" cy="137" r="6" fill="#00685e"/>
-  <use href="#ardora-cargo" x="66.5" y="94.5" width="55" height="55"/>
-  <use href="#ardora-satellite" x="395.2" y="30.45" width="64" height="64"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="447" viewBox="0 0 840 447" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">From elevation at sea to an angle along the orbit</title>
+<desc id="description">The radius to the ship is perpendicular to the local horizon. The radius to the satellite is R + h, where h is altitude. The drawing exaggerates altitude to separate the two angles.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="445.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From elevation at sea to an angle along the orbit</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The ship measures elevation E above its local horizon. The angle φ at Earth’s centre determines the time along a circular orbit.</text>
+<rect x="24" y="76" width="792" height="350" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="36" y="88" width="768" height="326" fill="url(#mm-card-blue)" rx="8"/>
+
+<!-- Exaggerated altitude. Both circular arcs share the same centre. -->
+<clipPath id="scene">
+  <rect x="36" y="88" width="768" height="326" rx="8"/>
+</clipPath>
+<g clip-path="url(#scene)">
+<circle cx="199" cy="370" r="172" fill="url(#mm-ocean-light)" stroke="#367392" stroke-width="2"/>
+<circle cx="199" cy="370" r="371.65" fill="none" stroke="#69869d" stroke-width="2" stroke-dasharray="6 5"/>
+</g>
+<path d="M199 198V370L477.2 123.45" fill="none" stroke="#0c2d48" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M199 198L304 169.86A108.7 108.7 0 0 1 307.7 198Z" fill="#ffe1b3" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path d="M304 169.86A108.7 108.7 0 0 1 307.7 198" fill="none" stroke="#d98218" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M199 198H744" fill="none" stroke="#4b6b82" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M199 213H214V198" fill="none" stroke="#4b6b82" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M199 198L477.2 123.45" fill="none" stroke="#d98218" stroke-width="3" stroke-linejoin="round"/>
+<path d="M199 302A68 68 0 0 1 249.89 324.91" fill="none" stroke="#00776f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="199" cy="370" r="5.8" fill="#0c2d48" stroke="white" stroke-width="1.5"/>
+<circle cx="199" cy="198" r="6.3" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<use href="#ardora-cargo" x="116" y="154" width="58" height="58"/>
+<use href="#ardora-satellite" x="445.2" y="91.45" width="64" height="64"/>
+<text x="145" y="157" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">Ship</text>
+<text x="528" y="127" fill="#103550" font-size="14" font-weight="700">Satellite</text>
+<text x="626" y="184" fill="#4b6b82" font-size="14" font-weight="700">Local horizon</text>
+<text x="592" y="325" fill="#4b6b82" font-size="14" font-weight="700">Circular orbit</text>
+<text x="317" y="188" fill="#ad501d" font-size="19" font-weight="700" font-style="italic">E</text>
+<text x="286" y="164" fill="#ad501d" font-size="14" font-weight="700" transform="rotate(-15 286 164)">Slant range</text>
+<text x="229" y="295" fill="#00776f" font-size="21" font-weight="700" font-style="italic">φ</text>
+<text x="175" y="281" fill="#103550" font-size="16" font-weight="700" font-style="italic">R</text>
+<text x="361" y="260" fill="#103550" font-size="16" font-weight="700" font-style="italic">R + h</text>
+<text x="199" y="398" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">Earth’s centre</text>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>

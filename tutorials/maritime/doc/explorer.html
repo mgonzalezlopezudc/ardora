@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -753,6 +758,7 @@ the band or wind. Setting it too high can hide other senders from
 carrier sensing. Receiver sensitivity separately limits which signals
 the modem can decode.</p>
 <div class="mpe-panel" id="mpe-panel-acoustic">
+  <div class="mpe-title">Acoustic loss and received signal</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
@@ -787,27 +793,27 @@ the modem can decode.</p>
     The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Thorp absorption</div>
       <div class="mpe-card-value" id="ac-out-alpha">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Transmission loss</div>
       <div class="mpe-card-value" id="ac-out-tl">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Received power</div>
       <div class="mpe-card-value" id="ac-out-prx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Wenz band noise</div>
       <div class="mpe-card-value" id="ac-out-noise">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Received SNR</div>
       <div class="mpe-card-value" id="ac-out-snr">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Propagation delay (1500 m/s)</div>
       <div class="mpe-card-value" id="ac-out-delay">—</div>
     </div>
@@ -834,6 +840,7 @@ received power by <span class="math notranslate nohighlight">\(e^{-5}\)</span>, 
 value. Watch the margin fall through zero as you reduce water clarity.
 A positive margin assumes the beam still reaches the aperture.</p>
 <div class="mpe-panel" id="mpe-panel-optical">
+  <div class="mpe-title">Power at an aligned optical receiver</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="op-dist">Range <span class="mpe-val" id="op-dist-val">10.0 m</span></label>
@@ -861,23 +868,23 @@ A positive margin assumes the beam still reaches the aperture.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Beer-Lambert factor</div>
       <div class="mpe-card-value" id="op-out-bl">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Total link gain</div>
       <div class="mpe-card-value" id="op-out-gain">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Received power</div>
       <div class="mpe-card-value" id="op-out-prx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Margin vs sensitivity</div>
       <div class="mpe-card-value" id="op-out-margin">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Link status</div>
       <div class="mpe-card-value" id="op-out-status">—</div>
     </div>
@@ -913,6 +920,7 @@ For straight motion at constant speed each endpoint is half the
 total travel from the midpoint. This displacement gives a sense of
 scale. Actual position error depends on the directions to the anchors.</p>
 <div class="mpe-panel" id="mpe-panel-dbr">
+  <div class="mpe-title">Relay timing and vehicle motion</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="dbr-r">Assumed DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
@@ -940,19 +948,19 @@ scale. Actual position error depends on the directions to the anchors.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">DBR holding time</div>
       <div class="mpe-card-value" id="dbr-out-hold">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">One-way travel at range R</div>
       <div class="mpe-card-value" id="dbr-out-prop">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">AUV travel during round</div>
       <div class="mpe-card-value" id="auv-out-travel">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Distance from midpoint to either end</div>
       <div class="mpe-card-value" id="auv-out-drift">—</div>
     </div>
@@ -984,10 +992,11 @@ the elevation limit.</p>
 <p>This estimate assumes evenly spaced satellites passing directly
 overhead on a circular orbit around a spherical Earth. It uses the
 elevation limit alone. Check the additional 3,000 km range limit and
-bulletin timing in <a class="reference internal" href="../../../doc/src/users-guide/satellite.html"><span class="doc">11. Maritime satellite communications</span></a> before treating
+bulletin timing in <a class="reference internal" href="../../../doc/src/users-guide/satellite.html"><span class="doc">Chapter 11</span></a> before treating
 a visible interval as a service opportunity. Pacing limits submissions.
 The receiving application can accept fewer records.</p>
 <div class="mpe-panel" id="mpe-panel-vdesat">
+  <div class="mpe-title">Satellite passes and record age</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="sat-alt">Orbital altitude (h) <span class="mpe-val" id="sat-alt-val">600 km</span></label>
@@ -1011,27 +1020,27 @@ The receiving application can accept fewer records.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Range at minimum elevation</div>
       <div class="mpe-card-value" id="sat-out-slant">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">One-way delay (zenith to elevation limit)</div>
       <div class="mpe-card-value" id="sat-out-delay">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Overhead pass duration</div>
       <div class="mpe-card-value" id="sat-out-pass">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">In-plane revisit gap</div>
       <div class="mpe-card-value" id="sat-out-gap">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Submission limit per contact</div>
       <div class="mpe-card-value" id="sat-out-cap">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Age budget after the gap</div>
       <div class="mpe-card-value" id="sat-out-fresh">—</div>
     </div>
@@ -1078,6 +1087,7 @@ during the listening phase.</p></li>
 <p>With five stations, compare the <a class="reference internal" href="../../../doc/src/users-guide/scheduled-access.html#ug-tone-round"><span class="std std-ref">first contention round</span></a> with this independent-traffic calculation.
 Five assigned pilots do not imply five simultaneous senders.</p>
 <div class="mpe-panel" id="mpe-panel-mac">
+  <div class="mpe-title">Airtime and channel access</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="mac-n">Nodes in each example (N) <span class="mpe-val" id="mac-n-val">5</span></label>
@@ -1105,27 +1115,27 @@ Five assigned pilots do not imply five simultaneous senders.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Time to send the bits (no preamble)</div>
       <div class="mpe-card-value" id="mac-out-tx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Max propagation (τ_max)</div>
       <div class="mpe-card-value" id="mac-out-prop">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-amber">
       <div class="mpe-card-label">Pure ALOHA overlap probability</div>
       <div class="mpe-card-value" id="mac-out-aloha">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">FAMA control slot minimum</div>
       <div class="mpe-card-value" id="mac-out-fama">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Pilot span including gaps</div>
       <div class="mpe-card-value" id="mac-out-pilots">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">T-Lohi contention round</div>
       <div class="mpe-card-value" id="mac-out-cr">—</div>
     </div>
@@ -1146,21 +1156,20 @@ Five assigned pilots do not imply five simultaneous senders.</p>
 <p>Temperature, salinity and pressure affect sound speed in seawater. A change
 in speed with depth can bend sound paths. It is different from a current,
 which transports water and can move a vehicle relative to the seabed.</p>
-<p>A sound-speed profile (SSP) describes how fast a disturbance
-travels at each depth. A current moves the water itself. Change
-depth to compare these two speeds, then vary the component of
-vehicle velocity along the acoustic path. Only that radial component
-enters the Doppler estimate here. See the
-<a class="reference internal" href="../../../doc/src/users-guide/channel-models.html"><span class="doc">link chapter</span></a> for the assumptions
-behind the sound channel and the power penalty.</p>
+<p>Set the depth to 250 m with the default gradient. The linear profile
+gives 1,500 m/s. A closing speed of 2.5 m/s shifts a 12 kHz carrier
+up by 20 Hz. Try −2.5 m/s. The shift reverses, but the power loss
+stays the same. See <a class="reference internal" href="../../../doc/src/users-guide/channel-models.html"><span class="doc">the moving link</span></a>
+to compare this estimate with the simulator.</p>
 <div class="mpe-panel" id="mpe-panel-ocean">
+  <div class="mpe-title">Sound speed, current and Doppler shift</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="oc-depth">Operating depth (d) <span class="mpe-val" id="oc-depth-val">200 m</span></label>
       <input type="range" id="oc-depth" min="0" max="3000" step="25" value="200">
     </div>
     <div class="mpe-control">
-      <label for="oc-grad">Thermocline gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
+      <label for="oc-grad">Sound-speed gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
       <input type="range" id="oc-grad" min="-0.20" max="0.05" step="0.01" value="-0.08">
     </div>
     <div class="mpe-control">
@@ -1172,44 +1181,46 @@ behind the sound channel and the power penalty.</p>
       <input type="range" id="oc-decay" min="10" max="200" step="10" value="50">
     </div>
     <div class="mpe-control">
-      <label for="oc-vrad">Radial velocity (positive towards receiver) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
+      <label for="oc-vrad">Radial velocity (+ closing) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
       <input type="range" id="oc-vrad" min="-6" max="6.0" step="0.1" value="2.5">
     </div>
     <div class="mpe-control">
-      <label for="oc-fc">Carrier frequency (f_c) <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
+      <label for="oc-fc">Carrier frequency <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
       <input type="range" id="oc-fc" min="2" max="40" step="0.5" value="12">
     </div>
     <div class="mpe-control">
-      <label for="oc-bcoh">Coherence BW (B_coh) <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
+      <label for="oc-bcoh">Offset for 3 dB loss <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
       <input type="range" id="oc-bcoh" min="5" max="100" step="5" value="20">
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
-      <div class="mpe-card-label">Linear SSP c(d)</div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Sound speed · Linear</div>
       <div class="mpe-card-value" id="oc-out-lin">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Munk SOFAR c(d)</div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Sound speed · Munk</div>
       <div class="mpe-card-value" id="oc-out-munk">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Ekman current u(d)</div>
+    <div class="mpe-card mpe-teal">
+      <div class="mpe-card-label">Current at depth</div>
       <div class="mpe-card-value" id="oc-out-curr">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Acoustic Doppler shift</div>
       <div class="mpe-card-value" id="oc-out-df">—</div>
     </div>
-    <div class="mpe-card">
-      <div class="mpe-card-label">Doppler SNR penalty</div>
+    <div class="mpe-card mpe-purple">
+      <div class="mpe-card-label">SNR change from Doppler</div>
       <div class="mpe-card-value" id="oc-out-pen">—</div>
     </div>
   </div>
   <div class="mpe-note">
-    Matches <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html"><code>AcousticSspPropagation</code></a> (linear/Munk), <a href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html"><code>OceanCurrentMobility</code></a>
-    (<code>u₀ exp(-d / D_decay)</code>), and <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html"><code>AcousticPathLoss</code></a> opt-in Lorentzian Doppler penalty
-    (<code>1 / (1 + (Δf / B_coh)²)</code>).
+    Compare the two <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">sound-speed profiles</a>
+    with the <a href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html">current</a> at the selected depth.
+    The panel estimates Doppler shift using the local speed from the linear profile.
+    ARDORA’s <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">optional loss model</a>
+    uses the configured propagation speed (1,520 m/s in the snippet) and the magnitude of the shift.
   </div>
 </div>
 </section>
@@ -1222,10 +1233,11 @@ partly cancels it. Power therefore need not increase when another path exists.</
 <p>Two instruments hang at equal depth, 150 m apart. The sea surface
 returns an inverted copy of the signal. Start at 10 m depth with
 the echo at half the direct pressure amplitude, as in
-<a class="reference internal" href="../../../doc/src/users-guide/multipath.html"><span class="doc">15. Refraction, reflection and multipath</span></a>. The curve gives power at
+<a class="reference internal" href="../../../doc/src/users-guide/multipath.html"><span class="doc">Chapter 15</span></a>. The curve gives power at
 each frequency relative to the direct path alone. The dashed line
 marks a ratio of one.</p>
 <div class="mpe-panel" id="echo-panel">
+  <div class="mpe-title">Received power with a surface echo</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="echo-depth">Depth of both instruments <span id="echo-depth-val" class="mpe-val"></span></label>
@@ -1236,32 +1248,36 @@ marks a ratio of one.</p>
       <input type="range" id="echo-ratio" min="0" max="1" step="0.05" value="0.5">
     </div>
   </div>
-  <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc" style="width:100%;display:block">
-    <title id="echo-title">Received power relative to the direct path alone</title>
-    <desc id="echo-desc"></desc>
-    <g stroke="currentColor" opacity=".25"><path d="M47 24H617M47 112H617M47 200H617"/></g>
-    <path d="M47 156H617" stroke="currentColor" stroke-dasharray="6 4" stroke-width="2"/>
-    <g font-size="16" fill="currentColor" text-anchor="middle">
-      <text x="26" y="30">4</text><text x="26" y="118">2</text>
-      <text x="26" y="162">1</text><text x="26" y="206">0</text>
-      <text x="47" y="223">10</text><text x="161" y="223">10.5</text>
-      <text x="275" y="223">11</text><text x="389" y="223">11.5</text>
-      <text x="503" y="223">12</text><text x="617" y="223">12.5</text>
-      <text x="332" y="248">Frequency (kHz)</text>
-      <text x="47" y="17" text-anchor="start">Power ratio</text>
-    </g>
-    <polyline id="echo-curve" fill="none" stroke="var(--color-brand-content)" stroke-width="3"/>
-  </svg>
+  <div class="mpe-chart">
+    <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc">
+      <title id="echo-title">Received power relative to the direct path alone</title>
+      <desc id="echo-desc"></desc>
+      <path d="M47 24H617M47 68H617M47 112H617M47 200H617M47 24V200M161 24V200M275 24V200M389 24V200M617 24V200" stroke="#d0e0ea"/>
+      <path d="M47 156H617" stroke="#00776f" stroke-dasharray="6 4" stroke-width="2"/>
+      <path d="M503 24V200" stroke="#6d4c9e" stroke-dasharray="4 4" stroke-width="2"/>
+      <g fill="#4b6b82" text-anchor="middle">
+        <text x="26" y="30">4</text><text x="26" y="74">3</text>
+        <text x="26" y="118">2</text><text x="26" y="162" fill="#00776f" font-weight="700">1</text>
+        <text x="26" y="206">0</text>
+        <text x="47" y="224">10</text><text x="161" y="224">10.5</text>
+        <text x="275" y="224">11</text><text x="389" y="224">11.5</text>
+        <text x="503" y="224" fill="#6d4c9e" font-weight="700">12</text><text x="635" y="224" text-anchor="end">12.5</text>
+        <text x="332" y="252" fill="#103550" font-weight="700">Frequency (kHz)</text>
+        <text x="47" y="19" fill="#103550" font-weight="700" text-anchor="start">Power ratio</text>
+      </g>
+      <polyline id="echo-curve" fill="none" stroke="#2856a1" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
   <div class="mpe-results" aria-live="polite">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Excess travel time</div>
       <div id="echo-delay" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Spacing of minima</div>
       <div id="echo-period" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Power ratio at 12 kHz</div>
       <div id="echo-power" class="mpe-card-value"></div>
     </div>
@@ -1288,6 +1304,7 @@ Before changing the spacing, count the starts on paper. Then check
 the remaining queue against <a class="reference internal" href="../../../doc/src/users-guide/contacts.html"><span class="doc">the contact exercise</span></a>. This panel counts opportunities,
 so a started transfer still needs time to finish.</p>
 <div class="mpe-panel" id="contact-panel">
+  <div class="mpe-title">Transmission starts for five queued records</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="contact-length">Window length <span class="mpe-val" id="contact-length-val"></span></label>
@@ -1298,9 +1315,12 @@ so a started transfer still needs time to finish.</p>
       <input id="contact-pace" type="range" min="0.5" max="3" step="0.5" value="1">
     </div>
   </div>
-  <div class="mpe-track" id="contact-track" aria-hidden="true"></div>
-  <div class="mpe-scale"><span>10 s</span><span>15 s</span><span>20 s</span></div>
-  <div id="contact-report" aria-live="polite"></div>
+  <div class="mpe-chart">
+    <strong>Contact window</strong> · Each blue tick marks a start.
+    <div class="mpe-track" id="contact-track" aria-hidden="true"></div>
+    <div class="mpe-scale"><span>10 s</span><span>15 s</span><span>20 s</span></div>
+  </div>
+  <div class="mpe-note" id="contact-report" aria-live="polite"></div>
 </div>
 </section>
 <section id="how-long-does-the-display-stay-useful">
@@ -1310,19 +1330,20 @@ rounded to milliseconds in <a class="reference internal" href="../../../doc/src/
 a reading is no older than the age limit. Try a seven-second cutoff,
 then increase it. Why does the number of receipts stay constant?</p>
 <div class="mpe-panel" id="freshness-panel">
+  <div class="mpe-title">Time with a fresh reading</div>
   <div class="mpe-control">
     <label for="fresh-limit">Age limit <span class="mpe-val" id="fresh-limit-val"></span></label>
     <input id="fresh-limit" type="range" min="1" max="36" step="1" value="10">
   </div>
-  <div aria-live="polite">
+  <div class="mpe-chart" aria-live="polite">
     <strong>Cable</strong>
     <div class="mpe-track" id="cable-track" aria-hidden="true"></div>
-    <div id="cable-report"></div>
+    <div class="mpe-report" id="cable-report"></div>
     <strong>VDE-TER</strong>
     <div class="mpe-track" id="radio-track" aria-hidden="true"></div>
-    <div id="radio-report"></div>
+    <div class="mpe-report" id="radio-report"></div>
+    <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
   </div>
-  <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
 </div>
 </section>
 <section id="test-a-prediction">
@@ -1421,7 +1442,7 @@ use the <a class="reference internal" href="learning-map.html"><span class="doc"
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

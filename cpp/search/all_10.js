@@ -8,7 +8,8 @@ var searchData=
   ['queued_5',['QUEUED',['../classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a2a1f09f166e9fbbd4ec93a0a7b958dff',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp']]],
   ['queuedchargelimit_6',['queuedChargeLimit',['../classinet_1_1CooperativeDockApp.html#a2c4b86047223cadf4e177cbaa39081d0',1,'inet::CooperativeDockApp']]],
   ['queuedrecord_7',['QueuedRecord',['../structinet_1_1MarineObservationGateway_1_1QueuedRecord.html',1,'inet::MarineObservationGateway']]],
-  ['queuesignal_8',['queueSignal',['../classinet_1_1CooperativeDockApp.html#a3dcb9ed2b5ac1e54513c64949267dc5b',1,'inet::CooperativeDockApp']]],
-  ['queuetimer_9',['queueTimer',['../classinet_1_1CooperativeDockApp.html#a3cf99e248c844a73420b234655fb4708',1,'inet::CooperativeDockApp']]],
-  ['quotaseconds_10',['quotaSeconds',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a7551045d12921d6f287f2fa0ecc82712',1,'inet::vdes::sat::anonymous_namespace{VdeSatShortAccess.cc}']]]
+  ['queues_8',['queues',['../structobvii_1_1ScheduleQueue.html#a2956364cc5cdf5de8faa4270eaddf626',1,'obvii::ScheduleQueue::queues'],['../structobviii_1_1Service.html#ae5e5f15ad1c35ce0e6856523e8438052',1,'obviii::Service::queues']]],
+  ['queuesignal_9',['queueSignal',['../classinet_1_1CooperativeDockApp.html#a3dcb9ed2b5ac1e54513c64949267dc5b',1,'inet::CooperativeDockApp']]],
+  ['queuetimer_10',['queueTimer',['../classinet_1_1CooperativeDockApp.html#a3cf99e248c844a73420b234655fb4708',1,'inet::CooperativeDockApp']]],
+  ['quotaseconds_11',['quotaSeconds',['../namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatShortAccess_8cc_03.html#a7551045d12921d6f287f2fa0ecc82712',1,'inet::vdes::sat::anonymous_namespace{VdeSatShortAccess.cc}']]]
 ];

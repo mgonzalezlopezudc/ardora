@@ -19,7 +19,7 @@ var searchData=
   ['initial_16',['initial',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html#a5195195eb1499e5d9c3beb3bea821c39',1,'inet::anonymous_namespace{CoastalStudy.cc}::Site::initial'],['../structinet_1_1autonomy_1_1Cell.html#abb82217f63676b1a0f1e2842b81a8864',1,'inet::autonomy::Cell::initial']]],
   ['initialestimates_17',['initialEstimates',['../classinet_1_1MarineMultiBearerGateway.html#aa4af5de5b2f52fe33c8d83c2cc3a9ff3',1,'inet::MarineMultiBearerGateway']]],
   ['initialobservationchips_18',['initialObservationChips',['../namespaceinet_1_1janus.html#a7b663c114764e3ad0ae400dc67845618',1,'inet::janus']]],
-  ['input_19',['input',['../structinet_1_1survey_1_1Battery.html#a48c318156c2446da68c39985ccb3e2f1',1,'inet::survey::Battery']]],
+  ['input_19',['input',['../structinet_1_1survey_1_1Battery.html#a48c318156c2446da68c39985ccb3e2f1',1,'inet::survey::Battery::input'],['../structobviii_1_1Service.html#a61c5e850b70de7115f657f63a44fd34e',1,'obviii::Service::input']]],
   ['inputsocket_20',['inputSocket',['../classinet_1_1MarineObservationGateway.html#a4ba67d82a84ee39e74eda1c2684e5c26',1,'inet::MarineObservationGateway']]],
   ['interfaceid_21',['interfaceId',['../structinet_1_1MarineObservationSource_1_1Bearer.html#a3b8e7100e8d783ae2d5ce875f5d63825',1,'inet::MarineObservationSource::Bearer::interfaceId'],['../classinet_1_1OceanPeer.html#af24d9bd4d8d3425f655e455a61fffa9d',1,'inet::OceanPeer::interfaceId']]],
   ['interpolationstarts_22',['interpolationStarts',['../structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#a848841360806bdc7193164ce27715d8c',1,'inet::physicallayer::AcousticChannelData::Dataset']]],

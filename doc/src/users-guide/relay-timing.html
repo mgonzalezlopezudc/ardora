@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -730,7 +735,7 @@ is closer to the source. Which relay hears the original first?</span><a class="h
 Each is 20 m horizontally from the source, on opposite sides.
 Use the <a class="reference internal" href="at-sea.html"><span class="doc">slant range</span></a> to get the travel time.
 At 1,500 m/s the path to A takes about 68 ms and the path to B
-about 49 ms. The frame itself lasts 50 ms.</p>
+about 49 ms. The <a class="reference internal" href="architectures.html"><span class="doc">98-byte DBR frame</span></a> lasts 50 ms.</p>
 <p>The source starts at 1 s. B has the complete packet at <strong>1.098534 s</strong>.
 A gets it at <strong>1.117987 s</strong>. B has already been waiting for about
 19.45 ms when A starts its timer. Both timers run from local receipt.
@@ -763,7 +768,7 @@ One round trip takes 200 ms. A’s hold is 333.33 ms and B’s is
 advantage in holding time. After B’s earlier reception, A still
 has <strong>180.55 ms</strong> in hand.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/relay-deadline.svg"><img alt="A starts forwarding at 1.4513 s. B finishes receiving that copy at 1.5347 s, about 97 ms before its own planned transmission at 1.6319 s." src="../../../_images/relay-deadline.svg" style="width: 729px;" />
+<a class="reference internal image-reference" href="../../../_images/relay-deadline.svg"><img alt="A starts forwarding at 1.4513 s. B finishes receiving that copy at 1.5347 s, about 97 ms before its own planned transmission at 1.6319 s." src="../../../_images/relay-deadline.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">B can cancel only once it knows which reading it has heard.
@@ -773,7 +778,8 @@ frame. The dashed marker shows what B would have done in silence.</span><a class
 </figure>
 <p>The relays are 40 m apart horizontally and 30 m vertically. Sound takes 33.33
 ms to cross that 50 m path. B also needs the full 50 ms frame before it can
-identify a copy. A must therefore start at least <strong>83.33 ms</strong> ahead of B.</p>
+identify a copy. A must therefore start more than <strong>83.33 ms</strong> ahead of B
+to finish before B’s timer expires.</p>
 <p>The suppression condition is local to B. A’s complete copy must arrive
 before B’s deadline. A’s arrival at the buoy does not itself tell B to
 cancel. Here B has another 97.21 ms to spare. It recognises the source and sequence
@@ -788,7 +794,7 @@ only 80.55 ms remain. That falls <strong>2.79 ms short</strong>. B starts sendin
 while the last part of A’s copy is still arriving. Does that mean
 the copies collide at the buoy?</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/relay-arrivals.svg"><img alt="At the sink the two 50 ms copies are separated by a gap of 50.11 ms for a 60 m timer scale. For a 150 m scale they overlap by 9.89 ms." src="../../../_images/relay-arrivals.svg" style="width: 729px;" />
+<a class="reference internal image-reference" href="../../../_images/relay-arrivals.svg"><img alt="At the sink the two 50 ms copies are separated by a gap of 50.11 ms for a 60 m timer scale. For a 150 m scale they overlap by 9.89 ms." src="../../../_images/relay-arrivals.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each row starts when A’s first bit reaches the sink. Read the
@@ -817,11 +823,13 @@ lengths, fixed endpoints and successful reception at B. A busy
 channel could delay A. A longer frame would leave B less time.</p>
 </div>
 <p>Try 150 m of upward progress with a 300 m range, 50 m timer scale
-and sound speed 1,500 m/s. Check that the hold is 1.2 s. Double
-the scale, then set progress to zero. A node that cannot advance
-the packet declines to relay it. The vehicle displacement below is a
-separate estimate of how far a position could move between fixes.</p>
+and sound speed 1,500 m/s. Check that the hold is 1.2 s. Doubling
+the scale halves the hold to <strong>0.6 s</strong>. Set progress to zero.
+The relay declines to forward, so there is no timer to calculate.
+The separate motion calculation shows how far an autonomous
+underwater vehicle (AUV) can travel between position measurements.</p>
 <div class="mpe-panel" id="mpe-panel-dbr">
+  <div class="mpe-title">Relay timing and vehicle motion</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="dbr-r">Assumed DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
@@ -849,19 +857,19 @@ separate estimate of how far a position could move between fixes.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">DBR holding time</div>
       <div class="mpe-card-value" id="dbr-out-hold">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">One-way travel at range R</div>
       <div class="mpe-card-value" id="dbr-out-prop">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">AUV travel during round</div>
       <div class="mpe-card-value" id="auv-out-travel">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Distance from midpoint to either end</div>
       <div class="mpe-card-value" id="auv-out-drift">—</div>
     </div>
@@ -961,7 +969,7 @@ three times but the sink gets none. A zero duplicate count alone therefore
 cannot show successful suppression.</p></li>
 <li><p>Run the four timer scales above and compare <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> with the sink’s
 unique and duplicate counts. Inspect the relay arrival timeline if a
-count differs. The <a class="reference internal" href="geographic-routing.html"><span class="doc">27. Geographic and link-aware routing</span></a> chapter next asks how a
+count differs. <a class="reference internal" href="geographic-routing.html"><span class="doc">Chapter 27</span></a> asks how a
 position estimate and target direction change eligibility.</p></li>
 </ol>
 </section>
@@ -1048,7 +1056,7 @@ position estimate and target direction change eligibility.</p></li>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

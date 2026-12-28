@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -696,9 +701,15 @@
         <article role="main" id="furo-main-content">
           <section id="appendix-c-coordinate-systems-and-geographical-calculations">
 <h1>Appendix C. Coordinate systems and geographical calculations<a class="headerlink" href="#appendix-c-coordinate-systems-and-geographical-calculations" title="Link to this heading">¶</a></h1>
-<p>Before calculating distance, write down the coordinate system, axis direction,
-units and datum for both endpoints. Latitude and longitude are angles.
-Subtracting degrees does not directly give a distance in metres.</p>
+<p>Before calculating distance, check the units, axis directions and
+reference surface for both endpoints. Latitude and longitude are
+angles. A degree of longitude spans less water near the poles than
+at the equator because the circles of latitude get smaller.</p>
+<p>For a short leg, let <span class="math notranslate nohighlight">\(R\)</span> be Earth’s radius in metres and
+<span class="math notranslate nohighlight">\(\phi\)</span> the latitude at the midpoint. Take the change in
+latitude <span class="math notranslate nohighlight">\(\Delta\phi\)</span> as positive northward and the change
+in longitude <span class="math notranslate nohighlight">\(\Delta\lambda\)</span> as positive eastward. Multiply
+angles in degrees by <span class="math notranslate nohighlight">\(\pi/180\)</span> before using the formulas.</p>
 <div class="table-wrapper docutils container" id="id1">
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Choose the calculation</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
@@ -732,12 +743,16 @@ Subtracting degrees does not directly give a distance in metres.</p>
 produce a slant range of about 302.65 m. At a uniform 1,500 m/s the
 one-way propagation time is about 0.2018 s. A frame’s reception completion
 also includes its airtime. The geometric result does not predict it.</p>
-<p>At latitude 43.45° a 0.005° northward and 0.010° westward change is
-approximately 555 m north and 806 m west using 111 km per latitude degree.
-The local straight-line distance is approximately 979 m. The actual track
+<p>For a quick check at latitude 43.45°, use the rounded scale of
+111 km per degree of latitude from <a class="reference internal" href="../users-guide/chart.html"><span class="doc">the chart exercise</span></a>.
+A change of 0.005° north gives 0.005 × 111,000 = <strong>555 m north</strong>.
+A change of 0.010° west gives an eastward component of
+<span class="math notranslate nohighlight">\(-0.010 \times 111{,}000 \cos(43.45^\circ)\)</span>, about <strong>−806 m</strong>.
+Using the rounded components gives
+<span class="math notranslate nohighlight">\(\sqrt{555^2 + 806^2} \approx 979\)</span> m. The actual track
 may be longer if the vessel turned between fixes. For the full worked example
-and depth conventions see <a class="reference internal" href="../users-guide/chart.html"><span class="doc">2. Understanding motion and geography</span></a>. For effects of
-currents on an underwater mission see <a class="reference internal" href="../users-guide/vehicle-motion.html"><span class="doc">33. Vehicle motion and environmental disturbances</span></a>.</p>
+and depth conventions see <a class="reference internal" href="../users-guide/chart.html"><span class="doc">the chart exercise</span></a>. For effects of
+currents on an underwater mission see <a class="reference internal" href="../users-guide/vehicle-motion.html"><span class="doc">the vehicle motion example</span></a>.</p>
 </section>
 
         </article>
@@ -794,7 +809,7 @@ currents on an underwater mission see <a class="reference internal" href="../use
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

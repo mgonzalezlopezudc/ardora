@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -708,7 +713,7 @@ station, while only one reaches another. Predict what each station can
 decode. Could either ship have known about the other before sending?
 A common clock gives them the same slot boundaries. It does not give them
 the same view of the channel. The report contents and their use in tracking
-were introduced in <a class="reference internal" href="ch-ais.html"><span class="doc">8. The Automatic Identification System (AIS)</span></a>.</p>
+were introduced in <a class="reference internal" href="ch-ais.html"><span class="doc">Chapter 8</span></a>.</p>
 <section id="how-ais-organizes-time-and-channels">
 <h2>How AIS organizes time and channels<a class="headerlink" href="#how-ais-organizes-time-and-channels" title="Link to this heading">¶</a></h2>
 <p>How can ships share a channel without a central scheduler? The slot grid
@@ -775,11 +780,16 @@ Message 20. Stations that decode it can plan around the block.</p></li>
 <a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><img alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." src="../../../_images/ais-tdma-slots.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">In the third row, count forward from the announcing report.
-An offset of 28 slots means 28 × 60 / 2,250 ≈ 0.747 s. The slots
-in between are still available for independent use.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The four rows are schematic. In the ITDMA row the announcing
+report and the later burst start 28 slots apart, or about
+0.747 s. This announcement leaves the intervening slots available
+for other uses.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p>Where does the Class B CS station fit? It listens briefly for energy
+in a candidate slot before transmitting. That check can catch an
+unannounced transmission nearby. A more distant ship can still be
+close enough to interfere at the coast station.</p>
 </section>
 <section id="why-two-good-clocks-can-still-give-a-collision">
 <h3>Why two good clocks can still give a collision<a class="headerlink" href="#why-two-good-clocks-can-still-give-a-collision" title="Link to this heading">¶</a></h3>
@@ -788,7 +798,7 @@ These ships are <strong>hidden terminals</strong>. Both clocks agree that the ne
 slot is 104 on AIS 1. A has announced its plan to use it. Shore
 heard the announcement. What did B hear?</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/slots-at-shore.svg"><img alt="On one channel A plans to use slot 104. B sees no reservation there and also selects it. Both bursts reach shore in slot 104." src="../../../_images/slots-at-shore.svg" style="width: 707px;" />
+<a class="reference internal image-reference" href="../../../_images/slots-at-shore.svg"><img alt="On one channel A plans to use slot 104. B sees no reservation there and also selects it. Both bursts reach shore in slot 104." src="../../../_images/slots-at-shore.svg" style="width: 930px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read down the highlighted column. First inspect the two plans,
@@ -801,10 +811,11 @@ two signals arrived together. To find out why, inspect what B had
 decoded before choosing. A headland could separate the ships in the
 real world. In a simulation, check the propagation model before
 assuming that a headland drawn on a chart blocks radio waves.</p>
-<p>A second coast station might hear A alone.
-So a slot can appear busy at one station and free at another in the
-scenario. Availability is an observation at a station at a particular
-time and on a particular channel.</p>
+<p>A second coast station might hear A alone. <strong>Both stations hear a busy
+slot</strong> when A transmits. Only the first hears the competing signal
+from B. The second can decode A if the signal is strong enough. At
+the first, check the signal powers and overlap before predicting which
+report, if any, survives.</p>
 <p>Try the <a class="reference internal" href="../../../showcases/ais/space/doc/index.html"><span class="doc">satellite AIS experiment</span></a>.
 The large footprint of a satellite puts many more simultaneous users
 in view. Compare the reports available to the two coast stations
@@ -824,7 +835,7 @@ of 375 slots. If the first nominal slot is 100, the second is 475.
 Ten percent of 375 is 37.5, so the first window includes whole slots
 63 through 137. The second includes 438 through 512.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/ais-entry.svg"><img alt="The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots." src="../../../_images/ais-entry.svg" style="width: 693px;" />
+<a class="reference internal image-reference" href="../../../_images/ais-entry.svg"><img alt="The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots." src="../../../_images/ais-entry.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The centres stay ten seconds apart. Choosing late in the first
@@ -927,6 +938,8 @@ follow their own scheduling rules.</p>
 </div>
 <p>Look for the first two transmissions in
 <code class="docutils literal notranslate"><span class="pre">ship[0].radio.transmitter</span></code>, using <code class="docutils literal notranslate"><span class="pre">transmissionState:vector</span></code>.
+Read the timestamps where the state changes from 1 (idle) to 2
+(transmitting). The return to 1 marks the end of the same burst.
 In run 0 the starts move from <strong>61.013 and 71.227 s</strong> to <strong>70.187
 and 80.427 s</strong>. These are actual transmissions in one seeded run.
 The two gaps are about 10.21 and 10.24 s. The nominal reporting
@@ -939,7 +952,7 @@ interval is still ten seconds.</p>
 <li><p>Calculate the duration of 40 slots. The answer is about 1.067 s.
 Calculate from 60 s divided by 2,250 rather than repeatedly adding a
 rounded slot duration.</p></li>
-<li><p>A announces a reservation in slot 104. Shore and ship C decode it,
+<li><p>A announces a reservation <strong>for</strong> slot 104. Shore and ship C decode it,
 while B does not. Before any other observations, which maps contain
 that reservation? Shore and C can record it. B cannot infer it from
 the missed announcement. A subsequent overlap at shore does not by
@@ -955,7 +968,7 @@ terrestrial AIS slot and access procedures. ARDORA implements a subset.
 See the <a class="reference internal" href="../developers-guide/ch-maritime-radio.html"><span class="doc">radio implementation guide</span></a> and the
 <a class="reference internal" href="../../../showcases/ais/phy/doc/index.html"><span class="doc">AIS reception showcase</span></a> for model
 coverage and reception limits. For a ship sharing its transmitter with
-additional VHF data services, continue with <a class="reference internal" href="ch-vdes.html"><span class="doc">10. The VHF Data Exchange System (VDES)</span></a>.</p>
+additional VHF data services, continue with <a class="reference internal" href="ch-vdes.html"><span class="doc">Chapter 10</span></a>.</p>
 </section>
 </section>
 
@@ -1047,7 +1060,7 @@ additional VHF data services, continue with <a class="reference internal" href="
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

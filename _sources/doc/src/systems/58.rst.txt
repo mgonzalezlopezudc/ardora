@@ -6,7 +6,7 @@
    :width: 100%
    :alt: An underwater fleet passes over rows of instruments that extend into the blue distance.
 
-In :doc:`57`, discarding older readings brought the first warning
+In :doc:`Chapter 57 <57>`, discarding older readings brought the first warning
 forward. Would that still help with sixteen times as many instruments?
 Count how many runs produce a timely warning and what fraction
 of the readings reach shore. One timely
@@ -42,19 +42,26 @@ Would an archive make the same choice?
      - 11.6%
      - 12.0%
 
-A warning is a decision in one run. Delivery counts individual
-readings. At three stations an archive can gain about 41.7 percentage
-points of delivery without sacrificing a warning in these runs.
+A run scores one warning if shore receives a new reading of at
+least 15 °C while it is younger than 45 s. Delivery divides the
+number of unique shore arrivals, including late ones, by the
+number of readings generated. At three stations an archive can gain about
+41.7 percentage points of delivery without sacrificing a warning in these runs.
 At twelve stations, favouring the archive can cost every warning.
-The start-time offsets vary by seed. Each pair shares the offered
-bytes and the ordered readings collected by the vehicle.
+Why does delivery at three stations differ from :doc:`Chapter 57 <57>`?
+There the start times were fixed. Here station 0 starts at 15 s
+plus a random offset of less than 38 ms. Each successive station
+adds 40 ms to the base time and draws its own offset. Both runs
+of a pair use the same schedule. They also match on the bytes sent
+and the order of the readings collected by the vehicle.
 
 .. figure:: /showcases/autonomousobservatory/doc/priority.svg
    :width: 100%
    :alt: At 48 stations in seed 0, the 35-second lifetime delivers two warm readings too late. Nine arrive on time with the 15-second lifetime.
 
-   Follow the warm readings in one pair. Count the ones available
-   when a decision is due. Then compare the complete delivery totals.
+   Both runs deliver 13 readings. With the longer lifetime the
+   only two warm arrivals are already too old. With the shorter
+   lifetime nine qualify, and the first triggers the warning.
 
 From a small study to a defensible larger model
 -----------------------------------------------
@@ -75,9 +82,8 @@ test. Compare warning deadlines, age, delivery and energy. Decide
 how much disagreement would change the recommendation before
 inspecting those results.
 
-There is a further complication in the packet study.
-
-The array spacing stays at 0.1 m while the number of sources grows.
+In the packet study, the array spacing stays at 0.1 m as the
+number of sources grows.
 The distance from first to last station therefore changes from 0.2
 to 4.7 m as the workload grows from six to 96 reports. Compare the
 two policies **within each size**. A change across sizes cannot be
@@ -92,9 +98,10 @@ From a built and activated checkout, choose a new output directory::
    python3 showcases/autonomousobservatory/check.py --mode release --study --jobs 2 --output "$output"
 
 Read ``trials.csv`` for each run and ``comparison.csv`` for the
-paired effects. In the delivery row at 48 stations the gain is
-0.00390625 as a fraction. The reported interval half-width is about
-0.01035. The interval includes zero even though all eight warning outcomes
+paired effects. Subtract delivery with 35 s from delivery with
+15 s in each pair. At 48 stations the mean gain is
+**0.39 percentage points** with a 95% interval of about −0.64 to +1.43 points.
+That interval includes zero even though all eight warning outcomes
 favour the shorter lifetime. See ``audit/ocean/observatory.md`` for
 the estimators and the :doc:`research guide
 <../researchers-guide/comparisons>` for the pairing method.
@@ -115,9 +122,13 @@ smaller packet study. The fleet results come from
 * **Resilient** adds reassignment of an unavailable vehicle's work
   and alternative buoy and satellite paths.
 
-Each of eight simulated deployments includes 30 events. Count
-detections over all 240 events. The last two columns give means
-over the eight deployments.
+Here a detection needs a shore reading at or above 15 °C and
+younger than **three hours**. Count at most one detection per day
+of acquisition. Each of eight deployments has 30 daily events,
+giving 240 chances per policy. For each deployment, compute the root mean
+square temperature error across the map and the time until the
+first sensor runs out of charge. Average each measure over the
+eight deployments.
 
 .. list-table:: Eight simulated deployments with 30 events each
    :header-rows: 1
@@ -140,8 +151,8 @@ over the eight deployments.
      - 26.95
 
 Recovery and failover add eight detections over adaptive sampling,
-one event per deployment on average. Yet the root mean square map
-error rises by 0.033 °C. Imagine an old warm reading arriving after
+one event per deployment on average. Yet the map error rises by 0.033 °C.
+Imagine an old warm reading arriving after
 the water has cooled. It can confirm an earlier event while degrading
 a display of current temperature. This mechanism is plausible. The
 means alone do not identify its contribution.
@@ -160,8 +171,15 @@ Propose a 24-station follow-up. Specify matched seeds, a primary
 warning deadline, a delivery metric, and a resource metric. How would you
 separate a queue policy effect from increased acoustic contention?
 
-**Check your reasoning.** Use identical seeds and offered samples for both queue policies,
-record whether each warning meets its deadline, and report
-generated, accepted and delivered observations plus memory and wall
-time. Compare an access control with reduced contention to separate
-queue effects from radio losses.
+**One possible design.** Use seeds 0 through 7 for both queue
+lifetimes. Each run offers 48 samples. Count a warning if at least
+one reading of 15 °C or warmer reaches shore before it turns 45 s
+old. Divide unique shore arrivals by 48 and record peak memory
+and elapsed run time.
+
+Check that each pair gives the vehicle the same records in the same
+order at the same times. If those inputs differ, replay a single
+collection trace through both queues to isolate the effect of
+expiry. Compare that result with the runs using the acoustic channel.
+The supplied study runs 3, 12 and 48 stations. The 24-station case
+is a proposed extension.

@@ -44,15 +44,17 @@ A mobile collector that meets the instrument every hour can wait almost an
 hour before receiving a newly sampled reading. If collection and delivery
 contacts are separate, their order matters. A delivery contact before
 collection cannot carry the future reading. Later chapters develop this
-store-carry-forward timing and expiration in :doc:`ch-bundles`.
+store-carry-forward timing and expiration in :doc:`Chapter 40 <ch-bundles>`.
 
 Test whether a relay is necessary
 ---------------------------------
 
 The :doc:`underwater routing experiment </showcases/underwaterrouting/doc/index>`
 provides sparse, dense and void layouts with the same source workload. The
-source offers three readings. In the sparse layout one relay is present, in
-the dense layout two are present, and in the void layout neither can forward.
+source offers three readings. The sparse layout enables one relay and
+the dense layout enables two. The **void** layout disables the acoustic
+interfaces and forwarding applications on both relays. Their icons
+can still appear on the canvas.
 For the supplied geometry three readings reach the sink in sparse and dense
 runs, and none in void runs. The direct signal alone is insufficient in
 this scenario. This is a result for the specified geometry and receiver,
@@ -68,12 +70,19 @@ Run from ``showcases/underwaterrouting`` with an activated release build.
    done
    python3 summarize.py "$results"
 
-The summary script also needs runs with depth-based routing (DBR)
-and vector-based forwarding (VBF). The command runs both. Record the
-source submissions, unique deliveries and relay transmissions.
+Read the three flooding rows first. A relay forwards the first copy
+of each reading it hears. Compare source submissions, unique deliveries
+and total transmissions. Then repeat for depth-based routing (DBR)
+and vector-based forwarding (VBF), which restrict who can forward.
+Compare ``airtime_s`` as well as ``acoustic_frames``. In this experiment
+a flooding or DBR frame is 98 bytes and a VBF frame is 130 bytes.
+At 19,600 bit/s with a 10 ms preamble, that means **50.0 ms** and
+**63.1 ms** respectively. Equal packet counts can occupy different
+amounts of channel time.
+
 If the void result differs, check which interfaces are enabled and whether
 the sink receives the direct signal. Duplicate receipts are not new readings.
-The relay rule and actual holding times are examined in :doc:`relay-timing`.
+The relay rule and actual holding times are examined in :doc:`Chapter 26 <relay-timing>`.
 
 Exercises and sources
 ---------------------
@@ -87,7 +96,7 @@ Exercises and sources
 3. Run the sparse and void controls above. Check the source offered three
    readings in both before treating the missing deliveries as a routing gap.
 
-See :doc:`channel-models` for the physical link assumptions and the
+See :doc:`Chapter 20 <channel-models>` for the physical link assumptions and the
 :doc:`routing experiment </showcases/underwaterrouting/doc/index>` for the
-scenario and counters. Continue with :doc:`relay-timing` to decide which
+scenario and counters. Continue with :doc:`Chapter 26 <relay-timing>` to decide which
 eligible relay should transmit.

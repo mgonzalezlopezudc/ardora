@@ -136,7 +136,7 @@ submits the uplink at 64 s. On the downlink, the satellite sends pages at
 log. The receiver checks ECEF visibility and one-way propagation
 independently of the sender’s attempts.
 
-.. figure:: request-latency.png
+.. figure:: request-latency.svg
    :alt: Both visible transfers deliver, while the blocked uplink fails at submission and the blocked downlink times out after about 95 seconds.
 
    Elapsed time from submission to delivery and sender outcome for both

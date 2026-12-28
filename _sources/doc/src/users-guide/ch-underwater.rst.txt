@@ -17,37 +17,36 @@ positions can make an impossible navigation system appear reliable.
 
 An autonomous underwater vehicle (AUV) moves and makes decisions without
 continuous remote control. A surface satellite receiver supplies an
-absolute reference when it has a usable view of the sky. Underwater,
-pressure can estimate depth, motion sensors estimate displacement, and
-acoustic exchanges with surveyed anchors can constrain position. Each
-has delay and error. The vehicle needs a common frame and a timestamp
-before it can combine them.
+absolute reference when it has a usable view of the sky. Seawater
+attenuates the satellite signals so strongly that the submerged
+vehicle loses that reference. It can estimate depth from pressure
+and displacement from motion sensors. It can also exchange acoustic
+signals with **anchors**, stations whose positions have been surveyed.
+Each observation has delay and error. The vehicle needs a common
+coordinate frame and a timestamp before it can combine them.
 
 .. _ug:underwater:depth:
 
 Keep every depth in the same coordinate frame
 ---------------------------------------------
 
-Depth is distance below the water surface. It increases downward. The
-simulation instead represents position using a vertical coordinate that
-increases upward, so translating between the two requires a sign change.
-
-The survey scenarios use a local Cartesian coordinate frame in which **height
-increases upward**. The sea surface sits at Z = 0 m, so a
-seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
-Z = -10 m is directly overhead horizontally, the vertical
-separation is still 20 m, which at 1,500 m/s
-adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.
-
+In the survey showcase, x increases east, y south and z upward.
+**Depth increases downward** from the water surface. For a surface
+at height :math:`z_s`, a vehicle at height :math:`z` has depth
+:math:`d = z_s - z`. Here the surface is at zero, so a seabed
+sensor 30 m deep has z = −30 m. An AUV directly above it at
+z = −10 m is still 20 m away. At 1,500 m/s sound takes 13.33 ms
+to cross that gap.
 
 A position is more than three numbers
 -------------------------------------
 
 Record the origin, horizontal axes, vertical datum and measurement time.
-In the survey showcase x increases east, y south and z upward from the
-surface. The example's 30 m depth is therefore z = −30 m. A frame with
-a different surface height or downward axis requires a different
-conversion. The hull and an offset acoustic transducer may also move
+The **vertical datum** is the level chosen as zero height. Suppose
+the tide raises the surface to +2 m above a fixed chart datum.
+A sensor fixed at −30 m in that frame is now 32 m deep.
+
+The hull and an offset acoustic transducer may also move
 differently during a turn. Measure the sound path between the
 transducers at the two ends of the link.
 
@@ -64,10 +63,10 @@ from the beacon horizontally, since :math:`50^2-30^2=40^2`. Every
 point on that horizontal circle fits these two observations. Another
 measurement is needed to choose a location on it.
 
-In :doc:`reliability` the question was whether a message arrived. Here
+In :doc:`Chapter 28 <reliability>` the question was whether a message arrived. Here
 it also matters when an observation was taken and whether it is still
-valid at a decision. Start with :doc:`ranging`, then build a position
-in :doc:`localization`. The :doc:`underwater mobility showcase
+valid at a decision. Start with :doc:`Chapter 30 <ranging>`, then build a position
+in :doc:`Chapter 31 <localization>`. The :doc:`underwater mobility showcase
 </showcases/underwatermobility/doc/index>` shows the frame and the
 difference between the planned horizontal track and actual 3D motion.
 

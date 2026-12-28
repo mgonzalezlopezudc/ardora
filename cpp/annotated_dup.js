@@ -316,6 +316,7 @@ var annotated_dup =
         [ "MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", "classinet_1_1visualizer_1_1MaritimeVisualizerBase" ],
         [ "MaritimeCanvasVisualizer", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer" ],
         [ "PortCallVisualizer", "classinet_1_1visualizer_1_1PortCallVisualizer.html", "classinet_1_1visualizer_1_1PortCallVisualizer" ],
+        [ "TrackDepthObserver", "classinet_1_1visualizer_1_1TrackDepthObserver.html", "classinet_1_1visualizer_1_1TrackDepthObserver" ],
         [ "MaritimeOsgVisualizer", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer" ]
       ] ],
       [ "MaritimeCoSimulationCoordinator", "classinet_1_1MaritimeCoSimulationCoordinator.html", "classinet_1_1MaritimeCoSimulationCoordinator" ],
@@ -473,6 +474,19 @@ var annotated_dup =
       [ "Battery", "structobvi_1_1Battery.html", "structobvi_1_1Battery" ],
       [ "Duty", "structobvi_1_1Duty.html", "structobvi_1_1Duty" ],
       [ "Shore", "structobvi_1_1Shore.html", "structobvi_1_1Shore" ]
+    ] ],
+    [ "obvii", "namespaceobvii.html", [
+      [ "Vehicle", "structobvii_1_1Vehicle.html", "structobvii_1_1Vehicle" ],
+      [ "Trend", "structobvii_1_1Trend.html", "structobvii_1_1Trend" ],
+      [ "Sentinel", "structobvii_1_1Sentinel.html", "structobvii_1_1Sentinel" ],
+      [ "Window", "structobvii_1_1Window.html", "structobvii_1_1Window" ],
+      [ "ScheduleQueue", "structobvii_1_1ScheduleQueue.html", "structobvii_1_1ScheduleQueue" ],
+      [ "Link", "structobvii_1_1Link.html", "structobvii_1_1Link" ]
+    ] ],
+    [ "obviii", "namespaceobviii.html", [
+      [ "Field", "structobviii_1_1Field.html", "structobviii_1_1Field" ],
+      [ "Reading", "structobviii_1_1Reading.html", "structobviii_1_1Reading" ],
+      [ "Service", "structobviii_1_1Service.html", "structobviii_1_1Service" ]
     ] ],
     [ "AckingMac", "classAckingMac.html", null ],
     [ "ApplicationBase", "classApplicationBase.html", null ],

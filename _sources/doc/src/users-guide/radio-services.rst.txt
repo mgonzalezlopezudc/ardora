@@ -223,12 +223,16 @@ Which observation would settle it?
 -----------------------------------
 
 1. Two stations report that they are using channel 01. Is that enough
-   to predict whether one hears the other? Specify which station
-   transmits, which arrangement applies and where the listener tunes.
+   to predict whether one hears the other? No. In the two-frequency
+   arrangement, a ship listening for a coast station needs 160.650 MHz.
+   A coast station listening for the ship needs 156.050 MHz. Check the
+   local arrangement before applying either number.
 2. Open ``LostReply`` in Qtenv. Pause after the first reply and before
-   the repeat. Which end has selected channel 8? Check the recipient
-   first, then explain why the caller still needs to retry.
+   the repeat. Which end has selected channel 8? The recipient shows
+   ``Selected channel 8`` as soon as it sends its acceptance. The caller
+   still shows ``Waiting for reply`` because it missed that acceptance.
+   Its five-minute timer runs from the end of the first request.
 3. Suppose the ferry sends a position report instead. Would a missing
    reply tell you anything about the number of listeners? A periodic
-   AIS position report requires no reply. In :doc:`ch-ais` we follow
+   AIS position report requires no reply. In :doc:`Chapter 8 <ch-ais>` we follow
    the report all the way to a symbol on a chart.

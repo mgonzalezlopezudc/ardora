@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -704,13 +709,13 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/ranging.webp"><img alt="A survey vehicle and an anchored acoustic transponder exchange pulses across a sandy channel." class="chapter-art" src="../../../_images/ranging.webp" style="width: 100%;" />
 </a>
 <p>The first bit of a reply reaches a vehicle 240 ms after it finishes
-sending a request. The responder waited
-40 ms. How far away is it? At a constant sound speed of 1,500 m/s and
+sending a request. The responder waited 40 ms. How far away is it?
+At a constant sound speed of 1,500 m/s and
 with negligible movement, sound spent 200 ms on the two legs and the
 range is <strong>150 m</strong>. Counting the responder’s wait as travel would give
 180 m.</p>
-<section id="position-from-sequential-range-measurements">
-<span id="ug-underwater-ranging"></span><h2>Position from sequential range measurements<a class="headerlink" href="#position-from-sequential-range-measurements" title="Link to this heading">¶</a></h2>
+<section id="from-round-trip-time-to-distance">
+<span id="ug-underwater-ranging"></span><h2>From round-trip time to distance<a class="headerlink" href="#from-round-trip-time-to-distance" title="Link to this heading">¶</a></h2>
 <p>In <strong>two-way ranging</strong> a vehicle sends a request to an anchor at a
 known position and estimates distance from the round-trip interval.
 It subtracts the anchor’s processing wait before converting time to
@@ -725,11 +730,12 @@ the anchor measures its wait on its own clock. Each clock’s fixed
 offset cancels in the subtraction. A clock that runs fast will still
 overstate the duration of its interval.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Request and reply timing and ranges to four anchors." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="A 100 ms outward journey, 40 ms wait and 100 ms return give a 240 ms round trip. A second panel shows a vehicle and its reflection across a plane of three anchors." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The timing ladder on the left subtracts the responder’s wait. The
-geometry on the right is examined in <a class="reference internal" href="localization.html"><span class="doc">31. Localization from multiple measurements</span></a>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Read the left panel from top to bottom. Only the sloping arrows
+represent travel through water. Repeat the exchange with each
+anchor on the right to obtain the ranges used in <a class="reference internal" href="localization.html"><span class="doc">the next chapter</span></a>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>With round-trip interval <span class="math notranslate nohighlight">\(T\)</span>, responder wait <span class="math notranslate nohighlight">\(w\)</span>, and sound
@@ -745,24 +751,47 @@ round trip changes the inferred one-way travel time by 5 ms.</p>
 If the vehicle moves during the two legs, the outward and return
 distances need not match. The midpoint timestamp is an approximation
 whose error depends on the motion and geometry. Sequential replies also
-refer to different instants. <a class="reference internal" href="fusion.html"><span class="doc">32. Dead reckoning and sensor fusion</span></a> shows how the model aligns
+refer to different instants. <a class="reference internal" href="fusion.html"><span class="doc">Chapter 32</span></a> shows how the model aligns
 those constraints and what information it uses to do so.</p>
-<p>Follow a real exchange in the <a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">ranging showcase</span></a>. The live endpoint polls anchors
-one at a time, and a timeout consumes time even though it produces no
-range. Compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> with its replay control. In run 0 a request
-times out at 5.743 s and the fix is unavailable until 8.215 s. Check
-request, reply, timeout and publication times before counting a fix.</p>
+</section>
+<section id="how-long-does-a-range-take-to-obtain">
+<h2>How long does a range take to obtain?<a class="headerlink" href="#how-long-does-a-range-take-to-obtain" title="Link to this heading">¶</a></h2>
+<p>Follow the first simulated exchange in <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, run 0 of the
+<a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">ranging showcase</span></a>.
+The relay and anchor 0 differ by 1 m along each axis. The range is
+<span class="math notranslate nohighlight">\(\sqrt{3}\)</span> m, so each leg takes about 1.155 ms. The anchor
+waits 60 ms. The round-trip interval used for ranging is therefore
+about <strong>62.31 ms</strong>.</p>
+<p>Now count the time for which this exchange occupies the initiator.
+Each 34-byte frame takes 272 ms at 1,000 bit/s. The request starts
+at 0.100 s and ends at 0.372 s. The first reply bit arrives at
+0.43431 s, but the relay can use the reply only at <strong>0.70631 s</strong>.
+The exchange takes 606.31 ms in all. After a 10 ms gap the relay
+starts the next request.</p>
+<p>An unanswered request also consumes time. In <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> the first
+anchor shuts down at 3.472 s. A request times out at 5.743 s and
+the relay loses its <strong>fix</strong>, the position estimated from the ranges.
+The anchor restarts at 6.472 s, but the relay must poll it again.
+Only at 8.215 s does the relay regain a fix. The replay control
+<code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code> supplies a depth throughout, bypassing this wait.</p>
 </section>
 <section id="exercises">
 <h2>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h2>
 <ol class="arabic simple">
-<li><p>With 300 ms round trip, 100 ms wait and 1,500 m/s sound speed, the
-same stationary calculation gives <strong>150 m</strong>.</p></li>
-<li><p>Recalculate the opening example at 1,480 m/s. The result is <strong>148 m</strong>.
-This shows sound-speed sensitivity, not a complete uncertainty budget.</p></li>
-<li><p>Poll four anchors with a 10 ms inter-anchor gap. The cycle takes more
-than 30 ms because each exchange or timeout also consumes time.</p></li>
+<li><p>Return to the opening 240 ms round trip with a 40 ms wait. A
+second anchor replies after a 100 ms wait and its round trip
+takes 300 ms. At 1,500 m/s, which anchor is farther away?</p></li>
+<li><p>Keep the opening times and change the assumed speed to 1,480 m/s.
+How much does the range estimate change?</p></li>
+<li><p>Suppose all four exchanges take 606.31 ms each, with 10 ms between
+them. How long from the start of the first request to the end of
+the last reply?</p></li>
 </ol>
+<p><strong>Check your reasoning.</strong> Both anchors are <strong>150 m</strong> away. The longer
+wait accounts for the entire increase in round-trip time. At 1,480 m/s
+the original estimate falls to <strong>148 m</strong>. The four exchanges take
+4 × 606.31 + 3 × 10 = <strong>2,455.24 ms</strong>. There are only three gaps
+before the last reply. In a real poll the four ranges can differ.</p>
 <p>The <a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">showcase</span></a> documents
 the synthetic ranging setup, outcomes and its limits.</p>
 </section>
@@ -827,7 +856,8 @@ the synthetic ranging setup, outcomes and its limits.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">30. Acoustic ranging</a><ul>
-<li><a class="reference internal" href="#position-from-sequential-range-measurements">Position from sequential range measurements</a></li>
+<li><a class="reference internal" href="#from-round-trip-time-to-distance">From round-trip time to distance</a></li>
+<li><a class="reference internal" href="#how-long-does-a-range-take-to-obtain">How long does a range take to obtain?</a></li>
 <li><a class="reference internal" href="#exercises">Exercises</a></li>
 </ul>
 </li>
@@ -845,7 +875,7 @@ the synthetic ranging setup, outcomes and its limits.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

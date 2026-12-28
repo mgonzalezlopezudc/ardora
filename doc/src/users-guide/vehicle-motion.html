@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -724,8 +729,9 @@ the <code class="docutils literal notranslate"><span class="pre">Vertical</span>
 remains fixed.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+</section>
 <section id="what-the-replay-actually-moves">
-<h3>What the replay actually moves<a class="headerlink" href="#what-the-replay-actually-moves" title="Link to this heading">¶</a></h3>
+<h2>What the replay actually moves<a class="headerlink" href="#what-the-replay-actually-moves" title="Link to this heading">¶</a></h2>
 <p>Open <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility/data/drift.trace</span></code>. Each group
 of four numbers gives time in seconds and x, y and z in metres.
 The first position is (50, 50, −20). After 50 s it is (60, 50, −20).
@@ -747,15 +753,15 @@ range is about 146.97 m. The horizontal icon has stayed still.</p>
 across the area. A ridge can cross the route between two clear
 endpoints. The showcase checks prepared paths on a synthetic grid.
 A vehicle steering from an uncertain position can leave that path.</p>
-<p>The moving-relay comparison in <a class="reference internal" href="fusion.html"><span class="doc">32. Dead reckoning and sensor fusion</span></a> shows why a track matters
-to a networking decision. <a class="reference internal" href="geographic-routing.html"><span class="doc">27. Geographic and link-aware routing</span></a> explains the VBF
+<p>The moving-relay comparison in <a class="reference internal" href="fusion.html"><span class="doc">Chapter 32</span></a> shows why a track matters
+to a networking decision. <a class="reference internal" href="geographic-routing.html"><span class="doc">Chapter 27</span></a> explains the VBF
 forwarding rule, and the <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">moving-relay lab</span></a>
 compares the compensated and uncompensated controls. Keep the optional
 <code class="docutils literal notranslate"><span class="pre">MobileLocalized3d</span></code> separate and use unique buoy deliveries and
 unavailable relay estimates as outcomes.</p>
 </section>
 <section id="exercises">
-<h3>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h3>
+<h2>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h2>
 <ol class="arabic simple">
 <li><p>A 0.3 m/s current acts for 40 s at constant speed. With no corrective
 motion it displaces the vehicle <strong>12 m</strong> along the current.</p></li>
@@ -766,9 +772,8 @@ change is <strong>10 m</strong>. If it differs, check the selected configuration
 and timestamps. To change the drift, change the prescribed positions
 in a copy of the trace.</p></li>
 </ol>
-<p>Continue to <a class="reference internal" href="survey.html"><span class="doc">34. Autonomous survey missions</span></a> to decide when the vehicle may declare that
+<p>Continue to <a class="reference internal" href="survey.html"><span class="doc">Chapter 34</span></a> to decide when the vehicle may declare that
 it has reached a site.</p>
-</section>
 </section>
 </section>
 
@@ -831,11 +836,9 @@ it has reached a site.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">33. Vehicle motion and environmental disturbances</a><ul>
-<li><a class="reference internal" href="#following-a-survey-route">Following a survey route</a><ul>
+<li><a class="reference internal" href="#following-a-survey-route">Following a survey route</a></li>
 <li><a class="reference internal" href="#what-the-replay-actually-moves">What the replay actually moves</a></li>
 <li><a class="reference internal" href="#exercises">Exercises</a></li>
-</ul>
-</li>
 </ul>
 </li>
 </ul>
@@ -852,7 +855,7 @@ it has reached a site.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

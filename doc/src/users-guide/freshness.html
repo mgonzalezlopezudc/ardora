@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -728,7 +733,7 @@ It then drops to that reading’s delivery delay. This produces the
 sawtooth below. Before the first sample arrives, the receiver
 has no sample age to report.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/display-age.svg"><img alt="Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s." src="../../../_images/display-age.svg" style="width: 656px;" />
+<a class="reference internal image-reference" href="../../../_images/display-age.svg"><img alt="Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s." src="../../../_images/display-age.svg" style="width: 765px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">At 11 s the newly arrived sample is seven seconds old. The
@@ -807,7 +812,7 @@ time. Draw an interval for each reading, then take their <strong>union</strong>.
 Two usable readings at once still give the operator only one second
 of service per second.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/fresh-time.svg"><img alt="The cable provides one continuous fresh interval from 8 to 21 seconds. The radio path is fresh from 15.706 to 16 seconds and from 17.306 to 21 seconds." src="../../../_images/fresh-time.svg" style="width: 736px;" />
+<a class="reference internal image-reference" href="../../../_images/fresh-time.svg"><img alt="The cable provides one continuous fresh interval from 8 to 21 seconds. The radio path is fresh from 15.706 to 16 seconds and from 17.306 to 21 seconds." src="../../../_images/fresh-time.svg" style="width: 794px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow each row across the same watch. Grey means there is no
@@ -843,24 +848,28 @@ instant contributes no duration to the intervals above.</p>
 <h3>Recalculate the two displays<a class="headerlink" href="#recalculate-the-two-displays" title="Link to this heading">¶</a></h3>
 <p>Use the rounded log above. The coloured spans show when the latest
 reading meets the age limit. Start at 10 s and reduce the limit to
-7 s. On the cable the first sample is exactly seven seconds old at
-receipt. It counts as timely but adds no display time. The later samples
-still contribute. Raise the limit to 36 s to see the effect of the
-end of the watch. Neither path earns credit before its first receipt.</p>
+7 s. In the rounded log the first cable sample is exactly seven
+seconds old at receipt. It counts as timely but adds no display time.
+The next two intervals overlap, giving <strong>9 s</strong> of continuous service
+from 9 to 18 s. On the radio path only the last sample qualifies,
+from 17.306 to 18 s, or <strong>0.694 s</strong>. Raise the limit to 36 s.
+Neither path earns credit before its first receipt or after the
+watch ends.</p>
 <div class="mpe-panel" id="freshness-panel">
+  <div class="mpe-title">Time with a fresh reading</div>
   <div class="mpe-control">
     <label for="fresh-limit">Age limit <span class="mpe-val" id="fresh-limit-val"></span></label>
     <input id="fresh-limit" type="range" min="1" max="36" step="1" value="10">
   </div>
-  <div aria-live="polite">
+  <div class="mpe-chart" aria-live="polite">
     <strong>Cable</strong>
     <div class="mpe-track" id="cable-track" aria-hidden="true"></div>
-    <div id="cable-report"></div>
+    <div class="mpe-report" id="cable-report"></div>
     <strong>VDE-TER</strong>
     <div class="mpe-track" id="radio-track" aria-hidden="true"></div>
-    <div id="radio-report"></div>
+    <div class="mpe-report" id="radio-report"></div>
+    <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
   </div>
-  <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
 </div>
 </section>
 </section>
@@ -897,17 +906,19 @@ the one that turned. A navigator may therefore need the error in metres. For a
 salinity display, count the seconds without a usable reading.</p>
 <p>For a final experiment, try the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">two-source capstone</span></a>. Before comparing total
 deliveries, separate the fixed sensor’s records from the vehicle’s.
-Would a faster optical transfer help both senders? Look at the
-listening energy of the vehicle as well as the receipts ashore.
+Would a faster optical transfer help both senders? The vehicle
+still sends by sound, but it overhears fewer transmissions from
+the fixed sensor. Compare its listening energy as well as the
+receipts ashore in <a class="reference internal" href="monitoring-mission.html"><span class="doc">Chapter 49</span></a>.
 The <a class="reference internal" href="../researchers-guide/index.html"><span class="doc">researcher’s guide</span></a>
 shows how to test whether a difference survives another set of runs.</p>
-<p>A display can also be fresh and incomplete. In <a class="reference internal" href="representation.html"><span class="doc">38. Marine observations and their representation</span></a>
+<p>A display can also be fresh and incomplete. In <a class="reference internal" href="representation.html"><span class="doc">Chapter 38</span></a>
 the threshold policy omitted three values on purpose. If the task is
 to reconstruct the entire temperature curve, report the fraction of
 samples represented and the reconstruction error as well as age.</p>
 <p>We have used the receiver’s log throughout this chapter. Could the
 sender reconstruct the same history from acknowledgements alone?
-Test that assumption in <a class="reference internal" href="confirmation.html"><span class="doc">44. End-to-end reliability and delivery confirmation</span></a>.</p>
+Test that assumption in <a class="reference internal" href="confirmation.html"><span class="doc">Chapter 44</span></a>.</p>
 </section>
 </section>
 
@@ -995,7 +1006,7 @@ Test that assumption in <a class="reference internal" href="confirmation.html"><
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

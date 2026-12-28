@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -704,8 +709,9 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/controlled-experiments.webp"><img alt="Four matching sensors on the seabed face one buoy in a sheltered, sunlit inlet." class="chapter-art" src="../../../_images/controlled-experiments.webp" style="width: 100%;" />
 </a>
 <p>Four seabed instruments send regular reports to a single buoy.
-One loses half its reports when a neighbour starts at nearly the
-same time. Should all four listen before transmitting? Before you
+In one run the buoy receives only 20 of the 40 reports. Could a
+single pair of closely timed senders account for all 20 losses?
+Should all four listen before transmitting? Before you
 run anything, decide how much improvement would justify a change.
 We will use <strong>ten percentage points</strong> of additional delivery as a
 trial target. Keep the cost of listening as a separate question.</p>
@@ -747,7 +753,12 @@ listens before the first signal reaches it, both can still transmit.
 Predict a small difference when the reports are already well separated.
 Explain why closely spaced reports might produce either a large gain
 or no gain at all.</p>
-<p>Check <code class="docutils literal notranslate"><span class="pre">tests/maritime/omnetpp.ini</span></code>. The two configurations select
+<p>Check the geometry in <code class="docutils literal notranslate"><span class="pre">tests/maritime/omnetpp.ini</span></code>. The instruments
+lie 1 m apart in a line at 15 m depth. Even the two farthest apart
+hear one another after just 2 ms at 1,500 m/s. Compare that with
+the 200 ms blind interval in <a class="reference internal" href="carrier-sensing.html"><span class="doc">Chapter 22</span></a> before applying
+the result to a widely spaced fleet.</p>
+<p>The two configurations select
 <code class="docutils literal notranslate"><span class="pre">AcousticInterface</span></code> and <code class="docutils literal notranslate"><span class="pre">AcousticCsmaInterface</span></code>. As in the
 <a class="reference internal" href="carrier-sensing.html"><span class="doc">two-sensor experiment</span></a>, the first adds 23 MAC
 bytes and the second adds 21. At this fleet’s 10 kbit/s the difference
@@ -762,9 +773,11 @@ percentage points.</p>
 \[d_s = 100\,\frac{C_s-A_s}{40}.\]</div>
 </div>
 <p>A gain of ten points corresponds to four additional packets per run
-on average. If you also care about every instrument being heard,
-record per-source counts. A total of 20 could mean five reports from
-each source or silence from two sources.</p>
+on average. Could one pair of senders account for all 20 losses?
+Yes. The same two frames could overlap at the buoy every five
+seconds. Losing both in ten successive rounds would cost 20 reports.
+Five losses from each of four sources give the same total. Use
+per-source counts and arrival times to distinguish the explanations.</p>
 </section>
 <section id="run-five-matched-pairs">
 <h2>Run five matched pairs<a class="headerlink" href="#run-five-matched-pairs" title="Link to this heading">¶</a></h2>
@@ -785,7 +798,7 @@ application event before trying to explain the reception counts.</p>
 gives 0.5 for ALOHA and 1 for CSMA. Recover 20 and 40 receptions.
 The increase is 50 percentage points, or a doubling relative to the
 baseline. Seed 1 gives 40 under both rules. Inspect the remaining
-pairs and keep the differences, including ties, for <a class="reference internal" href="uncertainty.html"><span class="doc">48. Understanding uncertainty and model limitations</span></a>.</p>
+pairs and keep the differences, including ties, for <a class="reference internal" href="uncertainty.html"><span class="doc">Chapter 48</span></a>.</p>
 </section>
 <section id="test-your-interpretation">
 <h2>Test your interpretation<a class="headerlink" href="#test-your-interpretation" title="Link to this heading">¶</a></h2>
@@ -798,7 +811,7 @@ event before attributing the shortfall to the channel.</p>
 your prediction. The <a class="reference internal" href="../researchers-guide/comparisons.html"><span class="doc">paired comparison</span></a>
 extends this design to other fleet sizes. First ask whether the
 channel in these carefully matched runs resembles a real site.
-That question leads to <a class="reference internal" href="measured-links.html"><span class="doc">47. Comparing simulation results with field measurements</span></a>.</p>
+That question leads to <a class="reference internal" href="measured-links.html"><span class="doc">Chapter 47</span></a>.</p>
 </section>
 </section>
 
@@ -881,7 +894,7 @@ That question leads to <a class="reference internal" href="measured-links.html">
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

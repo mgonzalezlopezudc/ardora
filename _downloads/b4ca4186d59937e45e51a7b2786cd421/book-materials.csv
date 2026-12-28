@@ -400,13 +400,16 @@ doc/src/developers-guide/ch-maritime-radio.rst,61,Reading
 doc/src/developers-guide/ch-maritime-underwater.rst,64,Reading
 doc/src/developers-guide/ch-maritime-visualization.rst,68,Reading
 doc/src/developers-guide/ch-maritime.rst,60,Reading
+doc/src/developers-guide/maritime/ais-request-clock.prompt.txt,61,Figure prompt
 doc/src/developers-guide/maritime/ais-request-clock.svg,61,Illustration
 doc/src/developers-guide/maritime/bearer-preview-commit.svg,67,Illustration
 doc/src/developers-guide/maritime/delivery-pipeline.svg,67,Illustration
 doc/src/developers-guide/maritime/depth.svg,64,Illustration
 doc/src/developers-guide/maritime/fusion-guidance-loop.svg,64,Illustration
 doc/src/developers-guide/maritime/header.svg,67,Illustration
+doc/src/developers-guide/maritime/lost-confirmation.prompt.txt,64,Figure prompt
 doc/src/developers-guide/maritime/lost-confirmation.svg,64,Illustration
+doc/src/developers-guide/maritime/osg-overlays-pipeline.prompt.txt,68,Figure prompt
 doc/src/developers-guide/maritime/osg-overlays-pipeline.svg,68,Illustration
 doc/src/developers-guide/maritime/owners.svg,60,Illustration
 doc/src/developers-guide/maritime/radio-architecture.svg,61,Illustration
@@ -438,22 +441,28 @@ doc/src/development/receiver-slots.prompt.txt,70,Figure prompt
 doc/src/development/receiver-slots.svg,70,Illustration
 doc/src/experiments.rst,4,Reading
 doc/src/instruments/acoustic.html,14 16,Interactive
+doc/src/instruments/acoustic.prompt.txt,14 16,Figure prompt
 doc/src/instruments/contact.html,39,Interactive
 doc/src/instruments/contact.prompt.txt,39,Figure prompt
 doc/src/instruments/dbr.html,26,Interactive
+doc/src/instruments/dbr.prompt.txt,26,Figure prompt
 doc/src/instruments/echo.html,15,Interactive
 doc/src/instruments/echo.prompt.txt,15,Figure prompt
 doc/src/instruments/freshness.html,43,Interactive
 doc/src/instruments/freshness.prompt.txt,43,Figure prompt
 doc/src/instruments/mac.html,22,Interactive
+doc/src/instruments/mac.prompt.txt,22,Figure prompt
 doc/src/instruments/ocean.html,13,Interactive
 doc/src/instruments/ocean.prompt.txt,13,Figure prompt
 doc/src/instruments/optical.html,18,Interactive
+doc/src/instruments/optical.prompt.txt,18,Figure prompt
 doc/src/instruments/vdesat.html,11,Interactive
+doc/src/instruments/vdesat.prompt.txt,11,Figure prompt
 doc/src/learning-path.svg,1,Supporting artwork
 doc/src/migration-guide/development/ais-receiver-inputs.rst,I,Reading
 doc/src/migration-guide/development/ais-shore-station.rst,I,Reading
 doc/src/migration-guide/development/asm-receiver-inputs.rst,I,Reading
+doc/src/migration-guide/development/data-radio-wiring.prompt.txt,I,Figure prompt
 doc/src/migration-guide/development/data-radio-wiring.svg,I,Illustration
 doc/src/migration-guide/development/dtn-primary-payload-integrity.rst,I,Reading
 doc/src/migration-guide/development/fixed-acoustic-modem-timing.rst,I,Reading
@@ -467,6 +476,7 @@ doc/src/researchers-guide/evidence-pipeline.svg,70,Illustration
 doc/src/researchers-guide/index.rst,46,Reading
 doc/src/researchers-guide/paired.svg,46 48,Illustration
 doc/src/researchers-guide/reporting.rst,70,Reading
+doc/src/researchers-guide/sampling-bounds.prompt.txt,47,Figure prompt
 doc/src/researchers-guide/sampling-bounds.svg,47,Illustration
 doc/src/researchers-guide/sensor-fleet-scenario.svg,46,Illustration
 doc/src/researchers-guide/study-lifecycle.svg,46,Illustration
@@ -501,6 +511,7 @@ doc/src/users-guide/ais-implementation/qtenv-harbor-maneuver.png,8,Illustration
 doc/src/users-guide/ais-implementation/qtenv-opposing-traffic-dark.png,8,Supporting artwork
 doc/src/users-guide/ais-implementation/qtenv-opposing-traffic.png,8,Illustration
 doc/src/users-guide/architectures.rst,25,Reading
+doc/src/users-guide/arrival.prompt.txt,4,Figure prompt
 doc/src/users-guide/arrival.svg,4,Illustration
 doc/src/users-guide/at-sea.rst,3,Reading
 doc/src/users-guide/carrier-sensing.rst,22,Reading
@@ -526,56 +537,79 @@ doc/src/users-guide/geographic-routing.rst,27,Reading
 doc/src/users-guide/horizon.rst,6,Reading
 doc/src/users-guide/hybrid.rst,19,Reading
 doc/src/users-guide/localization.rst,31,Reading
+doc/src/users-guide/margin.prompt.txt,5,Figure prompt
 doc/src/users-guide/margin.svg,5,Illustration
 doc/src/users-guide/maritime-services.rst,12,Reading
 doc/src/users-guide/maritime/acoustic-framing-cost.svg,17,Illustration
 doc/src/users-guide/maritime/acoustic-model-selection.prompt.txt,17,Figure prompt
 doc/src/users-guide/maritime/acoustic-model-selection.svg,17,Illustration
 doc/src/users-guide/maritime/acoustic-optical-scenario.svg,17,Illustration
+doc/src/users-guide/maritime/acoustic-physics-curves.prompt.txt,16,Figure prompt
 doc/src/users-guide/maritime/acoustic-physics-curves.svg,16,Illustration
 doc/src/users-guide/maritime/airtime.svg,17,Illustration
 doc/src/users-guide/maritime/ais-cosim-nmea-pipeline.svg,8,Illustration
 doc/src/users-guide/maritime/ais-dark.webp,9,Supporting artwork
+doc/src/users-guide/maritime/ais-entry.prompt.txt,9,Figure prompt
 doc/src/users-guide/maritime/ais-entry.svg,9,Illustration
 doc/src/users-guide/maritime/ais-harbor-scenario.svg,8,Illustration
 doc/src/users-guide/maritime/ais-tdma-slots.svg,9,Illustration
 doc/src/users-guide/maritime/ais-tracking-extrapolation.svg,8,Illustration
 doc/src/users-guide/maritime/ais.webp,9,Illustration
+doc/src/users-guide/maritime/anchor-geometry.prompt.txt,34,Figure prompt
 doc/src/users-guide/maritime/anchor-geometry.svg,34,Illustration
+doc/src/users-guide/maritime/aoi-and-bearers.prompt.txt,43,Figure prompt
 doc/src/users-guide/maritime/aoi-and-bearers.svg,43,Supporting artwork
 doc/src/users-guide/maritime/arrival-times.html,21,Interactive
+doc/src/users-guide/maritime/arrival-times.prompt.txt,21,Figure prompt
 doc/src/users-guide/maritime/beam.svg,18,Illustration
+doc/src/users-guide/maritime/carrier-choice.prompt.txt,16,Figure prompt
 doc/src/users-guide/maritime/carrier-choice.svg,16,Illustration
 doc/src/users-guide/maritime/chart.svg,2,Supporting artwork
 doc/src/users-guide/maritime/contacts.svg,39,Illustration
 doc/src/users-guide/maritime/cooperative-missions-scenario.svg,35,Illustration
+doc/src/users-guide/maritime/course.prompt.txt,2,Figure prompt
 doc/src/users-guide/maritime/course.svg,2,Illustration
 doc/src/users-guide/maritime/dbr-depth-bias-scenario.svg,30 31,Illustration
 doc/src/users-guide/maritime/delay-vs-aoi.svg,4,Illustration
+doc/src/users-guide/maritime/display-age.prompt.txt,43,Figure prompt
 doc/src/users-guide/maritime/display-age.svg,43,Illustration
 doc/src/users-guide/maritime/dtn-collection-scenario.prompt.txt,40,Figure prompt
 doc/src/users-guide/maritime/dtn-collection-scenario.svg,40,Illustration
 doc/src/users-guide/maritime/dtn-forwarding-policies.svg,41,Illustration
 doc/src/users-guide/maritime/dtn-security-boundaries.svg,40,Illustration
+doc/src/users-guide/maritime/echo-spectrum.prompt.txt,15,Figure prompt
 doc/src/users-guide/maritime/echo-spectrum.svg,15,Illustration
+doc/src/users-guide/maritime/elevation.prompt.txt,11,Figure prompt
 doc/src/users-guide/maritime/elevation.svg,11,Illustration
+doc/src/users-guide/maritime/first-experiment-scenario.prompt.txt,4,Figure prompt
 doc/src/users-guide/maritime/first-experiment-scenario.svg,4,Illustration
+doc/src/users-guide/maritime/fresh-time.prompt.txt,43,Figure prompt
 doc/src/users-guide/maritime/fresh-time.svg,43,Illustration
+doc/src/users-guide/maritime/fresnel.prompt.txt,6,Figure prompt
 doc/src/users-guide/maritime/fresnel.svg,6,Illustration
 doc/src/users-guide/maritime/gateway-queue-pipeline.svg,42,Illustration
+doc/src/users-guide/maritime/grants.prompt.txt,10,Figure prompt
 doc/src/users-guide/maritime/grants.svg,10,Illustration
 doc/src/users-guide/maritime/janus-dark.webp,24,Supporting artwork
 doc/src/users-guide/maritime/janus-scenario.svg,24,Illustration
+doc/src/users-guide/maritime/janus-timeline.prompt.txt,24,Figure prompt
 doc/src/users-guide/maritime/janus-timeline.svg,24,Illustration
 doc/src/users-guide/maritime/janus.webp,24,Illustration
 doc/src/users-guide/maritime/journeys.svg,1,Illustration
+doc/src/users-guide/maritime/maritime-stack-layers.prompt.txt,4,Figure prompt
 doc/src/users-guide/maritime/maritime-stack-layers.svg,4,Supporting artwork
+doc/src/users-guide/maritime/mast-sweep.prompt.txt,6,Figure prompt
 doc/src/users-guide/maritime/mast-sweep.svg,6,Illustration
+doc/src/users-guide/maritime/mobile-ranging-hhvbf.prompt.txt,32,Figure prompt
 doc/src/users-guide/maritime/mobile-ranging-hhvbf.svg,32,Illustration
+doc/src/users-guide/maritime/navigation-decisions.prompt.txt,34,Figure prompt
 doc/src/users-guide/maritime/navigation-decisions.svg,34,Illustration
 doc/src/users-guide/maritime/observatory-scenario.svg,37,Illustration
+doc/src/users-guide/maritime/optical-attenuation.prompt.txt,18,Figure prompt
 doc/src/users-guide/maritime/optical-attenuation.svg,18,Illustration
+doc/src/users-guide/maritime/overlap-window.prompt.txt,22,Figure prompt
 doc/src/users-guide/maritime/overlap-window.svg,22,Illustration
+doc/src/users-guide/maritime/pass-geometry.prompt.txt,11,Figure prompt
 doc/src/users-guide/maritime/pass-geometry.svg,11,Illustration
 doc/src/users-guide/maritime/qtenv-acousticnetwork-dark.png,23,Supporting artwork
 doc/src/users-guide/maritime/qtenv-acousticnetwork.png,23,Illustration
@@ -589,17 +623,24 @@ doc/src/users-guide/maritime/qtenv-underwateroptical-dark.png,18,Supporting artw
 doc/src/users-guide/maritime/qtenv-underwateroptical.png,18,Illustration
 doc/src/users-guide/maritime/qtenv-underwaterrouting-dark.png,27,Supporting artwork
 doc/src/users-guide/maritime/qtenv-underwaterrouting.png,27,Illustration
+doc/src/users-guide/maritime/radio-horizon.prompt.txt,6,Figure prompt
 doc/src/users-guide/maritime/radio-horizon.svg,6,Illustration
+doc/src/users-guide/maritime/repeat-reference.prompt.txt,24,Figure prompt
 doc/src/users-guide/maritime/repeat-reference.svg,24,Illustration
 doc/src/users-guide/maritime/sequence.svg,42,Illustration
+doc/src/users-guide/maritime/sequential-ranging-trilateration.prompt.txt,30 31,Figure prompt
 doc/src/users-guide/maritime/sequential-ranging-trilateration.svg,30 31,Illustration
+doc/src/users-guide/maritime/slots-at-shore.prompt.txt,9,Figure prompt
 doc/src/users-guide/maritime/slots-at-shore.svg,9,Illustration
+doc/src/users-guide/maritime/sound-channel.prompt.txt,13,Figure prompt
 doc/src/users-guide/maritime/sound-channel.svg,13,Illustration
+doc/src/users-guide/maritime/ssp-current-doppler.prompt.txt,20,Figure prompt
 doc/src/users-guide/maritime/ssp-current-doppler.svg,20,Illustration
 doc/src/users-guide/maritime/survey-camera.svg,34,Supporting artwork
 doc/src/users-guide/maritime/survey-delivery.prompt.txt,19,Figure prompt
 doc/src/users-guide/maritime/survey-delivery.svg,19,Illustration
 doc/src/users-guide/maritime/underwater-chapter-scenario.svg,29,Illustration
+doc/src/users-guide/maritime/underwater-mac-timeline.prompt.txt,21 52,Figure prompt
 doc/src/users-guide/maritime/underwater-mac-timeline.svg,21 52,Illustration
 doc/src/users-guide/maritime/underwater-routing-geometry.svg,25 27,Illustration
 doc/src/users-guide/maritime/vdes-architecture.prompt.txt,10,Figure prompt
@@ -615,11 +656,14 @@ doc/src/users-guide/multipath.rst,15,Reading
 doc/src/users-guide/network-at-sea.rst,1,Reading
 doc/src/users-guide/ocean-noise.rst,16,Reading
 doc/src/users-guide/optical.rst,18,Reading
+doc/src/users-guide/pilots.prompt.txt,23,Figure prompt
 doc/src/users-guide/pilots.svg,23,Illustration
 doc/src/users-guide/radio-services.rst,7,Reading
 doc/src/users-guide/ranging.rst,30,Reading
 doc/src/users-guide/reception.rst,5,Reading
+doc/src/users-guide/relay-arrivals.prompt.txt,26,Figure prompt
 doc/src/users-guide/relay-arrivals.svg,26,Illustration
+doc/src/users-guide/relay-deadline.prompt.txt,26,Figure prompt
 doc/src/users-guide/relay-deadline.svg,26,Illustration
 doc/src/users-guide/relay-timing.rst,26,Reading
 doc/src/users-guide/reliability.rst,28,Reading
@@ -629,12 +673,16 @@ doc/src/users-guide/scheduled-access.rst,23,Reading
 doc/src/users-guide/scheduling.rst,41,Reading
 doc/src/users-guide/selection.rst,42,Reading
 doc/src/users-guide/sharing.rst,21,Reading
+doc/src/users-guide/slant-range.prompt.txt,3,Figure prompt
 doc/src/users-guide/slant-range.svg,3,Illustration
 doc/src/users-guide/survey.rst,34,Reading
 doc/src/users-guide/uncertainty.rst,48,Reading
 doc/src/users-guide/vehicle-motion.rst,33,Reading
+doc/src/users-guide/virtual-anchor.prompt.txt,32,Figure prompt
 doc/src/users-guide/virtual-anchor.svg,32,Illustration
+doc/src/users-guide/warning-handover.prompt.txt,12,Figure prompt
 doc/src/users-guide/warning-handover.svg,12,Illustration
+doc/src/users-guide/warning-times.prompt.txt,12,Figure prompt
 doc/src/users-guide/warning-times.svg,12,Illustration
 doc/src/users-guide/water-column.rst,13,Reading
 doc/whatsnew/compatible/acoustic-ambient-noise.txt,I,Release history
@@ -795,8 +843,10 @@ examples/vdes/README.md,10,Reading
 examples/vdes/omnetpp.ini,10,Configuration
 showcases/acoustic/README.md,4,Reading
 showcases/acoustic/doc/acoustic-packets.mp4,4,Replay
+showcases/acoustic/doc/figures/mean-snir.prompt.txt,4,Figure prompt
 showcases/acoustic/doc/figures/mean-snir.svg,4,Illustration
 showcases/acoustic/doc/index.rst,4,Reading
+showcases/acoustic/doc/media/mean-snir.prompt.txt,4,Figure prompt
 showcases/acoustic/doc/media/mean-snir.svg,4,Supporting artwork
 showcases/acoustic/omnetpp.ini,4,Configuration
 showcases/acousticchannels/ADAPTIVE.md,13,Reading
@@ -814,9 +864,13 @@ showcases/acousticchannels/coding.ini,13,Configuration
 showcases/acousticchannels/doc/acousticchannels-packets.mp4,13,Replay
 showcases/acousticchannels/doc/adaptive.png,13,Supporting artwork
 showcases/acousticchannels/doc/coding.png,13,Supporting artwork
+showcases/acousticchannels/doc/coding.prompt.txt,13,Figure prompt
+showcases/acousticchannels/doc/coding.svg,13,Illustration
 showcases/acousticchannels/doc/comparison.png,13,Supporting artwork
 showcases/acousticchannels/doc/feedback.png,13,Supporting artwork
-showcases/acousticchannels/doc/figures/comparison.png,13,Illustration
+showcases/acousticchannels/doc/figures/comparison.png,13,Supporting artwork
+showcases/acousticchannels/doc/figures/comparison.prompt.txt,13,Figure prompt
+showcases/acousticchannels/doc/figures/comparison.svg,13,Illustration
 showcases/acousticchannels/doc/index.rst,13,Reading
 showcases/acousticchannels/doc/induction.png,13,Supporting artwork
 showcases/acousticchannels/doc/listening.png,13,Supporting artwork
@@ -824,6 +878,9 @@ showcases/acousticchannels/doc/media/comparison.png,13,Supporting artwork
 showcases/acousticchannels/doc/multipath.png,13,Supporting artwork
 showcases/acousticchannels/doc/rays.png,13,Supporting artwork
 showcases/acousticchannels/doc/reflection.png,13,Supporting artwork
+showcases/acousticchannels/doc/reflection.prompt.txt,13,Figure prompt
+showcases/acousticchannels/doc/reflection.svg,13,Illustration
+showcases/acousticchannels/doc/third-arrival.prompt.txt,13,Figure prompt
 showcases/acousticchannels/doc/third-arrival.svg,13,Illustration
 showcases/acousticchannels/environment/README.md,13,Reading
 showcases/acousticchannels/feedback.ini,13,Configuration
@@ -836,6 +893,7 @@ showcases/acousticchannels/rays.ini,13,Configuration
 showcases/acousticchannels/reception-end.ini,13,Configuration
 showcases/acousticchannels/reflection.ini,13,Configuration
 showcases/acousticenergy/doc/acousticenergy-packets.mp4,19,Replay
+showcases/acousticenergy/doc/budget.prompt.txt,19,Figure prompt
 showcases/acousticenergy/doc/budget.svg,19,Illustration
 showcases/acousticenergy/doc/index.rst,19,Reading
 showcases/acousticenergy/omnetpp.ini,19,Configuration
@@ -844,8 +902,10 @@ showcases/acousticfama/README.md,23,Reading
 showcases/acousticfama/contention.ini,23,Configuration
 showcases/acousticfama/doc/acousticfama-packets.mp4,23,Replay
 showcases/acousticfama/doc/contention.png,23,Supporting artwork
+showcases/acousticfama/doc/figures/fama-delay.prompt.txt,23,Figure prompt
 showcases/acousticfama/doc/figures/fama-delay.svg,23,Illustration
 showcases/acousticfama/doc/index.rst,23,Reading
+showcases/acousticfama/doc/media/fama-delay.prompt.txt,23,Figure prompt
 showcases/acousticfama/doc/media/fama-delay.svg,23,Supporting artwork
 showcases/acousticfama/doc/media/qtenv-acousticfama-dark.png,23,Supporting artwork
 showcases/acousticfama/doc/media/qtenv-acousticfama.png,23,Illustration
@@ -856,9 +916,12 @@ showcases/acousticfama/tonecomparison.ini,23,Configuration
 showcases/acousticmobilereplay/README.md,13,Reading
 showcases/acousticmobilereplay/dataset/source.txt,13,Reading
 showcases/acousticmobilereplay/doc/acousticmobilereplay-packets.mp4,13,Replay
+showcases/acousticmobilereplay/doc/figures/gain.prompt.txt,13,Figure prompt
 showcases/acousticmobilereplay/doc/figures/gain.svg,13,Illustration
+showcases/acousticmobilereplay/doc/figures/mobile-departures.prompt.txt,13,Figure prompt
 showcases/acousticmobilereplay/doc/figures/mobile-departures.svg,13,Illustration
 showcases/acousticmobilereplay/doc/index.rst,13,Reading
+showcases/acousticmobilereplay/doc/media/mobile-departures.prompt.txt,13,Figure prompt
 showcases/acousticmobilereplay/doc/media/mobile-departures.svg,13,Supporting artwork
 showcases/acousticmobilereplay/doc/media/qtenv-mobilereplay-packets-dark.png,13,Supporting artwork
 showcases/acousticmobilereplay/doc/media/qtenv-mobilereplay-packets.png,13,Illustration
@@ -868,18 +931,24 @@ showcases/acousticmobilereplay/workload.ini,13,Configuration
 showcases/acousticmodems/README.md,17,Reading
 showcases/acousticmodems/calibration/README.md,47,Reading
 showcases/acousticmodems/doc/acousticmodems-packets.mp4,17,Replay
-showcases/acousticmodems/doc/delivery-sweep.png,17,Illustration
+showcases/acousticmodems/doc/delivery-sweep.png,17,Supporting artwork
+showcases/acousticmodems/doc/delivery-sweep.prompt.txt,17,Figure prompt
+showcases/acousticmodems/doc/delivery-sweep.svg,17,Illustration
 showcases/acousticmodems/doc/index.rst,17,Reading
 showcases/acousticmodems/omnetpp.ini,17,Configuration
 showcases/acousticmodems/waveform-energy.ini,17,Configuration
 showcases/acousticnetwork/README.md,21,Reading
 showcases/acousticnetwork/doc/acousticnetwork-packets.mp4,21,Replay
 showcases/acousticnetwork/doc/comparison.png,21,Supporting artwork
+showcases/acousticnetwork/doc/figures/csma-delivery.prompt.txt,21,Figure prompt
 showcases/acousticnetwork/doc/figures/csma-delivery.svg,21,Illustration
+showcases/acousticnetwork/doc/figures/overlap.prompt.txt,21,Figure prompt
 showcases/acousticnetwork/doc/figures/overlap.svg,21,Illustration
+showcases/acousticnetwork/doc/figures/start-times.prompt.txt,21,Figure prompt
 showcases/acousticnetwork/doc/figures/start-times.svg,21,Illustration
 showcases/acousticnetwork/doc/index.rst,21,Reading
 showcases/acousticnetwork/doc/media/comparison.png,21,Supporting artwork
+showcases/acousticnetwork/doc/media/csma-delivery.prompt.txt,21,Figure prompt
 showcases/acousticnetwork/doc/media/csma-delivery.svg,21,Supporting artwork
 showcases/acousticnetwork/doc/media/qtenv-acoustic-packet-dark.png,21,Supporting artwork
 showcases/acousticnetwork/doc/media/qtenv-acoustic-packet.png,21,Illustration
@@ -898,6 +967,7 @@ showcases/ais/control/doc/control.svg,9,Illustration
 showcases/ais/control/doc/index.rst,9,Reading
 showcases/ais/cosimulation/doc/cosimulation-packets.mp4,8,Replay
 showcases/ais/cosimulation/doc/index.rst,8,Reading
+showcases/ais/cosimulation/doc/turn.prompt.txt,8,Figure prompt
 showcases/ais/cosimulation/doc/turn.svg,8,Illustration
 showcases/ais/index.rst,8,Reading
 showcases/ais/multislot/doc/index.rst,9,Reading
@@ -906,7 +976,9 @@ showcases/ais/multislot/doc/multislot.svg,9,Illustration
 showcases/ais/nmea/doc/index.rst,8,Reading
 showcases/ais/nmea/doc/nmea-packets.mp4,8,Replay
 showcases/ais/nmea/doc/nmea.svg,8,Illustration
+showcases/ais/phy/doc/figures/overlap.prompt.txt,5,Figure prompt
 showcases/ais/phy/doc/figures/overlap.svg,5,Illustration
+showcases/ais/phy/doc/figures/paths-to-monitor.prompt.txt,5,Figure prompt
 showcases/ais/phy/doc/figures/paths-to-monitor.svg,5,Illustration
 showcases/ais/phy/doc/figures/qtenv-aisphy-packets-dark.png,5,Supporting artwork
 showcases/ais/phy/doc/figures/qtenv-aisphy-packets.png,5,Illustration
@@ -916,9 +988,16 @@ showcases/ais/phy/omnetpp.ini,5,Configuration
 showcases/ais/space/doc/index.rst,11,Reading
 showcases/ais/space/doc/satellite-ais-footprint.svg,11,Illustration
 showcases/ais/space/omnetpp.ini,11,Configuration
-showcases/ais/trafficdensity/doc/figures/fleet-topologies.png,9,Illustration
-showcases/ais/trafficdensity/doc/figures/geometry-delivery.png,9,Illustration
-showcases/ais/trafficdensity/doc/figures/load-and-freshness.png,9,Illustration
+showcases/ais/trafficdensity/doc/figures/fleet-topologies.png,9,Supporting artwork
+showcases/ais/trafficdensity/doc/figures/fleet-topologies.prompt.txt,9,Figure prompt
+showcases/ais/trafficdensity/doc/figures/fleet-topologies.svg,9,Illustration
+showcases/ais/trafficdensity/doc/figures/geometry-delivery.png,9,Supporting artwork
+showcases/ais/trafficdensity/doc/figures/geometry-delivery.prompt.txt,9,Figure prompt
+showcases/ais/trafficdensity/doc/figures/geometry-delivery.svg,9,Illustration
+showcases/ais/trafficdensity/doc/figures/load-and-freshness.png,9,Supporting artwork
+showcases/ais/trafficdensity/doc/figures/load-and-freshness.prompt.txt,9,Figure prompt
+showcases/ais/trafficdensity/doc/figures/load-and-freshness.svg,9,Illustration
+showcases/ais/trafficdensity/doc/figures/lost-updates.prompt.txt,9,Figure prompt
 showcases/ais/trafficdensity/doc/figures/lost-updates.svg,9,Illustration
 showcases/ais/trafficdensity/doc/figures/qtenv-compact-high-load-dark.webp,9,Supporting artwork
 showcases/ais/trafficdensity/doc/figures/qtenv-compact-high-load.webp,9,Illustration
@@ -926,7 +1005,9 @@ showcases/ais/trafficdensity/doc/figures/qtenv-low-load-dark.webp,9,Supporting a
 showcases/ais/trafficdensity/doc/figures/qtenv-low-load.webp,9,Illustration
 showcases/ais/trafficdensity/doc/figures/qtenv-separated-high-load-dark.webp,9,Supporting artwork
 showcases/ais/trafficdensity/doc/figures/qtenv-separated-high-load.webp,9,Illustration
-showcases/ais/trafficdensity/doc/figures/shore-packet-flow.png,9,Illustration
+showcases/ais/trafficdensity/doc/figures/shore-packet-flow.png,9,Supporting artwork
+showcases/ais/trafficdensity/doc/figures/shore-packet-flow.prompt.txt,9,Figure prompt
+showcases/ais/trafficdensity/doc/figures/shore-packet-flow.svg,9,Illustration
 showcases/ais/trafficdensity/doc/index.rst,9,Reading
 showcases/ais/trafficdensity/doc/media/fleet-topologies.png,9,Supporting artwork
 showcases/ais/trafficdensity/doc/media/geometry-delivery.png,9,Supporting artwork
@@ -934,6 +1015,7 @@ showcases/ais/trafficdensity/doc/media/load-and-freshness.png,9,Supporting artwo
 showcases/ais/trafficdensity/doc/media/shore-packet-flow.png,9,Supporting artwork
 showcases/ais/trafficdensity/doc/trafficdensity-packets.mp4,9,Replay
 showcases/ais/trafficdensity/omnetpp.ini,9,Configuration
+showcases/ais/vesselmobility/doc/figures/harbor.prompt.txt,2 8,Figure prompt
 showcases/ais/vesselmobility/doc/figures/harbor.svg,2 8,Illustration
 showcases/ais/vesselmobility/doc/figures/qtenv-harbor-maneuver-dark.png,2,Supporting artwork
 showcases/ais/vesselmobility/doc/figures/qtenv-harbor-maneuver.png,2,Illustration
@@ -942,6 +1024,7 @@ showcases/ais/vesselmobility/doc/figures/qtenv-opposing-traffic.png,2,Illustrati
 showcases/ais/vesselmobility/doc/index.rst,2,Reading
 showcases/ais/vesselmobility/doc/vesselmobility-packets.mp4,2,Replay
 showcases/ais/vesselmobility/omnetpp.ini,2,Configuration
+showcases/ais/vesseltracking/doc/figures/outage.prompt.txt,2,Figure prompt
 showcases/ais/vesseltracking/doc/figures/outage.svg,2,Illustration
 showcases/ais/vesseltracking/doc/index.rst,2,Reading
 showcases/ais/vesseltracking/doc/vesseltracking-packets.mp4,2,Replay
@@ -951,6 +1034,7 @@ showcases/autonomousobservatory/README.md,57,Reading
 showcases/autonomousobservatory/doc/front.mp4,57,Replay
 showcases/autonomousobservatory/doc/front.png,57,Illustration
 showcases/autonomousobservatory/doc/index.rst,57,Reading
+showcases/autonomousobservatory/doc/priority.prompt.txt,57 58,Figure prompt
 showcases/autonomousobservatory/doc/priority.svg,57 58,Illustration
 showcases/autonomousobservatory/doc/warning.mp4,57,Replay
 showcases/autonomousobservatory/doc/warning.png,57,Illustration
@@ -966,10 +1050,14 @@ showcases/dtncollection/ERASURE.md,40,Reading
 showcases/dtncollection/README.md,40,Reading
 showcases/dtncollection/batch.ini,40,Configuration
 showcases/dtncollection/doc/dtncollection-packets.mp4,40,Replay
+showcases/dtncollection/doc/figures/contact-windows.prompt.txt,40,Figure prompt
 showcases/dtncollection/doc/figures/contact-windows.svg,40,Illustration
+showcases/dtncollection/doc/figures/late.prompt.txt,40 55,Figure prompt
 showcases/dtncollection/doc/figures/late.svg,40 55,Illustration
+showcases/dtncollection/doc/figures/withdrawal.prompt.txt,40,Figure prompt
 showcases/dtncollection/doc/figures/withdrawal.svg,40,Illustration
 showcases/dtncollection/doc/index.rst,40,Reading
+showcases/dtncollection/doc/media/contact-windows.prompt.txt,40,Figure prompt
 showcases/dtncollection/doc/media/contact-windows.svg,40,Supporting artwork
 showcases/dtncollection/doc/media/qtenv-dtn-bundle-dark.png,40,Supporting artwork
 showcases/dtncollection/doc/media/qtenv-dtn-bundle.png,40,Illustration
@@ -1036,11 +1124,17 @@ showcases/field/replay.html,47,Interactive
 showcases/janus/battery/omnetpp.ini,24,Configuration
 showcases/janus/doc/contention-packets.mp4,24,Replay
 showcases/janus/doc/contention.rst,24,Reading
+showcases/janus/doc/figures/contention-link.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/contention-link.svg,24,Illustration
+showcases/janus/doc/figures/contention.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/contention.svg,24,Illustration
+showcases/janus/doc/figures/mobility-link.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/mobility-link.svg,24,Illustration
+showcases/janus/doc/figures/mobility.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/mobility.svg,24,Illustration
+showcases/janus/doc/figures/propagation-link.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/propagation-link.svg,24,Illustration
+showcases/janus/doc/figures/propagation.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/propagation.svg,24,Illustration
 showcases/janus/doc/figures/qtenv-contention-dark.webp,24,Supporting artwork
 showcases/janus/doc/figures/qtenv-contention.webp,24,Illustration
@@ -1052,6 +1146,7 @@ showcases/janus/doc/figures/qtenv-propagation-packets.png,24,Illustration
 showcases/janus/doc/figures/qtenv-propagation.webp,24,Illustration
 showcases/janus/doc/figures/qtenv-scheduling-packet-dark.png,24,Supporting artwork
 showcases/janus/doc/figures/qtenv-scheduling-packet.png,24,Illustration
+showcases/janus/doc/figures/repeat.prompt.txt,24,Figure prompt
 showcases/janus/doc/figures/repeat.svg,24,Illustration
 showcases/janus/doc/janus-wake-timeline.svg,24,Illustration
 showcases/janus/doc/mobility-packets.mp4,24,Replay
@@ -1062,6 +1157,7 @@ showcases/janus/doc/scheduling-packets.mp4,24,Replay
 showcases/janus/doc/scheduling.rst,24,Reading
 showcases/janus/doc/wake.rst,24,Reading
 showcases/janus/index.rst,24,Reading
+showcases/janus/janus-frame-flow.prompt.txt,24,Figure prompt
 showcases/janus/janus-frame-flow.svg,24,Illustration
 showcases/janus/omnetpp.ini,24,Configuration
 showcases/livingocean/PROGRAMME.md,51,Reading
@@ -1102,6 +1198,7 @@ showcases/maritime/navigation.rst,30,Reading
 showcases/maritime/observatory.rst,4,Reading
 showcases/maritime/radio.rst,10,Reading
 showcases/maritime/roadstead.ini,4,Configuration
+showcases/maritime/sea.prompt.txt,4,Figure prompt
 showcases/maritime/sea.svg,4,Illustration
 showcases/maritime/telemetry.ini,4,Configuration
 showcases/maritimecapstone/access/ONLINE.md,23,Reading
@@ -1113,16 +1210,22 @@ showcases/maritimecapstone/delivery/RESTART.md,44,Reading
 showcases/maritimecapstone/delivery/feedback.ini,44,Configuration
 showcases/maritimecapstone/delivery/restart.ini,44,Configuration
 showcases/maritimecapstone/doc/capstone-3d.mp4,49,Replay
+showcases/maritimecapstone/doc/collection.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/doc/collection.svg,49,Illustration
+showcases/maritimecapstone/doc/contention_comparison.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/doc/contention_comparison.svg,49,Illustration
+showcases/maritimecapstone/doc/energy_comparison.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/doc/energy_comparison.svg,49,Illustration
 showcases/maritimecapstone/doc/index.rst,49,Reading
 showcases/maritimecapstone/doc/mac-contention.mp4,23 49,Replay
 showcases/maritimecapstone/doc/maritimecapstone-packets.mp4,49,Replay
+showcases/maritimecapstone/doc/multihop_comparison.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/doc/multihop_comparison.svg,49,Illustration
 showcases/maritimecapstone/expedition/README.md,53,Reading
 showcases/maritimecapstone/expedition/comparison.html,53,Interactive
+showcases/maritimecapstone/expedition/direct.prompt.txt,53,Figure prompt
 showcases/maritimecapstone/expedition/direct.svg,53,Supporting artwork
+showcases/maritimecapstone/expedition/routes.prompt.txt,53,Figure prompt
 showcases/maritimecapstone/expedition/routes.svg,53,Supporting artwork
 showcases/maritimecapstone/expedition/viewer.html,53,Interactive
 showcases/maritimecapstone/missions/DASHBOARD.md,34,Reading
@@ -1138,14 +1241,20 @@ showcases/maritimecapstone/observatory.ini,49,Configuration
 showcases/maritimecapstone/omnetpp.ini,49,Configuration
 showcases/maritimecapstone/replay.html,49,Interactive
 showcases/maritimecapstone/report/README.md,49,Reading
+showcases/maritimecapstone/report/collection.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/collection.svg,49,Supporting artwork
+showcases/maritimecapstone/report/contacts.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/contacts.svg,49,Supporting artwork
+showcases/maritimecapstone/report/freshness.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/freshness.svg,49,Supporting artwork
 showcases/maritimecapstone/report/index.html,49,Interactive
+showcases/maritimecapstone/report/outcomes.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/outcomes.svg,49,Supporting artwork
+showcases/maritimecapstone/report/paired.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/paired.svg,49,Supporting artwork
 showcases/maritimecapstone/report/path.svg,49,Illustration
 showcases/maritimecapstone/report/services.svg,49,Supporting artwork
+showcases/maritimecapstone/report/timeline.prompt.txt,49,Figure prompt
 showcases/maritimecapstone/report/timeline.svg,49,Supporting artwork
 showcases/maritimecarp/README.md,27,Reading
 showcases/maritimecarp/omnetpp.ini,27,Configuration
@@ -1153,6 +1262,7 @@ showcases/maritimecoast/MEASUREMENTS.md,6,Reading
 showcases/maritimecoast/README.md,6,Reading
 showcases/maritimecoast/acoustic/README.md,20,Reading
 showcases/maritimecoast/crossing.ini,6,Configuration
+showcases/maritimecoast/crossing.prompt.txt,50,Figure prompt
 showcases/maritimecoast/crossing.svg,50,Illustration
 showcases/maritimecoast/field/README.md,47,Reading
 showcases/maritimecoast/omnetpp.ini,6,Configuration
@@ -1172,9 +1282,12 @@ showcases/maritimecooperation/doc/adaptive-reliable-dock.rst,36,Reading
 showcases/maritimecooperation/doc/avoidance-comparison.svg,34,Illustration
 showcases/maritimecooperation/doc/avoidance.png,35,Supporting artwork
 showcases/maritimecooperation/doc/avoidance.rst,34,Reading
+showcases/maritimecooperation/doc/bids-at-three-seconds.prompt.txt,35,Figure prompt
 showcases/maritimecooperation/doc/bids-at-three-seconds.svg,35,Illustration
 showcases/maritimecooperation/doc/cooperation-overview.svg,35 54,Illustration
+showcases/maritimecooperation/doc/cross-scenario.prompt.txt,34,Figure prompt
 showcases/maritimecooperation/doc/cross-scenario.svg,34,Illustration
+showcases/maritimecooperation/doc/dock-scenario.prompt.txt,34 36,Figure prompt
 showcases/maritimecooperation/doc/dock-scenario.svg,34 36,Illustration
 showcases/maritimecooperation/doc/energy-mission.mp4,36,Replay
 showcases/maritimecooperation/doc/energy-shared-dock-comparison.svg,36 56,Illustration
@@ -1184,6 +1297,7 @@ showcases/maritimecooperation/doc/fleet-autonomy-comparison.svg,35,Illustration
 showcases/maritimecooperation/doc/fleet-autonomy.png,35,Supporting artwork
 showcases/maritimecooperation/doc/fleet-autonomy.rst,35,Reading
 showcases/maritimecooperation/doc/fleet-recovery.mp4,35,Replay
+showcases/maritimecooperation/doc/fleet-scenario.prompt.txt,34 35,Figure prompt
 showcases/maritimecooperation/doc/fleet-scenario.svg,34 35,Illustration
 showcases/maritimecooperation/doc/formation-docking-comparison.svg,36,Illustration
 showcases/maritimecooperation/doc/formation-docking.png,35,Supporting artwork
@@ -1192,12 +1306,16 @@ showcases/maritimecooperation/doc/index.rst,35,Reading
 showcases/maritimecooperation/doc/observations-comparison.svg,38,Illustration
 showcases/maritimecooperation/doc/observations.png,35,Supporting artwork
 showcases/maritimecooperation/doc/observations.rst,38,Reading
+showcases/maritimecooperation/doc/pair-scenario.prompt.txt,35,Figure prompt
 showcases/maritimecooperation/doc/pair-scenario.svg,35,Illustration
+showcases/maritimecooperation/doc/survey-energy.prompt.txt,36,Figure prompt
 showcases/maritimecooperation/doc/survey-energy.svg,36,Illustration
 showcases/maritimecooperation/doc/task-allocation-comparison.svg,35,Illustration
 showcases/maritimecooperation/doc/task-allocation.png,35,Supporting artwork
 showcases/maritimecooperation/doc/task-allocation.rst,35,Reading
+showcases/maritimecooperation/doc/track-scenario.prompt.txt,38,Figure prompt
 showcases/maritimecooperation/doc/track-scenario.svg,38,Illustration
+showcases/maritimecooperation/doc/triangle-scenario.prompt.txt,36,Figure prompt
 showcases/maritimecooperation/doc/triangle-scenario.svg,36,Illustration
 showcases/maritimecooperation/energy-shared-dock.ini,35,Configuration
 showcases/maritimecooperation/fleet-formation.ini,35,Configuration
@@ -1209,7 +1327,9 @@ showcases/maritimegateway/FEEDBACK.md,37,Reading
 showcases/maritimegateway/README.md,37,Reading
 showcases/maritimegateway/SurfaceObservatory.md,37,Reading
 showcases/maritimegateway/doc/comparison.png,37,Supporting artwork
-showcases/maritimegateway/doc/figures/comparison.png,37,Illustration
+showcases/maritimegateway/doc/figures/comparison.png,37,Supporting artwork
+showcases/maritimegateway/doc/figures/comparison.prompt.txt,37,Figure prompt
+showcases/maritimegateway/doc/figures/comparison.svg,37,Illustration
 showcases/maritimegateway/doc/index.rst,37,Reading
 showcases/maritimegateway/doc/maritimegateway-packets.mp4,4 37,Replay
 showcases/maritimegateway/doc/media/comparison.png,37,Supporting artwork
@@ -1217,9 +1337,11 @@ showcases/maritimegateway/doc/media/qtenv-gateway-packet-dark.png,37,Supporting 
 showcases/maritimegateway/doc/media/qtenv-gateway-packet.png,37,Illustration
 showcases/maritimegateway/doc/media/qtenv-maritimegateway.png,4 37,Illustration
 showcases/maritimegateway/feedback.ini,37,Configuration
+showcases/maritimegateway/freshness/doc/age.prompt.txt,43,Figure prompt
 showcases/maritimegateway/freshness/doc/age.svg,43,Illustration
 showcases/maritimegateway/freshness/doc/freshness-packets.mp4,43,Replay
 showcases/maritimegateway/freshness/doc/index.rst,43,Reading
+showcases/maritimegateway/freshness/doc/receipts-by-port.prompt.txt,43,Figure prompt
 showcases/maritimegateway/freshness/doc/receipts-by-port.svg,43,Illustration
 showcases/maritimegateway/observatory-workload.ini,37,Configuration
 showcases/maritimegateway/omnetpp.ini,37,Configuration
@@ -1229,16 +1351,20 @@ showcases/maritimegateway/survey-collection.ini,37,Configuration
 showcases/maritimegatewayimport/README.md,38,Reading
 showcases/maritimegatewayimport/data/synthetic/source.txt,38,Reading
 showcases/maritimegatewayimport/doc/comparison.png,38,Supporting artwork
+showcases/maritimegatewayimport/doc/figures/fixed-links.prompt.txt,38,Figure prompt
 showcases/maritimegatewayimport/doc/figures/fixed-links.svg,38,Illustration
 showcases/maritimegatewayimport/doc/index.rst,38,Reading
 showcases/maritimegatewayimport/doc/maritimegatewayimport-packets.mp4,38,Replay
 showcases/maritimegatewayimport/doc/media/comparison.png,38,Supporting artwork
+showcases/maritimegatewayimport/doc/media/fixed-links.prompt.txt,38,Figure prompt
 showcases/maritimegatewayimport/doc/media/fixed-links.svg,38,Supporting artwork
 showcases/maritimegatewayimport/omnetpp.ini,38,Configuration
 showcases/maritimegatewayjanus/README.md,37,Reading
+showcases/maritimegatewayjanus/doc/figures/janus-path.prompt.txt,37,Figure prompt
 showcases/maritimegatewayjanus/doc/figures/janus-path.svg,37,Illustration
 showcases/maritimegatewayjanus/doc/index.rst,37,Reading
 showcases/maritimegatewayjanus/doc/maritimegatewayjanus-packets.mp4,37,Replay
+showcases/maritimegatewayjanus/doc/media/janus-path.prompt.txt,37,Figure prompt
 showcases/maritimegatewayjanus/doc/media/janus-path.svg,37,Supporting artwork
 showcases/maritimegatewayjanus/doc/media/qtenv-janusgateway-dark.png,37,Supporting artwork
 showcases/maritimegatewayjanus/doc/media/qtenv-janusgateway-packets-dark.png,37,Supporting artwork
@@ -1249,7 +1375,9 @@ showcases/maritimegatewayvde/README.md,37,Reading
 showcases/maritimegatewayvde/adaptive/README.md,42,Reading
 showcases/maritimegatewayvde/adaptive/comparison.md,42,Reading
 showcases/maritimegatewayvde/adaptive/doc/adaptive-packets.mp4,42,Replay
+showcases/maritimegatewayvde/adaptive/doc/figures/choices.prompt.txt,42,Figure prompt
 showcases/maritimegatewayvde/adaptive/doc/figures/choices.svg,42,Illustration
+showcases/maritimegatewayvde/adaptive/doc/figures/order.prompt.txt,42,Figure prompt
 showcases/maritimegatewayvde/adaptive/doc/figures/order.svg,42,Illustration
 showcases/maritimegatewayvde/adaptive/doc/figures/qtenv-adaptive-dark.png,42,Supporting artwork
 showcases/maritimegatewayvde/adaptive/doc/figures/qtenv-adaptive-packets-dark.png,42,Supporting artwork
@@ -1259,6 +1387,7 @@ showcases/maritimegatewayvde/adaptive/doc/index.rst,42,Reading
 showcases/maritimegatewayvde/adaptive/energy.ini,42,Configuration
 showcases/maritimegatewayvde/adaptive/omnetpp.ini,42,Configuration
 showcases/maritimegatewayvde/bulk-observatory.ini,37,Configuration
+showcases/maritimegatewayvde/doc/figures/vde-path.prompt.txt,37,Figure prompt
 showcases/maritimegatewayvde/doc/figures/vde-path.svg,37,Illustration
 showcases/maritimegatewayvde/doc/index.rst,37,Reading
 showcases/maritimegatewayvde/doc/maritimegatewayvde-packets.mp4,37,Replay
@@ -1267,6 +1396,7 @@ showcases/maritimegatewayvde/doc/media/qtenv-vdegateway-dark.png,37,Supporting a
 showcases/maritimegatewayvde/doc/media/qtenv-vdegateway-packets-dark.png,37,Supporting artwork
 showcases/maritimegatewayvde/doc/media/qtenv-vdegateway-packets.png,37,Illustration
 showcases/maritimegatewayvde/doc/media/qtenv-vdegateway.png,37,Illustration
+showcases/maritimegatewayvde/doc/media/vde-path.prompt.txt,37,Figure prompt
 showcases/maritimegatewayvde/doc/media/vde-path.svg,37,Supporting artwork
 showcases/maritimegatewayvde/omnetpp.ini,37,Configuration
 showcases/maritimegatewayvde/recorded-surface-observatory.ini,37,Configuration
@@ -1293,13 +1423,43 @@ showcases/maritimeswarm/collection.ini,53,Configuration
 showcases/maritimeswarm/doc/index.rst,53,Reading
 showcases/maritimeswarm/doc/maritimeswarm-packets.mp4,53,Replay
 showcases/maritimeswarm/doc/swarm-3d.mp4,53,Replay
+showcases/maritimeswarm/doc/swarm-mission.prompt.txt,53,Figure prompt
 showcases/maritimeswarm/doc/swarm-mission.svg,53,Illustration
 showcases/maritimeswarm/omnetpp.ini,53,Configuration
 showcases/nativeobservatory/README.md,59,Reading
 showcases/nativeobservatory/omnetpp.ini,59,Configuration
 showcases/nativeocean/README.md,59,Reading
 showcases/nativeocean/omnetpp.ini,59,Configuration
+showcases/nightwatch/README.md,11,Reading
+showcases/nightwatch/art/beam.prompt.txt,18,Figure prompt
+showcases/nightwatch/art/beam.webp,18,Supporting artwork
+showcases/nightwatch/art/pass.prompt.txt,11,Figure prompt
+showcases/nightwatch/art/pass.webp,11,Supporting artwork
+showcases/nightwatch/art/turn.prompt.txt,2,Figure prompt
+showcases/nightwatch/art/turn.webp,2,Supporting artwork
+showcases/nightwatch/beam/README.md,18,Reading
+showcases/nightwatch/beam/omnetpp.ini,18,Configuration
+showcases/nightwatch/doc/beam.rst,18,Reading
+showcases/nightwatch/doc/night-watch.mp4,11,Replay
+showcases/nightwatch/doc/pass.rst,11,Reading
+showcases/nightwatch/doc/qtenv/blind-1630.png,2,Illustration
+showcases/nightwatch/doc/qtenv/blind-2457.png,2,Illustration
+showcases/nightwatch/doc/qtenv/clear-2168.png,2,Illustration
+showcases/nightwatch/doc/qtenv/early-2203.png,11,Illustration
+showcases/nightwatch/doc/qtenv/early-2621.png,11,Illustration
+showcases/nightwatch/doc/qtenv/late-2683.png,11,Illustration
+showcases/nightwatch/doc/qtenv/narrow-411.png,18,Illustration
+showcases/nightwatch/doc/qtenv/narrow-56.png,18,Illustration
+showcases/nightwatch/doc/qtenv/wide-435.png,18,Illustration
+showcases/nightwatch/doc/qtenv/wide-64.png,18,Illustration
+showcases/nightwatch/doc/turn.rst,2,Reading
+showcases/nightwatch/night-watch.html,11,Interactive
+showcases/nightwatch/pass/README.md,11,Reading
+showcases/nightwatch/pass/omnetpp.ini,11,Configuration
+showcases/nightwatch/turn/README.md,2,Reading
+showcases/nightwatch/turn/omnetpp.ini,2,Configuration
 showcases/observatoryfleet/README.md,58,Reading
+showcases/observatoryfleet/doc/flow.prompt.txt,58,Figure prompt
 showcases/observatoryfleet/doc/flow.svg,58,Illustration
 showcases/observatoryfleet/doc/index.rst,58,Reading
 showcases/observatoryfleet/doc/results.html,58,Interactive
@@ -1344,16 +1504,19 @@ showcases/oceantransfer/power.ini,28,Configuration
 showcases/rmac/README.md,23,Reading
 showcases/rmac/omnetpp.ini,23,Configuration
 showcases/scheduledobservation/README.md,41,Reading
+showcases/scheduledobservation/doc/figures/contacts.prompt.txt,41,Figure prompt
 showcases/scheduledobservation/doc/figures/contacts.svg,41,Illustration
 showcases/scheduledobservation/doc/figures/qtenv-scheduled-packets-dark.png,41,Supporting artwork
 showcases/scheduledobservation/doc/figures/qtenv-scheduled-packets.png,41,Illustration
 showcases/scheduledobservation/doc/figures/qtenv-scheduledobservation-dark.png,41,Supporting artwork
 showcases/scheduledobservation/doc/figures/qtenv-scheduledobservation.png,41,Illustration
+showcases/scheduledobservation/doc/figures/route.prompt.txt,37 41,Figure prompt
 showcases/scheduledobservation/doc/figures/route.svg,37 41,Illustration
 showcases/scheduledobservation/doc/index.rst,41,Reading
 showcases/scheduledobservation/doc/scheduledobservation-packets.mp4,41,Replay
 showcases/scheduledobservation/omnetpp.ini,41,Configuration
 showcases/underwater/bellhop/doc/bellhop-packets.mp4,15,Replay
+showcases/underwater/bellhop/doc/bellhop.prompt.txt,15,Figure prompt
 showcases/underwater/bellhop/doc/bellhop.svg,15,Illustration
 showcases/underwater/bellhop/doc/index.rst,15,Reading
 showcases/underwater/coruna/collection.html,37,Interactive
@@ -1361,12 +1524,14 @@ showcases/underwater/coruna/collection.ini,37,Configuration
 showcases/underwater/coruna/data/README.md,37,Reading
 showcases/underwater/coruna/doc/collection.rst,21,Reading
 showcases/underwater/coruna/doc/coruna-acoustic.png,37,Illustration
+showcases/underwater/coruna/doc/coruna-bursts.prompt.txt,21,Figure prompt
 showcases/underwater/coruna/doc/coruna-bursts.svg,21,Illustration
 showcases/underwater/coruna/doc/coruna-collection.mp4,21,Replay
 showcases/underwater/coruna/doc/coruna-delay.prompt.txt,37,Figure prompt
 showcases/underwater/coruna/doc/coruna-delay.svg,37,Illustration
 showcases/underwater/coruna/doc/coruna-overlap.png,21,Illustration
 showcases/underwater/coruna/doc/coruna-port-error.png,37,Illustration
+showcases/underwater/coruna/doc/coruna-queue.prompt.txt,21,Figure prompt
 showcases/underwater/coruna/doc/coruna-queue.svg,21,Illustration
 showcases/underwater/coruna/doc/coruna-radio-result.png,37,Illustration
 showcases/underwater/coruna/doc/coruna-staggered.png,21,Illustration
@@ -1377,23 +1542,31 @@ showcases/underwater/coruna/doc/index.rst,37,Reading
 showcases/underwater/coruna/omnetpp.ini,37,Configuration
 showcases/underwater/coruna/replay.html,37,Interactive
 showcases/underwater/coruna/replay.prompt.txt,37,Figure prompt
+showcases/underwater/figures/coastal-observatory.prompt.txt,13,Figure prompt
 showcases/underwater/figures/coastal-observatory.svg,13,Illustration
 showcases/underwater/figures/maritime-icons.svg,4,Illustration
 showcases/underwater/index.rst,13,Reading
+showcases/underwater/media/coastal-observatory.prompt.txt,13,Figure prompt
 showcases/underwater/media/coastal-observatory.svg,13,Supporting artwork
 showcases/underwater/networking.rst,26,Reading
+showcases/underwater/reception/doc/attempt-counts.prompt.txt,17,Figure prompt
 showcases/underwater/reception/doc/attempt-counts.svg,17,Illustration
 showcases/underwater/reception/doc/index.rst,17,Reading
 showcases/underwater/reception/doc/reception-packets.mp4,17,Replay
+showcases/underwater/reception/doc/reception.prompt.txt,17,Figure prompt
 showcases/underwater/reception/doc/reception.svg,17,Illustration
 showcases/underwater/scheduling/doc/index.rst,23,Reading
 showcases/underwater/scheduling/doc/scheduling-packets.mp4,23,Replay
 showcases/underwater/scheduling/doc/scheduling.svg,23 26,Illustration
 showcases/underwatermobility/README.md,33,Reading
+showcases/underwatermobility/doc/figures/track-depth.prompt.txt,33,Figure prompt
 showcases/underwatermobility/doc/figures/track-depth.svg,33,Illustration
 showcases/underwatermobility/doc/index.rst,33,Reading
-showcases/underwatermobility/doc/live-propulsion.png,33,Illustration
+showcases/underwatermobility/doc/live-propulsion.png,33,Supporting artwork
+showcases/underwatermobility/doc/live-propulsion.prompt.txt,33,Figure prompt
+showcases/underwatermobility/doc/live-propulsion.svg,33,Illustration
 showcases/underwatermobility/doc/media/qtenv-underwatermobility.png,33,Illustration
+showcases/underwatermobility/doc/media/track-depth.prompt.txt,33,Figure prompt
 showcases/underwatermobility/doc/media/track-depth.svg,33,Supporting artwork
 showcases/underwatermobility/livepropulsion.ini,33,Configuration
 showcases/underwatermobility/omnetpp.ini,33,Configuration
@@ -1403,9 +1576,11 @@ showcases/underwateroptical/HYBRID.md,19,Reading
 showcases/underwateroptical/README.md,19,Reading
 showcases/underwateroptical/THREE-BEARER.md,19,Reading
 showcases/underwateroptical/doc/dynamictracking.png,19,Supporting artwork
+showcases/underwateroptical/doc/figures/optical-alignment.prompt.txt,19,Figure prompt
 showcases/underwateroptical/doc/figures/optical-alignment.svg,19,Illustration
 showcases/underwateroptical/doc/hybrid.png,19,Supporting artwork
 showcases/underwateroptical/doc/index.rst,19,Reading
+showcases/underwateroptical/doc/media/optical-alignment.prompt.txt,19,Figure prompt
 showcases/underwateroptical/doc/media/optical-alignment.svg,19,Supporting artwork
 showcases/underwateroptical/doc/media/qtenv-optical-packets-dark.png,19,Supporting artwork
 showcases/underwateroptical/doc/media/qtenv-optical-packets.png,19,Illustration
@@ -1426,23 +1601,33 @@ showcases/underwaterranging/README.md,30,Reading
 showcases/underwaterranging/WAYPOINT-NAVIGATION.md,30,Reading
 showcases/underwaterranging/adaptive-fusion.ini,30,Configuration
 showcases/underwaterranging/anchor-selection.ini,30,Configuration
+showcases/underwaterranging/doc/acceptance-margin.prompt.txt,34,Figure prompt
 showcases/underwaterranging/doc/acceptance-margin.svg,34,Illustration
 showcases/underwaterranging/doc/adaptive-ranging-comparison.svg,31,Illustration
 showcases/underwaterranging/doc/adaptive-ranging.rst,31,Reading
 showcases/underwaterranging/doc/anchor-selection-comparison.svg,31,Illustration
 showcases/underwaterranging/doc/anchor-selection.rst,31,Reading
+showcases/underwaterranging/doc/figures/adaptive-ranging-results.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/adaptive-ranging-results.svg,30,Supporting artwork
+showcases/underwaterranging/doc/figures/anchor-adaptive-outage.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/anchor-adaptive-outage.svg,30,Supporting artwork
+showcases/underwaterranging/doc/figures/anchor-selection-results.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/anchor-selection-results.svg,30,Supporting artwork
+showcases/underwaterranging/doc/figures/fix.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/fix.svg,30,Illustration
+showcases/underwaterranging/doc/figures/fusion-results.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/fusion-results.svg,30,Supporting artwork
 showcases/underwaterranging/doc/figures/ranging-architecture.svg,30,Illustration
+showcases/underwaterranging/doc/figures/waypoint-navigation-results.prompt.txt,30,Figure prompt
 showcases/underwaterranging/doc/figures/waypoint-navigation-results.svg,30,Supporting artwork
 showcases/underwaterranging/doc/fusion-comparison.svg,32,Illustration
+showcases/underwaterranging/doc/fusion-outage.prompt.txt,32,Figure prompt
 showcases/underwaterranging/doc/fusion-outage.svg,32,Illustration
 showcases/underwaterranging/doc/fusion.rst,32,Reading
 showcases/underwaterranging/doc/index.rst,30,Reading
+showcases/underwaterranging/doc/route-scenario.prompt.txt,34,Figure prompt
 showcases/underwaterranging/doc/route-scenario.svg,34,Illustration
+showcases/underwaterranging/doc/survey-scenario.prompt.txt,31 32 34,Figure prompt
 showcases/underwaterranging/doc/survey-scenario.svg,31 32 34,Illustration
 showcases/underwaterranging/doc/underwaterranging-packets.mp4,30 31,Replay
 showcases/underwaterranging/doc/waypoint-navigation-comparison.svg,34,Illustration
@@ -1457,9 +1642,12 @@ showcases/underwaterrouting/adaptive/NETWORK-STUDY.md,26,Reading
 showcases/underwaterrouting/adaptive/README.md,26,Reading
 showcases/underwaterrouting/adaptive/omnetpp.ini,26,Configuration
 showcases/underwaterrouting/aodv.ini,26,Configuration
+showcases/underwaterrouting/doc/figures/dense-forwarding.prompt.txt,26,Figure prompt
 showcases/underwaterrouting/doc/figures/dense-forwarding.svg,26,Illustration
+showcases/underwaterrouting/doc/figures/pipe.prompt.txt,26,Figure prompt
 showcases/underwaterrouting/doc/figures/pipe.svg,26,Illustration
 showcases/underwaterrouting/doc/index.rst,26,Reading
+showcases/underwaterrouting/doc/media/dense-forwarding.prompt.txt,26,Figure prompt
 showcases/underwaterrouting/doc/media/dense-forwarding.svg,26,Supporting artwork
 showcases/underwaterrouting/doc/media/qtenv-dbr-packet-dark.png,26,Supporting artwork
 showcases/underwaterrouting/doc/media/qtenv-dbr-packet.png,26,Illustration
@@ -1472,7 +1660,10 @@ showcases/vdes/adaptation/doc/adaptation.svg,42,Illustration
 showcases/vdes/adaptation/doc/index.rst,42,Reading
 showcases/vdes/aiscoexistence/omnetpp.ini,10,Configuration
 showcases/vdes/asmoffloading/doc/asmoffloading-packets.mp4,10,Replay
-showcases/vdes/asmoffloading/doc/delivery-over-time.png,10,Illustration
+showcases/vdes/asmoffloading/doc/delivery-over-time.png,10,Supporting artwork
+showcases/vdes/asmoffloading/doc/delivery-over-time.prompt.txt,10,Figure prompt
+showcases/vdes/asmoffloading/doc/delivery-over-time.svg,10,Illustration
+showcases/vdes/asmoffloading/doc/exchange.prompt.txt,10,Figure prompt
 showcases/vdes/asmoffloading/doc/exchange.svg,10,Illustration
 showcases/vdes/asmoffloading/doc/index.rst,10,Reading
 showcases/vdes/asmoffloading/doc/qtenv-dark.webp,10,Supporting artwork
@@ -1484,12 +1675,15 @@ showcases/vdes/constellation/TWO-PASS.md,11,Reading
 showcases/vdes/constellation/doc/constellation-3d.mp4,11,Replay
 showcases/vdes/constellation/doc/constellation-packets.mp4,11,Replay
 showcases/vdes/constellation/doc/index.rst,11,Reading
+showcases/vdes/constellation/doc/pass-handover.prompt.txt,11,Figure prompt
 showcases/vdes/constellation/doc/pass-handover.svg,11,Illustration
+showcases/vdes/constellation/doc/retained.prompt.txt,11,Figure prompt
 showcases/vdes/constellation/doc/retained.svg,11,Illustration
 showcases/vdes/constellation/omnetpp.ini,11,Configuration
 showcases/vdes/coruna/doc/active-warning.png,12,Illustration
 showcases/vdes/coruna/doc/arrival.png,12,Supporting artwork
 showcases/vdes/coruna/doc/coruna-ais.png,12,Illustration
+showcases/vdes/coruna/doc/coruna-exchange.prompt.txt,12,Figure prompt
 showcases/vdes/coruna/doc/coruna-exchange.svg,12,Illustration
 showcases/vdes/coruna/doc/coruna-packets.mp4,10 12,Replay
 showcases/vdes/coruna/doc/coruna-reply-ack.png,12,Illustration
@@ -1504,30 +1698,48 @@ showcases/vdes/coruna/images/coruna-enc.png,12,Supporting artwork
 showcases/vdes/coruna/omnetpp.ini,12,Configuration
 showcases/vdes/coruna/replay.html,12,Interactive
 showcases/vdes/coruna/replay.prompt.txt,12,Figure prompt
+showcases/vdes/departure/doc/departure.mp4,12,Replay
+showcases/vdes/departure/doc/index.rst,12,Reading
+showcases/vdes/departure/doc/level.png,12,Illustration
+showcases/vdes/departure/doc/turn.png,12,Illustration
+showcases/vdes/departure/omnetpp.ini,12,Configuration
+showcases/vdes/departure/replay.html,12,Interactive
 showcases/vdes/index.rst,10,Reading
 showcases/vdes/integrated/doc/index.rst,10,Reading
 showcases/vdes/integrated/doc/integrated-packets.mp4,10,Replay
 showcases/vdes/integrated/doc/integrated.svg,10,Illustration
 showcases/vdes/omnetpp.ini,10,Configuration
+showcases/vdes/satellite/doc/exchange.prompt.txt,11,Figure prompt
 showcases/vdes/satellite/doc/exchange.svg,11,Illustration
 showcases/vdes/satellite/doc/index.rst,11,Reading
 showcases/vdes/satellite/doc/qtenv-dark.webp,11,Supporting artwork
 showcases/vdes/satellite/doc/qtenv.webp,11,Illustration
-showcases/vdes/satellite/doc/request-latency.png,11,Illustration
+showcases/vdes/satellite/doc/request-latency.png,11,Supporting artwork
+showcases/vdes/satellite/doc/request-latency.prompt.txt,11,Figure prompt
+showcases/vdes/satellite/doc/request-latency.svg,11,Illustration
 showcases/vdes/satellite/doc/satellite-packets.mp4,11,Replay
-showcases/vdes/sharing/doc/downlink-latency.png,10,Illustration
+showcases/vdes/sharing/doc/downlink-latency.png,10,Supporting artwork
+showcases/vdes/sharing/doc/downlink-latency.prompt.txt,10,Figure prompt
+showcases/vdes/sharing/doc/downlink-latency.svg,10,Illustration
+showcases/vdes/sharing/doc/exchange.prompt.txt,10,Figure prompt
 showcases/vdes/sharing/doc/exchange.svg,10,Illustration
 showcases/vdes/sharing/doc/index.rst,10,Reading
 showcases/vdes/sharing/doc/qtenv-dark.webp,10,Supporting artwork
 showcases/vdes/sharing/doc/qtenv.webp,10,Illustration
+showcases/vdes/sharing/doc/reply-opportunity.prompt.txt,10,Figure prompt
 showcases/vdes/sharing/doc/reply-opportunity.svg,10,Illustration
-showcases/vdes/sharing/doc/shared-acknowledgment.png,10,Illustration
+showcases/vdes/sharing/doc/shared-acknowledgment.png,10,Supporting artwork
+showcases/vdes/sharing/doc/shared-acknowledgment.prompt.txt,10,Figure prompt
+showcases/vdes/sharing/doc/shared-acknowledgment.svg,10,Illustration
 showcases/vdes/sharing/doc/sharing-packets.mp4,10,Replay
+showcases/vdes/terrestrial/doc/exchange.prompt.txt,42,Figure prompt
 showcases/vdes/terrestrial/doc/exchange.svg,42,Illustration
 showcases/vdes/terrestrial/doc/index.rst,42,Reading
 showcases/vdes/terrestrial/doc/qtenv-dark.webp,42,Supporting artwork
 showcases/vdes/terrestrial/doc/qtenv.webp,42,Illustration
-showcases/vdes/terrestrial/doc/request-latency.png,42,Illustration
+showcases/vdes/terrestrial/doc/request-latency.png,42,Supporting artwork
+showcases/vdes/terrestrial/doc/request-latency.prompt.txt,42,Figure prompt
+showcases/vdes/terrestrial/doc/request-latency.svg,42,Illustration
 showcases/vdes/terrestrial/doc/terrestrial-packets.mp4,42,Replay
 showcases/vdes/vdes-overview.svg,10,Illustration
 showcases/visualizer/canvas/maritime/doc/figures/acoustic-radio.png,68,Illustration
@@ -1535,23 +1747,30 @@ showcases/visualizer/canvas/maritime/doc/figures/asm-broadcast.png,68,Illustrati
 showcases/visualizer/canvas/maritime/doc/index.rst,68,Reading
 showcases/visualizer/canvas/maritime/omnetpp.ini,68,Configuration
 showcases/visualizer/canvas/maritime/survey.ini,68,Configuration
+showcases/wireless/maritimepropagation/doc/figures/paths.prompt.txt,5,Figure prompt
 showcases/wireless/maritimepropagation/doc/figures/paths.svg,5,Illustration
 showcases/wireless/maritimepropagation/doc/index.rst,5,Reading
 showcases/wireless/maritimepropagation/link-budget.ini,5,Configuration
 showcases/wireless/maritimepropagation/omnetpp.ini,5,Configuration
 tutorials/maritime/doc/autonomous-survey.rst,34,Reading
+tutorials/maritime/doc/debug-funnel.prompt.txt,4,Figure prompt
 tutorials/maritime/doc/debug-funnel.svg,4,Illustration
 tutorials/maritime/doc/explorer.rst,14,Reading
 tutorials/maritime/doc/index.rst,4,Reading
+tutorials/maritime/doc/labs-roadmap.prompt.txt,4,Figure prompt
 tutorials/maritime/doc/labs-roadmap.svg,4,Supporting artwork
 tutorials/maritime/doc/labs-scenarios.svg,4,Supporting artwork
 tutorials/maritime/doc/labs.rst,J,Reading
 tutorials/maritime/doc/learning-map.rst,A,Reading
+tutorials/maritime/doc/learning-tracks.prompt.txt,A,Figure prompt
 tutorials/maritime/doc/learning-tracks.svg,A,Illustration
+tutorials/maritime/doc/navigation-inputs.prompt.txt,34,Figure prompt
 tutorials/maritime/doc/navigation-inputs.svg,34,Illustration
 tutorials/maritime/doc/queue-deadlines.prompt.txt,4,Figure prompt
 tutorials/maritime/doc/queue-deadlines.svg,4,Illustration
+tutorials/maritime/doc/tutorial-progression.prompt.txt,4,Figure prompt
 tutorials/maritime/doc/tutorial-progression.svg,4,Supporting artwork
+tutorials/maritime/doc/tutorial-scenarios.prompt.txt,4,Figure prompt
 tutorials/maritime/doc/tutorial-scenarios.svg,4,Illustration
 tutorials/maritime/doc/waypoint-scenario.svg,34,Illustration
 tutorials/maritime/omnetpp.ini,4,Configuration

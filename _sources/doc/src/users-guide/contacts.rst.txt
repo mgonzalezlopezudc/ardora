@@ -44,10 +44,9 @@ treat the bundle as an envelope with a use-by time written on it.
    :width: 100%
    :alt: A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact.
 
-   Cover the link to shore and follow the first arrow. At 15 s,
-   which node needs a copy for the onward transfer? Now uncover the
-   second link at 25 s. A bundle created at 1 s with a 15 s lifetime
-   has expired before that contact opens.
+   At 15 s the vessel still needs a copy for the onward transfer.
+   The short lifetime runs out before the second contact opens at
+   25 s. Only a longer-lived bundle could make the whole journey.
 
 How often does the ship come by?
 --------------------------------
@@ -90,8 +89,7 @@ offer up to 8,000 bytes for 6,000 bytes of new data if both have the
 same setup cost. Even this apparent surplus cannot prevent a backlog
 immediately after the long gap, though the following visit may clear it.
 
-These are illustrative
-upper bounds. The contact schedule tells you when an agent may submit
+These capacities are upper bounds. The schedule tells you when an agent may submit
 data. To check how much got through, inspect transfers at the other end.
 
 Test a route with no continuous path

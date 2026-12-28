@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -708,7 +713,7 @@ a survey file before it sets? Predict the answer from geometry first. Then
 account for the bulletin, grant, transmission and acknowledgment. Visibility
 alone does not establish that the ship can use the service or that the
 file reaches its final destination.</p>
-<p>The preceding <a class="reference internal" href="ch-vdes.html"><span class="doc">10. The VHF Data Exchange System (VDES)</span></a> chapter introduced the shared equipment
+<p><a class="reference internal" href="ch-vdes.html"><span class="doc">Chapter 10</span></a> introduced the shared equipment
 and terrestrial grants. This chapter follows VDE-SAT through a pass and
 distinguishes the ship’s schedule from the satellite’s visible position.</p>
 <section id="geometry-and-duration-of-a-satellite-pass">
@@ -722,13 +727,15 @@ power must now illuminate a larger area. Doubling the range costs about
 <section id="how-much-of-a-pass-can-you-use">
 <h3>How much of a pass can you use?<a class="headerlink" href="#how-much-of-a-pass-can-you-use" title="Link to this heading">¶</a></h3>
 <p>Stand facing the horizon. Rotate your gaze upwards until you see
-the satellite. That angle is its <strong>elevation</strong>. Straight overhead
+the satellite. That angle is its <strong>elevation</strong>. Here we measure
+elevation in degrees. On the <a class="reference internal" href="chart.html"><span class="doc">seabed cross-section</span></a>
+we used the same word for a height in metres. Straight overhead
 is the <strong>zenith</strong>, at 90°. A minimum elevation, sometimes called an
 elevation mask, excludes the low part of the sky where an obstruction
 on deck could block the path. Altitude measures height above Earth.
 Slant range measures distance from the ship.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 729px;" />
+<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the curve from left to right. At each pair of dots the
@@ -782,7 +789,14 @@ and once on departure. A circular orbit covers equal angles in
 equal times. The calculator uses the orbital angular speed relative to
 a fixed observer and a period of 5,792 s at this altitude. The ship sees about <span class="math notranslate nohighlight">\(2\times15.84/360\)</span> of one
 orbit, or <strong>510 s</strong>. At 30° elevation, try the same calculation with a central
-angle of 7.68°.</p>
+angle of 7.68°. To check the ranges on the plot, use the cosine
+rule on the same triangle, keeping all lengths in kilometres.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[d_{\rm slant} = \sqrt{R^2+(R+h)^2-2R(R+h)\cos\phi}.\]</div>
+</div>
+<p>At the 10° crossing the path is about 1,932 km. Overhead,
+<span class="math notranslate nohighlight">\(\phi=0\)</span> and the path shrinks to the altitude, 600 km.</p>
 <p>If a complete transfer needs five minutes, how long after the
 10° crossing can it start? At most 210 s later. Every second spent
 waiting for a bulletin or a grant comes out of that allowance.</p>
@@ -807,6 +821,7 @@ and end disappear. It treats equally spaced satellites as a timing
 exercise. Use the pacing control to see how many submissions could
 start during one window. A start still needs a working onward link.</p>
 <div class="mpe-panel" id="mpe-panel-vdesat">
+  <div class="mpe-title">Satellite passes and record age</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="sat-alt">Orbital altitude (h) <span class="mpe-val" id="sat-alt-val">600 km</span></label>
@@ -830,27 +845,27 @@ start during one window. A start still needs a working onward link.</p>
     </div>
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Range at minimum elevation</div>
       <div class="mpe-card-value" id="sat-out-slant">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">One-way delay (zenith to elevation limit)</div>
       <div class="mpe-card-value" id="sat-out-delay">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Overhead pass duration</div>
       <div class="mpe-card-value" id="sat-out-pass">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">In-plane revisit gap</div>
       <div class="mpe-card-value" id="sat-out-gap">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Submission limit per contact</div>
       <div class="mpe-card-value" id="sat-out-cap">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Age budget after the gap</div>
       <div class="mpe-card-value" id="sat-out-fresh">—</div>
     </div>
@@ -900,14 +915,49 @@ equipment use, start with <strong>AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT</strong
 This order cannot resolve every simultaneous event. If terrestrial
 access and a satellite bulletin tie, their insertion order matters.</p></li>
 </ul>
-<p>Start in <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code> with <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> for short messages. Use
-<code class="docutils literal notranslate"><span class="pre">VdeSatDataTransfer</span></code> to follow a longer message split across assigned
-transmissions. In <code class="docutils literal notranslate"><span class="pre">TerrestrialSatelliteSharing</span></code>, watch what happens when the
-two services share the frequency band on Pair C.</p>
+<section id="how-much-of-the-wait-is-flight-time">
+<h3>How much of the wait is flight time?<a class="headerlink" href="#how-much-of-the-wait-is-flight-time" title="Link to this heading">¶</a></h3>
+<p>Run <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> and <code class="docutils literal notranslate"><span class="pre">VdeSatDataTransfer</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>.
+Both use the short trajectory in <code class="docutils literal notranslate"><span class="pre">VdesSatelliteHarbor.ned</span></code>. The
+satellite starts 600 km overhead and moves just 20 km in 240 s.
+This keeps the flight time close to 2 ms while we study access.
+Use the constellation example below to study a change of pass.
+The network sets the ships’ coordinates and omits the shore station.
+This explains the warnings about four unused position settings from
+the terrestrial network in <code class="docutils literal notranslate"><span class="pre">[General]</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>VdeSatAccess<span class="w"> </span>VdeSatDataTransfer<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$cfg</span><span class="s2">.log"</span>
+<span class="w">    </span>grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'satApp]'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$cfg</span><span class="s2">.log"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>Follow the upload from <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> in each log. The first bulletin
+burst starts at 59.998 s. The ship has a complete bulletin at about
+62.392 s, when <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> on <code class="docutils literal notranslate"><span class="pre">ship[0].satMac</span></code> first
+shows 1. In both runs the ship submits its upload at 64 s.</p>
+<ul class="simple">
+<li><p><strong>One byte.</strong> The ship sends the short message at 76.8 s. The
+satellite application receives it at 76.927 s. The ship learns
+of success at 81.992 s.</p></li>
+<li><p><strong>1,500 bytes.</strong> The ship uses the same opportunity at 76.8 s to
+request capacity. The satellite starts sending the grant at 81.598 s.
+Look for <code class="docutils literal notranslate"><span class="pre">fragment</span> <span class="pre">0</span></code> through <code class="docutils literal notranslate"><span class="pre">fragment</span> <span class="pre">20</span></code> in the ship’s MAC log.
+The first starts at 94.4 s. The satellite application receives the
+complete segment at 94.954 s and the ship learns of success at 101.192 s.</p></li>
+</ul>
+<p>The longer upload waits <strong>30.4 s</strong> before its first data fragment
+leaves. Only about 0.554 s separates that start from delivery. At
+106 s the satellite submits a separate downlink to <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code>. Keep
+it out of the upload timing. Neither run includes a shore station.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">TerrestrialSatelliteSharing</span></code>, watch what happens when the two
+services share the frequency band on Pair C.</p>
 <p><code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code> runs all four services together. Repeat it with VDE
 application traffic disabled to see what the other services can send on their
 own. Use <code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> to vary the fleet size or to watch a station stop
 and restart during a run.</p>
+</section>
 <section id="multi-satellite-leo-constellations-and-pass-handovers">
 <h3>Multi-satellite LEO constellations and pass handovers<a class="headerlink" href="#multi-satellite-leo-constellations-and-pass-handovers" title="Link to this heading">¶</a></h3>
 <p>Imagine taking a photograph of the sky at 150 s in the
@@ -925,7 +975,7 @@ you the length of the gap or whether an upload reached shore.</p>
 </a>
 <figcaption>
 <p><span class="caption-text">The left panel recalls the terrestrial coverage and rate example from
-<a class="reference internal" href="ch-vdes.html"><span class="doc">10. The VHF Data Exchange System (VDES)</span></a>. On the right, follow the vessel from one satellite to
+<a class="reference internal" href="ch-vdes.html"><span class="doc">Chapter 10</span></a>. On the right, follow the vessel from one satellite to
 the next. Visibility of the second satellite does not establish when
 its bulletin becomes active. Use the vector to measure that gap.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
@@ -963,12 +1013,12 @@ predictions, the propagation loss, receiver error curves and
 partial-band interference model also need independent calibration.</p>
 <p>The applications carried over these links still have to interpret the
 information and decide when it becomes obsolete. Continue with
-<a class="reference internal" href="maritime-services.html"><span class="doc">12. Maritime information services and navigational warnings</span></a> to follow a warning and its cancellation across
+<a class="reference internal" href="maritime-services.html"><span class="doc">Chapter 12</span></a> to follow a warning and its cancellation across
 two coast stations. To compare radio with an underwater link, continue
-with <a class="reference internal" href="water-column.html"><span class="doc">13. The physical properties of seawater</span></a> and <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a>. Sound at
+with <a class="reference internal" href="water-column.html"><span class="doc">Chapter 13</span></a> and <a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a>. Sound at
 1,500 m/s travels just <strong>3 m</strong> in the 2 ms a radio signal takes to reach
 a satellite 600 km overhead. For the buoy’s choice of a surface link,
-see <a class="reference internal" href="ch-observations.html"><span class="doc">37. Surface gateways and protocol interworking</span></a>.</p>
+see <a class="reference internal" href="ch-observations.html"><span class="doc">Chapter 37</span></a>.</p>
 </section>
 </section>
 <section id="exercises-and-sources">
@@ -1063,6 +1113,7 @@ range limit. Neither establishes the performance of a deployed service.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#satellite-access-and-bulletin-acquisition">Satellite access and bulletin acquisition</a><ul>
+<li><a class="reference internal" href="#how-much-of-the-wait-is-flight-time">How much of the wait is flight time?</a></li>
 <li><a class="reference internal" href="#multi-satellite-leo-constellations-and-pass-handovers">Multi-satellite LEO constellations and pass handovers</a></li>
 <li><a class="reference internal" href="#detecting-the-start-of-a-bulletin">Detecting the start of a bulletin</a></li>
 </ul>
@@ -1084,7 +1135,7 @@ range limit. Neither establishes the performance of a deployed service.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

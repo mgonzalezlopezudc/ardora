@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -704,16 +709,18 @@
 <a class="chapter-art reference internal image-reference" href="../../../_images/docking.webp"><img alt="A yellow survey vehicle approaches the open guide funnel of an underwater charging dock." class="chapter-art" src="../../../_images/docking.webp" style="width: 100%;" />
 </a>
 <p>A vehicle has enough energy to reach a survey site but may not have
-enough to return. A dock reservation can change the plan, yet a granted
-berth is not energy in the battery. Follow the request, lease, approach,
-confirmation and actual charging interval separately.</p>
+enough to return. Can it stop to charge on the way? A <strong>berth</strong> is a
+place for one vehicle at the dock. A <strong>lease</strong> reserves it for a limited time.
+The vehicle must still reach the dock and receive confirmation before
+charging can begin.</p>
 <p>For a simple budget suppose outbound travel costs 12 J, the return costs
 12 J, sampling costs 4 J and the desired reserve is 5 J. The mission needs
 33 J before losses. A 30 J battery is short by 3 J even though reaching
 the site is feasible. A real decision must add waiting, communication,
 charging losses and the energy required to reach a dock.</p>
-<p>To see the last distinction, compare these runs with the same initial
-battery and berth geometry. From the activated project root run</p>
+<p>Isolate the charging exchange first. The following three runs start
+with 25 J and use the same berth geometry. From the activated project
+root run</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/maritimecooperation
 <span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
@@ -740,15 +747,17 @@ leaving 16.624 J at the common 40 s horizon. The direct vehicle depletes
 its battery. <code class="docutils literal notranslate"><span class="pre">EnergyMissionSufficient</span></code> starts with 70 J and needs no
 charging stop. These outcomes use a particular synthetic route and loads.</p>
 <figure class="align-default" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/survey-energy.svg"><img alt="Charging enables a return with remaining energy while the direct mission depletes its battery." class="ardora-svg-light-surface" src="../../../_images/survey-energy.svg" style="width: 687px;" />
+<a class="reference internal image-reference" href="../../../_images/survey-energy.svg"><img alt="Charging enables a return with remaining energy while the direct mission depletes its battery." src="../../../_images/survey-energy.svg" style="width: 758px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The curves compare stored energy over the same 40 s horizon. The
 return marker occurs before the final energy balance.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>For the energy-aware run, 30 + 48 − 61.376 = <strong>16.624 J</strong>. Reconcile
-consumption, generation and storage at a common horizon, including
+<p>For the energy-aware run, 30 + 48 − 61.376 = <strong>16.624 J</strong>.
+Why does the last battery sample still show 17 J? It was recorded
+at 38.496 s. The remaining 1.504 s at 0.25 W cost another 0.376 J.
+Reconcile consumption, generation and storage at a common horizon, including
 capacity clipping and shutdown when present. A failed mission may use
 less energy simply because it stopped. Report return status, time and
 unfinished tasks alongside joules.</p>
@@ -788,7 +797,9 @@ or battery ageing.</p></li>
 <p>Use the moving relay in <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html"><span class="doc">Lab 2</span></a>
 first. Count missing position estimates and unique readings separately.
 With motion compensation the relay has a usable estimate on all three
-occasions. Does an available position have to be accurate?</p>
+occasions. Availability alone says little about accuracy. Recall
+the <a class="reference internal" href="localization.html"><span class="doc">shifted anchor survey</span></a>. All four ranges
+can fit even when the estimated depth is wrong by 86 m.</p>
 <p>In the <a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html"><span class="doc">autonomous survey</span></a>
 mark each declared arrival on the estimated track. At the same instant,
 mark the simulated position. Compare its <strong>3D distance</strong> to the
@@ -799,7 +810,7 @@ A controller that declares four arrivals can reach just one site
 within tolerance. Record the sites reached, the return outcome and
 remaining energy for the relevant comparisons. Each pair starts
 afresh, so avoid adding their energy bills into one voyage.</p>
-<p>Continue to <a class="reference internal" href="ch-observations.html"><span class="doc">37. Surface gateways and protocol interworking</span></a> to follow an underwater observation
+<p>Continue to <a class="reference internal" href="ch-observations.html"><span class="doc">Chapter 37</span></a> to follow an underwater observation
 through a surface gateway.</p>
 </section>
 </section>
@@ -882,7 +893,7 @@ through a surface gateway.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

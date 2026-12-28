@@ -39,12 +39,13 @@ var searchData=
   ['errorrate_36',['errorRate',['../classinet_1_1CoastalReceiver.html#a2a3de4b2c65e51b54c30be118ff8e210',1,'inet::CoastalReceiver']]],
   ['estimatefit_37',['estimateFit',['../structinet_1_1MuSyncFit.html#a8dd7cfe65e60f70476f436d9073a71c0',1,'inet::MuSyncFit']]],
   ['evaluate_38',['evaluate',['../structinet_1_1VbfHop.html#ababb4ec7cb93c7b2561ef0811296847d',1,'inet::VbfHop']]],
-  ['eventstart_39',['eventStart',['../namespaceinet_1_1fleet.html#a40a5bf2ed0f7b3bc6a433a3f9246af2c',1,'inet::fleet']]],
-  ['exchange_40',['exchange',['../classinet_1_1MaritimeCoSimulationCoordinator.html#aa2112de663fd50bb0dd7edcbb49f42b3',1,'inet::MaritimeCoSimulationCoordinator']]],
-  ['execute_5fpre_5fnetwork_5fsetup_41',['EXECUTE_PRE_NETWORK_SETUP',['../namespaceinet.html#aec4a780959f90eb3c2ac13d64a7c902f',1,'inet']]],
-  ['expand_42',['expand',['../classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap.html#a8f4282654890dcc64307551482df0dab',1,'inet::vdes::sat::VdeSatSlotMap']]],
-  ['expire_43',['expire',['../classinet_1_1dtn_1_1BundleStore.html#a63c360ac96642801ccbf73f2d072b62a',1,'inet::dtn::BundleStore::expire()'],['../structobv_1_1Sensor.html#aac7cdcb0d32c643b10638964e4095e04',1,'obv::Sensor::expire()'],['../classinet_1_1CooperativeObservationApp.html#ab5902a18ebb95d141a171c9adbf53a9e',1,'inet::CooperativeObservationApp::expire()']]],
-  ['expirebatchhistory_44',['expireBatchHistory',['../classinet_1_1MarineObservationSink.html#a71c4209c40a25d13d658c8a143c09f0c',1,'inet::MarineObservationSink']]],
-  ['expirebefore_45',['expireBefore',['../classinet_1_1ais_1_1AisSlotMap.html#abdc2dc2c5f2ee3bad1e8f4ca3102866c',1,'inet::ais::AisSlotMap']]],
-  ['expireduerecords_46',['expireDueRecords',['../classinet_1_1MarineObservationGateway.html#a1b129e36d5c82d5346a620655f1df08e',1,'inet::MarineObservationGateway']]]
+  ['events_39',['events',['../structobviii_1_1Field.html#a861a829ada7727a16e4a10e8693c992a',1,'obviii::Field']]],
+  ['eventstart_40',['eventStart',['../namespaceinet_1_1fleet.html#a40a5bf2ed0f7b3bc6a433a3f9246af2c',1,'inet::fleet']]],
+  ['exchange_41',['exchange',['../classinet_1_1MaritimeCoSimulationCoordinator.html#aa2112de663fd50bb0dd7edcbb49f42b3',1,'inet::MaritimeCoSimulationCoordinator']]],
+  ['execute_5fpre_5fnetwork_5fsetup_42',['EXECUTE_PRE_NETWORK_SETUP',['../namespaceinet.html#aec4a780959f90eb3c2ac13d64a7c902f',1,'inet']]],
+  ['expand_43',['expand',['../classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap.html#a8f4282654890dcc64307551482df0dab',1,'inet::vdes::sat::VdeSatSlotMap']]],
+  ['expire_44',['expire',['../classinet_1_1dtn_1_1BundleStore.html#a63c360ac96642801ccbf73f2d072b62a',1,'inet::dtn::BundleStore::expire()'],['../structobv_1_1Sensor.html#aac7cdcb0d32c643b10638964e4095e04',1,'obv::Sensor::expire()'],['../classinet_1_1CooperativeObservationApp.html#ab5902a18ebb95d141a171c9adbf53a9e',1,'inet::CooperativeObservationApp::expire()']]],
+  ['expirebatchhistory_45',['expireBatchHistory',['../classinet_1_1MarineObservationSink.html#a71c4209c40a25d13d658c8a143c09f0c',1,'inet::MarineObservationSink']]],
+  ['expirebefore_46',['expireBefore',['../classinet_1_1ais_1_1AisSlotMap.html#abdc2dc2c5f2ee3bad1e8f4ca3102866c',1,'inet::ais::AisSlotMap']]],
+  ['expireduerecords_47',['expireDueRecords',['../classinet_1_1MarineObservationGateway.html#a1b129e36d5c82d5346a620655f1df08e',1,'inet::MarineObservationGateway']]]
 ];

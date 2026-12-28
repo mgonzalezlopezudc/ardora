@@ -6,76 +6,123 @@
    :width: 100%
    :alt: A moored gateway receives an underwater signal with a coastal station across the water.
 
-A buoy accepts observation 42 at 10 s. Its next opportunity to
-forward a report is at 50 s. The maximum record age is 40 s. Is there still time?
+A gateway reports zero UDP submissions. Two of the sensor's four
+readings reach shore. How can both counts be right?
 
-We need one more timestamp. The sensor made the observation at
-0 s. The record will be **50 s old** when the link opens, even
-though it will have waited only 40 s at the buoy. A gateway must
-preserve the original identity and acquisition time when it changes
-packet format.
+Return to the scheduled contacts in :doc:`Chapter 42 <../users-guide/selection>`.
+This time follow the code that changes the packet format at the buoy.
+The node called ``sink`` ends the underwater route. Its job on the next
+route is to send the same reading towards shore.
 
-``MarineDbrObservationAdapter`` connects the underwater forwarder to a
-colocated observation gateway. Its initialization checks the source gate,
-colocation, direct zero-delay path, sink and algorithm configuration, and
-matching finite age limits. The checks are part of the contract. If the sink
-and gateway disagree about expiry, the same observation can be accepted by
-one and stale to the other. The adapter tracks handed-off and refused
-observations. Consult the corresponding NED and gateway implementation for
-exact parameters and ownership before modifying this path.
-
-Design an integration
----------------------
-
-The gateway has to make two decisions. Is the record still valid
-when it arrives? Will it still be valid when service begins? For
-observation 42, predict which component records the expiry if the
-record reaches the adapter at 10 s. Then move arrival to exactly
-40 s and predict again.
-
-For a new bearer, define the mapping from observation to packet, maximum size,
-queue capacity, retry and expiry policy, and feedback from the onward service.
-Test disconnected, full-queue, expired and duplicate cases in addition to a
-successful handoff. The return value from a local handoff is not an end-to-end
-receipt. Use :doc:`tutorial Step 2 </tutorials/maritime/doc/index>`
-for a network with a gateway. Record sensor creation, buoy arrival,
-gateway acceptance and final sink receipt separately. This makes it
-possible to attribute waiting time to the correct stage.
-
-Preserve identity across a handoff
+Follow one reading across the buoy
 ----------------------------------
 
-A useful record contains the original observation identity, creation time,
-payload and any metadata needed by the destination. Transport packet names
-and local event numbers are useful for tracing but should not be mistaken for
-a durable identity unless the application defines them that way. Decide
-whether duplicate suppression belongs before or after a gateway queue and how
-long its remembered identifiers remain valid.
+From the activated project root, run the scheduled observation example.
+Select source 42, sequence 1 in the event file. Each tick is one nanosecond.
 
-A gateway can accept a record while its onward link is down.
-A full queue can prevent admission altogether. Look for an admission
-event before attributing a missing delivery to expiry in the queue.
+.. code-block:: sh
 
-In the alternate slot example, the sender starts at 6 s and the ideal last
-bit reaches the sink at 7.096 s. If a gateway then forwards the report, its
-end-to-end age starts at creation at 3 s, not at buoy receipt. A local handoff
-at 7.096 s therefore sees at least 4.096 s of age, before any onward queueing.
-That calculation assumes the example packet can be mapped to the gateway's
-observation format. The supplied access example itself has no gateway.
+   cd showcases/scheduledobservation
+   results=$(mktemp -d)
+   ardora --release -u Cmdenv -c DbrLive -r 0 --result-dir="$results"
+   awk -F, 'NR == 1 || ($3 == 42 && $4 == 1)' "$results/DbrLive-#0.csv"
+   grep -E 'sink\.app\[[123]\] (handedOff|accepted|submitted|dtnAdmitted) ' "$results/DbrLive-#0.sca"
 
-Exercise answer
----------------
+Read the ``tick`` and ``creation_tick`` columns side by side.
+The event time advances. The creation time stays at 4.430 s, even
+as the packet size changes. Here are five of the events, rounded
+to the nearest millisecond.
 
-At 10 s the adapter can pass the record on. If the gateway
-admits it and no service occurs, the queued record expires at
-40 s. If it first reaches the adapter at exactly 40 s, the
-adapter refuses it. The gateway then has no copy to expire.
+.. list-table::
+   :header-rows: 1
+   :widths: 32 16 52
 
-Trace ``MarineDbrObservationAdapter::handleMessageWhenUp`` and
-``MarineObservationGateway::expireDueRecords``. Test one simulation
-tick before, at and after the threshold. This gateway rejects
-equality. The bundle example in :doc:`../systems/55` uses a different
-rule and a millisecond clock.
+   * - Event
+     - Time (s)
+     - What happened
+   * - ``sourceModule``
+     - 4.430
+     - The sensor sends the reading.
+   * - ``surfaceModule``
+     - 5.685
+     - The depth-based routing (DBR) sink receives it.
+   * - ``gatewayModule``
+     - 5.685
+     - The gateway hands it to the local bundle agent.
+   * - ``surfaceClaModule``
+     - 11.000
+     - The first scheduled transfer starts.
+   * - ``shoreSinkModule``
+     - 14.002
+     - The shore application receives the reading.
+
+Where did the reading spend the 5.315 s before the first transfer?
+The gateway had already handed it to the local delay-tolerant
+networking (DTN) service. The bundle waited there for a contact.
+Moving the gateway's handoff earlier would leave that contact unchanged.
+
+Which counter answers which question?
+--------------------------------------
+
+Open ``ScheduledObservation.ned`` and find ``ScheduledSurfaceHost``.
+The four applications on ``sink`` have different jobs. Their scalar
+counts cover the whole run, including sequence 3.
+
+#. The DBR sink at ``app[0]`` sends a local indication through
+   ``observationOut`` for each unique reading it delivers.
+#. At ``app[1]``, :ned:`MarineDbrObservationAdapter` sends the observation
+   by UDP to the gateway on the same node. Its ``handedOff`` count is 2.
+#. At ``app[2]``, :ned:`MarineDtnMultiBearerGateway` accepts both
+   records into its queue (``accepted = 2``). The bundle agent admits
+   both (``dtnAdmitted = 2``). The gateway's ``submitted`` counter tracks
+   its **outgoing UDP** path. It stays at zero because the gateway
+   chose DTN for both records.
+#. At ``app[3]``, :ned:`BundleUdpCla` carries bundles over UDP during
+   scheduled contacts. Here ``submitted = 2``. The gateway counts
+   observations sent directly by UDP. This adapter counts bundles
+   sent by UDP to the next hop.
+
+To check delivery, match the source and sequence number at
+``shoreSinkModule``. No local count proves that the reading
+crossed the two scheduled links. Try ``NoFix`` in place of ``DbrLive``
+and inspect its own CSV file. The underwater relay lacks a position
+fix. Each reading has a ``sourceModule`` row but no matching
+``relayModule`` row. See the
+:doc:`scheduled observation experiment </showcases/scheduledobservation/doc/index>`
+for the relay and contact timelines.
+
+Which module expires the record?
+---------------------------------
+
+Now consider a different configuration on paper. Keep the DBR sink
+and adapter, but use a UDP gateway with a 40 s age limit. The sensor
+takes a reading at 0 s. The buoy receives it at 10 s and has room
+in its queue. The gateway cannot serve the queue until 50 s.
+
+The reading has **30 s left** at the buoy. Its deadline is 0 + 40 = 40 s.
+Restarting the clock at the buoy would give it ten extra seconds.
+That is why the adapter checks that the DBR sink and gateway use the
+same positive age limit. It also checks that all three modules share
+a node and that the sink connects directly to the adapter without delay.
+
+Predict which counter changes when the sink receives the reading
+at 10 s, then move receipt to exactly 40 s.
+
+* **At 10 s**, the gateway admits the record. At 40 s,
+  ``MarineObservationGateway::expireDueRecords`` removes it and
+  increments ``expiredInQueue``. The queue need not wait for service
+  to remove stale records.
+* **At 40 s**, ``UnderwaterForwarder`` increments ``expired`` before
+  it can send an indication. The adapter sees nothing. To test its
+  own ``refused`` counter, inject an expired indication directly at
+  ``observationIn`` in a test fixture.
+
+When adding a new link, test one tick before, at and after expiry.
+Check the clock and comparison used at each stage. The bundle example
+in :doc:`Chapter 55 <../systems/55>` uses a different rule and a
+millisecond clock. Also test a full queue, a duplicate and a lost
+acknowledgement. In each case, identify who still owns a copy and
+whether a retry can deliver the same observation twice.
 
 Trace the remaining handoffs in the :doc:`delivery implementation guide
 <../developers-guide/ch-maritime-delivery>`.

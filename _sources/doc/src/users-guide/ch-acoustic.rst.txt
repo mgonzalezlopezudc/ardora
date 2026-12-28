@@ -47,9 +47,9 @@ modem is ten times slower and the buoy six times farther away.
    :alt: A 1.18 s transmission starts at 1 s. The receiver sees the same interval 100 ms later.
 
    Transmission time vs. propagation delay for a 72-byte UDP report over 150 m
-   of water at 1,500 m/s. Both the leading and trailing edges shift by 100 ms,
-   meaning a half-duplex sensor finishes transmitting before the buoy has
-   finished receiving.
+   of water at 1,500 m/s. Both edges shift by 100 ms. At 2.180 s the
+   sensor has finished sending, but the last 100 bits are still in
+   the water.
 
 What does a second packet cost?
 --------------------------------
@@ -75,9 +75,10 @@ changing how sound propagates between them.
    :align: center
    :alt: Three physical link scenarios: a 150 m seabed-to-buoy acoustic path, a 10 m aligned blue-green optical beam with 20 degree half-angle, and a moving AUV experiencing sound-speed profiles, ocean currents, and Doppler shift.
 
-   Start with the vertical acoustic path in A. In B the vehicle
-   approaches within 10 m of the sensor. In C the vehicle changes
-   depth and speed. Only the first two links have fixed geometry.
+   Start with the vertical acoustic path in A. Panel B previews the
+   fixed 10 m optical link in :doc:`Chapter 18 <optical>`. Panel C
+   adds motion and the depth-dependent effects from :doc:`Chapter 13
+   <water-column>`.
 
 Two hosts on one medium
 -----------------------
@@ -111,9 +112,30 @@ The last three belong to the medium.
    *.radioMedium.backgroundNoise.power = -100dBm
 
 Run 1 uses 21 bytes for the MAC header and frame check sequence
-together. Two fewer bytes save 16 ms. Listening before transmitting
-can cost much more than that. Measure how long a packet waits to
-start separately from its time on the channel.
+together. Two fewer bytes save 16 ms. Does the packet arrive earlier?
+From ``examples/acousticnetwork``, compare the radio starts and the
+packet events at the sink.
+
+.. code-block:: bash
+
+   results=$(mktemp -d)
+   for run in 0 1; do
+       ardora --release -u Cmdenv -c PointToPoint -r "$run" \
+           --result-dir="$results/$run" --cmdenv-express-mode=false \
+           '--cmdenv-log-prefix=[%t|%d] ' > "$results/$run.log"
+       grep -E 'backoff period set|Transmission started:|Event.*UdpBasicAppData.*sink.app' "$results/$run.log"
+   done
+
+In run 0 the sensor transmits at 1 s and the sink receives at
+2.280 s. In run 1 the MAC draws a random backoff of three 100 ms
+slots even though no other host is sending. The frame starts at
+1.300 s and arrives at 1.300 + 1.164 + 0.100 = **2.564 s**.
+The 300 ms wait outweighs the 16 ms saving. A different backoff
+draw could change the comparison.
+
+Check ``packetReceived:count`` at ``sink.app[0]``. Both runs record
+one packet. In these runs the ``endToEndDelay:histogram`` at the
+same sink has zero samples, so use the event times for this check.
 
 If you reduce the bit rate or increase the payload, check that
 ``mediumLimitCache.maxTransmissionDuration`` still covers the
@@ -265,7 +287,7 @@ preamble. The range is 300 m and sound speed is 1,500 m/s. When does
 its last bit arrive? The frame occupies 2.2 s and its propagation delay
 is 0.2 s. The last bit arrives at 4.4 s. This assumes a constant delay
 across the frame and no access wait. Next, compare light in
-:doc:`optical`.
+:doc:`Chapter 18 <optical>`.
 
 Which part of the link needs a closer look?
 -------------------------------------------

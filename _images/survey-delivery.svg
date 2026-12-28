@@ -1,35 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="259" viewBox="0 0 720 259" role="img" aria-labelledby="title description" font-family="Arial, sans-serif" fill="#103550">
-  <title id="title">Three readings on one survey</title>
-  <desc id="description">In eight seconds the optical link delivers the first and last 16-byte readings. The acoustic link also delivers the middle one.</desc>
-  <rect x="0" y="0" width="720" height="259" rx="16" fill="#f3f8fc"/>
-  <text x="28" y="39" text-anchor="start" font-size="23" fill="#103550" font-weight="700">Three readings of 16 bytes each</text>
-  <rect x="296" y="56" width="94" height="144" rx="10" fill="#ffecdb"/>
-  <text x="28" y="80" text-anchor="start" font-size="18" fill="#435f75" font-weight="700">Link</text>
-  <text x="229" y="80" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">1 s</text>
-  <text x="343" y="80" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">4 s</text>
-  <text x="457" y="80" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">7 s</text>
-  <text x="605" y="80" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">Delivered</text>
-  <path d="M28 93 L692 93" stroke="#bfd2df" stroke-width="2"/>
-  <path d="M523 59 L523 200" stroke="#bfd2df" stroke-width="2"/>
-  <text x="28" y="128" text-anchor="start" font-size="20" fill="#103550" font-weight="700">Optical</text>
-  <circle cx="229" cy="121" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M222 121 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M334 112 l18 18 M352 112 l-18 18" stroke="#a54417" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="457" cy="121" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M450 121 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="605" y="128" text-anchor="middle" font-size="22" fill="#103550" font-weight="700">32 B</text>
-  <text x="28" y="180" text-anchor="start" font-size="20" fill="#103550" font-weight="700">Acoustic</text>
-  <circle cx="229" cy="173" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M222 173 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="343" cy="173" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M336 173 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="457" cy="173" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M450 173 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="605" y="180" text-anchor="middle" font-size="22" fill="#103550" font-weight="700">48 B</text>
-  <path d="M28 207 L692 207" stroke="#bfd2df" stroke-width="2"/>
-  <circle cx="206" cy="233" r="14" fill="#00746d" stroke="#00746d" stroke-width="3"/>
-  <path d="M199 233 l5 5 9 -10" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="233" y="239" text-anchor="start" font-size="18" fill="#435f75">Received</text>
-  <path d="M399 224 l18 18 M417 224 l-18 18" stroke="#a54417" stroke-width="5" stroke-linecap="round"/>
-  <text x="432" y="239" text-anchor="start" font-size="18" fill="#435f75">Missed</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="295" viewBox="0 0 840 295" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Which survey readings reach the logger?</title>
+<desc id="description">The optical run delivers the readings sent at 1 and 7 s for 32 bytes. The acoustic run also delivers the reading sent at 4 s for a total of 48 bytes.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="293.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Which survey readings reach the logger?</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">The vehicle sends three 16-byte readings in each eight-second run. The columns show when each reading was sent.</text>
+<rect x="24" y="74" width="792" height="199" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)" />
+<rect x="326" y="85" width="110" height="135" rx="8" fill="#fff2dc" />
+<path d="M43 120H797M43 221H797M596 86V221" fill="none" stroke="#cbdce6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="58" y="108" fill="#4b6b82" font-size="14" font-weight="700">Link</text>
+<text x="236" y="108" fill="#4b6b82" font-size="14" font-weight="700" text-anchor="middle">1 s</text>
+<text x="381" y="108" fill="#ad501d" font-size="14" font-weight="700" text-anchor="middle">4 s</text>
+<text x="526" y="108" fill="#4b6b82" font-size="14" font-weight="700" text-anchor="middle">7 s</text>
+<text x="695" y="108" fill="#4b6b82" font-size="14" font-weight="700" text-anchor="middle">Delivered</text>
+<rect x="45" y="133" width="5" height="24" rx="2" fill="url(#mm-accent-blue)" />
+<text x="60" y="150" fill="#204a91" font-size="15" font-weight="700">Optical</text>
+<circle cx="236" cy="145" r="14" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M229.7 145l4.48 4.48 8.4 -9.52" fill="none" stroke="#ffffff" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M373 137l16 16M389 137l-16 16" fill="none" stroke="#ad501d" stroke-width="3.68" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="526" cy="145" r="14" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M519.7 145l4.48 4.48 8.4 -9.52" fill="none" stroke="#ffffff" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+<text x="695" y="151" fill="#103550" font-size="17" font-weight="700" text-anchor="middle">32 B</text>
+<rect x="45" y="183" width="5" height="24" rx="2" fill="url(#mm-accent-teal)" />
+<text x="60" y="200" fill="#00776f" font-size="15" font-weight="700">Acoustic</text>
+<circle cx="236" cy="195" r="14" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M229.7 195l4.48 4.48 8.4 -9.52" fill="none" stroke="#ffffff" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="381" cy="195" r="14" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M374.7 195l4.48 4.48 8.4 -9.52" fill="none" stroke="#ffffff" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="526" cy="195" r="14" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M519.7 195l4.48 4.48 8.4 -9.52" fill="none" stroke="#ffffff" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+<text x="695" y="201" fill="#103550" font-size="17" font-weight="700" text-anchor="middle">48 B</text>
+<circle cx="298" cy="247" r="10" fill="url(#mm-accent-teal)" stroke="#00776f" stroke-width="1" />
+<path d="M293.5 247l3.2 3.2 6 -6.8" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="318" y="252" fill="#103550" font-size="13" font-weight="700">Received</text>
+<path d="M458 241l12 12M470 241l-12 12" fill="none" stroke="#ad501d" stroke-width="2.7600000000000002" stroke-linecap="round" stroke-linejoin="round" />
+<text x="482" y="252" fill="#103550" font-size="13" font-weight="700">Missed</text>
 </svg>

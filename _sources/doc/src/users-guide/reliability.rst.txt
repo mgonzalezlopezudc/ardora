@@ -18,13 +18,18 @@ A source sends reading 7. The receiver decodes it and sends an
 acknowledgement, but the source misses the acknowledgement. On timeout the
 source sends reading 7 again. If the receiver recognizes the source and
 sequence number, it can count one unique reading and one duplicate. The
-retry was useful to the sender's confidence but did not add another reading.
+retry adds no new reading. It can still help the sender if the second
+acknowledgement gets through.
 Without a matching identifier, a receipt count can overstate delivery.
 
-If independent attempts succeed with probability 0.8, one initial attempt
-and one retry succeed with probability :math:`1-(1-0.8)^2=0.96`. This
-assumes the retry occurs and the two outcomes are independent. Shared
-interference, a persistent outage or a deadline can invalidate that model.
+Suppose each attempt delivers the reading with probability 0.8.
+If the first fails, the sender always has time for one retry. With
+independent outcomes, both attempts fail with probability
+0.2 × 0.2 = 0.04. The probability of **delivery** is therefore
+**0.96**. The probability that the sender receives confirmation
+also depends on the return link. Shared interference, a persistent
+outage or a deadline can invalidate the independent retry calculation.
+
 Waiting for an acknowledgement also requires a timeout long enough to cover
 both propagation directions, frame durations and processing or access waits.
 A premature timeout can generate a retry while the original reply is still
@@ -43,13 +48,18 @@ Test a timeout against propagation
 ----------------------------------
 
 The :doc:`routing experiment </showcases/underwaterrouting/doc/index>`
-compares route discovery with acoustic and default timing. Route discovery
-uses control frames before unicast data. In the supplied case a 200 ms
-per-hop estimate produces four control frames, whereas a 40 ms default
-causes a retry before the first reply arrives and produces six. Both deliver
-three readings with the same 0.343 s mean delay. The premature control
-retry adds 89 ms of total transmit time. The control timeout is a route
-setup example, not a measurement of data retransmission energy.
+uses Ad hoc On-Demand Distance Vector (AODV) routing. A route request
+crosses two acoustic hops to the sink. A route reply crosses two hops
+back. That accounts for four control frames before the first unicast
+reading can leave. Here the retry is a second route request. The
+data packet stays queued during discovery.
+
+How long will the source wait? INET starts with a hop limit
+(``ttlStart``) of 2 and adds a margin (``timeoutBuffer``) of 2.
+It doubles the sum to allow for the return trip, then multiplies
+by the estimated time per hop, ``nodeTraversalTime``. With the
+default estimate, the first timeout is **2 × (2 + 2) × 40 ms =
+320 ms**. Raising the estimate to 200 ms gives the reply **1.6 s**.
 
 Run from ``showcases/underwaterrouting`` with AODV enabled.
 
@@ -57,12 +67,23 @@ Run from ``showcases/underwaterrouting`` with AODV enabled.
 
    results=$(mktemp -d)
    for config in AodvAcoustic AodvDefaultTimers AodvVoid; do
-       ardora --release -u Cmdenv -f aodv.ini -c "$config" -r 0 --result-dir="$results" || exit 1
+       ardora --release -u Cmdenv -f aodv.ini -c "$config" -r 0 \
+           --cmdenv-express-mode=false --result-dir="$results" >"$results/$config.log" || exit 1
    done
    python3 summarize.py --aodv "$results"
+   grep -E '^\*\* Event.*(WaitForRrep|on aodv::Rrep ).*source\.aodv' "$results/AodvDefaultTimers.log"
 
-Compare control frames, unique deliveries and total transmit time. The void
-control tests a missing route. If results differ, check that AODV support is
+With the default 40 ms estimate, discovery starts at 1 s and the
+source's timer expires at **1.320 s**. By then the relay has the
+reply, but the source receives it only at **1.434 s**. The second
+request and the relay's answer bring the total to six control frames.
+With a 200 ms estimate the source waits long enough and sends no
+retry. Both runs deliver three readings with a mean delay of 0.343 s.
+The retry costs 89 ms of extra airtime across the network. To convert
+that time to energy we would need the power in each radio state.
+
+In ``AodvVoid``, the relay moves out of range. Four control frames
+go out but no data frame leaves the source. If results differ, check that AODV support is
 enabled and inspect the request and reply timestamps. Delivery alone cannot
 identify an unnecessary retry.
 
@@ -87,7 +108,7 @@ Exercises and sources
 Part IV practical work — Find the first extra transmission
 ----------------------------------------------------------
 
-Return to :doc:`scheduled-access`. Draw the four departures for
+Return to :doc:`Chapter 23 <scheduled-access>`. Draw the four departures for
 ``Slots`` and ``Assigned`` in the first phase. Compare two and four
 deliveries. Now run the contention portion of :doc:`Lab 2
 </tutorials/maritime/doc/labs>`. All three instruments have data
@@ -102,5 +123,5 @@ depth-based routing six for the same three unique deliveries. In
 your report separate waiting to access a medium from deciding whether
 a second copy needs to travel at all.
 
-Save the moving relay for :doc:`ch-underwater`. How does a vehicle
+Save the moving relay for :doc:`Chapter 29 <ch-underwater>`. How does a vehicle
 obtain the position that a forwarding rule assumes it knows?

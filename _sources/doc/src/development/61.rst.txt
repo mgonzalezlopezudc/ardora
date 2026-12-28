@@ -58,25 +58,29 @@ Try the baseline from ``examples/acousticnetwork`` after activating ARDORA.
 
 .. code-block:: sh
 
-   ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha
+   results=$(mktemp -d); echo "$results"
+   ardora --release -u Cmdenv -f omnetpp.ini -c SlottedAloha -r 0 \
+       --result-dir="$results/near"
 
 The radio should start at 2 s and finish at 2.996 s. Repeat the
 run at twice the distance, keeping the application start at 1 s.
-Use a fresh results directory to keep the two traces separate.
+Keep the same shell so the two traces share a parent directory.
 
 .. code-block:: sh
 
-   results=$(mktemp -d); echo "$results"
-   ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha -r 0 \
-       '--*.sink.mobility.initialX=300m' --result-dir="$results"
+   ardora --release -u Cmdenv -f omnetpp.ini -c SlottedAloha -r 0 \
+       '--*.sink.mobility.initialX=300m' --result-dir="$results/far"
 
 The slot and frame length stay the same. Predict the last-bit
-arrival for the longer path before looking at the sink.
+arrival for the longer path before looking at the sink. In each
+``.vec`` file, compare the sensor radio's ``transmissionState``
+vector (state 2 marks transmission) with the time of the sink
+application's ``packetReceived`` sample.
 
 Compare the alternate slot policy
 ---------------------------------
 
-The downloadable run in :doc:`64` moves creation to 3 s and keeps the epoch
+The downloadable run in :doc:`Chapter 64 <64>` moves creation to 3 s and keeps the epoch
 at 2 s. The next ordinary boundary is 4 s. The extension selects only even
 slot indices, counted from index zero at 2 s, so its next eligible boundary
 is 6 s. The sender transmits until 6.996 s, and the nominal last-bit arrival
@@ -95,9 +99,12 @@ When tracing, distinguish an event's scheduled timestamp from wall-clock
 execution time. At 3 s, packet creation and protocol processing can involve
 several events at the same simulation time. A timer at 6 s may also coincide
 with a radio state change. Inspect event ordering and scheduling priorities
-before assuming a particular same-time transition. The slotted base gives its
-access timer a scheduling priority and remembers the last slot. Its actual
-implementation, rather than a hand-drawn timeline, defines the boundary.
+before assuming a particular same-time transition. The slotted MAC sets
+its access timer's
+scheduling priority to +1. Ordinary priority-zero events at the
+same time run first. A packet ready exactly at a boundary can use
+that slot if the MAC has yet to try it. In :doc:`Chapter 70 <70>` this is how
+A's second report can be created and transmitted at 6 s.
 
 Exercise answer
 ---------------

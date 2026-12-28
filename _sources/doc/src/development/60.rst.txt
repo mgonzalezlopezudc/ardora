@@ -12,8 +12,8 @@ application, hold the packet at the interface or make sound travel
 more slowly. The receiver might see the same arrival time in all
 three experiments. Which change would actually test an access rule?
 
-In Part IX we will trace one packet, change the rule in :doc:`64`
-and test it with two senders in :doc:`70`. The other chapters
+In Part IX we will trace one packet, change the rule in :doc:`Chapter 64 <64>`
+and test it with two senders in :doc:`Chapter 70 <70>`. The other chapters
 examine decisions on either side of the access rule. Use them to
 decide which parts of the model to leave alone.
 
@@ -30,10 +30,14 @@ configuration and its NED type before choosing a C++ class. A type name in an
 INI file selects a model, and a default in one compound module may be
 overridden by another.
 
-A report in ``examples/acousticnetwork/PointToPoint.ned`` travels from
-``UdpBasicApp`` through IPv4 and ``wlan[0]`` to a shared
-``AcousticRadioMedium``. The sink runs ``UdpSink``. The interface contains a
-queue, MAC and generic radio. The medium computes propagation and reception.
+Open ``examples/acousticnetwork/PointToPoint.ned`` to find the
+sensor, sink and shared ``AcousticRadioMedium``. The ``SlottedAloha``
+configuration in ``omnetpp.ini`` inherits its applications from
+``PointToPointTopology`` and selects the slotted interface.
+Follow the report from ``UdpBasicApp`` through UDP and IPv4 to
+``wlan[0]``. Its queue, MAC and radio determine when the signal
+leaves. The medium and receiver determine whether the sink can
+pass the packet up to ``UdpSink``.
 
 Which module should change?
 ---------------------------
@@ -45,10 +49,10 @@ at 2 s, slot 2 at 6 s, and so on. The index matters because
 **every** start time in this example is an even number of seconds.
 
 * If the report is ready at 1 s, both policies start at 2 s.
-  This is the original ``SlottedAloha`` run in :doc:`61`.
+  This is the original ``SlottedAloha`` run in :doc:`Chapter 61 <61>`.
 * If the report is ready at 3 s, ALOHA can use slot 1 at 4 s.
   Our policy waits for slot 2 at 6 s. This is the comparison in
-  :doc:`64`. It reveals a difference the first run cannot show.
+  :doc:`Chapter 64 <64>`. It reveals a difference the first run cannot show.
 
 In the second run, the application still produces just one report at 3 s.
 The sound still travels 150 m in 0.1 s. Which module can keep the

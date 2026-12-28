@@ -11,14 +11,14 @@ may wait until a vehicle enters range, or a gateway may become available only
 when the vehicle surfaces. Model the mission and the communication protocol
 as separate state machines connected by explicit events.
 
-``UnderwaterMissionMobility.ned`` describes a prevalidated approach, sampling
-dwell and departure. Its configured start, sample and completed or timed-out
-endpoints are in the same local Cartesian frame. It emits a phase change and a
-sample request and accepts an ``UnderwaterSampleCompletion`` on a direct input.
-The completion and timeout branches are both part of the model. A request ID
-is local to the module. Do not assume it is a globally unique observation ID.
-Read the implementation before adding a new mission phase, particularly its
-timer cancellation and handling of late completion.
+In :ned:`UnderwaterMissionMobility` the vehicle approaches a
+sampling site, waits for a measurement and departs. A completed
+sample and a timeout can send it to different destinations.
+The vehicle emits a sample request when it starts waiting. A
+sensor answers with an ``UnderwaterSampleCompletion`` message on
+``sampleCompletedIn``. Each vehicle issues at most one request,
+with ID 1. Include the vehicle identity when matching requests
+across a fleet.
 
 Work an example
 ---------------
@@ -34,47 +34,11 @@ It waits there for up to 20 s. This stationary interval is the
 Predict the departure time and the branch taken in each trial.
 Why would a log of departure times alone be insufficient?
 
-For the access exercise, hold the radio and traffic parameters fixed while
-moving the receiving vehicle. Record position and mission phase alongside
-packet attempts and arrivals. The propagation model may sample positions at
-particular event times, so a continuous trajectory does not imply continuous
-recalculation of an in-flight packet's path. Verify the selected model's
-sampling rule before attributing an outcome to movement.
-
-Extend the mission with a new action only after specifying its duration,
-completion event, timeout and behavior on stop and restart. Test early, late,
-duplicate and wrong-ID completions as well as a nominal completion. Separate
-mission failure from communication failure in the reported results.
-
-Connect control, motion and radio timing
-----------------------------------------
-
-An action completion is an event, not an instantaneous physical explanation.
-A sensor module may model sampling time, success and measurement contents
-separately from the vehicle's motion. The mission component then needs only a
-well-defined completion message and a rule for waiting or timing out. Keep
-that interface narrow enough to substitute a controlled test responder for a
-full sensing model.
-
-The access extension illustrates why the distinction matters. Suppose a
-report is produced at 3 s during an approach. The even-slot policy waits
-until 6 s, independently of whether a later mission event starts a new leg.
-The radio's chosen propagation model determines which endpoint positions it
-samples. If a vehicle moves between packet creation, transmission and arrival,
-these three times can correspond to three different positions. Record enough
-information to tell which was actually used.
-
-For a deterministic test, give the vehicle known endpoints and durations,
-then place a completion at a known time inside the dwell. Assert the resulting
-phase and position at the start and end of each leg. Run the same setup with
-no completion to exercise timeout. Add a completion at the exact timeout and
-inspect the implementation's event priority before deciding the expected
-winner. A test that accepts either branch would hide an ordering regression.
-
 Exercise answer
 ---------------
 
-A valid completion after five seconds ends the dwell at 65 s.
+A valid completion after five seconds sets ``sampleCompleted`` and
+moves the phase timer to 65 s. The timer then ends the dwell.
 Without it, the timeout ends the dwell at 80 s. At exactly 80 s
 the order matters. In ``UnderwaterMissionMobility.cc`` the phase
 timer has scheduling priority +1. An ordinary priority-zero
@@ -83,3 +47,31 @@ the matching request ID during the dwell it selects the completed
 branch. A mismatched ID cannot do so. Check the selected endpoint
 as well as the timestamp, because at equality both branches can
 begin at the same time.
+
+Try one more boundary. Stop the vehicle at 64 s. The lifecycle
+handler calls ``park()``, cancels the phase timer and keeps the
+vehicle at the sampling site. A completion at 65 s then finds
+the vehicle parked. Starting the module again does not restart
+the mission.
+
+
+Connect motion to radio timing
+------------------------------
+
+Suppose the vehicle approaches the site at 1.5 m/s in a straight
+line. A report is ready at 3 s. Under the even-slot policy in
+:doc:`Chapter 64 <64>`, the radio starts at 6 s. The vehicle has
+already moved **4.5 m** since it took the reading. Does that
+shorten the acoustic path by 4.5 m?
+
+Only if the vehicle moves directly towards a fixed receiver.
+For a crossing track, calculate the distance between the endpoints
+at each event. Record position and mission phase at sampling,
+transmission and arrival. Check which positions the propagation
+model actually uses before attributing a delay change to motion.
+
+When adding a mission action, test it first with a responder that
+returns a completion at a known time. Repeat with no reply, a late
+reply and a wrong request ID. Check the destination and departure
+time in every case. Once these work, substitute the sensor model
+and investigate communication failures separately.

@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="286" viewBox="0 0 800 286" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" width="860" height="394" viewBox="0 0 860 394">
 <title>Bundle lifetime and contacts</title>
+<desc>Compare each lifetime with the opening of the last hop.</desc>
 <defs id="mm-theme-defs">
 <linearGradient id="flt-relay-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0%" stop-color="#c6d8e8"/>
@@ -85,9 +86,14 @@
     <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
   </filter>
 </defs>
+<rect x="1" y="1" width="858" height="392" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Will the bundle survive the wait?</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare each lifetime with the opening of the last hop.</text>
+<rect x="22" y="74" width="816" height="302" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
 <defs>
 <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#def6f6"/><stop offset="1" stop-color="#95c6d9"/></linearGradient></defs>
-<rect x="0" y="0" width="800" height="286" rx="12" fill="#f5f9fb"/>
+
 <rect x="248" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
 <text x="298" y="40" fill="#00776f" text-anchor="middle" font-weight="700" font-size="13">First hop</text>
 <rect x="648" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
@@ -173,4 +179,5 @@
   <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
 </g>
 </defs>
+</g>
 </svg>

@@ -1,5 +1,12 @@
 var NAVTREEINDEX13 =
 {
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html":[2,0,0,7,1],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#a02359d8e85aa4ec8879bb542c1802dea":[1,0,0,8,3,0],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#a02359d8e85aa4ec8879bb542c1802dea":[2,0,0,7,1,0],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#a839196cc1eb242d83b0403ae304b3c0a":[1,0,0,8,3,1],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#a839196cc1eb242d83b0403ae304b3c0a":[2,0,0,7,1,1],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#ac5a5da29f784b9254680a4c7d612728e":[1,0,0,8,3,2],
+"classinet_1_1maritimeradio_1_1CoastalReceiver.html#ac5a5da29f784b9254680a4c7d612728e":[2,0,0,7,1,2],
 "classinet_1_1maritimeradio_1_1CoastalReceiver.html#ae40986b596eb950a6d82777aa4788d65":[1,0,0,8,3,3],
 "classinet_1_1maritimeradio_1_1CoastalReceiver.html#ae40986b596eb950a6d82777aa4788d65":[2,0,0,7,1,3],
 "classinet_1_1maritimeradio_1_1NavdatReception.html":[1,0,0,8,5],
@@ -242,12 +249,5 @@ var NAVTREEINDEX13 =
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a4d79a724adb1e243447ea232aba10111":[2,0,0,1,15,8],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a5f1e1eecd7c38db18b08c22843fc56bb":[1,0,0,1,18,18],
 "classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a5f1e1eecd7c38db18b08c22843fc56bb":[2,0,0,1,15,18],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a664f50188b2df6cc2161f5b7a0ddb221":[1,0,0,1,18,4],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a664f50188b2df6cc2161f5b7a0ddb221":[2,0,0,1,15,4],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a6f12edae4a32a10fafbb9387d181ba50":[1,0,0,1,18,6],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a6f12edae4a32a10fafbb9387d181ba50":[2,0,0,1,15,6],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7":[1,0,0,1,18,17],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7":[2,0,0,1,15,17],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a93e0e51cbc4af88b1c51ce01f6c913f8":[1,0,0,1,18,3],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a93e0e51cbc4af88b1c51ce01f6c913f8":[2,0,0,1,15,3]
+"classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a664f50188b2df6cc2161f5b7a0ddb221":[1,0,0,1,18,4]
 };

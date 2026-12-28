@@ -92,8 +92,9 @@ To implement a protocol, revisit :doc:`access timing
 <users-guide/scheduled-access>` and :doc:`experimental controls
 <users-guide/controlled-experiments>`. Start at :doc:`the module
 boundary <development/60>`. Change one decision in :doc:`the access
-exercise <development/64>`, follow the consequences into the gateway,
-then :doc:`test the implementation <development/69>`. Finish with
+exercise <development/64>` and :doc:`test the implementation
+<development/69>`. For a separate exercise, :doc:`trace a reading
+through a gateway <development/67>`. Finish with
 a :doc:`reproducible contribution <development/70>` that another
 reader can challenge.
 

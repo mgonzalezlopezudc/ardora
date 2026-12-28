@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -708,8 +713,8 @@ transmission opportunity and wait until 6 s. We could delay the
 application, hold the packet at the interface or make sound travel
 more slowly. The receiver might see the same arrival time in all
 three experiments. Which change would actually test an access rule?</p>
-<p>In Part IX we will trace one packet, change the rule in <a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>
-and test it with two senders in <a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a>. The other chapters
+<p>In Part IX we will trace one packet, change the rule in <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>
+and test it with two senders in <a class="reference internal" href="70.html"><span class="doc">Chapter 70</span></a>. The other chapters
 examine decisions on either side of the access rule. Use them to
 decide which parts of the model to leave alone.</p>
 <section id="a-map-for-a-contributor">
@@ -723,10 +728,14 @@ ARDORA adds maritime models around those contracts. Read the selected
 configuration and its NED type before choosing a C++ class. A type name in an
 INI file selects a model, and a default in one compound module may be
 overridden by another.</p>
-<p>A report in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork/PointToPoint.ned</span></code> travels from
-<code class="docutils literal notranslate"><span class="pre">UdpBasicApp</span></code> through IPv4 and <code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code> to a shared
-<code class="docutils literal notranslate"><span class="pre">AcousticRadioMedium</span></code>. The sink runs <code class="docutils literal notranslate"><span class="pre">UdpSink</span></code>. The interface contains a
-queue, MAC and generic radio. The medium computes propagation and reception.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork/PointToPoint.ned</span></code> to find the
+sensor, sink and shared <code class="docutils literal notranslate"><span class="pre">AcousticRadioMedium</span></code>. The <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code>
+configuration in <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code> inherits its applications from
+<code class="docutils literal notranslate"><span class="pre">PointToPointTopology</span></code> and selects the slotted interface.
+Follow the report from <code class="docutils literal notranslate"><span class="pre">UdpBasicApp</span></code> through UDP and IPv4 to
+<code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code>. Its queue, MAC and radio determine when the signal
+leaves. The medium and receiver determine whether the sink can
+pass the packet up to <code class="docutils literal notranslate"><span class="pre">UdpSink</span></code>.</p>
 </section>
 <section id="which-module-should-change">
 <h2>Which module should change?<a class="headerlink" href="#which-module-should-change" title="Link to this heading">¶</a></h2>
@@ -737,10 +746,10 @@ at 2 s, slot 2 at 6 s, and so on. The index matters because
 <strong>every</strong> start time in this example is an even number of seconds.</p>
 <ul class="simple">
 <li><p>If the report is ready at 1 s, both policies start at 2 s.
-This is the original <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> run in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a>.</p></li>
+This is the original <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> run in <a class="reference internal" href="61.html"><span class="doc">Chapter 61</span></a>.</p></li>
 <li><p>If the report is ready at 3 s, ALOHA can use slot 1 at 4 s.
 Our policy waits for slot 2 at 6 s. This is the comparison in
-<a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. It reveals a difference the first run cannot show.</p></li>
+<a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>. It reveals a difference the first run cannot show.</p></li>
 </ul>
 <p>In the second run, the application still produces just one report at 3 s.
 The sound still travels 150 m in 0.1 s. Which module can keep the
@@ -846,7 +855,7 @@ to find its parameters.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

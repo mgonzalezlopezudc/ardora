@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="717" viewBox="0 0 840 717" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Fleet load and shore tracking</title>
+<desc id="description">Increasing the fleet from 101 to 501 vessels lowers mean shore delivery from 54.8% to 8.9%, raises mean information age from 11.7 to 33.4 seconds and reduces freshness and tracker awareness.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="715.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Fleet load and shore tracking</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">Follow each colour between the two compact fleets. Each mean gives equal weight to all five seeds.</text>
+<use href="#ardora-coaststation" x="754.5" y="10.5" width="49" height="49"/>
+<rect x="24" y="76" width="792" height="38" fill="#ffffff" rx="8" stroke="#d0e1ec"/>
+<path d="M57 95h30" fill="none" stroke="#2856a1" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="72" cy="95" r="4.7" fill="#2856a1" stroke="white" stroke-width="1.5"/>
+<text x="95" y="100" fill="#103550" font-size="13" font-weight="700">Seed 0</text>
+<path d="M208 95h30" fill="none" stroke="#00776f" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="223" cy="95" r="4.7" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="246" y="100" fill="#103550" font-size="13" font-weight="700">Seed 1</text>
+<path d="M359 95h30" fill="none" stroke="#ce710e" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="374" cy="95" r="4.7" fill="#ce710e" stroke="white" stroke-width="1.5"/>
+<text x="397" y="100" fill="#103550" font-size="13" font-weight="700">Seed 2</text>
+<path d="M510 95h30" fill="none" stroke="#6d4c9e" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="525" cy="95" r="4.7" fill="#6d4c9e" stroke="white" stroke-width="1.5"/>
+<text x="548" y="100" fill="#103550" font-size="13" font-weight="700">Seed 3</text>
+<path d="M661 95h30" fill="none" stroke="#bd2b54" stroke-width="2.1" stroke-linejoin="round"/>
+<circle cx="676" cy="95" r="4.7" fill="#bd2b54" stroke="white" stroke-width="1.5"/>
+<text x="699" y="100" fill="#103550" font-size="13" font-weight="700">Seed 4</text>
+
+<!-- Source: load rows of comparison-results.csv in the order specified by paired_plot in plot-comparisons.py. -->
+
+<g id="delivery_pct">
+<rect x="24" y="128" width="388" height="281" fill="#ffffff" rx="10" stroke="#2856a1" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="25" y="129" width="386" height="33" fill="url(#mm-card-blue)" rx="9"/>
+<rect x="25" y="149" width="386" height="13" fill="url(#mm-card-blue)"/>
+<text x="218" y="150" fill="#2856a1" font-size="13.5" font-weight="700" text-anchor="middle">Shore delivery</text>
+<path d="M74 336.0H393" fill="none" stroke="#93aec0" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="340.0" fill="#4b6b82" font-size="12" text-anchor="end">0%</text>
+<path d="M74 310.3333H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="314.3333" fill="#4b6b82" font-size="12" text-anchor="end">10%</text>
+<path d="M74 284.6667H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="288.6667" fill="#4b6b82" font-size="12" text-anchor="end">20%</text>
+<path d="M74 259.0H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="263.0" fill="#4b6b82" font-size="12" text-anchor="end">30%</text>
+<path d="M74 233.3333H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="237.3333" fill="#4b6b82" font-size="12" text-anchor="end">40%</text>
+<path d="M74 207.6667H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="211.6667" fill="#4b6b82" font-size="12" text-anchor="end">50%</text>
+<path d="M74 182.0H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="186.0" fill="#4b6b82" font-size="12" text-anchor="end">60%</text>
+<path d="M124 182V336" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M342 182V336" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+
+<!-- The horizontal offsets separate the five matched seeds within each category. Vertical positions encode the recorded values. -->
+<path d="M106 198.192394L324 313.025318" fill="none" stroke="#2856a1" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M115 200.277996L333 313.59905" fill="none" stroke="#00776f" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M124 191.858528L342 312.679852" fill="none" stroke="#ce710e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M133 193.695474L351 313.604119" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M142 192.847906L360 312.450202" fill="none" stroke="#bd2b54" stroke-width="1.9" stroke-linejoin="round"/>
+<circle cx="106" cy="198.192394" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 101 vessels · 53.691275%</title></circle>
+<circle cx="324" cy="313.025318" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 501 vessels · 8.951175%</title></circle>
+<circle cx="115" cy="200.277996" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 101 vessels · 52.878703%</title></circle>
+<circle cx="333" cy="313.59905" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 501 vessels · 8.727643%</title></circle>
+<circle cx="124" cy="191.858528" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 101 vessels · 56.159015%</title></circle>
+<circle cx="342" cy="312.679852" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 501 vessels · 9.085772%</title></circle>
+<circle cx="133" cy="193.695474" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 101 vessels · 55.443322%</title></circle>
+<circle cx="351" cy="313.604119" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 501 vessels · 8.725668%</title></circle>
+<circle cx="142" cy="192.847906" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 101 vessels · 55.773543%</title></circle>
+<circle cx="360" cy="312.450202" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 501 vessels · 9.175246%</title></circle>
+<rect x="36" y="368" width="364" height="29" fill="#f1f7fa" rx="5"/>
+<text x="43" y="387" fill="#4b6b82" font-size="12.5" font-weight="700">Mean</text>
+<text x="124" y="357" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">101 vessels</text>
+<text x="124" y="388" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">54.8%</text>
+<text x="342" y="357" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">501 vessels</text>
+<text x="342" y="388" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">8.9%</text>
+</g>
+
+<g id="mean_aoi_s">
+<rect x="428" y="128" width="388" height="281" fill="#ffffff" rx="10" stroke="#d98218" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="429" y="129" width="386" height="33" fill="#fff7ea" rx="9"/>
+<rect x="429" y="149" width="386" height="13" fill="#fff7ea"/>
+<text x="622" y="150" fill="#ad501d" font-size="13.5" font-weight="700" text-anchor="middle">Mean age of information</text>
+<path d="M478 336.0H797" fill="none" stroke="#93aec0" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="340.0" fill="#4b6b82" font-size="12" text-anchor="end">0 s</text>
+<path d="M478 297.5H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="301.5" fill="#4b6b82" font-size="12" text-anchor="end">10 s</text>
+<path d="M478 259.0H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="263.0" fill="#4b6b82" font-size="12" text-anchor="end">20 s</text>
+<path d="M478 220.5H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="224.5" fill="#4b6b82" font-size="12" text-anchor="end">30 s</text>
+<path d="M478 182.0H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="186.0" fill="#4b6b82" font-size="12" text-anchor="end">40 s</text>
+<path d="M528 182V336" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M746 182V336" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+
+<!-- The horizontal offsets separate the five matched seeds within each category. Vertical positions encode the recorded values. -->
+<path d="M510 288.658675L728 205.817444" fill="none" stroke="#2856a1" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M519 289.295173L737 206.532215" fill="none" stroke="#00776f" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M528 293.995472L746 204.109676" fill="none" stroke="#ce710e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M537 290.967813L755 209.527007" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M546 291.987678L764 210.509955" fill="none" stroke="#bd2b54" stroke-width="1.9" stroke-linejoin="round"/>
+<circle cx="510" cy="288.658675" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 101 vessels · 12.296448 s</title></circle>
+<circle cx="728" cy="205.817444" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 501 vessels · 33.813651 s</title></circle>
+<circle cx="519" cy="289.295173" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 101 vessels · 12.131124 s</title></circle>
+<circle cx="737" cy="206.532215" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 501 vessels · 33.627996 s</title></circle>
+<circle cx="528" cy="293.995472" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 101 vessels · 10.910267 s</title></circle>
+<circle cx="746" cy="204.109676" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 501 vessels · 34.257227 s</title></circle>
+<circle cx="537" cy="290.967813" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 101 vessels · 11.696672 s</title></circle>
+<circle cx="755" cy="209.527007" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 501 vessels · 32.850128 s</title></circle>
+<circle cx="546" cy="291.987678" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 101 vessels · 11.431772 s</title></circle>
+<circle cx="764" cy="210.509955" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 501 vessels · 32.594817 s</title></circle>
+<rect x="440" y="368" width="364" height="29" fill="#f1f7fa" rx="5"/>
+<text x="447" y="387" fill="#4b6b82" font-size="12.5" font-weight="700">Mean</text>
+<text x="528" y="357" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">101 vessels</text>
+<text x="528" y="388" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">11.7 s</text>
+<text x="746" y="357" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">501 vessels</text>
+<text x="746" y="388" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">33.4 s</text>
+</g>
+
+<g id="true_freshness_pct">
+<rect x="24" y="425" width="388" height="281" fill="#ffffff" rx="10" stroke="#00776f" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="25" y="426" width="386" height="33" fill="url(#mm-card-teal)" rx="9"/>
+<rect x="25" y="446" width="386" height="13" fill="url(#mm-card-teal)"/>
+<text x="218" y="447" fill="#00776f" font-size="13.5" font-weight="700" text-anchor="middle">True-information freshness</text>
+<path d="M74 633.0H393" fill="none" stroke="#93aec0" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="637.0" fill="#4b6b82" font-size="12" text-anchor="end">0%</text>
+<path d="M74 602.2H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="606.2" fill="#4b6b82" font-size="12" text-anchor="end">20%</text>
+<path d="M74 571.4H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="575.4" fill="#4b6b82" font-size="12" text-anchor="end">40%</text>
+<path d="M74 540.6H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="544.6" fill="#4b6b82" font-size="12" text-anchor="end">60%</text>
+<path d="M74 509.8H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="513.8" fill="#4b6b82" font-size="12" text-anchor="end">80%</text>
+<path d="M74 479.0H393" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="483.0" fill="#4b6b82" font-size="12" text-anchor="end">100%</text>
+<path d="M124 479V633" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M342 479V633" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+
+<!-- The horizontal offsets separate the five matched seeds within each category. Vertical positions encode the recorded values. -->
+<path d="M106 512.429051L324 606.43893" fill="none" stroke="#2856a1" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M115 512.50367L333 606.335367" fill="none" stroke="#00776f" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M124 507.761725L342 605.074924" fill="none" stroke="#ce710e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M133 509.260533L351 606.736695" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M142 510.771085L360 605.583052" fill="none" stroke="#bd2b54" stroke-width="1.9" stroke-linejoin="round"/>
+<circle cx="106" cy="512.429051" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 101 vessels · 78.292824%</title></circle>
+<circle cx="324" cy="606.43893" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 501 vessels · 17.247448%</title></circle>
+<circle cx="115" cy="512.50367" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 101 vessels · 78.244370%</title></circle>
+<circle cx="333" cy="606.335367" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 501 vessels · 17.314697%</title></circle>
+<circle cx="124" cy="507.761725" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 101 vessels · 81.323555%</title></circle>
+<circle cx="342" cy="605.074924" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 501 vessels · 18.133166%</title></circle>
+<circle cx="133" cy="509.260533" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 101 vessels · 80.350303%</title></circle>
+<circle cx="351" cy="606.736695" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 501 vessels · 17.054094%</title></circle>
+<circle cx="142" cy="510.771085" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 101 vessels · 79.369425%</title></circle>
+<circle cx="360" cy="605.583052" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 501 vessels · 17.803213%</title></circle>
+<rect x="36" y="665" width="364" height="29" fill="#f1f7fa" rx="5"/>
+<text x="43" y="684" fill="#4b6b82" font-size="12.5" font-weight="700">Mean</text>
+<text x="124" y="654" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">101 vessels</text>
+<text x="124" y="685" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">79.5%</text>
+<text x="342" y="654" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">501 vessels</text>
+<text x="342" y="685" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">17.5%</text>
+</g>
+
+<g id="awareness_pct">
+<rect x="428" y="425" width="388" height="281" fill="#ffffff" rx="10" stroke="#6d4c9e" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="429" y="426" width="386" height="33" fill="#f3eefb" rx="9"/>
+<rect x="429" y="446" width="386" height="13" fill="#f3eefb"/>
+<text x="622" y="447" fill="#6d4c9e" font-size="13.5" font-weight="700" text-anchor="middle">Tracker awareness</text>
+<path d="M478 633.0H797" fill="none" stroke="#93aec0" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="637.0" fill="#4b6b82" font-size="12" text-anchor="end">0%</text>
+<path d="M478 602.2H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="606.2" fill="#4b6b82" font-size="12" text-anchor="end">20%</text>
+<path d="M478 571.4H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="575.4" fill="#4b6b82" font-size="12" text-anchor="end">40%</text>
+<path d="M478 540.6H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="544.6" fill="#4b6b82" font-size="12" text-anchor="end">60%</text>
+<path d="M478 509.8H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="513.8" fill="#4b6b82" font-size="12" text-anchor="end">80%</text>
+<path d="M478 479.0H797" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="470" y="483.0" fill="#4b6b82" font-size="12" text-anchor="end">100%</text>
+<path d="M528 479V633" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M746 479V633" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/>
+
+<!-- The horizontal offsets separate the five matched seeds within each category. Vertical positions encode the recorded values. -->
+<path d="M510 512.791581L728 606.511637" fill="none" stroke="#2856a1" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M519 512.859727L737 606.415471" fill="none" stroke="#00776f" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M528 508.132141L746 605.177344" fill="none" stroke="#ce710e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M537 509.622821L755 606.83791" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M546 511.130538L764 605.680494" fill="none" stroke="#bd2b54" stroke-width="1.9" stroke-linejoin="round"/>
+<circle cx="510" cy="512.791581" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 101 vessels · 78.057415%</title></circle>
+<circle cx="728" cy="606.511637" r="4.6" fill="#2856a1" stroke="white" stroke-width="1.5"><title>Seed 0 · 501 vessels · 17.200236%</title></circle>
+<circle cx="519" cy="512.859727" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 101 vessels · 78.013164%</title></circle>
+<circle cx="737" cy="606.415471" r="4.6" fill="#00776f" stroke="white" stroke-width="1.5"><title>Seed 1 · 501 vessels · 17.262681%</title></circle>
+<circle cx="528" cy="508.132141" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 101 vessels · 81.083025%</title></circle>
+<circle cx="746" cy="605.177344" r="4.6" fill="#ce710e" stroke="white" stroke-width="1.5"><title>Seed 2 · 501 vessels · 18.066660%</title></circle>
+<circle cx="537" cy="509.622821" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 101 vessels · 80.115051%</title></circle>
+<circle cx="755" cy="606.83791" r="4.6" fill="#6d4c9e" stroke="white" stroke-width="1.5"><title>Seed 3 · 501 vessels · 16.988370%</title></circle>
+<circle cx="546" cy="511.130538" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 101 vessels · 79.136014%</title></circle>
+<circle cx="764" cy="605.680494" r="4.6" fill="#bd2b54" stroke="white" stroke-width="1.5"><title>Seed 4 · 501 vessels · 17.739939%</title></circle>
+<rect x="440" y="665" width="364" height="29" fill="#f1f7fa" rx="5"/>
+<text x="447" y="684" fill="#4b6b82" font-size="12.5" font-weight="700">Mean</text>
+<text x="528" y="654" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">101 vessels</text>
+<text x="528" y="685" fill="#6d4c9e" font-size="13" font-weight="700" text-anchor="middle">79.3%</text>
+<text x="746" y="654" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">501 vessels</text>
+<text x="746" y="685" fill="#6d4c9e" font-size="13" font-weight="700" text-anchor="middle">17.5%</text>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>

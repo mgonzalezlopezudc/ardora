@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,7 +708,7 @@
 <h1>58. Scaling from individual packets to large fleets<a class="headerlink" href="#scaling-from-individual-packets-to-large-fleets" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/fleet-scale.webp"><img alt="An underwater fleet passes over rows of instruments that extend into the blue distance." class="chapter-art" src="../../../_images/fleet-scale.webp" style="width: 100%;" />
 </a>
-<p>In <a class="reference internal" href="57.html"><span class="doc">57. Autonomous underwater observatories</span></a>, discarding older readings brought the first warning
+<p>In <a class="reference internal" href="57.html"><span class="doc">Chapter 57</span></a>, discarding older readings brought the first warning
 forward. Would that still help with sixteen times as many instruments?
 Count how many runs produce a timely warning and what fraction
 of the readings reach shore. One timely
@@ -746,18 +751,25 @@ Would an archive make the same choice?</p>
 </tbody>
 </table>
 </div>
-<p>A warning is a decision in one run. Delivery counts individual
-readings. At three stations an archive can gain about 41.7 percentage
-points of delivery without sacrificing a warning in these runs.
+<p>A run scores one warning if shore receives a new reading of at
+least 15 °C while it is younger than 45 s. Delivery divides the
+number of unique shore arrivals, including late ones, by the
+number of readings generated. At three stations an archive can gain about
+41.7 percentage points of delivery without sacrificing a warning in these runs.
 At twelve stations, favouring the archive can cost every warning.
-The start-time offsets vary by seed. Each pair shares the offered
-bytes and the ordered readings collected by the vehicle.</p>
+Why does delivery at three stations differ from <a class="reference internal" href="57.html"><span class="doc">Chapter 57</span></a>?
+There the start times were fixed. Here station 0 starts at 15 s
+plus a random offset of less than 38 ms. Each successive station
+adds 40 ms to the base time and draws its own offset. Both runs
+of a pair use the same schedule. They also match on the bytes sent
+and the order of the readings collected by the vehicle.</p>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/priority.svg"><img alt="At 48 stations in seed 0, the 35-second lifetime delivers two warm readings too late. Nine arrive on time with the 15-second lifetime." src="../../../_images/priority.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Follow the warm readings in one pair. Count the ones available
-when a decision is due. Then compare the complete delivery totals.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Both runs deliver 13 readings. With the longer lifetime the
+only two warm arrivals are already too old. With the shorter
+lifetime nine qualify, and the first triggers the warning.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="from-a-small-study-to-a-defensible-larger-model">
@@ -775,8 +787,8 @@ Save other seeds, traffic loads and contact patterns for a separate
 test. Compare warning deadlines, age, delivery and energy. Decide
 how much disagreement would change the recommendation before
 inspecting those results.</p>
-<p>There is a further complication in the packet study.</p>
-<p>The array spacing stays at 0.1 m while the number of sources grows.
+<p>In the packet study, the array spacing stays at 0.1 m as the
+number of sources grows.
 The distance from first to last station therefore changes from 0.2
 to 4.7 m as the workload grows from six to 96 reports. Compare the
 two policies <strong>within each size</strong>. A change across sizes cannot be
@@ -790,9 +802,10 @@ python3 showcases/autonomousobservatory/check.py --mode release --study --jobs 2
 </pre></div>
 </div>
 <p>Read <code class="docutils literal notranslate"><span class="pre">trials.csv</span></code> for each run and <code class="docutils literal notranslate"><span class="pre">comparison.csv</span></code> for the
-paired effects. In the delivery row at 48 stations the gain is
-0.00390625 as a fraction. The reported interval half-width is about
-0.01035. The interval includes zero even though all eight warning outcomes
+paired effects. Subtract delivery with 35 s from delivery with
+15 s in each pair. At 48 stations the mean gain is
+<strong>0.39 percentage points</strong> with a 95% interval of about −0.64 to +1.43 points.
+That interval includes zero even though all eight warning outcomes
 favour the shorter lifetime. See <code class="docutils literal notranslate"><span class="pre">audit/ocean/observatory.md</span></code> for
 the estimators and the <a class="reference internal" href="../researchers-guide/comparisons.html"><span class="doc">research guide</span></a> for the pairing method.</p>
 </section>
@@ -811,9 +824,13 @@ when temperature crosses 15 °C in either direction.</p></li>
 <li><p><strong>Resilient</strong> adds reassignment of an unavailable vehicle’s work
 and alternative buoy and satellite paths.</p></li>
 </ul>
-<p>Each of eight simulated deployments includes 30 events. Count
-detections over all 240 events. The last two columns give means
-over the eight deployments.</p>
+<p>Here a detection needs a shore reading at or above 15 °C and
+younger than <strong>three hours</strong>. Count at most one detection per day
+of acquisition. Each of eight deployments has 30 daily events,
+giving 240 chances per policy. For each deployment, compute the root mean
+square temperature error across the map and the time until the
+first sensor runs out of charge. Average each measure over the
+eight deployments.</p>
 <div class="table-wrapper docutils container" id="id3">
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Eight simulated deployments with 30 events each</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
@@ -844,8 +861,8 @@ over the eight deployments.</p>
 </table>
 </div>
 <p>Recovery and failover add eight detections over adaptive sampling,
-one event per deployment on average. Yet the root mean square map
-error rises by 0.033 °C. Imagine an old warm reading arriving after
+one event per deployment on average. Yet the map error rises by 0.033 °C.
+Imagine an old warm reading arriving after
 the water has cooled. It can confirm an earlier event while degrading
 a display of current temperature. This mechanism is plausible. The
 means alone do not identify its contribution.</p>
@@ -861,11 +878,17 @@ establishes how often an instrument off A Coruña would warn in time.</p>
 <p>Propose a 24-station follow-up. Specify matched seeds, a primary
 warning deadline, a delivery metric, and a resource metric. How would you
 separate a queue policy effect from increased acoustic contention?</p>
-<p><strong>Check your reasoning.</strong> Use identical seeds and offered samples for both queue policies,
-record whether each warning meets its deadline, and report
-generated, accepted and delivered observations plus memory and wall
-time. Compare an access control with reduced contention to separate
-queue effects from radio losses.</p>
+<p><strong>One possible design.</strong> Use seeds 0 through 7 for both queue
+lifetimes. Each run offers 48 samples. Count a warning if at least
+one reading of 15 °C or warmer reaches shore before it turns 45 s
+old. Divide unique shore arrivals by 48 and record peak memory
+and elapsed run time.</p>
+<p>Check that each pair gives the vehicle the same records in the same
+order at the same times. If those inputs differ, replay a single
+collection trace through both queues to isolate the effect of
+expiry. Compare that result with the runs using the acoustic channel.
+The supplied study runs 3, 12 and 48 stations. The 24-station case
+is a proposed extension.</p>
 </section>
 </section>
 
@@ -947,7 +970,7 @@ queue effects from radio losses.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

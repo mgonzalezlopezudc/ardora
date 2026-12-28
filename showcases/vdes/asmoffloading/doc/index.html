@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../../genindex.html"><link rel="search" title="Search" href="../../../../search.html"><link rel="next" title="What happens when the shore bulletin expires?" href="../../terrestrial/doc/index.html"><link rel="prev" title="AIS and VDES on arrival in A Coruña" href="../../coruna/doc/index.html">
+<link rel="index" title="Index" href="../../../../genindex.html"><link rel="search" title="Search" href="../../../../search.html"><link rel="next" title="What happens when the shore bulletin expires?" href="../../terrestrial/doc/index.html"><link rel="prev" title="Out of A Coruña" href="../../departure/doc/index.html">
         <link rel="prefetch" href="../../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../../../maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 current has-children"><a class="reference internal" href="../../index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="../../coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3 current current-page"><a class="current reference internal" href="#">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -715,7 +720,7 @@ positions, reporting schedule, application submission times and
 seed fixed. Compare the messages decoded by a single listener
 at shore for each format.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/exchange.svg"><img alt="Fleet of 12 to Shore, AIS Message 8. Fleet of 12 to Shore, ASM Message 2." src="../../../../_images/exchange.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../../_images/exchange.svg"><img alt="Of 12 senders, shore hears nine on AIS and ten on ASM in seed set 1." src="../../../../_images/exchange.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two alternative ways to send the same six bytes. The counts include each
@@ -744,7 +749,7 @@ coordinator gives AIS first priority, followed by ASM, VDE-TER and VDE-SAT
 in ITU-R M.2092 order. If a burst is missing at shore, check first whether
 the coordinator let the ship send it.</p>
 <p>Twelve vessels each offer six bytes, so shore can receive at most 12 × 6 =
-72 useful bytes. A gain of 12 bytes means two more vessels got through. To
+72 useful bytes. Each additional sender heard adds six useful bytes. To
 compare airtime efficiency, also measure how long each radio transmits. AIS
 Message 8 and ASM Message 2 use different frames for those six bytes.</p>
 </section>
@@ -780,17 +785,18 @@ from the first at 132 s to the twelfth at 132 + 11 × 0.025 = 132.275 s.</p>
 its service layer; the MAC must still locate an eligible transmission
 opportunity. As a result, a vessel that submits later can be decoded first at
 shore. Use the Maritime Mobile Service Identity (MMSI) to identify the first
-sender. In run 0 the first decoded AIS Message 8 comes from 244001004 at about
-132.2043 s. In run 1 station 244001006 sends the first decoded ASM Message 2,
-which arrives at about 132.1858 s.</p>
+sender. In run 0 shore first decodes AIS Message 8 from 244001005 at
+132.3908 s. In run 1 it first decodes ASM Message 2 from 244001010 at
+132.3725 s.</p>
 <p>When reconstructing the cumulative delivery curve from the shore application
 log, retain only the first receipt per Maritime Mobile Service Identity (MMSI)
 matching the expected hexadecimal payload <code class="docutils literal notranslate"><span class="pre">484152424f52</span></code>, and discard
 receptions logged at other vessels. Because a broadcast can be decoded by
 multiple listeners simultaneously, an unfiltered count of matching lines can
 exceed twelve.</p>
-<p>Start with MMSIs 244001005 and 244001006. Shore receives both messages in
-the ASM run and neither in the AIS run. A missing entry in the application
+<p>The total rises by one sender, but three vessels change outcomes. Shore
+hears 244001009 and 244001010 only in the ASM run. It hears 244001011
+only in the AIS run. A missing entry in the application
 log alone cannot tell you whether the ship deferred transmission or
 interference prevented reception. This result comes from one seed. To
 estimate an average gain across traffic patterns, repeat the comparison with
@@ -826,12 +832,12 @@ MMSI once in the shore application’s receive log over the full 190 s.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>AIS Message 8</p></td>
-<td><p>10 of 12</p></td>
-<td><p>60</p></td>
+<td><p>9 of 12</p></td>
+<td><p>54</p></td>
 </tr>
 <tr class="row-odd"><td><p>ASM Message 2</p></td>
-<td><p>12 of 12</p></td>
-<td><p>72</p></td>
+<td><p>10 of 12</p></td>
+<td><p>60</p></td>
 </tr>
 </tbody>
 </table>
@@ -843,7 +849,8 @@ shore delivery, cross-check each vessel’s request outcome against the shore’
 <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> or <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">ASM</span> <span class="pre">Message</span> <span class="pre">2</span></code> log entry for the same
 MMSI.</p>
 <figure class="align-default" id="id3">
-<img alt="Cumulative delivery steps reach ten payloads for AIS and twelve for ASM." src="../../../../_images/delivery-over-time.png" />
+<a class="reference internal image-reference" href="../../../../_images/delivery-over-time.svg"><img alt="Cumulative delivery steps reach nine payloads for AIS and ten for ASM." src="../../../../_images/delivery-over-time.svg" style="width: 940px;" />
+</a>
 <figcaption>
 <p><span class="caption-text">Cumulative first receipt of the six-byte payload from each MMSI.
 The plot shows 132–134 s, which contains all shore receipts in both runs.
@@ -867,14 +874,14 @@ See <a class="reference internal" href="../../index.html#vdes-showcase-figures">
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="../../coruna/doc/index.html">
+          <a class="prev-page" href="../../departure/doc/index.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">AIS and VDES on arrival in A Coruña</div>
+                <div class="title">Out of A Coruña</div>
                 
               </div>
             </a>
@@ -932,7 +939,7 @@ See <a class="reference internal" href="../../index.html#vdes-showcase-figures">
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

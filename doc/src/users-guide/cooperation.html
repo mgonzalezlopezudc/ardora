@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -727,8 +732,8 @@ or delayed.</span><a class="headerlink" href="#id1" title="Link to this image">�
 <p>A vehicle may know its own position exactly and still have an outdated
 view of its neighbors. In <code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation</span></code>, choose the experiment
 by the information that must cross the acoustic channel. These are
-independent networks. The waypoint filter above does not automatically
-supply their local positions.</p>
+independent networks. They use simulated local positions. The
+<a class="reference internal" href="survey.html"><span class="doc">waypoint filter</span></a> belongs to a separate experiment.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -778,13 +783,14 @@ all rows may proceed. The model assumes a common roster and cooperative
 senders. Local feasibility can include a travel budget, battery and
 reserve. The fixture isolates allocation and does not by itself model
 propulsion expenditure.</p>
-<p>Leader recovery asks a different question. A strict majority of a
-configured three-vehicle roster is two votes. Two surviving members can
-agree on a leader, while one survivor must hold. A stale position report
-can also affect avoidance or formation following even when the local
-vehicle knows its own position perfectly. These examples use simulated
-local positions and do not automatically consume the filter from the
-previous chapter.</p>
+<p>Try <code class="docutils literal notranslate"><span class="pre">FleetTaskAsymmetricLoss</span></code> in <code class="docutils literal notranslate"><span class="pre">fleet-tasks.ini</span></code>. Noise spoils
+vehicle 0’s broadcast. Both other vehicles lack row 0. Vehicle 0
+already knows its own costs and receives rows 1 and 2, so <strong>only
+the sender of the lost bid can commit</strong> at 3 s. To check the result,
+draw a three-by-three table with one row per receiver and one column
+per bidder. Fill the diagonal before counting any packets. Read
+<code class="docutils literal notranslate"><span class="pre">bidReceived</span></code> up to 3 s, then check <code class="docutils literal notranslate"><span class="pre">taskSelected</span></code> at 3 s. Vehicle
+0 selects task 0 and the other two record −1 for no assignment.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation</span></code> compare <code class="docutils literal notranslate"><span class="pre">FleetTaskNominal</span></code> and
 <code class="docutils literal notranslate"><span class="pre">FleetTaskRecovery</span></code> from <code class="docutils literal notranslate"><span class="pre">fleet-tasks.ini</span></code> with run 0. Record each
 vehicle’s received rows and task identity at 3 s and 18 s. The
@@ -812,11 +818,14 @@ simulation timestamps to measure the delay.</p>
 With five, the answer is <strong>three</strong>, even if only two remain reachable.</p></li>
 <li><p>Three reported assignments have task identities A, A and B. Only
 <strong>two distinct tasks</strong> are covered. Count ownership as well as messages.</p></li>
-<li><p>Compare the nominal and recovery task runs. Mark each received bid
-against the decision deadline and confirm whether each controller had
-a complete current-round matrix. Check recovery in a later round.</p></li>
+<li><p>Compare the nominal and recovery task runs. In the nominal run,
+each round has <strong>six peer receptions</strong> and <strong>three commitments</strong>.
+The recovery run has zero of each in the first round and six
+receptions and three commitments in the second. Count the bids
+sent from 16 s onward for the 18 s decision. Earlier bids
+belong to the previous round.</p></li>
 </ol>
-<p>Continue with <a class="reference internal" href="docking.html"><span class="doc">36. Energy management, rendezvous and docking</span></a> to budget the energy and coordinate access
+<p>Continue with <a class="reference internal" href="docking.html"><span class="doc">Chapter 36</span></a> to budget the energy and coordinate access
 to a shared berth.</p>
 </section>
 </section>
@@ -898,7 +907,7 @@ to a shared berth.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

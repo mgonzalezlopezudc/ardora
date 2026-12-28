@@ -98,11 +98,11 @@ For a short leg, use about 111 km per degree of latitude and
 * The straight line on this local chart is about 979 m. The two
   fixes give a mean velocity with magnitude 5.44 m/s, or 10.6 knots.
 
-The distance between fixes is a lower bound on distance travelled.
-The ship might have turned between them. Use a geographic model for
-a long voyage. For an underwater link, the horizontal distance is only part of the
-separation. Check which way the axes point before interpreting an arrow
-on a screen.
+If both fixes are exact, their separation is a lower bound on distance
+travelled. The ship might have turned between them. With noisy fixes,
+even a stationary ship can appear to move. For a long voyage, replace
+the local approximation with a geographic model. For an underwater
+link, we also need the vertical separation.
 
 How much water lies beneath the vehicle?
 ----------------------------------------
@@ -135,7 +135,7 @@ vehicle's horizontal position. Real chart depths and water levels may use
 different reference levels. Convert both to one datum before subtracting,
 and account for uncertainty and changes in water level when making an
 operational clearance decision. The local survey coordinate convention
-in :doc:`ch-underwater` uses height increasing upward. **Bathymetry** describes
+in :doc:`Chapter 29 <ch-underwater>` uses height increasing upward. **Bathymetry** describes
 the shape of the seabed. A simulated bottom can be synthetic or come
 from a survey. Check the source before applying the result to a site.
 
@@ -170,11 +170,12 @@ different limits on what happens between reports.
    *.shore.tracker.predictionHorizon = 20s
    *.shore.tracker.expireAfter = 25s
 
-Suppose a fresh fix arrives and no update follows. After 17 s the
-track is stale but the prediction can still advance. The horizon
+Suppose a fresh fix with usable course and speed arrives and no
+update follows. After 17 s the track is stale but the prediction
+can still advance. The horizon
 allows prediction through 20 s after receipt. At 21 s the
 station still stores the position but returns no prediction. At
-25 s the position itself expires.
+25 s the tracker marks the stored fix as expired.
 The tracker can retain the vessel entry longer, up to its separate
 ``retentionTime`` limit measured from the last reception.
 Increasing the horizon lets the marker move farther along the old
@@ -214,7 +215,7 @@ Check your understanding
   guarantee for different settings.
 
 You can now use a chart to distinguish a vessel's heading from its track
-and a cross-section to calculate clearance. In :doc:`at-sea`, place the
+and a cross-section to calculate clearance. In :doc:`Chapter 3 <at-sea>`, place the
 buoy and instrument at different horizontal and vertical positions, then
 use their separation to compare communication media. To investigate a
 reporting gap as the ferry leaves port, see the :doc:`radio horizon

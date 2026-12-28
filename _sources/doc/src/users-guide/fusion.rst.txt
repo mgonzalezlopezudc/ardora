@@ -54,11 +54,16 @@ uses three settings together.
    dates the range halfway between the **start** of request
    transmission and the arrival of the first reply bit at the
    requester. This timestamp places the measurement on the track.
-   For distance, the round-trip interval instead begins at the
-   **end** of request transmission, as in :doc:`ranging`.
+   For distance, the round-trip interval begins at the **end** of
+   request transmission. Try both rules with the :doc:`first
+   exchange in Chapter 30 <ranging>`. The midpoint between 0.100 and
+   0.43431 s would date the range at about **0.267 s**. Subtracting
+   0.372 s from 0.43431 s gives the **62.31 ms** round trip.
 2. On :ned:`RuntimeRangePositionEstimator`, ``motionCompensation = true``
-   accounts for movement between measurements. The estimator uses the
-   simulated mobility model to estimate that displacement.
+   shifts each anchor to the time of the newest usable range.
+   The estimator uses the simulated position and velocity to estimate
+   displacement. It extrapolates backwards at constant velocity, so
+   a turn during the exchange can introduce error.
 3. With ``deadReckoningFusion = true``, the estimator can combine a new
    fix with the previous valid fix advanced by the estimated motion.
    Advancing a known position this way is **dead reckoning**.
@@ -94,6 +99,8 @@ For a relay, withholding a packet can be the right response to a
 missing fix. A vehicle steering between waypoints needs another option.
 It must decide how far it can safely rely on its last estimate.
 
+How quickly does position error grow?
+--------------------------------------
 
 Between fixes, a persistent velocity error of 0.1 m/s produces 6 m
 of position error in one minute. Pressure-derived depth can reduce
@@ -107,8 +114,11 @@ In the :doc:`fusion comparison </showcases/underwaterranging/doc/fusion>`,
 run ``DeadReckoning`` and ``Fused`` in ``fusion.ini`` for seeds 0 through 2
 on the same 40 s route. The published means of per-run 3D root mean square
 errors are 5.995 m and 0.475 m. The second case adds both depth and acoustic
-ranges, so the difference does not isolate either input. Compare
-``MotionDepth`` and ``RangeDepth`` for additional controls. An outage from
+ranges, so the difference does not isolate either input. Keep motion
+and add depth alone in ``MotionDepth``. The error falls only to 5.386 m
+because depth cannot correct horizontal drift. To see the contribution
+of motion, compare ``RangeDepth`` (1.262 m) with ``Fused`` (0.475 m).
+In ``Outage``, a loss of ranging from
 12 to 24 s has about 0.89 m RMSE during that interval and 0.70 m over the
 whole run including recovery. These synthetic settings do not calibrate
 a field navigation system.
@@ -129,5 +139,5 @@ Exercises
    this comparison. The lab requires INET VisualizationOsg even in
    command-line mode.
 
-Next, :doc:`vehicle-motion` distinguishes the motion a controller
+Next, :doc:`Chapter 33 <vehicle-motion>` distinguishes the motion a controller
 commands from the track it actually experiences.

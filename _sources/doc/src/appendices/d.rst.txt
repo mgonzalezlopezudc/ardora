@@ -37,8 +37,8 @@ model's spectra, overlap and receiver, not channel names alone.
 A paired voice channel can have separate ship and coast transmit
 frequencies. The worked channel 01 example has a 4.600 MHz separation.
 A ship listening on its own transmit frequency can miss a shore reply.
-See the channel table and footnotes in :doc:`../users-guide/radio-services`
-and service-specific configurations in :doc:`../users-guide/ch-vdes`.
+See the channel table and footnotes in :doc:`Chapter 7 <../users-guide/radio-services>`
+and service-specific configurations in :doc:`Chapter 10 <../users-guide/ch-vdes>`.
 The primary VDES specification cited there is `ITU-R M.2092-2
 <https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.2092-2-202602-I%21%21PDF-E.pdf>`_.
 

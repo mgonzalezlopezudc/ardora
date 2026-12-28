@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -786,11 +791,11 @@ For a short leg, use about 111 km per degree of latitude and
 <li><p>The straight line on this local chart is about 979 m. The two
 fixes give a mean velocity with magnitude 5.44 m/s, or 10.6 knots.</p></li>
 </ul>
-<p>The distance between fixes is a lower bound on distance travelled.
-The ship might have turned between them. Use a geographic model for
-a long voyage. For an underwater link, the horizontal distance is only part of the
-separation. Check which way the axes point before interpreting an arrow
-on a screen.</p>
+<p>If both fixes are exact, their separation is a lower bound on distance
+travelled. The ship might have turned between them. With noisy fixes,
+even a stationary ship can appear to move. For a long voyage, replace
+the local approximation with a geographic model. For an underwater
+link, we also need the vertical separation.</p>
 </section>
 <section id="how-much-water-lies-beneath-the-vehicle">
 <h2>How much water lies beneath the vehicle?<a class="headerlink" href="#how-much-water-lies-beneath-the-vehicle" title="Link to this heading">¶</a></h2>
@@ -819,7 +824,7 @@ vehicle’s horizontal position. Real chart depths and water levels may use
 different reference levels. Convert both to one datum before subtracting,
 and account for uncertainty and changes in water level when making an
 operational clearance decision. The local survey coordinate convention
-in <a class="reference internal" href="ch-underwater.html"><span class="doc">29. Underwater positioning and navigation</span></a> uses height increasing upward. <strong>Bathymetry</strong> describes
+in <a class="reference internal" href="ch-underwater.html"><span class="doc">Chapter 29</span></a> uses height increasing upward. <strong>Bathymetry</strong> describes
 the shape of the seabed. A simulated bottom can be synthetic or come
 from a survey. Check the source before applying the result to a site.</p>
 </section>
@@ -849,11 +854,12 @@ different limits on what happens between reports.</p>
 <span class="na">*.shore.tracker.expireAfter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">25s</span>
 </pre></div>
 </div>
-<p>Suppose a fresh fix arrives and no update follows. After 17 s the
-track is stale but the prediction can still advance. The horizon
+<p>Suppose a fresh fix with usable course and speed arrives and no
+update follows. After 17 s the track is stale but the prediction
+can still advance. The horizon
 allows prediction through 20 s after receipt. At 21 s the
 station still stores the position but returns no prediction. At
-25 s the position itself expires.
+25 s the tracker marks the stored fix as expired.
 The tracker can retain the vessel entry longer, up to its separate
 <code class="docutils literal notranslate"><span class="pre">retentionTime</span></code> limit measured from the last reception.
 Increasing the horizon lets the marker move farther along the old
@@ -891,7 +897,7 @@ each case. The recorded outcomes above give a check for run 0, not a
 guarantee for different settings.</p></li>
 </ul>
 <p>You can now use a chart to distinguish a vessel’s heading from its track
-and a cross-section to calculate clearance. In <a class="reference internal" href="at-sea.html"><span class="doc">3. Choosing a communication medium</span></a>, place the
+and a cross-section to calculate clearance. In <a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>, place the
 buoy and instrument at different horizontal and vertical positions, then
 use their separation to compare communication media. To investigate a
 reporting gap as the ferry leaves port, see the <a class="reference internal" href="horizon.html"><span class="doc">radio horizon</span></a>.</p>
@@ -979,7 +985,7 @@ reporting gap as the ferry leaves port, see the <a class="reference internal" hr
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

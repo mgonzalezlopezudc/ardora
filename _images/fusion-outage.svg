@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="576pt" height="259.2pt" viewBox="0 0 576 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" version="1.1" width="636" height="349.2" viewBox="0 0 636 349.2" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Position estimates during an anchor outage</title>
+<desc>Compare the actual position error with twice the reported uncertainty.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="636" height="349.2" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="23" text-anchor="start" style="fill:#0c2d48;font-size:12.9px;font-weight:700;letter-spacing:-0.015em">Position estimates during an anchor outage</text>
+<text x="24" y="40" text-anchor="start" style="fill:#4b6b82;font-size:9.7px">Compare the actual position error with twice the reported uncertainty.</text>
+<rect x="22" y="56" width="592" height="275.2" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 64)">
+<metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
@@ -51,7 +67,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="39.142646" y="230.68476" transform="rotate(-0 39.142646 230.68476)">0</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="39.142646" y="230.68476" transform="rotate(-0 39.142646 230.68476)">0</text>
      </g>
     </g>
     <g id="xtick_2">
@@ -61,7 +77,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="104.945235" y="230.68476" transform="rotate(-0 104.945235 230.68476)">5</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="104.945235" y="230.68476" transform="rotate(-0 104.945235 230.68476)">5</text>
      </g>
     </g>
     <g id="xtick_3">
@@ -71,7 +87,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="170.747823" y="230.68476" transform="rotate(-0 170.747823 230.68476)">10</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="170.747823" y="230.68476" transform="rotate(-0 170.747823 230.68476)">10</text>
      </g>
     </g>
     <g id="xtick_4">
@@ -81,7 +97,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="236.550412" y="230.68476" transform="rotate(-0 236.550412 230.68476)">15</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="236.550412" y="230.68476" transform="rotate(-0 236.550412 230.68476)">15</text>
      </g>
     </g>
     <g id="xtick_5">
@@ -91,7 +107,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="302.353" y="230.68476" transform="rotate(-0 302.353 230.68476)">20</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="302.353" y="230.68476" transform="rotate(-0 302.353 230.68476)">20</text>
      </g>
     </g>
     <g id="xtick_6">
@@ -101,7 +117,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="368.155588" y="230.68476" transform="rotate(-0 368.155588 230.68476)">25</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="368.155588" y="230.68476" transform="rotate(-0 368.155588 230.68476)">25</text>
      </g>
     </g>
     <g id="xtick_7">
@@ -111,7 +127,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="433.958177" y="230.68476" transform="rotate(-0 433.958177 230.68476)">30</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="433.958177" y="230.68476" transform="rotate(-0 433.958177 230.68476)">30</text>
      </g>
     </g>
     <g id="xtick_8">
@@ -121,7 +137,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="499.760765" y="230.68476" transform="rotate(-0 499.760765 230.68476)">35</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="499.760765" y="230.68476" transform="rotate(-0 499.760765 230.68476)">35</text>
      </g>
     </g>
     <g id="xtick_9">
@@ -131,11 +147,11 @@ L 0 3.5
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="565.563354" y="230.68476" transform="rotate(-0 565.563354 230.68476)">40</text>
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="565.563354" y="230.68476" transform="rotate(-0 565.563354 230.68476)">40</text>
      </g>
     </g>
     <g id="text_10">
-     <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="302.353" y="252.39076" transform="rotate(-0 302.353 252.39076)">Time (s)</text>
+     <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="302.353" y="252.39076" transform="rotate(-0 302.353 252.39076)">Time (s)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -143,7 +159,7 @@ L 0 3.5
      <g id="line2d_10">
       <path d="M 39.142646 209.78776
 L 565.563354 209.78776
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_11">
       <defs>
@@ -156,14 +172,14 @@ L -3.5 0
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="216.73626" transform="rotate(-0 32.142646 216.73626)">0</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="216.73626" transform="rotate(-0 32.142646 216.73626)">0</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_12">
       <path d="M 39.142646 176.481257
 L 565.563354 176.481257
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_13">
       <g>
@@ -171,14 +187,14 @@ L 565.563354 176.481257
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="183.429757" transform="rotate(-0 32.142646 183.429757)">1</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="183.429757" transform="rotate(-0 32.142646 183.429757)">1</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_14">
       <path d="M 39.142646 143.174753
 L 565.563354 143.174753
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_15">
       <g>
@@ -186,14 +202,14 @@ L 565.563354 143.174753
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="150.123253" transform="rotate(-0 32.142646 150.123253)">2</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="150.123253" transform="rotate(-0 32.142646 150.123253)">2</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_16">
       <path d="M 39.142646 109.86825
 L 565.563354 109.86825
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_17">
       <g>
@@ -201,14 +217,14 @@ L 565.563354 109.86825
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="116.81675" transform="rotate(-0 32.142646 116.81675)">3</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="116.81675" transform="rotate(-0 32.142646 116.81675)">3</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_18">
       <path d="M 39.142646 76.561747
 L 565.563354 76.561747
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_19">
       <g>
@@ -216,14 +232,14 @@ L 565.563354 76.561747
       </g>
      </g>
      <g id="text_15">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="83.510247" transform="rotate(-0 32.142646 83.510247)">4</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="83.510247" transform="rotate(-0 32.142646 83.510247)">4</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_20">
       <path d="M 39.142646 43.255243
 L 565.563354 43.255243
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_21">
       <g>
@@ -231,14 +247,14 @@ L 565.563354 43.255243
       </g>
      </g>
      <g id="text_16">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="50.203743" transform="rotate(-0 32.142646 50.203743)">5</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="50.203743" transform="rotate(-0 32.142646 50.203743)">5</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_22">
       <path d="M 39.142646 9.94874
 L 565.563354 9.94874
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #c9dbe7; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke: #cbdce6; stroke-opacity: 0.5; stroke-width: 0.8; stroke-linecap: square"/>
      </g>
      <g id="line2d_23">
       <g>
@@ -246,11 +262,11 @@ L 565.563354 9.94874
       </g>
      </g>
      <g id="text_17">
-      <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #103550" x="32.142646" y="16.89724" transform="rotate(-0 32.142646 16.89724)">6</text>
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="32.142646" y="16.89724" transform="rotate(-0 32.142646 16.89724)">6</text>
      </g>
     </g>
     <g id="text_18">
-     <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #103550" x="16.89724" y="109.86825" transform="rotate(-90 16.89724 109.86825)">Distance (m)</text>
+     <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="16.89724" y="109.86825" transform="rotate(-90 16.89724 109.86825)">Distance (m)</text>
     </g>
    </g>
    <g id="line2d_24">
@@ -517,12 +533,12 @@ L 565.563354 187.928498
    <g id="line2d_26">
     <path d="M 197.068859 209.78776
 L 197.068859 9.94874
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #ad501d; stroke-width: 1.5"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #a7470b; stroke-width: 1.5"/>
    </g>
    <g id="line2d_27">
     <path d="M 354.995071 209.78776
 L 354.995071 9.94874
-" clip-path="url(#p4200e14d13)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #ad501d; stroke-width: 1.5"/>
+" clip-path="url(#p4200e14d13)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #a7470b; stroke-width: 1.5"/>
    </g>
    <g id="patch_3">
     <path d="M 39.142646 209.78776
@@ -535,7 +551,7 @@ L 565.563354 209.78776
 " style="fill: none; stroke: #4b6b82; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_19">
-    <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ad501d" x="276.031965" y="103.206949" transform="rotate(-0 276.031965 103.206949)">Anchors off</text>
+    <text style="font-size: 13px; text-anchor: middle; fill: #a7470b" x="276.031965" y="103.206949" transform="rotate(-0 276.031965 103.206949)">Anchors off</text>
    </g>
    <g id="legend_1">
     <g id="line2d_28">
@@ -545,7 +561,7 @@ L 412.831635 30.99574
 " style="fill: none; stroke: #2856a1; stroke-width: 2; stroke-linecap: square"/>
     </g>
     <g id="text_20">
-     <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #103550" x="423.231635" y="35.54574" transform="rotate(-0 423.231635 35.54574)">3D error</text>
+     <text style="font-size: 13px; text-anchor: start; fill: #103550" x="423.231635" y="35.54574" transform="rotate(-0 423.231635 35.54574)">3D error</text>
     </g>
     <g id="line2d_29">
      <path d="M 386.831635 55.20174
@@ -554,7 +570,7 @@ L 412.831635 55.20174
 " style="fill: none; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #00776f; stroke-width: 2"/>
     </g>
     <g id="text_21">
-     <text style="font-size: 13px; font-family: 'Inter', 'Lato', 'Noto Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #103550" x="423.231635" y="59.75174" transform="rotate(-0 423.231635 59.75174)">Twice the uncertainty</text>
+     <text style="font-size: 13px; text-anchor: start; fill: #103550" x="423.231635" y="59.75174" transform="rotate(-0 423.231635 59.75174)">Twice the uncertainty</text>
     </g>
    </g>
   </g>
@@ -565,6 +581,7 @@ L 412.831635 55.20174
   </clipPath>
  </defs>
   <use href="#ardora-anchor" x="255" y="45" width="42" height="42"/>
+</g>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
 </defs><!-- end ardora-icons -->

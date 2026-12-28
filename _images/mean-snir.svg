@@ -1,50 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="370" viewBox="0 0 800 370" font-family="Lato,sans-serif" font-size="17" fill="#12334c">
+<svg xmlns="http://www.w3.org/2000/svg" font-size="17" fill="#12334c" width="860" height="480" viewBox="0 0 860 480" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
 <title>Mean and minimum SNIR for one packet per configuration</title>
-<rect width="800" height="370" rx="12" fill="#f3f8fb"/>
-<text x="20" y="33" text-anchor="start" fill="#12334c">Signal-to-noise-and-interference ratio (dB)</text>
-<text x="555" y="33" text-anchor="start" fill="#00756f">● Mean</text>
-<text x="655" y="33" text-anchor="start" fill="#aa4112">│ Minimum</text>
-<path d="M192 65V326" stroke="#bccfd9"/>
-<text x="192" y="350" text-anchor="middle" fill="#12334c">−20</text>
-<path d="M282 65V326" stroke="#bccfd9"/>
-<text x="282" y="350" text-anchor="middle" fill="#12334c">−10</text>
-<path d="M372 65V326" stroke="#bccfd9"/>
-<text x="372" y="350" text-anchor="middle" fill="#12334c">0</text>
-<path d="M462 65V326" stroke="#bccfd9"/>
-<text x="462" y="350" text-anchor="middle" fill="#12334c">10</text>
-<path d="M552 65V326" stroke="#bccfd9"/>
-<text x="552" y="350" text-anchor="middle" fill="#12334c">20</text>
-<path d="M642 65V326" stroke="#bccfd9"/>
-<text x="642" y="350" text-anchor="middle" fill="#12334c">30</text>
-<path d="M732 65V326" stroke="#bccfd9"/>
-<text x="732" y="350" text-anchor="middle" fill="#12334c">40</text>
-<text x="16" y="105" text-anchor="start" fill="#12334c">Fixed noise</text>
-<path d="M192 100H732" stroke="#bccfd9" stroke-width="1"/>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="860" height="480" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" style="fill:#0c2d48;font-size:17.4px;font-weight:700;letter-spacing:-0.015em">How much interference does one frame encounter?</text>
+<text x="24" y="54" text-anchor="start" style="fill:#4b6b82;font-size:13.1px">Compare the mean over the frame with the lowest ratio during reception.</text>
+<use href="#ardora-acoustic_modem" x="794.048" y="15.3571" width="40.9524" height="40.9524"/>
+<rect x="22" y="76" width="816" height="386" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 84)">
+<rect x="6" y="5" width="788" height="44" fill="#eff6fc" rx="6"/>
+<text x="20" y="33" text-anchor="start" fill="#103550">Signal-to-noise-and-interference ratio (dB)</text>
+<text x="555" y="33" text-anchor="start" fill="#00776f">● Mean</text>
+<text x="655" y="33" text-anchor="start" fill="#a7470b">│ Minimum</text>
+<path d="M192 65V326" stroke="#cbdce6"/>
+<text x="192" y="350" text-anchor="middle" fill="#103550">−20</text>
+<path d="M282 65V326" stroke="#cbdce6"/>
+<text x="282" y="350" text-anchor="middle" fill="#103550">−10</text>
+<path d="M372 65V326" stroke="#cbdce6"/>
+<text x="372" y="350" text-anchor="middle" fill="#103550">0</text>
+<path d="M462 65V326" stroke="#cbdce6"/>
+<text x="462" y="350" text-anchor="middle" fill="#103550">10</text>
+<path d="M552 65V326" stroke="#cbdce6"/>
+<text x="552" y="350" text-anchor="middle" fill="#103550">20</text>
+<path d="M642 65V326" stroke="#cbdce6"/>
+<text x="642" y="350" text-anchor="middle" fill="#103550">30</text>
+<path d="M732 65V326" stroke="#cbdce6"/>
+<text x="732" y="350" text-anchor="middle" fill="#103550">40</text>
+<text x="16" y="105" text-anchor="start" fill="#103550">Fixed noise</text>
+<path d="M192 100H732" stroke="#cbdce6" stroke-width="1"/>
 <path d="M672.21 100H672.21" stroke="#4e7287" stroke-width="4"/>
-<circle cx="672.21" cy="100" r="8" fill="#00756f"/>
-<path d="M672.21 87v26" stroke="#aa4112" stroke-width="4"/>
-<text x="686.21" y="106" text-anchor="start" fill="#00635e">33.36</text>
-<text x="16" y="159" text-anchor="start" fill="#12334c">Ambient noise</text>
-<path d="M192 154H732" stroke="#bccfd9" stroke-width="1"/>
+<circle cx="672.21" cy="100" r="8" fill="#00776f"/>
+<path d="M672.21 87v26" stroke="#a7470b" stroke-width="4"/>
+<text x="686.21" y="106" text-anchor="start" fill="#00776f">33.36</text>
+<text x="16" y="159" text-anchor="start" fill="#103550">Ambient noise</text>
+<path d="M192 154H732" stroke="#cbdce6" stroke-width="1"/>
 <path d="M717.57 154H720.67" stroke="#4e7287" stroke-width="4"/>
-<circle cx="720.67" cy="154" r="8" fill="#00756f"/>
-<path d="M717.57 141v26" stroke="#aa4112" stroke-width="4"/>
-<text x="734.67" y="160" text-anchor="start" fill="#00635e">38.74</text>
-<text x="706.57" y="160" text-anchor="end" fill="#a33710">38.40</text>
-<text x="16" y="245" text-anchor="start" fill="#12334c">Center frequency</text>
-<path d="M192 240H732" stroke="#bccfd9" stroke-width="1"/>
+<circle cx="720.67" cy="154" r="8" fill="#00776f"/>
+<path d="M717.57 141v26" stroke="#a7470b" stroke-width="4"/>
+<text x="734.67" y="160" text-anchor="start" fill="#00776f">38.74</text>
+<text x="706.57" y="160" text-anchor="end" fill="#a7470b">38.40</text>
+<text x="16" y="245" text-anchor="start" fill="#103550">Center frequency</text>
+<path d="M192 240H732" stroke="#cbdce6" stroke-width="1"/>
 <path d="M296.91 240H296.91" stroke="#4e7287" stroke-width="4"/>
-<circle cx="296.91" cy="240" r="8" fill="#00756f"/>
-<path d="M296.91 227v26" stroke="#aa4112" stroke-width="4"/>
-<text x="310.91" y="246" text-anchor="start" fill="#00635e">−8.34</text>
-<text x="16" y="301" text-anchor="start" fill="#12334c">Across the band</text>
-<path d="M192 296H732" stroke="#bccfd9" stroke-width="1"/>
+<circle cx="296.91" cy="240" r="8" fill="#00776f"/>
+<path d="M296.91 227v26" stroke="#a7470b" stroke-width="4"/>
+<text x="310.91" y="246" text-anchor="start" fill="#00776f">−8.34</text>
+<text x="16" y="301" text-anchor="start" fill="#103550">Across the band</text>
+<path d="M192 296H732" stroke="#cbdce6" stroke-width="1"/>
 <path d="M221.18 296H325.16" stroke="#4e7287" stroke-width="4"/>
-<circle cx="325.16" cy="296" r="8" fill="#00756f"/>
-<path d="M221.18 283v26" stroke="#aa4112" stroke-width="4"/>
-<text x="339.16" y="302" text-anchor="start" fill="#00635e">−5.20</text>
-<text x="210.18" y="302" text-anchor="end" fill="#a33710">−16.76</text>
+<circle cx="325.16" cy="296" r="8" fill="#00776f"/>
+<path d="M221.18 283v26" stroke="#a7470b" stroke-width="4"/>
+<text x="339.16" y="302" text-anchor="start" fill="#00776f">−5.20</text>
+<text x="210.18" y="302" text-anchor="end" fill="#a7470b">−16.76</text>
 <path d="M16 190H782" stroke="#a5bac6" stroke-width="1"/>
 <text x="16" y="68" text-anchor="start" fill="#2856a1">12 kHz over 1 km</text>
 <text x="16" y="212" text-anchor="start" fill="#2856a1">45 kHz over 10 km</text>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-acoustic_modem" viewBox="0 0 48 48"><defs><linearGradient id="mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4" /><stop offset="50%" stop-color="#0d9488" /><stop offset="100%" stop-color="#115e59" /></linearGradient><linearGradient id="mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#64748b" /></linearGradient><linearGradient id="mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa" /><stop offset="100%" stop-color="#ea580c" /></linearGradient></defs><g id="icon-acoustic_modem"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6" /><ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#mi-am-float)" stroke="#7c2d12" stroke-width="1.2" /><line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8" /><rect x="17" y="22" width="14" height="14" rx="4" fill="url(#mi-am-body)" stroke="#0f3f3c" stroke-width="1.3" /><rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9" /><path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round" /><line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8" /><path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

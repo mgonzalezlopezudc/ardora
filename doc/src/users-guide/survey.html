@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -808,11 +813,12 @@ tolerance. At 0.45 m the sum is 1.05 m, inside tolerance.
 Compare <code class="docutils literal notranslate"><span class="pre">estimatedDistance</span></code>, <code class="docutils literal notranslate"><span class="pre">arrivalMargin</span></code> and
 <code class="docutils literal notranslate"><span class="pre">completedWaypoint</span></code>.</p></li>
 </ol>
-<p>In <code class="docutils literal notranslate"><span class="pre">waypoint-navigation.ini</span></code>, <code class="docutils literal notranslate"><span class="pre">GuardedOutage</span></code> disables the anchors
-temporarily. Motion and depth still update the estimate. The vehicle
+<p>In <code class="docutils literal notranslate"><span class="pre">waypoint-navigation.ini</span></code>, <code class="docutils literal notranslate"><span class="pre">GuardedOutage</span></code> disables the anchor
+endpoints from 12 to 24 s. Motion and depth still update the estimate. The vehicle
 holds if uncertainty reaches 0.85 m and resumes at or below 0.55 m.
-In <code class="docutils literal notranslate"><span class="pre">GuardedFeedbackLoss</span></code>, the controller waits for a new estimate
-once its last one is 0.75 s old. The simulated sensor errors are
+In <code class="docutils literal notranslate"><span class="pre">GuardedFeedbackLoss</span></code>, the fusion module itself stops from 12
+to 20 s. The controller waits for a new estimate once its last one
+is 0.75 s old. The simulated sensor errors are
 synthetic. The margin gives no guaranteed arrival probability, and
 bounded movement commands omit propulsion and steering dynamics.</p>
 <p>Use the study plots to compare
@@ -851,6 +857,11 @@ declared arrival, overlay the estimate and simulator truth at the same
 time and calculate true distance to the target. Report the number within
 tolerance, energy remaining and missed returns. Do not feed the truth
 back into a controller that is meant to use its estimate.</p>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">Naive</span></code> and <code class="docutils literal notranslate"><span class="pre">Guarded</span></code> in <code class="docutils literal notranslate"><span class="pre">waypoint-navigation.ini</span></code>, run 0.
+Both declare four arrivals. The first finishes at <strong>16.50 s</strong>, with
+only one arrival inside the 1.10 m radius. The second takes until
+<strong>27.00 s</strong> and reaches all four sites within tolerance. The extra
+10.50 s buys three more successful visits on this run.</p>
 </section>
 <section id="exercises">
 <h2>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">¶</a></h2>
@@ -870,7 +881,7 @@ observation times before treating them as the same failure.</p></li>
 <p>The <a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html"><span class="doc">waypoint navigation study</span></a> documents the
 synthetic sensor errors and instantaneous-heading actuator. The margin
 is not a field-calibrated probability of arrival. Next,
-<a class="reference internal" href="cooperation.html"><span class="doc">35. Cooperation between underwater vehicles</span></a> asks how several vehicles share mission work.</p>
+<a class="reference internal" href="cooperation.html"><span class="doc">Chapter 35</span></a> asks how several vehicles share mission work.</p>
 </section>
 </section>
 
@@ -955,7 +966,7 @@ is not a field-calibrated probability of arrival. Next,
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

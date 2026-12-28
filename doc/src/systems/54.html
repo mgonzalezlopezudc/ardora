@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -706,10 +711,11 @@
 <p>Two vehicles each have time to visit one site. Both prefer the
 closer site. If each acts on its own estimate, one site goes
 unsampled. What must they hear from each other before setting off?</p>
-<p>A <strong>bid</strong> gives the cost of sending one vehicle to a site. In the
+<p>A <strong>bid</strong> lists what it costs one vehicle to reach each site. In the
 ARDORA experiment each vehicle uses straight-line distance. First
-work through a small example with travel time as the cost. The
-assignment method is the same when both vehicles travel at the same
+work through a small example with travel time as the cost.
+Minimizing total time gives the same pairing as minimizing total
+distance if both vehicles travel straight to the sites at the same
 constant speed.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/cooperation-overview.svg"><img alt="Cooperative studies of tasks, movement and shared charging." src="../../../_images/cooperation-overview.svg" style="width: 940px;" />
@@ -721,8 +727,28 @@ decisions. One successful protocol exchange does not validate them all.</span><a
 </figure>
 <section id="reason-from-information-available-at-the-time">
 <h2>Reason from information available at the time<a class="headerlink" href="#reason-from-information-available-at-the-time" title="Link to this heading">¶</a></h2>
-<p>Suppose vehicle A can reach site 1 in 10 s and site 2 in 12 s. Vehicle B
-can reach them in 11 s and 30 s. If both independently select their
+<div class="table-wrapper docutils container" id="id2">
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Estimated travel times</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Vehicle</p></th>
+<th class="head"><p>Site 1</p></th>
+<th class="head"><p>Site 2</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A</p></td>
+<td><p>10 s</p></td>
+<td><p>12 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>B</p></td>
+<td><p>11 s</p></td>
+<td><p>30 s</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Compare the two diagonals of the table. If both vehicles select their
 nearest site, both choose site 1. Assigning A to site 2 and B to site 1
 has total travel cost 23 s, compared with 40 s for the other distinct
 assignment. That calculation assumes the costs describe the same task
@@ -733,9 +759,12 @@ travel through obstacles or currents.</p>
 <section id="what-happens-when-only-one-bid-gets-through">
 <h2>What happens when only one bid gets through?<a class="headerlink" href="#what-happens-when-only-one-bid-gets-through" title="Link to this heading">¶</a></h2>
 <p>Switch from the example times to the distances in <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code>.
-The two assignments total 22.806 m and 24.340 m. Each vehicle
-knows its own distances. It needs the other vehicle’s bid to
-compute both totals.</p>
+All four positions have the same depth. In metres, the vehicles
+start at (0, 0) and (0, 2), and the sites are at (10, 0) and
+(10, 10). Assigning the sites in that order costs
+<span class="math notranslate nohighlight">\(10 + \sqrt{10^2 + 8^2} \approx 22.806\)</span> m. Swapping them
+costs <span class="math notranslate nohighlight">\(\sqrt{10^2 + 10^2} + \sqrt{10^2 + 2^2} \approx 24.340\)</span> m.
+Each vehicle needs its peer’s bid to compute both totals.</p>
 <p>Vehicle 0 sends at 1 s and vehicle 1 at 1.4 s. Only bids received
 before 2 s count. A vehicle with both bids chooses its part of the
 shorter assignment. A vehicle missing a bid waits. Imagine vehicle 0
@@ -755,14 +784,42 @@ for cfg in TaskMatched TaskLoss; do
 done
 </pre></div>
 </div>
-<p>Read <code class="docutils literal notranslate"><span class="pre">taskSelected:vector</span></code> at each vehicle. The simulation
-numbers its sites 0 and 1, unlike the paper example’s 1 and 2.
-Each pair below gives <strong>one vehicle’s choices in two rounds</strong>. In <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code>
-vehicle 0 records (0, 0) and vehicle 1 records (1, 1) over two
-rounds. In <code class="docutils literal notranslate"><span class="pre">TaskLoss</span></code> they record (0, 0) and (−1, 1).
-The first round assigns one of two vehicles in the loss case. A
-count taken only after the second round would miss the interruption.
-The value −1 means no selection, while 0 names a real task.</p>
+<p>Read <code class="docutils literal notranslate"><span class="pre">taskSelected:vector</span></code> at <code class="docutils literal notranslate"><span class="pre">first.app[0]</span></code> (vehicle 0) and
+<code class="docutils literal notranslate"><span class="pre">second.app[0]</span></code> (vehicle 1). The simulation numbers sites from
+zero. The value −1 means the vehicle waits.</p>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Decisions in run 0</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Configuration</p></th>
+<th class="head"><p>Decision time</p></th>
+<th class="head"><p>Vehicle 0</p></th>
+<th class="head"><p>Vehicle 1</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code></p></td>
+<td><p>2 s</p></td>
+<td><p>Site 0</p></td>
+<td><p>Site 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TaskLoss</span></code></p></td>
+<td><p>2 s</p></td>
+<td><p>Site 0</p></td>
+<td><p>Wait</p></td>
+</tr>
+<tr class="row-even"><td><p>Both</p></td>
+<td><p>17 s</p></td>
+<td><p>Site 0</p></td>
+<td><p>Site 1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>At 2 s in <code class="docutils literal notranslate"><span class="pre">TaskLoss</span></code>, vehicle 0 has both bids and sets off.
+It has no acknowledgement that vehicle 1 received its bid. Neither
+vehicle knows what its peer decided. Checking only at 17 s would
+hide the missed assignment.</p>
 <p>Compare your rows with the <a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html"><span class="doc">assignment study</span></a>. These trials
 give the vehicles exact local positions. To investigate a cost
 computed from the wrong position, change the input estimate and
@@ -860,7 +917,8 @@ on paper. The simulated bids use distance.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

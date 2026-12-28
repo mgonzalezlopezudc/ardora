@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -726,8 +731,8 @@ changes instead.</span><a class="headerlink" href="#id1" title="Link to this ima
 the bytes the complete protocol stack must carry. Subtract any time
 needed for setup or a guard interval if the model includes it. A route is
 feasible only if every required leg can carry the record before its
-lifetime expires. Queue occupancy matters as well: several valid records
-can compete for the same short contact. Replication may improve the chance
+lifetime expires. Several valid records can compete for the same short contact.
+Replication may improve the chance
 that one copy reaches shore, but consumes more link and storage capacity.</p>
 <section id="one-byte-takes-1-752-ms-on-the-last-hop-why">
 <h3>One byte takes 1.752 ms on the last hop. Why?<a class="headerlink" href="#one-byte-takes-1-752-ms-on-the-last-hop-why" title="Link to this heading">¶</a></h3>
@@ -770,9 +775,13 @@ which station will still have work at 240 s.</p>
 grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'groundRelay.agent (udpSubmitted|expired|storedRecords) |shore.app\[1\] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/ConstellationTwoPass*.sca
 </pre></div>
 </div>
-<p>The shore application counts two and one. Both ground relays report
-one expiry because each removes its retained first copy at 214 s.
-In the missed-contact case the second record is still waiting. Check
+<p>In both runs the ground relay receives readings taken at 64 and
+184 s. At 240 s it reports <code class="docutils literal notranslate"><span class="pre">expired</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">storedRecords</span> <span class="pre">=</span> <span class="pre">1</span></code>.
+It removed its retained first copy at 214 s and still holds the second.</p>
+<p>To tell the runs apart, compare <code class="docutils literal notranslate"><span class="pre">udpSubmitted</span></code> and the shore
+application’s <code class="docutils literal notranslate"><span class="pre">unique</span></code> count. With the 230–240 s window both
+counts reach two. Without it both stay at one. Only in the
+missed-contact run is shore still waiting for the second reading. Check
 the <a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">constellation timeline</span></a>
 before attributing any gap to loss of satellite coverage.</p>
 </section>
@@ -783,8 +792,8 @@ the record is created at 1 s and stays valid for 40 s. Age is
 checked in milliseconds and equality is allowed. Can a relay use
 a contact that opens at 42 s? What could a source that knows the
 schedule do differently at 5 s?</p>
-<p><strong>Check your reasoning.</strong> The last valid instant is 41.000 s.
-The first expired tick is 41.001 s, 0.999 s before the contact.
+<p><strong>Check your reasoning.</strong> At 41.000 s the age is 40,000 ms.
+The first expired millisecond starts at 41.001 s, 0.999 s before the contact.
 A source that knows the schedule can avoid sending a doomed copy
 to the relay. To deliver by another route it needs a retained copy,
 space to keep it and a route with enough time and capacity before
@@ -873,7 +882,7 @@ expiry.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -24,10 +24,10 @@ a loss of about 6 dB, even before the water absorbs any energy.
    energy to a layer of fixed height, the idealized wavefront resembles
    a cylinder and :math:`k=1`. The intermediate value 1.5 is a modelling
    choice. Depth alone does not determine the exponent.
-2. **Thorp absorption** converts sound energy into heat through chemical
+2. **Absorption** converts sound energy into heat through chemical
    relaxation (boric acid and magnesium sulfate) and water viscosity. For
    frequency :math:`f` in kHz (above a few hundred hertz), Thorp's empirical
-   formula gives the absorption coefficient :math:`\alpha(f)` in dB/km:
+   formula gives the absorption coefficient :math:`\alpha(f)` in dB/km.
 
    .. math::
 
@@ -62,8 +62,10 @@ distance. Spreading loss grows logarithmically, so absorption eventually
 dominates if the same model still applies at that range.
 
 Keep the carrier at 12 kHz. Change only the distance from 1,000 to
-2,000 m, then restore it. Record the transmission loss and travel time
-separately. We will return to the noise controls in :doc:`ocean-noise`.
+2,000 m. At 1,500 m/s the travel time doubles from 666.7 ms to
+1.33 s. The loss rises from 46.6 to 52.8 dB. That extra 6.2 dB
+leaves roughly a quarter of the power received at 1 km.
+We will return to the noise controls in :doc:`Chapter 16 <ocean-noise>`.
 
 .. raw:: html
    :file: ../instruments/acoustic.html
@@ -92,4 +94,4 @@ increases from 100 m to 1 km with exponent 1.5? The ratio is ten, so
 the increase is 15 dB. Add absorption for the extra 900 m separately.
 This comparison assumes the same reference distance and propagation
 regime. The :ref:`acoustic calculator <maritime-explorer-acoustic>`
-lets you check both terms. Follow additional paths in :doc:`multipath`.
+lets you check both terms. Follow additional paths in :doc:`Chapter 15 <multipath>`.

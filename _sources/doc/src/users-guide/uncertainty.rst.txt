@@ -15,7 +15,7 @@ How much does the start time matter?
 -------------------------------------
 
 Recover the five differences in ``paired.json`` from
-:doc:`controlled-experiments`. If you have only the totals, try to
+:doc:`Chapter 46 <controlled-experiments>`. If you have only the totals, try to
 reconstruct the individual outcomes. Could every ALOHA run have lost
 12 packets? That would also account for 60 losses. It would tell a
 very different story about how the choice of start time affects
@@ -69,7 +69,7 @@ may hear silence because its neighbour's transmission is still
 travelling. Five hundred random starts drawn from the old distribution
 would still represent the wrong workload.
 
-Return to the two ``Sense`` runs in :doc:`carrier-sensing`. B has
+Return to the two ``Sense`` runs in :doc:`Chapter 22 <carrier-sensing>`. B has
 a report ready at 1.4 s in one run and 1.6 s in the other. A's
 signal reaches B at 1.5 s. Compare actual transmission times and
 buoy deliveries on either side of that boundary. Treat this as a separate experiment. It
@@ -109,7 +109,7 @@ still tell us nothing about the energy needed to listen.
 For each conclusion, name the evidence that could change it. More
 independent pairs address sampling variation. Instrument logs address
 the workload. A comparison with drift enabled addresses a missing
-mechanism. Bring all three questions to :doc:`monitoring-mission`,
+mechanism. Bring all three questions to :doc:`Chapter 49 <monitoring-mission>`,
 where you will have just one matched pair and a decision to defend.
 
 Before presenting the interval, check the :doc:`reporting guide

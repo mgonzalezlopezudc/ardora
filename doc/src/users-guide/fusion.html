@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -726,7 +731,7 @@ translate the earlier anchor by the vehicle’s estimated displacement.
 At the second instant a <strong>virtual anchor</strong> at 3 m is still 40 m from
 the vehicle at 43 m. The real beacon stays at zero.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/virtual-anchor.svg"><img alt="The first 40 m range is shifted 3 m to the right. It meets the later 57 m range at x equals 43 m." src="../../../_images/virtual-anchor.svg" style="width: 775px;" />
+<a class="reference internal image-reference" href="../../../_images/virtual-anchor.svg"><img alt="The first 40 m range is shifted 3 m to the right. It meets the later 57 m range at x equals 43 m." src="../../../_images/virtual-anchor.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read down the rows. The last row uses both measured distances
@@ -746,11 +751,16 @@ uses three settings together.</p>
 dates the range halfway between the <strong>start</strong> of request
 transmission and the arrival of the first reply bit at the
 requester. This timestamp places the measurement on the track.
-For distance, the round-trip interval instead begins at the
-<strong>end</strong> of request transmission, as in <a class="reference internal" href="ranging.html"><span class="doc">30. Acoustic ranging</span></a>.</p></li>
+For distance, the round-trip interval begins at the <strong>end</strong> of
+request transmission. Try both rules with the <a class="reference internal" href="ranging.html"><span class="doc">first
+exchange in Chapter 30</span></a>. The midpoint between 0.100 and
+0.43431 s would date the range at about <strong>0.267 s</strong>. Subtracting
+0.372 s from 0.43431 s gives the <strong>62.31 ms</strong> round trip.</p></li>
 <li><p>On <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>, <code class="docutils literal notranslate"><span class="pre">motionCompensation</span> <span class="pre">=</span> <span class="pre">true</span></code>
-accounts for movement between measurements. The estimator uses the
-simulated mobility model to estimate that displacement.</p></li>
+shifts each anchor to the time of the newest usable range.
+The estimator uses the simulated position and velocity to estimate
+displacement. It extrapolates backwards at constant velocity, so
+a turn during the exchange can introduce error.</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">deadReckoningFusion</span> <span class="pre">=</span> <span class="pre">true</span></code>, the estimator can combine a new
 fix with the previous valid fix advanced by the estimated motion.
 Advancing a known position this way is <strong>dead reckoning</strong>.
@@ -781,6 +791,9 @@ of the runs with equal delivery counts.</p>
 <p>For a relay, withholding a packet can be the right response to a
 missing fix. A vehicle steering between waypoints needs another option.
 It must decide how far it can safely rely on its last estimate.</p>
+</section>
+<section id="how-quickly-does-position-error-grow">
+<h2>How quickly does position error grow?<a class="headerlink" href="#how-quickly-does-position-error-grow" title="Link to this heading">¶</a></h2>
 <p>Between fixes, a persistent velocity error of 0.1 m/s produces 6 m
 of position error in one minute. Pressure-derived depth can reduce
 vertical uncertainty but cannot resolve horizontal drift by itself.
@@ -792,8 +805,11 @@ model and is not a guaranteed bound on true error.</p>
 run <code class="docutils literal notranslate"><span class="pre">DeadReckoning</span></code> and <code class="docutils literal notranslate"><span class="pre">Fused</span></code> in <code class="docutils literal notranslate"><span class="pre">fusion.ini</span></code> for seeds 0 through 2
 on the same 40 s route. The published means of per-run 3D root mean square
 errors are 5.995 m and 0.475 m. The second case adds both depth and acoustic
-ranges, so the difference does not isolate either input. Compare
-<code class="docutils literal notranslate"><span class="pre">MotionDepth</span></code> and <code class="docutils literal notranslate"><span class="pre">RangeDepth</span></code> for additional controls. An outage from
+ranges, so the difference does not isolate either input. Keep motion
+and add depth alone in <code class="docutils literal notranslate"><span class="pre">MotionDepth</span></code>. The error falls only to 5.386 m
+because depth cannot correct horizontal drift. To see the contribution
+of motion, compare <code class="docutils literal notranslate"><span class="pre">RangeDepth</span></code> (1.262 m) with <code class="docutils literal notranslate"><span class="pre">Fused</span></code> (0.475 m).
+In <code class="docutils literal notranslate"><span class="pre">Outage</span></code>, a loss of ranging from
 12 to 24 s has about 0.89 m RMSE during that interval and 0.70 m over the
 whole run including recovery. These synthetic settings do not calibrate
 a field navigation system.</p>
@@ -813,7 +829,7 @@ estimates as well as delivery. Do not mix the optional 3D control into
 this comparison. The lab requires INET VisualizationOsg even in
 command-line mode.</p></li>
 </ol>
-<p>Next, <a class="reference internal" href="vehicle-motion.html"><span class="doc">33. Vehicle motion and environmental disturbances</span></a> distinguishes the motion a controller
+<p>Next, <a class="reference internal" href="vehicle-motion.html"><span class="doc">Chapter 33</span></a> distinguishes the motion a controller
 commands from the track it actually experiences.</p>
 </section>
 </section>
@@ -878,6 +894,7 @@ commands from the track it actually experiences.</p>
             <ul>
 <li><a class="reference internal" href="#">32. Dead reckoning and sensor fusion</a><ul>
 <li><a class="reference internal" href="#what-changes-when-the-relay-moves">What changes when the relay moves?</a></li>
+<li><a class="reference internal" href="#how-quickly-does-position-error-grow">How quickly does position error grow?</a></li>
 <li><a class="reference internal" href="#exercises">Exercises</a></li>
 </ul>
 </li>
@@ -894,7 +911,7 @@ commands from the track it actually experiences.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

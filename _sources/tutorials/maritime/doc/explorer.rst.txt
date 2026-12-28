@@ -146,7 +146,7 @@ the elevation limit.
 This estimate assumes evenly spaced satellites passing directly
 overhead on a circular orbit around a spherical Earth. It uses the
 elevation limit alone. Check the additional 3,000 km range limit and
-bulletin timing in :doc:`/doc/src/users-guide/satellite` before treating
+bulletin timing in :doc:`Chapter 11 </doc/src/users-guide/satellite>` before treating
 a visible interval as a service opportunity. Pacing limits submissions.
 The receiving application can accept fewer records.
 
@@ -204,13 +204,11 @@ Temperature, salinity and pressure affect sound speed in seawater. A change
 in speed with depth can bend sound paths. It is different from a current,
 which transports water and can move a vehicle relative to the seabed.
 
-A sound-speed profile (SSP) describes how fast a disturbance
-travels at each depth. A current moves the water itself. Change
-depth to compare these two speeds, then vary the component of
-vehicle velocity along the acoustic path. Only that radial component
-enters the Doppler estimate here. See the
-:doc:`link chapter </doc/src/users-guide/channel-models>` for the assumptions
-behind the sound channel and the power penalty.
+Set the depth to 250 m with the default gradient. The linear profile
+gives 1,500 m/s. A closing speed of 2.5 m/s shifts a 12 kHz carrier
+up by 20 Hz. Try −2.5 m/s. The shift reverses, but the power loss
+stays the same. See :doc:`the moving link </doc/src/users-guide/channel-models>`
+to compare this estimate with the simulator.
 
 .. raw:: html
    :file: ../../../doc/src/instruments/ocean.html
@@ -228,7 +226,7 @@ partly cancels it. Power therefore need not increase when another path exists.
 Two instruments hang at equal depth, 150 m apart. The sea surface
 returns an inverted copy of the signal. Start at 10 m depth with
 the echo at half the direct pressure amplitude, as in
-:doc:`/doc/src/users-guide/multipath`. The curve gives power at
+:doc:`Chapter 15 </doc/src/users-guide/multipath>`. The curve gives power at
 each frequency relative to the direct path alone. The dashed line
 marks a ratio of one.
 

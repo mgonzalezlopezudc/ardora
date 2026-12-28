@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Four places at sea" href="../field/doc/index.html"><link rel="prev" title="Learning paths, model choices and glossary" href="../../tutorials/maritime/doc/learning-map.html">
+<link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="Last Light" href="../nightwatch/doc/pass.html"><link rel="prev" title="Learning paths, model choices and glossary" href="../../tutorials/maritime/doc/learning-map.html">
         <link rel="prefetch" href="../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Showcases</a><input aria-label="Toggle navigation of Showcases" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -737,8 +742,21 @@ continuously. In both clips the labels give simulation time. Playback
 speed only controls how long you have to inspect each event.</p>
 <section id="watch-a-packet-exchange">
 <h2>Watch a packet exchange<a class="headerlink" href="#watch-a-packet-exchange" title="Link to this heading">¶</a></h2>
+<p>In <strong>Night Watch</strong>, switch between two runs without moving the clock.
+Follow an access request in <a class="reference internal" href="../nightwatch/doc/pass.html"><span class="doc">Last Light</span></a>, find the ship
+behind a stale position report in <a class="reference internal" href="../nightwatch/doc/turn.html"><span class="doc">Blind Turn</span></a>, or catch
+three distant readings with a narrower beam in <a class="reference internal" href="../nightwatch/doc/beam.html"><span class="doc">Light Curtain</span></a>.
+Each page plays the experiment in your browser. For a quick tour,
+<a class="reference download internal" download="" href="../../_downloads/e52425f22d732b869076f406d38f9b16/night-watch.mp4"><code class="xref download docutils literal notranslate"><span class="pre">watch</span> <span class="pre">the</span> <span class="pre">33-second</span> <span class="pre">preview</span></code></a>.</p>
+<p>Try <a class="reference internal" href="../underwater/silentline/doc/index.html"><span class="doc">The Silent Line</span></a> to
+follow two packets in opposite directions. Delay one sender until
+every station receives both. Will the same delay work if each sender
+adds 100 bytes?</p>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../field/doc/index.html">Four places at sea</a></li>
 <li class="toctree-l1"><a class="reference internal" href="radio.html">AIS and VDES on a shared radio</a></li>
 <li class="toctree-l1"><a class="reference internal" href="navigation.html">Underwater navigation and packet forwarding</a></li>
@@ -1013,12 +1031,12 @@ you can actually control—and what it costs to shrink it.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../field/doc/index.html">
+          <a class="next-page" href="../nightwatch/doc/pass.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Four places at sea</div>
+                <div class="title">Last Light</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -1093,7 +1111,7 @@ you can actually control—and what it costs to shrink it.</p>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -733,7 +738,7 @@ repair the service. A more frequent contact or a different path would
 need its own capacity and availability evidence.</p>
 <p>Test the handoffs with one instrument, one vehicle and one
 gateway first. Give the packet model and the faster fleet model
-from <a class="reference internal" href="58.html"><span class="doc">58. Scaling from individual packets to large fleets</span></a> the same visits. If one reports a warning while
+from <a class="reference internal" href="58.html"><span class="doc">Chapter 58</span></a> the same visits. If one reports a warning while
 the other still has its only copy aboard, compare collection,
 offload and delivery times before adding another site.</p>
 </section>
@@ -763,21 +768,21 @@ controls, not a record of a single voyage.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lost temperature update</p></td>
-<td><p>In <a class="reference internal" href="51.html"><span class="doc">51. Monitoring the coastal environment</span></a> the 10 s change is still unknown after the
+<td><p>In <a class="reference internal" href="51.html"><span class="doc">Chapter 51</span></a> the 10 s change is still unknown after the
 threshold report is lost. Inspect the cache at 12 s.</p></td>
 <td><p>Send a periodic refresh. Check for receipt at 11.2932 s.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Missed ground contact</p></td>
-<td><p>In <a class="reference internal" href="55.html"><span class="doc">55. Communication through intermittent surface and satellite contacts</span></a> only one of two records has reached shore at 240 s.</p></td>
+<td><p>In <a class="reference internal" href="55.html"><span class="doc">Chapter 55</span></a> only one of two records has reached shore at 240 s.</p></td>
 <td><p>Restore the second window. The count should become two.</p></td>
 </tr>
 <tr class="row-even"><td><p>No charging berth</p></td>
-<td><p>In <a class="reference internal" href="56.html"><span class="doc">56. Energy management and underwater charging infrastructure</span></a> check the vehicle’s energy at its turn to charge.
+<td><p>In <a class="reference internal" href="56.html"><span class="doc">Chapter 56</span></a> check the vehicle’s energy at its turn to charge.
 A grant is insufficient evidence of service.</p></td>
 <td><p>Try a different priority. Report the other vehicle’s wait too.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Coastal shadow</p></td>
-<td><p>In <a class="reference internal" href="50.html"><span class="doc">50. A connected harbour</span></a> the position ages over 30 s before the next decode.</p></td>
+<td><p>In <a class="reference internal" href="50.html"><span class="doc">Chapter 50</span></a> the position ages over 30 s before the next decode.</p></td>
 <td><p>Flag the stale interval. Test reception at an independent site.</p></td>
 </tr>
 </tbody>
@@ -792,7 +797,7 @@ If the vessel misses that visit and the next opportunity opens
 at 28 s, the deadline is already lost before transmission begins.
 Holding the report can still help the archive.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/warning-deadline.svg"><img alt="A sample taken at 13 s is due at 23 s. Missing the 18 s visit leaves the next opportunity five seconds too late." src="../../../_images/warning-deadline.svg" style="width: 587px;" />
+<a class="reference internal image-reference" href="../../../_images/warning-deadline.svg"><img alt="A sample taken at 13 s is due at 23 s. Missing the 18 s visit leaves the next opportunity five seconds too late." src="../../../_images/warning-deadline.svg" style="width: 780px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In this proposed schedule the first visit leaves five seconds
@@ -805,20 +810,26 @@ to finish by 23 s. If there is none, show the acquisition time of
 the last usable value and mark it stale when its age limit passes.
 Silence alone cannot tell the operator that the temperature rose.</p>
 </section>
-<section id="can-a-change-of-timing-save-the-shorter-link">
-<h2>Can a change of timing save the shorter link?<a class="headerlink" href="#can-a-change-of-timing-save-the-shorter-link" title="Link to this heading">¶</a></h2>
+<section id="can-a-delay-prevent-acoustic-collisions">
+<h2>Can a delay prevent acoustic collisions?<a class="headerlink" href="#can-a-delay-prevent-acoustic-collisions" title="Link to this heading">¶</a></h2>
 <p>Suppose the operator requires an alarm from both stations in the
 <a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html"><span class="doc">two-station collection</span></a>
-whenever they sample together. Delaying the second transmission
-recovers six readings over the full watch, but two are still missing.
-A design that promises complete collection on timing alone already
-fails. Treat the unobstructed control as a reason to investigate
-receiver placement. It cannot tell us where to moor a real buoy.</p>
+whenever they sample together. The ship collects readings from
+two seabed stations, E4CO and EPCO, and forwards them by radio.
+In <code class="docutils literal notranslate"><span class="pre">Together</span></code> the two stations transmit immediately. Only six of
+fourteen readings reach shore. In <code class="docutils literal notranslate"><span class="pre">Staggered</span></code>, EPCO waits two
+seconds before transmitting. Shore now receives twelve. What happened
+to the other two?</p>
+<p>Keep the delay and remove the simulated breakwater (<code class="docutils literal notranslate"><span class="pre">NoWall</span></code>).
+All fourteen readings arrive. The timing change resolved some losses,
+but an obstruction still mattered. The next design question is where
+to place the receiver while keeping the real breakwater in place.</p>
 <p>Now set a less demanding target for a <strong>single trial</strong>. Require
 at least twelve of fourteen readings, at least five from each source
 and delivery of both readings taken at 473 s within five seconds.
-<code class="docutils literal notranslate"><span class="pre">Staggered</span></code> delivers seven and five. The two ages are 1.933 s
-and 4.199 s. It meets all three conditions. <code class="docutils literal notranslate"><span class="pre">Together</span></code> fails
+<code class="docutils literal notranslate"><span class="pre">Staggered</span></code> delivers seven from E4CO and five from EPCO. At shore
+the two readings are 1.933 s and 4.199 s old respectively.
+This schedule meets all three conditions. <code class="docutils literal notranslate"><span class="pre">Together</span></code> fails
 the count test. Reduce the limit to four seconds and the second
 staggered reading fails too. Record the margin, 0.801 s under the
 original deadline. This is the time available for any further delay
@@ -845,10 +856,13 @@ A count of successful transfers alone would hide both failures.</p>
 Cover the last two columns of the results table. Could you tell
 from fresh map coverage alone how many instruments were still
 working on day 90? Uncover the columns and compare the two policies
-that kept every site online. Their coverage differs because a
-working instrument can still leave shore waiting for a fresh value.</p>
+that had every site online at day 90. The <code class="docutils literal notranslate"><span class="pre">Harvest</span></code> policy gave
+68.60% fresh coverage and <code class="docutils literal notranslate"><span class="pre">Managed</span></code> gave 89.33% across the
+simulated deployments. A working instrument can still leave shore
+waiting for a fresh value. The study’s uncertainty bounds leave
+the size and direction of the coverage effect unresolved.</p>
 <p>Return to the first notebook page. Which timing decision would you
-change in software? In <a class="reference internal" href="../development/60.html"><span class="doc">60. The architecture of ARDORA</span></a> we follow one packet
+change in software? In <a class="reference internal" href="../development/60.html"><span class="doc">Chapter 60</span></a> we follow one packet
 to the module that can make that change, then build the alternative.</p>
 </section>
 </section>
@@ -915,7 +929,7 @@ to the module that can make that change, then build the alternative.</p>
 <li><a class="reference internal" href="#turn-the-design-into-a-testable-service">Turn the design into a testable service</a></li>
 <li><a class="reference internal" href="#experiment">Experiment</a></li>
 <li><a class="reference internal" href="#can-the-warning-survive-a-missed-visit">Can the warning survive a missed visit?</a></li>
-<li><a class="reference internal" href="#can-a-change-of-timing-save-the-shorter-link">Can a change of timing save the shorter link?</a></li>
+<li><a class="reference internal" href="#can-a-delay-prevent-acoustic-collisions">Can a delay prevent acoustic collisions?</a></li>
 <li><a class="reference internal" href="#one-last-check-on-the-denominator">One last check on the denominator</a></li>
 </ul>
 </li>
@@ -932,7 +946,7 @@ to the module that can make that change, then build the alternative.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

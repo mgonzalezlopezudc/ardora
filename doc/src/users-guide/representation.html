@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -757,16 +762,18 @@ the next values, 12.4 and 12.8 °C, stay below the threshold.
 At 13.2 °C the source reports again. The reference is still
 <strong>12.0 °C</strong>, the last value that generated a report.</p>
 <p>What if the temperature stays steady? Set <code class="docutils literal notranslate"><span class="pre">maxSilence</span></code> to
-request a heartbeat when the next sample arrives after a long
-silence. The source evaluates the limit when it reads a sample.
-An empty input stream produces no heartbeat.</p>
+request a periodic reminder. With a report at 1 s and a 5 s
+limit, the first sample at or after 6 s triggers a report.
+If the next sample comes at 8 s, the source waits until 8 s.
+An empty input stream produces no reminder.</p>
 </div>
 <p>To share the framing cost across samples, set a positive
 <code class="docutils literal notranslate"><span class="pre">maxBatchItems</span></code> and bound the wait with <code class="docutils literal notranslate"><span class="pre">maxBatchWait</span></code>. Match
-the limits on <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a>. Each item retains its
-sequence number and creation time. The first item may already be
-old before the batch leaves the sensor. Inspect the sink’s history
-and age limits for individual items alongside the batch count.</p>
+the limits on <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a>. The outer header dates
+the batch when the source sends it. Each item retains its own sample
+index and creation time. If the source batches samples taken at 1
+and 2 s and sends them at 3 s, the batch is new but the first sample
+is already two seconds old. Check age limits for individual items.</p>
 </section>
 </section>
 <section id="reconstruct-the-reporting-sequence">
@@ -801,17 +808,14 @@ and the other three reach shore. Counting against six samples gives 50%
 representation in the archive. Counting against three generated reports
 gives 100% delivery. Write down the denominator before describing a loss.</p>
 </section>
-<section id="a-decision-made-underwater">
-<h2>A decision made underwater<a class="headerlink" href="#a-decision-made-underwater" title="Link to this heading">¶</a></h2>
-<p>So far we have started with a reading in the queue. An empty queue
-can be more difficult to interpret. Has the water stayed at the same
-temperature, or has the instrument already sent an update that the
-buoy missed?</p>
-</section>
 <section id="when-a-station-misses-a-change">
-<h2>When a station misses a change<a class="headerlink" href="#when-a-station-misses-a-change" title="Link to this heading">¶</a></h2>
+<span id="a-decision-made-underwater"></span><h2>When a station misses a change<a class="headerlink" href="#when-a-station-misses-a-change" title="Link to this heading">¶</a></h2>
+<p>An empty queue at the buoy is ambiguous. Has the water stayed at the
+same temperature, or has the instrument sent an update that the buoy
+missed?</p>
 <p>Run the three stations in <code class="docutils literal notranslate"><span class="pre">showcases/livingocean</span></code>. In <code class="docutils literal notranslate"><span class="pre">Missed</span></code>,
-station 1 measures a rise from 12 to 16 °C at 10 s. Its report is lost.
+station 1 measures a rise from 12 to 16 °C at 10 s. The gateway
+deliberately discards the report before recording it as an arrival.
 The station remembers the value it sent. With a 1 °C threshold it has
 no reason to send 16 °C again. The buoy never learns of the rise.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">Lost</span></code> with the same missing packet. This time the sensor sends
@@ -847,7 +851,7 @@ temperature from a lost update, compare acquisition times with generation
 and reception events. Then try the <a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html"><span class="doc">autonomous observatory</span></a>. Follow the report that
 triggers a coastal warning and the copy sent back through the buoy.</p>
 <p>So far the source could attempt a transmission immediately. In
-<a class="reference internal" href="contacts.html"><span class="doc">39. Intermittent connectivity and store-carry-forward communication</span></a> even a willing sender has to wait for a ship.</p>
+<a class="reference internal" href="contacts.html"><span class="doc">Chapter 39</span></a> even a willing sender has to wait for a ship.</p>
 </section>
 </section>
 
@@ -917,7 +921,6 @@ triggers a coastal warning and the copy sent back through the buoy.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#reconstruct-the-reporting-sequence">Reconstruct the reporting sequence</a></li>
-<li><a class="reference internal" href="#a-decision-made-underwater">A decision made underwater</a></li>
 <li><a class="reference internal" href="#when-a-station-misses-a-change">When a station misses a change</a></li>
 </ul>
 </li>
@@ -934,7 +937,7 @@ triggers a coastal warning and the copy sent back through the buoy.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

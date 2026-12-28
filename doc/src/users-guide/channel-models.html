@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -751,13 +756,16 @@ Each row gives a transmitter, receiver, time and frequency, followed
 by linear power gain, propagation delay and delay spread. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to
 match every endpoint ID to an INET radio module, including silent
 receivers. In <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6 and 11 s have
-delays of 100, 100 and 120 ms respectively. Check which snapshot the model
-used before tuning transmit power.</p>
+delays of 100, 100 and 120 ms respectively. Read the rows from
+<code class="docutils literal notranslate"><span class="pre">sensor-a</span></code> to <code class="docutils literal notranslate"><span class="pre">buoy-b</span></code> in <code class="docutils literal notranslate"><span class="pre">data/synthetic-direct-path/links.csv</span></code>.
+The first two departures use the snapshot at 0 s. The last uses the
+one at 10 s, where the delay increases and the power gain halves.</p>
 <p><strong>Moving endpoints.</strong> Compare <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> with <code class="docutils literal notranslate"><span class="pre">Imported</span></code> in
-<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. A channel snapshot gives the delay and
-gain at one instant. The replay holds them constant until the next snapshot,
-even as the nodes move. Shorten the gap between snapshots and check whether
-your result changes.</p>
+<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. Both endpoints move 12 m east in
+12 s, always 150 m apart. In <code class="docutils literal notranslate"><span class="pre">Imported</span></code>, the snapshots at 0, 5 and
+10 s all give the same 100 ms delay and 0.00004 power gain. This
+example checks replay on moving tracks. You cannot tell from the
+delays alone which snapshot the model used.</p>
 <p><strong>Ray tracing.</strong> BELLHOP calculates the paths sound can follow through water.
 Run <code class="docutils literal notranslate"><span class="pre">GeneratedMovingReplay</span></code> from <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> with the matching
 trajectories. The <a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP showcase</span></a> supplies data for two endpoints and
@@ -807,29 +815,32 @@ before comparing a surface reflection.</p>
 sound speed. A moving vehicle can change the travel time, the
 relative frequency at the receiver and the geometry of the next
 transmission. Add one effect at a time.</p>
-<ul class="simple">
-<li><p><strong>Sound-speed profiles</strong> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a>): Set
-<code class="docutils literal notranslate"><span class="pre">*.acousticMedium.propagation.typename</span> <span class="pre">=</span> <span class="pre">&quot;AcousticSspPropagation&quot;</span></code> and
-select <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code> (thermocline gradient <code class="docutils literal notranslate"><span class="pre">soundSpeedGradient</span></code>)
-or <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;munk&quot;</span></code> (deep sound channel with minimum
-sound speed at <code class="docutils literal notranslate"><span class="pre">munkAxisDepth</span> <span class="pre">=</span> <span class="pre">1300m</span></code>). Slant-path travel time is computed
-via 8-point Gauss-Legendre slowness integration <span class="math notranslate nohighlight">\(\int ds / c(z(s))\)</span>.
-With a linear profile, <code class="docutils literal notranslate"><span class="pre">refract</span> <span class="pre">=</span> <span class="pre">true</span></code> and a positive <code class="docutils literal notranslate"><span class="pre">bottomDepth</span></code>
-select a curved direct ray. The model rejects a ray that would leave
-the water column or reach the sound speed clamp.</p></li>
-<li><p><strong>Depth-stratified ocean currents</strong> (<a class="reference external" href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html">OceanCurrentMobility</a>): Combines
-commanded AUV propulsion with an exponentially decaying surface current
-(<code class="docutils literal notranslate"><span class="pre">surfaceCurrentX/Y</span></code>, <code class="docutils literal notranslate"><span class="pre">currentDecayDepth</span></code>), deep background flow, and
-optional semidiurnal tidal oscillation.</p></li>
-<li><p><strong>Acoustic Doppler SNR penalty</strong> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a>): Enable
-<code class="docutils literal notranslate"><span class="pre">enableDopplerPenalty</span> <span class="pre">=</span> <span class="pre">true</span></code> (default <code class="docutils literal notranslate"><span class="pre">false</span></code>) to apply a Lorentzian
-carrier-offset attenuation <span class="math notranslate nohighlight">\(1 / (1 + (\Delta f / B_{\text{coh}})^2)\)</span>
-driven by the relative radial velocity between transmitter and receiver
-(<span class="math notranslate nohighlight">\(\Delta f = f_c |v_{\text{rad}}| / c\)</span>, with <code class="docutils literal notranslate"><span class="pre">dopplerCoherenceBandwidth</span></code>
-defaulting to <code class="docutils literal notranslate"><span class="pre">20Hz</span></code>).</p></li>
-</ul>
+<p><strong>How long does sound take?</strong> Select <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a>
+on the medium. Choose <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code> for a constant gradient
+in sound speed or <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;munk&quot;</span></code> for a deep sound channel.
+The Munk profile has its minimum at 1,300 m by default.</p>
+<p>On a straight path, a short segment of length <span class="math notranslate nohighlight">\(ds\)</span> takes
+<span class="math notranslate nohighlight">\(ds/c\)</span> seconds to cross. The model adds the contributions along
+the path by approximating <span class="math notranslate nohighlight">\(\int ds / c(z(s))\)</span> with eight
+weighted samples. With a linear profile, <code class="docutils literal notranslate"><span class="pre">refract</span> <span class="pre">=</span> <span class="pre">true</span></code> and a
+positive <code class="docutils literal notranslate"><span class="pre">bottomDepth</span></code> select a curved direct ray. The model rejects
+a ray that would leave the water column or reach the lower speed limit.</p>
+<p><strong>Where will the vehicle be?</strong> <a class="reference external" href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html">OceanCurrentMobility</a> adds the
+water velocity to the vehicle’s commanded velocity through water.
+Set the surface components <code class="docutils literal notranslate"><span class="pre">surfaceCurrentX</span></code> and <code class="docutils literal notranslate"><span class="pre">surfaceCurrentY</span></code>.
+The surface contribution falls exponentially with depth. At one
+<code class="docutils literal notranslate"><span class="pre">currentDecayDepth</span></code> it is about 37% of its surface value. You can
+also include deep flow and a tidal oscillation.</p>
+<p><strong>How much does motion weaken reception?</strong> In <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a>,
+set <code class="docutils literal notranslate"><span class="pre">enableDopplerPenalty</span> <span class="pre">=</span> <span class="pre">true</span></code> to model this loss. The default
+is off. The model uses the magnitude of the radial velocity and the
+configured <code class="docutils literal notranslate"><span class="pre">propagationSpeed</span></code> to estimate the frequency offset
+<span class="math notranslate nohighlight">\(\Delta f = f_c |v_{\text{rad}}| / c\)</span>. The fraction of signal
+power retained is <span class="math notranslate nohighlight">\(1 / (1 + (\Delta f / B_{\text{coh}})^2)\)</span>.
+The tolerance <span class="math notranslate nohighlight">\(B_{\text{coh}}\)</span> is <code class="docutils literal notranslate"><span class="pre">dopplerCoherenceBandwidth</span></code>,
+20 Hz by default.</p>
 <figure class="align-center" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/ssp-current-doppler.svg"><img alt="Sound speed can have a minimum at depth, current decays with depth and the same radial speed produces more loss at a higher carrier." class="ardora-svg-light-surface" src="../../../_images/ssp-current-doppler.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/ssp-current-doppler.svg"><img alt="Sound speed can have a minimum at depth, current decays with depth and the same radial speed produces more loss at a higher carrier." src="../../../_images/ssp-current-doppler.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In A, read across at a fixed depth to compare speeds. In B, follow
@@ -854,13 +865,18 @@ It does not resample a waveform.</p>
 </section>
 <section id="check-the-replay">
 <h2>Check the replay<a class="headerlink" href="#check-the-replay" title="Link to this heading">¶</a></h2>
-<p>For an imported link record the ordered endpoint IDs, coordinate frame,
-source sample time, interpolation, validity horizon and missing-link
-policy. Check the first arrival and gain separately. A channel held
-between snapshots is not a continuous measurement of motion. Compare
-<code class="docutils literal notranslate"><span class="pre">Analytical</span></code> and <code class="docutils literal notranslate"><span class="pre">Imported</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>,
-then change snapshot spacing and inspect the arrival times. Matching
-one delay does not validate fading or packet error probability.</p>
+<p>Now let the logger move away from a fixed transmitter. Compare
+<code class="docutils literal notranslate"><span class="pre">AnalyticMovingReplay</span></code> and <code class="docutils literal notranslate"><span class="pre">GeneratedMovingReplay</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay/generated.ini</span></code>. Open <code class="docutils literal notranslate"><span class="pre">links.csv</span></code>
+in <code class="docutils literal notranslate"><span class="pre">tests/module/data/acoustic-generated/moving/playback</span></code> and
+follow the rows from <code class="docutils literal notranslate"><span class="pre">a</span></code> to <code class="docutils literal notranslate"><span class="pre">b</span></code>. Departures at 1, 6 and 11 s
+have delays of <strong>100.67, 103.81
+and 106.19 ms</strong>. Each departure coincides with a snapshot.</p>
+<p>What would a departure at 7 s use? The replay holds the latest
+snapshot, so it would still use 103.81 ms from 6 s. The logger
+keeps moving between snapshots. Check the time limits and missing-link
+policy in the dataset manifest before applying that rule to a new
+track. Matching one delay does not validate gain or packet delivery.</p>
 </section>
 <section id="part-iii-practical-work-what-does-one-delivered-reading-cost">
 <h2>Part III practical work — What does one delivered reading cost?<a class="headerlink" href="#part-iii-practical-work-what-does-one-delivered-reading-cost" title="Link to this heading">¶</a></h2>
@@ -875,10 +891,12 @@ reading carries a source and sequence number. Count it once at shore
 even if several copies arrive. Divide the sensor’s energy over 18 s
 by this count. If nothing arrives, leave the ratio undefined.</p>
 <p>Start with the hybrid run, then close the optical window and use
-sound alone. Finally, restore the window and increase optical
-extinction from 0.32 to 0.34 per metre. The sensor still spends
-about 4.45 J in either optical case. Why does the cost per delivery
-triple? Check which two readings were sent by light. In <a class="reference internal" href="sharing.html"><span class="doc">21. The consequences of long propagation delays</span></a>
+sound alone. Finally, restore the window and replace the default
+extinction coefficient of 0.10 per metre with 0.32 and then 0.34
+per metre. The sensor spends about 4.45 J in each case. At 0.32
+all three readings arrive, costing <strong>1.48 J each</strong>. At 0.34 the
+two optical transmissions still draw power but only the acoustic
+reading arrives. Its cost is <strong>4.45 J</strong>. In <a class="reference internal" href="sharing.html"><span class="doc">Chapter 21</span></a>
 we add a different cause of loss, a second sender.</p>
 </section>
 </section>
@@ -963,7 +981,7 @@ we add a different cause of loss, a second sender.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

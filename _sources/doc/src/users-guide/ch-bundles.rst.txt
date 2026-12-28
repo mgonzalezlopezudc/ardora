@@ -27,7 +27,7 @@ Keep two clocks in mind. In the diagram, sampling and bundle creation
 happen together. If the instrument instead held the reading until 5 s
 before creating the bundle, the bundle would be 20 s old at 25 s.
 The reading would still be 24 s old. Forwarding an existing bundle
-does not restart either clock. See :doc:`freshness` for what the
+does not restart either clock. See :doc:`Chapter 43 <freshness>` for what the
 operator can actually use.
 
 The layer that carries a bundle over one hop is called a **convergence
@@ -39,8 +39,8 @@ with the bundle while the IP addresses can change.
 Bundle delivery in ARDORA
 -------------------------
 
-:ned:`BundleProtocolAgent` keeps admitted bundles in ``BundleStore``
-until it can forward them or they expire. For a UDP hop,
+:ned:`BundleProtocolAgent` holds admitted bundles in ``BundleStore``.
+An agent can retain a copy after forwarding it. For a UDP hop,
 :ned:`BundleUdpCla` schedules a submission. Check three separate
 events in the next experiment. Did the source submit the bundle?
 Did the relay store it? Did the application at shore accept it?
@@ -226,7 +226,7 @@ Compare the rules in `RFC 9171, sections 4 and 5
 <https://www.rfc-editor.org/rfc/rfc9171.html>`_ with the observation
 deadline in :doc:`tutorial Step 4 </tutorials/maritime/doc/index>`.
 The application and bundle agent have separate reasons to reject
-data. Next, :doc:`scheduling` looks for a useful route before the
+data. Next, :doc:`Chapter 41 <scheduling>` looks for a useful route before the
 first transmission consumes energy.
 
 Trace a bundle across several contacts

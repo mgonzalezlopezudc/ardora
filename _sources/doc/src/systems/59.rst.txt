@@ -42,7 +42,7 @@ need its own capacity and availability evidence.
 
 Test the handoffs with one instrument, one vehicle and one
 gateway first. Give the packet model and the faster fleet model
-from :doc:`58` the same visits. If one reports a warning while
+from :doc:`Chapter 58 <58>` the same visits. If one reports a warning while
 the other still has its only copy aboard, compare collection,
 offload and delivery times before adding another site.
 
@@ -70,18 +70,18 @@ controls, not a record of a single voyage.
      - Decision and evidence
      - Response to test
    * - Lost temperature update
-     - In :doc:`51` the 10 s change is still unknown after the
+     - In :doc:`Chapter 51 <51>` the 10 s change is still unknown after the
        threshold report is lost. Inspect the cache at 12 s.
      - Send a periodic refresh. Check for receipt at 11.2932 s.
    * - Missed ground contact
-     - In :doc:`55` only one of two records has reached shore at 240 s.
+     - In :doc:`Chapter 55 <55>` only one of two records has reached shore at 240 s.
      - Restore the second window. The count should become two.
    * - No charging berth
-     - In :doc:`56` check the vehicle's energy at its turn to charge.
+     - In :doc:`Chapter 56 <56>` check the vehicle's energy at its turn to charge.
        A grant is insufficient evidence of service.
      - Try a different priority. Report the other vehicle's wait too.
    * - Coastal shadow
-     - In :doc:`50` the position ages over 30 s before the next decode.
+     - In :doc:`Chapter 50 <50>` the position ages over 30 s before the next decode.
      - Flag the stale interval. Test reception at an independent site.
 
 Can the warning survive a missed visit?
@@ -106,22 +106,29 @@ to finish by 23 s. If there is none, show the acquisition time of
 the last usable value and mark it stale when its age limit passes.
 Silence alone cannot tell the operator that the temperature rose.
 
-Can a change of timing save the shorter link?
----------------------------------------------
+Can a delay prevent acoustic collisions?
+----------------------------------------
 
 Suppose the operator requires an alarm from both stations in the
 :doc:`two-station collection </showcases/underwater/coruna/doc/collection>`
-whenever they sample together. Delaying the second transmission
-recovers six readings over the full watch, but two are still missing.
-A design that promises complete collection on timing alone already
-fails. Treat the unobstructed control as a reason to investigate
-receiver placement. It cannot tell us where to moor a real buoy.
+whenever they sample together. The ship collects readings from
+two seabed stations, E4CO and EPCO, and forwards them by radio.
+In ``Together`` the two stations transmit immediately. Only six of
+fourteen readings reach shore. In ``Staggered``, EPCO waits two
+seconds before transmitting. Shore now receives twelve. What happened
+to the other two?
+
+Keep the delay and remove the simulated breakwater (``NoWall``).
+All fourteen readings arrive. The timing change resolved some losses,
+but an obstruction still mattered. The next design question is where
+to place the receiver while keeping the real breakwater in place.
 
 Now set a less demanding target for a **single trial**. Require
 at least twelve of fourteen readings, at least five from each source
 and delivery of both readings taken at 473 s within five seconds.
-``Staggered`` delivers seven and five. The two ages are 1.933 s
-and 4.199 s. It meets all three conditions. ``Together`` fails
+``Staggered`` delivers seven from E4CO and five from EPCO. At shore
+the two readings are 1.933 s and 4.199 s old respectively.
+This schedule meets all three conditions. ``Together`` fails
 the count test. Reduce the limit to four seconds and the second
 staggered reading fails too. Record the margin, 0.801 s under the
 original deadline. This is the time available for any further delay
@@ -152,9 +159,12 @@ Try the same distinction over a longer interval in the separate
 Cover the last two columns of the results table. Could you tell
 from fresh map coverage alone how many instruments were still
 working on day 90? Uncover the columns and compare the two policies
-that kept every site online. Their coverage differs because a
-working instrument can still leave shore waiting for a fresh value.
+that had every site online at day 90. The ``Harvest`` policy gave
+68.60% fresh coverage and ``Managed`` gave 89.33% across the
+simulated deployments. A working instrument can still leave shore
+waiting for a fresh value. The study's uncertainty bounds leave
+the size and direction of the coverage effect unresolved.
 
 Return to the first notebook page. Which timing decision would you
-change in software? In :doc:`../development/60` we follow one packet
+change in software? In :doc:`Chapter 60 <../development/60>` we follow one packet
 to the module that can make that change, then build the alternative.

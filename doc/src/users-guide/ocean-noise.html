@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -775,7 +780,7 @@ answer from dividing two integrated powers. Work through the
 <a class="reference internal" href="../../../showcases/acoustic/doc/index.html"><span class="doc">two-slice example</span></a> to see
 why the mean can improve while the weakest slice gets worse.</p>
 <figure class="align-center" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas." class="ardora-svg-light-surface" src="../../../_images/acoustic-physics-curves.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas." src="../../../_images/acoustic-physics-curves.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Compare the shaded bands on the left. Moving to a higher carrier
@@ -815,18 +820,21 @@ hear a strong signal there.</span><a class="headerlink" href="#id2" title="Link 
 reference, absorption has used up the entire advantage. Try both
 carriers at 1 km and 2 km. At the shorter range you should see
 66.2 dB at 25 kHz and 64.5 dB at 12 kHz. At the longer range the
-order reverses.</p>
+order reverses, with <strong>55.6 dB at 25 kHz</strong> and <strong>58.3 dB at 12 kHz</strong>.</p>
 <p>This calculation uses absorption at the centre of each band and
 integrates noise across it. Changing wind, bandwidth, transducer
 response or available transmit power can move the crossing. An
 SNR comparison alone says nothing about which modem can carry
 more bits per second.</p>
-<p>Hold distance and transmitter power fixed. Increase wind speed and
-watch the noise and signal powers separately. Now double the receiver
-bandwidth from 4 to 8 kHz at 12 kHz. A flat noise spectrum would add
-about 3 dB. Here the calculation integrates a varying spectrum in 10 Hz
-bins. The signal power remains fixed by construction.</p>
+<p>Return to 12 kHz at 1 km with 4 kHz bandwidth. Raise the wind speed
+from 5 to 10 m/s. The noise rises from −71.1 to −64.2 dBm while
+the signal stays at −6.6 dBm. Restore the wind to 5 m/s and double
+the bandwidth to 8 kHz. This time the noise rises to −67.8 dBm.
+Why a little more than the 3 dB expected for flat noise? The wider
+band reaches down to 8 kHz, where the model predicts stronger wave
+noise. The calculator keeps the total signal power fixed.</p>
 <div class="mpe-panel" id="mpe-panel-acoustic">
+  <div class="mpe-title">Acoustic loss and received signal</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
@@ -861,27 +869,27 @@ bins. The signal power remains fixed by construction.</p>
     The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
   </div>
   <div class="mpe-results">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Thorp absorption</div>
       <div class="mpe-card-value" id="ac-out-alpha">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Transmission loss</div>
       <div class="mpe-card-value" id="ac-out-tl">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Received power</div>
       <div class="mpe-card-value" id="ac-out-prx">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Wenz band noise</div>
       <div class="mpe-card-value" id="ac-out-noise">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-teal">
       <div class="mpe-card-label">Received SNR</div>
       <div class="mpe-card-value" id="ac-out-snr">—</div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Propagation delay (1500 m/s)</div>
       <div class="mpe-card-value" id="ac-out-delay">—</div>
     </div>
@@ -898,7 +906,7 @@ bins. The signal power remains fixed by construction.</p>
 the signal-to-noise-and-interference ratio is 10/(1+4) = 2, or about
 3.01 dB. Adding the dBm values of individual powers would not give
 the correct denominator. These are simultaneous in-band powers at one
-receiver. Next, <a class="reference internal" href="ch-acoustic.html"><span class="doc">17. Acoustic modems and packet reception</span></a> uses a receiver model to turn
+receiver. Next, <a class="reference internal" href="ch-acoustic.html"><span class="doc">Chapter 17</span></a> uses a receiver model to turn
 channel conditions into a packet decision.</p>
 </section>
 </section>
@@ -982,7 +990,7 @@ channel conditions into a packet decision.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

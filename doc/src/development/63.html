@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -716,7 +721,7 @@ for all 100 packets, add 20 with no attempt, 16 failed attempts and
 64 deliveries.</p>
 <section id="how-the-receiver-makes-one-decision">
 <h2>How the receiver makes one decision<a class="headerlink" href="#how-the-receiver-makes-one-decision" title="Link to this heading">¶</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> example in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> uses the threshold
+<p>The <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> example in <a class="reference internal" href="61.html"><span class="doc">Chapter 61</span></a> uses the threshold
 receiver <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver.html">AcousticReceiver</a>. To study a probability of error
 we need a different experiment. The following one uses
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>, with a
@@ -726,9 +731,12 @@ for the signal-to-noise-and-interference ratio (SNIR). At startup
 it checks the payload size, bit rate and SNIR statistic against the
 profile. During reception it also checks frame length, frequency
 band and phase durations.</p>
-<p>For a compatible attempt, a PER of zero means success and a PER
-of one means failure. Between those limits the receiver draws one
-random outcome. Only the paired medium can request that decision.
+<p>Follow <code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver::commitDecision</span></code>. The receiver first
+checks whether reception is possible and attempted. Only attempts
+enter the PER counters. PER zero always succeeds and PER one
+always fails. For an intermediate PER the receiver draws once
+from RNG 0. A draw below the predicted PER gives a failure.
+Only the paired medium can request that decision.
 A second observer cannot give the same packet another chance.</p>
 </section>
 <section id="check-a-known-probability-first">
@@ -767,7 +775,7 @@ One successful packet cannot validate a probability.</p>
 <p>Now return to the single-sender access example. Its radio
 starts at 6 s under the even-slot policy, and the sink receives
 one report. To test interference, add a second sender as in
-<a class="reference internal" href="70.html"><span class="doc">70. From a research idea to a reproducible contribution</span></a>. Calculate both arrival intervals <strong>at the sink</strong>.
+<a class="reference internal" href="70.html"><span class="doc">Chapter 70</span></a>. Calculate both arrival intervals <strong>at the sink</strong>.
 Different travel times can separate frames that started together.</p>
 <p>If the arrivals overlap, check the power and interference at
 the receiver. Did the receiver attempt to decode each frame?
@@ -865,7 +873,7 @@ frame conditions. The extra 20 attempts may have changed the mix.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

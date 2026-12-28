@@ -17,6 +17,7 @@ Ships, charts and maritime radio
 
 * :doc:`2. Where is the ship, and what did the receiver plot? <users-guide/chart>`
 
+  :doc:`/showcases/nightwatch/doc/turn`,
   :doc:`/showcases/ais/chart/doc/index`,
   :doc:`/showcases/ais/vesselmobility/doc/index`,
   :doc:`/showcases/ais/vesseltracking/doc/index`.
@@ -55,6 +56,7 @@ Ships, charts and maritime radio
 
 * :doc:`11. Which part of a pass is usable? <users-guide/satellite>`
 
+  :doc:`/showcases/nightwatch/doc/pass`,
   :doc:`/showcases/ais/space/doc/index`,
   :doc:`/showcases/vdes/satellite/doc/index`,
   :doc:`/showcases/vdes/constellation/doc/index`.
@@ -62,6 +64,7 @@ Ships, charts and maritime radio
 * :doc:`12. Which message lets the crew act? <users-guide/maritime-services>`
 
   :doc:`/showcases/vdes/coruna/doc/index`,
+  :doc:`/showcases/vdes/departure/doc/index`,
   :doc:`/showcases/field/doc/gate`.
 
 Sound and light in water
@@ -81,6 +84,10 @@ Sound and light in water
 
   :doc:`/showcases/acousticmodems/doc/index`,
   :doc:`/showcases/underwater/reception/doc/index`.
+
+* :doc:`18. How wide should the optical beam be? <users-guide/optical>`
+
+  :doc:`/showcases/nightwatch/doc/beam`.
 
 * :doc:`19. Does a shorter burst reduce the cost per reading? <users-guide/hybrid>`
 
@@ -223,10 +230,18 @@ Evidence, missions and implementation
   :doc:`/showcases/observatoryiii/doc/index`,
   :doc:`/showcases/observatoryiv/doc/index`.
 
+* :doc:`67. Which counter proves a reading reached shore? <development/67>`
+
+  :doc:`/showcases/scheduledobservation/doc/index`.
+
 * :doc:`68. What should the animation show at this event? <development/68>`
 
   :doc:`/showcases/visualizer/canvas/maritime/doc/index`,
   :doc:`/showcases/maritime-osg-vdes/doc/index`.
+
+* :doc:`70. Which reports survive when two senders use the same slots? <development/70>`
+
+  :doc:`/showcases/acousticnetwork/doc/index`.
 
 Further experiments in the checkout
 ------------------------------------
@@ -291,6 +306,9 @@ seed and application workload fixed when changing a single parameter.
    * - :doc:`Chapter 17 <users-guide/ch-acoustic>`
      - ``acousticmodems``
      - Service bits and total burst time
+   * - :doc:`Chapter 18 <users-guide/optical>`
+     - ``underwateroptical``
+     - Received power at the aperture
    * - :doc:`Chapter 19 <users-guide/hybrid>`
      - ``acousticenergy``
      - Radio state durations
@@ -306,9 +324,6 @@ seed and application workload fixed when changing a single parameter.
    * - :doc:`Chapter 33 <users-guide/vehicle-motion>`
      - ``underwatermobility``
      - Depth and horizontal displacement
-   * - :doc:`Chapter 18 <users-guide/optical>`
-     - ``underwateroptical``
-     - Received power at the aperture
    * - :doc:`Chapter 37 <users-guide/ch-observations>`
      - ``maritimegateway``
      - Samples admitted and forwarded

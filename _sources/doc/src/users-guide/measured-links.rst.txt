@@ -125,7 +125,7 @@ The cast supplies sound speeds. Arrival times are calculated.
 
 Measure from the start of transmission to the start of reception.
 Using the end of reception would add 1.1 s of airtime to an 11 ms
-propagation measurement. See :doc:`ch-acoustic` for the radio states.
+propagation measurement. See :doc:`Chapter 17 <ch-acoustic>` for the radio states.
 
 When does the buoy learn of a change?
 --------------------------------------
@@ -141,7 +141,7 @@ in ``SenmlLoss`` and the retry arrives at 7.690 s.
 Compare ``SenmlDelayed`` to ``SenmlLoss``. Both use 291 CoAP bytes.
 Holding the next sample at the sensor for 1.5 s increases the total
 time displaying old values from 2.943 to 4.443 s. The measured
-quantity is now the :doc:`freshness` of the display. The cast above
+quantity is now the :doc:`freshness <freshness>` of the display. The cast above
 cannot tell us how long the sensor waits before sending.
 
 
@@ -160,7 +160,7 @@ Which residual vanishes? The median now matches exactly, while the
 strong-signal prediction worse. Reserve a second path or observation
 period for checking a correction chosen from the first.
 
-In :doc:`uncertainty` we return to the five fleet comparisons. Would
+In :doc:`Chapter 48 <uncertainty>` we return to the five fleet comparisons. Would
 running another hundred seeds tell us whether we used the right
 propagation model for the crossing?
 

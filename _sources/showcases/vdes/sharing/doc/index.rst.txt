@@ -167,14 +167,14 @@ pair-C runs, ship 1 receives the payload at the exact same instant (127.992 s);
 the 19.2 s shift in sender confirmation comes solely from deferring the
 conflicting uplink acknowledgment.
 
-.. figure:: downlink-latency.png
+.. figure:: downlink-latency.svg
    :alt: Pair A confirms in 96.261 seconds. Pair C confirms in 36.261 seconds without a terrestrial grant and in 55.461 seconds with the grant.
 
    Time from downlink submission to complete delivery at ship 1 and
    confirmation at the satellite. The overlapping grant adds 19.2 s to
    confirmation with pair C.
 
-.. figure:: shared-acknowledgment.png
+.. figure:: shared-acknowledgment.svg
    :alt: Two pair-C timelines showing the terrestrial grant and later satellite acknowledgment.
 
    Selected RF starts from the debug traces, with the first shared

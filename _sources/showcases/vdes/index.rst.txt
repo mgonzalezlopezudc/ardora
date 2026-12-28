@@ -37,6 +37,9 @@ Where to start
 * Follow :doc:`a port arrival in A Coruña <coruna/doc/index>` on an electronic
   nautical chart. Watch the shore station receive AIS positions while the ship
   asks about its berth over terrestrial VDE.
+* Sail :doc:`out of A Coruña <departure/doc/index>` above a real seabed grid.
+  Compare the same water-level report on two displays whose age limits
+  differ by one second.
 * Open :doc:`terrestrial/doc/index` to watch a ship transition from a
   shore-controlled coastal upload to an autonomous ship-to-ship transfer once
   the shore bulletin expires.
@@ -62,6 +65,7 @@ The examples reuse harbor networks from ``examples/vdes``. Start in
    :maxdepth: 1
 
    coruna/doc/index
+   departure/doc/index
    asmoffloading/doc/index
    terrestrial/doc/index
    adaptation/doc/index
@@ -75,10 +79,11 @@ The examples reuse harbor networks from ``examples/vdes``. Start in
 Reproduce the figures
 ---------------------
 
-From ``showcases/vdes``, record the seed-set 1 debug traces and regenerate the
-comparison plots with Python and Matplotlib. The performance charts extract
-application receipts and request outcomes from the logs, while the
-shared-acknowledgment timeline reconstructs exact RF transmission intervals.
+From ``showcases/vdes``, record the seed-set 1 debug traces and generate the
+PNG plots with Python and Matplotlib. Compare the receipt times and request
+outcomes with the SVG figures in the book. The shared-acknowledgment
+timeline also shows the exact RF transmission intervals. Each SVG has a
+matching ``.prompt.txt`` file with instructions for recreating the drawing.
 
 .. code-block:: sh
 

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -706,12 +711,18 @@
 <p>A higher bit rate does not by itself determine which link delivers
 more useful data. Compare the same observations over the same time
 interval, including failed contacts, listening and retransmissions.</p>
-<p>During one pass a vehicle moves out of the optical beam and
-back in. It sends a 16-byte reading at 1, 4 and 7 s. The middle
-reading falls between the two alignment windows. Which readings
-would you expect to reach the logger on each link?</p>
+<p>A survey vehicle carries the transmitter. A fixed logger receives
+its readings. The vehicle moves sideways without turning, carrying
+the beam with it. It sends a 16-byte reading at 1, 4 and 7 s. Which
+readings would you expect to reach the logger on each link?</p>
+<p>Use the <a class="reference internal" href="optical.html"><span class="doc">beam geometry</span></a>. At 1 and 7 s the logger sits
+on the beam axis, 10 m ahead. At 4 s the vehicle has shifted 10 m
+sideways. The line to the logger now makes a 45° angle with the
+beam axis. That exceeds both the transmitter’s 20° half-angle and
+the receiver’s 20° field-of-view half-angle. Steering the transmitter
+alone would still leave the receiver looking the wrong way.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/survey-delivery.svg"><img alt="The optical link delivers the readings sent at 1 and 7 s. The acoustic link also delivers the reading sent at 4 s." src="../../../_images/survey-delivery.svg" style="width: 620px;" />
+<a class="reference internal image-reference" href="../../../_images/survey-delivery.svg"><img alt="The optical link delivers the readings sent at 1 and 7 s. The acoustic link also delivers the reading sent at 4 s." src="../../../_images/survey-delivery.svg" style="width: 930px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The columns give send times. Read down the 4 s column to find
@@ -720,8 +731,11 @@ the single observation that accounts for the difference.</span><a class="headerl
 </figure>
 <p>Over all eight seconds of the <a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html"><span class="doc">survey comparison</span></a>, <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> delivers
 32 bytes, or 4 B/s. <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> delivers 48 bytes, or 6 B/s.
-These rates depend on the track and the sampling times. If the
-instrument had stayed silent at 4 s, the two runs would have offered
+Each run sends every reading through one interface. A missed optical
+reading stays lost. To study a transmitter that can choose a link for
+each reading, see the <a class="reference internal" href="at-sea.html"><span class="doc">Step 3 selector</span></a>.</p>
+<p>These rates depend on the track and the sampling times. If the
+vehicle had stayed silent at 4 s, the two runs would have offered
 only the readings that both links delivered.</p>
 <p>Suppose a sensor spends 6 J over that interval and delivers three unique
 readings. Its cost is 2 J per delivered reading. If it delivers only two
@@ -745,7 +759,7 @@ contact times and bytes. Those observations do not establish joules per
 reading unless energy consumption is also recorded for both runs. Before
 claiming a deployment advantage, test alignment, water clarity and the
 cost of waiting for a vehicle. Next, inspect the provenance of channel
-inputs in <a class="reference internal" href="channel-models.html"><span class="doc">20. Measured channels and propagation models</span></a>.</p>
+inputs in <a class="reference internal" href="channel-models.html"><span class="doc">Chapter 20</span></a>.</p>
 </section>
 </section>
 
@@ -824,7 +838,7 @@ inputs in <a class="reference internal" href="channel-models.html"><span class="
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

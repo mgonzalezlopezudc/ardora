@@ -6,7 +6,7 @@
    :width: 100%
    :alt: Two seabed transmitters send overlapping acoustic signals towards a listening ship.
 
-The timing test in :doc:`64` passed with one sensor. Can we now
+The timing test in :doc:`Chapter 64 <64>` passed with one sensor. Can we now
 put two sensors on the same channel? Each obeys our new rule and leaves every
 other slot idle. Predict which reports a ship will hear if the instruments
 agree perfectly on *which* slots to leave idle.
@@ -20,7 +20,7 @@ B starts at 1.6 s. In run 1, B starts at 2.1 s, just after the first slot
 opens. The outcome is the number of reports delivered to the ship's
 application out of the four created. Count them over the full run.
 
-Use the release build from :doc:`64`. From the ARDORA root run
+Use the release build from :doc:`Chapter 64 <64>`. From the ARDORA root run
 
 .. code-block:: sh
 
@@ -72,7 +72,12 @@ first slot and waits until 6 s. Which report does it meet there? A has
 just generated its second report. Both arrive at 6.100 s. The same
 delivery count hides a change in **which observation the ship lost**.
 Inspect the two radio state vectors in the printed results directory
-before looking at the sink count. A count alone cannot identify a collision.
+before looking at the sink count. The checker verifies the offered
+packets, radio starts and total delivery count. To verify which
+reports survived, inspect the sink's ``packetReceived`` vector.
+In run 0 expect arrivals at 7.096 and 11.096 s. In run 1 expect
+3.096 and 11.096 s. Match those times to the isolated bursts in
+the diagram.
 
 .. figure:: receiver-slots.svg
    :width: 100%
@@ -83,8 +88,8 @@ before looking at the sink count. A count alone cannot identify a collision.
    radio starts, so add 0.100 s to locate each arrival here.
 
 Now try the same reasoning for ``Slots``. B can use 4 s in run 1. Its frame
-finishes arriving at 5.096 s, 1.004 s before A's second arrival. For these two traffic patterns,
-choose ``Assigned`` if every report matters. Removing half the opportunities
+finishes arriving at 5.096 s, 1.004 s before A's second arrival.
+For these two traffic patterns, choose ``Assigned`` if every report matters. Removing half the opportunities
 gave the two instruments no way to distinguish their turns.
 
 Return to :doc:`A Coruña </showcases/underwater/coruna/doc/collection>`.
@@ -125,7 +130,8 @@ to identify the evidence for each assumption and the
 Return to the missing temperature reading in :doc:`Chapter 1
 <../users-guide/network-at-sea>`. Would you raise the transmit power?
 In this experiment the two strong bursts reached the ship together.
-Increasing both powers equally leaves the overlap intact. Before changing
-a real installation, reconstruct the arrival intervals and check whether
-the lost reading ever left the ship. A shore log alone cannot tell you
-which link to repair.
+Increasing both powers equally leaves the overlap intact. In the
+opening example, check the buoy's log first. If the buoy received
+the reading, follow its onward radio transmission to shore. If it
+did not, reconstruct the acoustic arrivals at the buoy. A shore
+log alone cannot tell you which link to repair.

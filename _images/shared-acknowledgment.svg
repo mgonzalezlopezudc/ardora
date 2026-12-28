@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="536" viewBox="0 0 840 536" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">When does ship 1 acknowledge the pair-C downlink?</title>
+<desc id="description">Compare radio transmission starts. The dashed line marks the first acknowledgment opportunity in both runs.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="840" height="536" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="30" fill="#0c2d48" font-size="17" font-weight="700" text-anchor="start">When does ship 1 acknowledge the pair-C downlink?</text>
+<text x="24" y="53" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="start">Compare radio transmission starts. The dashed line marks the first acknowledgment opportunity in both runs.</text>
+<use href="#ardora-satellite" x="775" y="15" width="40" height="40"/>
+<use href="#ardora-cargo" x="728" y="15" width="40" height="40"/>
+<use href="#ardora-coaststation" x="681" y="15" width="40" height="40"/>
+<g class="diagram">
+<rect x="22" y="74" width="796" height="195" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<rect x="34" y="84" width="772" height="29" rx="5" fill="#eef5fb"/>
+<text x="46" y="104" fill="#103550" font-size="15" font-weight="700" text-anchor="start">Shared band clear</text>
+<path d="M211 121 v134" stroke="#d8e6ef"/>
+<path d="M282.25 121 v134" stroke="#d8e6ef"/>
+<path d="M353.5 121 v134" stroke="#d8e6ef"/>
+<path d="M424.75 121 v134" stroke="#d8e6ef"/>
+<path d="M496 121 v134" stroke="#d8e6ef"/>
+<path d="M567.25 121 v134" stroke="#d8e6ef"/>
+<path d="M638.5 121 v134" stroke="#d8e6ef"/>
+<path d="M709.75 121 v134" stroke="#d8e6ef"/>
+<path d="M781 121 v134" stroke="#d8e6ef"/>
+<path d="M440.9 118 v139" stroke="#4b6b82" stroke-dasharray="5 4" stroke-width="1.8"/>
+<text x="45" y="141" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Satellite grant</text>
+<path d="M211 136 H781" stroke="#d8e6ef"/>
+<circle cx="245.171" cy="136" r="6" fill="#2856a1" stroke="#fff" stroke-width="1.6"/>
+<text x="260.171" y="141" fill="#2856a1" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">122.398 s</text>
+<text x="45" y="175" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Pair-C data</text>
+<path d="M211 170 H781" stroke="#d8e6ef"/>
+<path transform="translate(290.772 170)" d="M-6 -6H6V6H-6Z" fill="#00776f" stroke="#fff" stroke-width="1.6"/>
+<text x="305.772" y="175" fill="#00776f" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">125.598 s</text>
+<text x="45" y="209" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Pair-C ACK</text>
+<path d="M211 204 H781" stroke="#d8e6ef"/>
+<path transform="translate(440.9 204)" d="M0 -8L8 0L0 8L-8 0Z" fill="#6d4c9e" stroke="#fff" stroke-width="1.6"/>
+<text x="455.9" y="209" fill="#6d4c9e" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">136.133 s · First opportunity</text>
+<text x="45" y="243" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Terrestrial grant</text>
+<path d="M211 238 H781" stroke="#d8e6ef"/>
+<rect x="22" y="281" width="796" height="195" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<rect x="34" y="291" width="772" height="29" rx="5" fill="#fff3df"/>
+<text x="46" y="311" fill="#103550" font-size="15" font-weight="700" text-anchor="start">Overlapping terrestrial grant</text>
+<path d="M211 328 v134" stroke="#d8e6ef"/>
+<text x="211" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">120</text>
+<path d="M282.25 328 v134" stroke="#d8e6ef"/>
+<text x="282.25" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">125</text>
+<path d="M353.5 328 v134" stroke="#d8e6ef"/>
+<text x="353.5" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">130</text>
+<path d="M424.75 328 v134" stroke="#d8e6ef"/>
+<text x="424.75" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">135</text>
+<path d="M496 328 v134" stroke="#d8e6ef"/>
+<text x="496" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">140</text>
+<path d="M567.25 328 v134" stroke="#d8e6ef"/>
+<text x="567.25" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">145</text>
+<path d="M638.5 328 v134" stroke="#d8e6ef"/>
+<text x="638.5" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">150</text>
+<path d="M709.75 328 v134" stroke="#d8e6ef"/>
+<text x="709.75" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">155</text>
+<path d="M781 328 v134" stroke="#d8e6ef"/>
+<text x="781" y="496" fill="#4b6b82" font-size="13" font-weight="400" text-anchor="middle">160</text>
+<path d="M440.9 325 v139" stroke="#4b6b82" stroke-dasharray="5 4" stroke-width="1.8"/>
+<text x="45" y="348" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Satellite grant</text>
+<path d="M211 343 H781" stroke="#d8e6ef"/>
+<circle cx="245.171" cy="343" r="6" fill="#2856a1" stroke="#fff" stroke-width="1.6"/>
+<text x="260.171" y="348" fill="#2856a1" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">122.398 s</text>
+<circle cx="518.772" cy="343" r="6" fill="#2856a1" stroke="#fff" stroke-width="1.6"/>
+<text x="533.772" y="348" fill="#2856a1" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">141.598 s</text>
+<text x="45" y="382" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Pair-C data</text>
+<path d="M211 377 H781" stroke="#d8e6ef"/>
+<path transform="translate(290.772 377)" d="M-6 -6H6V6H-6Z" fill="#00776f" stroke="#fff" stroke-width="1.6"/>
+<text x="305.772" y="382" fill="#00776f" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">125.598 s</text>
+<text x="45" y="416" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Pair-C ACK</text>
+<path d="M211 411 H781" stroke="#d8e6ef"/>
+<path transform="translate(714.5 411)" d="M0 -8L8 0L0 8L-8 0Z" fill="#6d4c9e" stroke="#fff" stroke-width="1.6"/>
+<text x="699.5" y="416" fill="#6d4c9e" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="end">155.333 s · 19.200 s later</text>
+<text x="45" y="450" fill="#103550" font-size="14" font-weight="700" text-anchor="start">Terrestrial grant</text>
+<path d="M211 445 H781" stroke="#d8e6ef"/>
+<path transform="translate(334.12 445)" d="M0 -8L8 6H-8Z" fill="#a7470b" stroke="#fff" stroke-width="1.6"/>
+<text x="349.12" y="450" fill="#a7470b" font-size="13.5" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="start">128.640 s</text>
+<text x="496" y="520" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">RF start time (simulation seconds)</text>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>

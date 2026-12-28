@@ -19,7 +19,7 @@ at shore for each format.
 
 .. figure:: exchange.svg
    :width: 100%
-   :alt: Fleet of 12 to Shore, AIS Message 8. Fleet of 12 to Shore, ASM Message 2.
+   :alt: Of 12 senders, shore hears nine on AIS and ten on ASM in seed set 1.
 
    Two alternative ways to send the same six bytes. The counts include each
    sender once at shore.
@@ -55,7 +55,7 @@ in ITU-R M.2092 order. If a burst is missing at shore, check first whether
 the coordinator let the ship send it.
 
 Twelve vessels each offer six bytes, so shore can receive at most 12 × 6 =
-72 useful bytes. A gain of 12 bytes means two more vessels got through. To
+72 useful bytes. Each additional sender heard adds six useful bytes. To
 compare airtime efficiency, also measure how long each radio transmits. AIS
 Message 8 and ASM Message 2 use different frames for those six bytes.
 
@@ -86,9 +86,9 @@ A submission timestamp records only when the application hands a payload to
 its service layer; the MAC must still locate an eligible transmission
 opportunity. As a result, a vessel that submits later can be decoded first at
 shore. Use the Maritime Mobile Service Identity (MMSI) to identify the first
-sender. In run 0 the first decoded AIS Message 8 comes from 244001004 at about
-132.2043 s. In run 1 station 244001006 sends the first decoded ASM Message 2,
-which arrives at about 132.1858 s.
+sender. In run 0 shore first decodes AIS Message 8 from 244001005 at
+132.3908 s. In run 1 it first decodes ASM Message 2 from 244001010 at
+132.3725 s.
 
 When reconstructing the cumulative delivery curve from the shore application
 log, retain only the first receipt per Maritime Mobile Service Identity (MMSI)
@@ -97,8 +97,9 @@ receptions logged at other vessels. Because a broadcast can be decoded by
 multiple listeners simultaneously, an unfiltered count of matching lines can
 exceed twelve.
 
-Start with MMSIs 244001005 and 244001006. Shore receives both messages in
-the ASM run and neither in the AIS run. A missing entry in the application
+The total rises by one sender, but three vessels change outcomes. Shore
+hears 244001009 and 244001010 only in the ASM run. It hears 244001011
+only in the AIS run. A missing entry in the application
 log alone cannot tell you whether the ship deferred transmission or
 interference prevented reception. This result comes from one seed. To
 estimate an average gain across traffic patterns, repeat the comparison with
@@ -133,11 +134,11 @@ MMSI once in the shore application’s receive log over the full 190 s.
      - Payloads received at shore
      - Application bytes received
    * - AIS Message 8
+     - 9 of 12
+     - 54
+   * - ASM Message 2
      - 10 of 12
      - 60
-   * - ASM Message 2
-     - 12 of 12
-     - 72
 
 These figures correspond to seed set 1. Even in the ASM run, each vessel's
 shared equipment coordinator still verifies local AIS commitments before
@@ -146,8 +147,8 @@ shore delivery, cross-check each vessel's request outcome against the shore's
 ``Received Message 8`` or ``Received ASM Message 2`` log entry for the same
 MMSI.
 
-.. figure:: delivery-over-time.png
-   :alt: Cumulative delivery steps reach ten payloads for AIS and twelve for ASM.
+.. figure:: delivery-over-time.svg
+   :alt: Cumulative delivery steps reach nine payloads for AIS and ten for ASM.
 
    Cumulative first receipt of the six-byte payload from each MMSI.
    The plot shows 132–134 s, which contains all shore receipts in both runs.

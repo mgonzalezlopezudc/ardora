@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,6 +708,8 @@
 <h1>62. Implementing a propagation model<a class="headerlink" href="#implementing-a-propagation-model" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/propagation-path.webp"><img alt="Light falls through layers of water between a shallow acoustic source and a receiver lower on the slope." class="chapter-art" src="../../../_images/propagation-path.webp" style="width: 100%;" />
 </a>
+<p>In <a class="reference internal" href="61.html"><span class="doc">Chapter 61</span></a>, doubling the distance added 100 ms of travel time.
+Can a frame arrive later even if the distance stays the same?</p>
 <p>Propagation answers when a transmitted signal arrives. Path loss answers how
 much power remains. A model that changes both needs to keep their geometry
 consistent. In the exercise, a constant-speed 150 m path takes 0.1 s at
@@ -739,12 +746,13 @@ caches and filters cannot exclude a valid long-delay arrival.</p></li>
 </section>
 <section id="change-the-depth-while-keeping-the-distance-fixed">
 <h2>Change the depth while keeping the distance fixed<a class="headerlink" href="#change-the-depth-while-keeping-the-distance-fixed" title="Link to this heading">¶</a></h2>
-<p>The 300 m run in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a> uses <code class="docutils literal notranslate"><span class="pre">ConstantSpeedPropagation</span></code>.
+<p>The 300 m run in <a class="reference internal" href="61.html"><span class="doc">Chapter 61</span></a> uses <code class="docutils literal notranslate"><span class="pre">ConstantSpeedPropagation</span></code>.
 Simply selecting a depth-dependent model on the same horizontal
 path would sample just one depth. Instead, leave the source at the
 surface and move the sink 240 m horizontally and 180 m down.
 The straight path is still <span class="math notranslate nohighlight">\(\sqrt{240^2 + 180^2} = 300\)</span> m.</p>
-<p>Use <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a> for both runs below. In the first,
+<p>Use <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a> for both runs below. Its
+<strong>sound speed profile</strong> (SSP) gives speed as a function of depth. In the first,
 sound travels at 1,500 m/s everywhere. In the second, its speed
 falls by 0.05 m/s per metre of depth, reaching 1,491 m/s at the
 sink. Predict which frame arrives later. Run these commands from
@@ -768,10 +776,17 @@ is about <strong>0.602 ms</strong>. The last bit still leaves at 2.996 s.
 Subtract that time from each receipt time to recover the two travel
 times in this example. With added receiver processing you would
 need the radio arrival events to isolate propagation.</p>
-<p>This comparison keeps the ray straight. The model adds the time
-spent along each part of the path, where a metre in slower water
-takes longer to cross. Enabling refraction changes the geometry
-too. See <a class="reference internal" href="../users-guide/channel-models.html"><span class="doc">20. Measured channels and propagation models</span></a> before combining
+<p>Check the result independently. At fraction <span class="math notranslate nohighlight">\(u\)</span> along the
+straight path, depth is <span class="math notranslate nohighlight">\(180u\)</span> metres and speed is
+<span class="math notranslate nohighlight">\(1500 - 9u\)</span> m/s. Sum distance divided by local speed.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[t = \int_0^1 \frac{300}{1500-9u}\,du
+  = \frac{300}{9}\ln\left(\frac{1500}{1491}\right)
+  \approx 0.200602411\ \mathrm{s}.\]</div>
+</div>
+<p>The straight path makes depth proportional to distance travelled.
+Enabling refraction changes the geometry too. See <a class="reference internal" href="../users-guide/channel-models.html"><span class="doc">Chapter 20</span></a> before combining
 the two effects.</p>
 </section>
 <section id="keep-the-power-calculation-consistent">
@@ -786,7 +801,7 @@ simulation. If a replacement uses a reflected path, its distance for loss
 must refer to the same image geometry that produced its delay.</p>
 <p>For a timing check on paper, keep the 300 m horizontal path
 and let the transmitter start at 6 s, as in the even-slot case in
-<a class="reference internal" href="64.html"><span class="doc">64. Implementing a medium access protocol</span></a>. At 1,500 m/s, when should the leading and trailing edges
+<a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>. At 1,500 m/s, when should the leading and trailing edges
 reach the receiver? Which of those times would you compare with a
 packet delivery event?</p>
 </section>
@@ -882,7 +897,7 @@ interfaces</span></a> before adding a parameter.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,65 +708,69 @@
 <h1>68. Visualizing protocol operation<a class="headerlink" href="#visualizing-protocol-operation" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/visualization.webp"><img alt="A researcher compares an acoustic timing display with the buoys outside a shipboard laboratory." class="chapter-art" src="../../../_images/visualization.webp" style="width: 100%;" />
 </a>
-<p>A useful visualization explains a decision without becoming part of that
-decision. Start with the single-sender example in <a class="reference internal" href="61.html"><span class="doc">61. Following a packet through the simulator</span></a>. Display the sender,
-the sink, the transmission interval and the receiver’s delayed arrival
-interval. A line drawn between nodes is evidence of a displayed event, not
-proof that the packet was decoded or delivered to an application.</p>
-<p>ARDORA’s visualizers live under <code class="docutils literal notranslate"><span class="pre">src/ardora/visualizer</span></code>. The canvas and OSG
-scene implementations provide different display backends.
-<code class="docutils literal notranslate"><span class="pre">MaritimeVisualizerBase</span></code> supplies shared infrastructure. Read the NED
-parameters and signal subscriptions for the actual visualizer you extend.
-Keep display objects and update code outside the protocol’s state transition,
-and handle modules appearing, disappearing or stopping. A headless run must
-produce the same protocol decisions with visualization disabled.</p>
+<p>The animation shows a burst leaving the sensor at 2 s. Can you
+draw a tick beside the report at the sink? In <a class="reference internal" href="61.html"><span class="doc">Chapter 61</span></a>
+the first bit is still 100 ms away. Even when the last bit arrives,
+decoding can fail. The display needs a separate event for delivery.</p>
+<p>ARDORA’s canvas and 3D visualizers share code in
+<code class="docutils literal notranslate"><span class="pre">MaritimeVisualizerBase</span></code> under <code class="docutils literal notranslate"><span class="pre">src/ardora/visualizer</span></code>. Before
+adding a marker, find the event that justifies drawing it. Then
+decide how long to keep it visible.</p>
+<section id="why-sample-position-in-a-signal-handler">
+<h2>Why sample position in a signal handler?<a class="headerlink" href="#why-sample-position-in-a-signal-handler" title="Link to this heading">¶</a></h2>
+<p>Follow <code class="docutils literal notranslate"><span class="pre">MaritimeVisualizerBase::receiveSignal</span></code>. On a mobility
+notification it reads the position, subtracts the scene origin
+and divides each coordinate by the corresponding scene extent.
+It reverses the vertical sign. With the origin at the surface and
+a vertical extent of 300 m, a sensor at <span class="math notranslate nohighlight">\(z=-150\)</span> m appears
+halfway down the display.</p>
+<p>The handler saves the sample for drawing. Polling a moving model
+in <code class="docutils literal notranslate"><span class="pre">refreshDisplay()</span></code> can advance that model and emit new signals.
+That would make the event trace depend on how often the screen
+refreshes. Apply the same separation to the packet timing view.</p>
+</section>
 <section id="make-a-timing-view">
 <h2>Make a timing view<a class="headerlink" href="#make-a-timing-view" title="Link to this heading">¶</a></h2>
-<p>For the 2 s slot example, sketch sender activity from 2.000 to 2.996 s and
-receiver activity from 2.100 to 3.096 s. Add a second sender and draw both
-arrival intervals at the sink. Label transmission, arrival and successful
-reception differently. A common time axis reveals overlap that a static
-network picture hides.</p>
-<p>If adding instrumentation, emit a signal at the state transition with enough
-information to correlate the packet and node. Retain structured scalar or
-vector output for automated checks. The visualization may subscribe to that
-signal, while analysis reads the recorded data. Test that enabling the display
-does not consume the protocol’s random stream or change event scheduling.
-Compare event traces with and without the display for a fixed seed.</p>
-<p>As an exercise, annotate each attempt with slot index and outcome, then
-compare it to the timer events in <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code>. Explain whether a
-missing line means no attempt, a filtered event, or a display limitation.</p>
+<p>Use one time axis for the sender and receiver. First reproduce the
+<a class="reference internal" href="61.html"><span class="doc">single-sender diagram</span></a>. Then move packet creation to 3 s
+and apply the even-slot rule from <a class="reference internal" href="64.html"><span class="doc">Chapter 64</span></a>.</p>
+<ol class="arabic simple">
+<li><p>Show a waiting report at the sensor from 3 s until the radio
+starts. The MAC holds the frame during this wait.</p></li>
+<li><p>Draw the transmitted burst from 6.000 to 6.996 s. Label it
+<strong>slot 2</strong> because slot 0 starts at 2 s and slot 1 at 4 s.</p></li>
+<li><p>Shift both ends of the bar by 0.100 s for the 150 m path.
+The receiver sees the burst from 6.100 to 7.096 s.</p></li>
+<li><p>Add a delivery marker only when the sink application records
+<code class="docutils literal notranslate"><span class="pre">packetReceived</span></code>. Match the packet and node to the right burst.</p></li>
+</ol>
+<p>Now give a second sensor the same path length and the same slot.
+Draw its arrival on a separate row. Both bars cover exactly the
+same interval. A single row could hide one of them. In
+<a class="reference internal" href="70.html"><span class="doc">Chapter 70</span></a> we use this view to identify which reports
+the ship loses.</p>
 </section>
-<section id="check-the-display-against-the-event-log">
-<h2>Check the display against the event log<a class="headerlink" href="#check-the-display-against-the-event-log" title="Link to this heading">¶</a></h2>
-<p>Choose a visual encoding that distinguishes a queued packet, a transmitted
-signal and a delivered report. A persistent marker can represent a queued
-report, an interval can represent the signal in flight, and a separate marker
-can represent sink receipt. Label the node and simulation time. If the display
-updates less often than protocol events, a short event may occur entirely
-between frames. The event log or result vector remains the authoritative
-record for exact timing.</p>
-<p>For the downloadable extension, mark packet creation at 3 s, radio start at
-6 s, and radio completion at 6.996 s. The ideal signal at a sink 150 m away
-runs from 6.1 to 7.096 s. The reference ALOHA starts two seconds earlier.
-These are two intervals offset by propagation, not a line whose length
-represents signal strength. The actual sink delivery in the checked run
-confirms that this particular report crossed the modeled link.</p>
-<p>When adding a visualization, subscribe to an existing signal where possible.
-If a new signal is required, define its payload and lifetime so a subscriber
-cannot retain a pointer that the sender later deletes. Test node teardown and
-messages dropped while a visual object is present. Avoid drawing a success
-marker from a transmit signal, because that would silently conflate a local
-radio action with a remote decision.</p>
-</section>
-<section id="exercise-answer">
-<h2>Exercise answer<a class="headerlink" href="#exercise-answer" title="Link to this heading">¶</a></h2>
-<p>If the event log shows the attempt and the view does not, first check the
-visualizer filter, subscription and refresh interval. If neither shows an
-attempt, inspect the access timer and eligibility decision. If the radio
-starts but the sink receives nothing, investigate the medium and receiver.
-This sequence narrows the cause without letting a missing picture stand in
-for a protocol diagnosis.</p>
+<section id="why-is-a-transmission-missing-from-the-display">
+<h2>Why is a transmission missing from the display?<a class="headerlink" href="#why-is-a-transmission-missing-from-the-display" title="Link to this heading">¶</a></h2>
+<p>Suppose the screen refreshes at 5.9 s and 7.1 s. The sensor has a
+waiting report in the first frame and is idle in the second.
+Would a display that samples only the current radio state ever
+show this transmission?</p>
+<p>The whole burst fits between refreshes. Subscribe to the state
+changes and save their timestamps so the next refresh can draw
+the interval. Keep the node and packet identifiers with each
+sample. A pointer to the transmitted packet may already be
+invalid when the display refreshes.</p>
+<p>Compare the radio’s <code class="docutils literal notranslate"><span class="pre">transmissionState</span></code> vector with the event log
+and the drawing. If the vector records a start, check the display
+filter, subscription and refresh times. If there is no start,
+inspect the MAC timer and slot decision. Try <code class="docutils literal notranslate"><span class="pre">ExerciseNever</span></code> from
+Chapter 64 as a control. Its report waits through the run, so an
+empty transmission row is correct.</p>
+<p>Finally, repeat the same seed with the display disabled. Compare
+radio start times and sink receipts. If either changes, check whether
+the visualizer queries moving objects, schedules protocol events or
+draws from a random stream shared with the model.</p>
 <p>Use the <a class="reference internal" href="../developers-guide/ch-maritime-visualization.html"><span class="doc">visualization reference</span></a>
 to locate the signal that should drive each change on screen.</p>
 </section>
@@ -826,9 +835,9 @@ to locate the signal that should drive each change on screen.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">68. Visualizing protocol operation</a><ul>
+<li><a class="reference internal" href="#why-sample-position-in-a-signal-handler">Why sample position in a signal handler?</a></li>
 <li><a class="reference internal" href="#make-a-timing-view">Make a timing view</a></li>
-<li><a class="reference internal" href="#check-the-display-against-the-event-log">Check the display against the event log</a></li>
-<li><a class="reference internal" href="#exercise-answer">Exercise answer</a></li>
+<li><a class="reference internal" href="#why-is-a-transmission-missing-from-the-display">Why is a transmission missing from the display?</a></li>
 </ul>
 </li>
 </ul>
@@ -844,7 +853,8 @@ to locate the signal that should drive each change on screen.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

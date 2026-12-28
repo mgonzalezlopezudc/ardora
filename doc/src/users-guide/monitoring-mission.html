@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -736,7 +741,7 @@ keep the optical equipment powered.</strong> The acoustic control moves
 the optical window outside the trial. It cannot tell us how much
 energy removing the optical hardware would save.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Two sources feed the buoy. A contact beginning at 18 seconds drains eight queued readings half a second apart." src="../../../_images/collection.svg" style="width: 736px;" />
+<a class="reference internal image-reference" href="../../../_images/collection.svg"><img alt="Two sources feed the buoy. A contact beginning at 18 seconds drains eight queued readings half a second apart." src="../../../_images/collection.svg" style="width: 794px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Mark the buoy’s first opportunity to send to shore. If all eight
@@ -879,6 +884,25 @@ change because it shares the acoustic channel. Inspect the radio
 state times in the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">two-source showcase</span></a> before assigning the entire
 difference to transmission. The accounts exclude propulsion and the
 shore link.</p>
+<p><strong>Check the buoy separately.</strong> Its hybrid total is below the 5.10 J
+that two idle receivers would draw in 34 s at 0.05 W and 0.10 W.
+As in <a class="reference internal" href="at-sea.html"><span class="doc">Chapter 3</span></a>, the optical receiver draws only 5 mW in the
+busy state. From the same shell, repeat both runs with a 50 mW
+draw for both busy and idle time. Save these results separately.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>AcousticOnlyDtnPass<span class="w"> </span>HybridDtnPass<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">-matched"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s1">'--*.buoy.wlan[0].radio.energyConsumer.receiverBusyPowerConsumption=50mW'</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="w">    </span>awk<span class="w"> </span><span class="s1">'$1=="scalar" &amp;&amp; $3=="powerConsumption:timeavg" &amp;&amp;</span>
+<span class="s1">         $2 ~ /energyStorage$/ {print $2,34*$4,"J"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">-matched"</span>/*.sca
+<span class="w">    </span>grep<span class="w"> </span><span class="s1">'shore.app\[1\] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">-matched"</span>/*.sca
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>The hybrid buoy now uses <strong>5.28 J</strong>, close to the acoustic control’s
+<strong>5.38 J</strong>. The sensor and vehicle totals stay the same, and shore
+still receives all eight readings. The choice of link for the fixed
+sensor therefore holds even when the buoy saves very little.</p>
 <p><strong>Choose the hybrid design for this trial.</strong> Only it meets the fixed
 instrument’s energy target. Both deliver four readings per source.
 The time saved underwater becomes extra waiting at the buoy, so
@@ -900,10 +924,10 @@ back to sound, the acoustic control suggests the 8 J budget is at risk.
 A failed optical attempt before fallback could cost still more.</p>
 <p>Before taking the design to sea, measure optical availability along
 the actual track, radio power in each state and the distribution of
-contact times. Use <a class="reference internal" href="measured-links.html"><span class="doc">47. Comparing simulation results with field measurements</span></a> to match each observation
+contact times. Use <a class="reference internal" href="measured-links.html"><span class="doc">Chapter 47</span></a> to match each observation
 to a model quantity. Then repeat the comparison across visits using
 the same tracks and contacts for both designs.</p>
-<p>Return to the first question in <a class="reference internal" href="network-at-sea.html"><span class="doc">1. A network at sea</span></a>. What did the
+<p>Return to the first question in <a class="reference internal" href="network-at-sea.html"><span class="doc">Chapter 1</span></a>. What did the
 operator know, and when? You can now answer with the history of a
 particular reading, identify the part of its journey that used the
 battery and explain which change could get it to shore sooner.</p>
@@ -999,7 +1023,7 @@ take the comparison method with you.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

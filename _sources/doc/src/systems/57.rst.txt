@@ -18,8 +18,10 @@ two journeys to trace.
    A cable takes it to the buoy. An acoustic transmission reaches
    station 0, the **sentinel** that listens on that port.
 
-In ``Survey`` the control centre accepts a new reading of at least
-15 °C if it is less than 45 s old. The warning carries the same
+In ``Survey`` the control centre counts each new reading. It issues
+one warning, triggered by the first new reading of at least 15 °C
+that is less than 45 s old. Cold and late readings still count
+towards delivery. The warning carries the same
 41 bytes as the observation. The destination port tells the
 sentinel how to interpret them.
 
@@ -66,12 +68,18 @@ From an activated checkout::
 
 In the :doc:`queue experiment </showcases/autonomousobservatory/doc/index>`,
 ``Survey`` keeps records for 35 s and all six reach shore.
-The first warm reading is fourth in the queue. In ``Fresh`` a
-15 s lifetime removes the three older readings before offload.
+The first warm reading is fourth in the queue. The earlier survey
+began at 15 s, so its first reading is already 17 s old when the
+window opens. In ``Fresh`` the vehicle applies a 15 s age limit and
+removes all three older readings before offload.
 Find the same warm reading in both files. It reaches shore at
 36.98584165 s in ``Fresh`` and 44.18584165 s in ``Survey``.
-The decision at the coast comes **7.2 s earlier**. If both surveys matter to an archive, the
-faster alarm has a cost. In :doc:`58` the same comparison is repeated
+The decision at the coast comes **7.2 s earlier**. Follow the
+same bytes past the ``received`` row to ``ingress5``. The sentinel
+receives the warning at 37.017600697 s in ``Fresh`` and
+44.217600697 s in ``Survey``. The entire 7.2 s gain survives
+the return journey. An archive that needs both
+surveys loses three readings. In :doc:`Chapter 58 <58>` we repeat the comparison
 with different start times and instrument counts.
 
 The reproducible matrix and byte-level trace checks are described in

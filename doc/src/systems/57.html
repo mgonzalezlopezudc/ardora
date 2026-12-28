@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -715,8 +720,10 @@ station. A wired bridge carries it to the coastal watch.</p></li>
 A cable takes it to the buoy. An acoustic transmission reaches
 station 0, the <strong>sentinel</strong> that listens on that port.</p></li>
 </ol>
-<p>In <code class="docutils literal notranslate"><span class="pre">Survey</span></code> the control centre accepts a new reading of at least
-15 °C if it is less than 45 s old. The warning carries the same
+<p>In <code class="docutils literal notranslate"><span class="pre">Survey</span></code> the control centre counts each new reading. It issues
+one warning, triggered by the first new reading of at least 15 °C
+that is less than 45 s old. Cold and late readings still count
+towards delivery. The warning carries the same
 41 bytes as the observation. The destination port tells the
 sentinel how to interpret them.</p>
 <figure class="align-default" id="id1">
@@ -759,12 +766,18 @@ done
 </div>
 <p>In the <a class="reference internal" href="../../../showcases/autonomousobservatory/doc/index.html"><span class="doc">queue experiment</span></a>,
 <code class="docutils literal notranslate"><span class="pre">Survey</span></code> keeps records for 35 s and all six reach shore.
-The first warm reading is fourth in the queue. In <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> a
-15 s lifetime removes the three older readings before offload.
+The first warm reading is fourth in the queue. The earlier survey
+began at 15 s, so its first reading is already 17 s old when the
+window opens. In <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> the vehicle applies a 15 s age limit and
+removes all three older readings before offload.
 Find the same warm reading in both files. It reaches shore at
 36.98584165 s in <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> and 44.18584165 s in <code class="docutils literal notranslate"><span class="pre">Survey</span></code>.
-The decision at the coast comes <strong>7.2 s earlier</strong>. If both surveys matter to an archive, the
-faster alarm has a cost. In <a class="reference internal" href="58.html"><span class="doc">58. Scaling from individual packets to large fleets</span></a> the same comparison is repeated
+The decision at the coast comes <strong>7.2 s earlier</strong>. Follow the
+same bytes past the <code class="docutils literal notranslate"><span class="pre">received</span></code> row to <code class="docutils literal notranslate"><span class="pre">ingress5</span></code>. The sentinel
+receives the warning at 37.017600697 s in <code class="docutils literal notranslate"><span class="pre">Fresh</span></code> and
+44.217600697 s in <code class="docutils literal notranslate"><span class="pre">Survey</span></code>. The entire 7.2 s gain survives
+the return journey. An archive that needs both
+surveys loses three readings. In <a class="reference internal" href="58.html"><span class="doc">Chapter 58</span></a> we repeat the comparison
 with different start times and instrument counts.</p>
 <p>The reproducible matrix and byte-level trace checks are described in
 <code class="docutils literal notranslate"><span class="pre">showcases/autonomousobservatory/README.md</span></code> and
@@ -864,7 +877,7 @@ the 7.2 s saved by dropping older records from the outbound queue.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

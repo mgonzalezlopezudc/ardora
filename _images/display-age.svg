@@ -1,19 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 324" font-size="17" font-family="sans-serif" fill="#153953">
+<svg xmlns="http://www.w3.org/2000/svg" font-size="17" fill="#153953" width="780" height="427" viewBox="0 0 780 427" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
 <title>How a late sample affects the age at shore</title>
-<rect width="720" height="324" rx="14" fill="#f3f9ff"/>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="780" height="427" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="28" text-anchor="start" style="fill:#0c2d48;font-size:15.8px;font-weight:700;letter-spacing:-0.015em">When does the shore display change?</text>
+<text x="24" y="49" text-anchor="start" style="fill:#4b6b82;font-size:11.9px">An older sample leaves the age unchanged. A newer one resets it to the age of that sample.</text>
+<rect x="22" y="69" width="736" height="340" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 77)">
 <text x="61" y="30" font-weight="bold">Age at shore (s)</text>
-<path d="M80 60H93M282 60H660M80 120H660M80 180H103M271 180H660M80 240H660" stroke="#b1c9d6"/>
-<path d="M80 48V240H666" fill="none" stroke="#173951"/>
+<path d="M80 60H93M282 60H660M80 120H660M80 180H103M271 180H660M80 240H660" stroke="#cbdce6"/>
+<path d="M80 48V240H666" fill="none" stroke="#103550"/>
 <g text-anchor="end"><text x="65" y="245">0</text><text x="65" y="185">2</text><text x="65" y="125">4</text><text x="65" y="65">6</text></g>
-<path d="M100 150L430 60M430 180L650 120" stroke="#28569a" fill="none" stroke-width="4"/>
-<path d="M430 60V180" stroke="#006d69" stroke-width="3" stroke-dasharray="6 4"/>
-<g fill="#006d69"><circle cx="100" cy="150" r="7"/><circle cx="430" cy="180" r="7"/></g>
-<path d="M201 111l18 18m0 -18l-18 18" stroke="#ac3e16" stroke-width="5"/>
-<text x="100" y="64" fill="#983819">Sample from 4 s</text><text x="100" y="86" fill="#983819">arrives late</text>
-<path d="M210 91V105" stroke="#983819"/>
+<path d="M100 150L430 60M430 180L650 120" stroke="#2856a1" fill="none" stroke-width="4"/>
+<path d="M430 60V180" stroke="#00776f" stroke-width="3" stroke-dasharray="6 4"/>
+<g fill="#00776f"><circle cx="100" cy="150" r="7"/><circle cx="430" cy="180" r="7"/></g>
+<path d="M201 111l18 18m0 -18l-18 18" stroke="#a7470b" stroke-width="5"/>
+<text x="100" y="64" fill="#a7470b">Sample from 4 s</text><text x="100" y="86" fill="#a7470b">arrives late</text>
+<path d="M210 91V105" stroke="#a7470b"/>
 <text x="110" y="185">Sample from 7 s</text><text x="446" y="83">Sample from 11 s</text><text x="446" y="106">replaces it</text>
 <g text-anchor="middle"><text x="100" y="266">10</text><text x="210" y="266">11</text><text x="320" y="266">12</text><text x="430" y="266">13</text><text x="540" y="266">14</text><text x="650" y="266">15</text><text x="375" y="303">Time at shore (s)</text></g>
   <use href="#ardora-shore" x="11.5" y="2.5" width="41" height="41"/>
+</g>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
 </defs><!-- end ardora-icons -->

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -731,7 +736,9 @@ For estimated relay position <span class="math notranslate nohighlight">\(\hat{\
 <div class="math notranslate nohighlight">
 \[\| (\hat{\mathbf{p}}-\mathbf{s}) \times \mathbf{u} \| \leq W.\]</div>
 </div>
-<p>For a vertical pipe, this becomes horizontal distance from its axis. A relay
+<p>The length of this cross product gives the perpendicular distance
+because the axis vector has length one.
+For a vertical pipe, the test reduces to horizontal distance from its axis. A relay
 20 m off the axis is inside a 25 m pipe. An estimate of 25 m is on the
 boundary and 25.001 m is outside. The relay has not moved. A
 millimetre boundary check verifies a rule, not millimetre positioning
@@ -796,13 +803,29 @@ multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#i
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="k">done</span>
 python3<span class="w"> </span>summarize.py<span class="w"> </span>--estimate-bias<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'relayA.app\[0\] (outOfRange|relaySubmitted) '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/Vbf*Estimate*.sca
 </pre></div>
 </div>
-<p>The VBF edge estimate delivers all three readings. The outside estimate
-rejects all three despite the unchanged acoustic geometry. With DBR, the
-200 m estimated depth gives no upward progress and all three are rejected.
-Check the relay’s received count, its position input and its forwarding
-counter before diagnosing an acoustic reception failure. See the <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a> for the full control set.</p>
+<p>Read the mean delay alongside the delivery count. The radio stays
+20 m off the axis at 100 m depth throughout.</p>
+<ul class="simple">
+<li><p><strong>DBR.</strong> Raising the estimated depth from 100 to 130 m reduces
+upward progress by 30 m. That adds one round trip to the
+<a class="reference internal" href="relay-timing.html"><span class="doc">holding time</span></a>. The mean delay rises from
+0.556 to 0.756 s. At 200 m the relay sees no progress and
+forwards nothing.</p></li>
+<li><p><strong>VBF.</strong> Moving the estimated offset from 20 to 25 m increases
+mean delay from 0.813 to 0.858 s. All three readings still arrive.
+The relay gives positions nearer the axis a shorter wait. Moving
+the estimate to 25.001 m takes it outside the pipe. Now the relay
+rejects all three.</p></li>
+</ul>
+<p>In the last run, <code class="docutils literal notranslate"><span class="pre">outOfRange</span></code> rises from zero to three while
+<code class="docutils literal notranslate"><span class="pre">relaySubmitted</span></code> falls from three to zero. The relay decoded each
+packet well enough to test its coordinates. The same counter can also
+flag an estimated hop longer than 150 m. Here the estimated hop is
+only about 103 m, so the pipe test explains the rejection.
+See the <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a> for the full control set.</p>
 </section>
 <section id="exercises-and-sources">
 <h2>Exercises and sources<a class="headerlink" href="#exercises-and-sources" title="Link to this heading">¶</a></h2>
@@ -813,14 +836,14 @@ and the third is outside.</p></li>
 <li><p>Move the estimated position along the pipe without changing its
 perpendicular offset. The pipe-distance test is unchanged, though
 other hop or progress checks may change.</p></li>
-<li><p>Run the two VBF estimate controls and inspect unique sink deliveries.
-Compare them with relay receptions to distinguish position rejection
-from loss on the incoming link.</p></li>
+<li><p>Use the 100 m depth difference and 25.001 m estimated offset to
+check the hop length. The result is about <strong>103.08 m</strong>. The physical
+offset remains 20 m, so the actual path is still <strong>101.98 m</strong>.</p></li>
 </ol>
 <p>The <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing experiment</span></a>
 describes the modeled algorithms and fixtures. Position estimates and their
-availability are developed in <a class="reference internal" href="ch-underwater.html"><span class="doc">29. Underwater positioning and navigation</span></a>. Continue with
-<a class="reference internal" href="reliability.html"><span class="doc">28. Reliability, retransmissions and energy consumption</span></a> to account for retries and their cost.</p>
+availability are developed in <a class="reference internal" href="ch-underwater.html"><span class="doc">Chapter 29</span></a>. Continue with
+<a class="reference internal" href="reliability.html"><span class="doc">Chapter 28</span></a> to account for retries and their cost.</p>
 </section>
 </section>
 
@@ -903,7 +926,7 @@ availability are developed in <a class="reference internal" href="ch-underwater.
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

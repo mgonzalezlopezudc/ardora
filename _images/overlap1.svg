@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="310" viewBox="0 0 840 310" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-  <title>From transmission to reception on two 150 m links</title>
-  <defs id="mm-theme-defs">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" width="900" height="418" viewBox="0 0 900 418">
+<title>From transmission to reception on two 150 m links</title>
+<desc>Each signal travels 150 m. Compare the intervals at the receiver.</desc>
+<defs id="mm-theme-defs">
 <linearGradient id="flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0%" stop-color="#ffe066"/>
     <stop offset="50%" stop-color="#f59e0b"/>
@@ -77,8 +78,13 @@
   <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
     <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
   </filter>
-</defs><rect width="840" height="310" rx="14" fill="#eff6f9" />
-  <g font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#103550">
+</defs>
+<rect x="1" y="1" width="898" height="416" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">When do the two bursts overlap?</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Each signal travels 150 m. Compare the intervals at the receiver.</text>
+<rect x="22" y="74" width="856" height="326" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
+<g font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#103550">
     <g stroke="#c3d6df" fill="none">
       <path d="M170 44v209m155-209v209m155-209v209m155-209v209m155-209v209" />
       <path d="M170 253h620" stroke="#68859b" stroke-linecap="round" stroke-linejoin="round" />
@@ -142,4 +148,5 @@
   <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
 </g>
 </defs>
+</g>
 </svg>

@@ -20,11 +20,11 @@ transmission for the station farther down the coast.
 Draw a second vessel close to that station, hidden from the first by
 a headland. If it transmits at the same time as the ferry on the same
 frequency, the receivers encounter different interference. The very
-geography that limited coverage in :doc:`horizon` also limits what
+geography that limited coverage in :doc:`Chapter 6 <horizon>` also limits what
 each participant can learn about other users of the channel.
 
 We will read a report and predict a vessel's position from its motion.
-In :doc:`ais-access` we will reconstruct what each receiver heard and
+In :doc:`Chapter 9 <ais-access>` we will reconstruct what each receiver heard and
 how the ships chose their slots.
 
 What does the report tell you?
@@ -73,23 +73,25 @@ affect both the chart and the next round of transmissions.
 Decode a position report
 ------------------------
 
-Imagine that shore decodes a report from Maritime Mobile Service Identity
-(MMSI) 244001001 at 10:00:00 UTC. An MMSI is a nine-digit station identity.
-It carries a valid position, a speed over ground of 10 knots, a course
-of 037° and a heading of 000°. The MMSI identifies the reporting station.
-The speed and course describe motion relative to the earth. The heading
-is the direction the bow points. These need not agree because water and
-wind can move a vessel sideways.
+Imagine that shore decodes a report at 10:00:00 Coordinated Universal
+Time (UTC). Its nine-digit Maritime Mobile Service Identity (MMSI),
+244001001, tells the tracker which station to update. The report
+also gives a valid position, a speed over ground of 10 knots, a course
+over ground of 037° and a true heading of 000°.
 
 Assume the report describes the vessel at 10:00:00 and its speed and
 course stay constant. Thirty seconds later the predicted position is
-154 m from the fix along 037°. That is about 93 m east and 123 m north.
+154 m from the fix along 037°. Course is measured clockwise from
+north, so the eastward displacement is :math:`154\sin 37^\circ`,
+about 93 m. The northward displacement is :math:`154\cos 37^\circ`,
+about 123 m. Projecting along the heading would miss all the eastward
+motion.
 This local approximation treats the earth as flat over the short distance.
 If the ferry turns during those 30 seconds, the calculation still produces
 a point but no longer predicts the actual track reliably. A reception time
 alone does not establish when the navigation fix was measured.
 
-Schedule reports, shore commands, and binary broadcasts
+What can a coast station ask a ship to send?
 -------------------------------------------------------
 
 Beyond periodic position reports, the ``examples/ais`` configurations exercise
@@ -128,7 +130,12 @@ interface. Payload ``3c004b59103a2ca3a52028`` asks vessel 244001001
 for Message 18 at an offset of 40 slots. The response uses the poll
 channel. An offset of zero lets the station select an opportunity.
 The Class B CS profile retries once after 30 seconds if all candidates
-were busy. The tested Class B profiles supply both parts of Message 24.
+were busy. The tested Class B profiles supply both parts of Message 24,
+which describe the vessel itself. Part A gives its name. Part B can
+carry its call sign, type and dimensions.
+
+Who acknowledges an addressed message?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For **addressed messages**, bind an ``AisSocket`` and wait for network
 entry before submitting a request. For example, a Class A application can
@@ -141,20 +148,23 @@ application delivery, observe the peer's ``addressedReceived`` callback.
 For example, the simulated Class B CS station can acknowledge a two-slot
 Message 12 while its socket accepts only single-slot messages.
 
-The sender waits at least four seconds
-between attempts and allows three retries, except on Class B SO.
-The retry count is fixed. Mobile applications cannot initiate a Message 15
-through this socket.
+If no acknowledgement arrives, the Class A sender can retry up to
+three times, with at least four seconds between attempts. A Class B SO
+sender ends the request after the first unanswered attempt. Mobile
+applications cannot initiate a Message 15 through this socket.
 
-Applications hosted on direct-UTC Class A, Class B SO, and shore stations can
-send **Message 8 binary broadcasts** and **Message 14 safety broadcasts**
-through an ``AisSocket``. For example, ``broadcastSafety("TEST")`` submits
+What does a successful broadcast mean?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Applications on Class A, Class B SO and shore stations with a direct
+UTC time source can send **Message 8 binary broadcasts** and
+**Message 14 safety broadcasts** through an ``AisSocket``. For example, ``broadcastSafety("TEST")`` submits
 four AIS six-bit characters. The request ID links the call to
 ``broadcastCompleted``. A successful result confirms local transmission.
 A receiving application gets the text through ``safetyBroadcastReceived``.
 
 The access methods and the slot duration are explained in
-:doc:`ais-access`. In brief, random access chooses an opportunity from
+:doc:`Chapter 9 <ais-access>`. In brief, random access chooses an opportunity from
 a local slot map, while a reservation announces future use to other
 stations. The following choices apply to the ARDORA model.
 
@@ -210,11 +220,14 @@ from its assigned location.
   ``broadcastAid`` with the mark's identity and 234 body bits.
   The MAC adds the common 38-bit header. In ``aidReceived``, inspect
   the UTC second before interpreting the off-position flag. The
-  entrance buoy reports 60 (unknown), then 59 (usable).
+  shore station submits two reports with the same alert bit set.
+  At 190 s the UTC second is 60 (unavailable), so the ship displays
+  **status unknown** on receipt. At 200 s the second is 59 (usable),
+  so the ship can display **off position** for this floating mark.
 * **Safety text** travels in Message 14. At 210 s shore sends
   ``ENTRANCE BUOY OFF POSITION``. A crew can read that sentence,
   but it has no identifier for cancelling the separate navigational
-  warning in :doc:`maritime-services`.
+  warning in :doc:`Chapter 12 <maritime-services>`.
 
 Try ``MissedCancellation``. When the mark returns, its next position
 report changes the aid display. The separate navigational warning
@@ -247,7 +260,8 @@ Two packet-level reception models are available.
 To compare the two receivers side by side, run ``WeakLink`` in
 ``showcases/ais/phy``. Run 0 configures the monitor radio with
 ``receptionModel = "threshold"``, whereas run 1 selects ``"gmsk"``. Under the
-supplied weak-link geometry, the GMSK model decodes 41 of 48 reports. Use
+supplied weak-link geometry, the threshold receiver decodes none of
+the 48 reports and the GMSK model decodes 41. Use
 ``TrainingOverlap`` and ``LateOverlap`` in the
 :doc:`AIS reception showcase </showcases/ais/phy/doc/index>` to see how the
 timing of an interfering burst within a 26.67 ms slot changes decoding
@@ -258,11 +272,11 @@ not generate baseband waveform samples.
    :width: 100%
    :alt: True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage.
 
-   How a shore tracker reconstructs vessel motion from discrete AIS snapshots.
-   Between decoded reports, constant-velocity extrapolation projects the last
-   valid position along its reported speed and course. If the ship turns during
-   an outage or collision gap, tracking error grows until a fresh valid report
-   arrives.
+   Start at the fix at 20 s. The report at 30 s is lost and the ship
+   turns. The red arrow measures the gap between the prediction on the
+   old course and the ship at the same instant. With the 20 s horizon
+   from :doc:`Chapter 2 <chart>` the prediction would disappear just
+   after 40 s. A new fix reaches shore at 50 s.
 
 Shore vessel tracking and extrapolation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -418,7 +432,7 @@ From ``examples/aiscosimulation``, use fresh directories for each run.
 
 In the :doc:`AIS showcases </showcases/ais/index>`, compare the reports
 each receiver decoded with the reports the controller actually saw.
-The next chapter, :doc:`ais-access`, explains how ships choose the slots
+:doc:`Chapter 9 <ais-access>` explains how ships choose the slots
 that produce those observations.
 
 .. tip::
@@ -439,11 +453,12 @@ Exercises and sources
    report the age of the last reception and the last usable fix. They are
    5 s and 15 s respectively. A missed burst does not establish that the
    transmitter has disappeared.
-3. Run the :doc:`vessel tracking showcase </showcases/ais/vesseltracking/doc/index>`
-   and compare the true and predicted tracks through a gap. Record the
-   last valid fix and whether the vessel turns during the gap. If the
-   plot does not match your prediction, check the selected configuration
-   and prediction horizon before attributing the difference to reception.
+3. Run ``TrackingOutage`` in the :doc:`vessel tracking showcase
+   </showcases/ais/vesseltracking/doc/index>`. Does the ship turn as
+   in the sketch? Check ``linear.csv``. The ship keeps moving east along
+   the equator. The last fix before shutdown arrives at about 140.264 s.
+   With a 20 s horizon the sample at 160 s still has a prediction.
+   At 161 s the prediction is missing even though the course is unchanged.
 
 The `ITU-R M.1371-6 recommendation
 <https://www.itu.int/rec/R-REC-M.1371-6-202602-I/en>`_ specifies AIS

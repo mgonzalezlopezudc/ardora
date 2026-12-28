@@ -1,41 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" role="img" aria-labelledby="title description" font-family="Arial, sans-serif" fill="#103550">
-  <title id="title">Where are the three records at 28 seconds?</title>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" fill="#103550" width="780" height="332" viewBox="0 0 780 332" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title id="title">Where are the three records at 28 seconds?</title>
   <desc id="description">Both vehicles accept three records. Only the one with a contact during the run delivers them to shore.</desc>
-  <rect x="0" y="0" width="720" height="276" rx="16" fill="#f3f8fc"/>
-  <text x="28" y="39" text-anchor="start" font-size="23" fill="#103550" font-weight="700">Same collection, different outcomes</text>
-  <rect x="365" y="57" width="327" height="191" rx="12" fill="#fff"/>
-  <text x="528" y="85" text-anchor="middle" font-size="20" fill="#103550" font-weight="700">At 28 s</text>
-  <path d="M382 97 L674 97" stroke="#bfd2df" stroke-width="2"/>
-  <text x="28" y="122" text-anchor="start" font-size="18" fill="#435f75" font-weight="700">Offload window</text>
-  <text x="275" y="122" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">Accepted</text>
-  <text x="447" y="122" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">Still aboard</text>
-  <text x="610" y="122" text-anchor="middle" font-size="18" fill="#435f75" font-weight="700">At shore</text>
-  <text x="28" y="166" text-anchor="start" font-size="18" fill="#103550" font-weight="700">12 s ≤ t &lt; 15 s</text>
-  <rect x="224" y="143" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="239" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">1</text>
-  <rect x="260" y="143" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="275" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">2</text>
-  <rect x="296" y="143" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="311" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">3</text>
-  <text x="447" y="167" text-anchor="middle" font-size="22" fill="#435f75" font-weight="700">0</text>
-  <rect x="559" y="143" width="30" height="34" rx="6" fill="#00746d"/>
-  <text x="574" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">1</text>
-  <rect x="595" y="143" width="30" height="34" rx="6" fill="#00746d"/>
-  <text x="610" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">2</text>
-  <rect x="631" y="143" width="30" height="34" rx="6" fill="#00746d"/>
-  <text x="646" y="166" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">3</text>
-  <text x="28" y="221" text-anchor="start" font-size="18" fill="#103550" font-weight="700">After the run</text>
-  <rect x="224" y="198" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="239" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">1</text>
-  <rect x="260" y="198" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="275" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">2</text>
-  <rect x="296" y="198" width="30" height="34" rx="6" fill="#2655a0"/>
-  <text x="311" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">3</text>
-  <rect x="396" y="198" width="30" height="34" rx="6" fill="#a54417"/>
-  <text x="411" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">1</text>
-  <rect x="432" y="198" width="30" height="34" rx="6" fill="#a54417"/>
-  <text x="447" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">2</text>
-  <rect x="468" y="198" width="30" height="34" rx="6" fill="#a54417"/>
-  <text x="483" y="221" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">3</text>
-  <text x="610" y="222" text-anchor="middle" font-size="22" fill="#435f75" font-weight="700">0</text>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-accent-rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d26834" />
+    <stop offset="100%" stop-color="#ae400d" />
+  </linearGradient>
+</defs>
+<rect x="0" y="0" width="780" height="332" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="28" text-anchor="start" style="fill:#0c2d48;font-size:15.8px;font-weight:700;letter-spacing:-0.015em">Three readings aboard a visiting vehicle</text>
+<text x="24" y="49" text-anchor="start" style="fill:#4b6b82;font-size:11.9px">Both vehicles collect the same records. Only one can reach shore during the run.</text>
+<rect x="22" y="69" width="736" height="245" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 30)">
+<rect x="365" y="57" width="327" height="191" rx="12" fill="#eef7fb" stroke="#cbdce6"/>
+  <text x="528" y="85" text-anchor="middle" font-size="16" fill="#103550" font-weight="700">At 28 s</text>
+  <path d="M382 97 L674 97" stroke="#cbdce6" stroke-width="2"/>
+  <text x="28" y="122" text-anchor="start" font-size="15" fill="#4b6b82" font-weight="700">Offload window</text>
+  <text x="275" y="122" text-anchor="middle" font-size="15" fill="#4b6b82" font-weight="700">Accepted</text>
+  <text x="447" y="122" text-anchor="middle" font-size="15" fill="#4b6b82" font-weight="700">Still aboard</text>
+  <text x="610" y="122" text-anchor="middle" font-size="15" fill="#4b6b82" font-weight="700">At shore</text>
+  <text x="28" y="166" text-anchor="start" font-size="15" fill="#103550" font-weight="700">12 s ≤ t &lt; 15 s</text>
+  <rect x="224" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="239" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">1</text>
+  <rect x="260" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="275" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">2</text>
+  <rect x="296" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="311" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">3</text>
+  <text x="447" y="167" text-anchor="middle" font-size="22" fill="#4b6b82" font-weight="700">0</text>
+  <rect x="559" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-teal)"/>
+  <text x="574" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">1</text>
+  <rect x="595" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-teal)"/>
+  <text x="610" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">2</text>
+  <rect x="631" y="143" width="30" height="34" rx="6" fill="url(#mm-accent-teal)"/>
+  <text x="646" y="166" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">3</text>
+  <text x="28" y="221" text-anchor="start" font-size="15" fill="#103550" font-weight="700">After the run</text>
+  <rect x="224" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="239" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">1</text>
+  <rect x="260" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="275" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">2</text>
+  <rect x="296" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-blue)"/>
+  <text x="311" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">3</text>
+  <rect x="396" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-rust)"/>
+  <text x="411" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">1</text>
+  <rect x="432" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-rust)"/>
+  <text x="447" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">2</text>
+  <rect x="468" y="198" width="30" height="34" rx="6" fill="url(#mm-accent-rust)"/>
+  <text x="483" y="221" text-anchor="middle" font-size="15" fill="#fff" font-weight="700">3</text>
+  <text x="610" y="222" text-anchor="middle" font-size="22" fill="#4b6b82" font-weight="700">0</text>
+<use href="#ardora-auv" x="373" y="96" width="37" height="37"/><use href="#ardora-shore" x="535" y="96" width="35" height="35"/>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

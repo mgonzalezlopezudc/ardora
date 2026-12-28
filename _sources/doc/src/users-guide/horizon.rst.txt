@@ -8,7 +8,7 @@
    :width: 100%
    :alt: A hilltop antenna overlooks a shorter antenna on the quay and a distant ship near the horizon.
 
-Follow the ferry from :doc:`chart` out of the harbour. At first the
+Follow the ferry from :doc:`Chapter 2 <chart>` out of the harbour. At first the
 crew can see the buildings ashore. As the ferry recedes, the waterfront
 disappears while the hill behind it remains visible. What can we infer
 about radio contact from that view?
@@ -206,5 +206,5 @@ calculation alone establishes whether a packet arrives.
 The example assumes a smooth sea and isotropic antennas. Before
 applying it to a scenario, check which propagation model the radio
 medium actually uses. A curved coastline on the display adds no
-diffraction by itself. Next, choose a service and channel in :doc:`radio-services` before
+diffraction by itself. Next, choose a service and channel in :doc:`Chapter 7 <radio-services>` before
 following an AIS report to coast stations that hear different neighbours.

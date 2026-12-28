@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=add6176b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=e6410616" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=bcf001b3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
     
     
 
@@ -355,6 +355,9 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/pass.html">Last Light</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/turn.html">Blind Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/nightwatch/doc/beam.html">Light Curtain</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/field/doc/index.html">Four places at sea</a><input aria-label="Toggle navigation of Four places at sea" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/canyon.html">The race down Monterey Canyon</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/field/doc/gate.html">Through the Golden Gate</a></li>
@@ -385,6 +388,7 @@
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html">AIS and VDES on arrival in A Coruña</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/departure/doc/index.html">Out of A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
@@ -395,6 +399,7 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/silentline/doc/index.html">The Silent Line</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/index.html">Listening beneath A Coruña</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/coruna/doc/collection.html">Collecting observations across the Ría de A Coruña</a></li>
@@ -703,12 +708,18 @@
 <h1>64. Implementing a medium access protocol<a class="headerlink" href="#implementing-a-medium-access-protocol" title="Link to this heading">¶</a></h1>
 <a class="chapter-art reference internal image-reference" href="../../../_images/slot-timing.webp"><img alt="A research buoy listens to a pair of underwater beacons, one transmitting while the other waits." class="chapter-art" src="../../../_images/slot-timing.webp" style="width: 100%;" />
 </a>
-<p>Build the policy in stages. Select a boundary, decide whether to transmit,
-then allow INET’s radio to transmit the queued frame. The tracked reference is
-<code class="docutils literal notranslate"><span class="pre">src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc</span></code>. Its base
-<code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code> provides the queue, timer, radio state and lifecycle.
-The derived class supplies the policy. This is a useful design because a
-policy experiment does not duplicate packet ownership or frame serialization.</p>
+<p>Start with <code class="docutils literal notranslate"><span class="pre">src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc</span></code>.
+The base class <code class="docutils literal notranslate"><span class="pre">AcousticSlottedMac</span></code> pulls a packet from the
+interface queue and holds it while waiting. The derived class
+answers two questions.</p>
+<ul class="simple">
+<li><p><strong>When should the timer fire?</strong> In slotted ALOHA, <code class="docutils literal notranslate"><span class="pre">scheduleAccess</span></code>
+selects the next slot when the probability is positive.</p></li>
+<li><p><strong>Should this frame go now?</strong> At that boundary, <code class="docutils literal notranslate"><span class="pre">transmitInSlot</span></code>
+applies the probability test if the radio is free to transmit.</p></li>
+</ul>
+<p>The even-slot policy changes the first answer and always says yes
+to the second. First test each decision in the existing MAC.</p>
 <section id="slot-arithmetic-and-state">
 <h2>Slot arithmetic and state<a class="headerlink" href="#slot-arithmetic-and-state" title="Link to this heading">¶</a></h2>
 <p>For epoch 2 s and duration 2 s, boundaries are 2, 4, 6, … s. A packet
@@ -727,16 +738,17 @@ quantized PHY header and data airtimes. It requires a matching radio bitrate,
 zero switching times, half duplex and no ACK. These are implementation
 constraints, not universal properties of slotted ALOHA.</p>
 </section>
-<section id="the-downloadable-extension">
-<h2>The downloadable extension<a class="headerlink" href="#the-downloadable-extension" title="Link to this heading">¶</a></h2>
+<section id="test-the-probability-decision">
+<h2>Test the probability decision<a class="headerlink" href="#test-the-probability-decision" title="Link to this heading">¶</a></h2>
 <p>Use <a class="reference download internal" download="" href="../../../_downloads/181e573d94263b9d2fa21282d11f181c/access-exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">access-exercise.ini</span></code></a> in
 <code class="docutils literal notranslate"><span class="pre">doc/src/development</span></code> in your ARDORA checkout. It includes the existing
 example and defines three derived configurations. After activating the
 project environment, run from <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>omnetpp.ini<span class="w"> </span>-c<span class="w"> </span>SlottedAloha
-ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>../../doc/src/development/access-exercise.ini<span class="w"> </span>-c<span class="w"> </span>ExerciseAlways
-ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>../../doc/src/development/access-exercise.ini<span class="w"> </span>-c<span class="w"> </span>ExerciseNever
-ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>../../doc/src/development/access-exercise.ini<span class="w"> </span>-c<span class="w"> </span>ExerciseRandom
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+<span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>SlottedAloha<span class="w"> </span>ExerciseAlways<span class="w"> </span>ExerciseNever<span class="w"> </span>ExerciseRandom<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>../../doc/src/development/access-exercise.ini<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="k">done</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">ExerciseAlways</span></code> makes the baseline’s default probability explicit.
@@ -800,6 +812,9 @@ The 3 s packet should then start at 4 s, and the original assertion should
 fail. A configurable assignment requires a parameter, validation and tests
 for both slots. Compare the existing <code class="docutils literal notranslate"><span class="pre">AcousticTdmaMac</span></code>, which already
 implements that choice, before proposing a new production component.</p>
+</section>
+<section id="how-much-guard-time-is-enough">
+<h2>How much guard time is enough?<a class="headerlink" href="#how-much-guard-time-is-enough" title="Link to this heading">¶</a></h2>
 <p>Guard time must be justified at the receiver. If two senders have unequal
 propagation delays, departures in adjacent slots can still overlap at the
 sink. With a 1.5 s transmission in a 2 s slot, a 0.6 s delay disadvantage
@@ -874,8 +889,9 @@ busy radio, oversized frames, stop/restart and two simultaneous senders.</p>
             <ul>
 <li><a class="reference internal" href="#">64. Implementing a medium access protocol</a><ul>
 <li><a class="reference internal" href="#slot-arithmetic-and-state">Slot arithmetic and state</a></li>
-<li><a class="reference internal" href="#the-downloadable-extension">The downloadable extension</a></li>
+<li><a class="reference internal" href="#test-the-probability-decision">Test the probability decision</a></li>
 <li><a class="reference internal" href="#build-a-mac-outside-the-project">Build a MAC outside the project</a></li>
+<li><a class="reference internal" href="#how-much-guard-time-is-enough">How much guard time is enough?</a></li>
 </ul>
 </li>
 </ul>
@@ -891,7 +907,7 @@ busy radio, oversized frames, stop/restart and two simultaneous senders.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=4443635b"></script>
-    <script defer="defer" src="../../../_static/instruments.js?v=d1be4547"></script>
+    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -1,0 +1,23 @@
+Draw an editable 840 × 344 SVG for the ARDORA showcase. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “How often does the fixed modem deliver a report?”
+Set “Each dot shows the fraction delivered over 64 seeds. The horizontal bars show pointwise 95% Wilson intervals.” as the subtitle.
+
+Recreate the measured delivery sweep from the acousticmodems
+README table and summarize.py. Use a single white card with a shared
+horizontal 0 to 100% scale marked every 20%. Place the ARDORA acoustic
+modem symbol next to the heading. Use three rows for Quiet (0.1–1 pW),
+Transition (1–10 pW) and Noisy (10–20 pW). Position each blue dot at
+the observed delivery fraction, 64/64, 42/64 and 0/64 respectively.
+
+Calculate the pointwise 95% Wilson intervals with the full precision
+of summarize.wilson. Draw a capped line for each and print the limits
+beside the counts, 94.34–100%, 53.40–76.08% and 0–5.66%. Keep the
+observed middle dot at 65.625%, distinct from its theoretical
+probability. The unit of observation is one report per seeded run.

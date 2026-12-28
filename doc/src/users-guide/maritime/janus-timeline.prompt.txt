@@ -1,0 +1,21 @@
+Draw an editable 840 × 389 SVG for the ARDORA user’s guide. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “JANUS baseline fields and transmission time”.
+Set “Announcing a schedule uses eight of the 34 application bits. Both 64-bit packets take 1.1 s to transmit.” as the subtitle.
+
+Use two stacked cards with pale blue and teal header strips.
+In the top card, draw ordinary and announced logical packets of
+equal width on a 10-unit-per-bit scale. Each starts with 22 blue
+control and ID bits and ends with eight purple CRC bits. Between
+them place 34 teal application bits in the first row. Split the
+same space into eight amber Plan bits and 26 teal observation
+bits in the second row. The lower card uses a separate time scale
+for either transmission. Show 32 preamble chips in blue for the
+first 200 ms, then the 144-chip encoded block in teal for 900 ms.
+Mark 0, 200 and 1,100 ms on the shared time bar.

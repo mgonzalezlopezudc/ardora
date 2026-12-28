@@ -1,21 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="912" height="385" viewBox="0 0 912 385" role="img" aria-labelledby="title desc">
-  <title id="title">Arrival times at the ship for the 07:53 samples</title>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="972" height="505" viewBox="0 0 972 505" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title id="title">Arrival times at the ship for the 07:53 samples</title>
   <desc id="desc">The bursts overlap by 750 milliseconds. After holding the EPCO reading for two seconds the ship hears a clear interval of 1.246 seconds between the two bursts.</desc>
-  <defs>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="972" height="505" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" text-anchor="start" style="fill:#0c2d48;font-size:19.7px;font-weight:700;letter-spacing:-0.015em">Two acoustic bursts at the ship</text>
+<text x="24" y="61" text-anchor="start" style="fill:#4b6b82;font-size:14.8px">Both readings are taken at 07:53. Compare the overlap before and after the hold at EPCO.</text>
+<use href="#ardora-passenger" x="900.714" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#ardora-sensor" x="846.329" y="17.3571" width="46.2857" height="46.2857"/>
+<rect x="22" y="86" width="928" height="401" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 94)">
+<defs>
     <pattern id="overlap" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
       <rect width="9" height="9" fill="#aa3041"/><rect width="4" height="9" fill="#faaf91"/>
     </pattern>
     <style>
-      text { font-family: "DejaVu Sans", sans-serif; font-size: 19px; fill: #102e43 }
+      :where(.diagram) text { font-family: inherit; font-size: 19px; fill: #103550 }
       .label { font-size: 21px; font-weight: bold }
-      .e4 { fill: #087c71 }
-      .ep { fill: #7050a6 }
+      .e4 { fill: #00776f }
+      .ep { fill: #6d4c9e }
       .note { fill: #963042; font-weight: bold }
       .bracket { fill: none; stroke-width: 2 }
     </style>
   </defs>
-  <rect width="912" height="385" fill="#f3f8fa" rx="8"/>
-  <g stroke="#c3d6e0">
+
+  <g stroke="#cbdce6">
     <path d="M130 58V310 M314 58V310 M498 58V310 M682 58V310 M866 58V310"/>
   </g>
   <text x="24" y="34" class="label">Transmit together</text>
@@ -25,19 +49,24 @@
     <text class="e4" x="108" y="245">E4CO</text><text class="ep" x="108" y="289">EPCO</text>
   </g>
   <!-- 184 units per second, measured at the modem. -->
-  <rect class="e4" x="201.58" y="62" width="171.49" height="32" rx="3"/>
-  <rect class="ep" x="235.00" y="106" width="171.49" height="32" rx="3"/>
+  <rect class="e4" style="fill:url(#mm-accent-teal)" x="201.58" y="62" width="171.49" height="32" rx="3"/>
+  <rect class="ep" style="fill:url(#mm-accent-purple)" x="235.00" y="106" width="171.49" height="32" rx="3"/>
   <rect fill="url(#overlap)" x="235.00" y="62" width="138.07" height="76"/>
   <path class="bracket" d="M373 100H424" stroke="#963042"/>
   <text x="436" y="93" class="note">750 ms of overlap</text>
   <text x="436" y="120">Neither frame is decoded</text>
-  <rect class="e4" x="201.58" y="222" width="171.49" height="32" rx="3"/>
-  <rect class="ep" x="602.35" y="266" width="171.49" height="32" rx="3"/>
-  <path class="bracket" d="M373 256V269H602V256" stroke="#345568"/>
+  <rect class="e4" style="fill:url(#mm-accent-teal)" x="201.58" y="222" width="171.49" height="32" rx="3"/>
+  <rect class="ep" style="fill:url(#mm-accent-purple)" x="602.35" y="266" width="171.49" height="32" rx="3"/>
+  <path class="bracket" d="M373 256V269H602V256" stroke="#4b6b82"/>
   <text x="488" y="244" text-anchor="middle" font-weight="bold">1.246 s clear</text>
   <g text-anchor="middle">
     <text x="130" y="335">0</text><text x="314" y="335">1</text><text x="498" y="335">2</text>
     <text x="682" y="335">3</text><text x="866" y="335">4</text>
     <text x="498" y="368">Seconds since sampling</text>
   </g>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-passenger" viewBox="0 0 48 48"><defs><linearGradient id="mi-pass-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="70%" stop-color="#dbe9f4" /><stop offset="100%" stop-color="#194a7a" /></linearGradient></defs><g id="icon-passenger"><path d="M4 16 Q4 14 7 14 H33 Q40 14 45 24 Q40 34 33 34 H7 Q4 34 4 32 Z" fill="url(#mi-pass-hull)" stroke="#12314f" stroke-width="1.4" /><rect x="8" y="17.2" width="26" height="13.6" rx="5" fill="#f8fcff" stroke="#7aa2c4" stroke-width="0.9" /><rect x="12" y="19.4" width="18" height="9.2" rx="3.5" fill="#d0ebf7" stroke="#2a73a8" stroke-width="0.8" /><rect x="16" y="21.4" width="6" height="5.2" rx="1.8" fill="#0d9488" /><path d="M31 19.5 Q35.5 20.5 37 24 Q35.5 27.5 31 28.5" fill="none" stroke="#183a5a" stroke-width="1.6" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

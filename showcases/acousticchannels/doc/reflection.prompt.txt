@@ -1,0 +1,26 @@
+Draw an editable 840 × 542 SVG for the ARDORA acoustic channel showcase. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “How far does a reflected signal travel?”
+Set “The three routes connect the same two stations in separate simulations. Sound travels at 1,500 m/s in each run.” as the subtitle.
+
+Follow the three separate paths in plot_reflection.py and REFLECTION.md.
+On a white card draw the water column in the pale ocean gradient with
+flat boundaries at 0 and 250 m depth. Use 1.4 units per metre on both
+axes, depth increasing downwards. Label range and depth every 50 m.
+Use exact station points (0, 50) and (300, 100) in metres with ARDORA
+acoustic modem symbols just above them. Connect the points by a dashed
+blue direct path. Draw a solid teal surface path through (100, 0)
+and a solid burnt orange bottom path through (300 × 200 / 350, 250).
+Label both bounce ranges from the transmitter, 100 m and 171.43 m.
+
+Use three small white cards to the right matching the route colours.
+List the lengths 304.14 m, 335.41 m and 460.98 m. Calculate delays from
+unrounded path lengths at 1,500 m/s, giving 202.759, 223.607 and
+307.318 ms. Show the increases of 20.848 ms and 104.559 ms relative
+to the direct path. Each run selects just one route.

@@ -1,0 +1,15 @@
+Create grants.svg as a standalone SVG for the ARDORA book. Title it “Why 4
+seconds saved on delivery become 2.4 seconds at shore”. Match the typography,
+colours and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg.
+Use an 840-unit canvas with a rounded pale blue gradient, a thin border, a
+bold navy title and a short subtitle. Keep all labels as live SVG text. Embed
+the ARDORA flat icons with doc/embed_icons.py.
+
+Use two horizontal bars in a white card for run zero of the terrestrial
+15,000-byte downlink submitted at 82 s. Use a linear elapsed axis from 0 to 14
+s. Include shore and ship icons in a key. Start both blue downlinks at zero.
+End them with green delivery dots at 13.733 s for fixed and 9.733 s for
+adaptive. Add orange waits for confirmation ending at 13.893 s and 11.493 s
+respectively. Make the short 0.160 s interval visible without widening it. The
+1.760 s wait in the adaptive run leaves 2.4 s saved at shore out of the 4 s
+saved on delivery.

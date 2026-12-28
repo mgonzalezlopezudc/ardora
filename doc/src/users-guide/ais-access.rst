@@ -11,7 +11,7 @@ station, while only one reaches another. Predict what each station can
 decode. Could either ship have known about the other before sending?
 A common clock gives them the same slot boundaries. It does not give them
 the same view of the channel. The report contents and their use in tracking
-were introduced in :doc:`ch-ais`.
+were introduced in :doc:`Chapter 8 <ch-ais>`.
 
 How AIS organizes time and channels
 -----------------------------------
@@ -84,9 +84,15 @@ own map of the slots it believes other stations will use.
    :width: 100%
    :alt: Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes.
 
-   In the third row, count forward from the announcing report.
-   An offset of 28 slots means 28 × 60 / 2,250 ≈ 0.747 s. The slots
-   in between are still available for independent use.
+   The four rows are schematic. In the ITDMA row the announcing
+   report and the later burst start 28 slots apart, or about
+   0.747 s. This announcement leaves the intervening slots available
+   for other uses.
+
+Where does the Class B CS station fit? It listens briefly for energy
+in a candidate slot before transmitting. That check can catch an
+unannounced transmission nearby. A more distant ship can still be
+close enough to interfere at the coast station.
 
 Why two good clocks can still give a collision
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,10 +116,11 @@ decoded before choosing. A headland could separate the ships in the
 real world. In a simulation, check the propagation model before
 assuming that a headland drawn on a chart blocks radio waves.
 
-A second coast station might hear A alone.
-So a slot can appear busy at one station and free at another in the
-scenario. Availability is an observation at a station at a particular
-time and on a particular channel.
+A second coast station might hear A alone. **Both stations hear a busy
+slot** when A transmits. Only the first hears the competing signal
+from B. The second can decode A if the signal is strong enough. At
+the first, check the signal powers and overlap before predicting which
+report, if any, survives.
 
 Try the :doc:`satellite AIS experiment </showcases/ais/space/doc/index>`.
 The large footprint of a satellite puts many more simultaneous users
@@ -249,6 +256,8 @@ From ``examples/ais``, record both runs.
 
 Look for the first two transmissions in
 ``ship[0].radio.transmitter``, using ``transmissionState:vector``.
+Read the timestamps where the state changes from 1 (idle) to 2
+(transmitting). The return to 1 marks the end of the same burst.
 In run 0 the starts move from **61.013 and 71.227 s** to **70.187
 and 80.427 s**. These are actual transmissions in one seeded run.
 The two gaps are about 10.21 and 10.24 s. The nominal reporting
@@ -261,7 +270,7 @@ Exercises and sources
 1. Calculate the duration of 40 slots. The answer is about 1.067 s.
    Calculate from 60 s divided by 2,250 rather than repeatedly adding a
    rounded slot duration.
-2. A announces a reservation in slot 104. Shore and ship C decode it,
+2. A announces a reservation **for** slot 104. Shore and ship C decode it,
    while B does not. Before any other observations, which maps contain
    that reservation? Shore and C can record it. B cannot infer it from
    the missed announcement. A subsequent overlap at shore does not by
@@ -278,4 +287,4 @@ terrestrial AIS slot and access procedures. ARDORA implements a subset.
 See the :doc:`radio implementation guide <../developers-guide/ch-maritime-radio>` and the
 :doc:`AIS reception showcase </showcases/ais/phy/doc/index>` for model
 coverage and reception limits. For a ship sharing its transmitter with
-additional VHF data services, continue with :doc:`ch-vdes`.
+additional VHF data services, continue with :doc:`Chapter 10 <ch-vdes>`.

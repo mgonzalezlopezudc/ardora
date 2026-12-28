@@ -1,30 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="324" viewBox="0 0 800 324" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="434" viewBox="0 0 860 434" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
 <title>Mean SNIR in the two analytical experiments</title>
-<rect width="100%" height="100%" rx="12" fill="#f5f9fb"/>
-<text x="32" y="39" text-anchor="start" fill="#12334c" font-size="14" font-weight="700">Mean SNIR (dB)</text>
-<path d="M240 62 L240 266" stroke="#c6dce4" stroke-width="2"/>
-<text x="240" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">-10</text>
-<path d="M340 62 L340 266" stroke="#435f71" stroke-width="2"/>
-<text x="340" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">0</text>
-<path d="M440 62 L440 266" stroke="#c6dce4" stroke-width="2"/>
-<text x="440" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">10</text>
-<path d="M540 62 L540 266" stroke="#c6dce4" stroke-width="2"/>
-<text x="540" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">20</text>
-<path d="M640 62 L640 266" stroke="#c6dce4" stroke-width="2"/>
-<text x="640" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">30</text>
-<path d="M740 62 L740 266" stroke="#c6dce4" stroke-width="2"/>
-<text x="740" y="297" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">40</text>
-<text x="32" y="93" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">Fixed noise</text>
-<path d="M340 87 L673.6 87" stroke="#00756f" stroke-width="28"/>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="860" height="434" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" style="fill:#0c2d48;font-size:17.4px;font-weight:700;letter-spacing:-0.015em">Mean signal quality in two acoustic experiments</text>
+<text x="24" y="54" text-anchor="start" style="fill:#4b6b82;font-size:13.1px">Compare the mean signal-to-noise-and-interference ratio at the receiver.</text>
+<use href="#ardora-acoustic_modem" x="794.048" y="15.3571" width="40.9524" height="40.9524"/>
+<rect x="22" y="76" width="816" height="340" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 84)">
+<text x="32" y="39" text-anchor="start" fill="#103550" font-size="14" font-weight="700">Mean SNIR (dB)</text>
+<path d="M240 62 L240 266" stroke="#cbdce6" stroke-width="2"/>
+<text x="240" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">-10</text>
+<path d="M340 62 L340 266" stroke="#4b6b82" stroke-width="2"/>
+<text x="340" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">0</text>
+<path d="M440 62 L440 266" stroke="#cbdce6" stroke-width="2"/>
+<text x="440" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">10</text>
+<path d="M540 62 L540 266" stroke="#cbdce6" stroke-width="2"/>
+<text x="540" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">20</text>
+<path d="M640 62 L640 266" stroke="#cbdce6" stroke-width="2"/>
+<text x="640" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">30</text>
+<path d="M740 62 L740 266" stroke="#cbdce6" stroke-width="2"/>
+<text x="740" y="297" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">40</text>
+<text x="32" y="93" text-anchor="start" fill="#103550" font-size="12" font-weight="400">Fixed noise</text>
+<path d="M340 87 L673.6 87" stroke="#00776f" stroke-width="28"/>
 <text x="658.6" y="93" text-anchor="end" fill="white" font-size="12" font-weight="700">33.36</text>
-<text x="32" y="138" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">Ambient noise</text>
-<path d="M340 132 L727.4000000000001 132" stroke="#00756f" stroke-width="28"/>
+<text x="32" y="138" text-anchor="start" fill="#103550" font-size="12" font-weight="400">Ambient noise</text>
+<path d="M340 132 L727.4000000000001 132" stroke="#00776f" stroke-width="28"/>
 <text x="712.4000000000001" y="138" text-anchor="end" fill="white" font-size="12" font-weight="700">38.74</text>
-<text x="32" y="203" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">Center frequency</text>
+<text x="32" y="203" text-anchor="start" fill="#103550" font-size="12" font-weight="400">Center frequency</text>
 <path d="M340 197 L256.6 197" stroke="#2856a1" stroke-width="28"/>
 <text x="355" y="203" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">−8.34</text>
-<text x="32" y="248" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">Across the band</text>
+<text x="32" y="248" text-anchor="start" fill="#103550" font-size="12" font-weight="400">Across the band</text>
 <path d="M340 242 L288.0 242" stroke="#2856a1" stroke-width="28"/>
 <text x="355" y="248" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">−5.20</text>
-<path d="M32 165 L765 165" stroke="#c6dce4" stroke-width="2"/>
+<path d="M32 165 L765 165" stroke="#cbdce6" stroke-width="2"/>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-acoustic_modem" viewBox="0 0 48 48"><defs><linearGradient id="mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4" /><stop offset="50%" stop-color="#0d9488" /><stop offset="100%" stop-color="#115e59" /></linearGradient><linearGradient id="mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#64748b" /></linearGradient><linearGradient id="mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa" /><stop offset="100%" stop-color="#ea580c" /></linearGradient></defs><g id="icon-acoustic_modem"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6" /><ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#mi-am-float)" stroke="#7c2d12" stroke-width="1.2" /><line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8" /><rect x="17" y="22" width="14" height="14" rx="4" fill="url(#mi-am-body)" stroke="#0f3f3c" stroke-width="1.3" /><rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9" /><path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round" /><line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8" /><path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

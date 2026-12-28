@@ -9,3 +9,20 @@ Plot 1+r^2-2*r*cos(2*pi*f*T) at frequency f in Hz. Show delay in ms,
 spacing 1/T in Hz and power ratio at 12 kHz. At r=0 show a flat line at
 one and label the absence of minima. Update the accessible SVG description.
 Use drawEcho in doc/_static/instruments.js and the shared panel styles.
+
+Title the panel “Received power with a surface echo”. Place the plot
+inside a white panel with pale #d0e0ea grid lines. Draw the response in
+#2856a1. Use a teal dashed reference at one and a purple dashed guide at
+12 kHz. Match these labels to their guides. Use blue rails for excess
+travel time and frequency spacing and purple for the 12 kHz power ratio.
+Enlarge the axis text on small screens. Preserve the SVG title and
+dynamic description.
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg with the
+shared rules in doc/_static/instruments.css. Keep the light canvas in
+both book themes. Use the #fafdff to #ebf3f9 vertical gradient, 14 px
+rounded corners and #c9dbe7 outline. Set the title in bold #0c2d48 at
+16.5 px with the Inter, Lato, Noto Sans and system sans-serif stack.
+Use white panels with 8 px corners, #d0e1ec borders, a soft navy shadow
+and the reference accent gradients. Wrap controls without losing labels
+or units. Check keyboard operation and legibility at 390 px and book width.

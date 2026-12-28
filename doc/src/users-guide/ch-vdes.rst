@@ -18,7 +18,7 @@ the ship actually get to send data? Check the channel assignments in
 ARDORA, then compare when the file arrives with when the sender learns of
 its delivery.
 
-In :doc:`ais-access`, position broadcasts helped nearby stations build a
+In :doc:`Chapter 9 <ais-access>`, position broadcasts helped nearby stations build a
 picture of vessel traffic. VDES retains AIS and provides additional
 channels for application messages and data exchange. These services
 share equipment and may share spectrum, so access to one service can
@@ -51,7 +51,7 @@ in the same listening band. Look for different evidence in each case.
    Start with the vessel near the coast. It can hear the shore
    station's schedule. Now move offshore. A ship can still talk to
    a neighbour even when shore has disappeared below the horizon.
-   A passing satellite can offer another path. In :doc:`satellite`
+   A passing satellite can offer another path. In :doc:`the satellite chapter <satellite>`
    you will check how much of a pass the ship can actually use.
 
 .. figure:: maritime/vdes-architecture.svg
@@ -75,7 +75,7 @@ to decide which receivers should act on it. Radio coverage decides
 who can hear it in the first place.
 
 Why move a message off AIS? Consider the 100 ships in
-:doc:`ais-access`. Give each ship one extra two-slot AIS broadcast per
+:doc:`Chapter 9 <ais-access>`. Give each ship one extra two-slot AIS broadcast per
 minute. Demand rises from 600 to 800 slots. Moving those broadcasts
 to ASM returns 200 slot opportunities to AIS. It still costs the
 ship time on its transmitter. The number of ASM slots depends on
@@ -88,8 +88,8 @@ A **grant** assigns specific transmission resources to a request.
 Hearing the map lets the ship ask. Receiving a grant tells it when
 and where it can send.
 
-The grant is an opportunity, not confirmation of delivery. For an
-addressed transfer, the data and the receiver's acknowledgment use
+A grant tells us nothing yet about delivery. For an addressed
+transfer, the data and the receiver's acknowledgment use
 separate transmissions. If the acknowledgment is delayed or lost,
 the receiver and sender can temporarily have different knowledge of
 the transfer. The rate-adaptation example below measures both times.
@@ -118,9 +118,15 @@ Choosing a configuration
 The examples below combine services on one ship. Start in
 ``examples/vdes`` for data exchange or ``examples/ais`` for the
 position-report baseline. The priorities describe the model's
-transmitter planning order. The M.2092-2 priority groups VDE as one
-service. The model also orders terrestrial ahead of satellite VDE. A
+transmitter planning order. ITU-R M.2092-2 groups both VDE services at one
+priority. The model also orders terrestrial ahead of satellite VDE. A
 transmission already in progress runs to completion.
+
+Read the frequencies in :doc:`Chapter 7 <radio-services>` as channel centres.
+The widths below describe the bands over which the model collects
+power. A terrestrial data lane is a resource the shore scheduler can
+assign. A satellite channel pair provides an uplink from the ship
+and a downlink to it.
 
 .. list-table:: Comparing the four VDES services at a glance
    :header-rows: 1
@@ -152,10 +158,14 @@ transmission already in progress runs to completion.
      - Open ocean via LEO pass (≤ 3,000 km slant)
      - ``VdeSatAccess``, ``VdeSatDataTransfer``
 
-Run ``AisAsmOffloading`` and compare the two settings of ``offload`` to see how
-moving application traffic onto ASM preserves AIS channel headroom. Start with
-``VdeSatAccess`` to verify bulletin acquisition and short exchanges before
-scaling up to long segmented satellite transfers.
+In ``AisAsmOffloading``, ``ship[0]`` submits the same six bytes,
+``HARBOR``, at 132 s in both runs. Follow those bytes to shore.
+In run 0 (``offload=false``) look for ``Received Message 8`` at
+``shore.aisApp`` at about 132.658 s. In run 1 look for
+``Received ASM Message 2`` at ``shore.asmApp`` at about 132.639 s.
+Both logs end with the same hexadecimal payload, ``484152424f52``.
+The second run frees an AIS slot. The small timing difference in
+this pair of runs does not establish that ASM is generally faster.
 
 .. figure:: maritime/vdes.webp
    :width: 95%
@@ -177,7 +187,7 @@ from its own autonomous choices. As in the AIS example, the ship
 listens for a minute before starting autonomous access.
 
 Compare the noise powers at the two receivers. The ASM model
-integrates a flat noise spectrum over **16 kHz**, the AIS model
+integrates a flat noise spectrum over **16 kHz** and the AIS model
 over **25 kHz**. At the same noise density the ratio is 16/25,
 about 1.94 dB less noise in the ASM band. This calculation alone
 cannot predict the success of either packet.

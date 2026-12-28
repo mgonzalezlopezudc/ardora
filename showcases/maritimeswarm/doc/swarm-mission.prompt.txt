@@ -1,0 +1,50 @@
+# Two independent sources share a buoy
+
+Recreate swarm-mission.svg as a self-contained, editable SVG for the ARDORA
+book. Use the following drawing from commit a9c8a80a as the source for
+positions, labels and data.
+
+showcases/maritimeswarm/doc/swarm-mission.svg
+
+Use a 920 × 390 viewBox. Set the title at left to “Two independent sources
+share a buoy” and the reading cue below it to “Compare the sampling times,
+then follow the six bundles through the contact with shore.”
+
+Move the drawing into its own group with translate(30 44). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+u₀ = 0.40 m/s  ·  Decay depth 40 m  ·  Optical + acoustic  ·  Acoustic  ·
+BPv7 · 16–26 s  ·  Sensor 601  ·  1, 5 and 9 s  ·  Vehicle 602  ·  2.5, 7
+and 11.5 s  ·  DTN Surface Buoy  ·  Stores six bundles  ·  Coastal Shore  ·
+6 / 6 Observations
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for sensor,
+auv, buoy, shore. Embed their vector paths locally. Keep icons clear of
+labels, line ends and tick marks.
+
+Position the symbols in their parent coordinates. icon-sensor
+translate(96.0,202.0) scale(1.100)  ·  icon-auv translate(304.0,190.0)
+scale(1.150)  ·  icon-buoy translate(502.0,84.0) scale(1.150)  ·  icon-shore
+translate(726.0,62.0) scale(1.150)
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

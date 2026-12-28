@@ -1,0 +1,18 @@
+Create warning-handover.svg as a standalone SVG for the ARDORA book. Title it
+“How the ship obtains the cancellation after handover”. Match the typography,
+colours and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg.
+Use an 840-unit canvas with a rounded pale blue gradient, a thin border, a
+bold navy title and a short subtitle. Keep all labels as live SVG text. Embed
+the ARDORA flat icons with doc/embed_icons.py.
+
+Use a white sequence diagram with one time column and three dashed lifelines
+for west station, ship and east station. Show events in order with
+illustrative vertical spacing. At 387.840 s draw a blue grant arrow from west
+to the ship. At 388.800 s show the ship switching to east and queuing its
+query. West sends the first fragment at 388.827 s and starts a retry at
+393.627 s. End both dashed amber lines at the ship with a cross. Explain that
+the old grant no longer applies.
+
+Send the ship’s query to east at 394.080 s. Draw separate return arrows for
+acknowledgment at 395.546 s and cancellation at 397.866 s. Label the warning
+as still active at acknowledgment and cleared only at cancellation.

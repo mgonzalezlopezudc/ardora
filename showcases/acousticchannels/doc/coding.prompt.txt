@@ -1,0 +1,27 @@
+Draw an editable 840 × 473 SVG for the ARDORA acoustic channel showcase. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “When can one parity block recover a packet?”
+Set “Each frame reaches the receiver 66.667 ms after transmission starts. One parity block can repair one erased data block.” as the subtitle.
+
+Use plot_coding.py and CODING.md as the sources. Match the CodePair
+and CodeTriple receiver starts and decoded flags, with the noise times
+from coding.ini. Use two stacked white cards. In A compare packet 3
+with a burst at 290–310 ms. In B compare packet 5 with a burst at
+250–280 ms. Both axes measure milliseconds since the start of the
+transmission and use 1.26 units per millisecond. Start the reception
+bars at 66.666667 ms. Draw a blue 96 ms header in each row. Draw two
+teal 102 ms data blocks in each upper row or three 68 ms blocks in
+each lower row, then one amber parity block of the same width as a
+data block. Keep D1, D2 and D3 labels legible.
+
+Overlay the same narrow, translucent red burst across both rows of
+each card. In A the burst hits only D2 for the two-block layout
+(Recovered) and D2 and D3 for the three-block layout (Lost). In B
+it hits D1 and D2 for two blocks (Lost) and only D2 for three blocks
+(Recovered). Add the four-part key below the shared time axis.

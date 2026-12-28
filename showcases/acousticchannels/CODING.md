@@ -10,7 +10,7 @@ different costs. Three data blocks required 220.8 nJ over six packets,
 compared with 241.2 nJ for two data blocks. The shorter blocks changed
 which observations survived.
 
-![Packet three and packet five encounter different block boundaries](doc/coding.png)
+![Packet three and packet five encounter different block boundaries](doc/coding.svg)
 
 *Figure 1. Measured receiver start times and outcomes with calculated
 block boundaries.* Each bar begins 66.667 ms after transmission starts.

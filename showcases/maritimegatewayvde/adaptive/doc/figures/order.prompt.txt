@@ -1,0 +1,49 @@
+# The first observation reaches shore last
+
+Recreate order.svg as a self-contained, editable SVG for the ARDORA book.
+Use the following drawing from commit a9c8a80a as the source for positions,
+labels and data.
+
+showcases/maritimegatewayvde/adaptive/doc/figures/order.svg
+
+Use a 860 × 422 viewBox. Set the title at left to “The first observation
+reaches shore last” and the reading cue below it to “Compare the satellite
+request with the three terrestrial transmissions.”
+
+Move the drawing into its own group with translate(30 36). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+63 s  ·  70 s  ·  80 s  ·  90 s  ·  100 s  ·  0 / SAT  ·  96.421 s  ·
+101.192 s  ·  SAT request at 64 s  ·  1 / TER  ·  66.053 s  ·  2 / TER  ·
+69.119 s  ·  3 / TER  ·  74.079 s  ·  ID / bearer  ·  Shore
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for
+satellite, coaststation, shore. Embed their vector paths locally. Keep icons
+clear of labels, line ends and tick marks.
+
+Position the symbols in their parent coordinates. ardora-satellite at (21,
+93), 40 × 40  ·  ardora-coaststation at (21, 148), 40 × 40  ·
+ardora-coaststation at (21, 203), 40 × 40  ·  ardora-coaststation at (21,
+258), 40 × 40  ·  ardora-shore at (733, 56), 38 × 38
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

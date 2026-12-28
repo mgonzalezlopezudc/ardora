@@ -51,8 +51,8 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 1. Follow one reading to shore
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. Start with :doc:`/doc/src/users-guide/network-at-sea`. Work through
-   :doc:`/doc/src/users-guide/ch-maritime` and extend the network in
+1. Start with :doc:`Chapter 1 </doc/src/users-guide/network-at-sea>`. Work through
+   :doc:`Chapter 4 </doc/src/users-guide/ch-maritime>` and extend the network in
    :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`.
 2. Experiment with live underwater path loss, noise, and DBR timers in
    :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.

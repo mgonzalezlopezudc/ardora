@@ -149,7 +149,7 @@ transmit or receive at a given instant. :ned:`AcousticRadioMedium`
 models straight-line travel, spreading, absorption, noise and interference.
 
 The channel and receiver models serve the same roles introduced in
-:doc:`ch-acoustic`. The medium describes arriving signals, while the
+:doc:`Chapter 17 <ch-acoustic>`. The medium describes arriving signals, while the
 receiver decides whether a frame is successfully received.
 
 The default receiver checks sensitivity, selects a reception to
@@ -276,7 +276,7 @@ To sample packet losses, pair :ned:`JanusPerNode` with
 rate (PER) table. The receiver uses both the 0.2 s preamble and the
 0.9 s encoded data phase to make one decision for the whole frame.
 
-See :doc:`ch-acoustic` for the trade-offs between threshold and PER
+See :doc:`Chapter 17 <ch-acoustic>` for the trade-offs between threshold and PER
 receivers. The :doc:`JANUS showcases </showcases/janus/index>` vary
 sound speed, contention, movement and scheduling.
 
@@ -289,12 +289,17 @@ Exercises and sources
 2. A baseline starts at 2.2 s and announces a repeat nine seconds later.
    The second preamble starts at 11.2 s, measured from the first start.
    At a stationary receiver 150 m away, it starts at 11.3 s.
-3. Run ``PointToPoint`` and ``SimultaneousStart`` in ``examples/janus``.
-   Follow transmission, arrival and application delivery separately.
-   The simultaneous pair reaches the central listener together in the
-   supplied example. An energy indication alone is not a decoded packet.
+3. Run both ``PointToPoint`` and ``SimultaneousStart`` in
+   ``showcases/janus``. The showcase imports the first configuration
+   from ``examples/janus`` and adds the second. Follow reception at
+   ``node[1]`` in the first run and ``node[2]`` in the second.
+   Both listeners detect energy at 2.3 s. At 3.4 s only
+   ``node[1]`` in ``PointToPoint`` delivers a packet to its application.
+   In ``SimultaneousStart`` both signals reach ``node[2]`` together
+   at equal power. Even without noise, their ratio is 0 dB, below
+   the configured 3 dB threshold.
 
 ARDORA models the baseline from NATO ANEP-87 Edition A Version 2 at
 packet level. The :doc:`JANUS showcases </showcases/janus/index>` document
-its scenarios and limits. Continue with :doc:`architectures` to choose
+its scenarios and limits. Continue with :doc:`Chapter 25 <architectures>` to choose
 how the information reaches a surface station.

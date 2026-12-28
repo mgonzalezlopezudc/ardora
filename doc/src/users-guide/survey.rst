@@ -121,11 +121,12 @@ The actual position error requires a comparison with simulated truth.
    Compare ``estimatedDistance``, ``arrivalMargin`` and
    ``completedWaypoint``.
 
-In ``waypoint-navigation.ini``, ``GuardedOutage`` disables the anchors
-temporarily. Motion and depth still update the estimate. The vehicle
+In ``waypoint-navigation.ini``, ``GuardedOutage`` disables the anchor
+endpoints from 12 to 24 s. Motion and depth still update the estimate. The vehicle
 holds if uncertainty reaches 0.85 m and resumes at or below 0.55 m.
-In ``GuardedFeedbackLoss``, the controller waits for a new estimate
-once its last one is 0.75 s old. The simulated sensor errors are
+In ``GuardedFeedbackLoss``, the fusion module itself stops from 12
+to 20 s. The controller waits for a new estimate once its last one
+is 0.75 s old. The simulated sensor errors are
 synthetic. The margin gives no guaranteed arrival probability, and
 bounded movement commands omit propulsion and steering dynamics.
 
@@ -171,6 +172,12 @@ time and calculate true distance to the target. Report the number within
 tolerance, energy remaining and missed returns. Do not feed the truth
 back into a controller that is meant to use its estimate.
 
+Compare ``Naive`` and ``Guarded`` in ``waypoint-navigation.ini``, run 0.
+Both declare four arrivals. The first finishes at **16.50 s**, with
+only one arrival inside the 1.10 m radius. The second takes until
+**27.00 s** and reaches all four sites within tolerance. The extra
+10.50 s buys three more successful visits on this run.
+
 Exercises
 ---------
 
@@ -190,4 +197,4 @@ The :doc:`waypoint navigation study
 </showcases/underwaterranging/doc/waypoint-navigation>` documents the
 synthetic sensor errors and instantaneous-heading actuator. The margin
 is not a field-calibrated probability of arrival. Next,
-:doc:`cooperation` asks how several vehicles share mission work.
+:doc:`Chapter 35 <cooperation>` asks how several vehicles share mission work.

@@ -1,0 +1,19 @@
+Create fleet-topologies.svg as a standalone SVG for the ARDORA book. Title it
+“Initial vessel and shore positions”. Match the typography, colours and
+spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text.
+
+Use three white chart cards for the initial layouts from plot_topologies in
+plot-comparisons.py and omnetpp.ini. Label them 101 compact, 501 compact and
+501 separated. Show both scene axes in kilometres. Use 25 columns at 50 m
+spacing. Ship i has X equal to 0.05 times its column index and Y equal to 0.05
+times its row index, starting at zero. In the separated case add 30 km to Y
+for ship indices 100 through 500 and extend the displayed vertical scale.
+
+Show the same 100 Class A vessels in blue in every panel. In both 501-vessel
+panels add 400 Class A vessels in teal. The final vessel in each fleet is a
+self-organizing Class B vessel, shown as an amber diamond at X = 0 and Y =
+0.2, 1 or 31 km respectively. Mark the shore station at (0.25, 0.25) km in all
+panels with a navy triangle. Include a shared key below. Keep all points at
+their true positions, including any that coincide at this scale.

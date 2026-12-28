@@ -1,0 +1,25 @@
+Draw an editable 840 × 472 SVG for the ARDORA showcase. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “Stationary acoustic channel replay”.
+Set “The sensor and buoy stay 150 m apart. Only the last packet departs after the imported channel changes at 10 s.” as the subtitle.
+
+Use showcases/acousticchannels/doc/comparison.csv. Plot the six
+records as two aligned scatter plots in a white card. Use a shared
+0 to 12 s departure axis and no connecting lines. Mark the 10 s
+snapshot change with a vertical dashed purple line in each panel.
+Use open blue circles for AnalyticReplay and smaller amber diamonds
+for ImportedReplay. Include a key. At 1, 6 and 11 s the analytical
+delay is 100 ms. Imported delay is 100, 100 and 120 ms respectively.
+Keep the first two diamonds inside their coincident circles.
+
+Plot power loss in dB below. All three analytical points are at
+32.869074839 dB. Both early imported points are at 40.457574906 dB
+and the third is at 43.467874862 dB. Print the losses to three
+decimal places. Keep the synthetic channel change separate from
+the departure of the third packet.

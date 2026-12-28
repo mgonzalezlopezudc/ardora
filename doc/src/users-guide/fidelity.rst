@@ -86,12 +86,12 @@ The same test works below the surface.
   1 s of round-trip travel alone. A timer of 0.9 s starting at the
   end of the request already fails, even with instantaneous processing.
   A 1.1 s timer leaves 100 ms for turnaround and the entire reply.
-  Use :doc:`channel-models` if delayed arrivals could change the result.
+  Use :doc:`Chapter 20 <channel-models>` if delayed arrivals could change the result.
 * **Will the relay make progress?** Perfect coordinates let you check
   the forwarding geometry. To study a relay that loses its position
   estimate, keep its physical route fixed and change the information
   available to the routing protocol. Compare the ideal and replay
-  controls in :doc:`geographic-routing`.
+  controls in :doc:`Chapter 27 <geographic-routing>`.
 * **Will shore see fresher readings?** Substitute an instantaneous
   first hop on your timeline. If both versions still wait in the same
   queue for the same contact, the next useful measurement is the
@@ -103,6 +103,6 @@ requires 150 ms before any extra framing. That alone rules out the
 1.1 s timer. You have learned something useful even before selecting
 a more elaborate propagation model.
 
-In :doc:`controlled-experiments` we hold the channel model fixed and
+In :doc:`Chapter 46 <controlled-experiments>` we hold the channel model fixed and
 compare two interface configurations. The difficult part will be giving
 both protocols the same opportunity to succeed.

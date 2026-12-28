@@ -1,0 +1,15 @@
+Create slots-at-shore.svg as a standalone SVG for the ARDORA book. Title it
+“Two local slot plans and one overlap at shore”. Match the typography, colours
+and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text. Embed the ARDORA
+flat icons with doc/embed_icons.py.
+
+Use the white rows and gradient accent strips of the AIS TDMA reference. Draw
+five equal columns for AIS 1 slots 102, 103, 104, 105 and 106. Highlight
+column 104 all the way down in pale amber. Pair the row labels with cargo
+ship, tanker and coast station icons. The first ship announces its plan in
+blue. The second misses the reservation and selects the same slot in teal. In
+the purple shore row, stack the A and B bursts vertically inside that one
+slot, keeping identical start and finish positions. Leave all other slots
+empty. Avoid predicting which burst is decoded.

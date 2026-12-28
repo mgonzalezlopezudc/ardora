@@ -1,54 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="335" viewBox="0 0 800 335" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="445" viewBox="0 0 860 445" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
 <title>CSMA delivery and 95% confidence intervals</title>
-<rect width="100%" height="100%" rx="12" fill="#f5f9fb"/>
-<text x="24" y="40" text-anchor="start" fill="#12334c" font-size="12" font-weight="700">Interval</text>
-<text x="335" y="40" text-anchor="middle" fill="#12334c" font-size="12" font-weight="700">Delivery ratio</text>
-<text x="685" y="40" text-anchor="middle" fill="#12334c" font-size="12" font-weight="700">Mean ± CI</text>
-<path d="M200.0 64 L200.0 255" stroke="#c6dce4" stroke-width="2"/>
-<text x="200.0" y="289" text-anchor="middle" fill="#435f71" font-size="11.5" font-weight="400">0%</text>
-<path d="M290.0 64 L290.0 255" stroke="#c6dce4" stroke-width="2"/>
-<text x="290.0" y="289" text-anchor="middle" fill="#435f71" font-size="11.5" font-weight="400">25%</text>
-<path d="M380.0 64 L380.0 255" stroke="#c6dce4" stroke-width="2"/>
-<text x="380.0" y="289" text-anchor="middle" fill="#435f71" font-size="11.5" font-weight="400">50%</text>
-<path d="M470.0 64 L470.0 255" stroke="#c6dce4" stroke-width="2"/>
-<text x="470.0" y="289" text-anchor="middle" fill="#435f71" font-size="11.5" font-weight="400">75%</text>
-<path d="M560.0 64 L560.0 255" stroke="#c6dce4" stroke-width="2"/>
-<text x="560.0" y="289" text-anchor="middle" fill="#435f71" font-size="11.5" font-weight="400">100%</text>
-<text x="24" y="101" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">10 s</text>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="860" height="445" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" style="fill:#0c2d48;font-size:17.4px;font-weight:700;letter-spacing:-0.015em">Listening before transmission</text>
+<text x="24" y="54" text-anchor="start" style="fill:#4b6b82;font-size:13.1px">Compare delivery at each reporting interval. The error bars show 95% confidence intervals.</text>
+<use href="#ardora-buoy" x="794.048" y="15.3571" width="40.9524" height="40.9524"/>
+<use href="#ardora-sensor" x="745.929" y="15.3571" width="40.9524" height="40.9524"/>
+<rect x="22" y="76" width="816" height="351" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 84)">
+<rect x="6" y="5" width="788" height="50" fill="#eff6fc" rx="6"/>
+<text x="24" y="40" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Interval</text>
+<text x="335" y="40" text-anchor="middle" fill="#103550" font-size="12" font-weight="700">Delivery ratio</text>
+<text x="685" y="40" text-anchor="middle" fill="#103550" font-size="12" font-weight="700">Mean ± CI</text>
+<path d="M200.0 64 L200.0 255" stroke="#cbdce6" stroke-width="2"/>
+<text x="200.0" y="289" text-anchor="middle" fill="#4b6b82" font-size="11.5" font-weight="400">0%</text>
+<path d="M290.0 64 L290.0 255" stroke="#cbdce6" stroke-width="2"/>
+<text x="290.0" y="289" text-anchor="middle" fill="#4b6b82" font-size="11.5" font-weight="400">25%</text>
+<path d="M380.0 64 L380.0 255" stroke="#cbdce6" stroke-width="2"/>
+<text x="380.0" y="289" text-anchor="middle" fill="#4b6b82" font-size="11.5" font-weight="400">50%</text>
+<path d="M470.0 64 L470.0 255" stroke="#cbdce6" stroke-width="2"/>
+<text x="470.0" y="289" text-anchor="middle" fill="#4b6b82" font-size="11.5" font-weight="400">75%</text>
+<path d="M560.0 64 L560.0 255" stroke="#cbdce6" stroke-width="2"/>
+<text x="560.0" y="289" text-anchor="middle" fill="#4b6b82" font-size="11.5" font-weight="400">100%</text>
+<text x="24" y="101" text-anchor="start" fill="#103550" font-size="12" font-weight="400">10 s</text>
 <path d="M183.60192281108823 82.0 L432.39807718891177 82.0" stroke="#2856a1" stroke-width="3"/>
 <path d="M183.60192281108823 76.0 L183.60192281108823 88.0" stroke="#2856a1" stroke-width="2"/>
 <path d="M432.39807718891177 76.0 L432.39807718891177 88.0" stroke="#2856a1" stroke-width="2"/>
 <text x="685" y="92.2" text-anchor="middle" fill="#2856a1" font-size="12" font-weight="400">30.0% ± 34.6%</text>
 <circle cx="308.0" cy="82.0" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
-<path d="M560.0 108.0 L560.0 108.0" stroke="#00756f" stroke-width="3"/>
-<path d="M560.0 102.0 L560.0 114.0" stroke="#00756f" stroke-width="2"/>
-<path d="M560.0 102.0 L560.0 114.0" stroke="#00756f" stroke-width="2"/>
-<text x="685" y="109.8" text-anchor="middle" fill="#00756f" font-size="12" font-weight="400">100.0% ± 0.0%</text>
-<rect x="553.0" y="101.0" width="14" height="14" fill="#00756f" stroke="white" stroke-width="2"/>
-<text x="24" y="169" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">5 s</text>
+<path d="M560.0 108.0 L560.0 108.0" stroke="#00776f" stroke-width="3"/>
+<path d="M560.0 102.0 L560.0 114.0" stroke="#00776f" stroke-width="2"/>
+<path d="M560.0 102.0 L560.0 114.0" stroke="#00776f" stroke-width="2"/>
+<text x="685" y="109.8" text-anchor="middle" fill="#00776f" font-size="12" font-weight="400">100.0% ± 0.0%</text>
+<rect x="553.0" y="101.0" width="14" height="14" fill="url(#mm-accent-teal)" stroke="white" stroke-width="2" rx="3"/>
+<text x="24" y="169" text-anchor="start" fill="#103550" font-size="12" font-weight="400">5 s</text>
 <path d="M183.60192281108823 150.0 L432.39807718891177 150.0" stroke="#2856a1" stroke-width="3"/>
 <path d="M183.60192281108823 144.0 L183.60192281108823 156.0" stroke="#2856a1" stroke-width="2"/>
 <path d="M432.39807718891177 144.0 L432.39807718891177 156.0" stroke="#2856a1" stroke-width="2"/>
 <text x="685" y="160.2" text-anchor="middle" fill="#2856a1" font-size="12" font-weight="400">30.0% ± 34.6%</text>
 <circle cx="308.0" cy="150.0" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
-<path d="M560.0 176.0 L560.0 176.0" stroke="#00756f" stroke-width="3"/>
-<path d="M560.0 170.0 L560.0 182.0" stroke="#00756f" stroke-width="2"/>
-<path d="M560.0 170.0 L560.0 182.0" stroke="#00756f" stroke-width="2"/>
-<text x="685" y="177.8" text-anchor="middle" fill="#00756f" font-size="12" font-weight="400">100.0% ± 0.0%</text>
-<rect x="553.0" y="169.0" width="14" height="14" fill="#00756f" stroke="white" stroke-width="2"/>
-<text x="24" y="237" text-anchor="start" fill="#12334c" font-size="12" font-weight="400">2 s</text>
+<path d="M560.0 176.0 L560.0 176.0" stroke="#00776f" stroke-width="3"/>
+<path d="M560.0 170.0 L560.0 182.0" stroke="#00776f" stroke-width="2"/>
+<path d="M560.0 170.0 L560.0 182.0" stroke="#00776f" stroke-width="2"/>
+<text x="685" y="177.8" text-anchor="middle" fill="#00776f" font-size="12" font-weight="400">100.0% ± 0.0%</text>
+<rect x="553.0" y="169.0" width="14" height="14" fill="url(#mm-accent-teal)" stroke="white" stroke-width="2" rx="3"/>
+<text x="24" y="237" text-anchor="start" fill="#103550" font-size="12" font-weight="400">2 s</text>
 <path d="M200.1237400179314 218.0 L203.11221503824837 218.0" stroke="#2856a1" stroke-width="3"/>
 <path d="M200.1237400179314 212.0 L200.1237400179314 224.0" stroke="#2856a1" stroke-width="2"/>
 <path d="M203.11221503824837 212.0 L203.11221503824837 224.0" stroke="#2856a1" stroke-width="2"/>
 <text x="685" y="228.2" text-anchor="middle" fill="#2856a1" font-size="12" font-weight="400">0.4% ± 0.4%</text>
 <circle cx="201.61797752808988" cy="218.0" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
-<path d="M430.4672062016642 244.0 L460.63187449292207 244.0" stroke="#00756f" stroke-width="3"/>
-<path d="M430.4672062016642 238.0 L430.4672062016642 250.0" stroke="#00756f" stroke-width="2"/>
-<path d="M460.63187449292207 238.0 L460.63187449292207 250.0" stroke="#00756f" stroke-width="2"/>
-<text x="685" y="245.8" text-anchor="middle" fill="#00756f" font-size="12" font-weight="400">68.2% ± 4.2%</text>
-<rect x="438.54954034729315" y="237.0" width="14" height="14" fill="#00756f" stroke="white" stroke-width="2"/>
+<path d="M430.4672062016642 244.0 L460.63187449292207 244.0" stroke="#00776f" stroke-width="3"/>
+<path d="M430.4672062016642 238.0 L430.4672062016642 250.0" stroke="#00776f" stroke-width="2"/>
+<path d="M460.63187449292207 238.0 L460.63187449292207 250.0" stroke="#00776f" stroke-width="2"/>
+<text x="685" y="245.8" text-anchor="middle" fill="#00776f" font-size="12" font-weight="400">68.2% ± 4.2%</text>
+<rect x="438.54954034729315" y="237.0" width="14" height="14" fill="url(#mm-accent-teal)" stroke="white" stroke-width="2" rx="3"/>
 <circle cx="288" cy="311" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
 <text x="305" y="316" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">ALOHA</text>
-<rect x="434" y="304" width="14" height="14" fill="#00756f" stroke="white" stroke-width="2"/>
-<text x="458" y="316" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">CSMA</text>
+<rect x="434" y="304" width="14" height="14" fill="url(#mm-accent-teal)" stroke="white" stroke-width="2" rx="3"/>
+<text x="458" y="316" text-anchor="start" fill="#00776f" font-size="12" font-weight="700">CSMA</text>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

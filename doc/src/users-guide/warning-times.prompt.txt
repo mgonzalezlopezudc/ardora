@@ -1,0 +1,14 @@
+Create warning-times.svg as a standalone SVG for the ARDORA book. Title it
+“How long the warning stays on display”. Match the typography, colours and
+spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text. Embed the ARDORA
+flat icons with doc/embed_icons.py.
+
+Give the port authority and the same ship in two runs three rows on one white
+timing card. Align the 240, 400 and 480 s guides on a linear scale. Draw a
+blue warning interval from 240 to 400 s for the authority. Start both teal
+ship intervals at the shared receipt time of 248.693 s, leaving the initial
+gap visible. After withdrawal at 400 s, add orange extensions of 7.413 s with
+cancellation and 80 s without it. Label the first clearance at 407.413 s and
+avoid implying the second run clears at 480 s.

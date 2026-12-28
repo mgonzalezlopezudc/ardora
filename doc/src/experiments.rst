@@ -223,10 +223,18 @@ Evidence, missions and implementation
   :doc:`/showcases/observatoryiii/doc/index`,
   :doc:`/showcases/observatoryiv/doc/index`.
 
+* :doc:`67. Which counter proves a reading reached shore? <development/67>`
+
+  :doc:`/showcases/scheduledobservation/doc/index`.
+
 * :doc:`68. What should the animation show at this event? <development/68>`
 
   :doc:`/showcases/visualizer/canvas/maritime/doc/index`,
   :doc:`/showcases/maritime-osg-vdes/doc/index`.
+
+* :doc:`70. Which reports survive when two senders use the same slots? <development/70>`
+
+  :doc:`/showcases/acousticnetwork/doc/index`.
 
 Further experiments in the checkout
 ------------------------------------
@@ -291,6 +299,9 @@ seed and application workload fixed when changing a single parameter.
    * - :doc:`Chapter 17 <users-guide/ch-acoustic>`
      - ``acousticmodems``
      - Service bits and total burst time
+   * - :doc:`Chapter 18 <users-guide/optical>`
+     - ``underwateroptical``
+     - Received power at the aperture
    * - :doc:`Chapter 19 <users-guide/hybrid>`
      - ``acousticenergy``
      - Radio state durations
@@ -306,9 +317,6 @@ seed and application workload fixed when changing a single parameter.
    * - :doc:`Chapter 33 <users-guide/vehicle-motion>`
      - ``underwatermobility``
      - Depth and horizontal displacement
-   * - :doc:`Chapter 18 <users-guide/optical>`
-     - ``underwateroptical``
-     - Received power at the aperture
    * - :doc:`Chapter 37 <users-guide/ch-observations>`
      - ``maritimegateway``
      - Samples admitted and forwarded

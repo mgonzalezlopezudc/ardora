@@ -1,0 +1,19 @@
+Draw an editable 840 × 346 SVG for the ARDORA user’s guide. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “Can relay B identify the copy before its deadline?”
+Set “For the first reading at a 30 m timer scale, B cancels its own copy once it receives the complete frame from A.” as the subtitle.
+
+Use a white card with three rows, each marked with an embedded
+ARDORA relay. Draw vertical guides at 1.45, 1.50, 1.55, 1.60 and
+1.65 s. A sends a blue 50 ms frame starting at about 1.4513 s.
+Connect both edges with dashed lines to B’s teal reception bar,
+shifted by 33.33 ms. The timer row shows the visible portion of B’s
+wait until the full copy arrives at 1.5347 s. Mark B’s planned send
+at 1.6319 s with an amber dashed line. A double arrow from cancellation
+to that line spans 97.21 ms. Label simulation time in seconds.

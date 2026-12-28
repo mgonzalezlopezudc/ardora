@@ -1,0 +1,54 @@
+# When does ship 1 acknowledge the pair-C downlink?
+
+Recreate shared-acknowledgment.svg as a self-contained, editable SVG. Use an
+840 × 536 canvas. Set the title at left to “When does ship 1 acknowledge the
+pair-C downlink?” and the reading cue below it to “Compare radio
+transmission starts. The dashed line marks the first acknowledgment
+opportunity in both runs.”
+
+Use the seed-set 1 debug traces from showcases/vdes/omnetpp.ini. Follow
+read_events in showcases/vdes/plot-sharing.py for SharedChannels run 1 and
+SharedChannelsWithAllocation run 1. Plot the start of each RF transmission.
+The terrestrial grant precedes the interval it reserves.
+
+Stack the two runs in white cards on a shared 120 to 160 s horizontal axis,
+with 5 s ticks. Draw four lanes per card. Mark satellite grants with blue
+#2856a1 circles, pair-C data with teal #00776f squares, pair-C ACKs with
+purple #6d4c9e diamonds and the terrestrial grant with a rust #a7470b
+triangle.
+
+Shared band clear, Satellite grant. 122.398 s.
+
+Shared band clear, Pair-C data. 125.598 s.
+
+Shared band clear, Pair-C ACK. 136.133 s.
+
+Shared band clear, Terrestrial grant. No transmission.
+
+Overlapping terrestrial grant, Satellite grant. 122.398 s, 141.598 s.
+
+Overlapping terrestrial grant, Pair-C data. 125.598 s.
+
+Overlapping terrestrial grant, Pair-C ACK. 155.333 s.
+
+Overlapping terrestrial grant, Terrestrial grant. 128.640 s.
+
+Run a vertical dashed line at 136.133 s through both panels. Label the first
+acknowledgment opportunity above and the 19.200 s delay below. Keep the
+lower acknowledgment label to the left of its diamond. Use a white halo
+behind event labels to clear the grid.
+
+Match doc/src/users-guide/maritime/ais-tdma-slots.svg and acoustic-optical-
+scenario.svg. Use a pale #fafdff to #ebf3f9 gradient, 14 px corners and a
+#c9dbe7 outline. Give white cards 9 px corners, a fine #cbdce6 stroke and
+the mm-shadow filter.
+
+Set live text in Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a 17 px bold #0c2d48 title
+and a 13 px #4b6b82 cue. Use #103550 for body text. Embed the ARDORA flat
+symbols from images/ardora/svg/flat in the upper right, in this order from
+left to right — coaststation, cargo, satellite.
+
+Compare with showcases/vdes/sharing/doc/shared-acknowledgment.png and
+inspect at reading width. Check every time, unit, symbol and label. Keep the
+plot editable with no raster layers or external references.

@@ -1,6 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1510" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-<rect width="100%" height="100%" fill="#061d2d"/>
-<text x="15" y="30" fill="white" font-size="19">Availability · dark 0 to bright 1.00 fraction · grey unavailable</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1629" viewBox="0 0 960 1629" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Direct acoustic links across the survey grid</title>
+<desc>Read the same grid from top to bottom. Grey cells have no available measurement.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="960" height="1629" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="34" text-anchor="start" style="fill:#0c2d48;font-size:19.4px;font-weight:700;letter-spacing:-0.015em">Direct acoustic links across the survey grid</text>
+<text x="24" y="61" text-anchor="start" style="fill:#4b6b82;font-size:14.6px">Read the same grid from top to bottom. Grey cells have no available measurement.</text>
+<use href="#ardora-buoy" x="889.286" y="17.1429" width="45.7143" height="45.7143"/>
+<use href="#ardora-sensor" x="835.571" y="17.1429" width="45.7143" height="45.7143"/>
+<rect x="22" y="85" width="916" height="1526" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 93)">
+<rect x="0" y="2" width="900" height="38" fill="#e8f2fb" rx="6"/>
+<text x="15" y="30" fill="#103550" font-size="17" font-weight="700">Availability · dark 0 to bright 1.00 fraction · grey unavailable</text>
 <rect x="0" y="43" width="24" height="24" fill="rgb(12,40,72)"><title>85.0°, -175.0° · 0.0 fraction</title></rect>
 <rect x="25" y="43" width="24" height="24" fill="rgb(12,40,72)"><title>85.0°, -165.0° · 0.0 fraction</title></rect>
 <rect x="50" y="43" width="24" height="24" fill="rgb(12,40,72)"><title>85.0°, -155.0° · 0.0 fraction</title></rect>
@@ -649,7 +667,8 @@
 <rect x="825" y="468" width="24" height="24" fill="rgb(12,40,72)"><title>-85.0°, 155.0° · 0.0 fraction</title></rect>
 <rect x="850" y="468" width="24" height="24" fill="rgb(12,40,72)"><title>-85.0°, 165.0° · 0.0 fraction</title></rect>
 <rect x="875" y="468" width="24" height="24" fill="rgb(12,40,72)"><title>-85.0°, 175.0° · 0.0 fraction</title></rect>
-<text x="15" y="530" fill="white" font-size="19">Mean one-way propagation · dark 0 to bright 19.42 ms · grey unavailable</text>
+<rect x="0" y="502" width="900" height="38" fill="#e1f5f2" rx="6"/>
+<text x="15" y="530" fill="#103550" font-size="17" font-weight="700">Mean one-way propagation · dark 0 to bright 19.42 ms · grey unavailable</text>
 <rect x="0" y="543" width="24" height="24" fill="#626a76"><title>85.0°, -175.0° · None ms</title></rect>
 <rect x="25" y="543" width="24" height="24" fill="#626a76"><title>85.0°, -165.0° · None ms</title></rect>
 <rect x="50" y="543" width="24" height="24" fill="#626a76"><title>85.0°, -155.0° · None ms</title></rect>
@@ -1298,7 +1317,8 @@
 <rect x="825" y="968" width="24" height="24" fill="#626a76"><title>-85.0°, 155.0° · None ms</title></rect>
 <rect x="850" y="968" width="24" height="24" fill="#626a76"><title>-85.0°, 165.0° · None ms</title></rect>
 <rect x="875" y="968" width="24" height="24" fill="#626a76"><title>-85.0°, 175.0° · None ms</title></rect>
-<text x="15" y="1030" fill="white" font-size="19">Longest sampled outage · dark 0 to bright 4320.00 s · grey unavailable</text>
+<rect x="0" y="1002" width="900" height="38" fill="#fff3df" rx="6"/>
+<text x="15" y="1030" fill="#103550" font-size="17" font-weight="700">Longest sampled outage · dark 0 to bright 4320.00 s · grey unavailable</text>
 <rect x="0" y="1043" width="24" height="24" fill="rgb(12,235,188)"><title>85.0°, -175.0° · 4320 s</title></rect>
 <rect x="25" y="1043" width="24" height="24" fill="rgb(12,235,188)"><title>85.0°, -165.0° · 4320 s</title></rect>
 <rect x="50" y="1043" width="24" height="24" fill="rgb(12,235,188)"><title>85.0°, -155.0° · 4320 s</title></rect>
@@ -1947,4 +1967,9 @@
 <rect x="825" y="1468" width="24" height="24" fill="rgb(12,235,188)"><title>-85.0°, 155.0° · 4320 s</title></rect>
 <rect x="850" y="1468" width="24" height="24" fill="rgb(12,235,188)"><title>-85.0°, 165.0° · 4320 s</title></rect>
 <rect x="875" y="1468" width="24" height="24" fill="rgb(12,235,188)"><title>-85.0°, 175.0° · 4320 s</title></rect>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

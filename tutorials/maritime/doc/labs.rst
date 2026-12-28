@@ -14,20 +14,17 @@ plot both arrivals on the receiver's clock. For the third, mark the
 next time the satellite can accept a transfer and the next time it can
 forward one. Each lab gives you a pair of runs to test your reasoning.
 
-Each lab takes about an hour. Before you change a setting, choose the
-observation that would tell you why the receiver was silent.
-
-Use the :doc:`physics explorer <explorer>` to calculate one expected
-result. Then run the corresponding pair of ARDORA configurations
-in ``Cmdenv``. Check the prediction against the recorded events
-before reading the answer.
+Allow about an hour per lab. Use the :doc:`physics explorer <explorer>`
+to predict a result, run the ARDORA configurations in ``Cmdenv``
+and check your prediction against the recorded events.
 
 What to record for each comparison
 ----------------------------------
 
-Keep a prediction, a measurement and an explanation for each pair.
-If the receiver delivers nothing, record zero deliveries and leave
-delivery delay undefined. A delay of zero would mean instant delivery.
+Record the first event at which the two runs differ. If the receiver
+delivers nothing, record zero deliveries and leave delivery delay
+undefined. The summary may print ``nan`` for this empty average.
+A delay of zero would mean instant delivery.
 
 Follow :doc:`/install` for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
@@ -57,13 +54,11 @@ into a discrete success or failure in these examples.
 
 **Preparation (10 min)**
 
-Open the :ref:`acoustic <maritime-explorer-acoustic>` and
-:ref:`optical <maritime-explorer-optical>` link budgets in the explorer:
-
-1. Compute the acoustic propagation delay and transmission loss at
-   d = 25 m vs. d = 3000 m (12 kHz,
-   k = 1.5).
-2. Keep the beam aligned over 10 m. Compare two illustrative
+1. In the :ref:`acoustic calculator <maritime-explorer-acoustic>`,
+   set the carrier to 12 kHz and the spreading factor to 1.5.
+   Record propagation delay and transmission loss at 25 m and 3,000 m.
+2. In the :ref:`optical calculator <maritime-explorer-optical>`,
+   keep the beam aligned over 10 m. Compare two illustrative
    extinction coefficients, 0.10 and 0.60 m⁻¹. The second leaves
    :math:`e^{-(0.60-0.10)10}` times the received power of the first.
    Check the ratio in the explorer before inspecting the threshold.
@@ -106,19 +101,20 @@ Compare each change with its saved baseline.
 
 **Explain your results (15 min)**
 
-- **Check 1 (30%)** Report mean ``endToEndDelay`` at 25 m (``0.2055 s``) vs.
-  3000 m (``2.1888 s``) and explain why ``-80 dBm`` drops all 3 frames.
-- **Check 2 (40%)** Multiply each mean sensor power by 18 s. Explain
-  why the hybrid run uses **4.45 J** and the acoustic control **7.95 J**.
-  How would the percentage saving change if both sensors continued
-  listening for another minute with no more traffic?
-- **Check 3 (30%)** Increase ``opticalMedium.pathLoss.extinctionCoefficient``
-  from 0.32 to 0.34 per metre. Explain why three deliveries become one.
-  Check the 10 µW detection threshold at 10 m. Then divide sensor
-  energy by unique receipts at shore. Both sensors spend about
-  4.45 J in 18 s, so the cost rises from **1.48 to 4.45 J per
-  delivered reading**. Why can a transmitter spend the same energy
-  even if the receiver misses two bursts?
+- **Check 1 (30%)** Subtract the travel time from the mean
+  ``endToEndDelay`` in the near and far runs. What accounts for the
+  time left over? Explain why the buoy receives nothing when you
+  raise its threshold to −80 dBm at the same far position.
+- **Check 2 (40%)** Multiply each mean sensor power by 18 s. How many
+  joules does the hybrid save over the acoustic control? Express the
+  saving as a percentage of the control's energy. Both runs keep
+  both modems installed. What happens to that percentage if the
+  modems listen for another minute with no more traffic?
+- **Check 3 (30%)** Compare the runs at 0.32 and 0.34 per metre.
+  Which side of the 10 µW detection threshold does each optical
+  signal reach at 10 m? Divide sensor energy by the number of unique
+  readings at shore. Why can the cost per reading change even
+  when the transmitter spends the same energy?
 
 The last ratio charges the sensor's entire run, including listening,
 to its successful readings. It excludes energy at the buoy and shore.
@@ -143,15 +139,16 @@ Ask whether the ranges it has collected describe the same position.
 
 **Preparation (10 min)**
 
-Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explorer:
-
-1. At the defaults, calculate the chance of an overlap for independent
+1. At the defaults in the :ref:`access calculator <maritime-explorer-mac>`,
+   calculate the chance of an overlap for independent
    ALOHA starts. Would that probability apply if all three sources
    emitted on the same clock tick? In the :doc:`arrival diagram
    </doc/src/users-guide/sharing>` set B's start to zero. Move the
    buoy and watch which signal arrives first. Use the :ref:`pilot diagram
    <ug:tone-round>` to distinguish stations from active senders.
-2. At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
+2. Use the last two controls in the :ref:`motion and relay calculator
+   <maritime-explorer-dbr>`. At 1.5 m/s over three seconds the vehicle
+   travels 4.5 m. How far
    is each endpoint from the midpoint? Explain why that distance
    alone cannot tell you the error in a range to a particular anchor.
    Sketch a beacon ahead of the vehicle and one off to the side.
@@ -205,16 +202,17 @@ To inspect the 3D scene interactively, optionally run the following command.
 
 **Explain your results (15 min)**
 
-- **Check 1 (40%)** Explain why ``ContentionUnscheduled`` (``0 / 9``) and
-  ``ContentionFama`` (``0 / 9``) collapse while ``ContentionTLohi`` achieves
-  ``9 / 9``. Read the first backoff draws in the
-  :doc:`capstone </showcases/maritimecapstone/doc/index>`. Explain
-  why two instruments could still choose the same next slot.
-- **Check 2 (40%)** Contrast ``MobileLocalizedVbf`` (``estimateUnavailable = 0``,
-  ``sinkUnique = 3``) against ``MobileUncompensatedVbf`` (``estimateUnavailable = 3``,
-  ``sinkUnique = 0``). Both use live positions. Check the
-  :ref:`motion controls <capstone-motion-controls>` before deciding
-  whether fusion was necessary.
+- **Check 1 (40%)** For each access rule, write the number of unique
+  deliveries as a fraction of the nine offers. Why can listening fail
+  when all three sensors start together? Use the first backoff draws in
+  the :doc:`capstone </showcases/maritimecapstone/doc/index>` to
+  reconstruct the next T-Lohi attempt. Could two sensors still choose
+  the same slot?
+- **Check 2 (40%)** Compare the relay's ``estimateUnavailable`` with the
+  buoy's ``sinkUnique`` in the two moving runs. Both use live positions.
+  Use the :ref:`motion controls <capstone-motion-controls>` to separate
+  the effect of compensating for movement from the effect of fusing
+  a new fix with a prediction. Which change restores forwarding?
 - **Check 3 (20%)** Draw a timeline for one missing delivery in each
   experiment. Mark the first event that distinguishes the two causes.
   For the optional extension, attach ``contention_comparison.svg`` and
@@ -243,14 +241,14 @@ ground connection.
 
 **Preparation (10 min)**
 
-Open :ref:`maritime-explorer-vdesat` in the explorer:
-
-1. For a 600 km LEO orbit at 10° minimum elevation, compare the overhead pass
-   duration and in-plane revisit gap for N = 2 vs. N = 4
-   satellites.
+1. In the :ref:`satellite calculator <maritime-explorer-vdesat>`,
+   set the altitude to 600 km and minimum elevation to 10°. Change
+   the number of satellites from two to four. Which changes, the
+   duration of one overhead pass or the gap before the next?
 2. Suppose a ship takes a reading just as a pass ends and the user
-   accepts readings up to 30 minutes old. Subtract each gap from
-   that allowance. What still has to happen in the time left?
+   needs a reading less than 30 minutes old. Set the age limit to
+   **1,800 s**. Subtract each gap from that allowance. What still
+   has to happen in the time left?
    This is a planning exercise. The simulation below uses separate,
    much shorter time limits to make expiry easy to observe.
 
@@ -286,26 +284,29 @@ generator below samples trajectories and selects visibility windows.
        --min-elevation-deg 10 --duration-s 3600 --sample-step-s 30 >> "$config"
    grep -E '^# Satellite|groundRelay.app\[0\].contacts' "$config"
    ardora --release -u Cmdenv -f "$config" -c GeneratedPasses -r 0 --result-dir="$results"
-   grep -F 'shore.app[1] unique ' "$results/GeneratedPasses-#0.sca"
+   grep -F -e 'groundRelay.app[0] pacingSeconds ' \
+       -e 'source.app[0] generated ' -e 'shore.app[1] unique ' \
+       "$results/GeneratedPasses-#0.sca"
 
 **Explain your results (15 min)**
 
-- **Check 1 (30%)** Explain why ``maxRecordAge = 8s`` in ``Step4`` delivers
-  ``unique = 2`` and ``expiredAtDestination = 1`` while admitting all 3 bundles
-  at the buoy.
-- **Check 2 (35%)** Confirm ``satelliteHandovers:last = 2`` on both vessels in
-  ``ConstellationHandover`` and describe the Pass 1 → Pass 2 bulletin expiry
-  transition for ship 0 (1 → 0 → 2 → 0, where 0 means no active satellite assignment).
-  Explain why the two delivery runs both acquire the second
-  satellite but only one delivers the second record to shore. Expect two
-  unique records for the delivery run and one for the missed contact.
-  Both relays report one expiry. Which copy expired? Check your
-  explanation against the :doc:`relay timeline </showcases/vdes/constellation/doc/index>`.
-- **Check 3 (35%)** Inspect the generated 4-satellite Keplerian pass windows
-  and explain how ``BundleUdpCla.pacingSeconds`` limits submissions per ground
-  contact. Count the opening instant and exclude the closing instant.
-  The generated example delivers one unique record. Visibility alone does
-  not determine how many observations are ready to send.
+- **Check 1 (30%)** In ``Step4``, compare bundle admissions at the
+  buoy with unique and expired observations at shore. Subtract each
+  sampling time from its shore arrival time. Which observation does
+  the 8 s age limit exclude? Why can the buoy still admit it?
+- **Check 2 (35%)** Read ship 0's ``activeSatelliteId`` vector in
+  ``ConstellationHandover``. Zero means no active assignment. Write
+  down the sequence of assignments and compare it with the handover
+  count on each ship. Then compare the two delivery runs. Both acquire
+  the second satellite. Why do the shore counts differ even though
+  both relays report one expiry? Identify the expired copy in the
+  :doc:`relay timeline </showcases/vdes/constellation/doc/index>`.
+- **Check 3 (35%)** Read the generated ``contacts`` in triples.
+  Each gives a peer index, opening time and closing time in seconds.
+  Using the recorded ``pacingSeconds``, how many submissions could
+  the relay start during the first contact if it always had a bundle
+  waiting? Include the opening instant and exclude the closing instant.
+  Why does shore receive only one distinct observation in the run?
 
 Following up a result
 ---------------------

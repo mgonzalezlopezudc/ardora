@@ -61,14 +61,17 @@ Each row gives a transmitter, receiver, time and frequency, followed
 by linear power gain, propagation delay and delay spread. Use ``endpointBindings`` to
 match every endpoint ID to an INET radio module, including silent
 receivers. In ``TimeIndexedChannel``, departures at 1, 6 and 11 s have
-delays of 100, 100 and 120 ms respectively. Check which snapshot the model
-used before tuning transmit power.
+delays of 100, 100 and 120 ms respectively. Read the rows from
+``sensor-a`` to ``buoy-b`` in ``data/synthetic-direct-path/links.csv``.
+The first two departures use the snapshot at 0 s. The last uses the
+one at 10 s, where the delay increases and the power gain halves.
 
 **Moving endpoints.** Compare ``Analytical`` with ``Imported`` in
-``showcases/acousticmobilereplay``. A channel snapshot gives the delay and
-gain at one instant. The replay holds them constant until the next snapshot,
-even as the nodes move. Shorten the gap between snapshots and check whether
-your result changes.
+``showcases/acousticmobilereplay``. Both endpoints move 12 m east in
+12 s, always 150 m apart. In ``Imported``, the snapshots at 0, 5 and
+10 s all give the same 100 ms delay and 0.00004 power gain. This
+example checks replay on moving tracks. You cannot tell from the
+delays alone which snapshot the model used.
 
 **Ray tracing.** BELLHOP calculates the paths sound can follow through water.
 Run ``GeneratedMovingReplay`` from ``generated.ini`` with the matching
@@ -125,25 +128,33 @@ sound speed. A moving vehicle can change the travel time, the
 relative frequency at the receiver and the geometry of the next
 transmission. Add one effect at a time.
 
-- **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set
-  ``*.acousticMedium.propagation.typename = "AcousticSspPropagation"`` and
-  select ``profile = "linear"`` (thermocline gradient ``soundSpeedGradient``)
-  or ``profile = "munk"`` (deep sound channel with minimum
-  sound speed at ``munkAxisDepth = 1300m``). Slant-path travel time is computed
-  via 8-point Gauss-Legendre slowness integration :math:`\int ds / c(z(s))`.
-  With a linear profile, ``refract = true`` and a positive ``bottomDepth``
-  select a curved direct ray. The model rejects a ray that would leave
-  the water column or reach the sound speed clamp.
-- **Depth-stratified ocean currents** (:ned:`OceanCurrentMobility`): Combines
-  commanded AUV propulsion with an exponentially decaying surface current
-  (``surfaceCurrentX/Y``, ``currentDecayDepth``), deep background flow, and
-  optional semidiurnal tidal oscillation.
-- **Acoustic Doppler SNR penalty** (:ned:`AcousticPathLoss`): Enable
-  ``enableDopplerPenalty = true`` (default ``false``) to apply a Lorentzian
-  carrier-offset attenuation :math:`1 / (1 + (\Delta f / B_{\text{coh}})^2)`
-  driven by the relative radial velocity between transmitter and receiver
-  (:math:`\Delta f = f_c |v_{\text{rad}}| / c`, with ``dopplerCoherenceBandwidth``
-  defaulting to ``20Hz``).
+**How long does sound take?** Select :ned:`AcousticSspPropagation`
+on the medium. Choose ``profile = "linear"`` for a constant gradient
+in sound speed or ``profile = "munk"`` for a deep sound channel.
+The Munk profile has its minimum at 1,300 m by default.
+
+On a straight path, a short segment of length :math:`ds` takes
+:math:`ds/c` seconds to cross. The model adds the contributions along
+the path by approximating :math:`\int ds / c(z(s))` with eight
+weighted samples. With a linear profile, ``refract = true`` and a
+positive ``bottomDepth`` select a curved direct ray. The model rejects
+a ray that would leave the water column or reach the lower speed limit.
+
+**Where will the vehicle be?** :ned:`OceanCurrentMobility` adds the
+water velocity to the vehicle's commanded velocity through water.
+Set the surface components ``surfaceCurrentX`` and ``surfaceCurrentY``.
+The surface contribution falls exponentially with depth. At one
+``currentDecayDepth`` it is about 37% of its surface value. You can
+also include deep flow and a tidal oscillation.
+
+**How much does motion weaken reception?** In :ned:`AcousticPathLoss`,
+set ``enableDopplerPenalty = true`` to model this loss. The default
+is off. The model uses the magnitude of the radial velocity and the
+configured ``propagationSpeed`` to estimate the frequency offset
+:math:`\Delta f = f_c |v_{\text{rad}}| / c`. The fraction of signal
+power retained is :math:`1 / (1 + (\Delta f / B_{\text{coh}})^2)`.
+The tolerance :math:`B_{\text{coh}}` is ``dopplerCoherenceBandwidth``,
+20 Hz by default.
 
 .. figure:: maritime/ssp-current-doppler.svg
    :width: 100%
@@ -168,18 +179,22 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
    an optical beam. The Doppler penalty approximates a power loss.
    It does not resample a waveform.
 
-
-
 Check the replay
 ----------------
 
-For an imported link record the ordered endpoint IDs, coordinate frame,
-source sample time, interpolation, validity horizon and missing-link
-policy. Check the first arrival and gain separately. A channel held
-between snapshots is not a continuous measurement of motion. Compare
-``Analytical`` and ``Imported`` in ``showcases/acousticmobilereplay``,
-then change snapshot spacing and inspect the arrival times. Matching
-one delay does not validate fading or packet error probability.
+Now let the logger move away from a fixed transmitter. Compare
+``AnalyticMovingReplay`` and ``GeneratedMovingReplay`` in
+``showcases/acousticmobilereplay/generated.ini``. Open ``links.csv``
+in ``tests/module/data/acoustic-generated/moving/playback`` and
+follow the rows from ``a`` to ``b``. Departures at 1, 6 and 11 s
+have delays of **100.67, 103.81
+and 106.19 ms**. Each departure coincides with a snapshot.
+
+What would a departure at 7 s use? The replay holds the latest
+snapshot, so it would still use 103.81 ms from 6 s. The logger
+keeps moving between snapshots. Check the time limits and missing-link
+policy in the dataset manifest before applying that rule to a new
+track. Matching one delay does not validate gain or packet delivery.
 
 Part III practical work — What does one delivered reading cost?
 ---------------------------------------------------------------
@@ -197,8 +212,10 @@ even if several copies arrive. Divide the sensor's energy over 18 s
 by this count. If nothing arrives, leave the ratio undefined.
 
 Start with the hybrid run, then close the optical window and use
-sound alone. Finally, restore the window and increase optical
-extinction from 0.32 to 0.34 per metre. The sensor still spends
-about 4.45 J in either optical case. Why does the cost per delivery
-triple? Check which two readings were sent by light. In :doc:`sharing`
+sound alone. Finally, restore the window and replace the default
+extinction coefficient of 0.10 per metre with 0.32 and then 0.34
+per metre. The sensor spends about 4.45 J in each case. At 0.32
+all three readings arrive, costing **1.48 J each**. At 0.34 the
+two optical transmissions still draw power but only the acoustic
+reading arrives. Its cost is **4.45 J**. In :doc:`Chapter 21 <sharing>`
 we add a different cause of loss, a second sender.

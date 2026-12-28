@@ -72,16 +72,18 @@ absolute sampling times (``timeNs``) and temperatures (``valueC``).
    **12.0 °C**, the last value that generated a report.
 
    What if the temperature stays steady? Set ``maxSilence`` to
-   request a heartbeat when the next sample arrives after a long
-   silence. The source evaluates the limit when it reads a sample.
-   An empty input stream produces no heartbeat.
+   request a periodic reminder. With a report at 1 s and a 5 s
+   limit, the first sample at or after 6 s triggers a report.
+   If the next sample comes at 8 s, the source waits until 8 s.
+   An empty input stream produces no reminder.
 
 To share the framing cost across samples, set a positive
 ``maxBatchItems`` and bound the wait with ``maxBatchWait``. Match
-the limits on :ned:`MarineObservationSink`. Each item retains its
-sequence number and creation time. The first item may already be
-old before the batch leaves the sensor. Inspect the sink's history
-and age limits for individual items alongside the batch count.
+the limits on :ned:`MarineObservationSink`. The outer header dates
+the batch when the source sends it. Each item retains its own sample
+index and creation time. If the source batches samples taken at 1
+and 2 s and sends them at 3 s, the batch is new but the first sample
+is already two seconds old. Check age limits for individual items.
 
 Reconstruct the reporting sequence
 ------------------------------------
@@ -120,19 +122,18 @@ and the other three reach shore. Counting against six samples gives 50%
 representation in the archive. Counting against three generated reports
 gives 100% delivery. Write down the denominator before describing a loss.
 
-A decision made underwater
---------------------------
-
-So far we have started with a reading in the queue. An empty queue
-can be more difficult to interpret. Has the water stayed at the same
-temperature, or has the instrument already sent an update that the
-buoy missed?
+.. _a-decision-made-underwater:
 
 When a station misses a change
 ------------------------------
 
+An empty queue at the buoy is ambiguous. Has the water stayed at the
+same temperature, or has the instrument sent an update that the buoy
+missed?
+
 Run the three stations in ``showcases/livingocean``. In ``Missed``,
-station 1 measures a rise from 12 to 16 °C at 10 s. Its report is lost.
+station 1 measures a rise from 12 to 16 °C at 10 s. The gateway
+deliberately discards the report before recording it as an arrival.
 The station remembers the value it sent. With a 1 °C threshold it has
 no reason to send 16 °C again. The buoy never learns of the rise.
 
@@ -179,4 +180,4 @@ and reception events. Then try the :doc:`autonomous observatory
 triggers a coastal warning and the copy sent back through the buoy.
 
 So far the source could attempt a transmission immediately. In
-:doc:`contacts` even a willing sender has to wait for a ship.
+:doc:`Chapter 39 <contacts>` even a willing sender has to wait for a ship.

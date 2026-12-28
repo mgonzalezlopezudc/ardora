@@ -1,0 +1,22 @@
+Create shore-packet-flow.svg as a standalone SVG for the ARDORA book. Title it
+“Position reports from the same 100 Class A vessels at seed 0”. Match the
+typography, colours and spacing in ais-tdma-slots.svg and
+acoustic-optical-scenario.svg. Use an 840-unit canvas with a rounded pale blue
+gradient, a thin border, a bold navy title and a short subtitle. Keep all
+labels as live SVG text. Embed the ARDORA flat icons with doc/embed_icons.py.
+
+Use two white shadowed rows with blue and purple accent strips for the compact
+and separated 501-vessel layouts. Both count position reports from the same
+first 100 Class A vessels. Explain that the separated layout shifts the other
+401 vessels by 30 km along the Y axis. Label the transmission counts with the
+cargo icon and the cached arrivals with the coast station icon. Draw one arrow
+from RF starts to cached arrivals. Fork the flow there, with an amber arrow to
+PHY failures and a teal arrow to decoded reports. Each arrival has exactly one
+outcome in these runs.
+
+Use the seed 0 trace rows of comparison-results.csv for compact and spread,
+following plot_packet_flow in plot-comparisons.py. The compact row has 1,778
+RF starts, 1,778 cached arrivals, 1,640 PHY failures and 138 decoded reports.
+The separated row has 1,772 starts, 1,772 cached arrivals, 920 failures and
+852 decoded reports. Keep counts aligned for comparison and use live text with
+thousands separators.

@@ -1,0 +1,54 @@
+# Where does the radio energy go?
+
+Recreate energy_comparison.svg as a self-contained, editable SVG for the
+ARDORA book. Use the following drawing from commit a9c8a80a as the source
+for positions, labels and data.
+
+showcases/maritimecapstone/doc/energy_comparison.svg
+
+Use a 549.6 × 391.6 viewBox. Set the title at left to “Where does the radio
+energy go?” and the reading cue below it to “Compare the same three devices
+with one or two active links.”
+
+Move the drawing into its own group with translate(30 56). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Keep the original plot coordinates, series, tick marks, legends and clipping
+paths. Use live SVG text for the labels. Preserve the distinction between
+line styles and marker shapes at every scale.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+Seabed Sensor  ·  Moving AUV  ·  Surface Buoy  ·  0  ·  2  ·  4  ·  6  ·  8
+·  10  ·  12  ·  14  ·  Energy drawn by underwater radios (J)  ·  7.01 J  ·
+10.47 J  ·  3.79 J  ·  12.31 J  ·  10.58 J  ·  5.38 J  ·  Radio energy over
+the 34 s collection run  ·  HybridDtnPass (Optical + Acoustic)  ·
+AcousticOnlyDtnPass (Acoustic Only)
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for sensor,
+auv, buoy. Embed their vector paths locally. Keep icons clear of labels,
+line ends and tick marks.
+
+Position the symbols in their parent coordinates. ardora-sensor at (96.6,
+270), 36 × 36  ·  ardora-auv at (238.82, 268), 40 × 40  ·  ardora-buoy at
+(385.04, 270), 36 × 36
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

@@ -128,7 +128,7 @@ Divide 6.15 dB by 4.46 dB/km. About **1.38 km** beyond the 1 m
 reference, absorption has used up the entire advantage. Try both
 carriers at 1 km and 2 km. At the shorter range you should see
 66.2 dB at 25 kHz and 64.5 dB at 12 kHz. At the longer range the
-order reverses.
+order reverses, with **55.6 dB at 25 kHz** and **58.3 dB at 12 kHz**.
 
 This calculation uses absorption at the centre of each band and
 integrates noise across it. Changing wind, bandwidth, transducer
@@ -136,12 +136,13 @@ response or available transmit power can move the crossing. An
 SNR comparison alone says nothing about which modem can carry
 more bits per second.
 
-
-Hold distance and transmitter power fixed. Increase wind speed and
-watch the noise and signal powers separately. Now double the receiver
-bandwidth from 4 to 8 kHz at 12 kHz. A flat noise spectrum would add
-about 3 dB. Here the calculation integrates a varying spectrum in 10 Hz
-bins. The signal power remains fixed by construction.
+Return to 12 kHz at 1 km with 4 kHz bandwidth. Raise the wind speed
+from 5 to 10 m/s. The noise rises from −71.1 to −64.2 dBm while
+the signal stays at −6.6 dBm. Restore the wind to 5 m/s and double
+the bandwidth to 8 kHz. This time the noise rises to −67.8 dBm.
+Why a little more than the 3 dB expected for flat noise? The wider
+band reaches down to 8 kHz, where the model predicts stronger wave
+noise. The calculator keeps the total signal power fixed.
 
 .. raw:: html
    :file: ../instruments/acoustic.html
@@ -153,5 +154,5 @@ If wanted power is 10 nW, noise is 1 nW and interference is 4 nW,
 the signal-to-noise-and-interference ratio is 10/(1+4) = 2, or about
 3.01 dB. Adding the dBm values of individual powers would not give
 the correct denominator. These are simultaneous in-band powers at one
-receiver. Next, :doc:`ch-acoustic` uses a receiver model to turn
+receiver. Next, :doc:`Chapter 17 <ch-acoustic>` uses a receiver model to turn
 channel conditions into a packet decision.

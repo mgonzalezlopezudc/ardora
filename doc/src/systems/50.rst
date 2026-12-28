@@ -62,12 +62,17 @@ run all three cases::
 the threshold in the model. In a harbour, interference and receiver
 design also limit which signals a station can decode.
 
-Compare decoded counts and time gaps in the scalar and vector files. For
-the computed link budget and its threshold controls see
-``showcases/maritimecoast/README.md``. This fixed-profile path-loss
-experiment is implemented, but it does not measure a real harbour or
-predict a probability of missed reports. A second receiver or a different
-track would require new geometry and path calculations.
+Use the burst at **120.400 s** to explain why. The ship transmits
+at 40.969 dBm. Subtract the ridge path loss of 121.716 dB to get
+−80.747 dBm at shore. The receiver detects energy but skips the
+decode attempt at −80 dBm. At −90 dBm the same signal qualifies.
+
+Compare the counts and the gaps between consecutive entries in
+the shore ``reportsReceived`` vector. See
+``showcases/maritimecoast/README.md`` for the path calculations.
+The profiles give deterministic losses along this track. They cannot
+predict how often a harbour station would miss a report. A second
+receiver or a different track would need new path calculations.
 
 Test the design
 ---------------
@@ -90,5 +95,9 @@ compare the ship's packet history with the shore track. That replay
 uses different geometry. Treat the ridge calculation as a controlled
 explanation to test, never as a surveyed obstacle on the harbour chart.
 
-Compare the gap with :doc:`a ship reporting a turn </showcases/ais/vesseltracking/doc/index>`.
-Which fixes would the coast have needed to see the manoeuvre?
+Compare the gap with :doc:`a ship that switches off its transmitter
+</showcases/ais/vesseltracking/doc/index>`. The radio restarts at
+240 s, but the next report reaches shore at about 300.158 s.
+The ship spends time listening for occupied slots before it can
+report again. A gap in the shore log can outlast the outage at
+either end of the link.

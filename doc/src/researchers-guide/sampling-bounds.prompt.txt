@@ -1,0 +1,42 @@
+# How many failures would you expect?
+
+Recreate sampling-bounds.svg as a self-contained, editable SVG for the
+ARDORA book. Use the following drawing from commit a9c8a80a as the source
+for positions, labels and data.
+
+doc/src/researchers-guide/sampling-bounds.svg
+
+Use a 820 × 369 viewBox. Set the title at left to “How many failures would
+you expect?” and the reading cue below it to “The shaded interval marks the
+counts accepted by the test.”
+
+Move the drawing into its own group with translate(30 80). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+Expected  ·  Observed  ·  913  ·  1,089  ·  1,000  ·  1,022  ·  Accepted
+failure counts for 10,000 attempts  ·  SyntheticPer01 / seed set 42
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Keep the quantitative marks unobstructed. Leave decorative icons out of the
+plot.
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

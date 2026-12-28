@@ -1,0 +1,27 @@
+Draw an editable 840 × 520 SVG for the ARDORA showcase. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “How many observations reach shore, and how long do they take?”
+Set “Each configuration offers eight records per run. The delay bars include only delivered records across the five matched runs.” as the subtitle.
+
+Use the configuration order and metrics from analyze_gateway.py.
+Read the five-seed results in the table in
+doc/project/evidence/model/acoustic/gateway-results.md. Use two
+stacked white cards with aligned columns for Direct path, Contention,
+Buffered surface and Charted mobility. In the upper chart draw a
+dashed reference at eight generated records and teal bars for 8,
+0, 8 and 8 deliveries per run. Mark zero explicitly.
+
+In the lower chart stack mean acoustic delay in teal, buoy wait in
+amber and Ethernet delay in purple. Use one scale from 0 to 15 s.
+The acoustic means are 0.971219, unavailable, 0.971219 and 0.951142 s.
+Only Buffered surface has a queue wait, 12.028781 s. Every successful
+case has a 7.09 µs Ethernet hop. Keep the true segment size and print
+this duration in the key because the segment is too small to see.
+Label the total delays 0.971, 13.000 and 0.951 s. For Contention
+write No delivery and omit the delay bar.

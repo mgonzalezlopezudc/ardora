@@ -175,7 +175,7 @@ was defined. This average omits time before shore knows anything
 about a ship. Check age coverage too. The fraction of *all* eligible
 vessel-time with fresh information fell from 79.5% to 17.5%.
 
-.. figure:: figures/load-and-freshness.png
+.. figure:: figures/load-and-freshness.svg
    :alt: Paired seed results for shore delivery, age, freshness, and tracker awareness
 
    Follow one colour from 101 to 501 vessels. In the age panel
@@ -207,20 +207,20 @@ In the five recorded pairs, moving the added group 30 km away lifted
 mean delivery for the common 100 vessels from 9.3% to 50.4%, and boosted
 delivery among their overlapping reports from 1.3% to 46.3%.
 
-.. figure:: figures/fleet-topologies.png
+.. figure:: figures/fleet-topologies.svg
    :alt: Initial vessel and shore positions for the three configurations
 
    Initial layouts for the three configurations; the separated case extends
    the scene Y axis to display both groups while keeping the shore station and
    the common 100 vessels fixed.
 
-.. figure:: figures/geometry-delivery.png
+.. figure:: figures/geometry-delivery.svg
    :alt: Paired shore delivery results for all reports and overlapping reports
 
    Paired-seed shore delivery for the common 100 Class A vessels across all
    reports and across overlapping reports.
 
-.. figure:: figures/shore-packet-flow.png
+.. figure:: figures/shore-packet-flow.svg
    :alt: Radio transmissions branch into failed PHY receptions and decoded position reports
 
    Seed-0 packet flow through the shore receiver for both 501-vessel
@@ -259,9 +259,10 @@ distances. Scroll to inspect the outer rows of larger fleets.
    from the other 401.
 
 Run ``python3 plot-comparisons.py doc/figures`` (Matplotlib 3.7 or later) to
-regenerate the performance charts and diagrams from ``comparison-results.csv``
-and the documented initial geometry. That CSV summarizes seed sets 0 through 4
-over the same 60–239 s measurement window used above.
+generate PNG plots from ``comparison-results.csv`` and the initial geometry.
+The CSV summarizes seed sets 0 through 4 over the same 60–239 s measurement
+window used above. To recreate the SVG figures on this page, use the
+matching ``.prompt.txt`` files in ``doc/figures``.
 
 Longer research runs
 --------------------

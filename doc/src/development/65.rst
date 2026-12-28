@@ -49,10 +49,11 @@ improvement can otherwise be a change in offered load or link quality.
 From decision to packet ownership
 ---------------------------------
 
-Read the generated packet header definition and its serializer together.
-The header's fields describe data that crosses the modeled link, whereas a
-local timer or candidate cache is state at one node. Changing one without the
-other can lead to a packet that works in memory but fails when serialized.
+Read the message definition and its serializer together. The
+previous sender's depth travels in the packet. A relay's local
+timer and pending records stay at the relay. When adding a field
+to the header, check that serialization and deserialization agree
+on its size and units.
 Follow each code path that creates, copies, forwards, drops or expires a
 packet. The decision must identify a next hop or broadcast scope, while the
 lower layers remain responsible for their own queues and access.
@@ -63,7 +64,7 @@ sink may hear two copies of one report. Count unique deliveries by
 source and sequence number. Now remove the direct path. The same
 relay transmission can become essential for delivery.
 
-The slot policy from :doc:`64` makes the distinction visible. A relay may
+The slot policy from :doc:`Chapter 64 <64>` makes the distinction visible. A relay may
 decide at 5 s to forward, yet its MAC can wait until 6 s for an eligible
 slot. A routing expiry measured at 5 s must be rechecked at the place the
 protocol actually specifies. If the forwarding model hands the packet to a
@@ -74,13 +75,23 @@ propagation.
 When is it too late to cancel?
 -------------------------------
 
-Design a rule that cancels a pending forward if a shallower relay
-has already forwarded the same report. Suppose your forwarding timer
-fires at 5 s and hands the packet to the MAC. What if the duplicate
-arrives at 4.9 s? At 5.1 s?
+Trace depth-based routing (DBR) in ``UnderwaterForwarder.cc``.
+The relay subtracts its own depth from the previous sender's depth,
+both in millimetres. At the 50 m relay, the original 100 m source
+gives **+50,000 mm** of progress. Suppose the relay schedules a
+forward for 5 s. A matching copy from a 40 m relay gives **−10,000 mm**.
+For a valid copy within the configured depth range, zero or
+negative progress cancels a pending forward.
+
+What if this copy arrives at 4.9 s? At 5.1 s? Assume the packet
+passes immediately from routing through UDP and IP to an idle
+slotted MAC when the timer fires.
 
 At 4.9 s the routing module can cancel its timer and release its
 copy. At 5.1 s the MAC already owns the packet, even though its
 slot has yet to open. Cancelling the routing timer cannot withdraw
 that packet. To suppress it now, the interface would need a way to
-identify and remove the queued copy. Test both sides of the handoff.
+identify and remove its waiting frame. Test both sides of the
+handoff. Also try a copy from another relay at exactly 50 m
+depth. The zero-progress case should increment ``cancelled`` if
+the forward is still pending.

@@ -10,10 +10,11 @@ Two vehicles each have time to visit one site. Both prefer the
 closer site. If each acts on its own estimate, one site goes
 unsampled. What must they hear from each other before setting off?
 
-A **bid** gives the cost of sending one vehicle to a site. In the
+A **bid** lists what it costs one vehicle to reach each site. In the
 ARDORA experiment each vehicle uses straight-line distance. First
-work through a small example with travel time as the cost. The
-assignment method is the same when both vehicles travel at the same
+work through a small example with travel time as the cost.
+Minimizing total time gives the same pairing as minimizing total
+distance if both vehicles travel straight to the sites at the same
 constant speed.
 
 .. figure:: ../../../showcases/maritimecooperation/doc/cooperation-overview.svg
@@ -26,8 +27,20 @@ constant speed.
 Reason from information available at the time
 ---------------------------------------------
 
-Suppose vehicle A can reach site 1 in 10 s and site 2 in 12 s. Vehicle B
-can reach them in 11 s and 30 s. If both independently select their
+.. list-table:: Estimated travel times
+   :header-rows: 1
+
+   * - Vehicle
+     - Site 1
+     - Site 2
+   * - A
+     - 10 s
+     - 12 s
+   * - B
+     - 11 s
+     - 30 s
+
+Compare the two diagonals of the table. If both vehicles select their
 nearest site, both choose site 1. Assigning A to site 2 and B to site 1
 has total travel cost 23 s, compared with 40 s for the other distinct
 assignment. That calculation assumes the costs describe the same task
@@ -39,9 +52,12 @@ What happens when only one bid gets through?
 -----------------------------------------------
 
 Switch from the example times to the distances in ``TaskMatched``.
-The two assignments total 22.806 m and 24.340 m. Each vehicle
-knows its own distances. It needs the other vehicle's bid to
-compute both totals.
+All four positions have the same depth. In metres, the vehicles
+start at (0, 0) and (0, 2), and the sites are at (10, 0) and
+(10, 10). Assigning the sites in that order costs
+:math:`10 + \sqrt{10^2 + 8^2} \approx 22.806` m. Swapping them
+costs :math:`\sqrt{10^2 + 10^2} + \sqrt{10^2 + 2^2} \approx 24.340` m.
+Each vehicle needs its peer's bid to compute both totals.
 
 Vehicle 0 sends at 1 s and vehicle 1 at 1.4 s. Only bids received
 before 2 s count. A vehicle with both bids chooses its part of the
@@ -65,14 +81,34 @@ From an activated checkout run::
        ardora --release -u Cmdenv -f omnetpp.ini -c "$cfg" -r 0 --result-dir="$results"
    done
 
-Read ``taskSelected:vector`` at each vehicle. The simulation
-numbers its sites 0 and 1, unlike the paper example's 1 and 2.
-Each pair below gives **one vehicle's choices in two rounds**. In ``TaskMatched``
-vehicle 0 records (0, 0) and vehicle 1 records (1, 1) over two
-rounds. In ``TaskLoss`` they record (0, 0) and (−1, 1).
-The first round assigns one of two vehicles in the loss case. A
-count taken only after the second round would miss the interruption.
-The value −1 means no selection, while 0 names a real task.
+Read ``taskSelected:vector`` at ``first.app[0]`` (vehicle 0) and
+``second.app[0]`` (vehicle 1). The simulation numbers sites from
+zero. The value −1 means the vehicle waits.
+
+.. list-table:: Decisions in run 0
+   :header-rows: 1
+
+   * - Configuration
+     - Decision time
+     - Vehicle 0
+     - Vehicle 1
+   * - ``TaskMatched``
+     - 2 s
+     - Site 0
+     - Site 1
+   * - ``TaskLoss``
+     - 2 s
+     - Site 0
+     - Wait
+   * - Both
+     - 17 s
+     - Site 0
+     - Site 1
+
+At 2 s in ``TaskLoss``, vehicle 0 has both bids and sets off.
+It has no acknowledgement that vehicle 1 received its bid. Neither
+vehicle knows what its peer decided. Checking only at 17 s would
+hide the missed assignment.
 
 Compare your rows with the :doc:`assignment study
 </showcases/maritimecooperation/doc/task-allocation>`. These trials

@@ -39,7 +39,8 @@ authority's record. We can measure the duration of that disagreement.
 
    In the :doc:`A Coruña exercise </showcases/vdes/coruna/doc/index>`,
    the broadcast about the buoy and the cancellation travel separately.
-   The orange intervals measure how long each display lags the authority.
+   The gap at the left of each ship's bar measures the wait for the
+   warning. Orange shows how long an obsolete warning stays on display.
 
 Read a warning as a sequence of events
 --------------------------------------
@@ -72,6 +73,14 @@ warnings. Keep the two histories side by side.
      - Notice withdrawn
      - Only the ship receiving the cancellation clears it
 
+Why does an 8.693 s delay appear on a short radio link? In
+``showcases/vdes/coruna/harbour.ini``, the port application submits
+the issue at 245 s and the cancellation at 405 s. Each file has
+already waited 5 s before entering the transfer. From submission to
+acceptance, the two delays are **3.693 s** and **2.413 s**. These
+are separate runs from the berth enquiry in :doc:`Chapter 10 <ch-vdes>`, which
+uses the same submission times.
+
 Cover the last row. At 405 s, would a second position report help?
 A new position can confirm where the buoy is. It carries no instruction
 to remove a particular warning. To test that distinction, suppress the
@@ -91,8 +100,9 @@ Open the printed results directory. Compare ``ConnectedPort`` with
 ``MissedCancellation``. Keep the ship's track and simulation clock fixed.
 
 #. Open ``showcases/vdes/coruna/reports.xml`` for the submission
-   times. At 190 s the buoy reports a position alert with an
-   unavailable timestamp. At 200 s it supplies a usable second.
+   times. At 190 s the shore station reports the buoy's alert bit
+   with an unavailable UTC second. The ship displays unknown status.
+   At 200 s the same bit with a valid second indicates displacement.
    The report submitted at 385 s clears the alert. Find
    ``Message 21 mmsi=992240011`` in ``run.log`` to see what the
    receiver decoded. The ship learns of the restoration at 385.662 s.
@@ -159,7 +169,7 @@ second reply also goes missing, the port reports ``VDE_NO_ACK`` at
 129.601 s. **The warning is already active aboard the ship.** The retry
 schedule and timeout describe this ARDORA scenario. For a transfer
 where the receiver can report several missing byte ranges, see
-:doc:`ch-bundles`.
+:doc:`Chapter 40 <ch-bundles>`.
 
 Recover across two stations
 ---------------------------
@@ -320,5 +330,5 @@ caller uncertain even though the other ship acted.
 So far we have used the buoy as a marker for ships. Now hang a
 hydrophone beneath it. If two copies of a signal arrive less than a
 millisecond apart, did the sender transmit twice? Start with the
-:doc:`water-column` to see how sound bends, then use the surface
-reflection in :doc:`multipath` to account for a second arrival.
+:doc:`water column <water-column>` to see how sound bends, then use the surface
+reflection in :doc:`Chapter 15 <multipath>` to account for a second arrival.

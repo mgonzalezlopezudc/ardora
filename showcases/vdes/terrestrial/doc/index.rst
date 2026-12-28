@@ -150,7 +150,7 @@ announcement, grant, and data RF bursts after expiry. In this scenario, the
 second exchange uses an application-selected peer destination, while the
 interrupted shore upload terminates cleanly when the first bulletin expires.
 
-.. figure:: request-latency.png
+.. figure:: request-latency.svg
    :alt: The shore request is interrupted after 25 seconds. The peer receives the segment after 5.893 seconds and the sender confirms after 7.173 seconds.
 
    Elapsed time from each application submission to its sender outcome.

@@ -12,7 +12,7 @@ many runs the fraction delivered depends on how often the noise
 falls below the limiting value. Predict that fraction, then check
 the 192 trials on ARDORA's synthetic link.
 
-.. figure:: delivery-sweep.png
+.. figure:: delivery-sweep.svg
    :align: center
    :alt: All quiet trials and 42 of 64 transition trials deliver. No noisy trial delivers.
 

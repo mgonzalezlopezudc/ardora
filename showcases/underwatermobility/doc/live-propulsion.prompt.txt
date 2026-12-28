@@ -1,0 +1,34 @@
+# What does one extra second of sampling cost?
+
+Draw an 840 × 566 native SVG using the two runs in
+showcases/underwatermobility/livepropulsion.ini. Check the vectors against
+plot_live_propulsion.py. Show an AUV in the upper right. Use three
+vertically aligned white cards for mission phase, propulsion demand in
+watts and cumulative propulsion energy in joules. Use x = 150 + 22t for
+all panels, where t is simulation time from 0 to 26 seconds. Align the
+vertical grid at 0, 5, 10, 15, 20, 25 and 26 seconds.
+
+Use solid #2856a1 for Timeout at 0, 10, 13 and 18 s. Use dashed #a7470b
+for EarlyCompletion at 0, 10, 12 and 17 s. At each transition step to
+Approach, Sampling, Departure and Parked, with power 4, 1, 4 and 0 W.
+Draw the overlapping blue trace first so it shows through the rust dashes.
+Label the three- and two-second sampling periods. Integrate the power
+using straight segments. Both runs reach 40 J at 10 s. Continue to
+43 J at 13 s and 63 J at 18 s in Timeout, or 42 J at 12 s and 62 J at
+17 s in EarlyCompletion. Keep both lines horizontal to 26 s. Put parking
+times beside dots on the phase transitions. Label the final energy
+totals separately with thin leaders on the right.
+
+Use ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime as the visual references. Give the canvas
+a light #fafdff to #ebf3f9 gradient, 14 px corners and a #c9dbe7 outline.
+Use white 8 px radius panels, the reference mm-shadow and a pale grid.
+Keep the title bold at 17 px in #0c2d48 and labels at 12–14 px in #103550
+or #4b6b82. Use live text and the following font stack.
+
+Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif
+
+Embed the ARDORA flat icons locally using doc/embed_icons.py. Check the
+SVG as an image at full size and book width. Distinguish the series by
+line style and colour. Check all labels against the data and keep them
+clear of the curves and icons.

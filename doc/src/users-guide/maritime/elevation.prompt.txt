@@ -1,0 +1,16 @@
+Create elevation.svg as a standalone SVG for the ARDORA book. Title it “How
+the elevation mask shortens an overhead pass”. Match the typography, colours
+and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text. Embed the ARDORA
+flat icons with doc/embed_icons.py.
+
+Plot the original sampled overhead pass for a stationary observer on a
+spherical Earth and a 600 km circular orbit. Use a white card, fine grid, a
+blue elevation curve and a satellite icon. Time runs from −400 to +400 s with
+the peak at 0 s and 90°. Mark 0°, 10°, 30°, 60° and 90° on the vertical scale.
+
+Connect the two 10° crossings with teal and the two 30° crossings with amber.
+Place a range label beside a crossing of each pair, 1,932 km at 10° and 1,075
+km at 30°. Project the dots to duration bars directly below the time axis,
+with 510 s above 10° and 247 s above 30°. Make the loss of 263 s easy to see.

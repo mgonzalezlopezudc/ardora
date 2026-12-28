@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="547.2pt" height="266.4pt" viewBox="0 0 547.2 266.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" version="1.1" width="607.2" height="353.4" viewBox="0 0 607.2 353.4" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Can the moving relay forward all three readings?</title>
+<desc>Compare the routing and position estimates used in each run.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-accent-rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d26834" />
+    <stop offset="100%" stop-color="#ae400d" />
+  </linearGradient>
+</defs>
+<rect x="0" y="0" width="607.2" height="353.4" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="22" text-anchor="start" style="fill:#0c2d48;font-size:12.3px;font-weight:700;letter-spacing:-0.015em">Can the moving relay forward all three readings?</text>
+<text x="24" y="38" text-anchor="start" style="fill:#4b6b82;font-size:9.3px">Compare the routing and position estimates used in each run.</text>
+<rect x="22" y="53" width="563.2" height="282.4" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 61)">
+<metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
@@ -26,7 +50,7 @@ L 547.2 266.4
 L 547.2 0
 L 0 0
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -55,7 +79,7 @@ L 0 3.5
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="149.11" y="239.038438" transform="rotate(-0 149.11 239.038438)">0</text>
+      <text style="font-size: 10px; text-anchor: middle; fill: #103550" x="149.11" y="239.038438" transform="rotate(-0 149.11 239.038438)">0</text>
      </g>
     </g>
     <g id="xtick_2">
@@ -70,7 +94,7 @@ L 253.220215 53.712
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="253.220215" y="239.038438" transform="rotate(-0 253.220215 239.038438)">1</text>
+      <text style="font-size: 10px; text-anchor: middle; fill: #103550" x="253.220215" y="239.038438" transform="rotate(-0 253.220215 239.038438)">1</text>
      </g>
     </g>
     <g id="xtick_3">
@@ -85,7 +109,7 @@ L 357.33043 53.712
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="357.33043" y="239.038438" transform="rotate(-0 357.33043 239.038438)">2</text>
+      <text style="font-size: 10px; text-anchor: middle; fill: #103550" x="357.33043" y="239.038438" transform="rotate(-0 357.33043 239.038438)">2</text>
      </g>
     </g>
     <g id="xtick_4">
@@ -100,11 +124,11 @@ L 461.440645 53.712
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="461.440645" y="239.038438" transform="rotate(-0 461.440645 239.038438)">3</text>
+      <text style="font-size: 10px; text-anchor: middle; fill: #103550" x="461.440645" y="239.038438" transform="rotate(-0 461.440645 239.038438)">3</text>
      </g>
     </g>
     <g id="text_5">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="342.755" y="252.716563" transform="rotate(-0 342.755 252.716563)">Unique Deep-AUV Observations Delivered to Surface Buoy</text>
+     <text style="font-size: 10px; text-anchor: middle; fill: #103550" x="342.755" y="252.716563" transform="rotate(-0 342.755 252.716563)">Unique Deep-AUV Observations Delivered to Surface Buoy</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -125,7 +149,7 @@ L -3.5 0
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #103550" x="142.11" y="74.801854" transform="rotate(-0 142.11 74.801854)">MultiHopFama</text>
+      <text style="font-size: 10px; text-anchor: end; fill: #103550" x="142.11" y="74.801854" transform="rotate(-0 142.11 74.801854)">MultiHopFama</text>
      </g>
     </g>
     <g id="ytick_2">
@@ -140,7 +164,7 @@ L 536.4 105.039317
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #103550" x="142.11" y="108.838536" transform="rotate(-0 142.11 108.838536)">MultiHopTLohi</text>
+      <text style="font-size: 10px; text-anchor: end; fill: #103550" x="142.11" y="108.838536" transform="rotate(-0 142.11 108.838536)">MultiHopTLohi</text>
      </g>
     </g>
     <g id="ytick_3">
@@ -155,7 +179,7 @@ L 536.4 139.076
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #103550" x="142.11" y="142.875219" transform="rotate(-0 142.11 142.875219)">MultiHopVbfLocalized</text>
+      <text style="font-size: 10px; text-anchor: end; fill: #103550" x="142.11" y="142.875219" transform="rotate(-0 142.11 142.875219)">MultiHopVbfLocalized</text>
      </g>
     </g>
     <g id="ytick_4">
@@ -170,7 +194,7 @@ L 536.4 173.112683
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #103550" x="142.11" y="176.911901" transform="rotate(-0 142.11 176.911901)">MobileLocalizedVbf</text>
+      <text style="font-size: 10px; text-anchor: end; fill: #103550" x="142.11" y="176.911901" transform="rotate(-0 142.11 176.911901)">MobileLocalizedVbf</text>
      </g>
     </g>
     <g id="ytick_5">
@@ -185,7 +209,7 @@ L 536.4 207.149365
       </g>
      </g>
      <g id="text_10">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #103550" x="142.11" y="210.948584" transform="rotate(-0 142.11 210.948584)">MobileUncompensatedVbf</text>
+      <text style="font-size: 10px; text-anchor: end; fill: #103550" x="142.11" y="210.948584" transform="rotate(-0 142.11 210.948584)">MobileUncompensatedVbf</text>
      </g>
     </g>
    </g>
@@ -195,7 +219,7 @@ L 461.440645 61.472364
 L 461.440645 80.532906
 L 149.11 80.532906
 z
-" clip-path="url(#p72378ea5da)" style="fill: #145b91"/>
+" clip-path="url(#p72378ea5da)" style="fill: url(#mm-accent-blue)"/>
    </g>
    <g id="patch_4">
     <path d="M 149.11 95.509046
@@ -203,7 +227,7 @@ L 461.440645 95.509046
 L 461.440645 114.569589
 L 149.11 114.569589
 z
-" clip-path="url(#p72378ea5da)" style="fill: #145b91"/>
+" clip-path="url(#p72378ea5da)" style="fill: url(#mm-accent-blue)"/>
    </g>
    <g id="patch_5">
     <path d="M 149.11 129.545729
@@ -211,7 +235,7 @@ L 461.440645 129.545729
 L 461.440645 148.606271
 L 149.11 148.606271
 z
-" clip-path="url(#p72378ea5da)" style="fill: #145b91"/>
+" clip-path="url(#p72378ea5da)" style="fill: url(#mm-accent-blue)"/>
    </g>
    <g id="patch_6">
     <path d="M 149.11 163.582411
@@ -219,7 +243,7 @@ L 461.440645 163.582411
 L 461.440645 182.642954
 L 149.11 182.642954
 z
-" clip-path="url(#p72378ea5da)" style="fill: #145b91"/>
+" clip-path="url(#p72378ea5da)" style="fill: url(#mm-accent-blue)"/>
    </g>
    <g id="patch_7">
     <path d="M 149.11 197.619094
@@ -227,7 +251,7 @@ L 149.11 197.619094
 L 149.11 216.679636
 L 149.11 216.679636
 z
-" clip-path="url(#p72378ea5da)" style="fill: #c84b31"/>
+" clip-path="url(#p72378ea5da)" style="fill: url(#mm-accent-rust)"/>
    </g>
    <g id="patch_8">
     <path d="M 149.11 224.44
@@ -240,23 +264,23 @@ L 536.4 224.44
 " style="fill: none; stroke: #4b6b82; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103550" x="467.440645" y="73.486072" transform="rotate(-0 467.440645 73.486072)">3 / 3</text>
+    <text style="font-weight: 700; font-size: 9px; text-anchor: start; fill: #103550" x="467.440645" y="73.486072" transform="rotate(-0 467.440645 73.486072)">3 / 3</text>
    </g>
    <g id="text_12">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103550" x="467.440645" y="107.522755" transform="rotate(-0 467.440645 107.522755)">3 / 3</text>
+    <text style="font-weight: 700; font-size: 9px; text-anchor: start; fill: #103550" x="467.440645" y="107.522755" transform="rotate(-0 467.440645 107.522755)">3 / 3</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103550" x="467.440645" y="141.559438" transform="rotate(-0 467.440645 141.559438)">3 / 3</text>
+    <text style="font-weight: 700; font-size: 9px; text-anchor: start; fill: #103550" x="467.440645" y="141.559438" transform="rotate(-0 467.440645 141.559438)">3 / 3</text>
    </g>
    <g id="text_14">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103550" x="467.440645" y="175.59612" transform="rotate(-0 467.440645 175.59612)">3 / 3</text>
+    <text style="font-weight: 700; font-size: 9px; text-anchor: start; fill: #103550" x="467.440645" y="175.59612" transform="rotate(-0 467.440645 175.59612)">3 / 3</text>
    </g>
    <g id="text_15">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103550" x="155.11" y="209.632803" transform="rotate(-0 155.11 209.632803)">0 / 3</text>
+    <text style="font-weight: 700; font-size: 9px; text-anchor: start; fill: #103550" x="155.11" y="209.632803" transform="rotate(-0 155.11 209.632803)">0 / 3</text>
    </g>
   </g>
   <g id="text_16">
-   <text style="font-weight: 700; font-size: 11.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #103550" x="273.6" y="16.50225" transform="rotate(-0 273.6 16.50225)">Multi-Hop Underwater Routing &amp; Live 3D Localization Delivery</text>
+
   </g>
  </g>
  <defs>
@@ -266,6 +290,7 @@ L 536.4 224.44
  </defs>
   <use href="#ardora-auv" x="156" y="231" width="36" height="36"/>
   <use href="#ardora-buoy" x="494" y="233" width="32" height="32"/>
+</g>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>

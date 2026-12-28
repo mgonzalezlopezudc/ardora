@@ -34,7 +34,7 @@ or calculated quantities distinct from instrument observations.
 For the radio example the 50% exceeded field is 19 dBµV/m measured and
 18.143 dBµV/m predicted. At 10%, the values are 21 and 39.968 dBµV/m.
 Agreement at the median does not establish agreement in the upper tail.
-The :doc:`../users-guide/measured-links` chapter explains the calculations
+:doc:`Chapter 47 <../users-guide/measured-links>` explains the calculations
 and the download recipes. For reproducible comparisons, retain versions,
 seed, input files, configuration, commands and output with the evidence.
 See :doc:`../researchers-guide/reporting`.

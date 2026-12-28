@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="473" viewBox="0 0 840 473" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">When can one parity block recover a packet?</title>
+<desc id="description">Packet 3 survives with two data blocks and is lost with three. Packet 5 is lost with two data blocks and survives with three. The burst timing stays fixed within each comparison.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="471.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">When can one parity block recover a packet?</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">Each frame reaches the receiver 66.667 ms after transmission starts. One parity block can repair one erased data block.</text>
+<rect x="24" y="74" width="792" height="145" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.4" filter="url(#mm-shadow)" />
+<rect x="24" y="74" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="91" width="792" height="13" fill="#e8f2fb" />
+<text x="420" y="94" fill="#204a91" font-size="13" font-weight="700" text-anchor="middle">A. Packet 3   ·   Noise burst from 290 to 310 ms</text>
+<path d="M210 111V211" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M336 111V211" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M462 111V211" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M588 111V211" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M714 205v6" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="43" y="143" fill="#103550" font-size="13" font-weight="700">2 data blocks</text>
+<rect x="168" y="121" width="120.96" height="34" rx="3" fill="url(#mm-accent-blue)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="288.96" y="121" width="128.52" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="417.48" y="121" width="128.52" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="546" y="121" width="128.52" height="34" rx="3" fill="url(#mm-accent-amber)" stroke="#ffffff" stroke-width="1.2" />
+<text x="703" y="143" fill="#00776f" font-size="14" font-weight="700">Recovered</text>
+<text x="43" y="190" fill="#103550" font-size="13" font-weight="700">3 data blocks</text>
+<rect x="168" y="168" width="120.96" height="34" rx="3" fill="url(#mm-accent-blue)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="288.96" y="168" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="374.64" y="168" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="460.32" y="168" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="546" y="168" width="85.68" height="34" rx="3" fill="url(#mm-accent-amber)" stroke="#ffffff" stroke-width="1.2" />
+<text x="703" y="190" fill="#a42d48" font-size="14" font-weight="700">Lost</text>
+<rect x="449.4" y="112" width="25.2" height="98" rx="1" fill="#a42d48" stroke="#a42d48" stroke-width="1.4" fill-opacity="0.35" />
+<text x="228.48" y="143" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Header</text>
+<text x="353.22" y="143" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D1</text>
+<text x="495.74" y="143" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D2</text>
+<text x="610.26" y="143" fill="#0c2d48" font-size="13" font-weight="700" text-anchor="middle">Parity</text>
+<text x="228.48" y="190" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Header</text>
+<text x="331.8" y="190" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D1</text>
+<text x="417.48" y="190" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D2</text>
+<text x="503.16" y="190" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D3</text>
+<text x="588.84" y="190" fill="#0c2d48" font-size="13" font-weight="700" text-anchor="middle">Parity</text>
+<rect x="24" y="232" width="792" height="145" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" filter="url(#mm-shadow)" />
+<rect x="24" y="232" width="792" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="249" width="792" height="13" fill="#e1f5f2" />
+<text x="420" y="252" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">B. Packet 5   ·   Noise burst from 250 to 280 ms</text>
+<path d="M210 269V369" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<text x="210" y="397" fill="#4b6b82" font-size="13" text-anchor="middle">100</text>
+<path d="M336 269V369" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<text x="336" y="397" fill="#4b6b82" font-size="13" text-anchor="middle">200</text>
+<path d="M462 269V369" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<text x="462" y="397" fill="#4b6b82" font-size="13" text-anchor="middle">300</text>
+<path d="M588 269V369" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<text x="588" y="397" fill="#4b6b82" font-size="13" text-anchor="middle">400</text>
+<path d="M714 363v6" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="714" y="397" fill="#4b6b82" font-size="13" text-anchor="middle">500</text>
+<text x="43" y="301" fill="#103550" font-size="13" font-weight="700">2 data blocks</text>
+<rect x="168" y="279" width="120.96" height="34" rx="3" fill="url(#mm-accent-blue)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="288.96" y="279" width="128.52" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="417.48" y="279" width="128.52" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="546" y="279" width="128.52" height="34" rx="3" fill="url(#mm-accent-amber)" stroke="#ffffff" stroke-width="1.2" />
+<text x="703" y="301" fill="#a42d48" font-size="14" font-weight="700">Lost</text>
+<text x="43" y="348" fill="#103550" font-size="13" font-weight="700">3 data blocks</text>
+<rect x="168" y="326" width="120.96" height="34" rx="3" fill="url(#mm-accent-blue)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="288.96" y="326" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="374.64" y="326" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="460.32" y="326" width="85.68" height="34" rx="3" fill="url(#mm-accent-teal)" stroke="#ffffff" stroke-width="1.2" />
+<rect x="546" y="326" width="85.68" height="34" rx="3" fill="url(#mm-accent-amber)" stroke="#ffffff" stroke-width="1.2" />
+<text x="703" y="348" fill="#00776f" font-size="14" font-weight="700">Recovered</text>
+<rect x="399" y="270" width="37.8" height="98" rx="1" fill="#a42d48" stroke="#a42d48" stroke-width="1.4" fill-opacity="0.35" />
+<text x="228.48" y="301" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Header</text>
+<text x="353.22" y="301" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D1</text>
+<text x="481.74" y="301" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D2</text>
+<text x="610.26" y="301" fill="#0c2d48" font-size="13" font-weight="700" text-anchor="middle">Parity</text>
+<text x="228.48" y="348" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Header</text>
+<text x="331.8" y="348" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D1</text>
+<text x="417.48" y="348" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D2</text>
+<text x="503.16" y="348" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">D3</text>
+<text x="588.84" y="348" fill="#0c2d48" font-size="13" font-weight="700" text-anchor="middle">Parity</text>
+<text x="462" y="418" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">Time after transmission begins (ms)</text>
+<rect x="197" y="437" width="22" height="14" rx="3" fill="url(#mm-accent-blue)" />
+<text x="228" y="449" fill="#103550" font-size="13" font-weight="700">Header</text>
+<rect x="321" y="437" width="22" height="14" rx="3" fill="url(#mm-accent-teal)" />
+<text x="352" y="449" fill="#103550" font-size="13" font-weight="700">Data</text>
+<rect x="428" y="437" width="22" height="14" rx="3" fill="url(#mm-accent-amber)" />
+<text x="459" y="449" fill="#103550" font-size="13" font-weight="700">Parity</text>
+<rect x="546" y="437" width="22" height="14" rx="2" fill="#a42d48" stroke="#a42d48" stroke-width="1.2" fill-opacity="0.35" />
+<text x="577" y="449" fill="#103550" font-size="13" font-weight="700">Noise burst</text>
+</svg>

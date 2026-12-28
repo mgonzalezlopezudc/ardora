@@ -1,15 +1,16 @@
 <div class="mpe-panel" id="freshness-panel">
+  <div class="mpe-title">Time with a fresh reading</div>
   <div class="mpe-control">
     <label for="fresh-limit">Age limit <span class="mpe-val" id="fresh-limit-val"></span></label>
     <input id="fresh-limit" type="range" min="1" max="36" step="1" value="10">
   </div>
-  <div aria-live="polite">
+  <div class="mpe-chart" aria-live="polite">
     <strong>Cable</strong>
     <div class="mpe-track" id="cable-track" aria-hidden="true"></div>
-    <div id="cable-report"></div>
+    <div class="mpe-report" id="cable-report"></div>
     <strong>VDE-TER</strong>
     <div class="mpe-track" id="radio-track" aria-hidden="true"></div>
-    <div id="radio-report"></div>
+    <div class="mpe-report" id="radio-report"></div>
+    <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
   </div>
-  <div class="mpe-scale"><span>0 s</span><span>18 s</span><span>36 s</span></div>
 </div>

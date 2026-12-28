@@ -18,7 +18,7 @@ Its ground speed is about 1.02 m/s and its course over ground is about
 correction and a flat local frame. It is not a hydrodynamic model.
 
 Following a survey route
-~~~~~~~~~~~~~~~~~~~~~~~~
+------------------------
 
 .. figure:: maritime/qtenv-underwatermobility.png
    :width: 65%
@@ -57,8 +57,8 @@ across the area. A ridge can cross the route between two clear
 endpoints. The showcase checks prepared paths on a synthetic grid.
 A vehicle steering from an uncertain position can leave that path.
 
-The moving-relay comparison in :doc:`fusion` shows why a track matters
-to a networking decision. :doc:`geographic-routing` explains the VBF
+The moving-relay comparison in :doc:`Chapter 32 <fusion>` shows why a track matters
+to a networking decision. :doc:`Chapter 27 <geographic-routing>` explains the VBF
 forwarding rule, and the :doc:`moving-relay lab </tutorials/maritime/doc/labs>`
 compares the compensated and uncompensated controls. Keep the optional
 ``MobileLocalized3d`` separate and use unique buoy deliveries and
@@ -76,5 +76,5 @@ Exercises
    and timestamps. To change the drift, change the prescribed positions
    in a copy of the trace.
 
-Continue to :doc:`survey` to decide when the vehicle may declare that
+Continue to :doc:`Chapter 34 <survey>` to decide when the vehicle may declare that
 it has reached a site.

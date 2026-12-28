@@ -1,0 +1,14 @@
+Create ais-entry.svg as a standalone SVG for the ARDORA book. Title it “How
+AIS slot choices change the time between reports”. Match the typography,
+colours and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg.
+Use an 840-unit canvas with a rounded pale blue gradient, a thin border, a
+bold navy title and a short subtitle. Keep all labels as live SVG text. Embed
+the ARDORA flat icons with doc/embed_icons.py.
+
+Show two horizontal channels with a common slot scale inside one white panel.
+Illustrate autonomous Class A entry. Use pale blue windows from 63 to 137 on
+channel A and 438 to 512 on B, with dashed blue centres at 100 and 475.
+Dimension the nominal separation with a blue double arrow labelled 375 slots
+or 10 s. Show teal dots at the actual transmissions in slots 130 and 460, and
+a dashed connector showing 330 slots or 8.8 s. Add a three-symbol key and a
+cargo ship icon. The centres stay fixed when the first report goes out late.

@@ -38,7 +38,7 @@ The source is 200 m deep. A is 100 m deep and B is 130 m deep.
 Each is 20 m horizontally from the source, on opposite sides.
 Use the :doc:`slant range <at-sea>` to get the travel time.
 At 1,500 m/s the path to A takes about 68 ms and the path to B
-about 49 ms. The frame itself lasts 50 ms.
+about 49 ms. The :doc:`98-byte DBR frame <architectures>` lasts 50 ms.
 
 The source starts at 1 s. B has the complete packet at **1.098534 s**.
 A gets it at **1.117987 s**. B has already been waiting for about
@@ -86,7 +86,8 @@ has **180.55 ms** in hand.
 
 The relays are 40 m apart horizontally and 30 m vertically. Sound takes 33.33
 ms to cross that 50 m path. B also needs the full 50 ms frame before it can
-identify a copy. A must therefore start at least **83.33 ms** ahead of B.
+identify a copy. A must therefore start more than **83.33 ms** ahead of B
+to finish before B's timer expires.
 
 The suppression condition is local to B. A's complete copy must arrive
 before B's deadline. A's arrival at the buoy does not itself tell B to
@@ -134,10 +135,11 @@ The :doc:`reception chapter <reception>` explains why.
    channel could delay A. A longer frame would leave B less time.
 
 Try 150 m of upward progress with a 300 m range, 50 m timer scale
-and sound speed 1,500 m/s. Check that the hold is 1.2 s. Double
-the scale, then set progress to zero. A node that cannot advance
-the packet declines to relay it. The vehicle displacement below is a
-separate estimate of how far a position could move between fixes.
+and sound speed 1,500 m/s. Check that the hold is 1.2 s. Doubling
+the scale halves the hold to **0.6 s**. Set progress to zero.
+The relay declines to forward, so there is no timer to calculate.
+The separate motion calculation shows how far an autonomous
+underwater vehicle (AUV) can travel between position measurements.
 
 .. raw:: html
    :file: ../instruments/dbr.html
@@ -224,5 +226,5 @@ Exercises and next step
    cannot show successful suppression.
 3. Run the four timer scales above and compare ``cancelled`` with the sink's
    unique and duplicate counts. Inspect the relay arrival timeline if a
-   count differs. The :doc:`geographic-routing` chapter next asks how a
+   count differs. :doc:`Chapter 27 <geographic-routing>` asks how a
    position estimate and target direction change eligibility.

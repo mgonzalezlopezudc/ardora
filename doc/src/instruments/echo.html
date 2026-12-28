@@ -1,4 +1,5 @@
 <div class="mpe-panel" id="echo-panel">
+  <div class="mpe-title">Received power with a surface echo</div>
   <div class="mpe-grid">
     <div class="mpe-control">
       <label for="echo-depth">Depth of both instruments <span id="echo-depth-val" class="mpe-val"></span></label>
@@ -9,32 +10,36 @@
       <input type="range" id="echo-ratio" min="0" max="1" step="0.05" value="0.5">
     </div>
   </div>
-  <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc" style="width:100%;display:block">
-    <title id="echo-title">Received power relative to the direct path alone</title>
-    <desc id="echo-desc"></desc>
-    <g stroke="currentColor" opacity=".25"><path d="M47 24H617M47 112H617M47 200H617"/></g>
-    <path d="M47 156H617" stroke="currentColor" stroke-dasharray="6 4" stroke-width="2"/>
-    <g font-size="16" fill="currentColor" text-anchor="middle">
-      <text x="26" y="30">4</text><text x="26" y="118">2</text>
-      <text x="26" y="162">1</text><text x="26" y="206">0</text>
-      <text x="47" y="223">10</text><text x="161" y="223">10.5</text>
-      <text x="275" y="223">11</text><text x="389" y="223">11.5</text>
-      <text x="503" y="223">12</text><text x="617" y="223">12.5</text>
-      <text x="332" y="248">Frequency (kHz)</text>
-      <text x="47" y="17" text-anchor="start">Power ratio</text>
-    </g>
-    <polyline id="echo-curve" fill="none" stroke="var(--color-brand-content)" stroke-width="3"/>
-  </svg>
+  <div class="mpe-chart">
+    <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc">
+      <title id="echo-title">Received power relative to the direct path alone</title>
+      <desc id="echo-desc"></desc>
+      <path d="M47 24H617M47 68H617M47 112H617M47 200H617M47 24V200M161 24V200M275 24V200M389 24V200M617 24V200" stroke="#d0e0ea"/>
+      <path d="M47 156H617" stroke="#00776f" stroke-dasharray="6 4" stroke-width="2"/>
+      <path d="M503 24V200" stroke="#6d4c9e" stroke-dasharray="4 4" stroke-width="2"/>
+      <g fill="#4b6b82" text-anchor="middle">
+        <text x="26" y="30">4</text><text x="26" y="74">3</text>
+        <text x="26" y="118">2</text><text x="26" y="162" fill="#00776f" font-weight="700">1</text>
+        <text x="26" y="206">0</text>
+        <text x="47" y="224">10</text><text x="161" y="224">10.5</text>
+        <text x="275" y="224">11</text><text x="389" y="224">11.5</text>
+        <text x="503" y="224" fill="#6d4c9e" font-weight="700">12</text><text x="635" y="224" text-anchor="end">12.5</text>
+        <text x="332" y="252" fill="#103550" font-weight="700">Frequency (kHz)</text>
+        <text x="47" y="19" fill="#103550" font-weight="700" text-anchor="start">Power ratio</text>
+      </g>
+      <polyline id="echo-curve" fill="none" stroke="#2856a1" stroke-width="3" stroke-linejoin="round"/>
+    </svg>
+  </div>
   <div class="mpe-results" aria-live="polite">
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Excess travel time</div>
       <div id="echo-delay" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-blue">
       <div class="mpe-card-label">Spacing of minima</div>
       <div id="echo-period" class="mpe-card-value"></div>
     </div>
-    <div class="mpe-card">
+    <div class="mpe-card mpe-purple">
       <div class="mpe-card-label">Power ratio at 12 kHz</div>
       <div id="echo-power" class="mpe-card-value"></div>
     </div>

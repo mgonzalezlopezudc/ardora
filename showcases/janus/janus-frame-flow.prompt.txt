@@ -1,0 +1,44 @@
+# JANUS baseline packet and channel access
+
+Recreate janus-frame-flow.svg as a self-contained, editable SVG for the
+ARDORA book. Use the following drawing from commit a9c8a80a as the source
+for positions, labels and data.
+
+showcases/janus/janus-frame-flow.svg
+
+Keep the complete 840 × 372 layout, text and illustration. Remove repeated
+definitions so each identifier occurs once. Preserve all references and make
+no visible change.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+64 bits · 11.52 kHz FH-BFSK · 13 tone pairs  ·  Version  ·  4 b  ·  Mob.  ·
+1 b  ·  Sched.  ·  Tx/Rx  ·  Fwd.  ·  Class ID  ·  34 b  ·  CRC  ·  1 Sense
+·  Measure band power.  ·  144 coded chips  ·  3 Repeat  ·  Announce a time.
+·  Listen again.  ·  4 Gateway  ·  Decode JANUS.  ·  Relay via IPv4 or BPv7.
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for sensor,
+relay, buoy, shore. Embed their vector paths locally. Keep icons clear of
+labels, line ends and tick marks.
+
+Position the symbols in their parent coordinates. icon-sensor translate(89
+185) scale(1.292)  ·  icon-relay translate(289 185) scale(1.292)  ·
+icon-buoy translate(489 185) scale(1.292)  ·  icon-shore translate(689 185)
+scale(1.292)
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

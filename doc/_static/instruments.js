@@ -364,17 +364,18 @@
     const dfHz = (fcKHz * 1000.0) * vrad / cLin;
     const gain = 1.0 / (1.0 + Math.pow(dfHz / bCoh, 2));
     const penDb = -10.0 * Math.log10(gain);
+    const change = (-penDb).toFixed(2).replace(/^-0\.00$/, "0.00") + " dB";
 
     $("oc-out-lin").textContent = cLin.toFixed(1) + " m/s";
     $("oc-out-munk").textContent = cMunk.toFixed(1) + " m/s";
     $("oc-out-curr").textContent = uDepth.toFixed(3) + " m/s";
     $("oc-out-df").textContent = dfHz.toFixed(1) + " Hz";
     const penEl = $("oc-out-pen");
-    penEl.textContent = "-" + penDb.toFixed(2) + " dB";
+    penEl.textContent = change;
     penEl.className = "mpe-card-value " + (penDb < 1.0 ? "mpe-badge-ok" : (penDb <= 3.5 ? "mpe-badge-warn" : "mpe-badge-bad"));
 
     snippets.ocean.textContent = [
-      "# Depth-dependent SSP, Ekman ocean current drift, and opt-in Doppler SNR penalty",
+      "# Linear sound-speed profile, current and optional Doppler loss",
       "*.acousticMedium.propagation.typename = \"AcousticSspPropagation\"",
       "*.acousticMedium.propagation.profile = \"linear\"",
       "*.acousticMedium.propagation.propagationSpeed = 1520mps",
@@ -384,7 +385,9 @@
       "*.auv.mobility.typename = \"OceanCurrentMobility\"",
       "*.auv.mobility.surfaceCurrentX = " + u0.toFixed(2) + "mps",
       "*.auv.mobility.currentDecayDepth = " + decayD.toFixed(0) + "m",
-      "# At d = " + d.toFixed(0) + " m: c_lin = " + cLin.toFixed(1) + " m/s, u(d) = " + uDepth.toFixed(3) + " m/s, Δf = " + dfHz.toFixed(1) + " Hz (-" + penDb.toFixed(2) + " dB)"
+      "# Set the depth, carrier and relative motion separately in your scenario.",
+      "# Panel estimate at " + d.toFixed(0) + " m using " + cLin.toFixed(1) + " m/s, " + fcKHz.toFixed(1) + " kHz and " + vrad.toFixed(1) + " m/s radial velocity",
+      "# Shift " + dfHz.toFixed(1) + " Hz, SNR change " + change
     ].join("\n");
   }
 

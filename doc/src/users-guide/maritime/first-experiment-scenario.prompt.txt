@@ -1,0 +1,15 @@
+Create first-experiment-scenario.svg as a standalone SVG for the ARDORA book.
+Title it “Three acoustic crossings for the first reading”. Match the
+typography, colours and spacing in ais-tdma-slots.svg and
+acoustic-optical-scenario.svg. Use an 840-unit canvas with a rounded pale blue
+gradient, a thin border, a bold navy title and a short subtitle. Keep all
+labels as live SVG text. Embed the ARDORA flat icons with doc/embed_icons.py.
+
+Draw three rows inside a shadowed white card. Use sensor and buoy icons
+connected by arrows to indicate direction, and a single linear time axis in
+simulation seconds. Label every bar and legend entry. At 1,000 bit/s each
+63-byte ARP frame occupies 604 ms including its preamble, and the 97-byte
+observation occupies 876 ms. Add an amber striped 100 ms tail to every bar for
+the last bit to cross 150 m. Blue request from sensor to buoy runs from 1.000
+to 1.704 s, blue reply from buoy to sensor until 2.408 s, teal observation
+from sensor to buoy until 3.384 s. Mark those four boundaries precisely.

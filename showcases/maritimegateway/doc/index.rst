@@ -169,7 +169,7 @@ sensor-to-survey-vehicle collection scenario.
 Results
 -------
 
-.. figure:: figures/comparison.png
+.. figure:: figures/comparison.svg
    :align: center
    :width: 100%
    :alt: Contention prevents delivery and buffering adds about 12 s of queueing.

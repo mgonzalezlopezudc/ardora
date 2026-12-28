@@ -15,9 +15,9 @@ still make sense?
 Filter before ranking
 ---------------------
 
-**At the sender, compare the available links.** Each delivery option
-is called a *bearer*. For example, a sensor might send the same
-reading by sound or light. With a deadline in force, exclude any
+Each delivery option is called a **bearer**. The adaptive selector
+first excludes bearers that are unavailable or have zero estimated
+delivery probability. With a deadline in force, it also excludes any
 bearer whose predicted arrival is at or after the deadline.
 
 For each remaining bearer :math:`i`, divide its estimated delivery
@@ -33,10 +33,10 @@ floor, respectively.
    U_i^{\text{energy}} = \frac{\hat{p}_i}{\max(\hat{E}_i, E_{\text{floor}})}
 
 A higher score is better. To avoid switching on small differences,
-set ``bearerSwitchMargin``. With a margin of 0.1 and a current score
-of 1.0, a challenger scoring 1.1 ties the switching threshold.
-The sender keeps its current bearer if it is still eligible. A score
-of 1.11 clears the threshold.
+set ``bearerSwitchMargin``. A margin of 0.1 requires a challenger
+to beat the current bearer's score by **more than 10%** while that
+bearer remains eligible. If the current score is 2.0, a score of
+2.2 keeps the current bearer and 2.21 triggers a switch.
 
 Compare scores only within the same metric. A score per second
 and a score per joule answer different questions. The worked
@@ -175,8 +175,11 @@ Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
 Follow source 42 in ``WeightedEnergy.csv``. The time scale is
 ``scale_exp = -12``, so divide ``time_ticks`` by a trillion for seconds.
 
-1. At **64 s**, the gateway chooses satellite service for sequence 0.
-   The readiness mask is 7. The satellite socket assigns request ID 1.
+1. At **64 s**, all three services are ready for sequence 0 (mask 7).
+   Divide the configured probabilities by the attempt energies in
+   joules. Satellite scores 0.9 / 0.5 = **1.8**, terrestrial VDE
+   scores 0.95 / 3 ≈ **0.317** and UDP scores 0.1 / 1 = **0.1**.
+   The satellite socket wins and assigns request ID 1.
 2. At **66.001 s**, sequence 1 finds the satellite busy. The mask is
    now 3, leaving UDP and terrestrial VDE. The gateway chooses terrestrial
    VDE. Its socket also assigns request ID 1.
@@ -185,6 +188,14 @@ Follow source 42 in ``WeightedEnergy.csv``. The time scale is
 4. At **96.421 s**, shore finally receives sequence 0. By then sequences
    2 and 3 have also arrived. Count all four deliveries, but keep
    sequence 3 on the display because it has the latest creation time.
+
+Check the prediction for sequence 0. At 64 s the gateway estimates
+delays of 1, 5 and 12 s for UDP, terrestrial VDE and satellite VDE.
+All three predicted arrivals (65, 69 and 76 s) precede the deadline
+of 113 s, 50 s after sampling. The selected satellite path takes
+**32.421 s** from handoff to receipt. It meets the deadline despite
+taking over 20 s longer than predicted. This trace gives no observed
+delay for the two alternatives for that record.
 
 To match ``handoff`` with ``completion``, use ``(bearer, request_id)``
 within the socket's lifetime. To find the corresponding ``receipt``,
@@ -227,11 +238,19 @@ header in ``maxDtnAduBytes``.
    out whether it arrived in time. A record can expire while waiting
    for the next contact.
 
-In ``showcases/scheduledobservation``, sequence ``1`` from source ``42`` is
-generated on the seabed at ``4.430 s``, arrives at the surface gateway around
-``5.685 s``, and reaches shore via scheduled DTN at ``14.002 s``. Measure
-age from creation. Starting the clock at the gateway would leave out
-the ``1.255 s`` the reading spent underwater.
+In :doc:`DbrLive </showcases/scheduledobservation/doc/index>`, the gateway
+offers only DTN. The contact plan determines when the bundle can move.
+Follow source 42, sequence 1 in ``DbrLive-#0.csv``. Here the ticks are
+nanoseconds. Divide by a billion to read the times in seconds.
+
+* The sensor samples at 4.430 s. After 1.255 s underwater, the
+  reading reaches the surface. At 5.685 s ``gatewayModule`` records
+  the gateway handing it to the local DTN service.
+* The bundle waits **5.315 s in the DTN service**. At 11 s the
+  first contact opens and ``surfaceClaModule`` records the bundle
+  adapter's UDP submission. The gateway's own UDP counter stays
+  at zero because it handed the reading to DTN.
+* The relay forwards at 14 s. Shore receives the reading at 14.002 s.
 
 Check the choice against an outcome
 -------------------------------------
@@ -240,12 +259,13 @@ In the scheduled example, subtract 4.430 s from 14.002 s. The sample
 is **9.572 s old**. A nine-second deadline would exclude this arrival
 even though the whole journey from gateway to shore took 8.317 s.
 That interval includes two scheduled hops and waiting at the DTN relay.
-Try the same calculation for each candidate using only the estimates
-available when the gateway had to choose. Then compare with the receipt
-events.
+Now check sequence 3. It was taken four seconds later, at 8.430 s,
+but arrives only 0.1 s later, at 14.102 s. At **5.672 s old** it
+would meet the same nine-second target. Both readings used the same
+contacts. The later one spent less time waiting for them.
 
 A useful check is to change an estimate without changing the radio.
 The chosen link can change while its true performance stays the same.
-For an example with two installed modems, revisit :doc:`at-sea`.
-In :doc:`freshness` the comparison moves from one choice to a whole
+For an example with two installed modems, revisit :doc:`Chapter 3 <at-sea>`.
+In :doc:`Chapter 43 <freshness>` the comparison moves from one choice to a whole
 watch at the receiving station.

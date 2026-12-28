@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="344" viewBox="0 0 840 344" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Position reports from the same 100 Class A vessels at seed 0</title>
+<desc id="description">The shore receiver caches every arrival in both runs. In the compact layout, 1,640 of 1,778 reports fail at the physical layer and 138 are decoded. In the separated layout, 920 of 1,772 fail and 852 are decoded.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <linearGradient id="mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="342.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Position reports from the same 100 Class A vessels at seed 0</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">Both fleets have 501 vessels. In the separated layout, the 401 added vessels start 30 km farther along the Y axis.</text>
+
+<!-- Seed 0 trace rows of comparison-results.csv, in the same order as plot_packet_flow in plot-comparisons.py. -->
+<g id="compact">
+<rect x="24" y="76" width="792" height="118" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="24" y="76" width="8" height="118" fill="url(#mm-accent-blue)" rx="3"/>
+<text x="46" y="131" fill="#2856a1" font-size="14" font-weight="700">Compact</text>
+<text x="46" y="152" fill="#4b6b82" font-size="12.5">501 vessels</text>
+<rect x="154" y="102" width="149" height="66" fill="url(#mm-card-blue)" rx="7" stroke="#c7daee"/>
+<use href="#ardora-cargo" x="162.5" y="112.5" width="45" height="45"/>
+<text x="250" y="126" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">RF starts</text>
+<text x="250" y="151" fill="#0c2d48" font-size="18" font-weight="700" text-anchor="middle">1,778</text>
+<path d="M313 135H352" fill="none" stroke="#2856a1" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<rect x="362" y="102" width="181" height="66" fill="url(#mm-card-blue)" rx="7" stroke="#c7daee"/>
+<use href="#ardora-coaststation" x="368" y="113" width="44" height="44"/>
+<text x="473" y="126" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">Cached at shore</text>
+<text x="473" y="151" fill="#0c2d48" font-size="18" font-weight="700" text-anchor="middle">1,778</text>
+<path d="M543 135H574" fill="none" stroke="#2856a1" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M574 135V110H607" fill="none" stroke="#d98218" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<rect x="617" y="90" width="179" height="40" fill="#fff7ea" rx="6" stroke="#efcca2"/>
+<text x="630" y="115" fill="#ad501d" font-size="13.5" font-weight="700">PHY failures</text>
+<text x="782" y="116" fill="#ad501d" font-size="17" font-weight="700" text-anchor="end">1,640</text>
+<path d="M574 135V160H607" fill="none" stroke="#00776f" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-teal)"/>
+<rect x="617" y="140" width="179" height="40" fill="url(#mm-card-teal)" rx="6" stroke="#b9e2d7"/>
+<text x="630" y="165" fill="#00776f" font-size="13.5" font-weight="700">Decoded</text>
+<text x="782" y="166" fill="#00776f" font-size="17" font-weight="700" text-anchor="end">138</text>
+<circle cx="574" cy="135" r="4.2" fill="#2856a1" stroke="white" stroke-width="1.5"/>
+</g>
+<g id="spread">
+<rect x="24" y="206" width="792" height="118" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="24" y="206" width="8" height="118" fill="url(#mm-accent-purple)" rx="3"/>
+<text x="46" y="261" fill="#6d4c9e" font-size="14" font-weight="700">Separated</text>
+<text x="46" y="282" fill="#4b6b82" font-size="12.5">501 vessels</text>
+<rect x="154" y="232" width="149" height="66" fill="url(#mm-card-blue)" rx="7" stroke="#c7daee"/>
+<use href="#ardora-cargo" x="162.5" y="242.5" width="45" height="45"/>
+<text x="250" y="256" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">RF starts</text>
+<text x="250" y="281" fill="#0c2d48" font-size="18" font-weight="700" text-anchor="middle">1,772</text>
+<path d="M313 265H352" fill="none" stroke="#2856a1" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<rect x="362" y="232" width="181" height="66" fill="url(#mm-card-blue)" rx="7" stroke="#c7daee"/>
+<use href="#ardora-coaststation" x="368" y="243" width="44" height="44"/>
+<text x="473" y="256" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">Cached at shore</text>
+<text x="473" y="281" fill="#0c2d48" font-size="18" font-weight="700" text-anchor="middle">1,772</text>
+<path d="M543 265H574" fill="none" stroke="#2856a1" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M574 265V240H607" fill="none" stroke="#d98218" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<rect x="617" y="220" width="179" height="40" fill="#fff7ea" rx="6" stroke="#efcca2"/>
+<text x="630" y="245" fill="#ad501d" font-size="13.5" font-weight="700">PHY failures</text>
+<text x="782" y="246" fill="#ad501d" font-size="17" font-weight="700" text-anchor="end">920</text>
+<path d="M574 265V290H607" fill="none" stroke="#00776f" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arr-teal)"/>
+<rect x="617" y="270" width="179" height="40" fill="url(#mm-card-teal)" rx="6" stroke="#b9e2d7"/>
+<text x="630" y="295" fill="#00776f" font-size="13.5" font-weight="700">Decoded</text>
+<text x="782" y="296" fill="#00776f" font-size="17" font-weight="700" text-anchor="end">852</text>
+<circle cx="574" cy="265" r="4.2" fill="#2856a1" stroke="white" stroke-width="1.5"/>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>

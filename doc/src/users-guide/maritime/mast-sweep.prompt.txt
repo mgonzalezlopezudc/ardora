@@ -1,0 +1,19 @@
+Create mast-sweep.svg as a standalone SVG for the ARDORA book. Title it “Shore
+antenna height and received power at 30 km”. Match the typography, colours and
+spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text. Embed the ARDORA
+flat icons with doc/embed_icons.py.
+
+Use a white scatter plot with a fine grid. Label received power from −120 to
+−70 dBm and shore antenna height from 0 to 100 m. The ship antenna stays at 5
+m, separation is 30 km and frequency is 162 MHz. Include the ship and coast
+station icons. Draw a blue dashed horizontal at the free-space comparison of
+−76.19 dBm and an amber dashed vertical at the horizon height of 25.4 m.
+
+Plot the nine independent runs with no connecting curve. Keep these height and
+power pairs in the SVG titles, in metres and dBm. 5 m (−119.660 dBm), 10 m
+(−116.805 dBm), 25 m (−108.764 dBm), 26 m (−108.386 dBm), 40 m (−104.080 dBm),
+54 m (−101.186 dBm), 55 m (−101.012 dBm), 60 m (−100.188 dBm), 100 m (−95.340
+dBm). Highlight 25 and 26 m in amber and label them −108.76 and −108.39. Use
+teal for all other points.

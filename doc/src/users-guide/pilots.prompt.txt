@@ -1,0 +1,19 @@
+Draw an editable 840 × 310 SVG for the ARDORA user’s guide. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “Which station uses each pilot band?”
+Set “Three sources transmit in the first round. The relay and buoy keep their assigned bands idle.” as the subtitle.
+
+Place five ARDORA icons above their station names on one white card.
+Centre Source A, Source B and Source C at 10.0, 10.4 and 10.8 kHz.
+Give each a teal gradient block marked Tone. At 11.2 and 11.6 kHz,
+show Relay and Buoy with pale blue blocks marked Idle. Use sensor,
+relay and buoy symbols embedded with doc/embed_icons.py. Make the
+five blocks and four gaps equally wide, 0.2 kHz each. Draw a bracket
+from the left edge of the first band to the right edge of the last.
+Label this span 1.8 kHz and explain the band and gap widths below.

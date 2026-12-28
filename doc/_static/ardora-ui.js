@@ -258,17 +258,20 @@
     const caption = viewer.querySelector(".viewer-caption");
     let scale = 1;
 
-    function zoom(next) {
+    function zoom(next, focus) {
       // Keep the same point in view as the image grows past the viewport.
-      const x = (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth;
-      const y = (area.scrollTop + area.clientHeight / 2) / area.scrollHeight;
+      const x = focus?.x ?? (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth;
+      const y = focus?.y ?? (area.scrollTop + area.clientHeight / 2) / area.scrollHeight;
       scale = Math.min(8, Math.max(1, next));
       const ratio = picture.naturalWidth / picture.naturalHeight;
       picture.style.width = Math.min(area.clientWidth, area.clientHeight * ratio) * scale + "px";
       area.scrollLeft = x * area.scrollWidth - area.clientWidth / 2;
       area.scrollTop = y * area.scrollHeight - area.clientHeight / 2;
+      const focused = document.activeElement;
       minus.disabled = fit.disabled = scale === 1;
       plus.disabled = scale === 8;
+      // Disabling Fit or a zoom button can drop keyboard focus outside the dialog.
+      if (viewer.contains(focused) && focused.disabled) area.focus({ preventScroll: true });
     }
 
     plus.onclick = () => zoom(scale * 2);
@@ -299,7 +302,14 @@
         caption.textContent = text?.textContent.trim() || "";
         viewer.querySelector("a").href = image.src;
         picture.alt = image.alt;
-        picture.onload = () => zoom(1);
+        // On a phone, fitting a wide diagram barely enlarges it. Start at
+        // the tapped detail and keep Fit available for the whole diagram.
+        const detail = image.closest("figure") && window.matchMedia("(max-width: 40em)").matches;
+        const rect = image.getBoundingClientRect();
+        const focus = event.target === image && event.detail > 0
+          ? { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }
+          : { x: 0.5, y: 0.5 };
+        picture.onload = () => zoom(detail ? 2 : 1, focus);
         picture.src = image.src;
         viewer.showModal();
         caption.scrollTop = 0;

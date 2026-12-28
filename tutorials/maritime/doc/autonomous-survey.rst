@@ -322,7 +322,7 @@ Where to go next
 ----------------
 
 - Trace a missed waypoint back to a range measurement in
-  :doc:`/doc/src/users-guide/ranging`.
+  :doc:`Chapter 30 </doc/src/users-guide/ranging>`.
 - Check whether the difference survives a change of seed. Use paired
   runs and confidence intervals from the
   :doc:`Researcher’s guide </doc/src/researchers-guide/index>`.

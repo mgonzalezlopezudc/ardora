@@ -1,38 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="354" viewBox="0 0 760 354" font-size="16" font-family="Lato, sans-serif" fill="#103550">
-  <title>One relay, three possible navigation estimates</title>
+<svg xmlns="http://www.w3.org/2000/svg" font-size="16" fill="#103550" width="820" height="460" viewBox="0 0 820 460" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>One relay, three possible navigation estimates</title>
   <desc>A vertical slice of a cylindrical corridor. The radio remains at x minus 20 metres and 100 metres depth. Eligibility is tested on its estimated horizontal distance from the axis.</desc>
-  <rect width="760" height="354" rx="14" fill="#f3f8fb"/>
-  <g font-size="18" font-weight="bold">
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="460" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">One relay, three position estimates</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">A relay at 25 m qualifies. The gap beyond 25 m is exaggerated to show a miss of just 1 mm.</text>
+<rect x="22" y="72" width="776" height="370" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<g font-size="18" font-weight="bold">
     <text x="26" y="31">Where the radio is</text>
     <text x="346" y="31">Where the relay thinks it is</text>
   </g>
   <path d="M317 17V332" stroke="#97b1c4"/>
   <rect x="95" y="64" width="160" height="234" fill="#cbebe4"/>
-  <path d="M95 64V298M255 64V298" stroke="#007464" stroke-width="2" stroke-dasharray="6 4"/>
-  <path d="M175 64V298" stroke="#27475e" stroke-width="2"/>
-  <path d="M175 298L111 168L175 64" stroke="#20578a" stroke-width="3" fill="none"/>
-  <path d="M111 168H175" stroke="#27475e" stroke-dasharray="3 3"/>
+  <path d="M95 64V298M255 64V298" stroke="#00776f" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M175 64V298" stroke="#4b6b82" stroke-width="2"/>
+  <path d="M175 298L111 168L175 64" stroke="#2856a1" stroke-width="3" fill="none"/>
+  <path d="M111 168H175" stroke="#4b6b82" stroke-dasharray="3 3"/>
   <text x="248" y="51" text-anchor="middle">Sink · 20 m</text>
   <text x="189" y="326">Source · 200 m</text>
   <text x="22" y="164" font-weight="bold">Relay A</text>
   <text x="22" y="185">100 m</text>
   <text x="139" y="156" font-size="14">20 m</text>
-  <path d="M175 249H255M255 244V254" stroke="#00685e" stroke-width="2"/>
-  <text x="188" y="239" font-weight="bold" fill="#00685e">25 m</text>
+  <path d="M175 249H255M255 244V254" stroke="#00776f" stroke-width="2"/>
+  <text x="188" y="239" font-weight="bold" fill="#00776f">25 m</text>
   <text x="344" y="67">Estimated distance from the axis</text>
   <rect x="347" y="92" width="211" height="198" rx="4" fill="#cbebe4"/>
-  <rect x="558" y="92" width="62" height="198" fill="#f7dec8"/>
-  <path d="M558 80V302" stroke="#007464" stroke-dasharray="6 4" stroke-width="2"/>
-  <path d="M347 125H516M347 186H558M347 247H599" stroke="#20578a" stroke-width="2"/>
-  <g fill="#00685e"><circle cx="516" cy="125" r="6"/><circle cx="558" cy="186" r="6"/></g>
-  <path d="M593 241l12 12M593 253l12 -12" stroke="#993b11" stroke-linecap="round" stroke-width="3"/>
+  <rect x="558" y="92" width="62" height="198" fill="#fff3df"/>
+  <path d="M558 80V302" stroke="#00776f" stroke-dasharray="6 4" stroke-width="2"/>
+  <path d="M347 125H516M347 186H558M347 247H567" stroke="#2856a1" stroke-width="2"/>
+  <g fill="#00776f"><circle cx="516" cy="125" r="6"/><circle cx="558" cy="186" r="6"/></g>
+  <path d="M561 241l12 12M561 253l12 -12" stroke="#a7470b" stroke-linecap="round" stroke-width="3"/>
   <text x="359" y="116">20 m</text><text x="359" y="177">25 m</text><text x="359" y="238">25.001 m</text>
-  <g font-weight="bold" fill="#00685e"><text x="634" y="131">Forward</text><text x="634" y="192">Forward</text></g>
-  <text x="634" y="253" font-weight="bold" fill="#993b11">Reject</text>
+  <g font-weight="bold" fill="#00776f"><text x="634" y="131">Forward</text><text x="634" y="192">Forward</text></g>
+  <text x="634" y="253" font-weight="bold" fill="#a7470b">Reject</text>
   <text x="558" y="328" text-anchor="middle">Pipe boundary</text>
   <use href="#ardora-buoy" x="152" y="40" width="46" height="46"/>
   <use href="#ardora-sensor" x="153.5" y="276.5" width="43" height="43"/>
   <use href="#ardora-relay" x="88.5" y="145.5" width="45" height="45"/>
+</g>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-relay" viewBox="0 0 48 48"><defs><linearGradient id="mi-relay-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c6d8e8" /><stop offset="55%" stop-color="#7c9ab5" /><stop offset="100%" stop-color="#43607a" /></linearGradient><linearGradient id="mi-relay-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#d97706" /></linearGradient></defs><g id="icon-relay"><rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1" /><rect x="9" y="10" width="30" height="30" rx="6" fill="url(#mi-relay-cap)" stroke="#78350f" stroke-width="1.2" /><rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#mi-relay-box)" stroke="#1e3a56" stroke-width="1.1" /><path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>

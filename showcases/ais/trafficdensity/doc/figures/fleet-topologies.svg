@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="449" viewBox="0 0 840 449" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Initial vessel and shore positions</title>
+<desc id="description">The compact fleets contain 101 or 501 vessels on a grid with 50 m spacing. The separated layout extends the Y axis to fit the displaced group. Shore stays at X and Y coordinates of 0.25 km.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="447.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Initial vessel and shore positions</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The 100 original Class A vessels and shore station stay fixed. In the last panel, the other 401 vessels start 30 km farther along Y.</text>
+
+<!-- Initial positions from omnetpp.ini and plot_topologies in plot-comparisons.py. Each row has 25 vessels, 50 m apart. -->
+<defs>
+  <g id="class-a-row">
+    <circle cx="0" cy="0" r="2.65"/>
+    <circle cx="8" cy="0" r="2.65"/>
+    <circle cx="16" cy="0" r="2.65"/>
+    <circle cx="24" cy="0" r="2.65"/>
+    <circle cx="32" cy="0" r="2.65"/>
+    <circle cx="40" cy="0" r="2.65"/>
+    <circle cx="48" cy="0" r="2.65"/>
+    <circle cx="56" cy="0" r="2.65"/>
+    <circle cx="64" cy="0" r="2.65"/>
+    <circle cx="72" cy="0" r="2.65"/>
+    <circle cx="80" cy="0" r="2.65"/>
+    <circle cx="88" cy="0" r="2.65"/>
+    <circle cx="96" cy="0" r="2.65"/>
+    <circle cx="104" cy="0" r="2.65"/>
+    <circle cx="112" cy="0" r="2.65"/>
+    <circle cx="120" cy="0" r="2.65"/>
+    <circle cx="128" cy="0" r="2.65"/>
+    <circle cx="136" cy="0" r="2.65"/>
+    <circle cx="144" cy="0" r="2.65"/>
+    <circle cx="152" cy="0" r="2.65"/>
+    <circle cx="160" cy="0" r="2.65"/>
+    <circle cx="168" cy="0" r="2.65"/>
+    <circle cx="176" cy="0" r="2.65"/>
+    <circle cx="184" cy="0" r="2.65"/>
+    <circle cx="192" cy="0" r="2.65"/>
+  </g>
+  <path id="class-b" d="M0 -5.8L5.8 0L0 5.8L-5.8 0Z" fill="#d98218" stroke="white" stroke-width="1"/>
+  <path id="station" d="M0 -6.5L6 5H-6Z" fill="#103550" stroke="white" stroke-width="1.3"/>
+</defs>
+
+<g id="low">
+<rect x="24" y="76" width="254" height="308" fill="#ffffff" rx="10" stroke="#2856a1" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="25" y="77" width="252" height="33" fill="url(#mm-card-blue)" rx="9"/>
+<rect x="25" y="97" width="252" height="13" fill="url(#mm-card-blue)"/>
+<text x="151" y="98" fill="#2856a1" font-size="13.5" font-weight="700" text-anchor="middle">101 compact</text>
+<text x="37" y="131" fill="#4b6b82" font-size="12.5" font-weight="700">Scene Y (km)</text>
+<path d="M62 333H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="337" fill="#4b6b82" font-size="11.5" text-anchor="end">0.0</text>
+<path d="M62 297.0H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="301.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.2</text>
+<path d="M62 261.0H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="265.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.4</text>
+<path d="M62 225.0H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="229.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.6</text>
+<path d="M62 189.0H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="193.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.8</text>
+<path d="M62 153H270" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="157" fill="#4b6b82" font-size="11.5" text-anchor="end">1.0</text>
+<path d="M70 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="70" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.0</text>
+<path d="M150 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="150" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.5</text>
+<path d="M230 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="230" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">1.0</text>
+<text x="151" y="377" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">Scene X (km)</text>
+<use href="#class-a-row" x="70" y="333.0" fill="#2856a1"/>
+<use href="#class-a-row" x="70" y="324.0" fill="#2856a1"/>
+<use href="#class-a-row" x="70" y="315.0" fill="#2856a1"/>
+<use href="#class-a-row" x="70" y="306.0" fill="#2856a1"/>
+<use href="#class-b" x="70" y="297.0"/>
+<use href="#station" x="110" y="288.0"/>
+</g>
+
+<g id="compact">
+<rect x="293" y="76" width="254" height="308" fill="#ffffff" rx="10" stroke="#00776f" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="294" y="77" width="252" height="33" fill="url(#mm-card-teal)" rx="9"/>
+<rect x="294" y="97" width="252" height="13" fill="url(#mm-card-teal)"/>
+<text x="420" y="98" fill="#00776f" font-size="13.5" font-weight="700" text-anchor="middle">501 compact</text>
+<text x="306" y="131" fill="#4b6b82" font-size="12.5" font-weight="700">Scene Y (km)</text>
+<path d="M331 333H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="337" fill="#4b6b82" font-size="11.5" text-anchor="end">0.0</text>
+<path d="M331 297.0H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="301.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.2</text>
+<path d="M331 261.0H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="265.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.4</text>
+<path d="M331 225.0H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="229.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.6</text>
+<path d="M331 189.0H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="193.0" fill="#4b6b82" font-size="11.5" text-anchor="end">0.8</text>
+<path d="M331 153H539" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="325" y="157" fill="#4b6b82" font-size="11.5" text-anchor="end">1.0</text>
+<path d="M339 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="339" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.0</text>
+<path d="M419 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="419" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.5</text>
+<path d="M499 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="499" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">1.0</text>
+<text x="420" y="377" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">Scene X (km)</text>
+<use href="#class-a-row" x="339" y="333.0" fill="#2856a1"/>
+<use href="#class-a-row" x="339" y="324.0" fill="#2856a1"/>
+<use href="#class-a-row" x="339" y="315.0" fill="#2856a1"/>
+<use href="#class-a-row" x="339" y="306.0" fill="#2856a1"/>
+<use href="#class-a-row" x="339" y="297.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="288.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="279.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="270.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="261.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="252.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="243.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="234.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="225.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="216.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="207.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="198.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="189.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="180.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="171.0" fill="#00776f"/>
+<use href="#class-a-row" x="339" y="162.0" fill="#00776f"/>
+<use href="#class-b" x="339" y="153"/>
+<use href="#station" x="379" y="288.0"/>
+</g>
+
+<g id="spread">
+<rect x="562" y="76" width="254" height="308" fill="#ffffff" rx="10" stroke="#d98218" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="563" y="77" width="252" height="33" fill="#fff7ea" rx="9"/>
+<rect x="563" y="97" width="252" height="13" fill="#fff7ea"/>
+<text x="689" y="98" fill="#ad501d" font-size="13.5" font-weight="700" text-anchor="middle">501 separated</text>
+<text x="575" y="131" fill="#4b6b82" font-size="12.5" font-weight="700">Scene Y (km)</text>
+<path d="M600 336H808" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="594" y="340" fill="#4b6b82" font-size="11.5" text-anchor="end">0</text>
+<path d="M600 276H808" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="594" y="280" fill="#4b6b82" font-size="11.5" text-anchor="end">10</text>
+<path d="M600 216H808" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="594" y="220" fill="#4b6b82" font-size="11.5" text-anchor="end">20</text>
+<path d="M600 156H808" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="594" y="160" fill="#4b6b82" font-size="11.5" text-anchor="end">30</text>
+<path d="M608 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="608" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.0</text>
+<path d="M688 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="688" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">0.5</text>
+<path d="M768 153V342" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="768" y="358" fill="#4b6b82" font-size="11.5" text-anchor="middle">1.0</text>
+<text x="689" y="377" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">Scene X (km)</text>
+<use href="#class-a-row" x="608" y="336.0" fill="#2856a1"/>
+<use href="#class-a-row" x="608" y="335.7" fill="#2856a1"/>
+<use href="#class-a-row" x="608" y="335.4" fill="#2856a1"/>
+<use href="#class-a-row" x="608" y="335.1" fill="#2856a1"/>
+<use href="#class-a-row" x="608" y="154.8" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="154.5" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="154.2" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="153.9" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="153.6" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="153.3" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="153.0" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="152.7" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="152.4" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="152.1" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="151.8" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="151.5" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="151.2" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="150.9" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="150.6" fill="#00776f"/>
+<use href="#class-a-row" x="608" y="150.3" fill="#00776f"/>
+<use href="#class-b" x="608" y="150"/>
+<use href="#station" x="648" y="334.5"/>
+</g>
+<rect x="24" y="397" width="792" height="34" fill="#ffffff" rx="8" stroke="#d0e1ec"/>
+<circle cx="65" cy="414" r="5.3" fill="#2856a1" stroke="white" stroke-width="1.5"/>
+<text x="79" y="419" fill="#103550" font-size="13" font-weight="700">Common Class A</text>
+<circle cx="280" cy="414" r="5.3" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="294" y="419" fill="#103550" font-size="13" font-weight="700">Added Class A</text>
+<use href="#class-b" x="476" y="414"/>
+<text x="490" y="419" fill="#103550" font-size="13" font-weight="700">Class B SO</text>
+<use href="#station" x="675" y="414"/>
+<text x="689" y="419" fill="#103550" font-size="13" font-weight="700">Shore</text>
+</svg>

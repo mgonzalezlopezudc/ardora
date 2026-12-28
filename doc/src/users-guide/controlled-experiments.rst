@@ -7,8 +7,9 @@
    :alt: Four matching sensors on the seabed face one buoy in a sheltered, sunlit inlet.
 
 Four seabed instruments send regular reports to a single buoy.
-One loses half its reports when a neighbour starts at nearly the
-same time. Should all four listen before transmitting? Before you
+In one run the buoy receives only 20 of the 40 reports. Could a
+single pair of closely timed senders account for all 20 losses?
+Should all four listen before transmitting? Before you
 run anything, decide how much improvement would justify a change.
 We will use **ten percentage points** of additional delivery as a
 trial target. Keep the cost of listening as a separate question.
@@ -55,7 +56,13 @@ Predict a small difference when the reports are already well separated.
 Explain why closely spaced reports might produce either a large gain
 or no gain at all.
 
-Check ``tests/maritime/omnetpp.ini``. The two configurations select
+Check the geometry in ``tests/maritime/omnetpp.ini``. The instruments
+lie 1 m apart in a line at 15 m depth. Even the two farthest apart
+hear one another after just 2 ms at 1,500 m/s. Compare that with
+the 200 ms blind interval in :doc:`Chapter 22 <carrier-sensing>` before applying
+the result to a widely spaced fleet.
+
+The two configurations select
 ``AcousticInterface`` and ``AcousticCsmaInterface``. As in the
 :doc:`two-sensor experiment <carrier-sensing>`, the first adds 23 MAC
 bytes and the second adds 21. At this fleet's 10 kbit/s the difference
@@ -72,9 +79,11 @@ percentage points.
    d_s = 100\,\frac{C_s-A_s}{40}.
 
 A gain of ten points corresponds to four additional packets per run
-on average. If you also care about every instrument being heard,
-record per-source counts. A total of 20 could mean five reports from
-each source or silence from two sources.
+on average. Could one pair of senders account for all 20 losses?
+Yes. The same two frames could overlap at the buoy every five
+seconds. Losing both in ten successive rounds would cost 20 reports.
+Five losses from each of four sources give the same total. Use
+per-source counts and arrival times to distinguish the explanations.
 
 Run five matched pairs
 ----------------------
@@ -99,7 +108,7 @@ Read ``delivery_fractions`` first. In the release example, seed 0
 gives 0.5 for ALOHA and 1 for CSMA. Recover 20 and 40 receptions.
 The increase is 50 percentage points, or a doubling relative to the
 baseline. Seed 1 gives 40 under both rules. Inspect the remaining
-pairs and keep the differences, including ties, for :doc:`uncertainty`.
+pairs and keep the differences, including ties, for :doc:`Chapter 48 <uncertainty>`.
 
 Test your interpretation
 ------------------------
@@ -114,4 +123,4 @@ Save the command, revision, build mode, seed list and output with
 your prediction. The :doc:`paired comparison <../researchers-guide/comparisons>`
 extends this design to other fleet sizes. First ask whether the
 channel in these carefully matched runs resembles a real site.
-That question leads to :doc:`measured-links`.
+That question leads to :doc:`Chapter 47 <measured-links>`.

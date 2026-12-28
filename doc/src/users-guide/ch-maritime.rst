@@ -206,8 +206,9 @@ next one starts.
 
 The gateway example has a smaller data frame. Even so, its bits alone
 take 776 ms to send. To isolate the effect of the surface link, compare
-the two runs below with each other. The tutorial changes several
-variables at once.
+the two gateway runs below with each other. Switching from Step 1
+to the gateway example changes range, rate, frame size and address
+resolution together.
 
 The buoy and shore station are 50 m apart. The radio configuration
 uses INET's ``WirelessInterface`` with ``AckingMac``. This is a simple
@@ -230,9 +231,10 @@ Why does one reading take three crossings?
 The first transmission is called ``arpREQ``. Where is the temperature
 reading?
 
-The **Address Resolution Protocol (ARP)** lets the sensor broadcast
-a question and the buoy reply with its link-layer address. The reading waits at the sensor until the
-reply comes back. Tutorial Step 1 uses ``GlobalArp``, which looks up the answer
+With the **Address Resolution Protocol (ARP)** the sensor broadcasts
+a request for the link-layer address of the buoy. The reply travels
+from buoy to sensor. Only then can the sensor send the reading to the
+buoy. Tutorial Step 1 uses ``GlobalArp``, which looks up the answer
 inside the simulator without sending these frames.
 
 .. figure:: maritime/first-experiment-scenario.svg
@@ -290,7 +292,7 @@ If the reading is missing, find the last event you can confirm.
    check the surface route, destination address and UDP port.
 
 To trace an observation by its persistent identity across multiple hops and
-protocol translations, see :doc:`ch-observations`.
+protocol translations, see :doc:`Chapter 37 <ch-observations>`.
 
 How old is the reading on the display?
 ---------------------------------------
@@ -317,13 +319,13 @@ keeps getting older. Try this short log from an independent example.
 
 The time since the newest available sample was taken is the **age of
 information**. A late copy of an old sample cannot make the display
-fresher. In :doc:`freshness` we will use a full watch at a shore station
+fresher. In :doc:`Chapter 43 <freshness>` we will use a full watch at a shore station
 to measure how long a display stays useful.
 
 Return to the missing sample
 -----------------------------
 
-In :doc:`network-at-sea` a reading expired just before the buoy could
+In :doc:`Chapter 1 <network-at-sea>` a reading expired just before the buoy could
 send it. The network in tutorial Step 2 uses the 25 m path from Step 1.
 A 23-byte observation header and 10 bytes of text replace the 48-byte
 payload. How much earlier does the first packet reach the buoy?
@@ -345,8 +347,8 @@ Choosing a second experiment
 -----------------------------
 
 We have accounted for every millisecond by assuming that each frame
-arrived intact. To test that assumption next, turn to :doc:`reception`.
-For the underwater route, continue with :doc:`water-column`. Use the list
+arrived intact. To test that assumption next, turn to :doc:`Chapter 5 <reception>`.
+For the underwater route, continue with :doc:`Chapter 13 <water-column>`. Use the list
 below when you want to explore a particular question.
 
 For a moving vehicle, first decide whose position matters. To control a
@@ -433,5 +435,5 @@ the selected overlay. Check the receiver log before counting deliveries.
    (``ardora/block/``) stay in the dark-tile block style.
 
 When a receiver detects a signal, how much of the message can it
-actually read? In :doc:`reception` we will keep the path length fixed
+actually read? In :doc:`Chapter 5 <reception>` we will keep the path length fixed
 and change what reaches the antenna.

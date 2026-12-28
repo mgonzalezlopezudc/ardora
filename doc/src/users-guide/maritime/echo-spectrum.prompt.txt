@@ -1,0 +1,21 @@
+Draw an editable 840 × 414 SVG for the ARDORA user’s guide. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
+
+Title the diagram “How an inverted echo changes received power”.
+Set “The echo arrives about 0.885 ms later with half the direct pressure amplitude. The power minima repeat about every 1,130 Hz.” as the subtitle.
+
+Plot the two-path example from multipath.rst on one white card
+from 10 to 12.5 kHz in 0.5 kHz steps. Draw the unity direct-path
+reference in dashed amber. Use a smooth teal line for the ratio
+1.25 − cos(2πfΔτ) with frequency in Hz and delay in seconds. Use
+the excess length of a reflected path with 150 m horizontal and
+20 m vertical separation over a 150 m direct path at 1,500 m/s.
+Keep the original samples. Label the vertical scale at 0, 0.25, 1,
+1.5 and 2.25. Mark the minima near 10.17, 11.30 and 12.43 kHz.
+Bracket the first two with dashed blue guides and label their
+spacing 1,130 Hz. Put the key above the plot.

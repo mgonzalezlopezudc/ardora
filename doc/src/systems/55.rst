@@ -31,8 +31,8 @@ For each directed contact, calculate the available transmission time and
 the bytes the complete protocol stack must carry. Subtract any time
 needed for setup or a guard interval if the model includes it. A route is
 feasible only if every required leg can carry the record before its
-lifetime expires. Queue occupancy matters as well: several valid records
-can compete for the same short contact. Replication may improve the chance
+lifetime expires. Several valid records can compete for the same short contact.
+Replication may improve the chance
 that one copy reaches shore, but consumes more link and storage capacity.
 
 One byte takes 1.752 ms on the last hop. Why?
@@ -81,9 +81,14 @@ which station will still have work at 240 s.
    done
    grep -E 'groundRelay.agent (udpSubmitted|expired|storedRecords) |shore.app\[1\] unique ' "$results"/ConstellationTwoPass*.sca
 
-The shore application counts two and one. Both ground relays report
-one expiry because each removes its retained first copy at 214 s.
-In the missed-contact case the second record is still waiting. Check
+In both runs the ground relay receives readings taken at 64 and
+184 s. At 240 s it reports ``expired = 1`` and ``storedRecords = 1``.
+It removed its retained first copy at 214 s and still holds the second.
+
+To tell the runs apart, compare ``udpSubmitted`` and the shore
+application's ``unique`` count. With the 230–240 s window both
+counts reach two. Without it both stay at one. Only in the
+missed-contact run is shore still waiting for the second reading. Check
 the :doc:`constellation timeline </showcases/vdes/constellation/doc/index>`
 before attributing any gap to loss of satellite coverage.
 
@@ -96,8 +101,8 @@ checked in milliseconds and equality is allowed. Can a relay use
 a contact that opens at 42 s? What could a source that knows the
 schedule do differently at 5 s?
 
-**Check your reasoning.** The last valid instant is 41.000 s.
-The first expired tick is 41.001 s, 0.999 s before the contact.
+**Check your reasoning.** At 41.000 s the age is 40,000 ms.
+The first expired millisecond starts at 41.001 s, 0.999 s before the contact.
 A source that knows the schedule can avoid sending a doomed copy
 to the relay. To deliver by another route it needs a retained copy,
 space to keep it and a route with enough time and capacity before

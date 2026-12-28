@@ -1,122 +1,242 @@
+/* Match the fixed light canvas of the book's SVG figures in either theme. */
 .mpe-panel {
+  --mm-canvas-bg: linear-gradient(#fafdff, #ebf3f9);
+  --mm-accent-blue: linear-gradient(#3568ba, #204a91);
+  --mm-accent-teal: linear-gradient(#0d9488, #076e66);
+  --mm-accent-amber: linear-gradient(#f09b28, #cf7610);
+  --mm-accent-purple: linear-gradient(#7e5cb2, #5d3f8f);
+  color-scheme: light;
+  container-type: inline-size;
+  background: var(--mm-canvas-bg);
+  border: 1.25px solid #c9dbe7;
+  border-radius: 14px;
+  padding: clamp(12px, 3%, 24px);
+  margin-block: 1.2rem;
+  color: #103550;
+  font: 0.875rem/1.4 Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
-  padding: 0.75em;
-  line-height: 1.35;
-  background: rgba(128, 128, 128, 0.04);
+}
+.mpe-title {
+  color: #0c2d48;
+  font-size: 1.03125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.9em;
 }
 .mpe-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
-  gap: 0.6em 1em;
-  margin-bottom: 0.75em;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  align-items: end;
+  gap: 0.7em 1.4em;
 }
-.mpe-control label {
+.mpe-control > label,
+.mpe-control > .mpe-label {
   display: flex;
   justify-content: space-between;
   gap: 0 0.5em;
   flex-wrap: wrap;
-  font-size: 0.9em;
   font-weight: 600;
 }
 .mpe-control input[type="range"] {
   width: 100%;
   display: block;
-  margin: 0.2em 0 0;
-  accent-color: var(--color-brand-content);
+  margin: 0.25em 0 0;
+  accent-color: #2856a1;
+}
+.mpe-panel :is(input, button, a):focus-visible {
+  outline: 2px solid #2856a1;
+  outline-offset: 3px;
 }
 .mpe-val {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color: var(--color-brand-content);
+  color: #2856a1;
   white-space: nowrap;
-}
-.mpe-results {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr));
-  gap: 0.4em;
-}
-.mpe-card {
-  padding: 0.35em 0.5em;
-  border-radius: 6px;
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  background: rgba(128, 128, 128, 0.06);
-}
-.mpe-card-label {
-  font-size: 0.9em;
-  opacity: 0.82;
-}
-.mpe-card-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 700;
 }
-.mpe-badge-ok { color: #007669; }
-.mpe-badge-warn { color: #d98218; }
-.mpe-badge-bad { color: #c84b31; }
+.mpe-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  margin-top: 1em;
+}
+.mpe-blue { --accent: var(--mm-accent-blue); }
+.mpe-teal { --accent: var(--mm-accent-teal); }
+.mpe-amber { --accent: var(--mm-accent-amber); }
+.mpe-purple { --accent: var(--mm-accent-purple); }
+.mpe-card,
+.mpe-chart {
+  border-radius: 8px;
+  border: 1px solid #d0e1ec;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(11, 41, 66, 0.09);
+}
+.mpe-card {
+  position: relative;
+  flex: 1 1 13em;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.6em 0.75em 0.6em 1.15em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25em;
+}
+/* Keep the relay and motion results in pairs, as well as each pair of pass estimates. */
+#mpe-panel-dbr .mpe-card,
+#mpe-panel-vdesat .mpe-card { flex-basis: max(10.5em, 45%); }
+.mpe-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.mpe-card-label,
 .mpe-note {
-  margin-top: 0.6em;
-  font-size: 0.9em;
-  opacity: 0.85;
+  font-size: 0.9375em;
+  color: #4b6b82;
 }
-.mpe-ini-box {
-  margin-top: 0.6em;
+.mpe-card-value { font-weight: 700; }
+.mpe-badge-ok { color: #00776f; }
+.mpe-badge-warn { color: #ad501d; }
+.mpe-badge-bad { color: #c0392b; }
+.mpe-note,
+.mpe-ini-box,
+#ac-band-warning {
+  margin-top: 1em;
 }
+.mpe-note a { color: #204a91; }
+.mpe-note code {
+  font-size: 0.95em;
+  background: #e8f2fb;
+  color: inherit;
+}
+#ac-band-warning,
+#mac-warning { color: #a73222; }
 .mpe-ini-head {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
   justify-content: space-between;
-  align-items: center;
-  padding-top: 0.5em;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
-  font-size: 0.9em;
-  font-weight: 600;
+  padding-top: 0.8em;
+  border-top: 1px solid #c9dbe7;
 }
-.mpe-ini-head button {
-  padding: 0.25em 0.6em;
-  border: 1px solid rgba(20, 91, 145, 0.5);
-  border-radius: 5px;
-  background: rgba(20, 91, 145, 0.12);
-  color: inherit;
+.mpe-panel button {
+  padding: 0.4em 0.7em;
+  border: 1px solid #2856a1;
+  border-radius: 6px;
+  background: linear-gradient(to bottom right, #f6fafe, #e8f2fb);
+  color: #204a91;
   cursor: pointer;
-  font-size: inherit;
+  font: inherit;
   font-weight: 600;
 }
-.mpe-ini-head button:hover {
-  background: #145b91;
-  color: #ffffff;
+.mpe-panel button:enabled:hover {
+  background: #2856a1;
+  color: #fff;
 }
-.mpe-panel .mpe-ini-pre[hidden] {
-  display: none;
+.mpe-panel button:disabled {
+  color: #4b6b82;
+  border-color: #b6d0df;
+  cursor: not-allowed;
 }
+.mpe-panel .mpe-ini-pre[hidden] { display: none; }
 .mpe-panel .mpe-ini-pre {
   margin: 0.5em 0 0;
   padding: 0.6em;
-  background: rgba(128, 128, 128, 0.05);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: min(0.8em, 13px);
+  background: #fff;
+  color: #103550;
+  font-family: var(--font-stack--monospace, monospace);
+  font-size: 0.8rem;
   line-height: 1.35;
   overflow-x: auto;
   white-space: pre;
 }
 
+.mpe-chart {
+  margin-top: 1em;
+  padding: 0.85em 1em;
+}
+.mpe-chart strong { color: #204a91; }
+#echo-panel svg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  font-size: 15px;
+}
 .mpe-track {
   position: relative;
-  height: 1.1em;
-  margin: 0.4em 0;
-  background: rgba(128, 128, 128, 0.18);
+  height: 1.6em;
+  margin-block: 0.45em;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to right, #cbdce6 0 1px, transparent 1px var(--step, 16.666667%)) #f1f7fa;
+  box-shadow: inset 0 0 0 1px #d0e0ea;
 }
 .mpe-track span {
   position: absolute;
   height: 100%;
-  background: var(--color-brand-content);
+  border-radius: 3px;
+  background: var(--accent, var(--mm-accent-teal));
 }
-#contact-track span:first-child { opacity: 0.25; }
-#contact-track span + span { border-left: 3px solid currentColor; }
 .mpe-scale {
   display: flex;
   justify-content: space-between;
-  margin: 0.25em 0;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.9em;
+  color: #4b6b82;
 }
-#freshness-panel strong { display: block; margin-top: 0.75em; }
+#contact-track { --step: 10%; }
+#contact-track span:first-child { opacity: 0.3; }
+#contact-track span + span {
+  border-left: 3px solid #204a91;
+  border-radius: 0;
+}
+#freshness-panel strong { display: block; }
+#freshness-panel .mpe-report {
+  font-size: 0.94em;
+  text-wrap: pretty;
+}
+#freshness-panel strong:not(:first-child),
+#freshness-panel .mpe-scale { margin-top: 0.75em; }
+
+#arrival-times .bars {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5em 1em;
+  align-items: center;
+  font-weight: 600;
+}
+#arrival-times .station {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+#arrival-times .station svg {
+  width: 2.2em;
+  height: 2.2em;
+}
+#arrival-times .mpe-track { margin: 0; }
+#arrival-times .overlap {
+  background: repeating-linear-gradient(120deg, #ad501d 0 5px, #f09b28 5px 8px);
+}
+#arrival-times .mpe-scale {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 0;
+}
+#arrival-times .mpe-scale span {
+  justify-self: start;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#arrival-times .mpe-scale span:first-child { transform: none; }
+#arrival-times .mpe-scale span:last-child { transform: translateX(-100%); }
+#arrival-times button { margin-top: 0.8em; }
+
+@container (max-width: 460px) {
+  .mpe-card { flex-basis: 10.5em; }
+  .mpe-chart { padding: 0.75em; }
+  #echo-panel .mpe-chart { padding: 0.5em; }
+  #echo-panel svg { font-size: 23px; }
+  #arrival-times .bars { font-size: 0.9em; column-gap: 0.6em; }
+  #arrival-times .station svg { width: 1.8em; height: 1.8em; }
+}

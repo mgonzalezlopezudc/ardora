@@ -30,7 +30,9 @@ the distance between transmitters. Order matters too. If the more distant
 sensor transmits first, its signal spends longer in transit and the
 nearer sensor's burst can catch up with it.
 
-At the 240 m mark, A needs a 120 ms guard before B can send.
+Return to the :doc:`300 m line <sharing>`. Place the buoy 240 m from
+A and 60 m from B. Sound takes 160 ms from A and 40 ms from B.
+If A sends first, B must leave a 120 ms guard.
 **Reverse the order.** A can follow B immediately because A's
 signal has farther to travel. If one schedule must work in both
 directions, use the larger guard. With several receivers, check
@@ -93,8 +95,10 @@ can escape detection.
 
 Try the :ref:`access calculator <maritime-explorer-mac>`. The
 contention phase ends after 105 ms even if you increase the guard.
-A peer 300 m away takes 200 ms to hear a tone. What could it know
-by the end of that phase?
+At 300 m a pilot takes 200 ms to reach a peer. The peer therefore
+finishes deciding **95 ms before** the first energy can reach it.
+Extending the guard leaves more time between bursts, but the peer
+still makes its decision too soon.
 
 Choose an underwater access method
 ----------------------------------
@@ -191,7 +195,7 @@ and the reservation control each deliver zero of nine in this run.
 The pilot scheme delivers nine. This experiment changes the access
 rule on the same topology. A relay that suppresses a duplicate after
 a successful reception makes a different decision. Keep this table
-for :doc:`relay-timing`.
+for :doc:`Chapter 26 <relay-timing>`.
 
 Exercises and sources
 ---------------------
@@ -200,13 +204,15 @@ Exercises and sources
    travel times are 160 and 40 ms. If A sends first, B needs a 120 ms
    propagation guard after A finishes. Reverse the order and zero guard
    suffices for this one receiver in the ideal calculation.
-2. Can two nodes using the same slotted ALOHA boundary collide? Yes.
-   A clock does not assign ownership of the slot.
+2. Both sensors have their second reports ready five seconds after
+   their first. Why do those reports survive in ``Slots``, run 0?
+   A is ready exactly at 6 s and takes that slot. B is ready at
+   6.6 s and waits until 8 s.
 3. Run ``Slots`` and ``Assigned`` for both phases in the scheduling
    experiment. Confirm counts 2 and 4 for ``Slots``, and 4 and 4 for
    ``Assigned``. Inspect departures if they differ. The result is a
    two-node timing example, not a general capacity estimate.
 
 For handshake and broadcast behavior see the :doc:`FAMA experiment
-</showcases/acousticfama/doc/index>`. The next chapter, :doc:`ch-janus`,
+</showcases/acousticfama/doc/index>`. :doc:`Chapter 24 <ch-janus>`
 introduces a common signalling format and its own announced intervals.

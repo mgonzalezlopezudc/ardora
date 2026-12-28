@@ -151,7 +151,7 @@ In ``Timeout``, the vehicle parks at 18 s after consuming 63 J; in
 ``EarlyCompletion``, finishing the sample one second sooner lets the vehicle
 park at 17 s and consume 62 J.
 
-.. figure:: live-propulsion.png
+.. figure:: live-propulsion.svg
    :align: center
    :width: 100%
    :alt: Three plots showing survey phase, propulsion demand, and energy used.

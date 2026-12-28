@@ -6,74 +6,78 @@
    :width: 100%
    :alt: A researcher compares an acoustic timing display with the buoys outside a shipboard laboratory.
 
-A useful visualization explains a decision without becoming part of that
-decision. Start with the single-sender example in :doc:`61`. Display the sender,
-the sink, the transmission interval and the receiver's delayed arrival
-interval. A line drawn between nodes is evidence of a displayed event, not
-proof that the packet was decoded or delivered to an application.
+The animation shows a burst leaving the sensor at 2 s. Can you
+draw a tick beside the report at the sink? In :doc:`Chapter 61 <61>`
+the first bit is still 100 ms away. Even when the last bit arrives,
+decoding can fail. The display needs a separate event for delivery.
 
-ARDORA's visualizers live under ``src/ardora/visualizer``. The canvas and OSG
-scene implementations provide different display backends.
-``MaritimeVisualizerBase`` supplies shared infrastructure. Read the NED
-parameters and signal subscriptions for the actual visualizer you extend.
-Keep display objects and update code outside the protocol's state transition,
-and handle modules appearing, disappearing or stopping. A headless run must
-produce the same protocol decisions with visualization disabled.
+ARDORA's canvas and 3D visualizers share code in
+``MaritimeVisualizerBase`` under ``src/ardora/visualizer``. Before
+adding a marker, find the event that justifies drawing it. Then
+decide how long to keep it visible.
+
+Why sample position in a signal handler?
+----------------------------------------
+
+Follow ``MaritimeVisualizerBase::receiveSignal``. On a mobility
+notification it reads the position, subtracts the scene origin
+and divides each coordinate by the corresponding scene extent.
+It reverses the vertical sign. With the origin at the surface and
+a vertical extent of 300 m, a sensor at :math:`z=-150` m appears
+halfway down the display.
+
+The handler saves the sample for drawing. Polling a moving model
+in ``refreshDisplay()`` can advance that model and emit new signals.
+That would make the event trace depend on how often the screen
+refreshes. Apply the same separation to the packet timing view.
 
 Make a timing view
 ------------------
 
-For the 2 s slot example, sketch sender activity from 2.000 to 2.996 s and
-receiver activity from 2.100 to 3.096 s. Add a second sender and draw both
-arrival intervals at the sink. Label transmission, arrival and successful
-reception differently. A common time axis reveals overlap that a static
-network picture hides.
+Use one time axis for the sender and receiver. First reproduce the
+:doc:`single-sender diagram <61>`. Then move packet creation to 3 s
+and apply the even-slot rule from :doc:`Chapter 64 <64>`.
 
-If adding instrumentation, emit a signal at the state transition with enough
-information to correlate the packet and node. Retain structured scalar or
-vector output for automated checks. The visualization may subscribe to that
-signal, while analysis reads the recorded data. Test that enabling the display
-does not consume the protocol's random stream or change event scheduling.
-Compare event traces with and without the display for a fixed seed.
+#. Show a waiting report at the sensor from 3 s until the radio
+   starts. The MAC holds the frame during this wait.
+#. Draw the transmitted burst from 6.000 to 6.996 s. Label it
+   **slot 2** because slot 0 starts at 2 s and slot 1 at 4 s.
+#. Shift both ends of the bar by 0.100 s for the 150 m path.
+   The receiver sees the burst from 6.100 to 7.096 s.
+#. Add a delivery marker only when the sink application records
+   ``packetReceived``. Match the packet and node to the right burst.
 
-As an exercise, annotate each attempt with slot index and outcome, then
-compare it to the timer events in ``AcousticSlottedMac``. Explain whether a
-missing line means no attempt, a filtered event, or a display limitation.
+Now give a second sensor the same path length and the same slot.
+Draw its arrival on a separate row. Both bars cover exactly the
+same interval. A single row could hide one of them. In
+:doc:`Chapter 70 <70>` we use this view to identify which reports
+the ship loses.
 
-Check the display against the event log
----------------------------------------
+Why is a transmission missing from the display?
+------------------------------------------------
 
-Choose a visual encoding that distinguishes a queued packet, a transmitted
-signal and a delivered report. A persistent marker can represent a queued
-report, an interval can represent the signal in flight, and a separate marker
-can represent sink receipt. Label the node and simulation time. If the display
-updates less often than protocol events, a short event may occur entirely
-between frames. The event log or result vector remains the authoritative
-record for exact timing.
+Suppose the screen refreshes at 5.9 s and 7.1 s. The sensor has a
+waiting report in the first frame and is idle in the second.
+Would a display that samples only the current radio state ever
+show this transmission?
 
-For the downloadable extension, mark packet creation at 3 s, radio start at
-6 s, and radio completion at 6.996 s. The ideal signal at a sink 150 m away
-runs from 6.1 to 7.096 s. The reference ALOHA starts two seconds earlier.
-These are two intervals offset by propagation, not a line whose length
-represents signal strength. The actual sink delivery in the checked run
-confirms that this particular report crossed the modeled link.
+The whole burst fits between refreshes. Subscribe to the state
+changes and save their timestamps so the next refresh can draw
+the interval. Keep the node and packet identifiers with each
+sample. A pointer to the transmitted packet may already be
+invalid when the display refreshes.
 
-When adding a visualization, subscribe to an existing signal where possible.
-If a new signal is required, define its payload and lifetime so a subscriber
-cannot retain a pointer that the sender later deletes. Test node teardown and
-messages dropped while a visual object is present. Avoid drawing a success
-marker from a transmit signal, because that would silently conflate a local
-radio action with a remote decision.
+Compare the radio's ``transmissionState`` vector with the event log
+and the drawing. If the vector records a start, check the display
+filter, subscription and refresh times. If there is no start,
+inspect the MAC timer and slot decision. Try ``ExerciseNever`` from
+Chapter 64 as a control. Its report waits through the run, so an
+empty transmission row is correct.
 
-Exercise answer
----------------
-
-If the event log shows the attempt and the view does not, first check the
-visualizer filter, subscription and refresh interval. If neither shows an
-attempt, inspect the access timer and eligibility decision. If the radio
-starts but the sink receives nothing, investigate the medium and receiver.
-This sequence narrows the cause without letting a missing picture stand in
-for a protocol diagnosis.
+Finally, repeat the same seed with the display disabled. Compare
+radio start times and sink receipts. If either changes, check whether
+the visualizer queries moving objects, schedules protocol events or
+draws from a random stream shared with the model.
 
 Use the :doc:`visualization reference <../developers-guide/ch-maritime-visualization>`
 to locate the signal that should drive each change on screen.

@@ -7,9 +7,10 @@
    :alt: A yellow survey vehicle approaches the open guide funnel of an underwater charging dock.
 
 A vehicle has enough energy to reach a survey site but may not have
-enough to return. A dock reservation can change the plan, yet a granted
-berth is not energy in the battery. Follow the request, lease, approach,
-confirmation and actual charging interval separately.
+enough to return. Can it stop to charge on the way? A **berth** is a
+place for one vehicle at the dock. A **lease** reserves it for a limited time.
+The vehicle must still reach the dock and receive confirmation before
+charging can begin.
 
 For a simple budget suppose outbound travel costs 12 J, the return costs
 12 J, sampling costs 4 J and the desired reserve is 5 J. The mission needs
@@ -17,8 +18,9 @@ For a simple budget suppose outbound travel costs 12 J, the return costs
 the site is feasible. A real decision must add waiting, communication,
 charging losses and the energy required to reach a dock.
 
-To see the last distinction, compare these runs with the same initial
-battery and berth geometry. From the activated project root run
+Isolate the charging exchange first. The following three runs start
+with 25 J and use the same berth geometry. From the activated project
+root run
 
 .. code-block:: bash
 
@@ -57,8 +59,10 @@ charging stop. These outcomes use a particular synthetic route and loads.
    The curves compare stored energy over the same 40 s horizon. The
    return marker occurs before the final energy balance.
 
-For the energy-aware run, 30 + 48 − 61.376 = **16.624 J**. Reconcile
-consumption, generation and storage at a common horizon, including
+For the energy-aware run, 30 + 48 − 61.376 = **16.624 J**.
+Why does the last battery sample still show 17 J? It was recorded
+at 38.496 s. The remaining 1.504 s at 0.25 W cost another 0.376 J.
+Reconcile consumption, generation and storage at a common horizon, including
 capacity clipping and shutdown when present. A failed mission may use
 less energy simply because it stopped. Report return status, time and
 unfinished tasks alongside joules.
@@ -107,7 +111,9 @@ Part V practical work — Did the vehicle reach the site?
 Use the moving relay in :doc:`Lab 2 </tutorials/maritime/doc/labs>`
 first. Count missing position estimates and unique readings separately.
 With motion compensation the relay has a usable estimate on all three
-occasions. Does an available position have to be accurate?
+occasions. Availability alone says little about accuracy. Recall
+the :doc:`shifted anchor survey <localization>`. All four ranges
+can fit even when the estimated depth is wrong by 86 m.
 
 In the :doc:`autonomous survey </tutorials/maritime/doc/autonomous-survey>`
 mark each declared arrival on the estimated track. At the same instant,
@@ -120,5 +126,5 @@ within tolerance. Record the sites reached, the return outcome and
 remaining energy for the relevant comparisons. Each pair starts
 afresh, so avoid adding their energy bills into one voyage.
 
-Continue to :doc:`ch-observations` to follow an underwater observation
+Continue to :doc:`Chapter 37 <ch-observations>` to follow an underwater observation
 through a surface gateway.

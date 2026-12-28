@@ -55,9 +55,12 @@ From an activated checkout::
    done
    python3 analyze_capstone.py "$results"
 
-Match each record to its source. In both runs the vehicle sends
-its own measurements. Seeing all eight at shore tells us nothing
-about the vehicle's ability to collect data from the fixed sensor.
+The summary counts unique arrivals at shore. To identify the
+producers, check ``sourceId`` in ``omnetpp.ini`` and the ``generated``
+scalars for ``sensor.app[0]`` and ``auv.app[0]``. Source 101 is the
+fixed instrument and source 202 is the vehicle. Each generates
+four records. Seeing all eight at shore tells us nothing about the
+vehicle's ability to collect data from the fixed sensor.
 
 Turn the vehicle into a relay
 -----------------------------

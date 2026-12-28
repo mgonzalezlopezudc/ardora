@@ -1,0 +1,18 @@
+Create pass-geometry.svg as a standalone SVG for the ARDORA book. Title it
+“From elevation at sea to an angle along the orbit”. Match the typography,
+colours and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg.
+Use an 840-unit canvas with a rounded pale blue gradient, a thin border, a
+bold navy title and a short subtitle. Keep all labels as live SVG text. Embed
+the ARDORA flat icons with doc/embed_icons.py.
+
+Use a pale blue inset within a white card. Show the circular Earth and dashed
+circular orbit sharing a single marked centre. Exaggerate orbital altitude for
+readability. Draw a triangle between the centre, ship and satellite. Identify
+Earth’s radius R and orbital radius R + h. Mark the right angle between the
+ship radius and the horizontal tangent. Label the dashed local horizon and the
+orbit separately.
+
+Use amber for the straight slant range and a sector labelled E between the
+local horizon and the line of sight. Place a teal arc labelled φ at the centre
+between the radii. Use the cargo ship and satellite icons with labels that
+leave both angles visible.

@@ -37,7 +37,7 @@ time you expect it. Keep the same log as the path grows.
 
    In Steps 1 and 2, the sensor is 15 m deep and the buoy is 20 m
    away horizontally. Step 3 puts both ends at 5 m depth, 10 m
-   apart inside a 20° optical cone. Find the contact from 10 s
+   apart with an optical beam half-angle of 20°. Find the contact from 10 s
    up to 14 s in Step 4. Step 5 adds a 3D view of the same exchange.
 
 Two clocks for one reading
@@ -133,8 +133,8 @@ Step 1. Time a single hop
 
 The sensor sits 15 m below the surface and the buoy is 20 m away
 horizontally. The sound travels along the diagonal, so the distance is
-25 m. At 1,500 m/s that takes about 16.7 ms. Should you expect the
-application to receive each 48-byte UDP datagram that quickly?
+25 m. At 1,500 m/s that takes about 16.7 ms. How much longer must
+the buoy wait for all 48 bytes of application data?
 
 :ned:`Step1AcousticLink` in ``MaritimeTutorial.ned`` connects two `StandardHost <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html>`__
 nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps) and
@@ -153,10 +153,15 @@ nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps
    **.wlan[0].radio.radioMediumModule = "acousticMedium"
    **.wlan[0].radio.receiver.analogModel.defaultSensitivity = -130dBm
 
-Read the buoy's packet count and mean delay from
-``$results/Step1/Step1-#0.sca``. Expect **3 packets** and a mean of
-**0.2055 s**. Only 16.7 ms of that delay comes from propagation. The
-modem spends about 188.8 ms sending the complete frame.
+The sensor hands 48 bytes to UDP. The headers from UDP down to the
+modem add :doc:`63 bytes </doc/src/users-guide/ch-maritime>`. Sending
+all 111 bytes at 10,000 bit/s takes 88.8 ms. Add the 100 ms preamble
+to get **188.8 ms of airtime**. The first and last bits each take
+16.7 ms to reach the buoy, so the last bit arrives 205.5 ms after
+transmission starts.
+
+Check the buoy's packet count and mean delay in
+``$results/Step1/Step1-#0.sca``. Expect **3 packets** and **0.2055 s**.
 
 .. code-block:: bash
 
@@ -185,18 +190,19 @@ modem spends about 188.8 ms sending the complete frame.
 
 .. admonition:: Will the packets arrive later or disappear?
 
-   1. Move the surface buoy 3 km away and compare the mean end-to-end delay:
+   1. Move the buoy 3 km horizontally from the sensor. Predict the
+      new delay before running the command.
 
       .. code-block:: shell
 
          ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/distant" \
            '--*.buoy.mobility.initialX=3000m'
 
-      **Expected result:** ``packetReceived:count = 3`` and
-      ``endToEndDelay:histogram`` mean jumps to ``2.1888 s`` (+1.983 s of
-      underwater acoustic propagation delay at 1500 m/s).
+      All three packets arrive. Sound now takes about 2 s to reach
+      the buoy. The frame still occupies 0.1888 s, giving a mean
+      delay of **2.1888 s**.
 
-   2. Keep the distance fixed and raise the minimum received power to ``-80 dBm``:
+   2. Keep that distance and raise the receiver threshold to −80 dBm.
 
       .. code-block:: shell
 
@@ -204,9 +210,10 @@ modem spends about 188.8 ms sending the complete frame.
            '--*.buoy.mobility.initialX=3000m' \
            '--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'
 
-      **Expected result:** ``packetReceived:count = 0`` because geometric
-      spreading and Thorp absorption push received power below ``-80 dBm``.
-      Use the :doc:`Interactive Maritime Physics Explorer <explorer>` to explore
+      Spreading and absorption leave too little power to meet the
+      new threshold. The buoy reports ``packetReceived:count = 0``.
+      If the delay command prints ``nan``, there were no arrivals
+      to average. Use the :doc:`physics explorer <explorer>` to see
       how distance changes transmission loss.
 
 ---
@@ -235,8 +242,10 @@ applications.
 - :ned:`MarineObservationSink` on ``shore`` counts each
   ``(sourceId, sequence)`` pair once.
 
-Check ``$results/Step2/Step2-#0.sca``. Each reading contains 10 bytes,
-so ``shore.app[0]`` should report ``unique = 3`` and ``uniquePayloadBytes = 30``.
+Check ``$results/Step2/Step2-#0.sca``. Each reading carries 10 bytes
+of temperature text, so ``shore.app[0]`` should report ``unique = 3``
+and ``uniquePayloadBytes = 30``. The payload counter excludes the
+observation header.
 
 Why did the first arrival at the buoy move from 1.2055 to
 **1.1935 s**? The observation has a 23-byte header and 10 bytes of
@@ -331,7 +340,7 @@ time-average power in watts by 18 s to obtain joules.
    * - Node
      - Light twice, sound once
      - Sound three times
-     - Saving
+     - Difference
    * - Sensor
      - 4.45408 J
      - 7.95096 J
@@ -355,6 +364,15 @@ For the hybrid run, replace two of those acoustic bursts with optical
 bursts that each last 0.000768 s at 2.5 W. The extra cost per optical
 burst is only (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. The idle cost now
 accounts for most of the sensor's energy.
+
+**Why does the buoy draw less than 2.70 J?** In the hybrid run its
+optical receiver stays in the busy state between and after optical
+receptions. INET charges 5 mW for that state in this configuration,
+compared with 50 mW for idle listening. Most of the buoy's apparent
+saving comes from that difference. In the :doc:`Chapter 3 control
+</doc/src/users-guide/at-sea>`, assigning 50 mW to both states raises
+the hybrid buoy's consumption to **2.73551 J**. The sensor still
+uses 4.45408 J.
 
 .. caution::
 
@@ -592,7 +610,7 @@ whether the application got the reading.
    * - **Step 2**
      - ``unique = 3`` (30 B)
      - 5 s spacing, 2 s max age
-     - ``expiredInQueue = 1`` catches a stalled gateway queue
+     - Record 1 expires at the buoy before its turn to leave.
    * - **Step 3**
      - 3 delivered, 4.45 J sensor
      - Acoustic-only (7.95 J sensor)
@@ -600,11 +618,11 @@ whether the application got the reading.
    * - **Step 4**
      - ``dtnAdmitted = 3``, ``unique = 3``
      - 8 s sink ``maxRecordAge``
-     - ``expiredAtDestination = 1`` (record 0 is 9.001 s old at 10 s contact)
+     - Record 0 is 9 s old at contact opening and 9.001 s old when shore rejects it.
    * - **Step 5**
      - Same selected scalars as Step 4
      - Live 3D OSG overlays
-     - The selected measurements agree with Step 4
+     - Compare the recorded deliveries and power even if the animation looks right.
 
 The automated check runs all five baselines, including the 3D configuration,
 and selected variations. Open another shell at the ARDORA root. Load OMNeT++,
@@ -624,10 +642,12 @@ and checker paths.
 What the missing reading taught us
 ----------------------------------
 
-Return to the blank cells in your log. In Step 2 the buoy received
-the second reading but never submitted it. In Step 4 the oldest reading
-could cross the surface link and still fail the age check at shore.
-Counting accepted readings at shore alone cannot tell these cases apart.
+Return to the two runs that each delivered only two useful readings.
+With the 2 s queue limit in Step 2, the buoy received the second
+reading but never submitted it. With the 8 s sink limit in Step 4,
+the oldest reading crossed the surface link and failed the age check
+at shore. The count alone cannot tell these cases apart. The first
+blank cell in each row tells you where to look.
 
 Now change the first row. Suppose the sensor has to learn the buoy's
 address over the water. Add a request and a reply before the first

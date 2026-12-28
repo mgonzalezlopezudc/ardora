@@ -10,10 +10,17 @@ A higher bit rate does not by itself determine which link delivers
 more useful data. Compare the same observations over the same time
 interval, including failed contacts, listening and retransmissions.
 
-During one pass a vehicle moves out of the optical beam and
-back in. It sends a 16-byte reading at 1, 4 and 7 s. The middle
-reading falls between the two alignment windows. Which readings
-would you expect to reach the logger on each link?
+A survey vehicle carries the transmitter. A fixed logger receives
+its readings. The vehicle moves sideways without turning, carrying
+the beam with it. It sends a 16-byte reading at 1, 4 and 7 s. Which
+readings would you expect to reach the logger on each link?
+
+Use the :doc:`beam geometry <optical>`. At 1 and 7 s the logger sits
+on the beam axis, 10 m ahead. At 4 s the vehicle has shifted 10 m
+sideways. The line to the logger now makes a 45° angle with the
+beam axis. That exceeds both the transmitter's 20° half-angle and
+the receiver's 20° field-of-view half-angle. Steering the transmitter
+alone would still leave the receiver looking the wrong way.
 
 .. figure:: maritime/survey-delivery.svg
    :width: 100%
@@ -25,8 +32,12 @@ would you expect to reach the logger on each link?
 Over all eight seconds of the :doc:`survey comparison
 </showcases/underwateroptical/doc/index>`, ``OpticalBearer`` delivers
 32 bytes, or 4 B/s. ``AcousticBearer`` delivers 48 bytes, or 6 B/s.
+Each run sends every reading through one interface. A missed optical
+reading stays lost. To study a transmitter that can choose a link for
+each reading, see the :doc:`Step 3 selector <at-sea>`.
+
 These rates depend on the track and the sampling times. If the
-instrument had stayed silent at 4 s, the two runs would have offered
+vehicle had stayed silent at 4 s, the two runs would have offered
 only the readings that both links delivered.
 
 Suppose a sensor spends 6 J over that interval and delivers three unique
@@ -55,4 +66,4 @@ contact times and bytes. Those observations do not establish joules per
 reading unless energy consumption is also recorded for both runs. Before
 claiming a deployment advantage, test alignment, water clarity and the
 cost of waiting for a vehicle. Next, inspect the provenance of channel
-inputs in :doc:`channel-models`.
+inputs in :doc:`Chapter 20 <channel-models>`.

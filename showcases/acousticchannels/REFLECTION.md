@@ -18,7 +18,7 @@ A bottom reflection added **104.559 ms**. Even with perfect reflection,
 the bottom route delivered only 50.7% of the direct route's signal power
 because sound travelled farther through the water.
 
-![Direct, surface and bottom paths drawn to scale](doc/reflection.png)
+![Direct, surface and bottom paths drawn to scale](doc/reflection.svg)
 
 *Figure 1. Three separate simulations.* The transmitter is 50 m below
 the surface and the receiver is 100 m below it. Their horizontal separation

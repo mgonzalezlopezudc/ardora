@@ -1,20 +1,21 @@
-Draw an editable SVG teaching diagram for Chapter 19 of the ARDORA book.
-Compare the two runs in showcases/underwateroptical/omnetpp.ini.
-Use a matrix with columns for application send times 1, 4 and 7 s and
-a totals column. Each reading is 16 bytes. In the Optical row show two
-teal discs with white ticks and an orange cross at 4 s. In the Acoustic
-row show three ticks. Highlight the 4 s column with a pale orange tint.
-Label totals 32 B and 48 B at right over the whole eight-second survey.
-Put the key under the rows. Do not infer the contact edges or label the
-send times as receive times. Check against the surveyor and logger app
-vectors for OpticalBearer and AcousticBearer, run zero.
+Draw an editable 840 × 295 SVG for the ARDORA user’s guide. Use the
+typography, rounded canvas, fine border and subtle card shadows from
+ais-tdma-slots.svg and acoustic-optical-scenario.svg. Keep the 24-unit
+side margins, pale vertical mm-canvas-bg gradient, Inter and Lato font
+stack, 16.5-unit bold navy title and 12.5-unit muted blue subtitle.
+Use live text, a descriptive title and description, and self-contained
+vector graphics. Check all labels at book width in a browser.
 
-Use a 720-unit-wide viewBox with a pale blue (#f3f8fc) rounded canvas,
-at least 24 units of margin and ample space between labels and marks.
-Use left-aligned bold navy (#103550) headings, Arial or a sans-serif
-fallback, 18–23 units for labels. Use deep blue (#2655a0) for a first
-stage, teal (#00746d) for success and burnt orange (#a54417) for a miss
-or deadline. Pair colours with labels, position or distinct shapes.
-Keep the geometry flat, without shadows, decorative textures or logos.
-Use live text, a descriptive title and desc, and no external fonts or
-images. Check text bounds in a browser and inspect at reading width.
+Title the diagram “Which survey readings reach the logger?”
+Set “The vehicle sends three 16-byte readings in each eight-second run. The columns show when each reading was sent.” as the subtitle.
+
+For Chapter 19 compare the two runs in showcases/underwateroptical/omnetpp.ini.
+Use a matrix on a white card with columns for application send times
+1, 4 and 7 s and a totals column. Each reading is 16 bytes. In the
+Optical row show two teal gradient discs with white ticks and an
+orange cross at 4 s. In the Acoustic row show three ticks. Highlight
+the 4 s column with a pale orange tint. Label totals 32 B and 48 B at
+right over the whole eight-second survey. Put the key under the rows.
+Do not infer the contact edges or label the send times as receive
+times. Check against the surveyor and logger app vectors for
+OpticalBearer and AcousticBearer, run zero.

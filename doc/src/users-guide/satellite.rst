@@ -12,7 +12,7 @@ account for the bulletin, grant, transmission and acknowledgment. Visibility
 alone does not establish that the ship can use the service or that the
 file reaches its final destination.
 
-The preceding :doc:`ch-vdes` chapter introduced the shared equipment
+:doc:`Chapter 10 <ch-vdes>` introduced the shared equipment
 and terrestrial grants. This chapter follows VDE-SAT through a pass and
 distinguishes the ship's schedule from the satellite's visible position.
 
@@ -30,7 +30,9 @@ How much of a pass can you use?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Stand facing the horizon. Rotate your gaze upwards until you see
-the satellite. That angle is its **elevation**. Straight overhead
+the satellite. That angle is its **elevation**. Here we measure
+elevation in degrees. On the :doc:`seabed cross-section <chart>`
+we used the same word for a height in metres. Straight overhead
 is the **zenith**, at 90°. A minimum elevation, sometimes called an
 elevation mask, excludes the low part of the sky where an obstruction
 on deck could block the path. Altitude measures height above Earth.
@@ -93,7 +95,15 @@ and once on departure. A circular orbit covers equal angles in
 equal times. The calculator uses the orbital angular speed relative to
 a fixed observer and a period of 5,792 s at this altitude. The ship sees about :math:`2\times15.84/360` of one
 orbit, or **510 s**. At 30° elevation, try the same calculation with a central
-angle of 7.68°.
+angle of 7.68°. To check the ranges on the plot, use the cosine
+rule on the same triangle, keeping all lengths in kilometres.
+
+.. math::
+
+   d_{\rm slant} = \sqrt{R^2+(R+h)^2-2R(R+h)\cos\phi}.
+
+At the 10° crossing the path is about 1,932 km. Overhead,
+:math:`\phi=0` and the path shrinks to the altitude, 600 km.
 
 If a complete transfer needs five minutes, how long after the
 10° crossing can it start? At most 210 s later. Every second spent
@@ -161,10 +171,48 @@ satellite service, the vessel must acquire a complete **satellite bulletin**. Th
   This order cannot resolve every simultaneous event. If terrestrial
   access and a satellite bulletin tie, their insertion order matters.
 
-Start in ``examples/vdes`` with ``VdeSatAccess`` for short messages. Use
-``VdeSatDataTransfer`` to follow a longer message split across assigned
-transmissions. In ``TerrestrialSatelliteSharing``, watch what happens when the
-two services share the frequency band on Pair C.
+How much of the wait is flight time?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Run ``VdeSatAccess`` and ``VdeSatDataTransfer`` in ``examples/vdes``.
+Both use the short trajectory in ``VdesSatelliteHarbor.ned``. The
+satellite starts 600 km overhead and moves just 20 km in 240 s.
+This keeps the flight time close to 2 ms while we study access.
+Use the constellation example below to study a change of pass.
+The network sets the ships' coordinates and omits the shore station.
+This explains the warnings about four unused position settings from
+the terrestrial network in ``[General]``.
+
+.. code-block:: bash
+
+   results=$(mktemp -d)
+   for cfg in VdeSatAccess VdeSatDataTransfer; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 \
+           --result-dir="$results/$cfg" > "$results/$cfg.log"
+       grep -F 'satApp]' "$results/$cfg.log"
+   done
+
+Follow the upload from ``ship[0]`` in each log. The first bulletin
+burst starts at 59.998 s. The ship has a complete bulletin at about
+62.392 s, when ``activeSatelliteId:vector`` on ``ship[0].satMac`` first
+shows 1. In both runs the ship submits its upload at 64 s.
+
+* **One byte.** The ship sends the short message at 76.8 s. The
+  satellite application receives it at 76.927 s. The ship learns
+  of success at 81.992 s.
+* **1,500 bytes.** The ship uses the same opportunity at 76.8 s to
+  request capacity. The satellite starts sending the grant at 81.598 s.
+  Look for ``fragment 0`` through ``fragment 20`` in the ship's MAC log.
+  The first starts at 94.4 s. The satellite application receives the
+  complete segment at 94.954 s and the ship learns of success at 101.192 s.
+
+The longer upload waits **30.4 s** before its first data fragment
+leaves. Only about 0.554 s separates that start from delivery. At
+106 s the satellite submits a separate downlink to ``ship[1]``. Keep
+it out of the upload timing. Neither run includes a shore station.
+
+In ``TerrestrialSatelliteSharing``, watch what happens when the two
+services share the frequency band on Pair C.
 
 ``IntegratedVdes`` runs all four services together. Repeat it with VDE
 application traffic disabled to see what the other services can send on their
@@ -192,7 +240,7 @@ you the length of the gap or whether an upload reached shore.
    :alt: Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules.
 
    The left panel recalls the terrestrial coverage and rate example from
-   :doc:`ch-vdes`. On the right, follow the vessel from one satellite to
+   :doc:`Chapter 10 <ch-vdes>`. On the right, follow the vessel from one satellite to
    the next. Visibility of the second satellite does not establish when
    its bulletin becomes active. Use the vector to measure that gap.
 
@@ -233,12 +281,12 @@ partial-band interference model also need independent calibration.
 
 The applications carried over these links still have to interpret the
 information and decide when it becomes obsolete. Continue with
-:doc:`maritime-services` to follow a warning and its cancellation across
+:doc:`Chapter 12 <maritime-services>` to follow a warning and its cancellation across
 two coast stations. To compare radio with an underwater link, continue
-with :doc:`water-column` and :doc:`ch-acoustic`. Sound at
+with :doc:`Chapter 13 <water-column>` and :doc:`Chapter 17 <ch-acoustic>`. Sound at
 1,500 m/s travels just **3 m** in the 2 ms a radio signal takes to reach
 a satellite 600 km overhead. For the buoy's choice of a surface link,
-see :doc:`ch-observations`.
+see :doc:`Chapter 37 <ch-observations>`.
 
 Exercises and sources
 ---------------------

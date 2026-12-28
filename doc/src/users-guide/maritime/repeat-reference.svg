@@ -1,27 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="259" viewBox="0 0 760 259" role="img" aria-labelledby="title">
-  <title id="title">A nine-second repeat is measured between frame starts</title>
-  <rect width="760" height="259" rx="14" fill="#f7fafc"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="17">
-    <text x="21" y="34" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">Announcement</text>
-    <text x="654" y="34" text-anchor="middle" font-size="17" fill="#007267" font-weight="bold">Repeat</text>
-    <text x="68" y="226" text-anchor="middle" font-size="16" fill="#466278" font-weight="bold">2.2 s</text>
-    <text x="139" y="226" text-anchor="middle" font-size="16" fill="#466278" font-weight="bold">3.3 s</text>
-    <text x="649" y="226" text-anchor="middle" font-size="16" fill="#466278" font-weight="bold">11.2 s</text>
-    <text x="720" y="226" text-anchor="middle" font-size="16" fill="#466278" font-weight="bold">12.3 s</text>
-    <rect x="68" y="116" width="71" height="44" rx="5" fill="#225f9a"/>
-    <text x="103.5" y="144.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Send</text>
-    <rect x="649" y="116" width="71" height="44" rx="5" fill="#007267"/>
-    <text x="684.5" y="144.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Again</text>
-    <path d="M68 163 L68 201" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M139 163 L139 201" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M649 163 L649 201" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M720 163 L720 201" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M68 107 L68 64" stroke="#225f9a" stroke-width="2"/>
-    <path d="M649 107 L649 64" stroke="#007267" stroke-width="2"/>
-    <path d="M68 72 L649 72" stroke="#007267" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#007267" transform="translate(649 72) rotate(0.00)"/>
-    <text x="370" y="60" text-anchor="middle" font-size="17" fill="#007267" font-weight="bold">9 s between starts</text>
-    <text x="416" y="144" text-anchor="middle" font-size="17" fill="#466278">Other traffic can use this gap</text>
-    <path d="M140 181 L648 181" stroke="#466278" stroke-width="2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="279" viewBox="0 0 840 279" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">When does the JANUS repeat begin?</title>
+<desc id="description">On the sender’s clock the announcement runs from 2.2 to 3.3 s. The repeat starts at 11.2 s and ends at 12.3 s. Other traffic can use the 7.9 s gap.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="277.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">When does the JANUS repeat begin?</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">Measure the 9 s interval from the first preamble. The first 1.1 s frame counts towards that interval.</text>
+<rect x="24" y="74" width="792" height="183" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)" />
+<path d="M69 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M145.78 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M697.2 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M773.98 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M69 108V146" fill="none" stroke="#204a91" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M697.2 108V146" fill="none" stroke="#00776f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M69 115H695" fill="none" stroke="#00776f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-teal)" />
+<text x="383.1" y="102" fill="#00776f" font-size="14" font-weight="700" text-anchor="middle">9 s between preamble starts</text>
+<rect x="69" y="151" width="76.78" height="37" rx="4" fill="url(#mm-accent-blue)" filter="url(#mm-shadow-sm)" />
+<text x="107.39" y="174" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Send</text>
+<rect x="697.2" y="151" width="76.78" height="37" rx="4" fill="url(#mm-accent-teal)" filter="url(#mm-shadow-sm)" />
+<text x="735.59" y="174" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Again</text>
+<text x="79" y="138" fill="#204a91" font-size="13" font-weight="700">Announcement</text>
+<text x="735.59" y="138" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">Repeat</text>
+<text x="421.49" y="161" fill="#4b6b82" font-size="13" text-anchor="middle">Other traffic can use the gap</text>
+<text x="421.49" y="186" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">7.9 s between frames</text>
+<path d="M145.78 204H697.2" fill="none" stroke="#4b6b82" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="69" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">2.2 s</text>
+<text x="145.78" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">3.3 s</text>
+<text x="697.2" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">11.2 s</text>
+<text x="773.98" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">12.3 s</text>
+<text x="421.49" y="239" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">Time at the sender</text>
 </svg>

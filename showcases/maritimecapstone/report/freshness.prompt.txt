@@ -1,0 +1,52 @@
+# When does another contact refresh the display?
+
+Recreate freshness.svg as a self-contained, editable SVG for the ARDORA
+book. Use the following drawing from commit a9c8a80a as the source for
+positions, labels and data.
+
+showcases/maritimecapstone/report/freshness.svg
+
+Use a 707.82 × 354.5 viewBox. Set the title at left to “When does another
+contact refresh the display?” and the reading cue below it to “The extra
+contact at 80 s can change which reading shore displays.”
+
+Move the drawing into its own group with translate(30 70). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Keep the original plot coordinates, series, tick marks, legends and clipping
+paths. Use live SVG text for the labels. Preserve the distinction between
+line styles and marker shapes at every scale.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+80  ·  90  ·  100  ·  110  ·  120  ·  Simulation time (s)  ·  0  ·  10  ·
+20  ·  30  ·  40  ·  50  ·  Age at shore (s)  ·  Single ground contact  ·
+Extra contact at 80 s
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for shore,
+satellite. Embed their vector paths locally. Keep icons clear of labels,
+line ends and tick marks.
+
+Position the symbols in their parent coordinates. ardora-shore at (649.114,
+12.6396), 33.7056 × 33.7056  ·  ardora-satellite at (609.51, 12.6396),
+33.7056 × 33.7056
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

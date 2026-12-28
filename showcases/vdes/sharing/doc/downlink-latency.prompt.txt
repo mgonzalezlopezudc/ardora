@@ -1,0 +1,45 @@
+# How long does the satellite wait for confirmation?
+
+Recreate downlink-latency.svg as a self-contained, editable SVG. Use an 840
+× 385 canvas. Set the title at left to “How long does the satellite wait for
+confirmation?” and the reading cue below it to “Ship 1 receives both pair-C
+transfers at the same time. The terrestrial grant delays confirmation by
+19.200 s.”
+
+Use the seed-set 1 debug traces from showcases/vdes/omnetpp.ini. Follow
+read_application_events and request_times in showcases/vdes/plot-
+performance.py. Subtract the matching sender submission from both times on
+every row.
+
+Draw horizontal bars on a common axis from 0 to 100 s with ticks every 20 s.
+Show the transfer at left. List delivery and sender outcome in two columns
+at right. Use the rows below, top to bottom.
+
+Pair A, Link ID 25 (SharedChannels-0). Delivery 87.992 s. Confirmed at
+96.261 s.
+
+Pair C, Link ID 28 (SharedChannels-1). Delivery 27.992 s. Confirmed at
+36.261 s.
+
+Pair C with grant, Link ID 28 (SharedChannelsWithAllocation-1). Delivery
+27.992 s. Confirmed at 55.461 s.
+
+Use a blue #2856a1 gradient bar ending in a circle for each confirmation.
+Mark complete delivery with a white-edged teal #00776f diamond. Use a rust
+#a7470b bar and a cross for an unsuccessful request. Omit delivery markers
+on those rows. A zero-duration request has just the cross at zero.
+
+Match doc/src/users-guide/maritime/ais-tdma-slots.svg and acoustic-optical-
+scenario.svg. Use a pale #fafdff to #ebf3f9 gradient, 14 px corners and a
+#c9dbe7 outline. Give white cards 9 px corners, a fine #cbdce6 stroke and
+the mm-shadow filter.
+
+Set live text in Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a 17 px bold #0c2d48 title
+and a 13 px #4b6b82 cue. Use #103550 for body text. Embed the ARDORA flat
+symbols from images/ardora/svg/flat in the upper right, in this order from
+left to right — satellite, cargo.
+
+Compare with showcases/vdes/sharing/doc/downlink-latency.png and inspect at
+reading width. Check every time, unit, symbol and label. Keep the plot
+editable with no raster layers or external references.

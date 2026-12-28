@@ -1,0 +1,48 @@
+# Will the bundle survive the wait?
+
+Recreate contact-windows.svg as a self-contained, editable SVG for the
+ARDORA book. Use the following drawing from commit a9c8a80a as the source
+for positions, labels and data.
+
+showcases/dtncollection/doc/figures/contact-windows.svg
+
+Use a 860 × 394 viewBox. Set the title at left to “Will the bundle survive
+the wait?” and the reading cue below it to “Compare each lifetime with the
+opening of the last hop.”
+
+Move the drawing into its own group with translate(30 82). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+First hop  ·  Last hop  ·  0 s  ·  5 s  ·  10 s  ·  15 s  ·  20 s  ·  25 s
+·  30 s  ·  Delivered  ·  Source  ·  Relay  ·  Expired  ·  Sink  ·  16 s
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for sensor,
+relay, shore. Embed their vector paths locally. Keep icons clear of labels,
+line ends and tick marks.
+
+Position the symbols in their parent coordinates. icon-sensor translate(137
+65) scale(0.75)  ·  icon-sensor translate(137 152) scale(0.75)  ·
+icon-relay translate(383 67) scale(0.6667)  ·  icon-relay translate(295 154)
+scale(0.6667)  ·  icon-shore translate(703 83) scale(0.9583)
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

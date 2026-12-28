@@ -75,10 +75,11 @@ The examples reuse harbor networks from ``examples/vdes``. Start in
 Reproduce the figures
 ---------------------
 
-From ``showcases/vdes``, record the seed-set 1 debug traces and regenerate the
-comparison plots with Python and Matplotlib. The performance charts extract
-application receipts and request outcomes from the logs, while the
-shared-acknowledgment timeline reconstructs exact RF transmission intervals.
+From ``showcases/vdes``, record the seed-set 1 debug traces and generate the
+PNG plots with Python and Matplotlib. Compare the receipt times and request
+outcomes with the SVG figures in the book. The shared-acknowledgment
+timeline also shows the exact RF transmission intervals. Each SVG has a
+matching ``.prompt.txt`` file with instructions for recreating the drawing.
 
 .. code-block:: sh
 

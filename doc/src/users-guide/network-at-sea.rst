@@ -42,8 +42,8 @@ send a radio message to shore.
 
 The buoy acts as a **gateway**. It receives a complete reading through
 one interface and sends it through another. We can put a probe between
-the two. If the buoy has the missing reading, we already know how much
-good a stronger underwater transmitter could do for that particular loss.
+the two. If the buoy received the reading intact, the underwater link
+did its job. Follow the reading through the buoy's queue and on to shore.
 
 What does each station know?
 ----------------------------
@@ -63,8 +63,8 @@ the next one is due.
 Suppose the ferry reports that it is moving north at 5 m/s. Thirty
 seconds later, the station projects it 150 m north. If the ferry turned
 east immediately after reporting and maintained its speed, it is now
-150 m east. The two positions are about 212 m apart. The example assumes an idealized instantaneous turn. The station needs
-a new observation to detect it.
+150 m east. The two positions are about 212 m apart. The example assumes
+an instantaneous turn. The station needs a new observation to detect it.
 
 The survey vehicle declares arrival
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -108,10 +108,9 @@ buoy to shore. The cable removes the need to wait for a satellite.
 The buoy still limits how often it forwards readings.
 
 The instrument samples at 1, 4 and 7 s. The buoy must leave at least
-5 s between submissions. In the first run it will forward a reading
-until it is 20 s old. In the second it discards a reading when its
-age reaches 2 s. In both runs the first reading reaches the buoy just
-after 1 s and leaves immediately.
+5 s between submissions. A reading expires 20 s after sampling in
+the first run and 2 s after sampling in the second. In both runs the
+first reading reaches the buoy just after 1 s and leaves immediately.
 
 **Predict the fate of the second reading.** Its two seconds run out
 at 6 s. Can it leave five seconds after the first? If the buoy discards
@@ -154,10 +153,9 @@ had expired. The third could go as soon as it arrived just after 7 s.
 The counters tell us where one reading was lost. Here the schedule
 tells us which one. To confirm its identity independently we would
 need a trace of individual readings with source and sequence numbers.
-The
-:doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>` gives
+The :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>` gives
 the commands for the two runs, called ``slow`` and ``queue``. In
-:doc:`ch-maritime` we will calculate the fraction of a second that
+:doc:`Chapter 4 <ch-maritime>` we will calculate the fraction of a second that
 made the difference.
 
 A ship that can hear the seabed
@@ -197,6 +195,7 @@ perfectly decoded packet can go to the wrong application port. The
 lets you test that explanation.
 
 Now return to the ferry. Its reported northward motion gave the coast
-station a prediction, but did not tell it which way the bow pointed.
-Draw a current flowing across its route. In :doc:`chart` we will
+station a prediction, but did not tell it which way the bow (the front
+of the ferry) pointed.
+Draw a current flowing across its route. In :doc:`Chapter 2 <chart>` we will
 work out what the coast station should plot even if every report arrives.

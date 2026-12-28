@@ -1,24 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" role="img" aria-labelledby="title">
-  <title id="title">The local request result comes before the receiving application</title>
-  <rect width="760" height="268" rx="14" fill="#f7fafc"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="17">
-    <text x="24" y="33" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">Shore application</text>
-    <text x="733" y="33" text-anchor="end" font-size="17" fill="#163653" font-weight="bold">Ship application</text>
-    <rect x="49" y="106" width="570" height="50" rx="5" fill="#225f9a"/>
-    <text x="334.0" y="137.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Wait for the reserved slot</text>
-    <rect x="619" y="106" width="85" height="50" rx="5" fill="#007267"/>
-    <text x="661.5" y="137.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Send</text>
-    <path d="M49 86 L49 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M619 86 L619 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <path d="M704 86 L704 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
-    <text x="48" y="72" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">121.000 s</text>
-    <text x="619" y="72" text-anchor="middle" font-size="17" fill="#007267" font-weight="bold">121.653333 s</text>
-    <text x="48" y="202" text-anchor="start" font-size="17" fill="#225f9a" font-weight="bold">Request 1</text>
-    <text x="590" y="202" text-anchor="end" font-size="17" fill="#007267" font-weight="bold">Local result</text>
-    <path d="M596 198 L619 160" stroke="#007267" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#007267" transform="translate(619 160) rotate(-58.82)"/>
-    <text x="737" y="246" text-anchor="end" font-size="17" fill="#163653" font-weight="bold">Ship decodes at 121.749171 s</text>
-    <path d="M709 219 L708 162" stroke="#466278" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(708 162) rotate(-91.01)"/>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="820" height="374" viewBox="0 0 820 374" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title id="title">The local request result comes before the receiving application</title>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="374" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">When does the ship receive the AIS request?</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">A local result can arrive while the shore station is still waiting for its slot.</text>
+<use href="#ardora-cargo" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#ardora-coaststation" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+<rect x="22" y="72" width="776" height="284" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <text x="24" y="33" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Shore application</text>
+    <text x="733" y="33" text-anchor="end" font-size="15" fill="#103550" font-weight="bold">Ship application</text>
+    <rect x="49" y="106" width="570" height="50" rx="5" fill="url(#mm-accent-blue)"/>
+    <text x="334.0" y="137.0" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Wait for the reserved slot</text>
+    <rect x="619" y="106" width="85" height="50" rx="5" fill="url(#mm-accent-teal)"/>
+    <text x="661.5" y="137.0" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Send</text>
+    <path d="M49 86 L49 176" stroke="#4b6b82" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M619 86 L619 176" stroke="#4b6b82" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M704 86 L704 176" stroke="#4b6b82" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="48" y="72" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">121.000 s</text>
+    <text x="619" y="72" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">121.653333 s</text>
+    <text x="48" y="202" text-anchor="start" font-size="15" fill="#2856a1" font-weight="bold">Request 1</text>
+    <text x="590" y="202" text-anchor="end" font-size="15" fill="#00776f" font-weight="bold">Local result</text>
+    <path d="M596 198 L619 160" stroke="#00776f" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#00776f" transform="translate(619 160) rotate(-58.82)"/>
+    <text x="737" y="246" text-anchor="end" font-size="15" fill="#103550" font-weight="bold">Ship decodes at 121.749171 s</text>
+    <path d="M709 219 L708 162" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(708 162) rotate(-91.01)"/>
   </g>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

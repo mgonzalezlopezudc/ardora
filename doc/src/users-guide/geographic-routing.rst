@@ -37,7 +37,9 @@ For estimated relay position :math:`\hat{\mathbf{p}}` and pipe radius
 
    \| (\hat{\mathbf{p}}-\mathbf{s}) \times \mathbf{u} \| \leq W.
 
-For a vertical pipe, this becomes horizontal distance from its axis. A relay
+The length of this cross product gives the perpendicular distance
+because the axis vector has length one.
+For a vertical pipe, the test reduces to horizontal distance from its axis. A relay
 20 m off the axis is inside a 25 m pipe. An estimate of 25 m is on the
 boundary and 25.001 m is outside. The relay has not moved. A
 millimetre boundary check verifies a rule, not millimetre positioning
@@ -107,12 +109,28 @@ In ``showcases/underwaterrouting`` use a release build and run the following.
        ardora --release -u Cmdenv -c "$config" -r 0 --result-dir="$results" || exit 1
    done
    python3 summarize.py --estimate-bias "$results"
+   grep -E 'relayA.app\[0\] (outOfRange|relaySubmitted) ' "$results"/Vbf*Estimate*.sca
 
-The VBF edge estimate delivers all three readings. The outside estimate
-rejects all three despite the unchanged acoustic geometry. With DBR, the
-200 m estimated depth gives no upward progress and all three are rejected.
-Check the relay's received count, its position input and its forwarding
-counter before diagnosing an acoustic reception failure. See the :doc:`routing experiment
+Read the mean delay alongside the delivery count. The radio stays
+20 m off the axis at 100 m depth throughout.
+
+* **DBR.** Raising the estimated depth from 100 to 130 m reduces
+  upward progress by 30 m. That adds one round trip to the
+  :doc:`holding time <relay-timing>`. The mean delay rises from
+  0.556 to 0.756 s. At 200 m the relay sees no progress and
+  forwards nothing.
+* **VBF.** Moving the estimated offset from 20 to 25 m increases
+  mean delay from 0.813 to 0.858 s. All three readings still arrive.
+  The relay gives positions nearer the axis a shorter wait. Moving
+  the estimate to 25.001 m takes it outside the pipe. Now the relay
+  rejects all three.
+
+In the last run, ``outOfRange`` rises from zero to three while
+``relaySubmitted`` falls from three to zero. The relay decoded each
+packet well enough to test its coordinates. The same counter can also
+flag an estimated hop longer than 150 m. Here the estimated hop is
+only about 103 m, so the pipe test explains the rejection.
+See the :doc:`routing experiment
 </showcases/underwaterrouting/doc/index>` for the full control set.
 
 Exercises and sources
@@ -124,11 +142,11 @@ Exercises and sources
 2. Move the estimated position along the pipe without changing its
    perpendicular offset. The pipe-distance test is unchanged, though
    other hop or progress checks may change.
-3. Run the two VBF estimate controls and inspect unique sink deliveries.
-   Compare them with relay receptions to distinguish position rejection
-   from loss on the incoming link.
+3. Use the 100 m depth difference and 25.001 m estimated offset to
+   check the hop length. The result is about **103.08 m**. The physical
+   offset remains 20 m, so the actual path is still **101.98 m**.
 
 The :doc:`routing experiment </showcases/underwaterrouting/doc/index>`
 describes the modeled algorithms and fixtures. Position estimates and their
-availability are developed in :doc:`ch-underwater`. Continue with
-:doc:`reliability` to account for retries and their cost.
+availability are developed in :doc:`Chapter 29 <ch-underwater>`. Continue with
+:doc:`Chapter 28 <reliability>` to account for retries and their cost.

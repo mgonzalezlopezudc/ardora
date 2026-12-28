@@ -1512,6 +1512,17 @@ article[role="main"] a.image-reference[aria-haspopup="dialog"] img {
   cursor: zoom-in;
 }
 
+@media screen and (max-width: 40em) {
+  article[role="main"] figure a.image-reference[aria-haspopup="dialog"]::after {
+    content: "Tap a detail to zoom";
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+  }
+}
+
 article[role="main"] figure img[src$=".svg"]:not(.only-dark),
 .ardora-viewer img[src$=".svg"]:not([src$="-dark.svg"]) {
   background: #fff;
@@ -1611,59 +1622,6 @@ article[role="main"] video {
   margin-inline: auto;
 }
 
-
-/* Interactive Maritime Physics Explorer — Theme & Dark-Mode Adaptation */
-article[role="main"] .mpe-panel {
-  border-color: var(--color-background-border);
-  background: var(--color-background-secondary);
-  border-radius: 0.65rem;
-  padding: 0.95rem 1.05rem;
-}
-
-article[role="main"] .mpe-card {
-  border-color: var(--color-background-border);
-  background: var(--color-background-primary);
-}
-
-article[role="main"] .mpe-control input[type="range"] {
-  accent-color: var(--color-brand-primary);
-}
-
-article[role="main"] .mpe-val {
-  font-family: var(--font-stack--monospace);
-  color: var(--color-brand-primary);
-}
-
-article[role="main"] .mpe-card-value {
-  font-family: var(--font-stack--monospace);
-}
-
-article[role="main"] .mpe-ini-head {
-  border-top-color: var(--color-background-border);
-}
-
-article[role="main"] .mpe-ini-head button {
-  border-color: var(--color-brand-primary);
-  background: var(--color-inline-code-background);
-  color: var(--color-brand-primary);
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-article[role="main"] .mpe-ini-head button:hover {
-  background: var(--color-brand-primary);
-  color: var(--color-background-primary);
-}
-
-@media not print {
-  html body[data-theme="dark"] article[role="main"] .mpe-badge-ok { color: #34D399; }
-  html body[data-theme="dark"] article[role="main"] .mpe-badge-warn { color: #FBBF24; }
-  html body[data-theme="dark"] article[role="main"] .mpe-badge-bad { color: #F87171; }
-  @media (prefers-color-scheme: dark) {
-    html body:not([data-theme="light"]) article[role="main"] .mpe-badge-ok { color: #34D399; }
-    html body:not([data-theme="light"]) article[role="main"] .mpe-badge-warn { color: #FBBF24; }
-    html body:not([data-theme="light"]) article[role="main"] .mpe-badge-bad { color: #F87171; }
-  }
-}
 
 /* Bottom Previous / Next Navigation (preserved ARDORA/Furo style, refined) */
 footer {

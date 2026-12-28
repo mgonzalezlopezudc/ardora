@@ -216,4 +216,4 @@ a lost delivery would give the wrong explanation for the missing
 second reading.
 
 What if both a radio link and a scheduled route can meet the deadline?
-In :doc:`selection` we have to decide which one to use.
+In :doc:`Chapter 42 <selection>` we have to decide which one to use.

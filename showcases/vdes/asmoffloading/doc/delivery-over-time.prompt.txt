@@ -1,0 +1,41 @@
+# When does shore hear from each ship?
+
+Create an 840 × 422 native SVG comparing cumulative first deliveries
+to shore from the same twelve ships in showcases/vdes. Run AsmOffloading
+0 and 1 in debug mode with the default seed set 1 and full 190 s horizon.
+Use the same event selection as plot-performance.py. In run 0 keep only
+shore.aisApp receipt of Message 8. In run 1 keep only shore.asmApp receipt
+of Message 2. For each run retain just the first receipt per MMSI with
+payload 484152424f52. Ignore receipts at other vessels. Use these measured
+times without rounding to whole slots.
+
+ASM Message 2 in seconds
+
+132.372519103644, 132.399174734505, 132.425837967354, 132.452506150618, 132.5325145703, 132.585845675205, 132.639171300687, 132.692504002769, 132.799183494305, 133.14585702343
+
+AIS Message 8 in seconds
+
+132.390841401172, 132.417504634021, 132.444276983951, 132.524181236967, 132.577616508538, 132.630854725691, 132.657504634021, 132.684170669436, 132.737523690097
+
+Put matching cargo and coast station icons in the upper right. Draw
+a white chart card from (22, 76) to (818, 402). Place the legend above
+the plotting area. Plot 132 to 134 seconds in increments of 0.25 s
+along x = 82 + 310(t − 132). Mark the number of ships along y = 350 − 18n
+from 0 to 12 in steps of two. Draw a step up at the exact instant of each
+first receipt. For ASM use solid #00776f and small circular markers. For
+AIS use dashed #2856a1 and square markers. Include the horizontal tails
+and attach labelled counts at the right edge, 10 of 12 and 9 of 12.
+
+Use ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime as the visual references. Give the canvas
+a light #fafdff to #ebf3f9 gradient, 14 px corners and a #c9dbe7 outline.
+Use white 8 px radius panels, the reference mm-shadow and a pale grid.
+Keep the title bold at 17 px in #0c2d48 and labels at 12–14 px in #103550
+or #4b6b82. Use live text and the following font stack.
+
+Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif
+
+Embed the ARDORA flat icons locally using doc/embed_icons.py. Check the
+SVG as an image at full size and book width. Distinguish the series by
+line style and colour. Check all labels against the data and keep them
+clear of the curves and icons.

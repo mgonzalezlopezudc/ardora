@@ -1,0 +1,13 @@
+Create arrival.svg as a standalone SVG for the ARDORA book. Title it “One
+acoustic frame at the sensor and buoy”. Match the typography, colours and
+spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text. Embed the ARDORA
+flat icons with doc/embed_icons.py.
+
+Place two horizontal time bars on a white card with a subtle shadow. Label the
+sensor and buoy with their icons. Use blue for the 100 ms preamble and teal
+for the 888 bits lasting 88.8 ms. Mark all three boundaries above the sensor
+at 0, 100 and 188.8 ms and below the buoy at 16.7, 116.7 and 205.5 ms. Shift
+the lower bar by 16.7 ms on the same scale. Connect matching boundaries with
+fine dashed slants and label the travel time in water.

@@ -1,0 +1,20 @@
+Create geometry-delivery.svg as a standalone SVG for the ARDORA book. Title it
+“Shore delivery from the same 100 Class A vessels”. Match the typography,
+colours and spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg.
+Use an 840-unit canvas with a rounded pale blue gradient, a thin border, a
+bold navy title and a short subtitle. Keep all labels as live SVG text. Embed
+the ARDORA flat icons with doc/embed_icons.py.
+
+Create two white cards with blue and teal heading strips, one for delivery of
+all position reports and one for delivery among reports with a same-channel
+overlap. Restrict both panels to the same 100 Class A vessels. Plot the 30
+geometry values in comparison-results.csv, using the order in
+plot-comparisons.py. Each panel shows 101 compact, 501 compact and 501
+separated on the horizontal axis, with delivery on a common 0 to 60% vertical
+scale.
+
+Use the same key as load-and-freshness.svg for seeds 0 through 4. Join only
+values with the same seed. Separate the five dots horizontally inside each
+layout, keep the exact vertical values and store six decimal places in their
+titles. Below each panel list the arithmetic mean for each layout over the
+five seeds to one decimal place. Include the cargo ship icon.

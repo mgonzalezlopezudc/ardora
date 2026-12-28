@@ -1,0 +1,23 @@
+# Power at an aligned optical receiver
+
+Build optical.html for Chapter 18 and the maritime explorer using
+native HTML and updateOptical in doc/_static/instruments.js. Retain the
+control IDs, bounds and steps. Label the range (10 m), extinction
+coefficient (0.10 per metre), beam half-angle (20 degrees), aperture
+area (0.010 square metres), emitted power (1 W) and sensitivity (10 µW).
+
+Use blue rails for Beer–Lambert attenuation and total link gain. Use teal
+for received power, signed margin and link status. Show status in words
+as well as colour. Check the near-field exclusion below 5 m or whenever
+aperture radius divided by distance exceeds 0.01. At 10 m the sensitivity
+test changes between 0.32 and 0.34 per metre. Retain the alignment and
+geometry caveats, the tutorial reference and both INI controls.
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg with the
+shared rules in doc/_static/instruments.css. Keep the light canvas in
+both book themes. Use the #fafdff to #ebf3f9 vertical gradient, 14 px
+rounded corners and #c9dbe7 outline. Set the title in bold #0c2d48 at
+16.5 px with the Inter, Lato, Noto Sans and system sans-serif stack.
+Use white panels with 8 px corners, #d0e1ec borders, a soft navy shadow
+and the reference accent gradients. Wrap controls without losing labels
+or units. Check keyboard operation and legibility at 390 px and book width.

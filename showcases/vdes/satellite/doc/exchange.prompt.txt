@@ -1,0 +1,44 @@
+# Which way does each satellite message travel?
+
+Recreate exchange.svg as a self-contained, editable SVG for the ARDORA book.
+Use the following drawing from commit a9c8a80a as the source for positions,
+labels and data.
+
+showcases/vdes/satellite/doc/exchange.svg
+
+Use a 860 × 432 viewBox. Set the title at left to “Which way does each
+satellite message travel?” and the reading cue below it to “Start with the
+bulletin, then follow the upload from ship 0 and the download to ship 1.”
+
+Move the drawing into its own group with translate(30 82). Remove the old
+outer background and any title repeated by the new heading. Keep the
+original panel structure visible against the light canvas. Preserve the
+original axes, units, timing, data points, path directions and reading order
+where present.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+Satellite  ·  Ship 0  ·  Bulletin on pair A  ·  Discovery  ·  1,500-byte
+upload  ·  Delivered at 94.954 s  ·  Ship 1  ·  2,200-byte download  ·
+Delivered at 207.192 s
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for
+satellite, cargo. Embed their vector paths locally. Keep icons clear of
+labels, line ends and tick marks.
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

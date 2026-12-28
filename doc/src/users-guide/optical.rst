@@ -13,10 +13,9 @@ and geometry separately before choosing a sensitivity threshold.
 Point an underwater optical link
 --------------------------------
 
-Underwater optical communication uses light rather than sound. Its higher
-data rates can be useful over short distances, but absorption, scattering
-and the alignment of the transmitter and receiver constrain the link.
-Scattering redirects light. Absorption removes energy from the beam.
+A narrow beam concentrates the light on a small area. Scattering
+redirects some of that light out of the beam. Absorption transfers
+energy to the water. Either process reduces the direct signal.
 
 A fast optical transmitter can finish a transfer before a vehicle moves
 out of view. But spending energy on a burst that misses the receiver
@@ -110,15 +109,18 @@ extinction. Which of the following links clears a 10 µW threshold?
 * At 0.34 m⁻¹ multiply by :math:`e^{-3.4}` to get **8.81 µW**.
 
 A change of less than 1 dB takes the second signal below threshold.
-In the separate shore network in :doc:`Lab 1
-</tutorials/maritime/doc/labs>`, two readings use light and one
-uses sound. Raise extinction from 0.32 to 0.34 m⁻¹. Which reading
-should still reach shore?
+Step 3 starts at **0.10 m⁻¹**. In :doc:`Lab 1
+</tutorials/maritime/doc/labs>`, run the same network with each
+of the two higher values. The controller chooses light at 1 and 4 s
+and sound at 7 s in both runs. At 0.34 m⁻¹ only the **7 s reading**
+reaches shore. The controller selects the lower estimated energy
+cost while the optical window is open. Losing an optical packet
+does not trigger an acoustic retry.
 
 Test the two extinction coefficients with the receiver on the beam
-axis. Keep the 20° half angle fixed. Then reduce that angle and ask
-what would happen if the vehicle turned away. This calculation assumes
-alignment throughout.
+axis. Keep the 20° half-angle fixed, then reduce it. The calculator
+assumes perfect alignment, so the narrower beam raises received
+power. It also leaves less room for a pointing error.
 
 .. raw:: html
    :file: ../instruments/optical.html
@@ -129,10 +131,15 @@ Optical links in ARDORA
 :ned:`OpticalPathLoss` models the direct beam we used to calculate
 the power at the 10 m receiver. It also accounts for
 the projected area when the receiver tilts. Outside the permitted
-far field the model rejects the geometry. A zero there tells you
-the calculation is out of range, even if a real receiver at close
-quarters could detect light. For an optical link alone, run ``Survey``
-in ``examples/underwateroptical``. To compare delivered bytes, try
+far field the model rejects the geometry. Try 5 m with the default
+aperture. The distance meets the 5 m minimum, but the aperture
+radius of 5.64 cm exceeds 1% of the range. The zero gain here
+marks a limit of the calculation.
+
+In ``examples/underwateroptical``, compare ``Aligned`` with
+``Misaligned``. The logger turns from 180° to 0° while the range
+stays at 10 m. Its aperture now faces away from the source.
+In ``Survey`` the transmitter moves instead. To compare delivered bytes, try
 ``OpticalBearer`` and ``AcousticBearer`` in ``showcases/underwateroptical``.
 An energy comparison also needs power consumption over the observation
 interval for each bearer.
@@ -142,8 +149,9 @@ interval for each bearer.
    :alt: Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup.
 
    Qtenv shows ``OpticalBearer`` in ``showcases/underwateroptical``.
-   Attach acoustic and optical interfaces to separate radio media. Check
-   the routing table to see which link carried the UDP packet.
+   The destination ``logger%wlan0`` selects the optical subnet.
+   Check the MAC transmission counts on both interfaces to verify
+   which one carried the packets.
 
 
 Check your calculation
@@ -155,4 +163,4 @@ about 0.368 and 0.135. This excludes aperture and pointing losses.
 At fixed range rotate transmitter and receiver independently in the
 optical example. A receiver inside the beam can still point away from
 it. A direct-path model does not predict light recovered after scattering.
-Compare the resulting contact with sound in :doc:`hybrid`.
+Compare the resulting contact with sound in :doc:`Chapter 19 <hybrid>`.

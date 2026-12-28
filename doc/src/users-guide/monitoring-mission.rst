@@ -171,6 +171,28 @@ state times in the :doc:`two-source showcase
 difference to transmission. The accounts exclude propulsion and the
 shore link.
 
+**Check the buoy separately.** Its hybrid total is below the 5.10 J
+that two idle receivers would draw in 34 s at 0.05 W and 0.10 W.
+As in :doc:`Chapter 3 <at-sea>`, the optical receiver draws only 5 mW in the
+busy state. From the same shell, repeat both runs with a 50 mW
+draw for both busy and idle time. Save these results separately.
+
+.. code-block:: bash
+
+   for c in AcousticOnlyDtnPass HybridDtnPass; do
+       echo "$c"
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs/$c-matched" \
+           '--*.buoy.wlan[0].radio.energyConsumer.receiverBusyPowerConsumption=50mW' || break
+       awk '$1=="scalar" && $3=="powerConsumption:timeavg" &&
+            $2 ~ /energyStorage$/ {print $2,34*$4,"J"}' "$runs/$c-matched"/*.sca
+       grep 'shore.app\[1\] unique ' "$runs/$c-matched"/*.sca
+   done
+
+The hybrid buoy now uses **5.28 J**, close to the acoustic control's
+**5.38 J**. The sensor and vehicle totals stay the same, and shore
+still receives all eight readings. The choice of link for the fixed
+sensor therefore holds even when the buoy saves very little.
+
 **Choose the hybrid design for this trial.** Only it meets the fixed
 instrument's energy target. Both deliver four readings per source.
 The time saved underwater becomes extra waiting at the buoy, so
@@ -195,11 +217,11 @@ A failed optical attempt before fallback could cost still more.
 
 Before taking the design to sea, measure optical availability along
 the actual track, radio power in each state and the distribution of
-contact times. Use :doc:`measured-links` to match each observation
+contact times. Use :doc:`Chapter 47 <measured-links>` to match each observation
 to a model quantity. Then repeat the comparison across visits using
 the same tracks and contacts for both designs.
 
-Return to the first question in :doc:`network-at-sea`. What did the
+Return to the first question in :doc:`Chapter 1 <network-at-sea>`. What did the
 operator know, and when? You can now answer with the history of a
 particular reading, identify the part of its journey that used the
 battery and explain which change could get it to shore sooner.

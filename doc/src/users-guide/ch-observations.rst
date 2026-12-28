@@ -24,9 +24,8 @@ from sensor to laboratory hides them all.
    :alt: Underwater sources send readings to a surface gateway with a link to shore.
 
    The charted coastal observatory in Qtenv (``showcases/maritimegateway``).
-   Always inspect the buoy's receiving interface and its surface-facing gateway
-   application separately: a queued record can sit inside the buoy while both
-   radios look completely idle.
+   Inspect the receiving interface and the gateway application separately.
+   A record can wait inside the buoy while both interfaces are idle.
 
 Where the packet ends
 ---------------------
@@ -59,9 +58,12 @@ at 1 s, each reading takes 0.1935 s to reach the buoy and the first
 leaves at 1.1935 s. The next sample is taken at 4 s and expires at
 6 s. The next transmission opportunity is at 6.1935 s, when that
 sample would already be 2.1935 s old. Even an infinite buffer would
-lose this reading. In
-:doc:`Step 2 </tutorials/maritime/doc/index>`, check whether discarding
-it also costs the next reading its turn.
+lose this reading. When can the third one leave?
+
+In :doc:`Step 2 </tutorials/maritime/doc/index>` the gateway measures
+the five-second spacing from its last **submission**. Removing an
+expired reading consumes no turn. When the third reading arrives
+at 7.1935 s, the gateway can send it immediately.
 
 An observation network in ARDORA
 --------------------------------
@@ -75,7 +77,8 @@ Size and pace the gateway queue
 -------------------------------
 
 Whenever an observation crosses from one link technology to another, check its
-**wire-size budget**. The version 1 observation header occupies **23 bytes**:
+**wire-size budget**. The version 1 observation header occupies **23 bytes**
+on each of these paths.
 
 * On a 256-byte IPv4 path, subtracting 20 bytes (IPv4) and 8 bytes (UDP) leaves
   **205 bytes** of application payload after the 23-byte observation header.
@@ -137,10 +140,11 @@ A Coruña — Finish the temperature log
 --------------------------------------
 
 Return to the single-instrument run. E4CO takes its sample at 286 s.
-We accounted for 39 ms of propagation in :doc:`acoustic-loss`.
-At 1,000 bit/s the remaining 832 bits and a 100 ms preamble occupy
-932 ms. The ship can submit the reading at 286.971 s. When should
-the laboratory expect to see it?
+We accounted for 39 ms of propagation in :doc:`the acoustic link budget <acoustic-loss>`.
+The 92-byte frame and 96-bit physical header total 832 bits.
+At 1,000 bit/s, sending them takes 832 ms. Add the 100 ms preamble
+and the ship finishes receiving at 286.971 s. It can now submit the
+reading for radio transmission. When should the laboratory expect it?
 
 .. video:: /showcases/underwater/coruna/doc/coruna-telemetry.mp4
    :width: 100%
@@ -158,9 +162,13 @@ sample about 26 ms later. Add the four intervals on the same clock.
 At **0:44** the ship is farther away. The next reading still
 arrives in only 1.333 s. Which interval shrank? Compare the
 :doc:`five records </showcases/underwater/coruna/doc/index>`.
+Sound travel grows from 39 to 264 ms, but the wait for a radio
+slot falls from 7.002 s to just 111 ms.
+
 At **1:06** look for a successful radio exchange with no delivery
-to the laboratory. Check the destination port before adjusting
-transmit power.
+to the laboratory. The bridge sends to UDP port 3001 while the
+application listens on 3000. No increase in transmit power can
+change the destination port.
 
 Chart © Instituto Hidrográfico de la Marina. Noncommercial use only.
 Unsuitable for navigation.
@@ -189,7 +197,7 @@ successful cases tell you little about how long a record waited.
 For a separate admission exercise, give the store 100 free bytes and
 one free record slot. A payload of 90 bytes needs 113 with the observation
 header. The byte limit wins. Reducing the payload to 77 bytes removes
-that particular obstacle. In :doc:`representation` we ask which pieces
+that particular obstacle. In :doc:`Chapter 38 <representation>` we ask which pieces
 of information those extra bytes must preserve.
 
 Follow the reading beyond the gateway

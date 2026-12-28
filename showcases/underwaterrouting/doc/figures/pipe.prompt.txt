@@ -1,0 +1,52 @@
+# One relay, three position estimates
+
+Recreate pipe.svg as a self-contained, editable SVG for the ARDORA book. Use
+the following drawing from commit a9c8a80a as the source for positions,
+labels and data.
+
+showcases/underwaterrouting/doc/figures/pipe.svg
+
+Use a 820 × 460 viewBox. Set the title at left to “One relay, three position
+estimates” and the reading cue below it to “A relay at 25 m qualifies. The
+gap beyond 25 m is exaggerated to show a miss of just 1 mm.”
+
+Move the drawing into its own group with translate(30 80). Remove the old
+outer background and any title repeated by the new heading. Place the
+content on white rounded cards with a fine #cbdce6 stroke and the subtle
+mm-shadow filter. Preserve the original axes, units, timing, data points,
+path directions and reading order where present.
+
+The relay stays fixed. Preserve the two views and the inclusive 25 m
+boundary. Move the rejection cross to just beyond the boundary and
+explicitly flag the exaggerated gap for 25.001 m.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+Where the radio is  ·  Where the relay thinks it is  ·  Sink · 20 m  ·
+Source · 200 m  ·  Relay A  ·  100 m  ·  20 m  ·  25 m  ·  Estimated
+distance from the axis  ·  25.001 m  ·  Forward  ·  Reject  ·  Pipe boundary
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for buoy,
+sensor, relay. Embed their vector paths locally. Keep icons clear of labels,
+line ends and tick marks.
+
+Position the symbols in their parent coordinates. ardora-buoy at (152, 40),
+46 × 46  ·  ardora-sensor at (153.5, 276.5), 43 × 43  ·  ardora-relay at
+(88.5, 145.5), 45 × 45
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

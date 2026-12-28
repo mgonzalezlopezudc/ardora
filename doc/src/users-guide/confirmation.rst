@@ -100,8 +100,10 @@ the ship receives five radio confirmations both with the correct port
 and with an unbound port. Check ``Telemetry`` and ``UnboundPort``.
 The laboratory records five and zero deliveries respectively.
 A confirmation from the coast radio cannot certify an application
-event beyond that radio. Name the node that would have to generate
-an acknowledgement to settle the laboratory question.
+event beyond that radio. To confirm acceptance, the laboratory
+application itself could return the source ID and sequence number
+after it accepts each reading. Even then, a missing reply could
+mean that the return path failed.
 
 Part VI practical work — Account for every reading
 --------------------------------------------------
@@ -126,5 +128,5 @@ unobserved cells blank. Three particularly useful controls are available.
 
 For each failure propose one measurement that would disprove your
 explanation. If a counter cannot change under the failure you suspect,
-it cannot be your only test. In :doc:`fidelity` we use that principle
+it cannot be your only test. In :doc:`Chapter 45 <fidelity>` we use that principle
 to choose the simplest model capable of answering a question.

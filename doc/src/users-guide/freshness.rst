@@ -154,10 +154,13 @@ Recalculate the two displays
 
 Use the rounded log above. The coloured spans show when the latest
 reading meets the age limit. Start at 10 s and reduce the limit to
-7 s. On the cable the first sample is exactly seven seconds old at
-receipt. It counts as timely but adds no display time. The later samples
-still contribute. Raise the limit to 36 s to see the effect of the
-end of the watch. Neither path earns credit before its first receipt.
+7 s. In the rounded log the first cable sample is exactly seven
+seconds old at receipt. It counts as timely but adds no display time.
+The next two intervals overlap, giving **9 s** of continuous service
+from 9 to 18 s. On the radio path only the last sample qualifies,
+from 17.306 to 18 s, or **0.694 s**. Raise the limit to 36 s.
+Neither path earns credit before its first receipt or after the
+watch ends.
 
 .. raw:: html
    :file: ../instruments/freshness.html
@@ -202,17 +205,19 @@ salinity display, count the seconds without a usable reading.
 For a final experiment, try the :doc:`two-source capstone
 </showcases/maritimecapstone/doc/index>`. Before comparing total
 deliveries, separate the fixed sensor's records from the vehicle's.
-Would a faster optical transfer help both senders? Look at the
-listening energy of the vehicle as well as the receipts ashore.
+Would a faster optical transfer help both senders? The vehicle
+still sends by sound, but it overhears fewer transmissions from
+the fixed sensor. Compare its listening energy as well as the
+receipts ashore in :doc:`Chapter 49 <monitoring-mission>`.
 The :doc:`researcher’s guide </doc/src/researchers-guide/index>`
 shows how to test whether a difference survives another set of runs.
 
 
-A display can also be fresh and incomplete. In :doc:`representation`
+A display can also be fresh and incomplete. In :doc:`Chapter 38 <representation>`
 the threshold policy omitted three values on purpose. If the task is
 to reconstruct the entire temperature curve, report the fraction of
 samples represented and the reconstruction error as well as age.
 
 We have used the receiver's log throughout this chapter. Could the
 sender reconstruct the same history from acknowledgements alone?
-Test that assumption in :doc:`confirmation`.
+Test that assumption in :doc:`Chapter 44 <confirmation>`.

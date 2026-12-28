@@ -1,0 +1,13 @@
+Create margin.svg as a standalone SVG for the ARDORA book. Title it “How much
+power remains above the receiver limit?” Match the typography, colours and
+spacing in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an
+840-unit canvas with a rounded pale blue gradient, a thin border, a bold navy
+title and a short subtitle. Keep all labels as live SVG text.
+
+Use a white chart card. Plot received power from −57 to −45 dBm in 2 dB steps.
+A dashed vertical rule at −55 dBm is the hypothetical receiver requirement.
+Tint the area above the limit pale teal. Draw a bar from the rule to each
+level, ending in a dot. The direct ray gives −46.64 dBm (+8.36 dB), reflection
+gives −51.60 dBm (+3.40 dB) and another 4 dB of cable loss gives −55.60 dBm
+(−0.60 dB). Distinguish the two teal surpluses from the amber deficit and
+identify the last row as illustrative.

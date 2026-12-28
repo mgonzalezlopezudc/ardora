@@ -1,0 +1,48 @@
+# Tracing a packet drop from the physical layer up
+
+Recreate debug-funnel.svg as a self-contained, editable SVG for the ARDORA
+book. Use the following drawing from commit a9c8a80a as the source for
+positions, labels and data.
+
+tutorials/maritime/doc/debug-funnel.svg
+
+Keep the complete 840 × 486 layout, text and illustration. Remove repeated
+definitions so each identifier occurs once. Preserve all references and make
+no visible change.
+
+Check the following labels in the finished figure. Keep all other source
+measurements and annotations as well.
+
+1 Link geometry  ·  Check receiver sensitivity and SNIR.  ·  Inspect the
+optical cone or sound-speed profile.  ·  2 Channel access  ·  Look for
+simultaneous ALOHA transmissions.  ·  Check FAMA and T-Lohi slot timing.  ·
+3 IPv4 and ARP  ·  Compare packet size with the interface MTU.  ·  Verify
+GlobalArp and the route to the next hop.  ·  4 Gateway queue  ·  Check
+overflow and expiredInQueue.  ·  Compare record age with the configured
+limit.  ·  5 DTN delivery  ·  Check contact windows and transmission pacing.
+·  Verify the endpoint identifiers at both ends.
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg in
+doc/src/users-guide/maritime. Use their #fafdff to #ebf3f9 canvas gradient,
+14 px outer corners and #c9dbe7 outline. Use #0c2d48 for headings, #103550
+for body text and #4b6b82 for supporting text. Draw from the same blue
+#2856a1, teal #00776f, amber #f09b28, rust #a7470b and purple #6d4c9e
+palette. Keep quantitative colour scales and the meaning of each legend
+intact.
+
+Set the font stack to Inter, Lato, 'Noto Sans', -apple-system,
+BlinkMacSystemFont, 'Segoe UI', sans-serif. Use a bold title, regular
+supporting text and contrasting labels on dark fills.
+
+Use the matching ARDORA flat symbols from images/ardora/svg/flat for sensor,
+acoustic_modem, relay, buoy, shore. Embed their vector paths locally. Keep
+icons clear of labels, line ends and tick marks.
+
+Position the symbols in their parent coordinates. icon-sensor translate(38
+64) scale(1.208)  ·  icon-acoustic_modem translate(38 148) scale(1.208)  ·
+icon-relay translate(38 232) scale(1.208)  ·  icon-buoy translate(38 316)
+scale(1.208)  ·  icon-shore translate(38 400) scale(1.208)
+
+Render the SVG as an image at reading width and inspect it again at full
+size. Check for clipped shapes, overlapping text, missing symbols, duplicate
+IDs and changes to numerical labels.

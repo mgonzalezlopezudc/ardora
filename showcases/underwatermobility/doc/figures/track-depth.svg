@@ -1,16 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="295" viewBox="0 0 800 295" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="405" viewBox="0 0 860 405" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
 <title>Depth along the prepared tracks</title>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="860" height="405" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" style="fill:#0c2d48;font-size:17.4px;font-weight:700;letter-spacing:-0.015em">Depth along the prepared tracks</text>
+<text x="24" y="54" text-anchor="start" style="fill:#4b6b82;font-size:13.1px">Depth increases downwards from the water surface.</text>
+<rect x="22" y="76" width="816" height="311" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<g class="diagram" transform="translate(30 84)">
 <text x="32" y="36" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Depth (m)</text>
 <text x="56" y="81" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">20</text>
-<path d="M88 75 L714 75" stroke="#c6dce4" stroke-width="2"/>
+<path d="M88 75 L714 75" stroke="#cbdce6" stroke-width="2"/>
 <text x="56" y="121" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">25</text>
-<path d="M88 115 L714 115" stroke="#c6dce4" stroke-width="2"/>
+<path d="M88 115 L714 115" stroke="#cbdce6" stroke-width="2"/>
 <text x="56" y="161" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">30</text>
-<path d="M88 155 L714 155" stroke="#c6dce4" stroke-width="2"/>
+<path d="M88 155 L714 155" stroke="#cbdce6" stroke-width="2"/>
 <text x="56" y="201" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">35</text>
-<path d="M88 195 L714 195" stroke="#c6dce4" stroke-width="2"/>
+<path d="M88 195 L714 195" stroke="#cbdce6" stroke-width="2"/>
 <text x="56" y="241" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">40</text>
-<path d="M88 235 L714 235" stroke="#c6dce4" stroke-width="2"/>
+<path d="M88 235 L714 235" stroke="#cbdce6" stroke-width="2"/>
 <text x="100" y="270" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">0 s</text>
 <text x="220" y="270" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">10 s</text>
 <text x="340" y="270" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">20 s</text>
@@ -22,13 +36,13 @@
 <path d="M100.0 75.0 L700.0 75.0" stroke="#2856a1" stroke-width="4"/>
 <circle cx="100.0" cy="75.0" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
 <circle cx="700.0" cy="75.0" r="8" fill="#2856a1" stroke="white" stroke-width="2"/>
-<circle cx="497" cy="30" r="8" fill="#ad501d" stroke="white" stroke-width="2"/>
-<text x="513" y="36" text-anchor="start" fill="#ad501d" font-size="12" font-weight="700">Vertical</text>
-<path d="M100.0 75.0 L220.0 235.0" stroke="#ad501d" stroke-width="4"/>
-<path d="M220.0 235.0 L340.0 75.0" stroke="#ad501d" stroke-width="4"/>
-<circle cx="100.0" cy="75.0" r="8" fill="#ad501d" stroke="white" stroke-width="2"/>
-<circle cx="220.0" cy="235.0" r="8" fill="#ad501d" stroke="white" stroke-width="2"/>
-<circle cx="340.0" cy="75.0" r="8" fill="#ad501d" stroke="white" stroke-width="2"/>
+<circle cx="497" cy="30" r="8" fill="#a7470b" stroke="white" stroke-width="2"/>
+<text x="513" y="36" text-anchor="start" fill="#a7470b" font-size="12" font-weight="700">Vertical</text>
+<path d="M100.0 75.0 L220.0 235.0" stroke="#a7470b" stroke-width="4"/>
+<path d="M220.0 235.0 L340.0 75.0" stroke="#a7470b" stroke-width="4"/>
+<circle cx="100.0" cy="75.0" r="8" fill="#a7470b" stroke="white" stroke-width="2"/>
+<circle cx="220.0" cy="235.0" r="8" fill="#a7470b" stroke="white" stroke-width="2"/>
+<circle cx="340.0" cy="75.0" r="8" fill="#a7470b" stroke="white" stroke-width="2"/>
 <circle cx="642" cy="30" r="8" fill="#00776f" stroke="white" stroke-width="2"/>
 <text x="658" y="36" text-anchor="start" fill="#00776f" font-size="12" font-weight="700">Survey</text>
 <path d="M100.0 75.0 L220.0 155.0" stroke="#00776f" stroke-width="4"/>
@@ -37,6 +51,7 @@
 <circle cx="220.0" cy="155.0" r="8" fill="#00776f" stroke="white" stroke-width="2"/>
 <circle cx="340.0" cy="155.0" r="8" fill="#00776f" stroke="white" stroke-width="2"/>
   <use href="#ardora-auv" x="127.5" y="4.5" width="51" height="51"/>
+</g>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
 </defs><!-- end ardora-icons -->

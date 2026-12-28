@@ -1,38 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="275" viewBox="0 0 800 275" font-family="Lato,sans-serif" font-size="17" fill="#12334c">
-<title>Margin relative to a hypothetical −55 dBm limit</title>
-<rect width="800" height="275" rx="12" fill="#f3f8fb"/>
-<rect x="310" y="52" width="400" height="165" fill="#d9f0ea"/>
-<text x="310" y="34" text-anchor="middle" fill="#12334c">Requirement −55 dBm</text>
-<text x="20" y="86" text-anchor="start" fill="#12334c">Direct ray</text>
-<path d="M230 80H710" stroke="#bdcfd9" stroke-width="1"/>
-<path d="M310 80H644.4" stroke="#00756f" stroke-width="7"/>
-<circle cx="644.4" cy="80" r="7" fill="#00756f"/>
-<text x="659.4" y="86" text-anchor="start" fill="#00756f">+8.36 dB</text>
-<text x="20" y="143" text-anchor="start" fill="#12334c">With reflection</text>
-<path d="M230 137H710" stroke="#bdcfd9" stroke-width="1"/>
-<path d="M310 137H446.0" stroke="#00756f" stroke-width="7"/>
-<circle cx="446.0" cy="137" r="7" fill="#00756f"/>
-<text x="461.0" y="143" text-anchor="start" fill="#00756f">+3.40 dB</text>
-<text x="20" y="200" text-anchor="start" fill="#12334c">With cable loss too</text>
-<path d="M230 194H710" stroke="#bdcfd9" stroke-width="1"/>
-<path d="M310 194H286.0" stroke="#ae4015" stroke-width="7"/>
-<circle cx="286.0" cy="194" r="7" fill="#ae4015"/>
-<text x="325" y="200" text-anchor="start" fill="#ae4015">−0.60 dB</text>
-<path d="M310 42V220" stroke="#103550" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="20" y="250" text-anchor="start" fill="#12334c">Received power (dBm)</text>
-<path d="M230 220H710" stroke="#47687b" stroke-width="1"/>
-<path d="M230 220v6" stroke="#47687b"/>
-<text x="230" y="250" text-anchor="middle" fill="#12334c">−57</text>
-<path d="M310 220v6" stroke="#47687b"/>
-<text x="310" y="250" text-anchor="middle" fill="#12334c">−55</text>
-<path d="M390 220v6" stroke="#47687b"/>
-<text x="390" y="250" text-anchor="middle" fill="#12334c">−53</text>
-<path d="M470 220v6" stroke="#47687b"/>
-<text x="470" y="250" text-anchor="middle" fill="#12334c">−51</text>
-<path d="M550 220v6" stroke="#47687b"/>
-<text x="550" y="250" text-anchor="middle" fill="#12334c">−49</text>
-<path d="M630 220v6" stroke="#47687b"/>
-<text x="630" y="250" text-anchor="middle" fill="#12334c">−47</text>
-<path d="M710 220v6" stroke="#47687b"/>
-<text x="710" y="250" text-anchor="middle" fill="#12334c">−45</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="354" viewBox="0 0 840 354" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">How much power remains above the receiver limit?</title>
+<desc id="description">The direct ray gives +8.36 dB of margin. Reflection reduces it to +3.40 dB, and adding cable loss leaves a deficit of 0.60 dB.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="352.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How much power remains above the receiver limit?</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">Compare the simulated levels with a hypothetical −55 dBm requirement. The last row adds an illustrative 4 dB of cable loss.</text>
+<rect x="24" y="76" width="792" height="258" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#mm-shadow)"/>
+<rect x="332" y="116" width="440" height="168" fill="url(#mm-card-teal)" rx="5"/>
+<path d="M244 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="244" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−57</text>
+<path d="M332 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="332" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−55</text>
+<path d="M420 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="420" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−53</text>
+<path d="M508 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="508" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−51</text>
+<path d="M596 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="596" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−49</text>
+<path d="M684 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="684" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−47</text>
+<path d="M772 116V288" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="772" y="307" fill="#4b6b82" font-size="13" text-anchor="middle">−45</text>
+<path d="M244 284H772" fill="none" stroke="#91afc3" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="332" y="104" fill="#0c2d48" font-size="13.5" font-weight="700" text-anchor="middle">Limit · −55 dBm</text>
+<text x="48" y="141" fill="#103550" font-size="14" font-weight="700">Direct ray</text>
+<text x="48" y="160" fill="#4b6b82" font-size="13">−46.64 dBm</text>
+<path d="M244 143H332" fill="none" stroke="#c5dae6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="332" y="137" width="367.84" height="12" fill="url(#mm-accent-teal)" rx="3"/>
+<circle cx="699.84" cy="143" r="6" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="711.84" y="148" fill="#00776f" font-size="13.5" font-weight="700">+8.36 dB</text>
+<text x="48" y="197" fill="#103550" font-size="14" font-weight="700">With reflection</text>
+<text x="48" y="216" fill="#4b6b82" font-size="13">−51.60 dBm</text>
+<path d="M244 199H332" fill="none" stroke="#c5dae6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="332" y="193" width="149.6" height="12" fill="url(#mm-accent-teal)" rx="3"/>
+<circle cx="481.6" cy="199" r="6" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="493.6" y="204" fill="#00776f" font-size="13.5" font-weight="700">+3.40 dB</text>
+<text x="48" y="253" fill="#103550" font-size="14" font-weight="700">With cable loss too</text>
+<text x="48" y="272" fill="#4b6b82" font-size="13">−55.60 dBm</text>
+<path d="M244 255H332" fill="none" stroke="#c5dae6" stroke-width="1" stroke-linejoin="round"/>
+<rect x="305.6" y="249" width="26.4" height="12" fill="url(#mm-accent-amber)" rx="3"/>
+<circle cx="305.6" cy="255" r="6" fill="#ad501d" stroke="white" stroke-width="1.5"/>
+<text x="345" y="260" fill="#ad501d" font-size="13.5" font-weight="700">−0.60 dB</text>
+<path d="M332 111V284" fill="none" stroke="#103550" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="48" y="307" fill="#103550" font-size="13" font-weight="700">Received power (dBm)</text>
 </svg>

@@ -1,0 +1,20 @@
+Create load-and-freshness.svg as a standalone SVG for the ARDORA book. Title
+it “Fleet load and shore tracking”. Match the typography, colours and spacing
+in ais-tdma-slots.svg and acoustic-optical-scenario.svg. Use an 840-unit
+canvas with a rounded pale blue gradient, a thin border, a bold navy title and
+a short subtitle. Keep all labels as live SVG text. Embed the ARDORA flat
+icons with doc/embed_icons.py.
+
+Use the 40 load values in comparison-results.csv, preserving the metric order
+from plot-comparisons.py. Create a two-by-two arrangement of white cards with
+blue, amber, teal and purple heading strips. In each, plot paired results for
+101 and 501 vessels in the compact layout. The upper panels show shore
+delivery from 0 to 60% and mean age of information from 0 to 40 s. The lower
+panels show true-information freshness and tracker awareness from 0 to 100%.
+
+Give seeds 0 through 4 a single shared key. Connect the two recorded values
+for each seed with its own colour. Offset the dots slightly left to right
+within each category to keep all five visible. Keep vertical coordinates exact
+and store the six-decimal source values in point titles. Use horizontal grid
+lines. Below each panel give the two arithmetic means over the seeds rounded
+to one decimal place with units. Add a coast station icon beside the title.

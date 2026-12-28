@@ -1,19 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="sans-serif" font-size="17" fill="#113651">
-<title>Two positions of the same buoy</title>
-<rect width="720" height="300" fill="#f3f9ff" rx="14"/>
-<path d="M0 94H720V286Q720 300 706 300H14Q0 300 0 286Z" fill="#d2eef5"/>
-<path d="M0 94H720" stroke="#148697" stroke-width="3"/>
-<path d="M382 16V282" stroke="#91b9cd" stroke-dasharray="5 5"/>
-<g text-anchor="middle" font-weight="bold"><text x="191" y="33">Buoy offset horizontally</text><text x="550" y="33">Buoy directly overhead</text></g>
-<path d="M86 244V94H286M86 108H100V94" fill="none" stroke="#49738a" stroke-dasharray="5 3" stroke-width="2"/>
-<path d="M86 244L286 94M530 244V94" stroke="#006d69" stroke-width="5"/>
-
-<text x="159" y="80">20 m</text><text x="29" y="174">15 m</text><text x="201" y="189" font-weight="bold">25 m</text><text x="548" y="174" font-weight="bold">15 m</text>
-<text x="56" y="281">Sensor</text><text x="500" y="281">Sensor</text><text x="315" y="76">Buoy</text><text x="559" y="76">Buoy</text>
-  <use href="#ardora-buoy" x="256" y="52" width="60" height="60"/>
-  <use href="#ardora-buoy" x="500" y="52" width="60" height="60"/>
-  <use href="#ardora-sensor" x="61" y="218" width="50" height="50"/>
-  <use href="#ardora-sensor" x="505" y="218" width="50" height="50"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="388" viewBox="0 0 840 388" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="title description">
+<title id="title">How buoy position changes the acoustic path</title>
+<desc id="description">With a 20 m horizontal offset the slant range is 25 m. Directly overhead the vertical range is 15 m.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="386.5" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How buoy position changes the acoustic path</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The sensor stays 15 m below the surface. Moving the buoy directly overhead shortens the path by 10 m.</text>
+<rect x="24" y="77" width="388" height="290" fill="#ffffff" rx="10" stroke="#2856a1" stroke-width="1.3" filter="url(#mm-shadow)"/>
+<rect x="25" y="78" width="386" height="32" fill="#e8f2fb" rx="9"/>
+<rect x="25" y="98" width="386" height="12" fill="#e8f2fb"/>
+<text x="218" y="99" fill="#2856a1" font-size="14" font-weight="700" text-anchor="middle">A. Buoy offset horizontally</text>
+<rect x="36" y="122" width="364" height="203" fill="url(#mm-sky-bg)" rx="8" stroke="#b6d6e8"/>
+<rect x="36" y="168" width="364" height="157" fill="url(#mm-ocean-light)" rx="8"/>
+<path d="M36 168h364" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="218" y="352" fill="#2856a1" font-size="14" font-weight="700" text-anchor="middle">25 m slant range</text>
+<rect x="428" y="77" width="388" height="290" fill="#ffffff" rx="10" stroke="#00776f" stroke-width="1.3" filter="url(#mm-shadow)"/>
+<rect x="429" y="78" width="386" height="32" fill="#e1f5f2" rx="9"/>
+<rect x="429" y="98" width="386" height="12" fill="#e1f5f2"/>
+<text x="622" y="99" fill="#00776f" font-size="14" font-weight="700" text-anchor="middle">B. Buoy directly overhead</text>
+<rect x="440" y="122" width="364" height="203" fill="url(#mm-sky-bg)" rx="8" stroke="#b6d6e8"/>
+<rect x="440" y="168" width="364" height="157" fill="url(#mm-ocean-light)" rx="8"/>
+<path d="M440 168h364" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="622" y="352" fill="#00776f" font-size="14" font-weight="700" text-anchor="middle">15 m vertical range</text>
+<path d="M120 288V168H280M120 182H134V168" fill="none" stroke="#4b6b82" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M120 288L280 168" fill="none" stroke="#2856a1" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M622 288V168" fill="none" stroke="#00776f" stroke-width="3.8" stroke-linejoin="round"/>
+<use href="#ardora-sensor" x="96" y="265" width="48" height="48"/>
+<text x="150" y="296" fill="#103550" font-size="13" font-weight="700">Sensor</text>
+<use href="#ardora-sensor" x="598" y="265" width="48" height="48"/>
+<text x="652" y="296" fill="#103550" font-size="13" font-weight="700">Sensor</text>
+<use href="#ardora-buoy" x="256" y="133" width="48" height="48"/>
+<text x="307" y="157" fill="#103550" font-size="13" font-weight="700">Buoy</text>
+<use href="#ardora-buoy" x="598" y="133" width="48" height="48"/>
+<text x="649" y="157" fill="#103550" font-size="13" font-weight="700">Buoy</text>
+<text x="200" y="158" fill="#4b6b82" font-size="14" font-weight="700" text-anchor="middle">20 m</text>
+<text x="83" y="233" fill="#4b6b82" font-size="14" font-weight="700" text-anchor="middle">15 m</text>
+<text x="232" y="246" fill="#2856a1" font-size="15" font-weight="700" text-anchor="middle">25 m</text>
+<text x="638" y="234" fill="#00776f" font-size="15" font-weight="700">15 m</text>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>

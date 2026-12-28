@@ -1,9 +1,16 @@
 Appendix C. Coordinate systems and geographical calculations
 ============================================================
 
-Before calculating distance, write down the coordinate system, axis direction,
-units and datum for both endpoints. Latitude and longitude are angles.
-Subtracting degrees does not directly give a distance in metres.
+Before calculating distance, check the units, axis directions and
+reference surface for both endpoints. Latitude and longitude are
+angles. A degree of longitude spans less water near the poles than
+at the equator because the circles of latitude get smaller.
+
+For a short leg, let :math:`R` be Earth's radius in metres and
+:math:`\phi` the latitude at the midpoint. Take the change in
+latitude :math:`\Delta\phi` as positive northward and the change
+in longitude :math:`\Delta\lambda` as positive eastward. Multiply
+angles in degrees by :math:`\pi/180` before using the formulas.
 
 .. list-table:: Choose the calculation
    :header-rows: 1
@@ -29,9 +36,13 @@ produce a slant range of about 302.65 m. At a uniform 1,500 m/s the
 one-way propagation time is about 0.2018 s. A frame's reception completion
 also includes its airtime. The geometric result does not predict it.
 
-At latitude 43.45° a 0.005° northward and 0.010° westward change is
-approximately 555 m north and 806 m west using 111 km per latitude degree.
-The local straight-line distance is approximately 979 m. The actual track
+For a quick check at latitude 43.45°, use the rounded scale of
+111 km per degree of latitude from :doc:`the chart exercise <../users-guide/chart>`.
+A change of 0.005° north gives 0.005 × 111,000 = **555 m north**.
+A change of 0.010° west gives an eastward component of
+:math:`-0.010 \times 111{,}000 \cos(43.45^\circ)`, about **−806 m**.
+Using the rounded components gives
+:math:`\sqrt{555^2 + 806^2} \approx 979` m. The actual track
 may be longer if the vessel turned between fixes. For the full worked example
-and depth conventions see :doc:`../users-guide/chart`. For effects of
-currents on an underwater mission see :doc:`../users-guide/vehicle-motion`.
+and depth conventions see :doc:`the chart exercise <../users-guide/chart>`. For effects of
+currents on an underwater mission see :doc:`the vehicle motion example <../users-guide/vehicle-motion>`.

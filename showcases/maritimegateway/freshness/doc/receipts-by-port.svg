@@ -1,37 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="247" viewBox="0 0 760 247" role="img" aria-labelledby="title">
-  <title id="title">Two outcomes for a salinity reading sent to shore</title>
-  <rect width="760" height="247" rx="14" fill="#f7fafc"/>
-  <g font-family="DejaVu Sans, sans-serif" font-size="17">
-    <rect x="18" y="86" width="202" height="74" rx="7" fill="#e3eef9"/>
-    <text x="119.0" y="115" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">Coast station</text>
-    <text x="119.0" y="141" text-anchor="middle" font-size="17" fill="#163653">3 readings</text>
-    <path d="M220 123 L246 123" stroke="#466278" stroke-width="2"/>
-    <path d="M246 123 L246 61" stroke="#466278" stroke-width="2"/>
-    <path d="M246 61 L275 61" stroke="#466278" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(275 61) rotate(0.00)"/>
-    <rect x="279" y="24" width="190" height="74" rx="7" fill="#d8f3ec"/>
-    <text x="374.0" y="53" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">Radio reply</text>
-    <text x="374.0" y="79" text-anchor="middle" font-size="17" fill="#163653">to the ship</text>
-    <path d="M470 61 L502 61" stroke="#466278" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(502 61) rotate(0.00)"/>
-    <text x="515" y="54" text-anchor="start" font-size="17" fill="#007267" font-weight="bold">3000</text>
-    <text x="580" y="54" text-anchor="start" font-size="17" fill="#007267" font-weight="bold">3 completions</text>
-    <text x="515" y="80" text-anchor="start" font-size="17" fill="#aa481d" font-weight="bold">3001</text>
-    <text x="580" y="80" text-anchor="start" font-size="17" fill="#aa481d" font-weight="bold">3 completions</text>
-    <path d="M220 123 L246 123" stroke="#466278" stroke-width="2"/>
-    <path d="M246 123 L246 182" stroke="#466278" stroke-width="2"/>
-    <path d="M246 182 L275 182" stroke="#466278" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(275 182) rotate(0.00)"/>
-    <rect x="279" y="145" width="190" height="74" rx="7" fill="#ffead7"/>
-    <text x="374.0" y="174" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">UDP packet</text>
-    <text x="374.0" y="200" text-anchor="middle" font-size="17" fill="#163653">to the shore port</text>
-    <path d="M470 182 L502 182" stroke="#466278" stroke-width="2.5"/>
-    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(502 182) rotate(0.00)"/>
-    <text x="515" y="175" text-anchor="start" font-size="17" fill="#007267" font-weight="bold">3000</text>
-    <text x="580" y="175" text-anchor="start" font-size="17" fill="#007267" font-weight="bold">3 readings</text>
-    <text x="515" y="201" text-anchor="start" font-size="17" fill="#aa481d" font-weight="bold">3001</text>
-    <text x="580" y="201" text-anchor="start" font-size="17" fill="#aa481d" font-weight="bold">0 readings</text>
-    <text x="515" y="26" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">Port</text>
-    <text x="580" y="26" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">Run 0</text>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="820" height="353" viewBox="0 0 820 353" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title id="title">Two outcomes for a salinity reading sent to shore</title>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="353" fill="url(#mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">One radio exchange, two possible outcomes at shore</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">Compare the reply to the ship with what reaches the listening UDP port.</text>
+<use href="#ardora-shore" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#ardora-coaststation" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <rect x="18" y="86" width="202" height="74" rx="7" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.25" filter="url(#mm-shadow-sm)"/>
+    <text x="119.0" y="115" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Coast station</text>
+    <text x="119.0" y="141" text-anchor="middle" font-size="15" fill="#103550">3 readings</text>
+    <path d="M220 123 L246 123" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 123 L246 61" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 61 L275 61" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 61) rotate(0.00)"/>
+    <rect x="279" y="24" width="190" height="74" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.25" filter="url(#mm-shadow-sm)"/>
+    <text x="374.0" y="53" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Radio reply</text>
+    <text x="374.0" y="79" text-anchor="middle" font-size="15" fill="#103550">to the ship</text>
+    <path d="M470 61 L502 61" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(502 61) rotate(0.00)"/>
+    <text x="515" y="54" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3000</text>
+    <text x="580" y="54" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3 completions</text>
+    <text x="515" y="80" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3001</text>
+    <text x="580" y="80" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3 completions</text>
+    <path d="M220 123 L246 123" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 123 L246 182" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 182 L275 182" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 182) rotate(0.00)"/>
+    <rect x="279" y="145" width="190" height="74" rx="7" fill="#fff3df" stroke="#d98218" stroke-width="1.25" filter="url(#mm-shadow-sm)"/>
+    <text x="374.0" y="174" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">UDP packet</text>
+    <text x="374.0" y="200" text-anchor="middle" font-size="15" fill="#103550">to the shore port</text>
+    <path d="M470 182 L502 182" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(502 182) rotate(0.00)"/>
+    <text x="515" y="175" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3000</text>
+    <text x="580" y="175" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3 readings</text>
+    <text x="515" y="201" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3001</text>
+    <text x="580" y="201" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">0 readings</text>
+    <text x="515" y="26" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Port</text>
+    <text x="580" y="26" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Run 0</text>
   </g>
+</g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

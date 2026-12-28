@@ -21,95 +21,97 @@
 
 <!-- Outer canvas -->
 <rect x="0.75" y="0.75" width="838.5" height="414.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
-<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Sequential Two-Way Acoustic Ranging &amp; Why Four Noncoplanar Anchors Are Needed</text>
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From a round trip to a position in three dimensions</text>
 
 <!-- LEFT PANEL: Two-way RTT & Sequential Polling -->
 <rect x="24" y="52" width="400" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
 <rect x="24" y="52" width="400" height="30" rx="10" fill="#e8f2fb" />
 <rect x="24" y="70" width="400" height="12" fill="#e8f2fb" />
-<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Two-Way RTT Measurement (Worked Example)</text>
+<text x="40" y="72" fill="#204a91" font-size="13.5" font-weight="700">1. How far away is the anchor?</text>
 
 <!-- Vertical lifelines -->
 <rect x="38" y="96" width="138" height="28" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
-<text x="123" y="114" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Requester (AUV)</text>
+<text x="123" y="114" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Vehicle</text>
 <line x1="107" y1="124" x2="107" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
 
 <rect x="264" y="96" width="148" height="28" rx="6" fill="#e1f5f2" stroke="#00776f" stroke-width="1.3" />
-<text x="353" y="114" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Anchor i (Surveyed)</text>
+<text x="353" y="114" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Anchor</text>
 <line x1="339" y1="124" x2="339" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
 
 <!-- Request arrow -->
-<line x1="109" y1="142" x2="335" y2="182" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
-<text x="232" y="146" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Request (100 ms flight)</text>
+<line x1="109" y1="142" x2="335" y2="192" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+<text x="232" y="146" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Last bit of request · 100 ms</text>
 
 <!-- Anchor turnaround bracket -->
-<rect x="333" y="184" width="12" height="32" rx="3" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
-<text x="352" y="198" fill="#ad501d" font-size="11" font-weight="700">Turnaround</text>
-<text x="352" y="212" fill="#ad501d" font-size="11" font-weight="700">40 ms</text>
+<rect x="333" y="192" width="12" height="20" rx="3" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="352" y="199" fill="#ad501d" font-size="11" font-weight="700">Wait</text>
+<text x="352" y="213" fill="#ad501d" font-size="11" font-weight="700">40 ms</text>
 
 <!-- Reply arrow -->
-<line x1="337" y1="218" x2="111" y2="258" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
-<text x="232" y="264" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Reply (100 ms flight)</text>
+<line x1="337" y1="212" x2="111" y2="262" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
+<text x="232" y="269" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">First bit of reply · 100 ms</text>
 
 <!-- Total RTT bracket on left -->
-<path d="M 96 142 H 86 V 258 H 96" fill="none" stroke="#103550" stroke-width="1.6" />
+<path d="M 96 142 H 86 V 262 H 96" fill="none" stroke="#103550" stroke-width="1.6" />
 <text x="80" y="196" fill="#103550" font-size="11" font-weight="700" text-anchor="end">240 ms</text>
 <text x="80" y="210" fill="#4b6b82" font-size="10.5" text-anchor="end">measured</text>
 
 <!-- Formula card -->
 <rect x="40" y="284" width="368" height="96" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
-<text x="54" y="305" fill="#103550" font-size="12" font-weight="700">Subtract turnaround before computing range:</text>
-<text x="54" y="325" fill="#00776f" font-size="12" font-weight="700">Δt = 240 − 40 = 200 ms  ⇒  r = 1,500 × 0.200 / 2 = 150 m</text>
-<text x="54" y="346" fill="#4b6b82" font-size="11.5">Sequential poll: a → b → c → d (interAnchorInterval = 10 ms)</text>
-<text x="54" y="365" fill="#c0392b" font-size="11.5" font-weight="600">Timeouts delay the cycle while earlier ranges keep aging</text>
+<text x="54" y="305" fill="#103550" font-size="12" font-weight="700">Subtract the wait, then halve the travel time</text>
+<text x="54" y="325" fill="#00776f" font-size="12" font-weight="700">240 − 40 = 200 ms     ·     1,500 m/s × 0.100 s = 150 m</text>
+<text x="54" y="346" fill="#4b6b82" font-size="11.5">Poll A → B → C → D with a 10 ms gap between exchanges.</text>
+<text x="54" y="365" fill="#c0392b" font-size="11.5" font-weight="600">A timeout leaves less time to use the earlier ranges.</text>
 
 <!-- RIGHT PANEL: 3D 4-Anchor Noncoplanar Geometry -->
 <rect x="440" y="52" width="376" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
 <rect x="440" y="52" width="376" height="30" rx="10" fill="#e1f5f2" />
 <rect x="440" y="70" width="376" height="12" fill="#e1f5f2" />
-<text x="456" y="72" fill="#00776f" font-size="12.5" font-weight="700">2. Why Three Coplanar Anchors Leave Mirror Ambiguity</text>
+<text x="456" y="72" fill="#00776f" font-size="13.5" font-weight="700">2. Which side of the plane is the vehicle on?</text>
 
 <!-- 3D Perspective Plane formed by Anchors a, b, c -->
 <polygon points="486,214 612,184 776,220 644,256" fill="#2856a1" fill-opacity="0.10" stroke="#2856a1" stroke-width="1.4" stroke-dasharray="5 3" />
-<text x="642" y="224" fill="#204a91" font-size="11" font-weight="600" text-anchor="middle">Plane of anchors a, b, c</text>
+<text x="685" y="224" fill="#204a91" font-size="11" font-weight="600" text-anchor="middle">Anchor plane</text>
 
 <!-- Anchors a, b, c -->
-<text x="475" y="232" fill="#204a91" font-size="11.5" font-weight="700">a</text>
+<text x="475" y="232" fill="#204a91" font-size="11.5" font-weight="700">A</text>
 
-<text x="590" y="188" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">b</text>
+<text x="590" y="188" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">B</text>
 
-<text x="784" y="232" fill="#204a91" font-size="11.5" font-weight="700">c</text>
+<text x="784" y="232" fill="#204a91" font-size="11.5" font-weight="700">C</text>
 
 <!-- True position p ABOVE plane -->
-<text x="655" y="126" fill="#00776f" font-size="12" font-weight="700">True fix p</text>
+<text x="655" y="126" fill="#00776f" font-size="12" font-weight="700">True position</text>
 
 <!-- Mirror ghost p' BELOW plane -->
 <circle cx="626" cy="296" r="7" fill="#ffffff" stroke="#c0392b" stroke-width="2" stroke-dasharray="3 2" />
-<text x="640" y="301" fill="#c0392b" font-size="11.5" font-weight="700">Mirror ghost p′</text>
-<text x="640" y="315" fill="#7f1d1d" font-size="10.5">Same rₐ, r_b, r_c!</text>
+<text x="653" y="295" fill="#c0392b" font-size="11.5" font-weight="700">Mirror position</text>
+<text x="653" y="309" fill="#7f1d1d" font-size="10.5">Same ranges to A, B and C</text>
 
 <!-- Reflection axis -->
 <line x1="626" y1="138" x2="626" y2="288" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" />
 
-<!-- Range lines from a, c to p and p' -->
+<!-- Both positions give the same three ranges. -->
+<line x1="612" y1="188" x2="626" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="612" y1="188" x2="626" y2="289" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
 <line x1="496" y1="212" x2="620" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
 <line x1="766" y1="218" x2="632" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
 <line x1="496" y1="212" x2="620" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
 <line x1="766" y1="218" x2="632" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
 
 <!-- 4th noncoplanar anchor d -->
-<text x="510" y="114" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">Anchor d</text>
+<text x="510" y="114" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">Anchor D</text>
 <text x="510" y="128" fill="#ad501d" font-size="10.5" text-anchor="end">(out of plane)</text>
 
 <!-- Decisive range r_d to p -->
 <line x1="533" y1="119" x2="617" y2="129" stroke="#d98218" stroke-width="2.4" marker-end="url(#arr-amber)" />
-<text x="576" y="113" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">r_d selects p</text>
+<text x="576" y="113" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">Fourth range</text>
 
 <!-- Bottom validation rules box -->
 <rect x="456" y="320" width="344" height="62" rx="7" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
-<text x="470" y="339" fill="#103550" font-size="11.5" font-weight="700">Estimator acceptance checks:</text>
-<text x="470" y="356" fill="#4b6b82" font-size="11.2">• N ≥ 4 noncoplanar anchors  ·  age ≤ maxObservationAge</text>
-<text x="470" y="372" fill="#4b6b82" font-size="11.2">• Fitted RMS range residual ≤ maxRangeResidual</text>
+<text x="470" y="339" fill="#103550" font-size="11.5" font-weight="700">Checks before accepting the estimate</text>
+<text x="470" y="356" fill="#4b6b82" font-size="12">At least four noncoplanar anchors, all ranges recent</text>
+<text x="470" y="372" fill="#4b6b82" font-size="12">RMS range residual within the configured limit</text>
   <use href="#ardora-auv" x="42.5" y="92.5" width="35" height="35"/>
   <use href="#ardora-anchor" x="269" y="96" width="28" height="28"/>
   <use href="#ardora-anchor" x="479" y="195" width="34" height="34"/>

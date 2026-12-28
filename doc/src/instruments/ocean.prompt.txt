@@ -10,3 +10,17 @@ linear sound speed. Use the same penalty for either sign of shift, with
 power gain 1/(1+(shift/coherence bandwidth)^2). Display shift in Hz to one
 decimal and gain in dB to two decimals. A stationary source gives zero
 shift and zero penalty. Preserve the existing illustrative model limits.
+
+Title the panel “Sound speed, current and Doppler shift”. Mark the two
+sound speeds with blue rails, current with teal and both Doppler results
+with purple. Keep the links explaining the difference between the local
+linear profile and the configured propagation speed of 1,520 m/s.
+
+Match ais-tdma-slots.svg and acoustic-optical-scenario.svg with the
+shared rules in doc/_static/instruments.css. Keep the light canvas in
+both book themes. Use the #fafdff to #ebf3f9 vertical gradient, 14 px
+rounded corners and #c9dbe7 outline. Set the title in bold #0c2d48 at
+16.5 px with the Inter, Lato, Noto Sans and system sans-serif stack.
+Use white panels with 8 px corners, #d0e1ec borders, a soft navy shadow
+and the reference accent gradients. Wrap controls without losing labels
+or units. Check keyboard operation and legibility at 390 px and book width.

@@ -6,12 +6,18 @@
    :width: 100%
    :alt: A research buoy listens to a pair of underwater beacons, one transmitting while the other waits.
 
-Build the policy in stages. Select a boundary, decide whether to transmit,
-then allow INET's radio to transmit the queued frame. The tracked reference is
-``src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc``. Its base
-``AcousticSlottedMac`` provides the queue, timer, radio state and lifecycle.
-The derived class supplies the policy. This is a useful design because a
-policy experiment does not duplicate packet ownership or frame serialization.
+Start with ``src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc``.
+The base class ``AcousticSlottedMac`` pulls a packet from the
+interface queue and holds it while waiting. The derived class
+answers two questions.
+
+* **When should the timer fire?** In slotted ALOHA, ``scheduleAccess``
+  selects the next slot when the probability is positive.
+* **Should this frame go now?** At that boundary, ``transmitInSlot``
+  applies the probability test if the radio is free to transmit.
+
+The even-slot policy changes the first answer and always says yes
+to the second. First test each decision in the existing MAC.
 
 Slot arithmetic and state
 -------------------------
@@ -33,8 +39,8 @@ quantized PHY header and data airtimes. It requires a matching radio bitrate,
 zero switching times, half duplex and no ACK. These are implementation
 constraints, not universal properties of slotted ALOHA.
 
-The downloadable extension
---------------------------
+Test the probability decision
+-----------------------------
 
 Use :download:`access-exercise.ini <access-exercise.ini>` in
 ``doc/src/development`` in your ARDORA checkout. It includes the existing
@@ -43,10 +49,11 @@ project environment, run from ``examples/acousticnetwork``.
 
 .. code-block:: sh
 
-   ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha
-   ardora -u Cmdenv -f ../../doc/src/development/access-exercise.ini -c ExerciseAlways
-   ardora -u Cmdenv -f ../../doc/src/development/access-exercise.ini -c ExerciseNever
-   ardora -u Cmdenv -f ../../doc/src/development/access-exercise.ini -c ExerciseRandom
+   results=$(mktemp -d); echo "$results"
+   for cfg in SlottedAloha ExerciseAlways ExerciseNever ExerciseRandom; do
+       ardora --release -u Cmdenv -f ../../doc/src/development/access-exercise.ini \
+           -c "$cfg" -r 0 --result-dir="$results/$cfg" || break
+   done
 
 ``ExerciseAlways`` makes the baseline's default probability explicit.
 ``ExerciseNever`` holds the queued frame without transmitting, a useful
@@ -116,6 +123,9 @@ The 3 s packet should then start at 4 s, and the original assertion should
 fail. A configurable assignment requires a parameter, validation and tests
 for both slots. Compare the existing ``AcousticTdmaMac``, which already
 implements that choice, before proposing a new production component.
+
+How much guard time is enough?
+------------------------------
 
 Guard time must be justified at the receiver. If two senders have unequal
 propagation delays, departures in adjacent slots can still overlap at the

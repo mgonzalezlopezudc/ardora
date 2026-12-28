@@ -1,0 +1,10 @@
+<scenario>
+  <shutdown t="67s" module="gateway.app[1]"/>
+  <shutdown t="67s" module="shore.app[1]"/>
+  <startup t="68s" module="shore.app[1]"/>
+  <startup t="68s" module="gateway.app[1]"/>
+  <shutdown t="70.1s" module="gateway.app[1]"/>
+  <shutdown t="70.1s" module="shore.app[1]"/>
+  <startup t="71s" module="shore.app[1]"/>
+  <startup t="71s" module="gateway.app[1]"/>
+</scenario>

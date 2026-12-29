@@ -26,6 +26,7 @@ older INET scenario.
 | What does my evidence establish? | [Scientific modelling](rule/scientific-modelling.md) and [model inventory](../../plan/pending/maritime-inventory.md) |
 | What should fail if the change is wrong? | [Test design](guide/derive-tests.md) and [domain checks](domain/review.md) |
 | How can I explain a difference? | [Gateway experiment](guide/experiments.md) and [research tools](../../tests/maritime/research.md) |
+| How should I design a diagram or figure? | [Diagrams and figures](guide/diagrams-and-figures.md) and [Qtenv capture rules](guide/contribute.md#capture-qtenv-screenshots-and-video) |
 | What should a reviewer inspect? | [Review procedure](guide/review.md) and [known limitations](audit/limitations.md) |
 
 ## Find the evidence

@@ -1409,7 +1409,7 @@ article[role="main"] figure img[src$=".webp"] {
 
 /* Give transparent dark-ink plot SVGs a soft light backing in Dark Mode only */
 @media not print {
-  html body[data-theme="dark"] article[role="main"] img.ardora-svg-light-surface {
+  html body[data-theme="dark"] article[role="main"] :is(img, svg).ardora-svg-light-surface {
     background: rgba(245, 250, 254, 0.96);
     padding: 0.65rem 0.8rem;
     border-radius: 0.65rem;
@@ -1417,7 +1417,7 @@ article[role="main"] figure img[src$=".webp"] {
     box-sizing: border-box;
   }
   @media (prefers-color-scheme: dark) {
-    html body:not([data-theme="light"]) article[role="main"] img.ardora-svg-light-surface {
+    html body:not([data-theme="light"]) article[role="main"] :is(img, svg).ardora-svg-light-surface {
       background: rgba(245, 250, 254, 0.96);
       padding: 0.65rem 0.8rem;
       border-radius: 0.65rem;
@@ -1469,8 +1469,8 @@ article[role="main"] .graphviz img {
   min-width: 0;
 }
 
-.ardora-figure-row > figure img,
-.figure-row > figure img {
+.ardora-figure-row > figure :is(img, svg),
+.figure-row > figure :is(img, svg) {
   width: 100% !important;
   max-width: 100% !important;
   height: auto;
@@ -1516,7 +1516,7 @@ article[role="main"] figure figcaption {
   color: var(--color-foreground-secondary);
 }
 
-article[role="main"] a.image-reference[aria-haspopup="dialog"] img {
+article[role="main"] a.image-reference[aria-haspopup="dialog"] :is(img, svg) {
   cursor: zoom-in;
 }
 
@@ -1531,8 +1531,47 @@ article[role="main"] a.image-reference[aria-haspopup="dialog"] img {
   }
 }
 
-article[role="main"] figure img[src$=".svg"]:not(.only-dark),
-.ardora-viewer img[src$=".svg"]:not([src$="-dark.svg"]) {
+article[role="main"] figure img[src$=".svg"],
+article[role="main"] figure svg.ardora-inline-svg {
+  border-radius: 0.55rem;
+}
+
+article[role="main"] svg.ardora-inline-svg {
+  display: block;
+  margin-inline: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sync inlined SVG typography with the reader's active book theme. */
+article[role="main"] svg.ardora-inline-svg,
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-family]:not([font-family*="mono" i]):not([font-family*="code" i]):not([font-family*="consolas" i]):not([font-family*="menlo" i]),
+.ardora-viewer svg.ardora-inline-svg,
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-family]:not([font-family*="mono" i]):not([font-family*="code" i]):not([font-family*="consolas" i]):not([font-family*="menlo" i]) {
+  font-family: var(--font-stack);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soften heavy legacy 700/bold diagram labels so typeface character stays crisp at 10–14 px. */
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-weight="700"]:not([font-size^="16"]):not([font-size^="17"]):not([font-size^="18"]),
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-weight="bold"]:not([font-size^="16"]):not([font-size^="17"]):not([font-size^="18"]),
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-weight="700"]:not([font-size^="16"]):not([font-size^="17"]):not([font-size^="18"]),
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-weight="bold"]:not([font-size^="16"]):not([font-size^="17"]):not([font-size^="18"]) {
+  font-weight: 600;
+}
+
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-family*="mono" i],
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-family*="code" i],
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-family*="consolas" i],
+article[role="main"] svg.ardora-inline-svg :is(g, text, tspan)[font-family*="menlo" i],
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-family*="mono" i],
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-family*="code" i],
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-family*="consolas" i],
+.ardora-viewer svg.ardora-inline-svg :is(g, text, tspan)[font-family*="menlo" i] {
+  font-family: var(--font-stack--monospace);
+}
+
+.ardora-viewer img[src$=".svg"]:not([src$="-dark.svg"]),
+.ardora-viewer svg.ardora-inline-svg:not(.only-dark) {
   background: #fff;
   border-radius: 0.55rem;
 }
@@ -1602,7 +1641,8 @@ html:has(.ardora-viewer[open]) {
   background: var(--color-background-secondary);
 }
 
-.ardora-viewer img {
+.ardora-viewer img,
+.ardora-viewer svg.ardora-inline-svg {
   flex: none;
   margin: auto;
   max-width: none;

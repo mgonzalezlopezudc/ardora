@@ -1,0 +1,40 @@
+Repository path,Line,Case,Assessment,Purpose
+tests/maritime/testexecution.py,10,test_isolate_nested_inputs_and_outputs,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testexecution.py,42,test_missing_include_and_timeout,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,14,test_navigation_timing_and_membership,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,40,test_cooperation_groups,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,51,test_recorded_observations,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,63,test_membership_and_metadata,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,93,test_comparison_context_and_workload,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,131,test_comparison_checks_time_even_with_equal_totals,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,137,test_bad_metadata_or_ambiguous_values,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,146,test_invalid_vectors,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testmaritime.py,151,test_paired_interval,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,17,test_metric_denominators,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,29,test_paired_metric,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,38,test_receipt_identity_and_age,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,63,test_missing_position_samples,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,77,test_external_model,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,99,test_sequential_interval,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,111,test_factorial,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,122,test_compare,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,144,test_manifest,Local,"Test infrastructure, metrics or model evaluation"
+tests/maritime/testresearch.py,165,test_catalogue_and_maturity,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,64,test_isolated_prediction_confidence_and_signed_difference,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,76,test_incompatible_inputs_remain_measured_only,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,94,test_bad_input_keeps_destination_absent,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,102,test_outside_frame_domain_and_threshold,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,113,test_overlap_intervals_and_reference_match,Local,"Test infrastructure, metrics or model evaluation"
+tests/protocol/ais/test_compare_gmsk_observations.py,131,test_independent_receiver_controls_and_noise_normalization,Local,"Test infrastructure, metrics or model evaluation"
+tests/qtenv/check-palettes,23,check_palette examples/maritimegatewayvde General,Local,GUI palette probe
+tests/qtenv/check-palettes,24,check_palette showcases/vdes AsmOffloading,Local,GUI palette probe
+tests/qtenv/check-palettes,25,check_palette showcases/vdes SatelliteTransfer,Local,GUI palette probe
+tests/qtenv/check-palettes,26,check_palette examples/underwatermobility General,Local,GUI palette probe
+tests/validation/acoustic/omnetpp.ini,37,SyntheticPer01,Local,Model validation via tests/validation/validate.py
+tests/validation/acoustic/omnetpp.ini,40,SyntheticPer05,Local,Model validation via tests/validation/validate.py
+tests/validation/acoustic/omnetpp.ini,43,SyntheticPer09,Local,Model validation via tests/validation/validate.py
+tests/validation/test_validate.py,12,test_interval_and_denominator,Local,"Test infrastructure, metrics or model evaluation"
+tests/validation/test_validate.py,27,test_power,Local,"Test infrastructure, metrics or model evaluation"
+tests/validation/wireless/maritimepropagation/omnetpp.ini,8,FreeSpace,Local,Model validation via tests/validation/validate.py
+tests/validation/wireless/maritimepropagation/omnetpp.ini,11,LossyFlatSea,Local,Model validation via tests/validation/validate.py
+tests/validation/wireless/maritimepropagation/omnetpp.ini,14,SphericalEarth,Local,Model validation via tests/validation/validate.py

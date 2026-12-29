@@ -46,6 +46,10 @@ num-rngs = ${case} >= 15 ? 2 : 1
 *.satellite.mobility.initialZ = ${case} >= 15 ? (${case} == 61 ? 1180000m : 1200000m) * cos((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : ${case} == 56 || ${case} == 57 || ${case} == 62 ? 54.2 : 54.4) * 0.017453292519943295) : 0m
 # Only 27 and 28 force pair A. All automatic cases prefer shared pair C.
 *.satellite.satMac.preferSharedDownlink = ${case} != 27 && ${case} != 28
+# A permissive ceiling must still respect explicit preference, reservations
+# and the flux mask. Case 62 requests 6.25 W below this ceiling.
+*.satellite.satMac.requireSharedDownlinkPowerLimit = ${case} >= 27
+*.satellite.satMac.sharedDownlinkPowerLimit = 12.5W
 # Upper TBB fragments in 29 overlap DC1. In 30 the board ends before DC1.
 # 31/32 and 39/40 reserve the terrestrial message. 33–36 straddle the RF arrival bounds.
 *.satellite.satMac.terrestrialReservations = \

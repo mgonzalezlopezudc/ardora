@@ -368,7 +368,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
     // Each link profile repeats eight access seeds. Within a seed, policy
     // zero sends no application data and policy five uses exclusive pair A.
-    static constexpr double uncoordinatedWatts[] = {12.5, 12.5, 6.25, 4.6875, 3.125, 12.5};
+    static constexpr double uncoordinatedWatts[] = {12.5, 12.5, 6.25, 4.6875, 3.125, 12.5, 12.5, 12.5, 3.125};
     int uncoordinatedPolicy() const { return variant % std::size(uncoordinatedWatts); }
     int uncoordinatedProfile() const { return variant / (8 * std::size(uncoordinatedWatts)); }
 
@@ -2289,10 +2289,10 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
                 const auto slot = VdesSlotClock().slotAt(tx->getStartTime());
                 const int profile = uncoordinatedProfile();
-                constexpr double terrestrialWatts[] = {8e-6, 16e-6, 8e-4, 4e-6};
+                constexpr double terrestrialWatts[] = {8e-6, 16e-6, 8e-4, 4e-6, 3e-6, 2e-6};
                 requireBulletin(data && data->getSourceId() == 244001002 && data->getDestinationId() == 244001003 &&
                     data->getPayloadArraySize() == 17 && band->getCenterFrequency() == Hz(161837500) && band->getBandwidth() == Hz(100000) &&
-                    profile >= 0 && profile < 4 && band->getPower() == W(terrestrialWatts[profile]) &&
+                    profile >= 0 && profile < int(std::size(terrestrialWatts)) && band->getPower() == W(terrestrialWatts[profile]) &&
                     std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - (profile == 2 ? 10000 : 1000)) < 1e-6 &&
                     tx->getStartTime() == slotStart(slot) && tx->getEndTime() <= slotStart(slot + 1), "Invalid default-map short data");
                 for (int j = 1; j < 17; ++j)
@@ -2482,7 +2482,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             }
             if (scenario == "uncoordinated" && downlink->getMessageType() >= 30 && downlink->getMessageType() <= 32) {
                 const int policy = uncoordinatedPolicy();
-                requireBulletin(policy != 0 && downlinkMode == (policy == 5 ? 25 : 28) &&
+                const bool exclusive = policy == 5 || policy == 6 || policy == 7;
+                requireBulletin(policy != 0 && downlinkMode == (exclusive ? 25 : 28) &&
                     band->getPower() == W(uncoordinatedWatts[policy]), "Unexpected satellite policy");
                 if (downlinkMode == 28)
                     checkDownlinkFlux(*tx);

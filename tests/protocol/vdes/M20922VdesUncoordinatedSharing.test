@@ -1,7 +1,7 @@
 %description:
 Compare unreserved default-map deliveries under matched satellite downlink policies.
 
-%extraargs: -r 0..191
+%extraargs: -r 0..431
 %postrun-command: python3 ../../check-uncoordinated-sharing.py test.out
 
 %file: test.cc
@@ -13,16 +13,17 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 300s
 cmdenv-event-banners = false
-# The checker consumes V55 events from stdout for all 192 trials.
+# The checker consumes V55 events from stdout for all 432 trials.
 **.param-recording = false
 **.statistic-recording = false
 # Keep probe observations and warnings without dumping every radio reception.
 *.probe.cmdenv-log-level = info
 **.cmdenv-log-level = warn
 *.probe.scenario = "uncoordinated"
-# Data off, four shared powers in descending order, then exclusive pair A.
+# 0–5 are the fixed controls. 6–8 request sharing with an unknown limit,
+# a limit below the requested power, and a limit equal to the requested power.
 iteration-nesting-order = profile, access, policy
-*.probe.variant = 48 * ${profile=0..3} + 6 * (${access=701..708} - 701) + ${policy=0..5}
+*.probe.variant = 72 * ${profile=0..5} + 9 * (${access=701..708} - 701) + ${policy=0..8}
 num-rngs = 2
 seed-set = 0
 seed-1-mt = ${access}
@@ -44,13 +45,15 @@ seed-1-mt = ${access}
 # A hidden sender cannot sense the satellite. The receiver retains normal sensitivity.
 *.extra[0].terRadio.sensitivity = -85dBm
 *.extra[1].terRadio.sensitivity = -109dBm
-*.extra[0].terMac.transmitPower = ${profile} == 3 ? 0.000004W : ${profile} == 2 ? 0.0008W : ${profile} == 1 ? 0.000016W : 0.000008W
+*.extra[0].terMac.transmitPower = ${0.000008W,0.000016W,0.0008W,0.000004W,0.000003W,0.000002W ! profile}
 *.altitude = 1200000m * sin(54.4 * 0.017453292519943295)
 *.satellite.mobility.initialZ = 1200000m * cos(54.4 * 0.017453292519943295)
 *.satellite.satMac.minimumSlantRange = 1200000m
 *.satellite.satMac.minimumElevation = 54.4deg
-*.satellite.satMac.transmitPower = ${policy} == 2 ? 6.25W : ${policy} == 3 ? 4.6875W : ${policy} == 4 ? 3.125W : 12.5W
+*.satellite.satMac.transmitPower = ${policy} == 2 ? 6.25W : ${policy} == 3 ? 4.6875W : (${policy} == 4 || ${policy} == 8) ? 3.125W : 12.5W
 *.satellite.satMac.preferSharedDownlink = ${policy} != 5
+*.satellite.satMac.requireSharedDownlinkPowerLimit = ${policy} >= 6
+*.satellite.satMac.sharedDownlinkPowerLimit = ${policy} >= 7 ? 3.125W : 0W
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -59,4 +62,4 @@ seed-1-mt = ${access}
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 192, successful 192
+Run statistics: total 432, successful 432

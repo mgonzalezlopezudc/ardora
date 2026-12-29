@@ -171,6 +171,38 @@ satellite service, the vessel must acquire a complete **satellite bulletin**. Th
   This order cannot resolve every simultaneous event. If terrestrial
   access and a satellite bulletin tie, their insertion order matters.
 
+Choosing a downlink when the terrestrial margin is unknown
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A satellite can know the power of its own transmission without knowing
+how well a ship hears its neighbour. In one simulated crossing, a ship
+received all 192 terrestrial messages while the satellite transmitted
+at 3.125 W on Pair C. Reducing the neighbouring transmitter from 4 to
+3 µW at the same 1 km separation cost the receiver all 16 messages
+that overlapped satellite data. The satellite schedule had not changed.
+
+To give terrestrial delivery priority when planning a shared network,
+enable the following policy on the satellite.
+
+.. code-block:: ini
+
+   *.satellite.satMac.requireSharedDownlinkPowerLimit = true
+
+With the default limit of zero, the satellite sends data segments on
+Pair A. If you have established a power ceiling for the weakest
+terrestrial link in the footprint, set ``sharedDownlinkPowerLimit``
+in watts. A positive ceiling allows the satellite to consider Pair C
+when its configured ``transmitPower`` is at or below that ceiling.
+The usual sharing, flux and reservation checks still apply.
+
+The MAC chooses the channel before dividing the segment into fragments.
+It keeps the configured transmit power. In the crossing above, a 900-byte
+segment needed two fragments on Pair A, increasing mean delivery time
+from about 31 to 47 seconds. The ceiling is an operator input, so it
+cannot track changes in receiver conditions. Leave it at zero if the
+available evidence does not cover the whole footprint. This optional
+model policy is off by default and affects only satellite data downlinks.
+
 How much of the wait is flight time?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

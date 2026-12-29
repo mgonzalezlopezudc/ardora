@@ -73,7 +73,7 @@ void VdeSatMac::submitSegment(const VdeServiceRequest& message, int socket)
         session.key = {destination, *sessionId, true};
         session.request = std::move(request);
         session.retries = getAccessSettings().getFragmentRetries();
-        session.downlinkMode = preferSharedDownlink && sharedFluxAllowed && mapForBand(true) ? 28 : downlinkMode;
+        session.downlinkMode = sharedDownlinkAllowed && mapForBand(true) ? 28 : downlinkMode;
         session.fragments.resize(fragmentCount(session.request->segment.size(), session.downlinkMode));
         auto& current = dataSessions.emplace(session.key, std::move(session)).first->second;
         const auto next = nextAsc(firstSlotAtOrAfter(simTime() + downlinkLead()));

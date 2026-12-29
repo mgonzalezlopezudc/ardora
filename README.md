@@ -286,6 +286,8 @@ design a comparison. The [research suite](tests/maritime/README.md) shows
 how to reproduce the runs. Check each study’s feature and Python requirements.
 For the model assumptions, see the [maritime guide](doc/src/users-guide/ch-maritime.rst).
 For implementation details, see the [developer notes](doc/src/developers-guide/ch-maritime.rst).
+For protocol coverage and the limits of the latest checks, see the
+[conformance baseline](audit/baseline/README.md).
 
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to

@@ -24,6 +24,10 @@ simple VdeSatMac extends SimpleModule
         double minimumSlantRange @unit(m) = default(0m); // Positive footprint bound enables the Link 28 flux check.
         double minimumElevation @unit(deg) = default(0deg); // Lowest elevation in the protected footprint.
         bool preferSharedDownlink = default(enableSharing); // Prefer a shared downlink when available.
+        // Optional operator policy for Link 28. The ceiling must cover the weakest
+        // terrestrial link in the footprint. Zero means no bound is known.
+        bool requireSharedDownlinkPowerLimit = default(false);
+        double sharedDownlinkPowerLimit @unit(W) = default(0W);
         int utcEpochSeconds = default(946684800); // Unix seconds at simulation time zero. Use a common value across stations.
         int satelliteId = default(1); // Identifier of the satellite associated with the channel plan.
         int stationId = default(1); // Local station identifier used in VDE exchanges.

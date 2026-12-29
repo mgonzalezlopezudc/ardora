@@ -119,10 +119,19 @@ void VdeSatMac::initialize(int stage)
         enableBulletin = par("enableBulletin");
         enableSharing = par("enableSharing");
         preferSharedUplink = par("preferSharedUplink");
-        preferSharedDownlink = par("preferSharedDownlink");
-        if (satellite)
-            sharedFluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
-                par("minimumElevation").doubleValueInUnit("deg"), par("transmitPower").doubleValueInUnit("W"));
+        if (satellite) {
+            const double watts = par("transmitPower").doubleValueInUnit("W");
+            const double limit = par("sharedDownlinkPowerLimit").doubleValueInUnit("W");
+            if (!std::isfinite(limit) || limit < 0)
+                throw cRuntimeError("Shared downlink power limit must be finite and nonnegative");
+            const bool fluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
+                par("minimumElevation").doubleValueInUnit("deg"), watts);
+            // The flux mask alone cannot protect an unknown terrestrial receiver.
+            // Select the carrier before fragmentation and keep the configured RF power.
+            const bool protectedPower = limit > 0 && watts <= limit;
+            sharedDownlinkAllowed = par("preferSharedDownlink").boolValue() && fluxAllowed &&
+                (!par("requireSharedDownlinkPowerLimit").boolValue() || protectedPower);
+        }
         const auto reservations = par("terrestrialReservations").xmlValue();
         if (std::string(reservations->getTagName()) != "reservations")
             throw cRuntimeError("Expected terrestrial <reservations>");

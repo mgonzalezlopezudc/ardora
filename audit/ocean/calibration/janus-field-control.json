@@ -1,0 +1,81 @@
+{
+  "bins": [
+    {
+      "calibration_attempts": 1260,
+      "calibration_groups": 1260,
+      "effective_holdout_groups": 799.0,
+      "half_width": 0.05473506415725803,
+      "holdout_attempts": 799,
+      "holdout_groups": 799,
+      "interval": [
+        -0.04686610096914589,
+        0.06260402734537018
+      ],
+      "mean_prediction": 0.7793650793650794,
+      "observed_per": 0.7872340425531915,
+      "residual": 0.007868963188112144,
+      "within_tolerance": true
+    },
+    {
+      "calibration_attempts": 1260,
+      "calibration_groups": 1260,
+      "effective_holdout_groups": 840.0,
+      "half_width": 0.05338255769389187,
+      "holdout_attempts": 840,
+      "holdout_groups": 840,
+      "interval": [
+        -0.054406036529870735,
+        0.05235907885791301
+      ],
+      "mean_prediction": 0.5379282407407407,
+      "observed_per": 0.5369047619047619,
+      "residual": -0.0010234788359788638,
+      "within_tolerance": true
+    },
+    {
+      "calibration_attempts": 1260,
+      "calibration_groups": 1260,
+      "effective_holdout_groups": 799.0,
+      "half_width": 0.05473506415725803,
+      "holdout_attempts": 799,
+      "holdout_groups": 799,
+      "interval": [
+        -0.08018751464099763,
+        0.02928261367351844
+      ],
+      "mean_prediction": 0.20317460317460317,
+      "observed_per": 0.17772215269086358,
+      "residual": -0.02545245048373959,
+      "within_tolerance": true
+    }
+  ],
+  "collection": "janus-field-import-control-v1",
+  "counts": {
+    "eligible": 6300,
+    "excluded_holdout_outer_half_bins": 82,
+    "ineligible": 4200,
+    "not_transmitted": 2100,
+    "receiver_unavailable": 2100,
+    "scheduled": 10500
+  },
+  "equivalent_on_observed_mix": true,
+  "frozen_sha256": "7dc1e0e19ef8251bccc06a4c9e27537ead2185fd11f5ba3e71d346a5548a68fc",
+  "holdout_brier": 0.1883831848080055,
+  "holdout_compared": 2438,
+  "holdout_constant_brier": 0.2500470742755489,
+  "holdout_counts": {
+    "bad_crc": 925,
+    "decoded": 1253,
+    "detected": 2404,
+    "no_detection": 116,
+    "no_frame": 110,
+    "wrong_frame": 116
+  },
+  "holdout_sha256": "c99c4c965dd17f2411c84d3add88e43370b81aef5204f40ed5db3d745cad92b9",
+  "kind": "synthetic",
+  "predictor_sha256": "b4533f6ee931a33841e8e3a3f8b1993c815a30ca7cebee1d9fca1d0b1c8a7cf5",
+  "supported_domain_db": [
+    -2.0,
+    2.0
+  ]
+}

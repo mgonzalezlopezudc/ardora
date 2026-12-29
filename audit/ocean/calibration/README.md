@@ -13,6 +13,10 @@ interference ratio (SNIR) to predict failure. [Recorded results](asko-results.js
 [Transmitter](../../../src/ardora/physicallayer/wireless/janus/JanusTransmitter.cc) ·
 [Receiver](../../../src/ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.cc).
 
+The [JANUS v4 acquisition protocol and evidence checker](janus-field.md)
+define the measurements and independent acquisitions needed for the
+selected receiver and reproduce the U59 gate on a synthetic control.
+
 The raw UnetStack logs cover four Baltic Sea deployments of Subnero
 Silver Edition modems. The accompanying paper specifies their UTC
 windows in Table 1 and documents the consensus packet layout. The logs

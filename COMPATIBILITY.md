@@ -14,6 +14,8 @@ before following the [Linux build](README.md#build-and-run-on-linux).
 | Which experiment are you running? | What does it need? |
 | --- | --- |
 | The first seabed sensor and buoy | A release build of INET and ARDORA. Cmdenv runs it from a terminal. |
+| Observatory XIV | Stock INET 4.8.0 and the development ARDORA build. The saved replay needs only a browser. |
+| Private blocks in fragments | Development ARDORA, with bounded BPv7 reassembly enabled. Secured fragments remain outside the profile. |
 | A dive in 3D or the last tutorial step | OpenSceneGraph in OMNeT++ and `VisualizationOsg` in INET, even if you run the network in Cmdenv. |
 | A chart plotter receiving live NMEA sentences over UDP | A Linux build with `NetworkEmulationSupport`. The live loopback tests also need debug libraries. |
 

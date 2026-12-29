@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <algorithm>
+#include <fstream>
 #include <map>
 
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "ardora/applications/maritimedtn/MarineDtnLifetime.h"
+#include "ardora/applications/maritimedtnvde/MarineWaitingPolicy.h"
 #include "ardora/applications/maritimevde/MarineBearerReadiness.h"
 #include "ardora/applications/maritimevde/MarineMultiBearerGateway.h"
 
@@ -392,5 +394,125 @@ void MarineUnifiedMultiBearerGateway::submitHead()
     auto& last = latestSubmittedNs[source];
     last = std::max(last, header->getCreationTimeNs());
 }
+
+/**
+ * @ingroup maritime_observations
+ *
+ * Optional survey gateway. It retains the unified gateway's queue, expiry
+ * timer, radio bindings and BPv7 submission path. No existing gateway uses
+ * this controller unless explicitly selected in the scenario.
+ */
+class MarineWaitingGateway : public MarineUnifiedMultiBearerGateway
+{
+  private:
+    using Policy = marineobservation::WaitingPolicy;
+    Policy policy;
+    int64_t remainingMilliJoules = 0;
+    std::optional<simtime_t> lastCoast;
+    std::optional<simtime_t> review;
+    Ptr<const MarineObservationHeader> waiting;
+    std::ofstream trace;
+
+  protected:
+    virtual void initialize(int stage) override
+    {
+        MarineUnifiedMultiBearerGateway::initialize(stage);
+        if (stage != INITSTAGE_LOCAL)
+            return;
+        policy.mode = par("waitPolicy").stdstringValue();
+        policy.waitLimit = marineobservation::readDuration(par("waitLimit"));
+        policy.shortWait = marineobservation::readDuration(par("shortWait"));
+        policy.memoryInterval = marineobservation::readDuration(par("memoryInterval"));
+        remainingMilliJoules = par("attemptAllowance").intValue();
+        if (policy.mode != "existing" && policy.mode != "coast" && policy.mode != "bounded" && policy.mode != "adaptive")
+            throw cRuntimeError("Unknown survey waiting policy");
+        if (policy.waitLimit < policy.shortWait || policy.shortWait < SIMTIME_ZERO ||
+            policy.memoryInterval < SIMTIME_ZERO || remainingMilliJoules < 0 ||
+            maxRecordAge <= SIMTIME_ZERO || !exactRecordSelection ||
+            !selectionConfig.adaptive || selectionConfig.metric != marineobservation::UtilityMetric::DELAY ||
+            selectionConfig.margin != 0 || udpOldestFirstInterval || par("maximizeFreshnessGain").boolValue() ||
+            par("feedbackPort").intValue() || *par("feedbackSinks").stringValue() || SimTime::getScaleExp() != -12)
+            throw cRuntimeError("Waiting gateway requires a finite FIFO survey at picosecond resolution with fixed delay priors");
+        for (const auto& estimate : bearerEstimates) {
+            if (estimate.id == marineobservation::BearerId::UDP)
+                continue;
+            const auto cost = Policy::cost(estimate);
+            if (estimate.id == marineobservation::BearerId::TER)
+                policy.coastCost = cost;
+            policy.estimates.push_back(estimate);
+        }
+        trace.open(par("choiceFile").stringValue());
+        trace << "time_ps,source,scan,queue_age_ps,deadline_ps,queue_depth,remaining_mJ,last_coast_ps,ready_mask,action,reason,charge_mJ,review_ps\n";
+        if (!trace)
+            throw cRuntimeError("Cannot write gateway choice history");
+    }
+
+    virtual std::optional<simtime_t> getNextServiceTime() const override
+    {
+        if (!nextEligible || getQueuedRecords().empty())
+            return std::nullopt;
+        if (waiting == getQueuedRecords().front().header) {
+            if (review)
+                return std::max(*review, simTime());
+            // Wake on physical readiness even when the inherited forecast
+            // would reject every path as too late. The policy must see and
+            // record that rejection. Only the scheduler sees future openings.
+            const auto opportunity = previewDtnService();
+            return opportunity.readyMask ? simTime() : opportunity.next;
+        }
+        return std::max(*nextEligible, simTime());
+    }
+
+    virtual void submitHead() override
+    {
+        using Bearer = marineobservation::BearerId;
+        using Ready = maritimevde::MarineBearerReadiness;
+        auto decision = previewDtnService();
+        if (decision.disposition == ServiceDisposition::DROP_DUPLICATE)
+            throw cRuntimeError("The survey requires distinct observation identities");
+        if ((decision.readyMask & Ready::UDP_READY) ||
+                (policy.mode == "coast" && (decision.readyMask & ~Ready::TER_READY)))
+            throw cRuntimeError("Unexpected service for this survey policy");
+        const auto& head = getQueuedRecords().front();
+        const auto now = simTime();
+        const Policy::Observation input{now, now - head.enqueuedAt, head.deadline.value(), lastCoast,
+                                        remainingMilliJoules, decision.readyMask};
+        const auto choice = policy.choose(input, serviceInterval);
+        const char *action = !choice.bearer ? "wait" : *choice.bearer == Bearer::TER ? "ter" :
+                              *choice.bearer == Bearer::SAT ? "sat" : "dtn";
+        trace << now.raw() << ',' << head.header->getSourceId() << ',' << head.header->getSequence() << ','
+              << input.queueAge.raw() << ',' << input.deadline.raw() << ',' << getQueuedRecords().size() << ','
+              << remainingMilliJoules << ',';
+        if (lastCoast)
+            trace << lastCoast->raw();
+        trace << ',' << unsigned(input.readyMask) << ',' << action << ',' << choice.reason << ','
+              << choice.costMilliJoules << ',';
+        if (choice.review)
+            trace << choice.review->raw();
+        trace << '\n';
+        if (input.readyMask & Ready::TER_READY)
+            lastCoast = now;
+        review = choice.review;
+        if (!choice.bearer) {
+            waiting = head.header;
+            return;
+        }
+        waiting = nullptr;
+        decision.bearer = choice.bearer;
+        remainingMilliJoules -= choice.costMilliJoules;
+        submitDtnDecision(decision);
+    }
+
+    virtual void finish() override
+    {
+        MarineUnifiedMultiBearerGateway::finish();
+        trace.close();
+        if (!trace)
+            throw cRuntimeError("Incomplete gateway choice history");
+        recordScalar("remainingMilliJoules", remainingMilliJoules);
+    }
+};
+
+Define_Module(MarineWaitingGateway);
 
 } // namespace inet

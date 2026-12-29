@@ -8,9 +8,13 @@ Cases 22–24 compete for one reassembly slot across expiry of an incomplete ADU
 Case 21 completes the ADU while its active registration is unavailable.
 Cases 25–29 repeat after successful delivery with one or two entries,
 8 or 10 bytes and a second ADU before or after the first expires.
+Cases 30–39 exercise private blocks with suffix-first overlap, duplicate
+suppression, conflicts in both kinds of block, opaque CRC and discard
+policy, byte accounting, expiry and delayed registration.
 
 %file: probe.cc
 #include "../TestBytes.h"
+#include "PrivateFragmentVectors.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
@@ -18,6 +22,7 @@ Cases 25–29 repeat after successful delivery with one or two entries,
 
 using namespace inet;
 using namespace inet::dtn;
+using namespace inet::dtn::test;
 
 class BundleReassemblyProbe : public cSimpleModule
 {
@@ -95,8 +100,39 @@ class BundleReassemblyProbe : public cSimpleModule
             registration->setEndpoint("dtn://sink/app");
             registration->setActive(true);
             // Creation and epoch are both 1000 ms, so lifetime equality is at t=2 s.
-            const int delayMs = testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
+            const int delayMs = testCase == 39 ? 500 : testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
             sendDelayed(registration, SimTime(delayMs, SIMTIME_MS), "registrationOut");
+            if (testCase >= 30) {
+                // Both private blocks and the reserved five-byte ADU occupy
+                // 32 bytes. A suffix establishes only the replicated block.
+                if (testCase == 33)
+                    submit(opaqueSuffixWithFirstOnly, SimTime(1, SIMTIME_MS));
+                submit(opaqueSuffix, SimTime(10, SIMTIME_MS));
+                if (testCase == 38) {
+                    submit(laterOpaquePrefix, SimTime(1));
+                    submit(laterOpaquePrefix, SimTime(1002, SIMTIME_MS));
+                    submit(laterOpaqueSuffix, SimTime(1003, SIMTIME_MS));
+                    return;
+                }
+                if (testCase == 30) {
+                    submit(opaqueSuffix, SimTime(20, SIMTIME_MS));
+                    submit(opaquePrefix, SimTime(110, SIMTIME_MS));
+                }
+                else if (testCase == 31)
+                    submit(opaqueConflictingPrefix, SimTime(20, SIMTIME_MS));
+                else if (testCase == 32) {
+                    submit(opaqueFirstByte, SimTime(20, SIMTIME_MS));
+                    submit(opaqueConflictingFirstOnly, SimTime(30, SIMTIME_MS));
+                    submit(opaqueGapByte, SimTime(100, SIMTIME_MS));
+                    return;
+                }
+                else if (testCase == 35)
+                    submit(opaquePrefixWithDelete, SimTime(20, SIMTIME_MS));
+                else if (testCase == 36)
+                    submit(opaquePrefixWithDiscard, SimTime(20, SIMTIME_MS), 68); // Discard block's data octet.
+                submit(testCase == 34 ? opaquePrefixWithDiscard : opaquePrefix, SimTime(100, SIMTIME_MS));
+                return;
+            }
             submit(suffix, SimTime(10, SIMTIME_MS));
             if (testCase >= 25) {
                 // Complete the first ADU. Vary entry and byte limits
@@ -164,16 +200,19 @@ class BundleReassemblyProbe : public cSimpleModule
             }
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
-            const bool later = testCase >= 25 ? deliveries == 1 : testCase >= 22;
-            const auto time = testCase >= 25 ? SimTime(later ? (testCase == 29 ? 2030 : 1930) : 1030, SIMTIME_MS) :
+            const bool later = testCase == 38 || (testCase < 30 && (testCase >= 25 ? deliveries == 1 : testCase >= 22));
+            const auto time = testCase >= 30 ? SimTime(testCase == 38 ? 2003 : testCase == 39 ? 1500 : 1100, SIMTIME_MS) :
+                testCase >= 25 ? SimTime(later ? (testCase == 29 ? 2030 : 1930) : 1030, SIMTIME_MS) :
                 testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
                 SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
             if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != (later ? 1900 : 1000) ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
                 throw cRuntimeError("Wrong reassembly delivery metadata");
-            for (size_t i = 0; i < 5; ++i)
-                if (delivery->getAdu(i) != "ABCDE"[i])
+            // After expiry the new prefix arrives first and owns the overlap.
+            const std::string_view expected = testCase == 38 ? "ABZDE" : "ABCDE";
+            for (size_t i = 0; i < expected.size(); ++i)
+                if (delivery->getAdu(i) != expected[i])
                     throw cRuntimeError("The first material extent must supply each overlapping byte");
             ++deliveries;
         }
@@ -191,7 +230,7 @@ class BundleReassemblyProbe : public cSimpleModule
     {
         if (registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
             throw cRuntimeError("Missing or repeated registration reply or incomplete recovery");
-        const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22;
+        const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22 || testCase == 37;
         const bool both = testCase == 26 || testCase == 28 || testCase == 29;
         if (deliveries != (blocked ? 0 : both ? 2 : 1))
             throw cRuntimeError("Wrong number of completed reassembly deliveries");
@@ -232,16 +271,16 @@ network BundleReassemblyFixture
 %inifile: omnetpp.ini
 [General]
 network = BundleReassemblyFixture
-sim-time-limit = 3s
+sim-time-limit = ${case} == 30 || ${case} == 39 ? 1750ms : 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..29}
-*.agent.maxReassemblyBytes = ${case} == 3 ? 0B : (${case} >= 27 ? 10B : 8B)
+*.probe.testCase = ${case=0..39}
+*.agent.maxReassemblyBytes = ${case} == 3 ? 0B : ${case} == 37 ? 31B : ${case} >= 30 ? 32B : (${case} >= 27 ? 10B : 8B)
 *.agent.maxReassemblies = ${case} == 26 || ${case} == 28 ? 2 : (${case} == 5 || ${case} >= 22 ? 1 : 32)
 
-%extraargs: -r 0..29
+%extraargs: -r 0..39
 %contains: stdout
-Run statistics: total 30, successful 30
+Run statistics: total 40, successful 40
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca
@@ -318,3 +357,67 @@ scalar BundleReassemblyFixture.agent reassembledDelivered 2
 scalar BundleReassemblyFixture.agent refused 0
 %contains: case-29.sca
 scalar BundleReassemblyFixture.agent reassembledDelivered 2
+%contains-regex: case-30.sca
+scalar BundleReassemblyFixture\.agent duplicates 2(?=\s|$)
+%contains-regex: case-30.sca
+scalar BundleReassemblyFixture\.agent refused 0(?=\s|$)
+%contains-regex: case-30.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-30.sca
+scalar BundleReassemblyFixture\.agent reassemblyBytes 0(?=\s|$)
+%contains-regex: case-31.sca
+scalar BundleReassemblyFixture\.agent conflicts 1(?=\s|$)
+%contains-regex: case-31.sca
+scalar BundleReassemblyFixture\.agent refused 0(?=\s|$)
+%contains-regex: case-31.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-32.sca
+scalar BundleReassemblyFixture\.agent conflicts 1(?=\s|$)
+%contains-regex: case-32.sca
+scalar BundleReassemblyFixture\.agent refused 0(?=\s|$)
+%contains-regex: case-32.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-33.sca
+scalar BundleReassemblyFixture\.agent refused 1(?=\s|$)
+%contains-regex: case-33.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-34.sca
+scalar BundleReassemblyFixture\.agent refused 0(?=\s|$)
+%contains-regex: case-34.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-35.sca
+scalar BundleReassemblyFixture\.agent deletedUnsupportedBlock 1(?=\s|$)
+%contains-regex: case-35.sca
+scalar BundleReassemblyFixture\.agent refused 1(?=\s|$)
+%contains-regex: case-35.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-36.sca
+scalar BundleReassemblyFixture\.agent deletedUnsupportedBlock 0(?=\s|$)
+%contains-regex: case-36.sca
+scalar BundleReassemblyFixture\.agent refused 1(?=\s|$)
+%contains-regex: case-36.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-37.sca
+scalar BundleReassemblyFixture\.agent refused 1(?=\s|$)
+%contains-regex: case-37.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 19(?=\s|$)
+%contains-regex: case-37.sca
+scalar BundleReassemblyFixture\.agent reassemblyBytes 0(?=\s|$)
+%contains-regex: case-37.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 0(?=\s|$)
+%contains-regex: case-38.sca
+scalar BundleReassemblyFixture\.agent refused 1(?=\s|$)
+%contains-regex: case-38.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-38.sca
+scalar BundleReassemblyFixture\.agent reassemblyBytes 0(?=\s|$)
+%contains-regex: case-38.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-39.sca
+scalar BundleReassemblyFixture\.agent refused 0(?=\s|$)
+%contains-regex: case-39.sca
+scalar BundleReassemblyFixture\.agent peakReassemblyBytes 32(?=\s|$)
+%contains-regex: case-39.sca
+scalar BundleReassemblyFixture\.agent reassemblyBytes 0(?=\s|$)
+%contains-regex: case-39.sca
+scalar BundleReassemblyFixture\.agent reassembledDelivered 1(?=\s|$)

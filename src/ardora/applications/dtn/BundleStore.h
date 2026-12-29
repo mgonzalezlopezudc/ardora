@@ -114,11 +114,11 @@ class INET_API BundleStore
     AdmissionResult admit(std::vector<uint8_t>&& wire, uint64_t nowMs, std::optional<uint64_t> expiryCap = std::nullopt,
                           bool supportFragments = false);
     /**
-     * Check a set of fragments together before admitting it. Supply the decoded parent when
-     * splitting an existing fragment.
+     * Check and admit a complete fragment set atomically. Supply the parent wire image
+     * when splitting a previously received bundle or fragment.
      */
     Admission admitFragmentSet(std::vector<std::vector<uint8_t>>&& wires, uint64_t nowMs,
-                               std::vector<BundleIdentity>& identities, const BundleDecodeResult *parent = nullptr);
+                               std::vector<BundleIdentity>& identities, const std::vector<uint8_t> *parentWire = nullptr);
     /** Set or clear one constraint on a live record. Return false for a missing or retired record. */
     bool setConstraint(const BundleIdentity& identity, Constraint constraint, bool pending);
     /** Whether a client still needs this record for the given operation. */
@@ -138,6 +138,7 @@ class INET_API BundleStore
     /** Count all tracked identities, including those that still have stored bytes. */
     size_t getTombstoneCount() const { return entries.size(); }
     size_t getByteCount() const { return byteCount; }
+    size_t getMaxBytes() const { return maxBytes; }
 };
 
 } // namespace inet::dtn

@@ -11,6 +11,13 @@ ms to the 188.8 ms it takes to send the frame.
 
 Start with that one link, then check delivery across the gateway. The [research extension](research.md) varies the distance, sound speed and receiver threshold to show which part of the prediction changes. It also covers paired comparisons, profiling, dataset provenance and the model maturity dashboard.
 
+To examine a complete warning, use the
+[interactive packet replay](../../showcases/warningreplay/README.md).
+The [waiting study](../../showcases/observatoryxiv/README.md) explains
+how to regenerate the same offers and gateway choices. To measure
+simulation costs on repeated workloads, see the
+[fleet benchmark](../../audit/performance/fleet/README.md).
+
 ## Check the first two networks
 
 For the tutorial and multi-hop delivery checks, use [INET 4.8.0 with OpenSceneGraph](../../README.md#prepare-inet-once). Start in the ARDORA root. If you installed the frameworks elsewhere, [select those paths](../../COMPATIBILITY.md#reuse-a-build) before activation.

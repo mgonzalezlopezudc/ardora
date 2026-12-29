@@ -9,6 +9,8 @@
 
 namespace inet::dtn {
 
+static constexpr uint64_t IS_FRAGMENT = 1;
+
 BundleIdentity BundleIdentity::fromDecoded(const BundleDecodeResult& decoded)
 {
     const auto& primary = decoded.primary;
@@ -99,10 +101,11 @@ BundleStore::AdmissionResult BundleStore::admitDecoded(std::vector<uint8_t>&& wi
 }
 
 BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uint8_t>>&& wires, uint64_t nowMs,
-                                                     std::vector<BundleIdentity>& identities, const BundleDecodeResult *parent)
+                                                     std::vector<BundleIdentity>& identities, const std::vector<uint8_t> *parentWire)
 {
     expire(nowMs);
-    if (wires.empty() || (parent && (wires.size() < 2 || !parent->fragment || parent->expiryMs <= nowMs)))
+    const auto parent = parentWire ? std::optional(BundleEncoding::decode(*parentWire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, true)) : std::nullopt;
+    if (wires.empty() || (parent && (wires.size() < 2 || !BundleEncoding::canFragment(*parent))))
         return Admission::INVALID;
     std::optional<BundleIdentity> parentIdentity;
     if (parent) {
@@ -113,21 +116,34 @@ BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uin
     std::map<BundleIdentity, Entry> staged;
     std::vector<BundleIdentity> stagedIdentities;
     size_t total = 0;
-    uint64_t nextOffset = parent ? parent->fragment->offset : 0;
+    const uint64_t originalOffset = parent && parent->fragment ? parent->fragment->offset : 0;
+    uint64_t nextOffset = originalOffset;
     std::optional<BundleDecodeResult> first;
     for (auto& wire : wires) {
         auto decoded = BundleEncoding::decode(wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, true);
         if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.fragment || decoded.fragment->offset != nextOffset)
             return Admission::INVALID;
-        const auto reference = parent ? parent : first ? &*first : nullptr;
+        const auto reference = parent ? &*parent : first ? &*first : nullptr;
         if (reference) {
             const auto& original = reference->primary;
             const auto& current = decoded.primary;
+            const auto& referenceWire = parentWire ? *parentWire : *staged.begin()->second.wire;
+            const auto referenceLength = reference->fragment ? reference->fragment->totalAduLength : reference->payloadLength;
             if (current.source != original.source || current.destination != original.destination ||
                 current.creationMs != original.creationMs || current.sequence != original.sequence ||
-                current.lifetimeMs != original.lifetimeMs ||
-                decoded.fragment->totalAduLength != reference->fragment->totalAduLength)
+                current.lifetimeMs != original.lifetimeMs || current.reportTo != original.reportTo ||
+                decoded.rawPrimaryFlags != (reference->rawPrimaryFlags | IS_FRAGMENT) ||
+                decoded.rawPayloadFlags != reference->rawPayloadFlags ||
+                decoded.fragment->totalAduLength != referenceLength ||
+                !BundleEncoding::sameOpaqueBlocks(referenceWire, reference->opaqueBlocks, wire, decoded.opaqueBlocks, nextOffset != 0))
                 return Admission::INVALID;
+            if (parent) {
+                const auto position = nextOffset - originalOffset;
+                if (position > parent->payloadLength || decoded.payloadLength > parent->payloadLength - position ||
+                    !std::equal(wire.begin() + decoded.payloadOffset, wire.begin() + decoded.payloadOffset + decoded.payloadLength,
+                                parentWire->begin() + parent->payloadOffset + position))
+                    return Admission::INVALID;
+            }
         }
         else
             first = decoded;
@@ -145,7 +161,7 @@ BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uin
         staged.emplace(identity, Entry{decoded.expiryMs, std::move(wire)});
         stagedIdentities.push_back(std::move(identity));
     }
-    if (nextOffset != (parent ? parent->fragment->offset + parent->payloadLength : first->fragment->totalAduLength))
+    if (nextOffset != (parent ? originalOffset + parent->payloadLength : first->fragment->totalAduLength))
         return Admission::INVALID;
     if (parentIdentity) {
         if (staged.size() >= maxTombstones - entries.size())

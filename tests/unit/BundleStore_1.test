@@ -3,6 +3,8 @@ Check bounded volatile bundle storage, tombstone retention and exact expiry.
 
 %includes:
 #include "../protocol/ProtocolCheck.h"
+#include "../protocol/TestBytes.h"
+#include "../protocol/dtn/PrivateFragmentVectors.h"
 #include "ardora/applications/dtn/BundleStore.h"
 
 %activity:
@@ -223,6 +225,43 @@ assertCopyDisposition(hopVia24, hopVia23, Admission::DUPLICATE);
 assertCopyDisposition(hopVia23, via24, Admission::CONFLICT);
 assertCopyDisposition(via23, withExtensions(BundleEncoding::encode(first, {0xab}), node24, empty), Admission::CONFLICT);
 assertCopyDisposition(via23, withExtensions(wire, corruptNode, empty), Admission::INVALID);
+// A relay admits the children and parent duplicate tombstone together.
+using namespace inet::dtn::test;
+const auto parent = fromHex(opaqueWhole);
+const auto decodedParent = BundleEncoding::decode(parent, 1000);
+const auto parentId = BundleIdentity::fromDecoded(decodedParent);
+const auto goodChildren = std::vector{fromHex(opaquePrefixAB), fromHex(opaqueSuffixCD), fromHex(opaqueSuffixE)};
+constexpr size_t privateWireBytes = 89 + 76 + 75;
+for (const auto badPrefix : {opaquePrefixABWrongCopy, opaquePrefixAX}) {
+    BundleStore privateStore(3, 4, privateWireBytes);
+    auto invalid = goodChildren;
+    invalid[0] = fromHex(badPrefix);
+    std::vector<BundleIdentity> admittedChildren;
+    const auto rejected = privateStore.admitFragmentSet(std::move(invalid), 1000, admittedChildren, &parent);
+    PROTOCOL_CHECK(rejected == Admission::INVALID && admittedChildren.empty() && !privateStore.getByteCount() &&
+                   !privateStore.getRecordCount() && !privateStore.getTombstoneCount());
+}
+for (const bool fits : {false, true}) {
+    BundleStore privateStore(3, 4, privateWireBytes - !fits);
+    std::vector<BundleIdentity> admittedChildren;
+    const auto accepted = privateStore.admitFragmentSet(std::vector(goodChildren), 1000, admittedChildren, &parent);
+    PROTOCOL_CHECK(accepted == (fits ? Admission::ACCEPTED : Admission::FULL));
+    PROTOCOL_CHECK(privateStore.getByteCount() == (fits ? privateWireBytes : 0) &&
+                   privateStore.getRecordCount() == (fits ? 3 : 0) &&
+                   privateStore.getTombstoneCount() == (fits ? 4 : 0) &&
+                   admittedChildren.size() == (fits ? 3 : 0));
+    if (fits) {
+        for (size_t i = 0; i < goodChildren.size(); ++i)
+            PROTOCOL_CHECK(privateStore.findWire(admittedChildren[i]) &&
+                           *privateStore.findWire(admittedChildren[i]) == goodChildren[i]);
+        PROTOCOL_CHECK(privateStore.containsIdentity(parentId) && !privateStore.findWire(parentId));
+        const auto repeated = privateStore.admitFragmentSet(std::vector(goodChildren), 1001, admittedChildren, &parent);
+        PROTOCOL_CHECK(repeated == Admission::DUPLICATE && privateStore.getByteCount() == privateWireBytes);
+        const auto expired = privateStore.expire(3001);
+        PROTOCOL_CHECK(expired == 3 && !privateStore.getByteCount() && !privateStore.getTombstoneCount());
+    }
+}
+
 EV << "Bundle store bounds and expiry verified\n";
 
 %contains: stdout

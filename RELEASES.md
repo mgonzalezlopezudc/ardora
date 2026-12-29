@@ -1,9 +1,32 @@
 # ARDORA reference releases
 
-## Preparing v0.1.0
+## Development after v0.1.0
 
-This working reference retains the rc.2 simulator and uses OMNeT++ 6.5.0
-with stock INET 4.8.0. No stable tag has been issued. The
+The development tree extends [fragment handling](doc/project/evidence/protocol/bpv7/fragment-reassembly.md)
+and adds [adaptive waiting](showcases/observatoryxiv/README.md).
+The [new studies and replay](plan/pending/ardora-v0.2.0.md) use separate
+evidence so the published reference remains reproducible.
+
+If you call the C++ fragment helpers directly, rebuild against the new
+headers. Use `BundleEncoding::canFragment` in place of
+`canRefragment`. It also accepts eligible whole bundles, so check
+`decoded.fragment` separately when only existing fragments qualify.
+For relay splits, pass the parent wire bytes to
+`BundleStore::admitFragmentSet` so it can check child payloads and
+private block bytes against the original. Locally originated sets can
+still omit that argument.
+
+## v0.1.0 · 29 December 2026
+
+[Release archives and checksums](https://github.com/mgonzalezlopezudc/ardora/releases/tag/v0.1.0)
+and the [published manual](https://mgonzalezlopezudc.github.io/ardora/)
+correspond to `507128a0`. Both the
+[regular](https://github.com/mgonzalezlopezudc/ardora/actions/runs/52607437398)
+and [extended](https://github.com/mgonzalezlopezudc/ardora/actions/runs/52608228066)
+checks passed on that revision.
+
+This reference retains the rc.2 simulator and uses OMNeT++ 6.5.0
+with stock INET 4.8.0. The
 [additional checks](audit/phase-g/README.md) cover 24 earlier test
 opportunities, including unsupported extension-bearing fragments.
 Research runs can now record the source tree from an extracted reference
@@ -15,7 +38,7 @@ after an outage. Keep these results separate from the rc.2 studies.
 The satellite comparison changes the capture threshold, the acoustic
 records do not establish JANUS v4 receiver performance, and the warning
 study uses synthetic outages. The [hosted checks](audit/rc2/README.md)
-apply to rc.2. Qualify the final revision separately before tagging it.
+apply to rc.2.
 
 ## Proposed v0.1.0-rc.2 · 29 December 2026
 

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race to shore · ARDORA Observatory XIV</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 system-ui,sans-serif;color:#12364b;background:#eff5f5;--ink:#10344b;--green:#00695e;--coral:#bd492b}
+body{margin:0}main{max-width:1310px;margin:auto;padding:21px 38px 44px}
+header,.row,.toolbar,.mast,.legend,.controls,.title{display:flex;align-items:center;gap:12px}
+header,.row,.mast,.title{justify-content:space-between}
+.brand{font-weight:850;font-size:19px;letter-spacing:1px;color:#114964}.brand svg{vertical-align:middle;margin-right:10px}
+header{padding-bottom:14px;border-bottom:1px solid #c8dada;font-size:14px;color:#426070}
+h1,h2,p{margin:0}h1{font-size:clamp(31px,3vw,48px);font-weight:730;letter-spacing:-.05em;line-height:1.13}
+h2{font-size:19px;letter-spacing:-.02em}
+.mast{margin:20px 0 18px;align-items:end}.mast p{margin-top:5px;color:#37596b}
+button,select{font:inherit;cursor:pointer;color:var(--ink);border:1px solid #afc8cf;background:white;padding:8px 12px;border-radius:7px;font-size:14px;font-weight:600;min-height:39px}
+select{max-width:100%}button:hover,select:hover{background:#e2f1f0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ce663c;outline-offset:3px}
+label{font-size:13px;font-weight:650}label select{display:block;margin-top:3px}
+.toolbar{align-items:flex-end;flex-wrap:wrap;gap:8px}
+.shell{background:white;border:1px solid #cadbdf;border-radius:15px;overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 315px}
+.scene{display:grid;background:#063453;color:white;align-items:center;position:relative}
+.scene svg{display:block;width:100%;height:auto}.scene text{fill:white;font:600 16px system-ui;paint-order:stroke;stroke:#0a344aba;stroke-width:4px;stroke-linejoin:round}
+.scene .tiny{font-size:14px;letter-spacing:.15px}.scene .dim{opacity:.68}
+.route{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:3 7;stroke:#def7fc;opacity:.29}
+.used{opacity:1;stroke:#ffdd82;stroke-dasharray:none;filter:drop-shadow(0 1px 3px #0e495d)}
+#signal{filter:drop-shadow(0 0 6px #ffc756)}
+aside{padding:21px 20px;align-self:stretch}
+aside label,aside select{width:100%}aside select{margin:7px 0 15px}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:#705012;background:#fff2cb;padding:4px 10px;border-radius:5px}
+.chip.ok{background:#d3f4e3;color:#0c5d43}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;min-width:76px;text-align:right}
+#story{font-size:15px;color:#36586a;margin:9px 0;min-height:67px}
+#milestones{margin:0;padding:0;list-style:none}#milestones button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:7px 0;border:0;border-bottom:1px solid #e1eaec;border-radius:0;font-size:14px;font-weight:500;min-height:34px}
+#milestones span{font-variant-numeric:tabular-nums;color:#4f6574}
+#milestones .passed:before{content:'✓';margin-right:6px;color:var(--green)}#milestones b{font-weight:600;margin-right:auto}
+#milestones button:disabled{cursor:default;color:#697981;background:white}
+#decision{font-size:13px;margin-top:14px;color:#476374}
+.controls{border-top:1px solid #dae7eb;padding:11px 20px;background:#f8fbfb}
+#play{background:#0b4961;color:white;width:94px;flex-shrink:0}#play:hover{background:#0b3249}
+#scrub{flex:1;min-width:70px;accent-color:#087568;cursor:pointer}
+#prev,#next{font-size:17px;padding:4px 10px}
+.compare{padding:20px 24px 18px;border-top:1px solid #d5e4e6}
+.legend{font-size:13px;color:#486270}.dot{display:inline-block;border-radius:50%;height:10px;width:10px;background:#21749a;margin-right:4px}.diamond{display:inline-block;transform:rotate(45deg);width:10px;height:10px;background:#cb552d;margin-right:5px}
+.lane{width:100%;display:grid;grid-template-columns:176px 1fr 132px;gap:16px;align-items:center;text-align:left;background:none;border:0;border-radius:6px;font-size:14px;min-height:40px;padding:5px 8px}
+.lane[aria-pressed=true]{background:#e6f4f3;color:#055b55}
+.lane em{text-align:right;font-size:14px;font-weight:650;font-style:normal;font-variant-numeric:tabular-nums}
+.rail{height:3px;position:relative;background:#cbdbde}.rail i,.rail strong,.rail u{position:absolute;top:50%;transform:translate(-50%,-50%);display:block}
+.rail i{background:#17779b;box-shadow:0 0 0 1.5px white;border-radius:8px;width:10px;height:10px}
+.rail strong{width:13px;height:13px;background:#d65830;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px white}
+.rail u{width:2px;height:28px;background:#0d394d}
+#lanes{margin:13px 0 0}.axis{display:flex;justify-content:space-between;font-size:12px;color:#476374;margin:2px 140px 14px 184px}.axis span{text-align:center;width:32px;margin:0 -16px}
+#result{color:#315567;font-size:15px;max-width:82ch}
+details{margin-top:17px;color:#385767;max-width:92ch;font-size:14px}
+summary{font-weight:650;cursor:pointer}details p{margin:10px 0}
+#ais{background:#e0edef;padding:12px 15px;display:flex;align-items:center;gap:16px;margin-top:14px;border-radius:8px;font-size:14px}#ais img{width:78px}#ais small{display:block;color:#426070;font-size:13px}
+@media(max-width:1050px){main{padding:14px 18px}.mast{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:minmax(0,1fr) 280px}aside{padding:14px}.scene svg{max-height:430px}}
+@media(max-width:840px){.grid{display:flex;flex-direction:column}.controls{gap:7px;padding:9px 12px;flex-wrap:wrap}.compare{padding:14px}.title{flex-wrap:wrap}.axis{margin:2px 123px 14px 148px}.lane{grid-template-columns:132px 1fr 107px;gap:8px}.grid aside{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}#story,#decision{min-height:0;margin:3px 0}#milestones{grid-column:2;grid-row:1/5}.toolbar label{flex:1}#play{width:74px;padding:6px}.scene svg{max-height:none}}
+@media(max-width:560px){main{padding:12px 10px}.brand{font-size:15px}.brand svg{width:28px;margin-right:4px}header{font-size:13px}.mast{margin:13px 3px}.mast p{font-size:14px}.toolbar{width:100%}.toolbar select{font-size:13px;padding:6px 4px;width:100%}.grid aside{display:block}.scene text{font-size:23px}.scene .tiny{font-size:19px}.scene .dim{display:none}#story{margin:6px 0}#decision{margin-top:10px}#milestones button{min-height:35px}#scrub{order:-1;flex-basis:100%}#clock{margin-left:auto}.lane{grid-template-columns:1fr auto;row-gap:12px;padding:7px 6px 14px}.rail{grid-row:2;grid-column:1/3}.axis{margin:1px 17px 12px}.rail u{height:16px}#ais img{width:52px}#ais{gap:10px;font-size:13px}.shell{border-radius:10px}}
+</style>
+<main>
+<header><div class="brand"><svg width="35" height="32" viewBox="0 0 40 36" aria-hidden="true"><path fill="#09637a" d="M1 28L19 2l18 26-18-11z"/><path d="M1 30q5-4 10 0t10 0t10 0t9 0" fill="none" stroke="#1ba99f" stroke-width="3"/></svg>ARDORA</div><span>Observatory XIV · Packet replay</span></header>
+<div class="mast"><div><h1>Race to shore</h1><p>Shore needs readings from three sites to issue a warning. Is it worth waiting for the coast?</p></div>
+<div class="toolbar"><label>Coastal radio<select id="service"><option value="CoastRestore">Returns at 74 s</option><option value="NoCoast">Stays offline</option></select></label>
+<label>Gateway policy<select id="policy"><option value="existing">First available</option><option value="coast">Coast only</option><option value="bounded">Bounded wait</option><option value="adaptive">Adaptive</option></select></label></div></div>
+<section class="shell">
+<div class="grid">
+<div class="scene">
+<svg viewBox="0 0 900 440" role="img" aria-labelledby="picture">
+<title id="picture">Schematic of three seabed sites, a relay vehicle and the buoy's satellite, coastal and collector paths to shore</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#153653"/><stop offset=".46" stop-color="#367a91"/><stop offset=".84" stop-color="#eab189"/><stop offset="1" stop-color="#ffdc99"/></linearGradient>
+<linearGradient id="deep" x2=".09" y2="1"><stop stop-color="#209798"/><stop offset=".33" stop-color="#06617b"/><stop offset="1" stop-color="#062946"/></linearGradient>
+<linearGradient id="rock" x2=".1" y2="1"><stop stop-color="#3c8586"/><stop offset=".3" stop-color="#225267"/><stop offset="1" stop-color="#112c46"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#fff5c9" stop-opacity=".85"/><stop offset="1" stop-color="#ffca78" stop-opacity="0"/></radialGradient>
+<pattern id="ripples" width="147" height="24" patternUnits="userSpaceOnUse"><path d="M2 4h26m5-1h12m23 10h19m8 0h44m-108 5h16" fill="none" stroke="#cbfffb" stroke-width="1.3" opacity=".27"/></pattern>
+<path id="kelp" d="M0 0q-10-12-5-23t-1-24M0 0q-2-14 3-21t4-16M-2-3q-12-3-14-23" stroke="#417b77" fill="none" stroke-linecap="round" stroke-width="4"/>
+<path id="fish" d="M0 0Q8-6 15 0Q8 6 0 0L-5 4v-8z" fill="#072e4b"/>
+<image id="sensor" href="@sensor@" width="38" height="44"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V202H0z"/>
+<ellipse cx="145" cy="158" rx="157" ry="78" fill="url(#haze)"/><circle cx="145" cy="154" r="32" fill="#ffe1a0"/>
+<g fill="none" stroke="#ffedd1" opacity=".45" stroke-linecap="round"><path d="M24 128h55m9 0h33m-8 12h92m-137 4h76M660 66h42m8 0h40m-66 6h98"/></g>
+<path fill="#6c8993" d="M0 161l42-4 50 14 49 2 50-8 37 4 41-15 35 7 28-2 39 15 93-13 30 3 62-8 31 8 71-28 33 8 65-10 78-36 116 21v83H0z"/>
+<path fill="#426478" d="M0 178l49-8 62 12 74 1 98 9 166-17 68 8 81-18 25 3 79-19 38-1 48-21 25 4 42-11 45-4v92H0z"/>
+<path d="M0 192H900V440H0Z" fill="url(#deep)"/>
+<path d="M0 192H900V244H0Z" fill="url(#ripples)"/>
+<path fill="#fff5c8" opacity=".42" d="M77 194h135l-36 4H95zm22 9h92l-32 3h-48zm5 11h77l-36 4h-18zm15 12h56l-34 2z"/>
+<path fill="#89ece2" opacity=".09" d="M67 194h42L8 425H0zm69 0h95L90 425H35zm214 0h59L263 423h-67zm72 0h26l-127 199h-23z"/>
+<path d="M0 357l53 19 123-3 89-24 109 40 109-15 53-6 79-21 76-28 66-56 34-77 109-6v260H0Z" fill="#0b475e"/>
+<path d="M0 402q42-31 99-17t93-2q74-14 132 10t159-5q35-25 79-20l86-28 75-51 49-41 22-48 18-21 88-16v277H0Z" fill="url(#rock)"/>
+<path fill="#183f54" d="M746 206l33-24 14-29 40-12 38-3 29-19v109l-47-17-35 5-27-13z"/>
+<path d="M791 159l22-12 47-5 40-24" stroke="#84977c" fill="none" stroke-width="8"/>
+<path d="M0 425q70-31 138-13t98 0q41-6 103 11t136-11l97-25 89-22 60-29 53-49 61-28 65-65v246H0Z" fill="#071f34"/>
+<use href="#kelp" x="48" y="406"/><use href="#kelp" x="191" y="417"/><use href="#kelp" x="640" y="366"/><use href="#kelp" x="665" y="361"/>
+<g opacity=".56"><use href="#fish" x="66" y="280"/><use href="#fish" x="86" y="267"/><use href="#fish" x="54" y="265"/><use href="#fish" x="713" y="238"/><use href="#fish" x="741" y="248"/></g>
+<g id="paths">
+<path id="s9" class="route" d="M116 371L317 288L363 187"/>
+<path id="s10" class="route" d="M312 382L317 288L363 187"/>
+<path id="s17" class="route" d="M518 357L317 288L363 187"/>
+<path id="sat" class="route" d="M363 187L453 54L833 119"/>
+<path id="ter" class="route" d="M363 187Q576 72 833 119"/>
+<path id="dtn" class="route" d="M363 187L637 187Q742 170 833 119"/>
+</g>
+<image href="@satellite@" x="405" y="24" width="98" height="55"/>
+<text x="517" y="46">VDE satellite</text>
+<image href="@coaststation@" x="803" y="71" width="70" height="79"/>
+<text x="832" y="58" text-anchor="middle">Shore</text>
+<image href="@buoy@" x="343" y="131" width="43" height="76"/>
+<text x="354" y="119" text-anchor="middle">Buoy</text>
+<image href="@auv@" x="266" y="272" width="101" height="32"/>
+<text x="249" y="266">AUV relay</text>
+<g transform="translate(568 135)">
+<path d="M0 38h93l13-8 48-4-19 28H14Z" fill="#f3f5ec"/><path d="M6 45h135l-6 9H14z" fill="#dd5a39"/>
+<path d="M56 37V14h39l9 23z" fill="#f6eee0"/><path d="M54 14l-2-6h49v6z" fill="#ea7044"/>
+<path d="M60 16h35l3 8H60z" fill="#174660"/><path d="M67 15v10m10-10v10m10-10v10M22 37V15l20 16m-9-8v13M76 8V-6m-8 4h18" stroke="#e9f4f4" stroke-width="3" fill="none"/>
+<g fill="#194760"><circle cx="45" cy="42" r="2"/><circle cx="55" cy="42" r="2"/><circle cx="65" cy="42" r="2"/></g>
+</g>
+<text x="644" y="220" text-anchor="middle">Collector</text>
+<text x="598" y="97" id="coastLabel" class="tiny" text-anchor="middle">Coastal VDE</text>
+<use href="#sensor" x="97" y="346"/><use href="#sensor" x="293" y="356"/><use href="#sensor" x="499" y="334"/>
+<g text-anchor="middle"><text x="116" y="411">Site 9</text><text x="312" y="421">Site 10</text><text x="518" y="400">Site 17</text></g>
+<g id="signal"><circle r="14" fill="#ffdd82" opacity=".32"/><circle r="7" stroke="#153c54" stroke-width="2" fill="#fff4af"/></g>
+<g transform="translate(22 27)"><rect rx="7" width="191" height="60" fill="#092b43" opacity=".85"/><text id="seen" x="14" y="25">0 of 3 sites</text><text id="alert" class="tiny" x="14" y="46">Waiting for reports</text></g>
+<text x="878" y="420" text-anchor="end" class="tiny dim">Schematic · positions illustrative</text>
+</svg></div>
+<aside>
+<label>Follow a reading<select id="reading"></select></label>
+<div><span class="chip" id="state"></span></div>
+<p id="story"></p>
+<ul id="milestones"></ul>
+<p id="decision"></p>
+</aside>
+</div>
+<div class="controls">
+<button id="play">Play</button><button id="prev" aria-label="Previous event">‹</button><button id="next" aria-label="Next event">›</button>
+<input type="range" min="63" max="123" step="0.001" value="82" id="scrub" aria-label="Simulation time in seconds">
+<output id="clock">82.000 s</output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="5">5×</option></select>
+</div>
+<div class="compare"><div class="title"><h2>Warning delay from the first reading</h2><div class="legend"><span><i class="dot"></i>Receipt</span><span><i class="diamond"></i>Warning</span></div></div>
+<div id="lanes"></div><div class="axis" aria-hidden="true"><span>63 s</span><span>78 s</span><span>93 s</span><span>108 s</span><span>123 s</span></div><p id="result"></p></div>
+</section>
+<div id="ais"><img src="@cargo@" alt=""><div><b id="track"></b><small>Independent AIS tracking run at the same clock time. AIS carries vessel positions and plays no role in this warning.</small></div></div>
+<details><summary>How to read the replay</summary><p>Each of three sites samples twice. The autonomous underwater vehicle (AUV) relays readings to a buoy. The gateway can use terrestrial VDE, satellite VDE or a delay-tolerant bundle collected by a vessel. The shore detector counts distinct high sites. The diamond marks the triggering receipt. The vertical line shows the replay clock and the tracks show the full run from 63 to 123 seconds.</p>
+<p>Select a policy or timeline, then a reading. Click a milestone to jump to that event. Use the arrow buttons to step through changes, or drag the clock. Positions and motion along each route are schematic. Event times come from native Observatory XIV records. The marker interpolates between those times and does not locate the packet during a contact gap.</p>
+<p>The comparison uses matched synthetic failures. The separate AIS panel follows a class A vessel in ReliableTracking and shows a shore tracker sample at each whole second. It is independent of the illustrated collector. The decision panel shows the budget before the selected action. These assumed charges are separate from measured transmitter energy. First available uses the shortest estimated delay among ready paths. Bounded wait gives the coast up to 11 seconds to return. Adaptive waits up to 3 seconds unless it has seen the coast recently, then allows up to 11. It favors the cheapest feasible path when the remaining budget falls below 6 J.</p></details>
+</main>
+<script>
+"use strict";
+const data=@data@;
+const by=id=>document.getElementById(id);
+const unit=1e12, policies=Array.from(by('policy').options);
+const routes={ter:'coastal VDE',sat:'satellite VDE',dtn:'the collector vessel'};
+const explain={unavailable:'No usable path',delay:'Shortest estimated delay',deadline:'Too late to arrive',reserve:'Insufficient budget',bounded:'Waiting up to 11 s',recent:'Coastal service seen recently',probe:'Checking again within 3 s',energy:'Lowest dispatch charge'};
+let now=82*unit, running=false, previousFrame, frame, steps=[];
+const seconds=t=>(t/unit).toFixed(3)+' s';
+const position=t=>100*(t/unit-63)/60+'%';
+const runs=()=>data.runs[by('service').value];
+const run=()=>runs()[by('policy').value];
+const packet=()=>run().packets[+by('reading').value];
+function jump(t){
+  if(running)toggle();
+  now=t; draw();
+}
+function update(){
+  const history=run(), p=packet();
+  const milestones=[['Sampled',p.sent_ps],['At buoy',p.admission_ps],['Handed off',p.handoff_ps],['At shore',p.receipt_ps]];
+  if(p.outcome==='queue_expiry')milestones.push(['Expired',p.sent_ps+40*unit]);
+  by('milestones').replaceChildren(...milestones.map(([name,t])=>{
+    const item=document.createElement('li'), button=document.createElement('button');
+    button.innerHTML='<b>'+name+'</b><span>'+(t?seconds(t):'—')+'</span>';
+    button.disabled=!t; button.dataset.time=t||0; button.onclick=()=>jump(t);
+    item.append(button); return item;
+  }));
+  const edges=history.packets.flatMap(r=>[r.sent_ps,r.admission_ps,r.handoff_ps,r.receipt_ps,r.receipt_ps?null:r.sent_ps+40*unit,...r.choices.map(c=>c[0])]);
+  steps=[...new Set([63*unit,123*unit,...edges,...(by('service').value==='CoastRestore'?[74*unit]:[])].filter(Boolean))].sort((a,b)=>a-b);
+  by('lanes').replaceChildren(...policies.map(opt=>{
+    const row=runs()[opt.value], button=document.createElement('button');
+    button.className='lane'; button.setAttribute('aria-pressed',String(opt.selected));
+    const arrivals=row.packets.filter(r=>r.receipt_ps);
+    let marks=arrivals.map(r=>'<i style="left:'+position(r.receipt_ps)+'"></i>').join('');
+    if(row.warning)marks+='<strong style="left:'+position(row.warning)+'"></strong>';
+    const label=row.warning?seconds(row.warning-63*unit):'No warning';
+    button.innerHTML='<span>'+opt.text+'</span><span class="rail">'+marks+'<u></u></span><em>'+label+'</em>';
+    button.title=arrivals.length+' of 6 delivered';
+    button.onclick=()=>{by('policy').value=opt.value;update(); by('lanes').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    return button;
+  }));
+  const gap=runs().existing.warning-runs().coast.warning;
+  by('result').textContent=runs().coast.warning
+    ? 'With coastal service restored, the coast-only policy issues the warning '+(gap/unit).toFixed(2)+' seconds earlier. The second scan overtakes two earlier readings on the first-available policy, but shore still needs site 17.'
+    : 'Without coastal recovery the coast-only queue expires. The other policies use the collector to bring the missing site to shore.';
+  draw();
+}
+function draw(){
+  const p=packet(), h=run(), coast=by('service').value==='CoastRestore' && now>=74*unit;
+  const seen=new Set(h.packets.filter(r=>r.receipt_ps && now>=r.receipt_ps).map(r=>r.site));
+  by('seen').textContent=seen.size+' of 3 sites';
+  by('alert').textContent=h.warning && now>=h.warning?'Warning issued':now>=123*unit?'No warning':'Waiting for reports';
+  by('coastLabel').textContent=coast?'Coast online':'Coast offline';
+  by('clock').value=seconds(now);by('scrub').value=now/unit;
+  document.querySelectorAll('.rail u').forEach(el=>el.style.left=position(now));
+  document.querySelectorAll('#milestones button').forEach(el=>el.classList.toggle('passed',!el.disabled && +el.dataset.time<=now));
+  const choice=p.choices.filter(c=>c[0]<=now).at(-1);
+  by('decision').textContent=choice?'Decision at '+seconds(choice[0])+' · '+(explain[choice[2]]||choice[2].replaceAll('_',' '))+' · '+(choice[3]/1000).toFixed(1)+' J available':'No decision recorded yet.';
+  const handed=p.handoff_ps && now>=p.handoff_ps, received=p.receipt_ps && now>=p.receipt_ps;
+  let path=by('s'+p.site),fraction=0,state='Before sampling',message='The selected reading has not been generated yet.';
+  if(now>=p.sent_ps){
+    fraction=Math.min(1,(now-p.sent_ps)/(p.admission_ps-p.sent_ps));
+    state='Underwater';message='The relay is forwarding site '+p.site+'’s reading to the buoy.';
+  }
+  if(now>=p.admission_ps){
+    state='At the buoy';message='The reading has been queued for '+((now-p.admission_ps)/unit).toFixed(2)+' seconds.';
+  }
+  if(handed){
+    path=by(p.bearer); state='In transit';
+    fraction=p.receipt_ps?Math.min(1,(now-p.handoff_ps)/(p.receipt_ps-p.handoff_ps)):0;
+    message='The buoy sent the reading via '+routes[p.bearer]+'. It has yet to reach shore.';
+  }
+  if(received){
+    state='Received';message='Site '+p.site+' reached shore by '+routes[p.bearer]+' after '+seconds(p.receipt_ps-p.sent_ps)+'.';
+  } else if(now>=p.sent_ps+40*unit){
+    state='Expired';message=handed?'The collector contact expired before delivery.':'The reading expired in the buoy queue.';
+  }
+  by('state').textContent=state;
+  by('state').classList.toggle('ok',Boolean(received));
+  by('story').textContent=message;
+  document.querySelectorAll('.route').forEach(el=>el.classList.toggle('used',now>=p.sent_ps && (el===path||el.id==='s'+p.site)));
+  const pt=path.getPointAtLength(fraction*path.getTotalLength());
+  by('signal').setAttribute('transform','translate('+pt.x+' '+pt.y+')');
+  by('signal').style.display=now<p.sent_ps||state==='Expired'||(handed&&!p.receipt_ps)?'none':'';
+  const ais=data.tracks[Math.floor(now/unit)-63];
+  by('track').textContent='AIS · '+ais.mmsi+'   /   '+Number(ais.longitude).toFixed(5)+'° E   /   report age '+(ais.age_ps/unit).toFixed(1)+'\u00a0s';
+}
+function tick(t){
+  if(!running)return;
+  if(previousFrame!==undefined) now=Math.min(123*unit,now+(t-previousFrame)*1e9*Number(by('speed').value));
+  previousFrame=t;draw();
+  if(now>=123*unit)toggle();else frame=requestAnimationFrame(tick);
+}
+function toggle(){
+  running=!running;
+  if(running && now>=123*unit)now=63*unit;
+  by('play').textContent=running?'Pause':'Play';
+  previousFrame=undefined;
+  if(running)frame=requestAnimationFrame(tick);else cancelAnimationFrame(frame);
+}
+run().packets.forEach((p,i)=>by('reading').add(new Option('Site '+p.site+' · Scan '+(p.scan+1),i)));
+by('reading').value='2';
+for(const id of ['service','policy','reading'])by(id).onchange=update;
+by('play').onclick=toggle;
+by('prev').onclick=()=>jump(steps.filter(t=>t<now).at(-1)??63*unit);
+by('next').onclick=()=>jump(steps.find(t=>t>now)??123*unit);
+by('scrub').oninput=e=>jump(Number(e.target.value)*unit);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)toggle()});
+update();
+</script>
+</html>

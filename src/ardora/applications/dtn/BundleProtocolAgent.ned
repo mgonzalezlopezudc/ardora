@@ -25,7 +25,7 @@ simple BundleProtocolAgent extends SimpleModule
         bool persistentStore = default(false); // Model nonvolatile bundle and duplicate state across stop/crash of this module within one simulation. Services must register again.
         string exportQueueFile = default(""); // Save unsent locally originated whole bundles on the first stop or crash.
         string importQueueFile = default(""); // Load an exported queue into an empty agent on its first restart.
-        int maxReassemblyBytes @unit(B) = default(0B); // ADU-byte budget for CRC-32C fragments addressed to local services.
+        int maxReassemblyBytes @unit(B) = default(0B); // Budget for ADU and retained private block bytes in local reassembly.
         int maxReassemblies = default(32); // Includes completed identities retained through expiry.
         int maxReassemblyReportSubjects = default(128); // Pending fragment expiry report subjects across local reassemblies.
         int maxHopLimitReportSubjects = default(128); // Identities reserved to suppress repeated hop-limit deletion reports.
@@ -33,7 +33,7 @@ simple BundleProtocolAgent extends SimpleModule
         bool forwardFragments = default(false); // Forward accepted nonlocal CRC-32C fragments as separate bundles.
         bool forwardHopCount = default(false); // Advance CRC-32C Hop Count on static forwarding of whole bundles.
         bool attachPreviousNode = default(false); // Attach this relay's node ID when statically forwarding received whole data bundles.
-        int refragmentPayloadBytes @unit(B) = default(0B); // Refragment larger nonlocal fragment payloads on admission.
+        int refragmentPayloadBytes @unit(B) = default(0B); // Split larger eligible nonlocal payloads and fragments on admission.
         bool enableDeliveryReports = default(false); // Generate and receive whole-bundle delivery status reports.
         bool retireDeliveredBundles = default(false); // Request delivery reports for local bundles and retire matching stored copies. Requests requiring source fragmentation are refused as unsupported.
         @signal[deliveredBundle](type=inet::Packet); // Borrowed payload emitted after retirement and forwarding-state updates.

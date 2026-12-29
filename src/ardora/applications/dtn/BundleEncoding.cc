@@ -37,12 +37,19 @@ constexpr uint64_t REPORT_REQUESTS = 0x74000;
 constexpr uint64_t REFRAGMENTABLE_FLAGS = IS_FRAGMENT | REPORT_STATUS_TIME | REPORT_RECEPTION | REPORT_FORWARDING | REPORT_DELETION;
 constexpr uint64_t UNSUPPORTED_PRIMARY_FLAGS = 0x74063;
 constexpr uint64_t UNSUPPORTED_CANONICAL_FLAGS = 0x17;
+constexpr uint64_t REPLICATE_IN_EVERY_FRAGMENT = 1;
 constexpr uint64_t DELETE_IF_UNPROCESSED = 0x04;
 constexpr uint64_t REMOVE_IF_UNPROCESSED = 0x10;
 constexpr uint8_t BIB = 11;
 constexpr uint8_t BCB = 12;
 constexpr uint8_t SECURITY_NUMBER = 2;
 constexpr uint8_t SECURITY_SCOPE = 7;
+
+bool isPrivateBlock(uint64_t type)
+{
+    return type >= 192 && type <= 255;
+}
+
 
 bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fragment)
 {
@@ -51,10 +58,10 @@ bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fr
     if (assertion == BundleStatusAssertion::DELETION)
         return reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNINTELLIGIBLE) ||
                reason == static_cast<uint8_t>(BundleStatusReason::LIFETIME_EXPIRED) ||
+               reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED) ||
                (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::NO_TIMELY_CONTACT) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::HOP_LIMIT_EXCEEDED) ||
-                              reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::TRAFFIC_PARED)));
     return assertion >= BundleStatusAssertion::RECEPTION && assertion <= BundleStatusAssertion::DELIVERY &&
            reason == static_cast<uint8_t>(BundleStatusReason::NO_ADDITIONAL_INFORMATION);
@@ -563,6 +570,7 @@ class BundleReader
         const bool fragment = flags & 1;
         const bool administrative = primary.administrative = flags & IS_ADMINISTRATIVE;
         const bool plainWholeData = !protectedInput && !fragment && !administrative;
+        result.primaryCrcType = primaryCrcType;
         primary.requestDeliveryReport = flags & REPORT_DELIVERY;
         primary.requestReceptionReport = flags & REPORT_RECEPTION;
         primary.requestForwardingReport = flags & REPORT_FORWARDING;
@@ -619,10 +627,11 @@ class BundleReader
             const auto unsupportedFlags = type == 6 || type == 10 ? UNSUPPORTED_CANONICAL_FLAGS & ~REMOVE_IF_UNPROCESSED :
                 security && type == BCB ? UNSUPPORTED_CANONICAL_FLAGS & ~1ULL :
                 UNSUPPORTED_CANONICAL_FLAGS;
-            // Only ordinary whole data bundles can carry opaque extensions in this profile.
-            // Never handle BPSec operations as pass-through data.
-            const bool opaque = plainWholeData && type > 1 && type != 6 && type != 7 &&
-                type != 10 && type != BIB && type != BCB;
+            // Private extensions may pass through plain fragments. BPSec and
+            // mutable standard blocks still use their own acceptance rules.
+            const bool opaque = (plainWholeData && type > 1 && type != 6 && type != 7 &&
+                type != 10 && type != BIB && type != BCB) ||
+                (!protectedInput && !administrative && fragment && supportFragments && isPrivateBlock(type));
             if (!opaque && (blockFlags & unsupportedFlags))
                 unsupported = true;
             const auto crcType = readHead(0);
@@ -638,6 +647,7 @@ class BundleReader
                 payloadDataField = dataField;
                 payloadDataEnd = cursor;
                 result.rawPayloadFlags = blockFlags;
+                result.payloadCrcType = crcType;
                 result.payloadOffset = cursor - length;
                 result.payloadLength = length;
                 seenPayload = true;
@@ -697,6 +707,11 @@ class BundleReader
                 deleteBundle |= (blockFlags & DELETE_IF_UNPROCESSED) != 0;
                 if ((blockFlags & REMOVE_IF_UNPROCESSED) && !discard && !deleteBundle)
                     unsupported = true;
+                // The profile defines no placement rule for a retained
+                // private block on a suffix other than replication.
+                if (fragment && result.fragment->offset != 0 &&
+                    !(blockFlags & (REPLICATE_IN_EVERY_FRAGMENT | DELETE_IF_UNPROCESSED | REMOVE_IF_UNPROCESSED)))
+                    unsupported = true;
             }
             else {
                 seenBib |= type == 11;
@@ -717,8 +732,12 @@ class BundleReader
                 failure.primaryEnd = result.primaryEnd;
                 return failure;
             }
-            if (opaque && discard && (blockFlags & REMOVE_IF_UNPROCESSED))
-                discard->emplace_back(blockStart, cursor);
+            if (opaque) {
+                if (discard && (blockFlags & REMOVE_IF_UNPROCESSED))
+                    discard->emplace_back(blockStart, cursor);
+                else
+                    result.opaqueBlocks.push_back({type, number, (blockFlags & REPLICATE_IN_EVERY_FRAGMENT) != 0, blockStart, cursor});
+            }
             if (type == 6 && result.previousNodeBlock)
                 result.previousNodeBlock->end = cursor;
             else if (type == 7)
@@ -872,9 +891,40 @@ std::vector<uint8_t> BundleEncoding::encodeStatusReport(const BundleStatusReport
     return payload;
 }
 
-bool BundleEncoding::canRefragment(const BundleDecodeResult& decoded)
+bool BundleEncoding::canFragment(const BundleDecodeResult& decoded)
 {
-    return decoded.fragment && !(decoded.rawPrimaryFlags & ~REFRAGMENTABLE_FLAGS) && decoded.rawPayloadFlags == 0;
+    return decoded.status == BundleDecodeStatus::ACCEPTED && decoded.payloadLength > 1 &&
+        !(decoded.rawPrimaryFlags & ~REFRAGMENTABLE_FLAGS) && decoded.rawPayloadFlags == 0 &&
+        decoded.primaryCrcType == 2 && decoded.payloadCrcType == 2 &&
+        !decoded.ageBlock && !decoded.hopCountBlock && !decoded.previousNodeBlock &&
+        std::all_of(decoded.opaqueBlocks.begin(), decoded.opaqueBlocks.end(), [](const auto& block) { return isPrivateBlock(block.type); });
+}
+
+size_t BundleDecodeResult::opaqueBlockBytes() const
+{
+    size_t size = 0;
+    for (const auto& block : opaqueBlocks)
+        size += block.end - block.start;
+    return size;
+}
+
+bool BundleEncoding::sameOpaqueBlocks(const std::vector<uint8_t>& firstWire, const std::vector<BundleDecodeResult::OpaqueBlock>& first,
+                                      const std::vector<uint8_t>& secondWire, const std::vector<BundleDecodeResult::OpaqueBlock>& second,
+                                      bool replicatedOnly)
+{
+    const auto selected = [replicatedOnly](const auto& block) { return block.replicated || !replicatedOnly; };
+    auto next = second.begin();
+    for (const auto& block : first) {
+        if (!selected(block))
+            continue;
+        next = std::find_if(next, second.end(), selected);
+        if (next == second.end() ||
+            !std::equal(firstWire.begin() + block.start, firstWire.begin() + block.end,
+                        secondWire.begin() + next->start, secondWire.begin() + next->end))
+            return false;
+        ++next;
+    }
+    return std::find_if(next, second.end(), selected) == second.end();
 }
 
 bool BundleEncoding::isSameNode(const std::string& first, const std::string& second)
@@ -933,6 +983,16 @@ size_t BundleEncoding::getEncodedSize(const BundlePrimaryBlock& primary, size_t 
     return size;
 }
 
+static void appendPayloadBlock(std::vector<uint8_t>& wire, std::vector<uint8_t>::const_iterator start, size_t length)
+{
+    const auto blockStart = wire.size();
+    wire.insert(wire.end(), {0x86, 1, 1, 0, 2});
+    appendHead(wire, BYTES, length);
+    wire.insert(wire.end(), start, start + length);
+    appendCrc(wire, blockStart);
+    wire.push_back(BREAK);
+}
+
 std::vector<uint8_t> BundleEncoding::encode(const BundlePrimaryBlock& primary, const std::vector<uint8_t>& payload,
                                             std::optional<BundleDecodeResult::Fragment> fragment)
 {
@@ -940,13 +1000,42 @@ std::vector<uint8_t> BundleEncoding::encode(const BundlePrimaryBlock& primary, c
     wire.reserve(getEncodedSize(primary, payload.size(), fragment));
     wire.push_back(INDEFINITE_ARRAY);
     appendPrimaryBlock(wire, primary, fragment, true);
-    const auto blockStart = wire.size();
-    wire.insert(wire.end(), {0x86, 1, 1, 0, 2});
-    appendHead(wire, BYTES, payload.size());
-    wire.insert(wire.end(), payload.begin(), payload.end());
-    appendCrc(wire, blockStart);
-    wire.push_back(BREAK);
+    appendPayloadBlock(wire, payload.begin(), payload.size());
     return wire;
+}
+
+std::optional<std::vector<uint8_t>> BundleEncoding::encodeFragment(const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded,
+                                                                   size_t position, size_t length)
+{
+    if (!canFragment(decoded) || position >= decoded.payloadLength || !length ||
+        length > decoded.payloadLength - position || length == decoded.payloadLength)
+        return std::nullopt;
+    const auto parent = decoded.fragment.value_or(BundleDecodeResult::Fragment{0, decoded.payloadLength});
+    const BundleDecodeResult::Fragment extent{parent.offset + position, parent.totalAduLength};
+    size_t size;
+    try {
+        size = getEncodedSize(decoded.primary, length, extent);
+    }
+    catch (const std::length_error&) {
+        return std::nullopt;
+    }
+    // Preserve each selected canonical block verbatim, including its number,
+    // checksum and relative order. Only the primary and payload are rebuilt.
+    const auto selected = [&](const auto& block) { return extent.offset == 0 || block.replicated; };
+    for (const auto& block : decoded.opaqueBlocks)
+        if (selected(block))
+            size += block.end - block.start;
+    if (size > MAX_BUNDLE_BYTES)
+        return std::nullopt;
+    std::vector<uint8_t> child;
+    child.reserve(size);
+    child.push_back(INDEFINITE_ARRAY);
+    appendPrimaryBlock(child, decoded.primary, extent, true);
+    for (const auto& block : decoded.opaqueBlocks)
+        if (selected(block))
+            child.insert(child.end(), wire.begin() + block.start, wire.begin() + block.end);
+    appendPayloadBlock(child, wire.begin() + decoded.payloadOffset + position, length);
+    return child;
 }
 
 std::optional<std::vector<uint8_t>> BundleEncoding::advanceAge(const std::vector<uint8_t>& wire,
@@ -1063,7 +1152,7 @@ BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, ui
     while (read < wire.size())
         wire[write++] = wire[read++];
     wire.resize(write);
-    // Previous Node, Age and payload offsets and the next free block number may all change.
+    // Refresh canonical block ranges and the next free block number after compaction.
     auto updated = decode(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments);
     updated.unsupportedBlockReportRequests = result.unsupportedBlockReportRequests;
     return updated;

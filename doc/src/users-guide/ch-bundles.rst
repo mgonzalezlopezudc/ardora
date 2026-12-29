@@ -140,9 +140,22 @@ return route before concluding that the original transfer failed.
 For small path MTUs, start with a working whole-bundle transfer.
 Set ``fragmentPayloadBytes`` at the sender and check that each fragment
 fits after encoding. At the destination, ``maxReassemblyBytes`` must
-accommodate the **entire** original application data unit (ADU).
-Check profile support before adding refragmentation, Hop Count or
-Previous Node blocks.
+accommodate the **entire** original application data unit (ADU)
+plus one serialized copy of each retained private block.
+
+For example, suppose a suffix arrives first with a 14-byte replicated
+block and a five-byte ADU length. The receiver reserves 19 bytes.
+When the first fragment arrives with an additional 13-byte block, the
+total rises to 32 bytes. A 31-byte limit leaves the suffix waiting for
+a compatible first fragment. Inspect ``peakReassemblyBytes`` and the
+refusal count together to diagnose this case.
+
+A relay can split an eligible incoming bundle or fragment with
+``forwardFragments`` and ``refragmentPayloadBytes``. A replicated
+private block travels on every child. Other private blocks stay with
+offset zero. This profile accepts opaque types 192–255 with CRC-16
+or CRC-32C and requires matching replica bytes. It excludes secured
+fragments and mutable forwarding extensions.
 
 Reliable convergence over TCP (TCPCLv4)
 ---------------------------------------

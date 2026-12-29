@@ -262,7 +262,7 @@ void BundleProtocolAgent::purgeExpired(uint64_t nowMs, bool reportDeletions)
     std::vector<BundleStore::ExpiredReportSubject> reportSubjects;
     for (auto entry = reassemblies.begin(); entry != reassemblies.end();) {
         if (entry->second.expiry <= nowMs) {
-            reassemblyBytes -= entry->second.adu.size();
+            reassemblyBytes -= entry->second.retainedBytes();
             reassemblyReportSubjects -= entry->second.expiryReports.size();
             if (reportDeletions)
                 for (auto& subject : entry->second.expiryReports)
@@ -773,21 +773,22 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
     const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    const auto extent = decoded.fragment ?
+        std::optional(BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength}) : std::nullopt;
     if (decoded.status == BundleDecodeStatus::BAD_CRC && decoded.primaryEnd && enableDeletionReports &&
         decoded.primary.requestDeletionReport)
         generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, std::nullopt,
                              BundleStatusReason::BLOCK_UNINTELLIGIBLE);
     if (enableReceptionReports && decoded.primary.reportTo != "dtn:none" &&
         (decoded.status == BundleDecodeStatus::ACCEPTED || decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK)) {
-        // Opaque extension blocks are supported only on whole data bundles.
         for (size_t i = 0; i < decoded.unsupportedBlockReportRequests; ++i)
-            generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, std::nullopt, BundleStatusReason::BLOCK_UNSUPPORTED);
+            generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, extent, BundleStatusReason::BLOCK_UNSUPPORTED);
     }
     if (decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK) {
         ++refused;
         ++deletedUnsupportedBlock;
         if (enableDeletionReports && decoded.primary.requestDeletionReport)
-            generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, std::nullopt,
+            generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, extent,
                                  BundleStatusReason::BLOCK_UNSUPPORTED);
         return BundleStore::Admission::INVALID;
     }
@@ -806,23 +807,31 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
             reportHopLimitExceeded(decoded, nowMs);
         return BundleStore::Admission::INVALID;
     }
-    if (!decoded.fragment)
-        return storeIncomingBundle(std::move(*incoming), decoded, nowMs);
+    const bool local = services.count(decoded.primary.destination);
+    const bool splitForForwarding = !local && supportFragments && forwardFragments && refragmentPayloadBytes &&
+        decoded.payloadLength > refragmentPayloadBytes;
+    if (!decoded.fragment) {
+        if (!splitForForwarding || security || attachPreviousNode || !BundleEncoding::canFragment(decoded))
+            return storeIncomingBundle(std::move(*incoming), decoded, nowMs);
+        // Resolve an already retained identity before replacing the whole bundle.
+        const auto identity = BundleIdentity::fromDecoded(decoded);
+        if (reassemblies.count(identity) || store->containsIdentity(identity))
+            return storeIncomingBundle(std::move(*incoming), decoded, nowMs);
+    }
 
     BundleStore::Admission admission;
-    if (services.count(decoded.primary.destination))
+    if (local)
         admission = acceptFragment(*incoming, decoded);
     else if (!forwardFragments) {
         ++refused;
         return BundleStore::Admission::INVALID;
     }
-    else if (refragmentPayloadBytes && decoded.payloadLength > refragmentPayloadBytes)
-        admission = acceptRefragmented(*incoming, decoded, nowMs);
+    else if (splitForForwarding)
+        admission = acceptSplitBundle(*incoming, decoded, nowMs);
     else
         admission = storeIncomingBundle(std::move(*incoming), decoded, nowMs);
     if (admission == BundleStore::Admission::ACCEPTED && enableReceptionReports && decoded.primary.requestReceptionReport)
-        generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs,
-                             BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength});
+        generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, extent);
     return admission;
 }
 
@@ -834,7 +843,7 @@ BundleStore::Admission BundleProtocolAgent::storeIncomingBundle(std::vector<uint
     if (assembly != reassemblies.end()) {
         if (assembly->second.destination == decoded.primary.destination && assembly->second.totalLength == decoded.payloadLength &&
             assembly->second.expiry == decoded.expiryMs) {
-            return mergeMaterial(identity, assembly->second, 0, wire.data() + decoded.payloadOffset, decoded.payloadLength);
+            return mergeMaterial(identity, assembly->second, wire, decoded);
         }
         ++conflicts;
         return BundleStore::Admission::CONFLICT;
@@ -962,7 +971,7 @@ void BundleProtocolAgent::recordTcpInterrupted(const BundleIdentity&)
 BundleStore::Admission BundleProtocolAgent::acceptFragment(const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded)
 {
     const auto& primary = decoded.primary;
-    const auto [offset, total] = *decoded.fragment;
+    const auto total = decoded.fragment->totalAduLength;
     if (!maxReassemblyBytes) {
         ++refused;
         return BundleStore::Admission::INVALID;
@@ -978,7 +987,8 @@ BundleStore::Admission BundleProtocolAgent::acceptFragment(const std::vector<uin
     }
     auto it = reassemblies.find(identity);
     if (it == reassemblies.end()) {
-        if (reassemblies.size() >= maxReassemblies || total > maxReassemblyBytes - reassemblyBytes) {
+        const auto available = maxReassemblyBytes - reassemblyBytes;
+        if (reassemblies.size() >= maxReassemblies || total > available || decoded.opaqueBlockBytes() > available - total) {
             ++refused;
             return BundleStore::Admission::FULL;
         }
@@ -993,31 +1003,37 @@ BundleStore::Admission BundleProtocolAgent::acceptFragment(const std::vector<uin
         return BundleStore::Admission::CONFLICT;
     }
     const auto reportSubject = enableDeletionReports && primary.requestDeletionReport ? &primary : nullptr;
-    return mergeMaterial(identity, assembly, offset, wire.data() + decoded.payloadOffset, decoded.payloadLength, reportSubject);
+    return mergeMaterial(identity, assembly, wire, decoded, reportSubject);
 }
 
-BundleStore::Admission BundleProtocolAgent::acceptRefragmented(const std::vector<uint8_t>& wire, const BundleDecodeResult& parent, uint64_t nowMs)
+BundleStore::Admission BundleProtocolAgent::acceptSplitBundle(const std::vector<uint8_t>& wire, const BundleDecodeResult& parent, uint64_t nowMs)
 {
     const auto identity = BundleIdentity::fromDecoded(parent);
     if (store->containsIdentity(identity)) {
         ++duplicates;
         return BundleStore::Admission::DUPLICATE;
     }
-    if (!BundleEncoding::canRefragment(parent)) {
+    if (!BundleEncoding::canFragment(parent)) {
         ++refused;
         return BundleStore::Admission::INVALID;
     }
-    const auto [offset, total] = *parent.fragment;
-    const auto payload = wire.begin() + parent.payloadOffset;
     std::vector<std::vector<uint8_t>> children;
+    size_t wireBytes = 0;
     for (size_t position = 0; position < parent.payloadLength;) {
         const auto size = std::min(refragmentPayloadBytes, parent.payloadLength - position);
-        children.push_back(BundleEncoding::encode(parent.primary, {payload + position, payload + position + size},
-                                                   BundleDecodeResult::Fragment{offset + position, total}));
+        auto child = BundleEncoding::encodeFragment(wire, parent, position, size);
+        // Replication can make the aggregate much larger than the parent.
+        // Bound the staging buffer even before accounting for other records.
+        if (!child || child->size() > store->getMaxBytes() - wireBytes) {
+            ++refused;
+            return BundleStore::Admission::FULL;
+        }
+        wireBytes += child->size();
+        children.push_back(std::move(*child));
         position += size;
     }
     std::vector<BundleIdentity> identities;
-    const auto result = store->admitFragmentSet(std::move(children), nowMs, identities, &parent);
+    const auto result = store->admitFragmentSet(std::move(children), nowMs, identities, &wire);
     if (result == BundleStore::Admission::CONFLICT)
         ++conflicts;
     else if (result == BundleStore::Admission::DUPLICATE)
@@ -1031,13 +1047,47 @@ BundleStore::Admission BundleProtocolAgent::acceptRefragmented(const std::vector
 }
 
 BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& identity, Reassembly& assembly,
-                                                          size_t offset, const uint8_t *payload, size_t length,
+                                                          const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded,
                                                           const BundlePrimaryBlock *reportSubject)
 {
     if (assembly.delivered) {
         ++duplicates;
         return BundleStore::Admission::DUPLICATE;
     }
+    const auto offset = decoded.fragment ? decoded.fragment->offset : 0;
+    const bool firstExtent = assembly.filled == 0;
+    const bool replicatedOnly = offset != 0 || !assembly.haveOffsetZero;
+    if (!firstExtent && !BundleEncoding::sameOpaqueBlocks(assembly.opaqueBytes, assembly.opaqueBlocks, wire,
+                                                         decoded.opaqueBlocks, replicatedOnly)) {
+        ++conflicts;
+        return BundleStore::Admission::CONFLICT;
+    }
+    if (firstExtent || (offset == 0 && !assembly.haveOffsetZero)) {
+        // A suffix can establish the replicated projection first. Offset zero
+        // supplies the full ordered list, with one stored copy of each block.
+        const auto size = decoded.opaqueBlockBytes();
+        const auto additional = size - assembly.opaqueBytes.size();
+        if (additional > maxReassemblyBytes - reassemblyBytes) {
+            ++refused;
+            return BundleStore::Admission::FULL;
+        }
+        std::vector<uint8_t> bytes;
+        bytes.reserve(size);
+        auto blocks = decoded.opaqueBlocks;
+        for (auto& block : blocks) {
+            const auto start = bytes.size();
+            bytes.insert(bytes.end(), wire.begin() + block.start, wire.begin() + block.end);
+            block.start = start;
+            block.end = bytes.size();
+        }
+        assembly.opaqueBytes = std::move(bytes);
+        assembly.opaqueBlocks = std::move(blocks);
+        assembly.haveOffsetZero = offset == 0;
+        reassemblyBytes += additional;
+        peakReassemblyBytes = std::max(peakReassemblyBytes, reassemblyBytes);
+    }
+    const auto payload = wire.data() + decoded.payloadOffset;
+    const auto length = decoded.payloadLength;
     const auto filledBefore = assembly.filled;
     for (size_t i = 0; i < length; ++i) {
         const size_t index = offset + i;
@@ -1074,10 +1124,12 @@ void BundleProtocolAgent::deliverReassembly(const BundleIdentity& identity, Reas
 {
     sendDelivery(identity, assembly.destination, assembly.adu.data(), assembly.adu.size(), gateIndex);
     ++reassembledDelivered;
-    reassemblyBytes -= assembly.adu.size();
+    reassemblyBytes -= assembly.retainedBytes();
     assembly.delivered = true;
     std::vector<uint8_t>().swap(assembly.adu);
     std::vector<bool>().swap(assembly.present);
+    std::vector<uint8_t>().swap(assembly.opaqueBytes);
+    std::vector<BundleDecodeResult::OpaqueBlock>().swap(assembly.opaqueBlocks);
 }
 
 std::optional<simtime_t> BundleProtocolAgent::admitCreditOffer(const std::vector<uint8_t>& wire, uint16_t credits, simtime_t expires)
@@ -1443,8 +1495,11 @@ void BundleProtocolAgent::finish()
     recordScalar("udpRefused", udpRefused);
     if (tcpInterrupted)
         recordScalar("tcpInterrupted", tcpInterrupted);
-    if (maxReassemblyBytes)
+    if (maxReassemblyBytes) {
         recordScalar("reassembledDelivered", reassembledDelivered);
+        recordScalar("reassemblyBytes", reassemblyBytes);
+        recordScalar("peakReassemblyBytes", peakReassemblyBytes);
+    }
     if (enableDeliveryReports) {
         recordScalar("deliveryReportsGenerated", deliveryReportsGenerated);
         recordScalar("deliveryReportsReceived", deliveryReportsReceived);

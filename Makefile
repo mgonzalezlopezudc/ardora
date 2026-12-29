@@ -81,6 +81,26 @@ check-observatory-xiii:
 	    cmp "$(OUTPUT)/$$table.csv" "audit/ocean/xiii/$$table.csv"; \
 	done
 
+.PHONY: check-passes check-observatory-xiv check-fleet-load
+check-passes:
+	@test -n "$(OUTPUT)"
+	python3 showcases/vdes/feedback/passes.py "$(OUTPUT)" --mode "$(MODE)"
+	python3 showcases/vdes/feedback/pass_analysis.py "$(OUTPUT)/trace.events" "$(OUTPUT)"
+	@set -e; for table in geometry passes heldout; do \
+	    cmp "$(OUTPUT)/$$table.csv" "audit/coexistence/passes/$$table.csv"; \
+	done
+
+check-observatory-xiv:
+	@test -n "$(OUTPUT)"
+	python3 showcases/observatoryxiv/run.py "$(OUTPUT)" --mode "$(MODE)"
+	@set -e; for table in packets summary choices pairs resilience; do \
+	    cmp "$(OUTPUT)/$$table.csv" "audit/ocean/xiv/$$table.csv"; \
+	done
+
+check-fleet-load:
+	@test -n "$(OUTPUT)"
+	python3 tests/maritime/fleet_load.py "$(OUTPUT)" --mode "$(MODE)" $(if $(BASELINE),--baseline "$(BASELINE)")
+
 check-overlap:
 	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
 	mkdir -p "$(OUTPUT)"
@@ -145,6 +165,10 @@ check-showcases:
 	python3 -m unittest discover -s showcases/observatoryxi
 	python3 -m unittest discover -s showcases/observatoryxii
 	python3 -m unittest discover -s showcases/observatoryxiii
+	python3 -m unittest discover -s showcases/observatoryxiv
+	python3 -m unittest discover -s showcases/warningreplay
+	python3 showcases/warningreplay/replay.py --check
+	python3 -m unittest discover -s tests/maritime -p test_fleet_load.py
 	python3 -m unittest discover -s showcases/acousticsensitivity
 	python3 -m unittest discover -s showcases/contactstudy
 	python3 -m unittest discover -s showcases/vdes/feedback

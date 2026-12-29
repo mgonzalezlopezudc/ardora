@@ -5,6 +5,7 @@ namespace inet::vdes::test {
 
 class OverlapProbe : public FeedbackProbe
 {
+  protected:
     VdeSatSocketProbe *stations[2], *ships[2];
     int count;
 
@@ -29,17 +30,21 @@ class OverlapProbe : public FeedbackProbe
         if (kind <= 24)
             return FeedbackProbe::handleMessage(timer);
         delete timer;
-        if (kind < 40)
-            for (int i = 0; i < count; ++i)
-                stations[i]->submitSegment(244001001 + 5 * i, std::vector<uint8_t>(900, kind + i * 10), simTime() + 60);
-        else
-            for (int i = 0; i < count; ++i) {
-                requireBulletin(stations[i]->results.size() == size_t(kind - 39), "Missing satellite result");
-                const auto& [id, status, time] = stations[i]->results.back();
-                requireBulletin(id == size_t(kind - 39) && (status == VDE_SUCCESS || status == VDE_EXPIRED || status == VDE_INTERRUPTED),
-                    "Unexpected request or outcome");
-                log("outcome") << i << " " << id << " " << (status == VDE_SUCCESS) << " " << time << "\n";
-            }
+        for (int i = 0; i < count; ++i)
+            processRequest(i, kind);
+    }
+
+    void processRequest(int i, int kind)
+    {
+        if (kind < 40) {
+            stations[i]->submitSegment(244001001 + 5 * i, std::vector<uint8_t>(900, kind + i * 10), simTime() + 60);
+            return;
+        }
+        requireBulletin(stations[i]->results.size() == size_t(kind - 39), "Missing satellite result");
+        const auto& [id, status, time] = stations[i]->results.back();
+        requireBulletin(id == size_t(kind - 39) && (status == VDE_SUCCESS || status == VDE_EXPIRED || status == VDE_INTERRUPTED),
+            "Unexpected request or outcome");
+        log("outcome") << i << " " << id << " " << (status == VDE_SUCCESS) << " " << time << "\n";
     }
 
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override

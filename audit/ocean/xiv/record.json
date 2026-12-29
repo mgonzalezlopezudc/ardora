@@ -1,0 +1,835 @@
+{
+  "revision": "507128a052604237db6014096a8735d7fa98b3e6",
+  "mode": "release",
+  "binary_sha256": "79ea37d7d1554a612c97c8d364131468d308b4dc717bab0833eff5c15e7d4400",
+  "inet_binary_sha256": "76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b",
+  "inputs": {
+    "showcases/contactstudy/ContactStudy.ned": "8860377db12bc144f076833429e98d56a99f3c6fa93358b967a4668f6abade2b",
+    "showcases/contactstudy/omnetpp.ini": "c49cd61934725e28f57128ccebba272faab8c17921a796aa0a5d71709bad68ec",
+    "showcases/maritimegatewayvde/adaptive/AdaptiveObservation.ned": "d9f98d09431346dac604f05e1194ae1b888074aa58f2346b78521a86758cb613",
+    "showcases/maritimegatewayvde/adaptive/omnetpp.ini": "eb6783ba62ef402f0b8ff8fe688bff5a5caf2bfe91262d8c872ccf7fc5682d44",
+    "showcases/maritimegatewayvde/unified/UnifiedObservation.ned": "edac34ce412f5397bbda505809dba62a97e0f7667721ebfbccd3bc4b1354a4e5",
+    "showcases/maritimegatewayvde/unified/omnetpp.ini": "07687fb27fee0c95ee56249a46976c0b7d8d2f4ddaac1bf63b60b75cdff7a55a",
+    "showcases/observatoryxii/WarningNetwork.ned": "9ba9ea7c978b76761f30a48dc5a6038a12685a2412858e5d32aa19ea3b4bc467",
+    "showcases/observatoryxii/interfaces.xml": "48e776903404635acc772bc54166a3dc3c5f662176e2f8da466797c460e5afb7",
+    "showcases/observatoryxii/omnetpp.ini": "c624ff0667baf36748cddc366155d88cbd25454e2747dec066c578ab3f9440a3",
+    "showcases/observatoryxii/run.py": "17d418e2b6f46d3e90264dd8b5b6731048da5ec93ae9c51a8131da735baa05e2",
+    "showcases/observatoryxiii/RecoveryNetwork.ned": "af10a3f18813f422d937a6bfba87304b08b2d871fece0bd93a8e18f9b5ed2f76",
+    "showcases/observatoryxiii/omnetpp.ini": "1464555cc9b144ffd600755cfad6f40b1b1f483e06aa6eace2879a0f51f98e4c",
+    "showcases/observatoryxiii/run.py": "aac4a5c385f08849a43860d46a63ab6991ba25dffea11ec23cb04f144a822430",
+    "tests/maritime/evidence.py": "0bb22538240c744767e043aa58d276771c23b2e023be2ae551ca8b75ea495bdb",
+    "tests/maritime/research.py": "1be91ba1f707d71c6c4c79d8432cc5b33050ec4b85943d46152bf524ee020d13",
+    "showcases/observatoryxiv/campaign.py": "39a9cb21475bfd9fa0e1e878703674d32f5c7fca4a4d3b792f2aea48583236ac",
+    "showcases/observatoryxiv/omnetpp.ini": "ff050eb0e3c6539e1587ed5191e0f2f1f6e6c579af2ba2ab60bdfc14a11f862c",
+    "showcases/observatoryxiv/WaitingGateway.ned": "61ea6b6c8887ccd3237fc7514e8ebd9337cce856863e113f38d4cc530264cc65",
+    "src/ardora/applications/maritimedtnvde/MarineWaitingPolicy.h": "c6805690360dad33f13b44995b76a46be14337b6538388b0f3349a826fff715d",
+    "src/ardora/applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc": "71701c291dfd7d7007a046f184760d0146756862c0b91ad8517a64573ed58845",
+    "showcases/observatoryxiv/run.py": "0b259a2fa4fe083c41d9edcf9a5be52818e597a0c849b58529165dc4af37a859",
+    "showcases/observatoryxiv/native.py": "7f04ec0a545132ac3b776d6fe7e609adeb86f03244054cac32291fb8b0b592eb",
+    "showcases/observatoryxiv/study.py": "c5e5df59afcf4ce2a7d0aa1ee2815e0f7a33f7bbc483235f3f51af87cbe7c60b",
+    "showcases/observatoryxiii/study.py": "86ebebfc4b74f81e035c291678612913f0ab371f2114b9df2284677561f27fab",
+    "showcases/observatoryxi/model.py": "76a8e9fbd9825f8625a27884f930c0b4c8304c9923a9d7bcffe8a52475641fe3",
+    "showcases/observatoryviii/decisions.py": "f19185502d5eb4d2115cab67c202a3d6093535ee3282084a59d950c298b1e1ce",
+    "examples/maritimegateway/scripts/observation_freshness.py": "7832654d6bd5f9f6a458bccd6a88283165770323bd6aec8809cb47136940b6cf",
+    "audit/ocean/xiii/packets.csv": "42ffb20fb0875a888b9451bec0fc82eea771a18b9a655cc0ad36c098f62d877b",
+    "audit/ocean/xiii/summary.csv": "f4e2a59fb2b3c2d60a6a5815d18b77d815ce831b47033049f335b3e75188887c"
+  },
+  "feature_state_sha256": "f247327c05b78df014a5d218048a3f407771da7330adb4bdf81a09863045fb61",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "system": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "cpu": "Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz",
+  "threads": 8,
+  "compiler": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "inet": "4.8.0",
+  "omnetpp": "Version: 6.5.0, build: 261029-ccd51e11a4",
+  "runs": [
+    {
+      "policy": "existing",
+      "config": "WaitCoastRestore",
+      "run": 0,
+      "seed": 0,
+      "events": 5033,
+      "horizon_s": "123",
+      "captures": {
+        "WaitCoastRestore.csv": "940b429e842560267f7365ee4f1b26737986714e2249b5d96d320897c71f2fa6",
+        "WaitCoastRestore-dtn.csv": "dbcb77a7cc9aa5ac4763448594d5ce4bb648f868c91f444d1f0b9cd2f6ceeb8b",
+        "choices.csv": "d84c4c697ce7f91fb5bd93c1480f073de971324b46025a814fe6c13181a54c92"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitCoastRestore",
+      "run": 0,
+      "seed": 0,
+      "events": 5015,
+      "horizon_s": "123",
+      "captures": {
+        "WaitCoastRestore.csv": "357bbcde642aebee466d6050ea9018cc51200704f55f8bbba9b0c18e4614f2c0",
+        "WaitCoastRestore-dtn.csv": "4974acd1711c5e0e914340a20216f131f062c3995857b8046a417ba817ab5c24",
+        "choices.csv": "76de798ddcc3eb7ef82e38cd7bd05d66e917db9b27dbc7dca51954cc6dab9798"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitCoastRestore",
+      "run": 0,
+      "seed": 0,
+      "events": 5131,
+      "horizon_s": "123",
+      "captures": {
+        "WaitCoastRestore.csv": "2baab299257a7eda36cf9706e452e05a495bc51a37a5e4b00cafa6022660a9f0",
+        "WaitCoastRestore-dtn.csv": "cdd5c597ccab610d1b1bafcb92c66b8204540a9ffaa7a44ce65e529bb4d676cc",
+        "choices.csv": "70165a63d30f76cf36c6304591d95ba66632a7d6e487a95d6cd5e69b14eff1f1"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitCoastRestore",
+      "run": 0,
+      "seed": 0,
+      "events": 5073,
+      "horizon_s": "123",
+      "captures": {
+        "WaitCoastRestore.csv": "c225644df911d91f04714cf7f4228a701a9499ab891d7d2d64054881432e6955",
+        "WaitCoastRestore-dtn.csv": "8770135a9dfcdf563ebfceff049ed00776565f7f5353f1083b14e04428d41574",
+        "choices.csv": "441b85e6cfca23a328228bbf1083bbbd1a450a433fb2e28ffd970400531540c9"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitNoCoast",
+      "run": 0,
+      "seed": 0,
+      "events": 4978,
+      "horizon_s": "123",
+      "captures": {
+        "WaitNoCoast.csv": "1435d7e27e3af0293e41d05243f6b372082c8481fc42143e43c86618a4a791f6",
+        "WaitNoCoast-dtn.csv": "5aa2967a6940bc0a3618c950a871b4ea815509ec16d249769ed0e1dd47bf495d",
+        "choices.csv": "ca3d507b21ee948b38f091e2d90dcc1b893003b06a30f795aa3ed5023a89fac9"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitNoCoast",
+      "run": 0,
+      "seed": 0,
+      "events": 4654,
+      "horizon_s": "123",
+      "captures": {
+        "WaitNoCoast.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitNoCoast-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "b1654d7cc468dffcac962f57cc87e25c2feda86e18106506b26b4aa4937ee1f9"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitNoCoast",
+      "run": 0,
+      "seed": 0,
+      "events": 4941,
+      "horizon_s": "123",
+      "captures": {
+        "WaitNoCoast.csv": "9992f37beca1262d61fb874e780252a187eaf8d600c19a950df5cac76564c31e",
+        "WaitNoCoast-dtn.csv": "9e51a45560acbfebbf6e6be797ef45541d80dfc6c86d96b3ef7a57c33483c8bf",
+        "choices.csv": "66ccc90b227c15262cf372ce856c0a267ad3d5a889c746ef13a018486bd05c30"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitNoCoast",
+      "run": 0,
+      "seed": 0,
+      "events": 4994,
+      "horizon_s": "123",
+      "captures": {
+        "WaitNoCoast.csv": "cc6475f427c087bb0ed04861128203e8c7dacaebf0f5caf60de6ce31ae0c61a3",
+        "WaitNoCoast-dtn.csv": "5de3b331b0f03921379b072e8c84ebb1a8b75afdc20f3f98589bb644cef692a0",
+        "choices.csv": "c899dbaf4f551856c8f08c52fcb25cf2b5b17e2f83a0bed48fb6225df35d048e"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitHealthy",
+      "run": 0,
+      "seed": 0,
+      "events": 5014,
+      "horizon_s": "123",
+      "captures": {
+        "WaitHealthy.csv": "44a015de49639bcf3acb1fb5e8fd06d0cd6c76396943b59172e90cd9e2f9bf07",
+        "WaitHealthy-dtn.csv": "ec910adb69a292ada3289078182bb6fd2d63e7b358af0200b53a8d81cf95ca9f",
+        "choices.csv": "c5989bb71cbd4f54e76697257e8efa8d105e3d553b0dbcd3d469b426a38a04b8"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitHealthy",
+      "run": 0,
+      "seed": 0,
+      "events": 5014,
+      "horizon_s": "123",
+      "captures": {
+        "WaitHealthy.csv": "e720303e876a5ed83fff52da0833c4656cbb1f35378512cf7db32c1355432c35",
+        "WaitHealthy-dtn.csv": "e898e6f1352f16b6bb775dd4ed1b3aba2a7db889dc0262dab3c015f7e4903d3e",
+        "choices.csv": "990c5bb5132a8ec93e099b7dd4e13caec66beaead360e00d9dc59d79f48b18ad"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitHealthy",
+      "run": 0,
+      "seed": 0,
+      "events": 5014,
+      "horizon_s": "123",
+      "captures": {
+        "WaitHealthy.csv": "44a015de49639bcf3acb1fb5e8fd06d0cd6c76396943b59172e90cd9e2f9bf07",
+        "WaitHealthy-dtn.csv": "ec910adb69a292ada3289078182bb6fd2d63e7b358af0200b53a8d81cf95ca9f",
+        "choices.csv": "c5989bb71cbd4f54e76697257e8efa8d105e3d553b0dbcd3d469b426a38a04b8"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitHealthy",
+      "run": 0,
+      "seed": 0,
+      "events": 4986,
+      "horizon_s": "123",
+      "captures": {
+        "WaitHealthy.csv": "adc4f4f7587855d691dca0ead3741e45074edf4e384b63abf33773fef5dfb828",
+        "WaitHealthy-dtn.csv": "2e44dfde27e27eb6fa1e5cc9a0140edc23fa9a58063b515612abb9dba0727cb2",
+        "choices.csv": "876923ad9da3af244ea60a3ab55ae2859f53d09e0b4c6a49bdb1f5a065fbec15"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitShipDelay",
+      "run": 0,
+      "seed": 0,
+      "events": 4948,
+      "horizon_s": "123",
+      "captures": {
+        "WaitShipDelay.csv": "1435d7e27e3af0293e41d05243f6b372082c8481fc42143e43c86618a4a791f6",
+        "WaitShipDelay-dtn.csv": "5193bc1e40a5ada60af12eb17bbb66c3d47acedd4da3641f1e79c7f6e44f8e62",
+        "choices.csv": "ca3d507b21ee948b38f091e2d90dcc1b893003b06a30f795aa3ed5023a89fac9"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitShipDelay",
+      "run": 0,
+      "seed": 0,
+      "events": 4654,
+      "horizon_s": "123",
+      "captures": {
+        "WaitShipDelay.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitShipDelay-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "b1654d7cc468dffcac962f57cc87e25c2feda86e18106506b26b4aa4937ee1f9"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitShipDelay",
+      "run": 0,
+      "seed": 0,
+      "events": 4911,
+      "horizon_s": "123",
+      "captures": {
+        "WaitShipDelay.csv": "9992f37beca1262d61fb874e780252a187eaf8d600c19a950df5cac76564c31e",
+        "WaitShipDelay-dtn.csv": "d9764fba87f9997f370bf671793bb3532ab83b9998d0770f26b9682e55fe1d7f",
+        "choices.csv": "66ccc90b227c15262cf372ce856c0a267ad3d5a889c746ef13a018486bd05c30"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitShipDelay",
+      "run": 0,
+      "seed": 0,
+      "events": 4964,
+      "horizon_s": "123",
+      "captures": {
+        "WaitShipDelay.csv": "cc6475f427c087bb0ed04861128203e8c7dacaebf0f5caf60de6ce31ae0c61a3",
+        "WaitShipDelay-dtn.csv": "530c1d0eb71ff34c87fbe001117cc7d7c9ea315d01db2ee5d2fae4ddf018f862",
+        "choices.csv": "c899dbaf4f551856c8f08c52fcb25cf2b5b17e2f83a0bed48fb6225df35d048e"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitExhausted",
+      "run": 0,
+      "seed": 0,
+      "events": 4655,
+      "horizon_s": "123",
+      "captures": {
+        "WaitExhausted.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitExhausted-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "9ed29cfb6de8d58b1fd77bceb503770bae3af829e54cb2a15ef91c28ead9eb73"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitExhausted",
+      "run": 0,
+      "seed": 0,
+      "events": 4655,
+      "horizon_s": "123",
+      "captures": {
+        "WaitExhausted.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitExhausted-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "7bc7492e9148ed3bf5aa33b04b9f75acee465a1f11593e05f304234e3ca6cd9d"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitExhausted",
+      "run": 0,
+      "seed": 0,
+      "events": 4655,
+      "horizon_s": "123",
+      "captures": {
+        "WaitExhausted.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitExhausted-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "9ed29cfb6de8d58b1fd77bceb503770bae3af829e54cb2a15ef91c28ead9eb73"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitExhausted",
+      "run": 0,
+      "seed": 0,
+      "events": 4655,
+      "horizon_s": "123",
+      "captures": {
+        "WaitExhausted.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "WaitExhausted-dtn.csv": "279aa128e555b5875a94a7ff7b6009fff1063676e273d8913a6fa44995141ce5",
+        "choices.csv": "9ed29cfb6de8d58b1fd77bceb503770bae3af829e54cb2a15ef91c28ead9eb73"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitLimited",
+      "run": 0,
+      "seed": 0,
+      "events": 4879,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLimited.csv": "5e8dbbe782e9fb95384be276bdd1012cef46d2e66a318cba21e4eed87034fd5c",
+        "WaitLimited-dtn.csv": "8e34ace3216ee8d57c656545e30cef0d971adca69079e4033e8c7dee682f0414",
+        "choices.csv": "37e4b20360f53bc79e102c1282ebd92d4df672c535bf33df08feee6bfa12e18e"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitLimited",
+      "run": 0,
+      "seed": 0,
+      "events": 4739,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLimited.csv": "84a87f57a1118177a40225d0edfdec39f49c1817462c36ff714bdae5d41239a2",
+        "WaitLimited-dtn.csv": "69598bd645fbf8b8827821d23368de1afa23c812da459030aa5bf28f44886909",
+        "choices.csv": "d09c3a8e0b72126813277b1409f2312124c8b28d5be532509a1d7214a02f6a1f"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitLimited",
+      "run": 0,
+      "seed": 0,
+      "events": 4887,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLimited.csv": "907bbac44703606ff70af2fa5590f62fb58f989f19b2b7651a9e0d01c3a53a51",
+        "WaitLimited-dtn.csv": "af7f3b3a629e24d5646e08676514f71c6da19f15b37db14c838abd93d4e85de3",
+        "choices.csv": "f5b02d15825e8190678b6da89984e16c08bda6b35f6a288c55919743679f92b2"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitLimited",
+      "run": 0,
+      "seed": 0,
+      "events": 4846,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLimited.csv": "cea844115989d715f17bc1c2d4d4aec352503f6bb257a547be71d2de1b27defa",
+        "WaitLimited-dtn.csv": "753ae0e0e9eda4114bd31b035014e507db757c0040f46706a7c9caa97a1388a0",
+        "choices.csv": "7321c91c10cf0bdeb3a40865a5cea6b2a60b87718e3d2a362ba268b7820f1598"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitStale",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitStale.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitStale-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitStale",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitStale.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitStale-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitStale",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitStale.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitStale-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitStale",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitStale.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitStale-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitEEE",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEE.csv": "33303aafcfc6445afbb4a801d7a03e12525f827bdea278320c3f8d03f4f8179e",
+        "WaitEEE-dtn.csv": "1eb43260147f0232e416552f3410f56b08020f6661a6efc03e786fb57b109499",
+        "choices.csv": "70ec6c360317a40127b250192d7b3f29eddf799948251eedc0e9f6f9a725fd4c"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitEEE",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEE.csv": "23f7b0239c587860cdb361939fb12073102f18d0e0a830b211f5c2cc629e922a",
+        "WaitEEE-dtn.csv": "eab76cd7337815c42632a6238caa1ced5da0285570775a4ca440634e0fce95af",
+        "choices.csv": "da71b2e749a25503603dfced42b1e041a462c97c4af13430b9407fc0da5c4750"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitEEE",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEE.csv": "33303aafcfc6445afbb4a801d7a03e12525f827bdea278320c3f8d03f4f8179e",
+        "WaitEEE-dtn.csv": "1eb43260147f0232e416552f3410f56b08020f6661a6efc03e786fb57b109499",
+        "choices.csv": "70ec6c360317a40127b250192d7b3f29eddf799948251eedc0e9f6f9a725fd4c"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitEEE",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEE.csv": "33303aafcfc6445afbb4a801d7a03e12525f827bdea278320c3f8d03f4f8179e",
+        "WaitEEE-dtn.csv": "1eb43260147f0232e416552f3410f56b08020f6661a6efc03e786fb57b109499",
+        "choices.csv": "70ec6c360317a40127b250192d7b3f29eddf799948251eedc0e9f6f9a725fd4c"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitEEL",
+      "run": 0,
+      "seed": 0,
+      "events": 4901,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEL.csv": "679cb764c12b9bb46ff791e66a76d02d9b97c1a7ba4d683a341e4249280f25b8",
+        "WaitEEL-dtn.csv": "d89b3cdac92490ab16122dab4495b18cd8803e3ff4c49a2ae31ce984f88622bf",
+        "choices.csv": "062bfa34ca7c3e6842199c37199e320e837c44fc04b07ece69d43aecc21a7570"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitEEL",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEL.csv": "23f7b0239c587860cdb361939fb12073102f18d0e0a830b211f5c2cc629e922a",
+        "WaitEEL-dtn.csv": "eab76cd7337815c42632a6238caa1ced5da0285570775a4ca440634e0fce95af",
+        "choices.csv": "da71b2e749a25503603dfced42b1e041a462c97c4af13430b9407fc0da5c4750"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitEEL",
+      "run": 0,
+      "seed": 0,
+      "events": 4901,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEL.csv": "679cb764c12b9bb46ff791e66a76d02d9b97c1a7ba4d683a341e4249280f25b8",
+        "WaitEEL-dtn.csv": "d89b3cdac92490ab16122dab4495b18cd8803e3ff4c49a2ae31ce984f88622bf",
+        "choices.csv": "062bfa34ca7c3e6842199c37199e320e837c44fc04b07ece69d43aecc21a7570"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitEEL",
+      "run": 0,
+      "seed": 0,
+      "events": 4901,
+      "horizon_s": "123",
+      "captures": {
+        "WaitEEL.csv": "679cb764c12b9bb46ff791e66a76d02d9b97c1a7ba4d683a341e4249280f25b8",
+        "WaitEEL-dtn.csv": "d89b3cdac92490ab16122dab4495b18cd8803e3ff4c49a2ae31ce984f88622bf",
+        "choices.csv": "a3bf31c9c59257415be5973224afd85b98ec3740b142585f3f45ff461cddd065"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitELE",
+      "run": 0,
+      "seed": 0,
+      "events": 5053,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELE.csv": "2ec0775bca116153bfcd0d2641e7dcdbc582580e83fa0d65893331db3962adff",
+        "WaitELE-dtn.csv": "ac8c056cd3ebe2bd32b74de491cbd2215c9c1f991782ca2173992b65f1040f61",
+        "choices.csv": "aac58b74d62e393fbcb7d58bc979ff18a3aa0fe68e217eae2a8cab4d0094b158"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitELE",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELE.csv": "23f7b0239c587860cdb361939fb12073102f18d0e0a830b211f5c2cc629e922a",
+        "WaitELE-dtn.csv": "eab76cd7337815c42632a6238caa1ced5da0285570775a4ca440634e0fce95af",
+        "choices.csv": "da71b2e749a25503603dfced42b1e041a462c97c4af13430b9407fc0da5c4750"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitELE",
+      "run": 0,
+      "seed": 0,
+      "events": 5053,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELE.csv": "2ec0775bca116153bfcd0d2641e7dcdbc582580e83fa0d65893331db3962adff",
+        "WaitELE-dtn.csv": "ac8c056cd3ebe2bd32b74de491cbd2215c9c1f991782ca2173992b65f1040f61",
+        "choices.csv": "aac58b74d62e393fbcb7d58bc979ff18a3aa0fe68e217eae2a8cab4d0094b158"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitELE",
+      "run": 0,
+      "seed": 0,
+      "events": 5053,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELE.csv": "2ec0775bca116153bfcd0d2641e7dcdbc582580e83fa0d65893331db3962adff",
+        "WaitELE-dtn.csv": "ac8c056cd3ebe2bd32b74de491cbd2215c9c1f991782ca2173992b65f1040f61",
+        "choices.csv": "aac58b74d62e393fbcb7d58bc979ff18a3aa0fe68e217eae2a8cab4d0094b158"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitELL",
+      "run": 0,
+      "seed": 0,
+      "events": 5055,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELL.csv": "f20b8dc103b92d067c3eee5291a00f49dd5df8a3216dbbba21f292bb0a51b64b",
+        "WaitELL-dtn.csv": "b25645034f863a8ed665e6f26260bbec04421574cd1e4807e2d01dd98eddfd1e",
+        "choices.csv": "e62ef85a95620894a8248fff43df13232ddb49fbe5698004fa7e3bf92e2cbc58"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitELL",
+      "run": 0,
+      "seed": 0,
+      "events": 4895,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELL.csv": "23f7b0239c587860cdb361939fb12073102f18d0e0a830b211f5c2cc629e922a",
+        "WaitELL-dtn.csv": "eab76cd7337815c42632a6238caa1ced5da0285570775a4ca440634e0fce95af",
+        "choices.csv": "da71b2e749a25503603dfced42b1e041a462c97c4af13430b9407fc0da5c4750"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitELL",
+      "run": 0,
+      "seed": 0,
+      "events": 5055,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELL.csv": "f20b8dc103b92d067c3eee5291a00f49dd5df8a3216dbbba21f292bb0a51b64b",
+        "WaitELL-dtn.csv": "b25645034f863a8ed665e6f26260bbec04421574cd1e4807e2d01dd98eddfd1e",
+        "choices.csv": "e62ef85a95620894a8248fff43df13232ddb49fbe5698004fa7e3bf92e2cbc58"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitELL",
+      "run": 0,
+      "seed": 0,
+      "events": 5055,
+      "horizon_s": "123",
+      "captures": {
+        "WaitELL.csv": "f20b8dc103b92d067c3eee5291a00f49dd5df8a3216dbbba21f292bb0a51b64b",
+        "WaitELL-dtn.csv": "b25645034f863a8ed665e6f26260bbec04421574cd1e4807e2d01dd98eddfd1e",
+        "choices.csv": "40fac49d34db0471c0dca9b9290d707a62d79b23ac9bb0956e27c2d4d0a097c2"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitLEE",
+      "run": 0,
+      "seed": 0,
+      "events": 5035,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEE.csv": "5795a4ab7fca6efb6021af434a5cd83e366a1a53a803106ef2a21073e6253e2f",
+        "WaitLEE-dtn.csv": "fb97fa56054f4965b181ef0ac3f4650ba50baaf4765de339d65ceb276c617bb0",
+        "choices.csv": "6b5b6ec01793a0b711958095a2e7d2f30ff40435ecacdeeda76ea6936953ac50"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitLEE",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEE.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitLEE-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitLEE",
+      "run": 0,
+      "seed": 0,
+      "events": 5073,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEE.csv": "ed88b66123a79dd12d5117de3440c44d81588d966a91a60fb585985c9f3e456b",
+        "WaitLEE-dtn.csv": "510eed2889cd00180c47af2ca6f5444dec0e12176b2c7bf0ff8e954c4b642124",
+        "choices.csv": "267a9663aecea75a0b8406d038de98a3ae2187256f3e60dbbea0abc902dbe508"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitLEE",
+      "run": 0,
+      "seed": 0,
+      "events": 5073,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEE.csv": "05034a3366999b0dbeebaac553cfa995865dca133363bfc9d17133584c7ecf26",
+        "WaitLEE-dtn.csv": "1e2b87e2358f383f831503279f041b8c165c6fddd3d69d12e5378e8fdb2d64f9",
+        "choices.csv": "cc4da618f6a919a3b2a94f2a19cdbe420ece1635c03f9600e5e0241277988dfd"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitLEL",
+      "run": 0,
+      "seed": 0,
+      "events": 5125,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEL.csv": "82938f9ee7eb0dde76f546614c6158401dff37982310a6f816eed213be1d172e",
+        "WaitLEL-dtn.csv": "e707e6113e1e983d04c6cbf57977c5158ed762b6ca5fb0976997d65648250e1c",
+        "choices.csv": "c606e0450d1245640364cabd6d49d8f5838a1aee62ea30fc8263d0ea3c5484d5"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitLEL",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEL.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitLEL-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitLEL",
+      "run": 0,
+      "seed": 0,
+      "events": 5136,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEL.csv": "29086593695ac3d6085cfb1591bc29753eca9f9cb6d3a74ce86227eaff953dc1",
+        "WaitLEL-dtn.csv": "4820bee53eb84b54adf6bc2b10375117ab72dbf9810186472a7ad0036fb0ee5b",
+        "choices.csv": "79ceff3918b3f86c3f37bdd57553c8deb9be6ca4ef41f9e79045454e2c648150"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitLEL",
+      "run": 0,
+      "seed": 0,
+      "events": 5128,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLEL.csv": "894e6dee6f30b29ba7e7b7cb0e28244e549a67f4bca199f2847769962ec83f1b",
+        "WaitLEL-dtn.csv": "97ff2351967c022b5b945aa1aeeac50e3e8c7fa58d1ac8ba2234c2efee710405",
+        "choices.csv": "0deaba977cda1f4cf62229a06b7a0decdc3b7ec372e9f71ccbede8d2b142e883"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitLLE",
+      "run": 0,
+      "seed": 0,
+      "events": 4902,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLE.csv": "924277a0dcbde439b9c42bb58f140d6fa49ab697e2b3b6c452b5cd9a347bd4ee",
+        "WaitLLE-dtn.csv": "ab04f0a2f234794edac1c0bd18623a7fe929a06d48049092818b244ee35b8186",
+        "choices.csv": "8e1513f64fab1f940293879dc5a55f03ad60331b5b0157a0cde6bd7e7026303f"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitLLE",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLE.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitLLE-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitLLE",
+      "run": 0,
+      "seed": 0,
+      "events": 5096,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLE.csv": "4cbcd10eedcb24740f9276d0365ebc4791f89a5c18c068ffaa533a9f6fe58deb",
+        "WaitLLE-dtn.csv": "22b0505a0de4fdfeede9e74ddb46e46b678c6dc6c6c018abff248313c9362fe5",
+        "choices.csv": "0176fbd20d90f42534409202c08fd7f2f70d961e8db7fffabd69b77f2a5aa9f3"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitLLE",
+      "run": 0,
+      "seed": 0,
+      "events": 5036,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLE.csv": "a26604416c05020cd4005b14102dc0504d638d62e26c311d9e8ff603346e240b",
+        "WaitLLE-dtn.csv": "14780abd818202be2c783acd219f77af68621b5bbffce6548bd15c5c742fc8bc",
+        "choices.csv": "57049f71704718e4277ba26a6f75c5ac60d1e2a15436bc527017d0c73a32e49c"
+      }
+    },
+    {
+      "policy": "existing",
+      "config": "WaitLLL",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLL.csv": "69a296e3226c465a8530d84d0ddcb4c23d99b20bd355579e8e2f21ece99877a3",
+        "WaitLLL-dtn.csv": "a596b9ec7c04c3d99f64e6737a603a9010102be500d03feda54cd0b499570471",
+        "choices.csv": "2f22a08cba6b46efdecab573fccaa8114c7921bf2df1664d8d0fbfe8d5c366ba"
+      }
+    },
+    {
+      "policy": "coast",
+      "config": "WaitLLL",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLL.csv": "0ae4ecf776a9a3c8242c01140bc0c971f3a437a4a5d42aee91aeae692e2eec6b",
+        "WaitLLL-dtn.csv": "885358b49b7bd03e77b26180803154ff789e517bf2d075315c491bbe78e89543",
+        "choices.csv": "fe01b71219b74fecec6168818ba368ab5aaf78129cf5eb35c576c0c5de08f938"
+      }
+    },
+    {
+      "policy": "bounded",
+      "config": "WaitLLL",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLL.csv": "69a296e3226c465a8530d84d0ddcb4c23d99b20bd355579e8e2f21ece99877a3",
+        "WaitLLL-dtn.csv": "a596b9ec7c04c3d99f64e6737a603a9010102be500d03feda54cd0b499570471",
+        "choices.csv": "2f22a08cba6b46efdecab573fccaa8114c7921bf2df1664d8d0fbfe8d5c366ba"
+      }
+    },
+    {
+      "policy": "adaptive",
+      "config": "WaitLLL",
+      "run": 0,
+      "seed": 0,
+      "events": 4722,
+      "horizon_s": "123",
+      "captures": {
+        "WaitLLL.csv": "69a296e3226c465a8530d84d0ddcb4c23d99b20bd355579e8e2f21ece99877a3",
+        "WaitLLL-dtn.csv": "a596b9ec7c04c3d99f64e6737a603a9010102be500d03feda54cd0b499570471",
+        "choices.csv": "2f22a08cba6b46efdecab573fccaa8114c7921bf2df1664d8d0fbfe8d5c366ba"
+      }
+    }
+  ],
+  "outputs": {
+    "packets.csv": "7b54f6e9ecf61a041e688fd19ea041b61c357a4046b780bb1d84fa0e73fcbde1",
+    "summary.csv": "e6045cfde5fc3a4acc884c20e88790e1bd45b54da556c0cd3057776d68a524aa",
+    "choices.csv": "f13e3af3de3211c98c1388045986c70777a8f4c9e21e91b632831b90bb9eabc8",
+    "pairs.csv": "bd75afd5b5216f998fcd34f5dfeecb1888747bcecb102749c5312217b3bbf2cd",
+    "resilience.csv": "1b9808c5213edf726495963e255b0251231cca39918181b87e672d6a601c0661",
+    "raw.tar.gz": "7a657a006fb072434bd9fbe457c20867b45e04b0276064e6b40c3ee01e1cc063"
+  }
+}

@@ -6,6 +6,7 @@ Check the restricted BPv7 wire encoding, CRC coverage and rejection dispositions
 #include <limits>
 #include <stdexcept>
 #include "ardora/applications/dtn/BundleEncoding.h"
+#include "../protocol/dtn/PrivateFragmentVectors.h"
 #include "inet/common/checksum/Checksum.h"
 
 %activity:
@@ -369,12 +370,16 @@ for (const auto& [report, payload] : {std::pair{unsupportedBlock, unsupportedBlo
 const auto fragmentReceptionPayload = fromHex("8201868481f581f481f481f4008201692f2f73656e736f722f821907d0000202");
 const auto fragmentForwardingPayload = fromHex("8201868481f482f519100581f481f4008201692f2f73656e736f722f821907d0000401");
 const auto fragmentDeletionPayload = fromHex("8201868481f481f481f482f5191005018201692f2f73656e736f722f821907d0000401");
+auto fragmentUnsupportedBlock = fragmentDeletion;
+fragmentUnsupportedBlock.reason = BundleStatusReason::BLOCK_UNSUPPORTED;
+const auto fragmentUnsupportedBlockPayload = fromHex("8201868481f481f481f482f51910050b8201692f2f73656e736f722f821907d0000401");
 const auto largeExtentPayload = fromHex("8201868481f581f481f481f4008201692f2f73656e736f722f821907d000021a00010000");
 const BundleStatusReport largeExtentReception{"dtn://sensor/", 2000, 0, std::nullopt, BundleStatusAssertion::RECEPTION,
                                                BundleFragmentExtent{2, 65536}};
 for (const auto& [report, payload] : {std::pair{fragmentReception, fragmentReceptionPayload},
                                      std::pair{fragmentForwarding, fragmentForwardingPayload},
                                      std::pair{fragmentDeletion, fragmentDeletionPayload},
+                                     std::pair{fragmentUnsupportedBlock, fragmentUnsupportedBlockPayload},
                                      std::pair{largeExtentReception, largeExtentPayload}}) {
     if (BundleEncoding::encodeStatusReport(report) != payload)
         throw cRuntimeError("Fragment status disagrees with the independent CBOR vector");
@@ -382,7 +387,7 @@ for (const auto& [report, payload] : {std::pair{fragmentReception, fragmentRecep
     if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.statusReport ||
         decoded.statusReport->fragmentExtent != report.fragmentExtent || decoded.statusReport->assertion != report.assertion ||
         decoded.statusReport->statusTimeMs != report.statusTimeMs ||
-        decoded.statusReport->reason != (report.assertion == BundleStatusAssertion::DELETION ?
+        decoded.statusReport->reason != report.reason.value_or(report.assertion == BundleStatusAssertion::DELETION ?
             BundleStatusReason::LIFETIME_EXPIRED : BundleStatusReason::NO_ADDITIONAL_INFORMATION))
         throw cRuntimeError("Fragment status report fields did not round-trip");
 }
@@ -592,23 +597,75 @@ for (const auto offset : {2, 4}) {
         part.payloadLength != 1)
         throw cRuntimeError("Eleven-field fragment at offset %d did not preserve its extent", offset);
 }
-// RFC 9171 §5.8. Build both fragments with a replicated private block
-// or put its non-replicated counterpart only on the initial fragment.
-// This codec accepts opaque blocks only on whole data bundles. It must
-// reject the unsupported combinations before losing an extension.
-for (bool replicate : {false, true}) {
-    const auto extension = checkedBlock(fromHex(replicate ? "8618c802010241ee" : "8618c802000241ee"));
-    for (int offset : {0, 1}) {
-        auto bytes = BundleEncoding::encode({"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000},
-                                            {uint8_t(0xaa + offset)}, BundleDecodeResult::Fragment{uint64_t(offset), 2});
-        const auto plain = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
-        expectStatus("Plain fragment", plain.status, BundleDecodeStatus::ACCEPTED);
-        if (replicate || offset == 0)
-            bytes.insert(bytes.begin() + plain.primaryEnd, extension.begin(), extension.end());
-        const auto decoded = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
-        expectStatus("Opaque fragment extension", decoded.status,
-                     replicate || offset == 0 ? BundleDecodeStatus::UNSUPPORTED_UNVALIDATED : BundleDecodeStatus::ACCEPTED);
-    }
+// Independent CBOR and CRC-32C vectors for the selected RFC 9171 §5.8 profile.
+using namespace inet::dtn::test;
+const auto privateWholeWire = fromHex(opaqueWhole);
+const auto privateWhole = BundleEncoding::decode(privateWholeWire, 1000);
+expectStatus("Fragmentable opaque data", privateWhole.status, BundleDecodeStatus::ACCEPTED);
+if (!BundleEncoding::canFragment(privateWhole) || privateWhole.opaqueBlocks.size() != 2 ||
+    privateWhole.opaqueBlocks[0].number != 3 || privateWhole.opaqueBlocks[0].replicated ||
+    privateWhole.opaqueBlocks[1].number != 2 || !privateWhole.opaqueBlocks[1].replicated ||
+    privateWhole.opaqueBlockBytes() != 27)
+    throw cRuntimeError("Opaque extension numbers, order, control flags or lengths changed");
+
+const auto compareFragment = [&](const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded,
+                                  size_t position, size_t length, std::string_view expected) {
+    const auto child = BundleEncoding::encodeFragment(wire, decoded, position, length);
+    if (!child || *child != fromHex(expected))
+        throw cRuntimeError("Wrong opaque extension replication or checksum at relative offset %zu", position);
+    const auto accepted = BundleEncoding::decode(*child, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+    expectStatus("Opaque fragment child", accepted.status, BundleDecodeStatus::ACCEPTED);
+    return accepted;
+};
+const auto privateCrc16 = fromHex(opaqueWholeCrc16);
+const auto inspectedCrc16 = BundleEncoding::decode(privateCrc16, 1000);
+expectStatus("CRC-16 private block", inspectedCrc16.status, BundleDecodeStatus::ACCEPTED);
+const auto fragmentCrc16 = compareFragment(privateCrc16, inspectedCrc16, 2, 2, opaqueSuffixCrc16);
+auto badCrc16 = fromHex(opaqueSuffixCrc16);
+badCrc16.at(fragmentCrc16.opaqueBlocks.at(0).end - 1) ^= 0x80;
+expectStatus("Bad CRC-16 on a private fragment block",
+    BundleEncoding::decode(badCrc16, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true).status, BundleDecodeStatus::BAD_CRC);
+const auto inspectedPrefix = compareFragment(privateWholeWire, privateWhole, 0, 2, opaquePrefixAB);
+const auto inspectedSuffix = compareFragment(privateWholeWire, privateWhole, 2, 2, opaqueSuffixCD);
+compareFragment(privateWholeWire, privateWhole, 4, 1, opaqueSuffixE);
+compareFragment(fromHex(opaquePrefixAB), inspectedPrefix, 0, 1, opaquePrefixA);
+compareFragment(fromHex(opaqueSuffixCD), inspectedSuffix, 1, 1, opaqueSuffixD);
+if (inspectedPrefix.opaqueBlocks.size() != 2 || inspectedSuffix.opaqueBlocks.size() != 1 ||
+    inspectedSuffix.opaqueBlocks.front().type != 192)
+    throw cRuntimeError("Wrong decoded opaque projection");
+
+const auto opaqueBadPosition = fromHex(opaqueSuffixWithFirstOnly);
+expectStatus("Retained unreplicated private block outside offset zero",
+    BundleEncoding::decode(opaqueBadPosition, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true).status, BundleDecodeStatus::UNSUPPORTED);
+expectStatus("Repeated canonical block number",
+    BundleEncoding::decode(fromHex(wrongBlockNumber), 1000, BundleEncoding::MAX_BUNDLE_BYTES, true).status, BundleDecodeStatus::MALFORMED);
+const auto cannotSplit = fromHex(mustNotFragment);
+const auto inspectedWhole = BundleEncoding::decode(cannotSplit, 1000);
+expectStatus("Unfragmentable opaque data", inspectedWhole.status, BundleDecodeStatus::ACCEPTED);
+if (BundleEncoding::encodeFragment(cannotSplit, inspectedWhole, 0, 1) ||
+    BundleEncoding::encodeFragment(privateWholeWire, privateWhole, 5, 1) ||
+    BundleEncoding::encodeFragment(privateWholeWire, privateWhole, 4, 2) ||
+    BundleEncoding::encodeFragment(privateWholeWire, privateWhole, 0, 5))
+    throw cRuntimeError("Fragmented a forbidden bundle or accepted an invalid extent");
+
+auto stripped = fromHex(opaquePrefixWithDiscard);
+const auto strippedResult = BundleEncoding::decodeReceived(stripped, 1000, true);
+expectStatus("Discard private block from fragment", strippedResult.status, BundleDecodeStatus::ACCEPTED);
+if (stripped != fromHex(opaquePrefix) || strippedResult.opaqueBlocks.size() != 2 ||
+    strippedResult.opaqueBlocks[1].start != inspectedPrefix.opaqueBlocks[1].start)
+    throw cRuntimeError("Fragment discard changed surviving bytes or left stale offsets");
+auto abandon = fromHex(opaquePrefixWithDelete);
+expectStatus("Delete flag takes precedence over discard", BundleEncoding::decodeReceived(abandon, 1000, true).status,
+             BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK);
+if (abandon != fromHex(opaquePrefixWithDelete))
+    throw cRuntimeError("Removed a block before the delete decision");
+
+for (const int blockType : {11, 12}) {
+    auto unsupported = fromHex(opaqueSuffixCD);
+    const auto securityBlock = checkedBlock({0x86, uint8_t(blockType), 3, 0, 2, 0x41, 0});
+    unsupported.insert(unsupported.begin() + inspectedSuffix.primaryEnd, securityBlock.begin(), securityBlock.end());
+    expectStatus("Security block on fragment",
+        BundleEncoding::decode(unsupported, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true).status, BundleDecodeStatus::UNSUPPORTED_UNVALIDATED);
 }
 const struct { const char *label; const char *prefix; std::string fields; } invalidPrimary[] = {
     {"Version 6", "890600", timing},

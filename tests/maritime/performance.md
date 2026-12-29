@@ -4,6 +4,12 @@ Two fixtures take 12 s each. Run them together and you can spend 24 s of
 worker time while a developer waits just 12 s. Use elapsed time to judge
 the wait. To shorten it, find the fixture that kept the last worker busy.
 
+For a controlled simulation workload, start with the
+[fleet comparison](../../audit/performance/fleet/README.md).
+It separates topology size from the number of active links and queued
+records. The scheduled job publishes its medians separately from the
+fixture timings because the fleet command runs a prebuilt simulator.
+
 Before comparing timings, check that the runs used the same workload and
 comparable compiler caches. Start by identifying which fixtures ran.
 

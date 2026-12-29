@@ -17,6 +17,11 @@ crossing. Then use the [tutorial](tutorials/maritime/doc/index.rst) to find
 the instant the reading expires. Try a coastal radio or a passing satellite
 and see which part of the wait you can change.
 
+In [Race to shore](showcases/warningreplay/README.md), follow a reading
+through a buoy's queue and compare four ways to send it. The offline
+replay lets you see why a coastal outage can make waiting worthwhile,
+and what happens if service never returns.
+
 ARDORA builds as a separate OMNeT++ library against the
 [INET Framework](https://github.com/inet-framework/inet).
 *Mar de Ardora* is the Galician name for the blue glow of marine

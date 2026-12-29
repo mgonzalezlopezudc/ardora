@@ -152,6 +152,16 @@ struct BundleDecodeResult
         size_t end;
     };
 
+    /** Bounds of an uninterpreted canonical block retained in the wire image. */
+    struct OpaqueBlock
+    {
+        uint64_t type;
+        uint64_t number;
+        bool replicated;
+        size_t start;
+        size_t end;
+    };
+
     BundleDecodeStatus status = BundleDecodeStatus::MALFORMED;
     BundlePrimaryBlock primary;
     uint64_t expiryMs = 0;
@@ -162,12 +172,17 @@ struct BundleDecodeResult
     std::optional<Fragment> fragment;
     std::optional<BundleStatusReport> statusReport;
     size_t unsupportedBlockReportRequests = 0;
+    std::vector<OpaqueBlock> opaqueBlocks;
+    uint64_t primaryCrcType = 0;
+    uint64_t payloadCrcType = 0;
     uint64_t rawPrimaryFlags = 0;
     uint64_t rawPayloadFlags = 0;
     size_t payloadOffset = 0;
     size_t payloadLength = 0;
     size_t primaryEnd = 0;
     size_t payloadBlockStart = 0;
+
+    size_t opaqueBlockBytes() const;
 };
 
 /**
@@ -186,7 +201,14 @@ class INET_API BundleEncoding
     static std::optional<std::string> normalizeEndpoint(const std::string& eid, bool source);
     static std::optional<std::string> normalizeAdministrativeEndpoint(const std::string& eid);
     static std::vector<uint8_t> encodeStatusReport(const BundleStatusReport& report);
-    static bool canRefragment(const BundleDecodeResult& decoded);
+    static bool canFragment(const BundleDecodeResult& decoded);
+    /// Encode a proper subextent of a successfully decoded whole bundle or fragment.
+    static std::optional<std::vector<uint8_t>> encodeFragment(const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded,
+                                                               size_t position, size_t length);
+    /// Compare complete block bytes in wire order, optionally projected to replicated blocks.
+    static bool sameOpaqueBlocks(const std::vector<uint8_t>& firstWire, const std::vector<BundleDecodeResult::OpaqueBlock>& first,
+                                 const std::vector<uint8_t>& secondWire, const std::vector<BundleDecodeResult::OpaqueBlock>& second,
+                                 bool replicatedOnly);
     static bool isSameNode(const std::string& first, const std::string& second);
     static size_t getEncodedSize(const BundlePrimaryBlock& primary, size_t payloadLength,
                                  std::optional<BundleDecodeResult::Fragment> fragment = std::nullopt);

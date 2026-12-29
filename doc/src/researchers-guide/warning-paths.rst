@@ -134,3 +134,28 @@ this case, so read it alongside the probability of warning in
 ``resilience.csv``. Those probabilities weight the eight service
 combinations using hypothetical outage rates. The timed recovery cases
 answer a separate question about when a path becomes available again.
+
+When should the buoy stop waiting?
+----------------------------------
+
+Observatory XIV repeats the coastal recovery with two more policies.
+One caps the wait at a fixed interval. The other uses queue age, the
+remaining allowance for transmission attempts and past coastal service.
+Neither sees the future outage schedule.
+
+.. code-block:: bash
+
+   make check-observatory-xiv MODE=release OUTPUT="$work/xiv"
+
+Find the first scan from site 17 in ``packets.csv`` and follow the same
+source and scan through ``choices.csv``. With service restored at 74 s,
+the adaptive policy produces a warning after 22.706 s, between the
+coast-only result of 17.773 s and the original 36 s. Now compare
+``NoCoast``. Both adaptive and original policies warn after 36 s, while
+the coast-only buoy runs out of time. A policy that seems fastest among
+successful warnings can therefore leave some events unreported.
+
+Open ``showcases/warningreplay/warning.html`` from the checkout to step
+through both cases. The clock marks measured events. The moving symbol
+between observations illustrates the route, and the separate AIS track
+provides vessel context.

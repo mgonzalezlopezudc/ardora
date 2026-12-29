@@ -1,0 +1,423 @@
+{
+  "commit": "507128a052604237db6014096a8735d7fa98b3e6",
+  "scripts": {
+    "ais-101": {
+      "elapsed_seconds": 0.1437507720000042,
+      "cpu_seconds": 0.14350399999999996,
+      "peak_rss_kib": 29836,
+      "output": "b50b3c7c728755236ff3caa598cefb36cee5f2cec8fcaf1da166748a34b8b6a7",
+      "inputs": [
+        1,
+        3,
+        {
+          "python": "3.14.11",
+          "numpy": "2.5.5",
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "threads": {
+            "OPENBLAS_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        "5980030c7cfc40cfee887ec3e5b07cd8394d60b0ef4ed1753baebce665fd8493"
+      ]
+    },
+    "vdes-fleet": {
+      "elapsed_seconds": 0.07900484499998583,
+      "cpu_seconds": 0.07876399999999983,
+      "peak_rss_kib": 21368,
+      "output": "74502d4ea178617b12f47d0134d46cd9a92b782fe6ffdb856a79724e1044f3ee",
+      "inputs": [
+        1,
+        3,
+        {
+          "python": "3.14.11",
+          "numpy": "2.5.5",
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "threads": {
+            "OPENBLAS_NUM_THREADS": "1",
+            "OMP_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        "c1b5499bfdefb4f948d162b783cb3079f1e6f5639e0bf66dfd78f7d1c60bfb7d"
+      ]
+    }
+  },
+  "debug": {
+    "build": {
+      "elapsed_seconds": 2.72552341100004,
+      "cpu_seconds": 6.21622,
+      "peak_rss_kib": 1041092,
+      "inputs": "6052551f99c2fa19cb7ed6a2de08cc2afdf6ecef10bf6c73dcd9dae7447b2eb7"
+    },
+    "validation": {
+      "elapsed_seconds": 9.90791329600006,
+      "cpu_seconds": 27.671305999999998,
+      "peak_rss_kib": 179524,
+      "inputs": "75564ec0c29d5e8c6976b0fd6afe6a9a2dbf30010ede52f57d590c9ce2ee5492"
+    },
+    "setup": {
+      "elapsed_seconds": 23,
+      "packages": "hit",
+      "compiler": "fallback"
+    },
+    "native": {
+      "elapsed_seconds": 246.88617684299993,
+      "cpu_seconds": 1431.873663,
+      "peak_rss_kib": 632096,
+      "inputs": "3ee628c96dc633d472f9b7e4efd7e1752c4e8153f6943ab03519a70be9df0d4f/945ab7e9a1910b4dd36aff0237214031f9ffaa3301a40b8c328e32bfb62d71c5",
+      "shard_seconds": [
+        246.88617684299993,
+        123.07433681399999
+      ],
+      "probe_groups": {
+        "unit": {
+          "builds": 47,
+          "seconds": 9.699877500534058,
+          "hits": 45,
+          "misses": 2
+        },
+        "module": {
+          "builds": 79,
+          "seconds": 8.618534326553345,
+          "hits": 80,
+          "misses": 0
+        },
+        "vdes": {
+          "builds": 131,
+          "seconds": 665.5226442813873,
+          "hits": 32,
+          "misses": 99
+        },
+        "ais": {
+          "builds": 84,
+          "seconds": 18.3146915435791,
+          "hits": 82,
+          "misses": 2
+        },
+        "dtn": {
+          "builds": 26,
+          "seconds": 7.811983346939087,
+          "hits": 26,
+          "misses": 1
+        },
+        "maritime": {
+          "builds": 20,
+          "seconds": 2.3579049110412598,
+          "hits": 20,
+          "misses": 0
+        },
+        "acousticfama": {
+          "builds": 2,
+          "seconds": 0.3650631904602051,
+          "hits": 2,
+          "misses": 0
+        },
+        "underwaterrouting": {
+          "builds": 14,
+          "seconds": 1.4976356029510498,
+          "hits": 14,
+          "misses": 0
+        },
+        "acoustic": {
+          "builds": 7,
+          "seconds": 0.90842604637146,
+          "hits": 7,
+          "misses": 0
+        },
+        "oceanaccess": {
+          "builds": 2,
+          "seconds": 0.32886791229248047,
+          "hits": 2,
+          "misses": 0
+        },
+        "janus": {
+          "builds": 11,
+          "seconds": 1.1377310752868652,
+          "hits": 11,
+          "misses": 0
+        },
+        "ranging": {
+          "builds": 2,
+          "seconds": 0.33852100372314453,
+          "hits": 2,
+          "misses": 0
+        }
+      },
+      "compiler": {
+        "hits": 323,
+        "calls": 427
+      },
+      "fixture_groups": {
+        "module": {
+          "seconds": 59.544748348000326,
+          "count": 92,
+          "median": 0.5279285574999903,
+          "p90": 1.2292107579999083
+        },
+        "vdes": {
+          "seconds": 981.5393067920002,
+          "count": 131,
+          "median": 6.563618084000041,
+          "p90": 12.751643088000037
+        },
+        "ais": {
+          "seconds": 251.59619139999995,
+          "count": 84,
+          "median": 0.8041528524999251,
+          "p90": 7.169313491999901
+        },
+        "dtn": {
+          "seconds": 44.622423930999446,
+          "count": 27,
+          "median": 1.0058715479999591,
+          "p90": 3.757979192000221
+        },
+        "maritime": {
+          "seconds": 41.341995929999825,
+          "count": 23,
+          "median": 1.3051584370000455,
+          "p90": 2.7499097689999417
+        },
+        "acousticfama": {
+          "seconds": 4.183260701999927,
+          "count": 2,
+          "median": 2.0916303509999636,
+          "p90": 3.109973812999897
+        },
+        "underwaterrouting": {
+          "seconds": 16.798744549000048,
+          "count": 14,
+          "median": 0.9927026725000019,
+          "p90": 1.7621656850001273
+        },
+        "acoustic": {
+          "seconds": 9.55634177199994,
+          "count": 7,
+          "median": 0.9631412300000193,
+          "p90": 2.338171566000028
+        },
+        "oceanaccess": {
+          "seconds": 2.1458133870000893,
+          "count": 2,
+          "median": 1.0729066935000446,
+          "p90": 1.3043631519999508
+        },
+        "janus": {
+          "seconds": 7.626005913999961,
+          "count": 11,
+          "median": 0.5436022430000094,
+          "p90": 0.97318250699999
+        },
+        "ranging": {
+          "seconds": 1.1256384350001554,
+          "count": 2,
+          "median": 0.5628192175000777,
+          "p90": 0.7049090320001596
+        },
+        "unit": {
+          "seconds": 27.557547509000415,
+          "count": 47,
+          "median": 0.41307317000018884,
+          "p90": 0.9833988159999763
+        }
+      }
+    },
+    "compiler": {
+      "hits": 1073,
+      "calls": 1177,
+      "incremental_hits": 0
+    },
+    "framework": "OMNeT++ hit, INET hit / OMNeT++ hit, INET hit",
+    "workload": "5d0dbf8c3abf929ef501ba74a5262d782d582837e578342e9e415b85773ed38a  - / 5d0dbf8c3abf929ef501ba74a5262d782d582837e578342e9e415b85773ed38a  -",
+    "cpu": "AMD EPYC 7763 64-Core Processor / Intel(R) Xeon(R) 6975P-C"
+  },
+  "release": {
+    "build": {
+      "elapsed_seconds": 1.6242051099999912,
+      "cpu_seconds": 2.1174720000000002,
+      "peak_rss_kib": 205692,
+      "inputs": "2610180f9ccfe40919ba406def450968fb15c0081f3b39a88e1538843f572759"
+    },
+    "validation": {
+      "elapsed_seconds": 1.3021260869999765,
+      "cpu_seconds": 3.540633,
+      "peak_rss_kib": 138804,
+      "inputs": "75564ec0c29d5e8c6976b0fd6afe6a9a2dbf30010ede52f57d590c9ce2ee5492"
+    },
+    "setup": {
+      "elapsed_seconds": 30,
+      "packages": "partial",
+      "compiler": "fallback"
+    },
+    "native": {
+      "elapsed_seconds": 253.58524593700002,
+      "cpu_seconds": 989.188084,
+      "peak_rss_kib": 315136,
+      "inputs": "aed20e06e1dafb20ba253d3b447de71e6e797def1de8b96dde2d3337cd68cf83",
+      "probe_groups": {
+        "unit": {
+          "builds": 47,
+          "seconds": 9.22286605834961,
+          "hits": 45,
+          "misses": 2
+        },
+        "module": {
+          "builds": 79,
+          "seconds": 6.324021577835083,
+          "hits": 80,
+          "misses": 0
+        },
+        "vdes": {
+          "builds": 131,
+          "seconds": 691.8655962944031,
+          "hits": 32,
+          "misses": 99
+        },
+        "ais": {
+          "builds": 84,
+          "seconds": 11.777079343795776,
+          "hits": 82,
+          "misses": 2
+        },
+        "dtn": {
+          "builds": 26,
+          "seconds": 5.127774000167847,
+          "hits": 26,
+          "misses": 1
+        },
+        "maritime": {
+          "builds": 20,
+          "seconds": 1.6548423767089844,
+          "hits": 20,
+          "misses": 0
+        },
+        "acousticfama": {
+          "builds": 2,
+          "seconds": 0.20076298713684082,
+          "hits": 2,
+          "misses": 0
+        },
+        "janus": {
+          "builds": 11,
+          "seconds": 0.9764573574066162,
+          "hits": 11,
+          "misses": 0
+        },
+        "underwaterrouting": {
+          "builds": 14,
+          "seconds": 1.1475048065185547,
+          "hits": 14,
+          "misses": 0
+        },
+        "acoustic": {
+          "builds": 7,
+          "seconds": 0.6134366989135742,
+          "hits": 7,
+          "misses": 0
+        },
+        "oceanaccess": {
+          "builds": 2,
+          "seconds": 0.1959547996520996,
+          "hits": 2,
+          "misses": 0
+        },
+        "ranging": {
+          "builds": 2,
+          "seconds": 0.19814419746398926,
+          "hits": 2,
+          "misses": 0
+        }
+      },
+      "compiler": {
+        "hits": 323,
+        "calls": 427
+      },
+      "fixture_groups": {
+        "module": {
+          "seconds": 36.713764814999934,
+          "count": 92,
+          "median": 0.3215534464999905,
+          "p90": 0.5223834789999842
+        },
+        "vdes": {
+          "seconds": 803.9943195440005,
+          "count": 131,
+          "median": 5.498266941999987,
+          "p90": 11.15919076199998
+        },
+        "ais": {
+          "seconds": 65.28307639499911,
+          "count": 84,
+          "median": 0.36967745350000314,
+          "p90": 1.1549230150000085
+        },
+        "dtn": {
+          "seconds": 26.27932013200018,
+          "count": 27,
+          "median": 0.68007114400001,
+          "p90": 2.0921485460000326
+        },
+        "maritime": {
+          "seconds": 22.829645197999923,
+          "count": 23,
+          "median": 0.8017247700000212,
+          "p90": 1.5562247999999954
+        },
+        "acousticfama": {
+          "seconds": 1.8042094610000277,
+          "count": 2,
+          "median": 0.9021047305000138,
+          "p90": 1.0995082969999999
+        },
+        "janus": {
+          "seconds": 4.931502374999923,
+          "count": 11,
+          "median": 0.3676364289999583,
+          "p90": 0.7371764869999993
+        },
+        "underwaterrouting": {
+          "seconds": 10.68197089000006,
+          "count": 14,
+          "median": 0.7557574395000017,
+          "p90": 1.0064522270000111
+        },
+        "acoustic": {
+          "seconds": 4.920899530999975,
+          "count": 7,
+          "median": 0.6944119940000064,
+          "p90": 0.9720108790000381
+        },
+        "oceanaccess": {
+          "seconds": 1.0068473620000304,
+          "count": 2,
+          "median": 0.5034236810000152,
+          "p90": 0.5565734479999946
+        },
+        "ranging": {
+          "seconds": 0.6376736940000001,
+          "count": 2,
+          "median": 0.31883684700000003,
+          "p90": 0.3396561260000226
+        },
+        "unit": {
+          "seconds": 18.102819329,
+          "count": 47,
+          "median": 0.2431212920000121,
+          "p90": 0.5408612550000385
+        }
+      }
+    },
+    "compiler": {
+      "hits": 974,
+      "calls": 1079,
+      "incremental_hits": 0
+    },
+    "framework": "OMNeT++ hit, INET hit",
+    "workload": "13c18b46a4706b334c79916de7a9b92fc0e64eee8a7d247ff07a83fe586387e9  -",
+    "cpu": "Intel(R) Xeon(R) 6975P-C"
+  }
+}

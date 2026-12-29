@@ -354,6 +354,20 @@ def script_samples(path):
     }
 
 
+def fleet_report(path):
+    """The scheduled fleet experiment times whole processes separately from fixture builds."""
+    data = json.loads(path.read_text())
+    print("\n### DTN fleet load\n")
+    print("Medians include launcher and network initialization. Each active vessel has one shore link.")
+    print("\n| Vessels | Active | Records per sender | Events | Peak bytes per sender | Wall s | CPU s | Peak MiB |")
+    print("|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for case, sample in sorted(data["summary"].items(), key=lambda item: tuple(map(int, item[0].split("-")))):
+        vessels, active, records = case.split("-")
+        print(f"| {vessels} | {active} | {records} | {sample['events']} | {sample['stored_per_sender_B']} "
+              f"| {sample['elapsed_s']:.3f} | {sample['cpu_s']:.3f} | {sample['rss_kib'] / 1024:.1f} |")
+    return data
+
+
 def main():
     if sys.argv[1] == "measure":
         measure(Path(sys.argv[2]), sys.argv[3:])
@@ -372,6 +386,9 @@ def main():
                    release=simulation(folder / "verification-release", expected=expected))
     prior = json.loads(history.read_text()) if history.exists() else {}
     current["history"] = report(current, prior)
+    fleet = folder / "verification-release/fleet/fleet.json"
+    if fleet.is_file():
+        current["fleet"] = fleet_report(fleet)
     history.parent.mkdir(parents=True, exist_ok=True)
     history.write_text(json.dumps(current, indent=2) + "\n")
 

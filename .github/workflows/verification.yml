@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       feedback:
-        description: Reproduce 1,728 single-satellite passes, four threshold controls and 288 overlap cases in release
+        description: Reproduce 1,728 single-satellite passes, four threshold controls 288 overlap cases and 158 pass cases in release
         type: boolean
         default: false
 
@@ -137,6 +137,9 @@ jobs:
             /doc/project/enforcement/models.py
             !/audit/*
             /audit/ocean/xiii/*.csv
+            /audit/ocean/xiv/*.csv
+            /audit/coexistence/overlap/trace.events.gz
+            /audit/coexistence/passes/*.csv
             /audit/coexistence/overlap/*.csv
             /audit/ocean/xii/summary.csv
             /audit/ocean/xii/packets.csv
@@ -353,7 +356,7 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           make check-research MODE="$MODE" OUTPUT="$RUNNER_TEMP/contacts"
-      - name: Compare Observatory XII and XIII packets, warning times and resilience
+      - name: Compare Observatory XII, XIII and XIV packets, warning times and resilience
         if: matrix.shard != 2 && env.FULL_NATIVE == 'true'
         working-directory: ardora
         run: |
@@ -361,6 +364,7 @@ jobs:
           source ./setenv
           make check-observatory-xii MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxii"
           make check-observatory-xiii MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxiii"
+          make check-observatory-xiv MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxiv"
       - name: Reproduce satellite feedback trials and policy comparisons
         if: matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.feedback)
         working-directory: ardora
@@ -370,6 +374,7 @@ jobs:
           make check-feedback-reference MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
           make check-placement MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
           make check-overlap MODE="$MODE" OUTPUT="$RUNNER_TEMP/overlap"
+          make check-passes MODE="$MODE" OUTPUT="$RUNNER_TEMP/passes"
       - name: Check underwater experiments and deterministic streams
         if: matrix.shard != 2
         working-directory: ardora
@@ -492,6 +497,7 @@ jobs:
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
+          make check-fleet-load MODE=release OUTPUT="$RUNNER_TEMP/fleet"
           python3 tests/maritime/maritime.py resilience --mode release --jobs 3 --output "$RUNNER_TEMP/resilience"
       - name: Collect native compiler records
         if: always()
@@ -576,6 +582,9 @@ jobs:
             ${{ runner.temp }}/contacts
             ${{ runner.temp }}/observatoryxii
             ${{ runner.temp }}/observatoryxiii
+            ${{ runner.temp }}/observatoryxiv
+            ${{ runner.temp }}/fleet/fleet.json
+            ${{ runner.temp }}/passes
             ${{ runner.temp }}/overlap
             ${{ runner.temp }}/feedback
             ${{ runner.temp }}/mutations/*.build

@@ -1,0 +1,291 @@
+%description:
+Follow independent private extension blocks through two IPv4/UDP hops.
+Exercise splitting an eligible whole bundle, splitting existing overlapping
+fragments, forwarding a must-not-fragment bundle, atomic rejection when the
+whole child set is one byte over budget, forwarding unchanged fragments,
+and conflict with a stored whole bundle.
+
+%file: probe.cc
+#include "../TestBytes.h"
+#include "PrivateFragmentVectors.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/transportlayer/contract/udp/UdpSocket.h"
+
+using namespace inet;
+using namespace inet::dtn;
+using namespace inet::dtn::test;
+
+namespace {
+
+std::vector<std::string_view> offered(int scenario)
+{
+    if (scenario == 1 || scenario == 4)
+        return {opaqueSuffix, opaquePrefix};
+    if (scenario == 5)
+        return {mustNotFragment, opaqueWhole};
+    return {scenario == 2 ? mustNotFragment : opaqueWhole};
+}
+
+std::vector<std::string_view> forwarded(int scenario)
+{
+    switch (scenario) {
+        case 0: return {opaquePrefixAB, opaqueSuffixCD, opaqueSuffixE};
+        case 1: return {opaqueSuffixCD, opaqueSuffixE, opaquePrefixAB, opaqueSuffixZ};
+        case 2:
+        case 5: return {mustNotFragment};
+        case 3: return {};
+        case 4: return {opaqueSuffix, opaquePrefix};
+    }
+    throw cRuntimeError("Unknown fragmentation scenario");
+}
+
+} // namespace
+
+class BundlePrivateSource : public cSimpleModule
+{
+    UdpSocket socket;
+    cMessage *action = nullptr;
+    size_t sent = 0;
+
+    void initialize() override
+    {
+        socket.setOutputGate(gate("socketOut"));
+        action = new cMessage("offer independent BPv7 bytes");
+        scheduleAt(SimTime(250, SIMTIME_MS), action);
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg != action) {
+            delete msg;
+            return;
+        }
+        if (!sent)
+            socket.bind(9010);
+        const auto vectors = offered(par("scenario").intValue());
+        socket.sendTo(new Packet("independent bundle", makeShared<BytesChunk>(fromHex(vectors.at(sent++)))),
+                      L3AddressResolver().resolve("relay%ppp0"), 9020);
+        if (sent < vectors.size())
+            scheduleAt(SimTime(par("scenario").intValue() == 5 ? 300 : 750, SIMTIME_MS), action);
+    }
+
+    void finish() override
+    {
+        if (sent != offered(par("scenario").intValue()).size())
+            throw cRuntimeError("Missing first-hop datagram");
+    }
+
+  public:
+    ~BundlePrivateSource() override { cancelAndDelete(action); }
+};
+
+Define_Module(BundlePrivateSource);
+
+class BundlePrivateObservation : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+
+    bool sink = false;
+    int scenario = 0;
+    size_t received = 0;
+    size_t sent = 0;
+    size_t deliveries = 0;
+    size_t registrations = 0;
+    cMessage *action = nullptr;
+
+    void initialize() override
+    {
+        sink = par("sink");
+        scenario = par("scenario");
+        auto cla = getParentModule()->getSubmodule("cla");
+        cla->subscribe("bundleReceived", this);
+        cla->subscribe("bundleSubmitted", this);
+        if (sink) {
+            action = new cMessage("register the result sink");
+            scheduleAt(SimTime(100, SIMTIME_MS), action);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == action) {
+            auto registration = new BundleRegistration("register private block test destination");
+            registration->setEndpoint("dtn://sink/app");
+            registration->setActive(true);
+            send(registration, "registrationOut");
+            return;
+        }
+        const std::unique_ptr<cMessage> owner(message);
+        if (const auto registration = dynamic_cast<const BundleRegistrationResult *>(message)) {
+            if (++registrations != 1 || !registration->getAccepted())
+                throw cRuntimeError("Wrong result for the sink registration");
+            return;
+        }
+        const auto delivery = check_and_cast<const BundleDelivery *>(message);
+        // The last child in scenario 1 covers only a previously filled byte.
+        const auto coveringArrivals = forwarded(scenario).size() - (scenario == 1 ? 1 : 0);
+        if (!sink || ++deliveries != 1 || received != coveringArrivals ||
+            delivery->getCreationMs() != 1000 || delivery->getSequence() != 0 ||
+            std::string_view(delivery->getSource()) != "dtn://sensor/" ||
+            std::string_view(delivery->getDestination()) != "dtn://sink/app" || delivery->getAduArraySize() != 5)
+            throw cRuntimeError("Wrong private extension ADU identity or delivery time");
+        for (size_t i = 0; i < 5; ++i)
+            if (delivery->getAdu(i) != "ABCDE"[i])
+                throw cRuntimeError("Reassembly overwrote an earlier material extent");
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override
+    {
+        const auto bytes = check_and_cast<const Packet *>(object)->peekDataAsBytes()->getBytes();
+        const bool outgoing = signal == registerSignal("bundleSubmitted");
+        const auto expected = outgoing || sink ? forwarded(scenario) : offered(scenario);
+        const auto index = outgoing ? sent++ : received++;
+        if ((outgoing && sink) || index >= expected.size() || bytes != fromHex(expected[index]))
+            throw cRuntimeError("Wrong bundle bytes on %s at the %s, item %zu", outgoing ? "egress" : "ingress",
+                                sink ? "sink" : "relay", index);
+    }
+
+    void finish() override
+    {
+        const auto outCount = forwarded(scenario).size();
+        if (received != (sink ? outCount : offered(scenario).size()) || sent != (sink ? 0 : outCount) ||
+            deliveries != (sink && scenario != 3 ? 1 : 0) || registrations != (sink ? 1 : 0))
+            throw cRuntimeError("Wrong counts: %zu ingress, %zu egress, %zu deliveries, %zu registrations", received, sent, deliveries, registrations);
+    }
+
+  public:
+    ~BundlePrivateObservation() override { cancelAndDelete(action); }
+};
+
+Define_Module(BundlePrivateObservation);
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
+
+simple BundlePrivateSource like IApp
+{
+    parameters:
+        int scenario;
+        @class(::BundlePrivateSource);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple BundlePrivateObservation
+{
+    parameters:
+        bool sink;
+        int scenario;
+        @class(::BundlePrivateObservation);
+    gates:
+        output registrationOut;
+        input consumerIn;
+}
+
+module BundlePrivateApp like IApp
+{
+    parameters:
+        bool sink;
+        int scenario;
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = parent.sink ? "dtn://sink/" : "dtn://relay/";
+            epochOffsetMs = 1000;
+            localServiceEids = parent.sink ? "dtn://sink/app" : "";
+            udpClaModule = "^.cla";
+            forwardFragments = !parent.sink;
+        }
+        cla: BundleUdpCla {
+            agentModule = "^.agent";
+            localPort = parent.sink ? 9030 : 9020;
+            peers = parent.sink ? "relay%ppp1 9020 256" : "sensor 9010 256 receiver 9030 256";
+            routes = parent.sink ? "" : "dtn://sink/app 1";
+            contacts = parent.sink ? "" : "1 0.5 1.9";
+            pacingSeconds = "0.01";
+        }
+        probe: BundlePrivateObservation {
+            sink = parent.sink;
+            scenario = parent.scenario;
+        }
+    connections allowunconnected:
+        socketIn --> cla.socketIn;
+        cla.socketOut --> socketOut;
+        cla.bundleOut --> agent.bundleIn;
+        probe.registrationOut --> agent.registrationIn++ if sink;
+        agent.consumerOut++ --> probe.consumerIn if sink;
+}
+
+network BundlePrivateFragmentRelayFixture
+{
+    types:
+        channel Wire extends ned.DatarateChannel
+        {
+            datarate = 1Mbps;
+            delay = 1ms;
+        }
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        sensor: StandardHost;
+        relay: StandardHost;
+        receiver: StandardHost;
+    connections:
+        sensor.pppg++ <--> Wire <--> relay.pppg++;
+        relay.pppg++ <--> Wire <--> receiver.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BundlePrivateFragmentRelayFixture
+sim-time-limit = 1900ms
+simtime-resolution = ns
+cmdenv-express-mode = false
+**.cmdenv-log-level = WARN
+output-scalar-file = "case-${case}.sca"
+*.configurator.addStaticRoutes = true
+*.relay.forwarding = false
+**.numApps = 1
+*.sensor.app[0].typename = "BundlePrivateSource"
+*.relay.app[0].typename = "BundlePrivateApp"
+*.receiver.app[0].typename = "BundlePrivateApp"
+*.sensor.app[0].scenario = ${case=0..5}
+*.relay.app[0].scenario = ${case}
+*.receiver.app[0].scenario = ${case}
+*.relay.app[0].sink = false
+*.receiver.app[0].sink = true
+*.relay.app[0].agent.refragmentPayloadBytes = ${case} == 4 ? 0B : 2B
+*.relay.app[0].agent.maxStoredBytes = ${case} == 3 ? 239B : ${case} == 0 ? 240B : 1MiB
+*.receiver.app[0].agent.maxReassemblyBytes = 32B
+
+%extraargs: -r 0..5
+%contains: stdout
+Run statistics: total 6, successful 6
+
+%contains-regex: case-0.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent peakStoredBytes 240(?=\s|$)
+%contains-regex: case-3.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent refused 1(?=\s|$)
+%contains-regex: case-3.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent peakStoredBytes 0(?=\s|$)
+%contains-regex: case-3.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent tombstones 0(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundlePrivateFragmentRelayFixture\.receiver\.app\[0\]\.agent peakReassemblyBytes 32(?=\s|$)
+
+%contains-regex: case-1.sca
+scalar BundlePrivateFragmentRelayFixture\.receiver\.app\[0\]\.agent reassemblyBytes 0(?=\s|$)
+
+%contains-regex: case-5.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent conflicts 1(?=\s|$)
+%contains-regex: case-5.sca
+scalar BundlePrivateFragmentRelayFixture\.relay\.app\[0\]\.agent duplicates 0(?=\s|$)

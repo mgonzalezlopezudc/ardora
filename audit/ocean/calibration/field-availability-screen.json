@@ -1,0 +1,62 @@
+{
+  "asko": {
+    "archive_sha256": "89b7f2f24945a40b97e7482f3099cd8c7a7818e4660af2e8ee0ca72030c2b598",
+    "best_case_simultaneous_half_width": 1.0940168809006154,
+    "confirmed_frames": 52116,
+    "field_per_fit": "blocked: no verified matching waveform and eligible whole-frame measurements",
+    "matching_version_and_duration": 0,
+    "packet_versions": {
+      "3": 52116
+    },
+    "qualified_eligible_attempts": 0,
+    "recorded_durations_us": {
+      "550208": 52116
+    },
+    "reported_deployments": 4
+  },
+  "receiver": {
+    "absolute_per_residual_tolerance": 0.1,
+    "duration_ns": 1100000000,
+    "family_alpha": 0.05,
+    "profile": {
+      "bandwidth_hz": 4160,
+      "cargo": false,
+      "center_hz": 11520,
+      "data_ns": 900000000,
+      "edition": "ANEP-87 A v2",
+      "encoding": "1/2 convolutional, K=9, interleaved",
+      "frame_bits": 64,
+      "header_ns": 0,
+      "id": "janus-v4-band-a-baseline-mean",
+      "model_payload_bits": 64,
+      "modulation": "FH-BFSK",
+      "packet_version": 4,
+      "preamble_ns": 200000000,
+      "statistic": "whole-frame band-and-time mean linear SNIR",
+      "wake_tones": false
+    }
+  },
+  "sodac_mf": {
+    "field_per_fit": "blocked: unverified frame identity and insufficient independent support",
+    "listed_reference_duration_ns": 1100000000,
+    "listed_reference_sample_rate_hz": 96000,
+    "optimistic_design": {
+      "best_case_simultaneous_half_width": 0.27350422022515386,
+      "bins": 3,
+      "can_meet_minimum_attempt_count": false,
+      "can_meet_precision_even_at_zero_residual": false,
+      "minimum_equally_weighted_holdout_groups_per_bin": 240,
+      "minimum_holdout_attempts": 90,
+      "optimistic_calibration_groups": 48,
+      "optimistic_holdout_groups": 32,
+      "optimistic_holdout_receiver_attempts": 64
+    },
+    "packet_version_from_raw_transmission": null,
+    "receivers_per_cycle": 2,
+    "scheduled_cycles": 80,
+    "source_doi": "10.21227/3aa6-4k33",
+    "transmit_and_receive_file_access": "IEEE DataPort sign-in required",
+    "verified_eligible_attempts": null
+  },
+  "update_receiver_parameters": false
+}

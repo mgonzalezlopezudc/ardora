@@ -9,6 +9,10 @@ receiver and the synthetic run exercises the checks only.
 
 ## Screen the existing sources
 
+The [field availability follow-up](field-availability.md) checks the
+Askö profile inventory and SODAC support bounds against this gate and
+screens additional SuM sea and tank measurements.
+
 | Collection | Check and disposition |
 |---|---|
 | Askö, Baltic Sea, 2023 | A byte-for-byte replay of the [recorded import](asko-results.json) finds 52,116 confirmed version-3 frames at 550.208 ms. None match v4 at 1.100 s. Detector values and RSSI cannot supply the whole-frame mean SNIR, and logs lack receiver listening evidence. Keep the separate measured delivery comparison. [Published raw logs](https://doi.org/10.17632/8sbvv443wk.1) · [Askö analysis](README.md). |

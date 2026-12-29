@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -721,7 +723,105 @@ vehicles start 2 m apart at a depth of 10 m. They exchange rows over
 Check for a complete table at each vehicle before counting how many commit to
 a task.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../_images/fleet-scenario.svg"><img alt="One vehicle broadcasts its bid over the acoustic channel to two peers." src="../../_images/fleet-scenario.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../_images/fleet-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 254" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 728px;" data-src="../../_images/fleet-scenario.svg" data-alt="One vehicle broadcasts its bid over the acoustic channel to two peers." aria-label="One vehicle broadcasts its bid over the acoustic channel to two peers." role="img">
+<title>One broadcast, two possible receivers</title>
+<defs id="asvg-1-mm-theme-defs">
+<linearGradient id="asvg-1-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="252" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="17.5" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">One broadcast, two possible receivers</text>
+<path d="M131,171 L420,91" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><path d="M420,91 L709,171" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><path d="M131,171 L709,171" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><text x="420" y="208" text-anchor="middle" font-size="14" fill="#2856a1" font-weight="700">Acoustic broadcasts</text>
+<use href="#asvg-1-icon-auv" transform="translate(98 138) scale(1.375)"/>
+<text x="131" y="222" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 0</text>
+<use href="#asvg-1-icon-auv" transform="translate(387 58) scale(1.375)"/>
+<text x="420" y="142" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 1</text>
+<use href="#asvg-1-icon-auv" transform="translate(676 138) scale(1.375)"/>
+<text x="709" y="222" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 2</text>
+<defs>
+<g id="asvg-1-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Three-AUV acoustic bidding scenario in <code class="docutils literal notranslate"><span class="pre">FleetTaskRecovery</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
@@ -837,7 +937,7 @@ the inherited constant noise power setting as unused.</p>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

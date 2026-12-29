@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -730,7 +732,133 @@ the anchor measures its wait on its own clock. Each clock’s fixed
 offset cancels in the subtraction. A clock that runs fast will still
 overstate the duration of its interval.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="A 100 ms outward journey, 40 ms wait and 100 ms return give a 240 ms round trip. A second panel shows a vehicle and its reflection across a plane of three anchors." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 416" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/sequential-ranging-trilateration.svg" data-alt="A 100 ms outward journey, 40 ms wait and 100 ms return give a 240 ms round trip. A second panel shows a vehicle and its reflection across a plane of three anchors." aria-label="A 100 ms outward journey, 40 ms wait and 100 ms return give a 240 ms round trip. A second panel shows a vehicle and its reflection across a plane of three anchors." role="img">
+<title>Sequential Two-Way Acoustic Ranging and Four-Anchor 3D Trilateration</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="414.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From a round trip to a position in three dimensions</text>
+
+<!-- LEFT PANEL: Two-way RTT & Sequential Polling -->
+<rect x="24" y="52" width="400" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="52" width="400" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="400" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="13.5" font-weight="700">1. How far away is the anchor?</text>
+
+<!-- Vertical lifelines -->
+<rect x="38" y="96" width="138" height="28" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
+<text x="123" y="114" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Vehicle</text>
+<line x1="107" y1="124" x2="107" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+<rect x="264" y="96" width="148" height="28" rx="6" fill="#e1f5f2" stroke="#00776f" stroke-width="1.3" />
+<text x="353" y="114" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Anchor</text>
+<line x1="339" y1="124" x2="339" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+<!-- Request arrow -->
+<line x1="109" y1="142" x2="335" y2="192" stroke="#2856a1" stroke-width="2.2" marker-end="url(#asvg-1-arr-blue)" />
+<text x="232" y="146" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Last bit of request · 100 ms</text>
+
+<!-- Anchor turnaround bracket -->
+<rect x="333" y="192" width="12" height="20" rx="3" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="352" y="199" fill="#ad501d" font-size="11" font-weight="700">Wait</text>
+<text x="352" y="213" fill="#ad501d" font-size="11" font-weight="700">40 ms</text>
+
+<!-- Reply arrow -->
+<line x1="337" y1="212" x2="111" y2="262" stroke="#00776f" stroke-width="2.2" marker-end="url(#asvg-1-arr-teal)" />
+<text x="232" y="269" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">First bit of reply · 100 ms</text>
+
+<!-- Total RTT bracket on left -->
+<path d="M 96 142 H 86 V 262 H 96" fill="none" stroke="#103550" stroke-width="1.6" />
+<text x="80" y="196" fill="#103550" font-size="11" font-weight="700" text-anchor="end">240 ms</text>
+<text x="80" y="210" fill="#4b6b82" font-size="10.5" text-anchor="end">measured</text>
+
+<!-- Formula card -->
+<rect x="40" y="284" width="368" height="96" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="54" y="305" fill="#103550" font-size="12" font-weight="700">Subtract the wait, then halve the travel time</text>
+<text x="54" y="325" fill="#00776f" font-size="12" font-weight="700">240 − 40 = 200 ms     ·     1,500 m/s × 0.100 s = 150 m</text>
+<text x="54" y="346" fill="#4b6b82" font-size="11.5">Poll A → B → C → D with a 10 ms gap between exchanges.</text>
+<text x="54" y="365" fill="#c0392b" font-size="11.5" font-weight="600">A timeout leaves less time to use the earlier ranges.</text>
+
+<!-- RIGHT PANEL: 3D 4-Anchor Noncoplanar Geometry -->
+<rect x="440" y="52" width="376" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="440" y="52" width="376" height="30" rx="10" fill="#e1f5f2" />
+<rect x="440" y="70" width="376" height="12" fill="#e1f5f2" />
+<text x="456" y="72" fill="#00776f" font-size="13.5" font-weight="700">2. Which side of the plane is the vehicle on?</text>
+
+<!-- 3D Perspective Plane formed by Anchors a, b, c -->
+<polygon points="486,214 612,184 776,220 644,256" fill="#2856a1" fill-opacity="0.10" stroke="#2856a1" stroke-width="1.4" stroke-dasharray="5 3" />
+<text x="685" y="224" fill="#204a91" font-size="11" font-weight="600" text-anchor="middle">Anchor plane</text>
+
+<!-- Anchors a, b, c -->
+<text x="475" y="232" fill="#204a91" font-size="11.5" font-weight="700">A</text>
+
+<text x="590" y="188" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">B</text>
+
+<text x="784" y="232" fill="#204a91" font-size="11.5" font-weight="700">C</text>
+
+<!-- True position p ABOVE plane -->
+<text x="655" y="126" fill="#00776f" font-size="12" font-weight="700">True position</text>
+
+<!-- Mirror ghost p' BELOW plane -->
+<circle cx="626" cy="296" r="7" fill="#ffffff" stroke="#c0392b" stroke-width="2" stroke-dasharray="3 2" />
+<text x="653" y="295" fill="#c0392b" font-size="11.5" font-weight="700">Mirror position</text>
+<text x="653" y="309" fill="#7f1d1d" font-size="10.5">Same ranges to A, B and C</text>
+
+<!-- Reflection axis -->
+<line x1="626" y1="138" x2="626" y2="288" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" />
+
+<!-- Both positions give the same three ranges. -->
+<line x1="612" y1="188" x2="626" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="612" y1="188" x2="626" y2="289" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+<line x1="496" y1="212" x2="620" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="766" y1="218" x2="632" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="496" y1="212" x2="620" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+<line x1="766" y1="218" x2="632" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+
+<!-- 4th noncoplanar anchor d -->
+<text x="510" y="114" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">Anchor D</text>
+<text x="510" y="128" fill="#ad501d" font-size="10.5" text-anchor="end">(out of plane)</text>
+
+<!-- Decisive range r_d to p -->
+<line x1="533" y1="119" x2="617" y2="129" stroke="#d98218" stroke-width="2.4" marker-end="url(#asvg-1-arr-amber)" />
+<text x="576" y="113" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">Fourth range</text>
+
+<!-- Bottom validation rules box -->
+<rect x="456" y="320" width="344" height="62" rx="7" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="470" y="339" fill="#103550" font-size="11.5" font-weight="700">Checks before accepting the estimate</text>
+<text x="470" y="356" fill="#4b6b82" font-size="12">At least four noncoplanar anchors, all ranges recent</text>
+<text x="470" y="372" fill="#4b6b82" font-size="12">RMS range residual within the configured limit</text>
+  <use href="#asvg-1-ardora-auv" x="42.5" y="92.5" width="35" height="35"/>
+  <use href="#asvg-1-ardora-anchor" x="269" y="96" width="28" height="28"/>
+  <use href="#asvg-1-ardora-anchor" x="479" y="195" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="595" y="171" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="749" y="201" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="509.5" y="101.5" width="33" height="33"/>
+  <use href="#asvg-1-ardora-auv" x="603.5" y="107.5" width="45" height="45"/>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="asvg-1-icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="asvg-1-mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="asvg-1-icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read the left panel from top to bottom. Only the sloping arrows
@@ -875,7 +1003,7 @@ the synthetic ranging setup, outcomes and its limits.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

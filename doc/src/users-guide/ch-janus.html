@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -755,7 +757,75 @@ that a short disturbance can affect separated positions at the
 decoder. The 144 chips take <strong>900 ms</strong>.</p></li>
 </ol>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/janus-timeline.svg"><img alt="Of the 64 logical bits, 22 are control and identification, 34 application data and 8 CRC. An eight-bit schedule reduces the observation to 26 bits. The preamble and encoded block occupy 176 chips." src="../../../_images/janus-timeline.svg" style="width: 670px;" />
+<a class="reference internal image-reference" href="../../../_images/janus-timeline.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 389" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-1-title asvg-1-description" class="ardora-inline-svg ardora-svg-s1" style="width: 670px;" data-src="../../../_images/janus-timeline.svg" data-alt="Of the 64 logical bits, 22 are control and identification, 34 application data and 8 CRC. An eight-bit schedule reduces the observation to 26 bits. The preamble and encoded block occupy 176 chips.">
+<title id="asvg-1-title">JANUS baseline fields and transmission time</title>
+<desc id="asvg-1-description">The ordinary packet carries 34 application bits. The announced packet carries eight plan bits and 26 observation bits. Both frames begin with 32 preamble chips followed by 144 encoded chips.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="387.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">JANUS baseline fields and transmission time</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">Announcing a schedule uses eight of the 34 application bits. Both 64-bit packets take 1.1 s to transmit.</text>
+<rect x="24" y="74" width="792" height="153" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="74" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="91" width="792" height="13" fill="#e8f2fb" />
+<text x="420" y="94" fill="#204a91" font-size="13" font-weight="700" text-anchor="middle">A. Logical fields (bits)</text>
+<rect x="24" y="243" width="792" height="124" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="243" width="792" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="260" width="792" height="13" fill="#e1f5f2" />
+<text x="420" y="263" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">B. Time on the channel (ms)</text>
+<text x="45" y="143" fill="#103550" font-size="14" font-weight="700">Ordinary</text>
+<rect x="152" y="118" width="220" height="40" rx="3" fill="url(#asvg-1-mm-accent-blue)" />
+<text x="262" y="143" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">Control and ID · 22</text>
+<rect x="372" y="118" width="340" height="40" rx="3" fill="url(#asvg-1-mm-accent-teal)" />
+<text x="542" y="143" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">Application data · 34</text>
+<rect x="712" y="118" width="80" height="40" rx="3" fill="url(#asvg-1-mm-accent-purple)" />
+<text x="752" y="143" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">CRC · 8</text>
+<text x="45" y="196" fill="#103550" font-size="14" font-weight="700">Announced</text>
+<rect x="152" y="171" width="220" height="40" rx="3" fill="url(#asvg-1-mm-accent-blue)" />
+<text x="262" y="196" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">Control and ID · 22</text>
+<rect x="372" y="171" width="80" height="40" rx="3" fill="url(#asvg-1-mm-accent-amber)" />
+<text x="412" y="196" fill="#0c2d48" font-size="14" font-weight="700" text-anchor="middle">Plan · 8</text>
+<rect x="452" y="171" width="260" height="40" rx="3" fill="url(#asvg-1-mm-accent-teal)" />
+<text x="582" y="196" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">Observation · 26</text>
+<rect x="712" y="171" width="80" height="40" rx="3" fill="url(#asvg-1-mm-accent-purple)" />
+<text x="752" y="196" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">CRC · 8</text>
+<text x="45" y="312" fill="#103550" font-size="14" font-weight="700">Either</text>
+<rect x="152" y="287" width="116.364" height="40" rx="3" fill="url(#asvg-1-mm-accent-blue)" />
+<text x="210.182" y="303" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Preamble</text>
+<text x="210.182" y="319" fill="#ffffff" font-size="13" text-anchor="middle">32 chips</text>
+<rect x="268.364" y="287" width="523.636" height="40" rx="3" fill="url(#asvg-1-mm-accent-teal)" />
+<text x="530.182" y="312" fill="#ffffff" font-size="14" font-weight="700" text-anchor="middle">Encoded block · 144 chips</text>
+<path d="M152 330v6" fill="none" stroke="#4b6b82" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+<text x="152" y="353" fill="#4b6b82" font-size="13" text-anchor="middle">0</text>
+<path d="M268.364 330v6" fill="none" stroke="#4b6b82" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+<text x="268.364" y="353" fill="#4b6b82" font-size="13" text-anchor="middle">200</text>
+<path d="M792 330v6" fill="none" stroke="#4b6b82" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+<text x="792" y="353" fill="#4b6b82" font-size="13" text-anchor="middle">1,100</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The upper two rows count logical bits. Compare their right edges.
@@ -790,7 +860,60 @@ a complete frame late. Sound travelling at 1,500 m/s takes
 the two preambles start at <strong>2.3 s</strong> and <strong>11.3 s</strong>.</p>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><img alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start." src="../../../_images/repeat-reference.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/repeat-reference.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 279" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-2-title asvg-2-description" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../../_images/repeat-reference.svg" data-alt="A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start.">
+<title id="asvg-2-title">When does the JANUS repeat begin?</title>
+<desc id="asvg-2-description">On the sender’s clock the announcement runs from 2.2 to 3.3 s. The repeat starts at 11.2 s and ends at 12.3 s. Other traffic can use the 7.9 s gap.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <marker id="asvg-2-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="277.5" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">When does the JANUS repeat begin?</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">Measure the 9 s interval from the first preamble. The first 1.1 s frame counts towards that interval.</text>
+<rect x="24" y="74" width="792" height="183" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)" />
+<path d="M69 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M145.78 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M697.2 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M773.98 190v31" fill="none" stroke="#4b6b82" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4" />
+<path d="M69 108V146" fill="none" stroke="#204a91" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M697.2 108V146" fill="none" stroke="#00776f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M69 115H695" fill="none" stroke="#00776f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#asvg-2-arr-teal)" />
+<text x="383.1" y="102" fill="#00776f" font-size="14" font-weight="700" text-anchor="middle">9 s between preamble starts</text>
+<rect x="69" y="151" width="76.78" height="37" rx="4" fill="url(#asvg-2-mm-accent-blue)" filter="url(#asvg-2-mm-shadow-sm)" />
+<text x="107.39" y="174" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Send</text>
+<rect x="697.2" y="151" width="76.78" height="37" rx="4" fill="url(#asvg-2-mm-accent-teal)" filter="url(#asvg-2-mm-shadow-sm)" />
+<text x="735.59" y="174" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Again</text>
+<text x="79" y="138" fill="#204a91" font-size="13" font-weight="700">Announcement</text>
+<text x="735.59" y="138" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">Repeat</text>
+<text x="421.49" y="161" fill="#4b6b82" font-size="13" text-anchor="middle">Other traffic can use the gap</text>
+<text x="421.49" y="186" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">7.9 s between frames</text>
+<path d="M145.78 204H697.2" fill="none" stroke="#4b6b82" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="69" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">2.2 s</text>
+<text x="145.78" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">3.3 s</text>
+<text x="697.2" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">11.2 s</text>
+<text x="773.98" y="239" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">12.3 s</text>
+<text x="421.49" y="239" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">Time at the sender</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Use the sender’s clock. The 1.1 s frame is part of the nine-second interval.
@@ -805,7 +928,141 @@ when both travel times are equal.</span><a class="headerlink" href="#id2" title=
 gives the packet layout and §2.1 describes the coding. The baseline
 packet model uses these durations without reconstructing the waveform.</p>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/janus-scenario.svg"><img alt="Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener." src="../../../_images/janus-scenario.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/janus-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 324" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 880px;" data-src="../../../_images/janus-scenario.svg" data-alt="Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener." aria-label="Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener." role="img">
+<title>JANUS Chapter Scenarios: Point-to-Point Reservation &amp; Contention</title>
+<defs>
+  <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-3-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-3-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-3-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-3-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-3-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-3-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-3-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="322.5" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">JANUS Chapter Scenarios: Point-to-Point Reservation &amp; Contention</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Half-duplex JanusNode radios sharing AcousticRadioMedium on Band A (64-bit ANEP-87 v4 baseline).</text>
+
+<!-- Left: PointToPoint & SingleRepeat -->
+<rect x="22" y="72" width="388" height="236" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.4" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="72" width="388" height="28" rx="10" fill="#e8f2fb"/>
+<rect x="22" y="88" width="388" height="12" fill="#e8f2fb"/>
+<text x="38" y="91" fill="#204a91" font-size="12" font-weight="700">A. PointToPoint &amp; SingleRepeat (150 m)</text>
+
+<rect x="36" y="110" width="360" height="114" rx="8" fill="url(#asvg-3-mm-ocean-light)" stroke="#b6d6e8"/>
+<g transform="translate(92,166) scale(0.9)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<text x="92" y="198" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">node[0] (Sender)</text>
+<text x="92" y="212" fill="#4b6b82" font-size="9.5" text-anchor="middle">TX: 2.2 s (+ 11.2 s)</text>
+
+<g transform="translate(338,162) scale(0.9)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<text x="338" y="198" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">node[1] (Listener)</text>
+<text x="338" y="212" fill="#4b6b82" font-size="9.5" text-anchor="middle">RX ends: 3.400 s</text>
+
+<line x1="114" y1="162" x2="314" y2="162" stroke="#204a91" stroke-width="2.2" stroke-dasharray="6 3" marker-end="url(#asvg-3-arr-blue)"/>
+<rect x="150" y="128" width="128" height="24" rx="5" fill="#ffffff" stroke="#2856a1"/>
+<text x="214" y="144" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">150 m · 0.100 s flight</text>
+<text x="214" y="182" fill="#0c2d48" font-size="10" font-weight="600" text-anchor="middle">1.100 s frame (9.44–13.6 kHz)</text>
+
+<text x="216" y="246" fill="#103550" font-size="11" font-weight="700" text-anchor="middle">2.2 s initial listen → 2.3 s first bit → 3.4 s CRC check</text>
+<text x="216" y="264" fill="#4b6b82" font-size="10.5" text-anchor="middle">SingleRepeat schedules a reserved follow-up at +9.0 s (11.2 s)</text>
+<text x="216" y="284" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">examples/janus: PointToPoint · SingleRepeat</text>
+
+<!-- Right: SimultaneousStart -->
+<rect x="430" y="72" width="388" height="236" rx="10" fill="#ffffff" stroke="#d98218" stroke-width="1.4" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="430" y="72" width="388" height="28" rx="10" fill="#fff7ea"/>
+<rect x="430" y="88" width="388" height="12" fill="#fff7ea"/>
+<text x="446" y="91" fill="#ad501d" font-size="12" font-weight="700">B. SimultaneousStart Contention (3 Nodes)</text>
+
+<rect x="444" y="110" width="360" height="114" rx="8" fill="url(#asvg-3-mm-ocean-light)" stroke="#b6d6e8"/>
+<g transform="translate(486,166) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<text x="486" y="198" fill="#0c2d48" font-size="10" font-weight="700" text-anchor="middle">Sender A</text>
+<text x="486" y="211" fill="#4b6b82" font-size="9.5" text-anchor="middle">TX @ 2.2 s</text>
+
+<g transform="translate(624,162) scale(0.88)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<text x="624" y="198" fill="#c0392b" font-size="10.5" font-weight="700" text-anchor="middle">Central Listener</text>
+<text x="624" y="211" fill="#c0392b" font-size="9.5" text-anchor="middle">Collision @ 2.3 s!</text>
+
+<g transform="translate(762,166) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<text x="762" y="198" fill="#0c2d48" font-size="10" font-weight="700" text-anchor="middle">Sender B</text>
+<text x="762" y="211" fill="#4b6b82" font-size="9.5" text-anchor="middle">TX @ 2.2 s</text>
+
+<line x1="506" y1="162" x2="602" y2="162" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#asvg-3-arr-red)"/>
+<line x1="742" y1="162" x2="646" y2="162" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#asvg-3-arr-red)"/>
+<text x="554" y="148" fill="#0c2d48" font-size="10" font-weight="700" text-anchor="middle">150 m</text>
+<text x="694" y="148" fill="#0c2d48" font-size="10" font-weight="700" text-anchor="middle">150 m</text>
+
+<text x="624" y="246" fill="#103550" font-size="11" font-weight="700" text-anchor="middle">Both outer senders sense silent water at 2.2 s</text>
+<text x="624" y="264" fill="#4b6b82" font-size="10.5" text-anchor="middle">Both signals arrive at 2.3 s. Neither packet is delivered.</text>
+<text x="624" y="284" fill="#ad501d" font-size="10.5" font-weight="700" text-anchor="middle">showcases/janus: SimultaneousStart · Contention</text>
+
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">On the left, the devices are 150 m apart. The sender can reserve a
@@ -1090,7 +1347,7 @@ how the information reaches a surface station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -66,7 +66,7 @@ var searchData=
   ['predictionhorizon_63',['predictionHorizon',['../classinet_1_1ais_1_1AisVesselTracker.html#a24be2e5cbae09a3fa7a4d5314c9f9104',1,'inet::ais::AisVesselTracker']]],
   ['prefix_64',['prefix',['../namespaceinet_1_1anonymous__namespace_02BridgeNmeaApp_8cc_03.html#a1939ed234a7a798cdb240575fdf997a1',1,'inet::anonymous_namespace{BridgeNmeaApp.cc}']]],
   ['prefix_5fbytes_65',['PREFIX_BYTES',['../classinet_1_1MarineObservationBatch.html#a15e8e2232b05e4899aefb69ee7ecb363',1,'inet::MarineObservationBatch']]],
-  ['previous_66',['previous',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html#a9544b1ddbef930b1d3bb03adbe6854af',1,'inet::anonymous_namespace{CoastalStudy.cc}::Site']]],
+  ['previous_66',['previous',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Site.html#a9544b1ddbef930b1d3bb03adbe6854af',1,'inet::anonymous_namespace{CoastalStudy.cc}::Site::previous'],['../structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory.html#afdf6288d06fa51e87980c0535d09a2a3',1,'inet::vdes::sat::VdeSatReportHistory::previous']]],
   ['previousawaketime_67',['previousAwakeTime',['../classinet_1_1janus_1_1JanusMac.html#adab09fe89a2fa82f70a2bfd9dd7b6730',1,'inet::janus::JanusMac']]],
   ['previousbearer_68',['previousBearer',['../classinet_1_1MarineObservationSource.html#a27639fb2f5d4b086ec606742016a11f0',1,'inet::MarineObservationSource::previousBearer'],['../classinet_1_1MarineMultiBearerGateway.html#a4f2068a792016b8ff4a2474fdc9fab8d',1,'inet::MarineMultiBearerGateway::previousBearer']]],
   ['previousnodeblock_69',['previousNodeBlock',['../structinet_1_1dtn_1_1BundleDecodeResult.html#a6a9171ddd223fa6179cb59132ec821ee',1,'inet::dtn::BundleDecodeResult']]],

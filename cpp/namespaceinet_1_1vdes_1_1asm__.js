@@ -25,14 +25,16 @@ var namespaceinet_1_1vdes_1_1asm__ =
     [ "anonymous_namespace{AsmMac.cc}", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html", [
       [ "Mitdma", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a9b1c8110c1a6a14716c71f1891423d55", null ],
       [ "canEncapsulate", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a2df9f82f2b61d887b6f7a9dbb824cdd7", null ],
-      [ "nextFixedSlot", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#aeb8bedfae7ce55b5a83c61a6a12c08ac", null ],
-      [ "readScheduleField", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a96b1122e53344e815a7b125263f137af", null ],
       [ "baseStationObservedSignal", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#ae068d84ffcb7c236cc7f157d0a7ab665", null ],
       [ "encapsulatedVdmSignal", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a0c458897df4001c37917bd2f9e1a5688", null ],
-      [ "fixedSteps", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#a1d278125a8b32295d3822ae1587bf49e", null ],
       [ "frequencies", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#aed835ae87d655d8648e231f6d4082705", null ],
       [ "reportReceivedSignal", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#ac0ddaad148663fb33f8aa95f78d7e8b0", null ],
       [ "transmissionEndedSignal", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMac_8cc_03.html#aec4372def373bfe1cce7d5f1b6241568", null ]
+    ] ],
+    [ "anonymous_namespace{AsmMacFixed.cc}", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMacFixed_8cc_03.html", [
+      [ "nextFixedSlot", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMacFixed_8cc_03.html#a41c0db69bbec5350243bd048835a87e8", null ],
+      [ "readScheduleField", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMacFixed_8cc_03.html#a2d74e435027b0d7767277abc91a2319f", null ],
+      [ "fixedSteps", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMacFixed_8cc_03.html#a48af0fd9e510d86700f996509b4f3f1b", null ]
     ] ],
     [ "anonymous_namespace{AsmMessageSerializer.cc}", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMessageSerializer_8cc_03.html", [
       [ "validFatdmaBlock", "namespaceinet_1_1vdes_1_1asm___1_1anonymous__namespace_02AsmMessageSerializer_8cc_03.html#a22b1d6dfaa6ffbf9a117d9c1bf4bffd3", null ]
@@ -46,6 +48,7 @@ var namespaceinet_1_1vdes_1_1asm__ =
     [ "AsmProtocolDissector", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolDissector" ],
     [ "AsmProtocolPrinter", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter.html", "classinet_1_1vdes_1_1asm___1_1AsmProtocolPrinter" ],
     [ "AsmSocket", "classinet_1_1vdes_1_1asm___1_1AsmSocket.html", "classinet_1_1vdes_1_1asm___1_1AsmSocket" ],
+    [ "Mitdma", "namespaceinet_1_1vdes_1_1asm__.html#a8bf0f9afafb4c509aa2772dcdfa02e60", null ],
     [ "asmProtocol", "namespaceinet_1_1vdes_1_1asm__.html#ad382effce2e93be6abb2a27330f83656", null ],
     [ "decodeAsmDeliveryFrame", "group__maritime__vdes.html#ga955e8b7bb734bf5263ed58d6d893bdd5", null ],
     [ "decodeAsmFatdmaFrame", "group__maritime__vdes.html#gadba2301c3f67c0860325bc0be4177df4", null ],

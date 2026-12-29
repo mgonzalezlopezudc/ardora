@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -727,7 +729,315 @@ tutorial</span></a>, then measure <a class="reference internal" href="../../doc/
 long the reading stays useful</span></a>.</p></li>
 </ul>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../_images/sea.svg"><img alt="A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore." src="../../_images/sea.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../_images/sea.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" viewBox="0 0 960 566" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../_images/sea.svg" data-alt="A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore." aria-label="A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore." role="img">
+<title>Radio above the surface and sound below it</title>
+<desc>Trace the sensor reading to the gateway buoy, then follow the links to shore.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+<linearGradient id="asvg-1-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046" />
+    <stop offset="45%" stop-color="#f5941d" />
+    <stop offset="100%" stop-color="#b85706" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9" />
+    <stop offset="100%" stop-color="#0e7490" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066" />
+    <stop offset="50%" stop-color="#f59e0b" />
+    <stop offset="100%" stop-color="#b45309" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1" />
+    <stop offset="100%" stop-color="#64748b" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f" />
+    <stop offset="50%" stop-color="#18324d" />
+    <stop offset="100%" stop-color="#0d1e31" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885" />
+    <stop offset="100%" stop-color="#2c4863" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff" />
+    <stop offset="100%" stop-color="#c9dae8" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1" />
+    <stop offset="55%" stop-color="#64748b" />
+    <stop offset="100%" stop-color="#334155" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8" />
+    <stop offset="55%" stop-color="#7c9ab5" />
+    <stop offset="100%" stop-color="#43607a" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24" />
+    <stop offset="100%" stop-color="#d97706" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-sat-wing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6" />
+    <stop offset="100%" stop-color="#1e3a8a" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-sat-bus" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde68a" />
+    <stop offset="50%" stop-color="#f59e0b" />
+    <stop offset="100%" stop-color="#b45309" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5" />
+    <stop offset="50%" stop-color="#9fb8cc" />
+    <stop offset="100%" stop-color="#53728c" />
+  </linearGradient>
+  <radialGradient id="asvg-1-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc" />
+    <stop offset="55%" stop-color="#14b8a6" />
+    <stop offset="100%" stop-color="#0f5c5c" />
+  </radialGradient>
+<linearGradient id="asvg-1-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff" />
+    <stop offset="100%" stop-color="#c9dce9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94" />
+    <stop offset="100%" stop-color="#1e4261" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="958" height="564" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Radio above the surface and sound below it</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Trace the sensor reading to the gateway buoy, then follow the links to shore.</text>
+<rect x="22" y="74" width="916" height="474" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
+<defs>
+    <linearGradient id="asvg-1-depth" x2="0" y2="1">
+      <stop stop-color="#147996" /><stop offset="1" stop-color="#092b49" />
+    </linearGradient>
+    <clipPath id="asvg-1-edge"><rect width="900" height="458" rx="18" /></clipPath>
+  </defs>
+  <g clip-path="url(#asvg-1-edge)">
+    <rect width="900" height="458" fill="#eaf4fa" />
+    <path d="M629 184L735 89 789 105 869 49 900 65V200Z" fill="#bedbd6" />
+    <path d="M0 184Q100 178 200 184T400 184T600 184H900V458H0Z" fill="url(#asvg-1-depth)" />
+    <path d="M0 390Q107 411 220 395T450 367L568 321 651 304 716 219 747 193 900 205V458H0Z" fill="#0c4056" />
+    <path d="M0 418Q153 431 216 409T447 385L572 339 674 317 726 241 776 223 900 238V458H0Z" fill="#0a3147" />
+    <path d="M623 184L721 142 795 139 900 97V297L812 260 739 237Z" fill="#86bfab" />
+    <path d="M155 168Q387 26 717 106" stroke="#1b648a" stroke-width="3" fill="none" stroke-dasharray="9 6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M465 164L562 56 725 103M497 168L726 117" stroke="#7d469d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M487 189Q634 255 822 146" stroke="#fdd270" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M130 363L301 292 449 199" fill="none" stroke="#91f6dd" stroke-dasharray="9 6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M151 263L281 285" stroke="#9fe7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <g fill="#113958" font-weight="bold">
+      <text x="30" y="40">AIS position reports</text>
+      <text x="117" y="134" text-anchor="middle">Vessel</text>
+      <text x="514" y="29" text-anchor="end">Satellite VDE</text>
+      <text x="680" y="58">Coast station</text>
+      <text x="834" y="189" text-anchor="middle">Shore</text>
+    </g>
+    <g fill="white" font-weight="bold">
+      <text x="334" y="237" text-anchor="end">Survey vehicle</text>
+      <text x="435" y="256">Gateway buoy</text>
+      <text x="305" y="352" text-anchor="middle">Relay</text>
+      <text x="123" y="428" text-anchor="middle">Sensor</text>
+    </g>
+    <g font-size="13">
+      <text x="545" y="179" fill="#673284">Terrestrial VDE</text>
+      <text x="691" y="246" fill="#ffe59e" text-anchor="middle">Cable</text>
+      <text x="452" y="310" fill="#99f6e1">Acoustic hops</text>
+      <path d="M438 304l-55-41" stroke="#99f6e1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(117 178) scale(2.1) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-cargo" transform="translate(-2 -2) scale(0.9167)">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" />
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)" />
+
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" />
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" />
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" />
+
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" />
+
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" />
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" />
+</g>
+</g>
+    <g transform="translate(562 51) scale(1.7) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-satellite" transform="translate(-2 -2) scale(0.9167)">
+  <g transform="rotate(-18 24 24)">
+
+    <rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-1-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" />
+    <line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" />
+    <line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" />
+    <line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" />
+    <rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-1-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" />
+    <line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" />
+    <line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" />
+    <line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" />
+
+    <rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-1-mi-sat-bus)" stroke="#78350f" stroke-width="1.2" />
+    <rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" />
+
+    <path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" />
+    <line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" />
+  </g>
+</g>
+</g>
+    <g transform="translate(740 108) scale(1.75) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-coaststation" transform="translate(-2 -2) scale(0.9167)">
+
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" />
+
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" />
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" />
+
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" />
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" />
+
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" />
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7" />
+</g>
+</g>
+    <g transform="translate(834 133) scale(1.65) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-shore" transform="translate(-2 -2) scale(0.9167)">
+
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-1-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" />
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-1-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" />
+
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" />
+
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" />
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+</g>
+</g>
+    <g transform="translate(466 178) scale(1.85) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-buoy" transform="translate(-2 -2) scale(0.9167)">
+
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-1-mi-buoy-float)" stroke="#78350f" stroke-width="1.3" />
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" />
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" />
+
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" />
+
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" />
+
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" />
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a" />
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" />
+</g>
+</g>
+    <g transform="translate(111 367) scale(1.65) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-sensor" transform="translate(-2 -2) scale(0.9167)">
+
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" />
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" />
+
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" />
+
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-mi-sens-body)" stroke="#243b53" stroke-width="1.2" />
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" />
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" />
+
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" />
+</g>
+</g>
+    <g transform="translate(307 289) scale(1.65) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-relay" transform="translate(-2 -2) scale(0.9167)">
+
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1" />
+
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-1-mi-relay-cap)" stroke="#78350f" stroke-width="1.2" />
+
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-1-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1" />
+
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+</g>
+    <g transform="translate(114 262) scale(1.9) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-auv" transform="translate(-2 -2) scale(0.9167)">
+
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" />
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" />
+
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-mi-auv-body)" stroke="#6e3204" stroke-width="1.3" />
+
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
+
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-mi-auv-nose)" />
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" />
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" />
+
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" />
+</g>
+</g>
+  </g>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Follow a reading from the seabed to the buoy. Now pick one
@@ -747,7 +1057,7 @@ Follow an access request in <a class="reference internal" href="../nightwatch/do
 behind a stale position report in <a class="reference internal" href="../nightwatch/doc/turn.html"><span class="doc">Blind Turn</span></a>, or catch
 three distant readings with a narrower beam in <a class="reference internal" href="../nightwatch/doc/beam.html"><span class="doc">Light Curtain</span></a>.
 Each page plays the experiment in your browser. For a quick tour,
-<a class="reference download internal" download="" href="../../_downloads/106925e3d0f366c26030d793a0d702b2/night-watch.mp4"><code class="xref download docutils literal notranslate"><span class="pre">watch</span> <span class="pre">the</span> <span class="pre">33-second</span> <span class="pre">preview</span></code></a>.</p>
+<a class="reference download internal" download="" href="../../_downloads/611c0477f00b02e8c39b1c77104f4b4a/night-watch.mp4"><code class="xref download docutils literal notranslate"><span class="pre">watch</span> <span class="pre">the</span> <span class="pre">33-second</span> <span class="pre">preview</span></code></a>.</p>
 <p>Try <a class="reference internal" href="../underwater/silentline/doc/index.html"><span class="doc">The Silent Line</span></a> to
 follow two packets in opposite directions. Delay one sender until
 every station receives both. Will the same delay work if each sender
@@ -768,7 +1078,7 @@ adds 100 bytes?</p>
 <p>For an offline presentation, open <code class="docutils literal notranslate"><span class="pre">showcases/maritime/demo.html</span></code> in
 a local checkout. The three clips cover the shared radio, fleet bids
 and charging. Each includes a question and a comparison with another run.</p>
-<p>To reproduce the comparisons, follow the <a class="reference internal" href="../../install.html"><span class="doc">release build instructions</span></a>. From the ARDORA root, run the <a class="reference download internal" download="" href="../../_downloads/6504d8793824a66a2164d6c984bbc36b/run_demo.py"><code class="xref download docutils literal notranslate"><span class="pre">demonstration</span> <span class="pre">script</span></code></a> with Python assertions enabled.</p>
+<p>To reproduce the comparisons, follow the <a class="reference internal" href="../../install.html"><span class="doc">release build instructions</span></a>. From the ARDORA root, run the <a class="reference download internal" download="" href="../../_downloads/2d12ec8e748a7c08c5c9eea209c07638/run_demo.py"><code class="xref download docutils literal notranslate"><span class="pre">demonstration</span> <span class="pre">script</span></code></a> with Python assertions enabled.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>showcases/maritime/run_demo.py
 </pre></div>
 </div>
@@ -995,7 +1305,788 @@ a high-rate radio can still take tens of seconds to complete a request.</p>
 <section id="reading-and-timing-the-simulations">
 <h2>Reading and timing the simulations<a class="headerlink" href="#reading-and-timing-the-simulations" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../_images/maritime-icons.svg"><img alt="Symbols for sensor, relay, range anchor, survey vehicle, buoy, station, bridge, shore sink, vessel classes and satellite." src="../../_images/maritime-icons.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../_images/maritime-icons.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 677" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../_images/maritime-icons.svg" data-alt="Symbols for sensor, relay, range anchor, survey vehicle, buoy, station, bridge, shore sink, vessel classes and satellite." aria-label="Symbols for sensor, relay, range anchor, survey vehicle, buoy, station, bridge, shore sink, vessel classes and satellite." role="img">
+<title>ARDORA Maritime and Underwater Node Icons</title>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#051c2e" flood-opacity="0.18" />
+  </filter>
+<linearGradient id="asvg-2-flt-cargo-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f"/>
+    <stop offset="50%" stop-color="#18324d"/>
+    <stop offset="100%" stop-color="#0d1e31"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-cargo-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885"/>
+    <stop offset="100%" stop-color="#2c4863"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-cargo-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dae8"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-tanker-mi-tanker-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#c94a38"/>
+    <stop offset="55%" stop-color="#9c2d20"/>
+    <stop offset="100%" stop-color="#5c1710"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-tanker-mi-tanker-deck" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e06753"/>
+    <stop offset="100%" stop-color="#a83928"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-passenger-mi-pass-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="70%" stop-color="#dbe9f4"/>
+    <stop offset="100%" stop-color="#194a7a"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-ferry-mi-fe-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14968c"/><stop offset="100%" stop-color="#0a4f49"/></linearGradient>
+  <linearGradient id="asvg-2-flt-ferry-mi-fe-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#c9dae8"/></linearGradient>
+<linearGradient id="asvg-2-flt-fishing-mi-fish-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2c6fa8"/>
+    <stop offset="100%" stop-color="#143b61"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-research_vessel-mi-rv-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f"/>
+    <stop offset="50%" stop-color="#18324d"/>
+    <stop offset="100%" stop-color="#0d1e31"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-research_vessel-mi-rv-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#2a8f9d"/>
+    <stop offset="100%" stop-color="#1f6d78"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-research_vessel-mi-rv-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#cbdce9"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-patrol_boat-mi-pb-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="50%" stop-color="#dbe7f0"/>
+    <stop offset="100%" stop-color="#94a3b8"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-patrol_boat-mi-pb-cabin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dae8"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-tug-mi-tug-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e05a3a"/>
+    <stop offset="50%" stop-color="#b93822"/>
+    <stop offset="100%" stop-color="#7f2012"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-tug-mi-tug-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-recreational-mi-rec-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#cfe4f2"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-sailboat-mi-sb-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b8cede"/></linearGradient>
+  <linearGradient id="asvg-2-flt-sailboat-mi-sb-sail" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff7ed"/><stop offset="100%" stop-color="#fdba74"/></linearGradient>
+<linearGradient id="asvg-2-flt-asv-mi-asv-hull" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#fbbf24"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-auv_glider-mi-glider-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="48%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-auv_glider-mi-glider-wing" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#f1f5f9"/>
+    <stop offset="55%" stop-color="#2dd4bf"/>
+    <stop offset="100%" stop-color="#0f766e"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-auv_glider-mi-glider-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-rov-mi-rov-foam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-rov-mi-rov-frame" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+  <radialGradient id="asvg-2-flt-rov-mi-rov-lens" cx="38%" cy="34%" r="65%">
+    <stop offset="0%" stop-color="#e0f2fe"/>
+    <stop offset="45%" stop-color="#22d3ee"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </radialGradient>
+  <linearGradient id="asvg-2-flt-rov-mi-rov-pod" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-wave_glider-mi-wg-float" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+  <linearGradient id="asvg-2-flt-wave_glider-mi-wg-solar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+  <linearGradient id="asvg-2-flt-wave_glider-mi-wg-sub" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+<linearGradient id="asvg-2-flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="asvg-2-flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="asvg-2-flt-seabed_lander-mi-sl-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+  <linearGradient id="asvg-2-flt-seabed_lander-mi-sl-foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+  <linearGradient id="asvg-2-flt-seabed_lander-mi-sl-cyl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+<linearGradient id="asvg-2-flt-underwater_dock-mi-dock-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="55%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-underwater_dock-mi-dock-stand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-buoy_spar-mi-spar-red" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#f87171"/>
+    <stop offset="48%" stop-color="#dc2626"/>
+    <stop offset="100%" stop-color="#991b1b"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-buoy_spar-mi-spar-white" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="55%" stop-color="#e2edf5"/>
+    <stop offset="100%" stop-color="#9fb8cc"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-buoy_spar-mi-spar-collar" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#5eead4"/>
+    <stop offset="50%" stop-color="#0d9488"/>
+    <stop offset="100%" stop-color="#115e59"/>
+  </linearGradient>
+  <radialGradient id="asvg-2-flt-buoy_spar-mi-spar-dome" cx="35%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="65%" stop-color="#dbeafe"/>
+    <stop offset="100%" stop-color="#94a3b8"/>
+  </radialGradient>
+<linearGradient id="asvg-2-flt-anchor-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42">
+    <stop offset="0%" stop-color="#dbe7f0"/>
+    <stop offset="50%" stop-color="#7c96ad"/>
+    <stop offset="100%" stop-color="#334e68"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-relay-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8"/>
+    <stop offset="55%" stop-color="#7c9ab5"/>
+    <stop offset="100%" stop-color="#43607a"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-relay-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-acoustic_modem-mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4"/><stop offset="50%" stop-color="#0d9488"/><stop offset="100%" stop-color="#115e59"/></linearGradient>
+  <linearGradient id="asvg-2-flt-acoustic_modem-mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+  <linearGradient id="asvg-2-flt-acoustic_modem-mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="asvg-2-flt-oil_platform-mi-op-leg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fca5a5"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+  <linearGradient id="asvg-2-flt-oil_platform-mi-op-deck" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+<linearGradient id="asvg-2-flt-coaststation-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-bridge-mi-br-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#1e293b"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-bridge-mi-br-top" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-dtn_server-mi-ds-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+  <linearGradient id="asvg-2-flt-dtn_server-mi-ds-unit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+<radialGradient id="asvg-2-flt-ground_station-mi-gs-dish" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#dbe7f0"/><stop offset="100%" stop-color="#8aa3b8"/></radialGradient>
+  <linearGradient id="asvg-2-flt-ground_station-mi-gs-hut" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#b8cede"/></linearGradient>
+<linearGradient id="asvg-2-flt-gateway_tower-mi-gt-leg" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-gateway_tower-mi-gt-deck" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fafc"/>
+    <stop offset="100%" stop-color="#b8cede"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-gateway_tower-mi-gt-solar" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="100%" stop-color="#1e3a8a"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-lighthouse-mi-lh-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#cbd5e1"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-satellite-mi-sat-wing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="100%" stop-color="#1e3a8a"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-satellite-mi-sat-bus" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-satellite_cube-mi-csat-wing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="100%" stop-color="#1e3a8a"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-satellite_cube-mi-csat-bus" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="55%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-satellite_cube-mi-csat-gold" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="675.5" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="22" y="38" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">ARDORA Maritime &amp; Underwater Node Icons</text>
+<rect x="22" y="60" width="6" height="16" rx="3" fill="#2856a1"/>
+<text x="36" y="73" fill="#2856a1" font-size="14" font-weight="700" letter-spacing="0.02em">SURFACE VESSELS</text>
+<rect x="22" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-2-flt-cargo-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-2-flt-cargo-mi-cargo-deck)"/>
+  <!-- Aft bridge -->
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-2-flt-cargo-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9"/>
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d"/>
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706"/>
+  <!-- Container stacks -->
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6"/>
+  <!-- Bow highlight -->
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8"/></g>
+<text x="84.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Cargo</text>
+<rect x="156" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M3 15.5 Q3 13.5 5 13.5 H32 Q40 13.5 45 24 Q40 34.5 32 34.5 H5 Q3 34.5 3 32.5 Z" fill="url(#asvg-2-flt-tanker-mi-tanker-hull)" stroke="#380c08" stroke-width="1.4"/>
+  <path d="M5.5 16 H31.8 Q38.2 16 42 24 Q38.2 32 31.8 32 H5.5 Z" fill="url(#asvg-2-flt-tanker-mi-tanker-deck)"/>
+  <!-- Aft superstructure -->
+  <rect x="6.5" y="17.5" width="7.2" height="13" rx="1.8" fill="#f7fbff" stroke="#364a5e" stroke-width="0.9"/>
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#1e3a56"/>
+  <circle cx="8.8" cy="24" r="1.8" fill="#e67e22"/>
+  <!-- Metallic pipeline spine & tank hatches -->
+  <line x1="14.5" y1="24" x2="38" y2="24" stroke="#e2ecf5" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="15" y1="21.2" x2="35" y2="21.2" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round"/>
+  <line x1="15" y1="26.8" x2="35" y2="26.8" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round"/>
+  <circle cx="19.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7"/>
+  <circle cx="26.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7"/>
+  <circle cx="33.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7"/></g>
+<text x="218.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Tanker</text>
+<rect x="290" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M4 16 Q4 14 7 14 H33 Q40 14 45 24 Q40 34 33 34 H7 Q4 34 4 32 Z" fill="url(#asvg-2-flt-passenger-mi-pass-hull)" stroke="#12314f" stroke-width="1.4"/>
+  <rect x="8" y="17.2" width="26" height="13.6" rx="5" fill="#f8fcff" stroke="#7aa2c4" stroke-width="0.9"/>
+  <rect x="12" y="19.4" width="18" height="9.2" rx="3.5" fill="#d0ebf7" stroke="#2a73a8" stroke-width="0.8"/>
+  <rect x="16" y="21.4" width="6" height="5.2" rx="1.8" fill="#0d9488"/>
+  <path d="M31 19.5 Q35.5 20.5 37 24 Q35.5 27.5 31 28.5" fill="none" stroke="#183a5a" stroke-width="1.6" stroke-linecap="round"/></g>
+<text x="352.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Passenger</text>
+<rect x="424" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(468.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M2.5 15.5 Q2.5 13 5 13 H38 Q44 13 46 24 Q44 35 38 35 H5 Q2.5 35 2.5 32.5 Z" fill="url(#asvg-2-flt-ferry-mi-fe-hull)" stroke="#06312e" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="5" y="15.5" width="33" height="17" rx="3" fill="url(#asvg-2-flt-ferry-mi-fe-deck)" stroke="#334e68" stroke-width="1"/>
+  <rect x="7" y="17.5" width="29" height="5.2" rx="1.4" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="7" y="25.3" width="29" height="5.2" rx="1.4" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <path d="M10 17.5 V22.7 M16 17.5 V22.7 M22 17.5 V22.7 M28 17.5 V22.7 M10 25.3 V30.5 M16 25.3 V30.5 M22 25.3 V30.5 M28 25.3 V30.5" stroke="#e0f2fe" stroke-width="1" opacity="0.8"/>
+  <rect x="31" y="22.8" width="5.5" height="2.4" rx="0.8" fill="#f97316" stroke="#7c2d12" stroke-width="0.7"/>
+  <path d="M38 20 L42.5 24 L38 28 Z" fill="#fde047" stroke="#854d0e" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="38.5" y="22.6" width="2.2" height="2.8" rx="0.5" fill="#1e3a56"/></g>
+<text x="486.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Ferry</text>
+<rect x="558" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(602.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M5 17 Q5 15 7 15 H31 Q39 15 44 24 Q39 33 31 33 H7 Q5 33 5 31 Z" fill="url(#asvg-2-flt-fishing-mi-fish-hull)" stroke="#0d253d" stroke-width="1.4"/>
+  <path d="M7.5 17.5 H30.5 Q36.5 17.5 40.5 24 Q36.5 30.5 30.5 30.5 H7.5 Z" fill="#c74336"/>
+  <rect x="20" y="18.8" width="10" height="10.4" rx="2.2" fill="#f8fcff" stroke="#1b3a57" stroke-width="0.9"/>
+  <rect x="27" y="20.4" width="2" height="7.2" rx="0.6" fill="#183a5a"/>
+  <!-- Aft trawl gantry -->
+  <path d="M9 18.5 V29.5 M9 20 H15 M9 28 H15" stroke="#f5a623" stroke-width="2" stroke-linecap="round"/></g>
+<text x="620.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Fishing</text>
+<rect x="692" y="82" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(736.00 87.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Hull -->
+  <path d="M4 16.5 Q4 14.5 6.5 14.5 H32 Q39.5 14.5 45 24 Q39.5 33.5 32 33.5 H6.5 Q4 33.5 4 31.5 Z" fill="url(#asvg-2-flt-research_vessel-mi-rv-hull)" stroke="#0a1929" stroke-width="1.35" stroke-linejoin="round"/>
+  <!-- Teal working deck -->
+  <path d="M6.5 17 H31.5 Q37.5 17 41.5 24 Q37.5 31 31.5 31 H6.5 Z" fill="url(#asvg-2-flt-research_vessel-mi-rv-deck)"/>
+  <!-- Foredeck dark slate -->
+  <path d="M31.5 17 Q37.5 17 41.5 24 Q37.5 31 31.5 31 Z" fill="#476680"/>
+  <!-- Aft orange A-frame crane -->
+  <path d="M4.2 19 H8.5 V29 H4.2" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- Winch drum -->
+  <rect x="10.2" y="20.5" width="4" height="7" rx="0.9" fill="#94a3b8" stroke="#1e293b" stroke-width="0.9"/>
+  <!-- Orange rescue RIB -->
+  <rect x="16.2" y="27.2" width="7.2" height="3" rx="1.4" fill="#f97316" stroke="#7c2d12" stroke-width="0.7"/>
+  <!-- Forward white superstructure -->
+  <path d="M23 17 H31 Q35.2 18.2 35.2 24 Q35.2 29.8 31 31 H23 Z" fill="url(#asvg-2-flt-research_vessel-mi-rv-bridge)" stroke="#243b53" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Bridge windows -->
+  <path d="M30.5 19.2 Q33.2 20.6 33.2 24 Q33.2 27.4 30.5 28.8" fill="none" stroke="#18324d" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Radar mast -->
+  <circle cx="27" cy="24" r="2.1" fill="#e2edf5" stroke="#334e68" stroke-width="0.9"/>
+  <line x1="25" y1="22" x2="29" y2="26" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Bow hatch -->
+  <rect x="36.2" y="22.4" width="2.8" height="3.2" rx="0.5" fill="#cbd5e1" stroke="#1e3448" stroke-width="0.7"/></g>
+<text x="754.0" y="136" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Research</text>
+<rect x="22" y="153" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 158.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Outer navy hull -->
+  <path d="M5 17 Q5 15 7.5 15 H30 Q38.5 15 44.5 24 Q38.5 33 30 33 H7.5 Q5 33 5 31 Z" fill="#1e3a56" stroke="#0a1929" stroke-width="1.35" stroke-linejoin="round"/>
+  <!-- Inner white deck -->
+  <path d="M7.2 17.2 H29.5 Q36.2 17.2 41.2 24 Q36.2 30.8 29.5 30.8 H7.2 Z" fill="url(#asvg-2-flt-patrol_boat-mi-pb-hull)"/>
+  <!-- SAR orange bow stripes -->
+  <path d="M29.5 16.5 L33.5 17.2 L32 19.6 L28 19 Z" fill="#ea580c"/>
+  <path d="M29.5 31.5 L33.5 30.8 L32 28.4 L28 29 Z" fill="#ea580c"/>
+  <!-- Aft rescue ring & RIB -->
+  <circle cx="10.2" cy="24" r="2.6" fill="none" stroke="#ea580c" stroke-width="1.5"/>
+  <rect x="12.5" y="26.6" width="6.5" height="2.8" rx="1.2" fill="#f97316" stroke="#7c2d12" stroke-width="0.7"/>
+  <!-- Wheelhouse -->
+  <path d="M19.5 18.2 H29.5 Q34 19.5 34 24 Q34 28.5 29.5 29.8 H19.5 Z" fill="url(#asvg-2-flt-patrol_boat-mi-pb-cabin)" stroke="#243b53" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Wraparound windows -->
+  <path d="M28.5 20 Q31.5 21.2 31.5 24 Q31.5 26.8 28.5 28" fill="none" stroke="#18324d" stroke-width="2" stroke-linecap="round"/>
+  <!-- Radome & orange beacon -->
+  <circle cx="24.2" cy="24" r="2.1" fill="#f1f5f9" stroke="#334e68" stroke-width="0.9"/>
+  <circle cx="27.8" cy="24" r="1.2" fill="#f97316" stroke="#9a3412" stroke-width="0.6"/></g>
+<text x="84.0" y="207" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Patrol</text>
+<rect x="156" y="153" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 158.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Thick black rubber bow & side fender ring -->
+  <path d="M5 19 Q5 12.5 14 12.5 H31 Q43.5 12.5 43.5 24 Q43.5 35.5 31 35.5 H14 Q5 35.5 5 29 Z" fill="#1f2937" stroke="#0b1220" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- Red hull -->
+  <path d="M6.8 19.5 Q6.8 14.4 14.5 14.4 H30.5 Q40.5 14.4 40.5 24 Q40.5 33.6 30.5 33.6 H14.5 Q6.8 33.6 6.8 28.5 Z" fill="url(#asvg-2-flt-tug-mi-tug-hull)" stroke="#4c1008" stroke-width="0.9"/>
+  <!-- Dark slate working deck -->
+  <path d="M9.5 20 Q9.5 17 15 17 H30 Q37 17 37 24 Q37 31 30 31 H15 Q9.5 31 9.5 28 Z" fill="url(#asvg-2-flt-tug-mi-tug-deck)"/>
+  <!-- Aft towing winch -->
+  <rect x="12" y="21" width="4.2" height="6" rx="0.8" fill="#cbd5e1" stroke="#1e293b" stroke-width="0.9"/>
+  <line x1="13.2" y1="21.5" x2="13.2" y2="26.5" stroke="#92400e" stroke-width="1.2"/>
+  <line x1="14.8" y1="21.5" x2="14.8" y2="26.5" stroke="#92400e" stroke-width="1.2"/>
+  <!-- Twin yellow funnels -->
+  <rect x="18.2" y="17.8" width="4.2" height="3.2" rx="1" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <rect x="18.2" y="27" width="4.2" height="3.2" rx="1" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <circle cx="20.3" cy="19.4" r="0.9" fill="#1e293b"/>
+  <circle cx="20.3" cy="28.6" r="0.9" fill="#1e293b"/>
+  <!-- White wheelhouse -->
+  <path d="M23 19.2 H30 Q33.2 20.5 33.2 24 Q33.2 27.5 30 28.8 H23 Z" fill="#f8fafc" stroke="#1e3a56" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M29.2 21 Q31.4 22 31.4 24 Q31.4 26 29.2 27" fill="none" stroke="#1e3a56" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="26.2" cy="24" r="1.6" fill="#e2edf5" stroke="#334e68" stroke-width="0.8"/></g>
+<text x="218.0" y="207" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Tug</text>
+<rect x="290" y="153" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 158.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M6 18 Q6 16 8 16 H29 Q38 16 44 24 Q38 32 29 32 H8 Q6 32 6 30 Z" fill="url(#asvg-2-flt-recreational-mi-rec-hull)" stroke="#154066" stroke-width="1.4"/>
+  <path d="M8.5 18.5 H20 V29.5 H8.5 Z" fill="#d9a166" rx="1"/>
+  <path d="M20 18.5 H29 Q34 18.5 37 24 Q34 29.5 29 29.5 H20 Z" fill="#0d9488"/>
+  <path d="M23 20 Q28.5 20.8 30.5 24 Q28.5 27.2 23 28 Z" fill="#e6f7fc"/></g>
+<text x="352.0" y="207" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Recreational</text>
+<rect x="424" y="153" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(468.00 158.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M3.5 20 Q3.5 17 7 17 H30 Q40 17 46 24 Q40 31 30 31 H7 Q3.5 31 3.5 28 Z" fill="url(#asvg-2-flt-sailboat-mi-sb-hull)" stroke="#1e3a56" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M5.5 19.5 H30 Q37 19.5 41.5 24 Q37 28.5 30 28.5 H5.5 Z" fill="#dbe7f0" stroke="#94a3b8" stroke-width="0.8"/>
+  <path d="M30 24 L9 17.2 Q7 24 9 30.8 Z" fill="url(#asvg-2-flt-sailboat-mi-sb-sail)" stroke="#9a3412" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M28 24 L43 24 L31 19.5 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" stroke-linejoin="round" opacity="0.95"/>
+  <path d="M28 24 L43 24 L31 28.5 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1" stroke-linejoin="round"/>
+  <line x1="9" y1="24" x2="30" y2="24" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="30" cy="24" r="1.9" fill="#475569" stroke="#0f172a" stroke-width="0.8"/>
+  <rect x="4.6" y="21.5" width="4" height="5" rx="1" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/></g>
+<text x="486.0" y="207" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Sailboat</text>
+<rect x="558" y="153" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(602.00 158.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Twin catamaran pontoons -->
+  <rect x="6" y="13" width="35" height="6" rx="3" fill="url(#asvg-2-flt-asv-mi-asv-hull)" stroke="#78350f" stroke-width="1.2"/>
+  <rect x="6" y="29" width="35" height="6" rx="3" fill="url(#asvg-2-flt-asv-mi-asv-hull)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Cross deck & sensor pod -->
+  <rect x="13" y="17.5" width="18" height="13" rx="2.5" fill="#1e3a56" stroke="#0c1e30" stroke-width="1.1"/>
+  <circle cx="22" cy="24" r="4.2" fill="#22d3ee" stroke="#0e7490" stroke-width="1.1"/>
+  <circle cx="20.8" cy="22.8" r="1.3" fill="#ecfeff"/></g>
+<text x="620.0" y="207" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">ASV</text>
+<rect x="22" y="240" width="6" height="16" rx="3" fill="#00776f"/>
+<text x="36" y="253" fill="#00776f" font-size="14" font-weight="700" letter-spacing="0.02em">SUBSEA &amp; MOORED PLATFORMS</text>
+<rect x="22" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-2-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-2-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/></g>
+<text x="84.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">AUV</text>
+<rect x="156" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Swept wings -->
+  <path d="M23 20.5 L19 5.5 L23.5 5.5 L30.5 20.5 Z" fill="url(#asvg-2-flt-auv_glider-mi-glider-wing)" stroke="#1e3a56" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M23 27.5 L19 42.5 L23.5 42.5 L30.5 27.5 Z" fill="url(#asvg-2-flt-auv_glider-mi-glider-wing)" stroke="#1e3a56" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Tail stabilizer fins -->
+  <path d="M12.5 21.5 L8 15 H12 L17.5 21.5 Z" fill="#e2edf5" stroke="#1e3a56" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M12.5 26.5 L8 33 H12 L17.5 26.5 Z" fill="#e2edf5" stroke="#1e3a56" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- Tail antenna boom -->
+  <line x1="3.5" y1="24" x2="11" y2="24" stroke="#334e68" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Fuselage -->
+  <path d="M9 24 Q11.5 19.5 19 19.5 H36 Q42 19.5 43.5 24 Q42 28.5 36 28.5 H19 Q11.5 28.5 9 24 Z" fill="url(#asvg-2-flt-auv_glider-mi-glider-body)" stroke="#78350f" stroke-width="1.3"/>
+  <path d="M14 21.6 H35" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+  <!-- Nose dome & panel seams -->
+  <path d="M39.5 20.2 Q43.5 21 44.2 24 Q43.5 27 39.5 27.8 Z" fill="url(#asvg-2-flt-auv_glider-mi-glider-nose)" stroke="#0f4c5c" stroke-width="1"/>
+  <line x1="19" y1="19.8" x2="19" y2="28.2" stroke="#1e3a56" stroke-width="1.2"/>
+  <line x1="32" y1="19.8" x2="32" y2="28.2" stroke="#1e3a56" stroke-width="1.4"/>
+  <!-- Dorsal tail rudder -->
+  <path d="M9 23.2 H15.5 Q16.5 24 15.5 24.8 H9 Z" fill="#334e68"/></g>
+<text x="218.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">AUV Glider</text>
+<rect x="290" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Tether stub -->
+  <path d="M18 11 Q13 7 8 9" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Skids & lower tubular cage (high-contrast titanium) -->
+  <path d="M9 36 L26 42 L40 34" fill="none" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 36 L26 42 L40 34" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11 32 L26 37.5 L38 30.5" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="12" y1="22" x2="12" y2="36" stroke="#94a3b8" stroke-width="2.2"/>
+  <line x1="25" y1="26" x2="25" y2="41" stroke="#94a3b8" stroke-width="2.2"/>
+  <line x1="37" y1="19" x2="37" y2="34" stroke="#94a3b8" stroke-width="2.2"/>
+  <!-- Rear ducted thrusters -->
+  <ellipse cx="10.5" cy="28" rx="3.4" ry="4.4" fill="url(#asvg-2-flt-rov-mi-rov-frame)" stroke="#0f172a" stroke-width="1.1"/>
+  <ellipse cx="10.5" cy="28" rx="1.6" ry="2.5" fill="#1e293b"/>
+  <ellipse cx="29.5" cy="34.2" rx="3.2" ry="3.8" fill="url(#asvg-2-flt-rov-mi-rov-frame)" stroke="#0f172a" stroke-width="1.1"/>
+  <ellipse cx="29.5" cy="34.2" rx="1.5" ry="2" fill="#1e293b"/>
+  <!-- Electronics cylinder -->
+  <polygon points="15,24 28,28.5 34,25 21,20.5" fill="url(#asvg-2-flt-rov-mi-rov-pod)" stroke="#1e3448" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- Yellow syntactic foam buoyancy block (isometric top + sides) -->
+  <polygon points="11,17 24,10.5 38,15.5 25,22" fill="#fde047" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="11,17 25,22 25,28.5 11,23.5" fill="url(#asvg-2-flt-rov-mi-rov-foam)" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="25,22 38,15.5 38,22 25,28.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Top handle & hatch accent -->
+  <path d="M19.5 16.5 L25 13.8 L30.5 15.8" fill="none" stroke="#1e3a56" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Camera dome -->
+  <circle cx="32.5" cy="29" r="4.2" fill="url(#asvg-2-flt-rov-mi-rov-lens)" stroke="#0f4c5c" stroke-width="1.2"/>
+  <circle cx="31.2" cy="27.7" r="1.1" fill="#ffffff" opacity="0.85"/>
+  <!-- Twin LED floodlights -->
+  <circle cx="28" cy="26.5" r="1.8" fill="#fef9c3" stroke="#334e68" stroke-width="0.9"/>
+  <circle cx="37.5" cy="23.5" r="1.8" fill="#fef9c3" stroke="#334e68" stroke-width="0.9"/>
+  <!-- Articulated manipulator arm -->
+  <path d="M35 33 L41.5 36.5 L44.5 34" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 33 L41.5 36.5 L44.5 34" fill="none" stroke="#475569" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44.5 34 L46.2 31.8 M44.5 34 L46.5 35.8" fill="none" stroke="#cbd5e1" stroke-width="1.7" stroke-linecap="round"/></g>
+<text x="352.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">ROV</text>
+<rect x="424" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(468.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><line x1="24" y1="2.5" x2="24" y2="9" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M4 18 Q4 12 12 12 H36 Q44 12 44 18 Q44 22 36 22 H12 Q4 22 4 18 Z" fill="url(#asvg-2-flt-wave_glider-mi-wg-float)" stroke="#78350f" stroke-width="1.3"/>
+  <polygon points="12,17 33,17 36,12.4 15,12.4" fill="url(#asvg-2-flt-wave_glider-mi-wg-solar)" stroke="#0f172a" stroke-width="1" stroke-linejoin="round"/>
+  <line x1="19" y1="17" x2="22" y2="12.4" stroke="#93c5fd" stroke-width="0.7"/>
+  <line x1="26" y1="17" x2="29" y2="12.4" stroke="#93c5fd" stroke-width="0.7"/>
+  <path d="M0 24 Q6 22 12 24 T24 24 T36 24 T48 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+  <line x1="22" y1="22" x2="22" y2="35" stroke="#475569" stroke-width="1.4"/>
+  <line x1="26" y1="22" x2="26" y2="35" stroke="#475569" stroke-width="1.4"/>
+  <path d="M6 38 H42 V40.6 H6 Z" fill="url(#asvg-2-flt-wave_glider-mi-wg-sub)" stroke="#1e3448" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M10 36 H20 V38 H10 Z M28 36 H38 V38 H28 Z" fill="#94a3b8" stroke="#1e3448" stroke-width="0.9"/>
+  <rect x="19.5" y="35" width="9" height="7" rx="2.2" fill="#cbd5e1" stroke="#1e3448" stroke-width="1.1"/>
+  <circle cx="24" cy="38.5" r="1.4" fill="#06b6d4"/></g>
+<text x="486.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Wave Glider</text>
+<rect x="558" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(602.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-2-flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-2-flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/></g>
+<text x="620.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Sensor</text>
+<rect x="692" y="262" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(736.00 267.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M7 41 L14 37 H34 L41 41 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M9 40 L15 13 M39 40 L33 13" stroke="url(#asvg-2-flt-seabed_lander-mi-sl-frame)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M9 40 L15 13 M39 40 L33 13" stroke="#1e293b" stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+  <path d="M11 31 H37 M13 22 H35 M11 31 L35 22 M37 31 L13 22" stroke="#64748b" stroke-width="1.4" fill="none"/>
+  <rect x="19" y="21" width="10" height="16" rx="3" fill="url(#asvg-2-flt-seabed_lander-mi-sl-cyl)" stroke="#1e3448" stroke-width="1.2"/>
+  <line x1="19.5" y1="27" x2="28.5" y2="27" stroke="#334e68" stroke-width="1"/>
+  <rect x="13.5" y="6.5" width="21" height="8" rx="3" fill="url(#asvg-2-flt-seabed_lander-mi-sl-foam)" stroke="#78350f" stroke-width="1.3"/>
+  <circle cx="24" cy="18" r="2.4" fill="#22d3ee" stroke="#0f4c5c" stroke-width="1"/>
+  <path d="M33 4 Q36.5 7 33 10 M37 2 Q42 7 37 12" fill="none" stroke="#2dd4bf" stroke-width="1.6" stroke-linecap="round"/></g>
+<text x="754.0" y="316" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Lander</text>
+<rect x="22" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Steel seabed frame -->
+  <path d="M9 40 L14 29 H36 L41 40 Z" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M7 40 H43" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 35 H38" stroke="url(#asvg-2-flt-underwater_dock-mi-dock-stand)" stroke-width="2"/>
+  <!-- Docking cylinder barrel -->
+  <path d="M16 12 H39 Q43 16 43 22 Q43 28 39 32 H16 Z" fill="url(#asvg-2-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="27" y1="12" x2="27" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <line x1="35" y1="12" x2="35" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <!-- Capture funnel mouth -->
+  <ellipse cx="15" cy="22" rx="7.5" ry="11.5" fill="url(#asvg-2-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5"/>
+  <ellipse cx="14.5" cy="22" rx="4.8" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+  <!-- Homing optical beacon -->
+  <circle cx="15" cy="8.5" r="2.6" fill="#22d3ee" stroke="#0f172a" stroke-width="1.2"/></g>
+<text x="84.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Dock</text>
+<rect x="156" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-2-flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/></g>
+<text x="218.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Buoy</text>
+<rect x="290" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Lower counterweight skirt & ballast ring -->
+  <ellipse cx="24" cy="40.5" rx="7.5" ry="2.8" fill="#64748b" stroke="#cbd5e1" stroke-width="0.9"/>
+  <!-- Striped spar column -->
+  <rect x="20.2" y="21" width="7.6" height="19.5" rx="1.6" fill="url(#asvg-2-flt-buoy_spar-mi-spar-white)" stroke="#1e3448" stroke-width="1.2"/>
+  <rect x="20.5" y="26.5" width="7" height="4.5" fill="url(#asvg-2-flt-buoy_spar-mi-spar-red)"/>
+  <rect x="20.5" y="34.8" width="7" height="4.2" fill="url(#asvg-2-flt-buoy_spar-mi-spar-red)"/>
+  <!-- Teal instrument collar -->
+  <rect x="17.2" y="19.5" width="13.6" height="5.2" rx="1.8" fill="url(#asvg-2-flt-buoy_spar-mi-spar-collar)" stroke="#0f3f3c" stroke-width="1.2"/>
+  <!-- Angled solar wing fins -->
+  <polygon points="10.5,20 17.5,18.2 17.5,22.8 10.5,24.6" fill="#1d4ed8" stroke="#0f172a" stroke-width="1"/>
+  <polygon points="30.5,18.2 37.5,20 37.5,24.6 30.5,22.8" fill="#1d4ed8" stroke="#0f172a" stroke-width="1"/>
+  <!-- Upper mast & lattice -->
+  <line x1="24" y1="11.5" x2="24" y2="19.5" stroke="#94a3b8" stroke-width="2.2"/>
+  <!-- White radome sphere -->
+  <circle cx="24" cy="10.5" r="4.6" fill="url(#asvg-2-flt-buoy_spar-mi-spar-dome)" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Amber warning beacon & whip antenna -->
+  <line x1="24" y1="2.5" x2="24" y2="6" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="28.2" cy="15.5" r="1.9" fill="#fbbf24" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="27.8" cy="15" r="0.7" fill="#fef9c3"/></g>
+<text x="352.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Spar Buoy</text>
+<rect x="424" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(468.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+  <line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="486.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Anchor</text>
+<rect x="558" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(602.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Top wet-mate connector -->
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1"/>
+  <!-- Orange corner bumpers -->
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-2-flt-relay-mi-relay-cap)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Brushed titanium housing -->
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-2-flt-relay-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1"/>
+  <!-- Bidirectional relay arrows -->
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="620.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Relay</text>
+<rect x="692" y="333" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(736.00 338.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6"/>
+  <ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#asvg-2-flt-acoustic_modem-mi-am-float)" stroke="#7c2d12" stroke-width="1.2"/>
+  <line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8"/>
+  <rect x="17" y="22" width="14" height="14" rx="4" fill="url(#asvg-2-flt-acoustic_modem-mi-am-body)" stroke="#0f3f3c" stroke-width="1.3"/>
+  <rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#asvg-2-flt-acoustic_modem-mi-am-cap)" stroke="#1e3448" stroke-width="0.9"/>
+  <rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#asvg-2-flt-acoustic_modem-mi-am-cap)" stroke="#1e3448" stroke-width="0.9"/>
+  <circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9"/>
+  <path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round"/>
+  <line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8"/>
+  <path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/></g>
+<text x="754.0" y="387" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Modem</text>
+<rect x="22" y="404" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 409.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M8 44 L14 24 M40 44 L34 24 M24 45 V26" stroke="url(#asvg-2-flt-oil_platform-mi-op-leg)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M10.5 36 H37.5 M12.5 29.5 H35.5 M10.5 36 L35.5 29.5 M37.5 36 L12.5 29.5" stroke="#9f1239" stroke-width="1.3" fill="none"/>
+  <polygon points="6,23 24,15 42,23 24,31" fill="url(#asvg-2-flt-oil_platform-mi-op-deck)" stroke="#1e3448" stroke-width="1.3" stroke-linejoin="round"/>
+  <polygon points="6,23 24,31 24,34 6,26" fill="#64748b" stroke="#1e3448" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="24,31 42,23 42,26 24,34" fill="#475569" stroke="#1e3448" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="13,20 19,17.2 23,19 17,21.8" fill="#fb923c" stroke="#7c2d12" stroke-width="0.9" stroke-linejoin="round"/>
+  <polygon points="13,20 17,21.8 17,25 13,23.2" fill="#ea580c" stroke="#7c2d12" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M27 20.5 L39 14.5 L41 15.5 L29 21.5 Z" fill="#ffffff" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M30 17 L34 5 L38 15" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M31 14 H37 M32 10.5 H36" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="34" cy="4" r="1.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+  <path d="M20 12 Q23 6.5 26 12" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"/></g>
+<text x="84.0" y="458" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Platform</text>
+<rect x="22" y="491" width="6" height="16" rx="3" fill="#6d4c9e"/>
+<text x="36" y="504" fill="#6d4c9e" font-size="14" font-weight="700" letter-spacing="0.02em">COASTAL INFRASTRUCTURE &amp; SPACE</text>
+<rect x="22" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- RF arcs -->
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steel lattice tower -->
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-flt-coaststation-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4"/>
+  <!-- Equipment hut -->
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1"/>
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af"/>
+  <!-- Beacon -->
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7"/></g>
+<text x="84.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Coast Station</text>
+<rect x="156" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-2-flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-2-flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/></g>
+<text x="218.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Shore</text>
+<rect x="290" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Flat-outlined network switch chassis -->
+  <rect x="4" y="13" width="40" height="22" rx="4" fill="url(#asvg-2-flt-bridge-mi-br-body)" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="6.5" y="15.5" width="35" height="9" rx="2" fill="url(#asvg-2-flt-bridge-mi-br-top)"/>
+  <!-- Bridging arrows on top -->
+  <path d="M12 18.5 H22 L26 21.5 H35" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 21.5 H22 L26 18.5 H35" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Front RJ45 ports & status LEDs -->
+  <rect x="9" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="15.5" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="22" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="28.5" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <circle cx="37.5" cy="28.5" r="1.4" fill="#4ade80"/>
+  <circle cx="37.5" cy="32" r="1.4" fill="#38bdf8"/></g>
+<text x="352.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Bridge</text>
+<rect x="424" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(468.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><rect x="9" y="5" width="30" height="38" rx="3" fill="url(#asvg-2-flt-dtn_server-mi-ds-rack)" stroke="#0f172a" stroke-width="1.4"/>
+  <rect x="11.5" y="8" width="25" height="7" rx="1.6" fill="url(#asvg-2-flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="17" width="25" height="7" rx="1.6" fill="url(#asvg-2-flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="26" width="25" height="7" rx="1.6" fill="url(#asvg-2-flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="35" width="25" height="5.6" rx="1.6" fill="#0f766e" stroke="#042f2e" stroke-width="1"/>
+  <circle cx="15" cy="11.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="11.5" r="1.3" fill="#22c55e"/>
+  <circle cx="15" cy="20.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="20.5" r="1.3" fill="#f59e0b"/>
+  <circle cx="15" cy="29.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="29.5" r="1.3" fill="#22c55e"/>
+  <path d="M25 11.5 H33.5 M25 20.5 H33.5 M25 29.5 H33.5" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M16 38 H32" stroke="#99f6e4" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M27 38 l2.8 0 M29.8 38 l-1.6 -1.6 M29.8 38 l-1.6 1.6" stroke="#ccfbf1" stroke-width="1" stroke-linecap="round" fill="none"/>
+  <rect x="41" y="12" width="6" height="12" rx="1.6" fill="#fde047" stroke="#78350f" stroke-width="1.1"/>
+  <path d="M42.5 14 H45.5 M42.5 18 H45.5 M42.5 22 H45.5" stroke="#78350f" stroke-width="0.9"/>
+  <path d="M39 18 H41" stroke="#475569" stroke-width="1.5"/></g>
+<text x="486.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">DTN Server</text>
+<rect x="558" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(602.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><ellipse cx="24" cy="43" rx="17" ry="3" fill="#94a3b8" opacity="0.55"/>
+  <polygon points="9,36 20,30.5 31,36 20,41.5" fill="#cbd5e1" stroke="#334e68" stroke-width="1.1" stroke-linejoin="round"/>
+  <polygon points="9,36 20,41.5 20,44 9,38.5" fill="#64748b" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round"/>
+  <polygon points="20,41.5 31,36 31,38.5 20,44" fill="#475569" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round"/>
+  <polygon points="32,35 39,31.5 45,34.5 38,38" fill="url(#asvg-2-flt-ground_station-mi-gs-hut)" stroke="#334e68" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="32,35 38,38 38,42 32,39" fill="#94a3b8" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round"/>
+  <polygon points="38,38 45,34.5 45,38.5 38,42" fill="#64748b" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M20 33 V22" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <path d="M7 14 Q9 29 27 25 Q33 11 19 7.5 Q9.5 7 7 14 Z" fill="url(#asvg-2-flt-ground_station-mi-gs-dish)" stroke="#243b53" stroke-width="1.3" stroke-linejoin="round"/>
+  <ellipse cx="19.5" cy="16.5" rx="9" ry="6.6" transform="rotate(35 19.5 16.5)" fill="none" stroke="#94a3b8" stroke-width="0.9"/>
+  <line x1="19.5" y1="16.5" x2="30.5" y2="6.5" stroke="#334e68" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="31.5" cy="5.5" r="2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9"/>
+  <path d="M35 3.5 Q38.5 7 35 10.5 M39 1.5 Q44 7 39 12.5" fill="none" stroke="#6366f1" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/></g>
+<text x="620.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Ground Sta.</text>
+<rect x="692" y="513" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(736.00 518.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Yellow tripod jacket legs & cross-bracing -->
+  <path d="M13 42 L18.5 24 M35 42 L29.5 24 M24 43.5 V26" stroke="url(#asvg-2-flt-gateway_tower-mi-gt-leg)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M13 42 L18.5 24 M35 42 L29.5 24 M24 43.5 V26" stroke="#78350f" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <path d="M15.8 33 H32.2 M16.6 33 L24 39.5 L31.4 33 M17.8 27.5 L24 33 L30.2 27.5" stroke="#b45309" stroke-width="1.3" fill="none" stroke-linejoin="round"/>
+  <!-- Footing pads -->
+  <ellipse cx="13" cy="42.5" rx="3.2" ry="1.3" fill="#475569" stroke="#1e293b" stroke-width="0.8"/>
+  <ellipse cx="24" cy="43.8" rx="3.2" ry="1.3" fill="#475569" stroke="#1e293b" stroke-width="0.8"/>
+  <ellipse cx="35" cy="42.5" rx="3.2" ry="1.3" fill="#475569" stroke="#1e293b" stroke-width="0.8"/>
+  <!-- Isometric platform deck -->
+  <polygon points="10,22 24,15 38,22 24,29" fill="url(#asvg-2-flt-gateway_tower-mi-gt-deck)" stroke="#1e3448" stroke-width="1.3" stroke-linejoin="round"/>
+  <polygon points="10,22 24,29 24,31.6 10,24.6" fill="#f59e0b" stroke="#78350f" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="24,29 38,22 38,24.6 24,31.6" fill="#b45309" stroke="#78350f" stroke-width="1" stroke-linejoin="round"/>
+  <!-- White equipment cabinet -->
+  <polygon points="14,19 21,15.5 27,18.5 20,22" fill="#ffffff" stroke="#243b53" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="14,19 20,22 20,26 14,23" fill="#cbd5e1" stroke="#243b53" stroke-width="1" stroke-linejoin="round"/>
+  <polygon points="20,22 27,18.5 27,22.5 20,26" fill="#94a3b8" stroke="#243b53" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Solar array panel -->
+  <polygon points="22.5,23.5 31.5,19 35.5,21.2 26.5,25.7" fill="url(#asvg-2-flt-gateway_tower-mi-gt-solar)" stroke="#0f172a" stroke-width="1" stroke-linejoin="round"/>
+  <line x1="25.5" y1="22" x2="29.5" y2="24.2" stroke="#93c5fd" stroke-width="0.7"/>
+  <line x1="28.5" y1="20.5" x2="32.5" y2="22.7" stroke="#93c5fd" stroke-width="0.7"/>
+  <!-- Parabolic satellite dish -->
+  <line x1="18.5" y1="14" x2="18.5" y2="18" stroke="#334e68" stroke-width="1.6"/>
+  <path d="M13 13 Q16 7.5 22 10.5 Q18.5 16.5 13 13 Z" fill="#f8fafc" stroke="#243b53" stroke-width="1.1"/>
+  <circle cx="15.2" cy="8.8" r="1.2" fill="#0ea5e9"/>
+  <!-- VHF/VDES mast & cyan RF arcs -->
+  <line x1="29.5" y1="6.5" x2="29.5" y2="18" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round"/>
+  <circle cx="29.5" cy="6" r="1.8" fill="#f59e0b" stroke="#78350f" stroke-width="0.8"/>
+  <path d="M25.5 4.2 Q22.5 6.8 25.5 9.4 M33.5 4.2 Q36.5 6.8 33.5 9.4" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-linecap="round"/></g>
+<text x="754.0" y="567" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Gateway</text>
+<rect x="22" y="584" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(66.00 589.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><path d="M16 42 L19.5 16 H28.5 L32 42 Z" fill="url(#asvg-2-flt-lighthouse-mi-lh-body)" stroke="#1e293b" stroke-width="1.2"/>
+  <path d="M17.2 34 H30.8 L30 28 H18 Z" fill="#dc2626"/>
+  <path d="M18.6 22 H29.4 L28.8 17.5 H19.2 Z" fill="#dc2626"/>
+  <rect x="17.5" y="14.5" width="13" height="2.4" rx="1" fill="#1e293b"/>
+  <rect x="20.2" y="9.5" width="7.6" height="5" rx="1" fill="#fde047" stroke="#b45309" stroke-width="0.9"/>
+  <path d="M18.5 9.5 L24 4.5 L29.5 9.5 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/></g>
+<text x="84.0" y="638" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Lighthouse</text>
+<rect x="156" y="584" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(200.00 589.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><g transform="rotate(-18 24 24)">
+    <!-- Twin solar wings -->
+    <rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <!-- Gold-foil bus -->
+    <rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-2-flt-satellite-mi-sat-bus)" stroke="#78350f" stroke-width="1.2"/>
+    <rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65"/>
+    <!-- Nadir dish -->
+    <path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+    <line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3"/>
+  </g></g>
+<text x="218.0" y="638" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">Satellite</text>
+<rect x="290" y="584" width="124" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g transform="translate(334.00 589.00) scale(0.7500)" filter="url(#asvg-2-mm-icon-shadow)"><!-- Left deployable solar wing -->
+  <polygon points="3,15.5 16.5,22 14,27 0.5,20.5" fill="url(#asvg-2-flt-satellite_cube-mi-csat-wing)" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>
+  <line x1="7.5" y1="17.7" x2="5" y2="22.7" stroke="#93c5fd" stroke-width="0.8"/>
+  <line x1="12" y1="19.8" x2="9.5" y2="24.8" stroke="#93c5fd" stroke-width="0.8"/>
+  <!-- Right deployable solar wing -->
+  <polygon points="34,21 47.5,27.5 45,32.5 31.5,26" fill="url(#asvg-2-flt-satellite_cube-mi-csat-wing)" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>
+  <line x1="38.5" y1="23.2" x2="36" y2="28.2" stroke="#93c5fd" stroke-width="0.8"/>
+  <line x1="43" y1="25.3" x2="40.5" y2="30.3" stroke="#93c5fd" stroke-width="0.8"/>
+  <!-- Isometric CubeSat bus -->
+  <polygon points="24,11 33.5,15.8 24,20.6 14.5,15.8" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="14.5,15.8 24,20.6 24,33.5 14.5,28.7" fill="url(#asvg-2-flt-satellite_cube-mi-csat-bus)" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="24,20.6 33.5,15.8 33.5,28.7 24,33.5" fill="#64748b" stroke="#1e293b" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Gold-foil side panels -->
+  <polygon points="21,13.6 27,16.6 24,18.2 18,15.2" fill="url(#asvg-2-flt-satellite_cube-mi-csat-gold)" stroke="#78350f" stroke-width="0.7"/>
+  <polygon points="16.2,19 22.2,22 22.2,27 16.2,24" fill="url(#asvg-2-flt-satellite_cube-mi-csat-gold)" stroke="#78350f" stroke-width="0.7"/>
+  <polygon points="25.8,22 31.8,19 31.8,24 25.8,27" fill="url(#asvg-2-flt-satellite_cube-mi-csat-gold)" stroke="#78350f" stroke-width="0.7"/>
+  <!-- Helical copper VHF/VDES antenna & cyan lens -->
+  <path d="M21 31.5 L19 37 M23.5 32.8 L21.5 38.2 M18.5 34.5 Q21.5 35.8 23.2 33.5 M17.5 36.8 Q20.5 38.2 22.2 35.8" fill="none" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="27.2" cy="29.8" r="2.1" fill="#22d3ee" stroke="#0f4c5c" stroke-width="0.9"/>
+  <circle cx="26.6" cy="29.2" r="0.7" fill="#ffffff"/></g>
+<text x="352.0" y="638" fill="#103550" font-size="12.5" font-weight="600" text-anchor="middle">CubeSat</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Fixed-size Qtenv icon vocabulary used across the maritime showcases. Vessel
@@ -1111,7 +2202,7 @@ you can actually control—and what it costs to shrink it.</p>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

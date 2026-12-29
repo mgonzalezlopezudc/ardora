@@ -221,6 +221,14 @@ var hierarchy =
       [ "inet::ais::AisMac::CandidateSetObservation", "classinet_1_1ais_1_1AisMac_1_1CandidateSetObservation.html", null ],
       [ "inet::dtn::BundleScheduledSubmission", "classinet_1_1dtn_1_1BundleScheduledSubmission.html", null ],
       [ "inet::vdes::VdesTransmissionCoordinator::Conflict", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1Conflict.html", null ],
+      [ "inet::vdes::sat::VdeSatDownlinkDecision", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision.html", null ],
+      [ "inet::vdes::sat::VdeSatDownlinkPolicy", "classinet_1_1vdes_1_1sat_1_1VdeSatDownlinkPolicy.html", [
+        [ "inet::vdes::sat::anonymous_namespace{VdeSatDownlinkPolicy.cc}::ConstantPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1ConstantPolicy.html", null ],
+        [ "inet::vdes::sat::anonymous_namespace{VdeSatDownlinkPolicy.cc}::FeedbackPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy.html", [
+          [ "inet::vdes::sat::anonymous_namespace{VdeSatDownlinkPolicy.cc}::PredictivePolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1PredictivePolicy.html", null ]
+        ] ]
+      ] ],
+      [ "inet::vdes::sat::VdeSatReport", "structinet_1_1vdes_1_1sat_1_1VdeSatReport.html", null ],
       [ "inet::vdes::ter::VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", null ]
     ] ],
     [ "ConstantSpeedPropagation", "classConstantSpeedPropagation.html", [
@@ -457,6 +465,7 @@ var hierarchy =
       [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", null ]
     ] ],
     [ "inet::janus::JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", null ],
+    [ "inet::janus::JanusContention", "classinet_1_1janus_1_1JanusContention.html", null ],
     [ "inet::janus::JanusEnvironmentalRequest", "structinet_1_1janus_1_1JanusEnvironmentalRequest.html", null ],
     [ "inet::janus::JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", null ],
     [ "inet::janus::JanusSchedule", "structinet_1_1janus_1_1JanusSchedule.html", null ],
@@ -688,10 +697,14 @@ var hierarchy =
     [ "inet::vdes::sat::VdeSatBulletin", "structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html", null ],
     [ "inet::vdes::sat::VdeSatChannelPair", "structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html", null ],
     [ "inet::vdes::sat::VdeSatDataSession", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html", null ],
+    [ "inet::vdes::sat::VdeSatDownlinkContext", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext.html", null ],
     [ "inet::vdes::sat::VdeSatOpportunity", "structinet_1_1vdes_1_1sat_1_1VdeSatOpportunity.html", null ],
     [ "inet::vdes::sat::VdeSatPendingUplink", "structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink.html", null ],
+    [ "inet::vdes::sat::VdeSatReportHistory", "structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory.html", null ],
+    [ "inet::vdes::sat::VdeSatReportTransport", "classinet_1_1vdes_1_1sat_1_1VdeSatReportTransport.html", null ],
     [ "inet::vdes::sat::VdeSatSegmentRequest", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest.html", null ],
     [ "inet::vdes::sat::VdeSatSlotMap", "classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap.html", null ],
+    [ "inet::vdes::VdesCandidateSlots", "classinet_1_1vdes_1_1VdesCandidateSlots.html", null ],
     [ "inet::physicallayer::VdesPhyMode", "structinet_1_1physicallayer_1_1VdesPhyMode.html", null ],
     [ "inet::vdes::VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html", null ],
     [ "inet::vdes::ter::VdeTerAssignment", "structinet_1_1vdes_1_1ter_1_1VdeTerAssignment.html", null ],

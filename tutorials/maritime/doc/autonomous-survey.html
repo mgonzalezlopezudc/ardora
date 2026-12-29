@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -734,7 +736,66 @@ one direction accumulates to 6 m in a minute. A range measurement
 from a fixed beacon can help correct that drift, but the vehicle
 moves while it waits for the reply.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/navigation-inputs.svg"><img alt="The controller acts on a filtered position. Only the evaluator compares that estimate with the vehicle’s actual position." src="../../../_images/navigation-inputs.svg" style="width: 847px;" />
+<a class="reference internal image-reference" href="../../../_images/navigation-inputs.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-1-title" viewBox="0 0 820 387" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 711px;" data-src="../../../_images/navigation-inputs.svg" data-alt="The controller acts on a filtered position. Only the evaluator compares that estimate with the vehicle’s actual position.">
+<title id="asvg-1-title">The controller and the evaluator use different positions</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="387" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">Which position does the vehicle use?</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">The controller steers from an estimate. The evaluator can also see the simulated track.</text>
+<use href="#asvg-1-ardora-auv" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#asvg-1-ardora-anchor" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <rect x="16" y="26" width="202" height="74" rx="7" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="117.0" y="55" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Instruments</text>
+    <text x="117.0" y="81" text-anchor="middle" font-size="15" fill="#103550">Motion and depth</text>
+    <rect x="16" y="178" width="202" height="74" rx="7" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="117.0" y="207" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Acoustic replies</text>
+    <text x="117.0" y="233" text-anchor="middle" font-size="15" fill="#103550">Beacon distances</text>
+    <rect x="279" y="26" width="202" height="74" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="380.0" y="55" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Position filter</text>
+    <text x="380.0" y="81" text-anchor="middle" font-size="15" fill="#103550">Estimated position</text>
+    <rect x="542" y="26" width="202" height="74" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="643.0" y="55" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Controller</text>
+    <text x="643.0" y="81" text-anchor="middle" font-size="15" fill="#103550">Steer or wait</text>
+    <rect x="279" y="178" width="202" height="74" rx="7" fill="#edf3f7" stroke="#9abacc" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="380.0" y="207" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Simulated route</text>
+    <text x="380.0" y="233" text-anchor="middle" font-size="15" fill="#103550">Actual position</text>
+    <rect x="542" y="178" width="202" height="74" rx="7" fill="#fff3df" stroke="#d98218" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)"/>
+    <text x="643.0" y="207" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Evaluator</text>
+    <text x="643.0" y="233" text-anchor="middle" font-size="15" fill="#103550">Position error</text>
+    <path d="M220 63 L275 63" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 63) rotate(0.00)"/>
+    <path d="M483 63 L537 63" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(537 63) rotate(0.00)"/>
+    <path d="M220 215 L249 215" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M249 215 L249 81" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M249 81 L275 81" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 81) rotate(0.00)"/>
+    <path d="M483 215 L537 215" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(537 215) rotate(0.00)"/>
+    <path d="M380 101 L380 137" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M380 137 L640 137" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M640 137 L640 173" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(640 173) rotate(90.00)"/>
+    <text x="510" y="127" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">Estimate</text>
+  </g>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="asvg-1-icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="asvg-1-mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="asvg-1-icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The first exercise measures position error on a fixed route. The next lets the
@@ -794,7 +855,121 @@ for motion between replies.</p>
 motion has a synthetic velocity bias. The filter has no control over the
 route in this exercise.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/survey-scenario.svg"><img alt="A moving vehicle exchanges acoustic ranging packets with four surveyed anchors at two depths." src="../../../_images/survey-scenario.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/survey-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 254" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 728px;" data-src="../../../_images/survey-scenario.svg" data-alt="A moving vehicle exchanges acoustic ranging packets with four surveyed anchors at two depths." aria-label="A moving vehicle exchanges acoustic ranging packets with four surveyed anchors at two depths." role="img">
+<title>Two-way ranging with surveyed anchors</title>
+<defs id="asvg-2-mm-theme-defs">
+<linearGradient id="asvg-2-flt-anchor-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42">
+    <stop offset="0%" stop-color="#dbe7f0"/>
+    <stop offset="50%" stop-color="#7c96ad"/>
+    <stop offset="100%" stop-color="#334e68"/>
+  </linearGradient>
+<linearGradient id="asvg-2-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="252" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="18.5" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">Two-way ranging with surveyed anchors</text>
+<path d="M86,97 L412,183" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><use href="#asvg-2-icon-anchor" transform="translate(53.5 64.5) scale(1.354)"/>
+<text x="128" y="102" text-anchor="start" font-size="15" fill="#103550" font-weight="700">5 m deep</text>
+<path d="M303,97 L412,183" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><use href="#asvg-2-icon-anchor" transform="translate(270.5 64.5) scale(1.354)"/>
+<text x="345" y="102" text-anchor="start" font-size="15" fill="#103550" font-weight="700">5 m deep</text>
+<path d="M540,97 L412,183" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><use href="#asvg-2-icon-anchor" transform="translate(507.5 64.5) scale(1.354)"/>
+<text x="582" y="102" text-anchor="start" font-size="15" fill="#103550" font-weight="700">5 m deep</text>
+<path d="M746,176 L412,183" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><use href="#asvg-2-icon-anchor" transform="translate(713.5 143.5) scale(1.354)"/>
+<text x="746" y="229" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">35 m deep</text>
+<use href="#asvg-2-icon-auv" transform="translate(379 150) scale(1.375)"/>
+<text x="412" y="234" text-anchor="middle" font-size="15.5" fill="#103550" font-weight="700">Moving AUV</text>
+<defs>
+<g id="asvg-2-icon-anchor">
+<circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+  <line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-2-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="asvg-2-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-2-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-2-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The route stays fixed while the observations used by the filter change.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
@@ -864,7 +1039,166 @@ inside that region.</p>
 filter offset. This time the controller moves the vehicle through four
 waypoints, ending at the starting point. Both policies use fused estimates.</p>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/waypoint-scenario.svg"><img alt="Four-waypoint rectangular survey loop with 1.10 m tolerance circles and four anchors, contrasting Naive arrival acceptance against Guarded uncertainty-margin acceptance." src="../../../_images/waypoint-scenario.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/waypoint-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 384" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 880px;" data-src="../../../_images/waypoint-scenario.svg" data-alt="Four-waypoint rectangular survey loop with 1.10 m tolerance circles and four anchors, contrasting Naive arrival acceptance against Guarded uncertainty-margin acceptance." aria-label="Four-waypoint rectangular survey loop with 1.10 m tolerance circles and four anchors, contrasting Naive arrival acceptance against Guarded uncertainty-margin acceptance." role="img">
+<title>Waypoint Arrival Scenario: Why Earlier Completion Can Miss Sampling Sites</title>
+<defs>
+  <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-3-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-3-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-3-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-3-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-3-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-3-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-3-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="382.5" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Waypoint Arrival Scenario: Why Earlier Completion Can Miss Sampling Sites</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Comparing Naive vs. Guarded acceptance across four waypoints and three paired random seeds.</text>
+
+<!-- Left: 4-waypoint survey loop geometry -->
+<rect x="22" y="72" width="444" height="296" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<text x="38" y="96" fill="#103550" font-size="12.5" font-weight="700">A. Four-Waypoint Closed Survey Loop (AcousticFusionStudy)</text>
+
+<rect x="38" y="108" width="412" height="242" rx="8" fill="#f4f9fc" stroke="#cbd5e1"/>
+<!-- Anchor markers -->
+<g transform="translate(72,134) scale(0.72)">
+  <circle cx="0" cy="-8" r="3" fill="none" stroke="#5d3f8f" stroke-width="1.8"/>
+  <line x1="0" y1="-5" x2="0" y2="8" stroke="#5d3f8f" stroke-width="2"/>
+  <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#5d3f8f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M-8,3 Q-7,10 0,10 Q7,10 8,3" fill="none" stroke="#5d3f8f" stroke-width="2" stroke-linecap="round"/>
+</g>
+<text x="72" y="156" fill="#5d3f8f" font-size="10" font-weight="700" text-anchor="middle">4 Anchors</text>
+<g transform="translate(418,134) scale(0.72)">
+  <circle cx="0" cy="-8" r="3" fill="none" stroke="#5d3f8f" stroke-width="1.8"/>
+  <line x1="0" y1="-5" x2="0" y2="8" stroke="#5d3f8f" stroke-width="2"/>
+  <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#5d3f8f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M-8,3 Q-7,10 0,10 Q7,10 8,3" fill="none" stroke="#5d3f8f" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g transform="translate(72,326) scale(0.72)">
+  <circle cx="0" cy="-8" r="3" fill="none" stroke="#5d3f8f" stroke-width="1.8"/>
+  <line x1="0" y1="-5" x2="0" y2="8" stroke="#5d3f8f" stroke-width="2"/>
+  <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#5d3f8f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M-8,3 Q-7,10 0,10 Q7,10 8,3" fill="none" stroke="#5d3f8f" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g transform="translate(418,326) scale(0.72)">
+  <circle cx="0" cy="-8" r="3" fill="none" stroke="#5d3f8f" stroke-width="1.8"/>
+  <line x1="0" y1="-5" x2="0" y2="8" stroke="#5d3f8f" stroke-width="2"/>
+  <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#5d3f8f" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M-8,3 Q-7,10 0,10 Q7,10 8,3" fill="none" stroke="#5d3f8f" stroke-width="2" stroke-linecap="round"/>
+</g>
+
+<!-- Waypoint loop path -->
+<path d="M138,286 L138,168 L342,168 L342,286 Z" fill="none" stroke="#2856a1" stroke-width="2.2" stroke-dasharray="6 4"/>
+<!-- WP 0 / 3 start-end -->
+<circle cx="138" cy="286" r="22" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="138" cy="286" r="5" fill="#0d9488"/>
+<text x="138" y="324" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">Start &amp; WP 3</text>
+<text x="138" y="337" fill="#4b6b82" font-size="9.5" text-anchor="middle">(5, 5, −12) m</text>
+
+<!-- WP 0 -->
+<circle cx="138" cy="168" r="22" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="138" cy="168" r="5" fill="#2856a1"/>
+<text x="138" y="138" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">WP 0 (r = 1.10 m)</text>
+
+<!-- WP 1 -->
+<circle cx="342" cy="168" r="22" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="342" cy="168" r="5" fill="#2856a1"/>
+<text x="342" y="138" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">WP 1</text>
+
+<!-- WP 2 -->
+<circle cx="342" cy="286" r="22" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" stroke-dasharray="3 2"/>
+<circle cx="342" cy="286" r="5" fill="#2856a1"/>
+<text x="342" y="324" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">WP 2</text>
+
+<!-- AUV icon along leg -->
+<g transform="translate(240,168) scale(0.9,0.9)">
+  <path d="M-15,-4 L-18,-7 L-18,7 L-15,4 Z" fill="#475569" stroke="#1e293b" stroke-width="1.1"/>
+  <path d="M-14,-5 H8 Q17,-5 19,0 Q17,5 8,5 H-14 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.3"/>
+  <path d="M8,-4.5 Q16,-4.5 18.2,0 Q16,4.5 8,4.5 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1"/>
+  <line x1="-5" y1="-5" x2="-5" y2="5" stroke="#92400e" stroke-width="1.2"/>
+</g>
+<text x="240" y="196" fill="#ad501d" font-size="10.5" font-weight="700" text-anchor="middle">Fused estimate drives guidance</text>
+<text x="240" y="211" fill="#4b6b82" font-size="10" text-anchor="middle">Initial filter offset: (5.7, 4.3, −11) m</text>
+<text x="240" y="242" fill="#4b6b82" font-size="10" text-anchor="middle">Dashed circles = 1.10 m true tolerance</text>
+
+<!-- Right: Naive vs Guarded decision comparison -->
+<rect x="482" y="72" width="336" height="140" rx="10" fill="#ffffff" stroke="#e5a199" stroke-width="1.4" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="482" y="72" width="336" height="28" rx="10" fill="#fdecea"/>
+<rect x="482" y="88" width="336" height="12" fill="#fdecea"/>
+<text x="498" y="91" fill="#c0392b" font-size="12" font-weight="700">B1. Naive Policy (d_est ≤ 1.10 m)</text>
+<!-- Mini diagram -->
+<circle cx="546" cy="148" r="24" fill="#fdecea" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="3 2"/>
+<circle cx="546" cy="148" r="3.5" fill="#0c2d48"/>
+<circle cx="561" cy="143" r="4" fill="#2856a1"/>
+<circle cx="578" cy="136" r="4" fill="#c0392b"/>
+<line x1="561" y1="143" x2="578" y2="136" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="2 2"/>
+<text x="546" y="186" fill="#4b6b82" font-size="9.5" text-anchor="middle">Est inside · Truth outside!</text>
+
+<text x="614" y="128" fill="#103550" font-size="11.5" font-weight="700">Ignores filter uncertainty</text>
+<text x="614" y="146" fill="#4b6b82" font-size="11">Declares arrival early even when</text>
+<text x="614" y="162" fill="#4b6b82" font-size="11">true AUV lies outside 1.10 m.</text>
+<rect x="614" y="174" width="188" height="24" rx="5" fill="#fdecea"/>
+<text x="708" y="190" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">~16.8 s finish · 7 / 12 misses</text>
+
+<rect x="482" y="228" width="336" height="140" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="482" y="228" width="336" height="28" rx="10" fill="#e1f5f2"/>
+<rect x="482" y="244" width="336" height="12" fill="#e1f5f2"/>
+<text x="498" y="247" fill="#00776f" font-size="12" font-weight="700">B2. Guarded Policy (d_est + 1.5·u ≤ 1.10 m)</text>
+<!-- Mini diagram -->
+<circle cx="546" cy="304" r="24" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="3 2"/>
+<circle cx="546" cy="304" r="3.5" fill="#0c2d48"/>
+<circle cx="552" cy="301" r="4" fill="#2856a1"/>
+<circle cx="557" cy="298" r="4" fill="#00776f"/>
+<text x="546" y="342" fill="#00776f" font-size="9.5" text-anchor="middle">Both Est &amp; Truth inside</text>
+
+<text x="614" y="284" fill="#103550" font-size="11.5" font-weight="700">Adds uncertainty margin &amp; holds</text>
+<text x="614" y="302" fill="#4b6b82" font-size="11">Pauses until acoustic ranges shrink</text>
+<text x="614" y="318" fill="#4b6b82" font-size="11">u before accepting the waypoint.</text>
+<rect x="614" y="330" width="188" height="24" rx="5" fill="#e1f5f2"/>
+<text x="708" y="346" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">~27.1 s finish · 0 / 12 misses</text>
+
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Scenario geometry for Exercise 2. <code class="docutils literal notranslate"><span class="pre">Naive</span></code> accepts as soon as the estimated
@@ -935,7 +1269,105 @@ a peer’s decision. Here each participant waits for a complete set.</p>
 y = 0, 2 and 4 m at 10 m depth. Each knows its own simulated position
 and broadcasts costs for three tasks. Each needs all cost rows to commit.</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><img alt="One vehicle broadcasts its bid over the acoustic channel to two peers." src="../../../_images/fleet-scenario.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 254" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s4" style="width: 728px;" data-src="../../../_images/fleet-scenario.svg" data-alt="One vehicle broadcasts its bid over the acoustic channel to two peers." aria-label="One vehicle broadcasts its bid over the acoustic channel to two peers." role="img">
+<title>One broadcast, two possible receivers</title>
+<defs id="asvg-4-mm-theme-defs">
+<linearGradient id="asvg-4-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-4-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-4-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-4-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-4-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-4-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-4-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="252" rx="14" fill="url(#asvg-4-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="17.5" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">One broadcast, two possible receivers</text>
+<path d="M131,171 L420,91" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><path d="M420,91 L709,171" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><path d="M131,171 L709,171" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><text x="420" y="208" text-anchor="middle" font-size="14" fill="#2856a1" font-weight="700">Acoustic broadcasts</text>
+<use href="#asvg-4-icon-auv" transform="translate(98 138) scale(1.375)"/>
+<text x="131" y="222" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 0</text>
+<use href="#asvg-4-icon-auv" transform="translate(387 58) scale(1.375)"/>
+<text x="420" y="142" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 1</text>
+<use href="#asvg-4-icon-auv" transform="translate(676 138) scale(1.375)"/>
+<text x="709" y="222" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">AUV 2</text>
+<defs>
+<g id="asvg-4-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-4-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-4-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each vehicle builds its own view of the bids it received.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
@@ -984,7 +1416,129 @@ of energy.</p>
 30 J in a 100 J battery. It must visit (20, 4, −10) m and return.
 A station at (10, 0, −10) m can supply 8 W for 6 s.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/dock-scenario.svg"><img alt="An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point." src="../../../_images/dock-scenario.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/dock-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 254" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s5" style="width: 728px;" data-src="../../../_images/dock-scenario.svg" data-alt="An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point." aria-label="An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point." role="img">
+<title>A charging stop before the survey</title>
+<defs id="asvg-5-mm-theme-defs">
+<linearGradient id="asvg-5-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-5-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="asvg-5-flt-underwater_dock-mi-dock-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="55%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-5-flt-underwater_dock-mi-dock-stand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-5-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-5-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-5-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-5-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-5-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-5-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="252" rx="14" fill="url(#asvg-5-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="17.5" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">A charging stop before the survey</text>
+<path d="M115,130 L418,130" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" fill="none"/><path d="M418,130 L700,130" stroke="#00776f" stroke-width="3" stroke-dasharray="8 5" fill="none"/><use href="#asvg-5-icon-auv" transform="translate(82 97) scale(1.375)"/>
+<text x="115" y="181" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">Vehicle</text>
+<use href="#asvg-5-icon-underwater_dock" transform="translate(385 97) scale(1.375)"/>
+<text x="418" y="181" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">Dock</text>
+<circle cx="700" cy="130" r="8" fill="#00776f"/><text x="700" y="181" text-anchor="middle" font-size="15" fill="#103550" font-weight="700">Survey point</text>
+<text x="265" y="110" text-anchor="middle" font-size="14" fill="#2856a1" font-weight="700">Reserve</text>
+<text x="560" y="110" text-anchor="middle" font-size="14" fill="#00776f" font-weight="700">Depart</text>
+<defs>
+<g id="asvg-5-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-5-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-5-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+<g id="asvg-5-icon-underwater_dock">
+<!-- Steel seabed frame -->
+  <path d="M9 40 L14 29 H36 L41 40 Z" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M7 40 H43" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 35 H38" stroke="url(#asvg-5-flt-underwater_dock-mi-dock-stand)" stroke-width="2"/>
+  <!-- Docking cylinder barrel -->
+  <path d="M16 12 H39 Q43 16 43 22 Q43 28 39 32 H16 Z" fill="url(#asvg-5-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="27" y1="12" x2="27" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <line x1="35" y1="12" x2="35" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <!-- Capture funnel mouth -->
+  <ellipse cx="15" cy="22" rx="7.5" ry="11.5" fill="url(#asvg-5-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5"/>
+  <ellipse cx="14.5" cy="22" rx="4.8" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+  <!-- Homing optical beacon -->
+  <circle cx="15" cy="8.5" r="2.6" fill="#22d3ee" stroke="#0f172a" stroke-width="1.2"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Geometry of the charging stop: detouring to reserve and charge at the dock
@@ -1122,7 +1676,7 @@ runs and confidence intervals from the
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

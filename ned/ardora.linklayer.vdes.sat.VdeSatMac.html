@@ -227,6 +227,108 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 </td>
    </tr>
    <tr class="local">
+      <td>requireSharedDownlinkPowerLimit</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional operator policy for Link 28. The ceiling must cover the weakest
+terrestrial link in the footprint. Zero means no bound is known.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>sharedDownlinkPowerLimit</td>
+      <td>double</td>
+      <td>0W</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>adaptiveSharedDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional research policy. Require the power ceiling above and recent,
+successful upper-band VDE-TER receptions at every listed radio.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>downlinkPolicy</td>
+      <td>string</td>
+      <td>adaptiveSharedDownlink ? "feedback" : "fixed"</td>
+      <td>
+<p>exclusive, fixed, feedback, predictive or a registered VdeSatDownlinkPolicy class.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reportDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Operator backhaul. Delay and error are sampled for each surviving report.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reportLossProbability</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>reportRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local RNG index for loss draws only.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reportPowerErrorDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Signed dB bias or a random expression.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>predictionHorizon</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Look ahead from each decision.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>predictionMarginDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Extra projected headroom above the floor.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>monitoredTerrestrialRadios</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated radio paths. An empty list forces pair A.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>minimumTerrestrialSignalPower</td>
+      <td>double</td>
+      <td>0W</td>
+      <td>
+<p>Operator floor at the receivers for the configured ceiling. Zero disables sharing.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>terrestrialReportLifetime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Reports expire at this age. Zero disables sharing.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>utcEpochSeconds</td>
       <td>int</td>
       <td>946684800</td>
@@ -407,6 +509,62 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
       <th class="description">Description</th>
    </tr>
    <tr class="local">
+      <td>downlinkDecision</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Reason, with VdeSatDownlinkDecision details.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>downlinkSharingPermitted</td>
+      <td>bool</td>
+      <td></td>
+      <td>
+<p>Each permission check, including retries.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>terrestrialReport</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>observed, lost, received or reordered, with VdeSatReport details.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackAge</td>
+      <td>simtime_t</td>
+      <td></td>
+      <td>
+<p>Oldest latest observation at a decision, absent if any monitor is silent.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackConfidence</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Smallest remaining fraction of report lifetime, zero for missing or stale reports.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>sharedBurstDuration</td>
+      <td>simtime_t</td>
+      <td></td>
+      <td>
+<p>Airtime of an admitted Link 28 burst.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>exclusiveBurstDuration</td>
+      <td>simtime_t</td>
+      <td></td>
+      <td>
+<p>Airtime of an admitted Link 25 burst.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>serviceInterrupted</td>
       <td>long</td>
       <td></td>
@@ -441,6 +599,51 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
       <th class="unit">Unit</th>
       <th class="interpolationmode">Interpolation Mode</th>
       <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>downlinkSharingPermitted</td>
+      <td></td>
+      <td></td>
+      <td>count, mean, vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>feedbackAge</td>
+      <td></td>
+      <td></td>
+      <td>mean, max, vector</td>
+      <td>s</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>feedbackConfidence</td>
+      <td></td>
+      <td></td>
+      <td>mean, vector</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sharedBurstDuration</td>
+      <td></td>
+      <td></td>
+      <td>count, sum, vector</td>
+      <td>s</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>exclusiveBurstDuration</td>
+      <td></td>
+      <td></td>
+      <td>count, sum, vector</td>
+      <td>s</td>
+      <td></td>
+      <td></td>
    </tr>
    <tr class="local">
       <td>interruptedRequests</td>
@@ -498,6 +701,24 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">minimumSlantRange</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">m</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">m</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Positive footprint bound enables the Link 28 flux check.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">minimumElevation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">deg</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">deg</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Lowest elevation in the protected footprint.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preferSharedDownlink</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">enableSharing</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Prefer a shared downlink when available.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// Optional operator policy for Link 28. The ceiling must cover the weakest
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// terrestrial link in the footprint. Zero means no bound is known.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">requireSharedDownlinkPowerLimit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sharedDownlinkPowerLimit</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #a9a9a9; font-style: italic; ">// Optional research policy. Require the power ceiling above and recent,
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// successful upper-band VDE-TER receptions at every listed radio.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">adaptiveSharedDownlink</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Select feedback by default for existing configurations.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">downlinkPolicy</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">adaptiveSharedDownlink</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;feedback&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;fixed&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// exclusive, fixed, feedback, predictive or a registered VdeSatDownlinkPolicy class.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// Operator backhaul. Delay and error are sampled for each surviving report.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">volatile</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportLossProbability</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportRng</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local RNG index for loss draws only.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">volatile</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportPowerErrorDb</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Signed dB bias or a random expression.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">predictionHorizon</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">30</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Look ahead from each decision.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">predictionMarginDb</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Extra projected headroom above the floor.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">monitoredTerrestrialRadios</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Space-separated radio paths. An empty list forces pair A.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">minimumTerrestrialSignalPower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Operator floor at the receivers for the configured ceiling. Zero disables sharing.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">terrestrialReportLifetime</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Reports expire at this age. Zero disables sharing.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">946684800</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Unix seconds at simulation time zero. Use a common value across stations.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">satelliteId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Identifier of the satellite associated with the channel plan.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">stationId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local station identifier used in VDE exchanges.
@@ -510,6 +731,18 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">xml</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">accessControls</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #00008b; font-weight: bold; ">xml</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&lt;controls/&gt;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)); </span><span style="color: #a9a9a9; font-style: italic; ">// XML schedule of satellite access control changes.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitPower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// RF power requested for outgoing frames.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">vdes</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">sat</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">VdeSatMac</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">downlinkDecision</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Reason, with VdeSatDownlinkDecision details.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">downlinkSharingPermitted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Each permission check, including retries.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">terrestrialReport</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// observed, lost, received or reordered, with VdeSatReport details.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">feedbackAge</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">simtime_t</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Oldest latest observation at a decision, absent if any monitor is silent.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">feedbackConfidence</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Smallest remaining fraction of report lifetime, zero for missing or stale reports.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">sharedBurstDuration</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">simtime_t</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Airtime of an admitted Link 28 burst.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">exclusiveBurstDuration</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">simtime_t</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Airtime of an admitted Link 25 burst.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">downlinkSharingPermitted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">mean</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">feedbackAge</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">unit</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">mean</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #8b008b; ">max</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">feedbackConfidence</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">mean</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">sharedBurstDuration</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">unit</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">sum</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">exclusiveBurstDuration</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">unit</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">sum</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">serviceInterrupted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of service requests interrupted by the satellite MAC.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">satelliteHandover</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Satellite identifier adopted when a mobile station acquires or hands over to a satellite pass.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">activeSatelliteId</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Currently active satellite identifier (0 when no satellite bulletin is active).

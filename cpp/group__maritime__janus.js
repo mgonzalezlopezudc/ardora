@@ -21,6 +21,15 @@ var group__maritime__janus =
       [ "sendInterval", "classinet_1_1janus_1_1JanusApplication.html#aed6f2a6e3bdd6483adf6e7b19d96a246", null ],
       [ "sendTimer", "classinet_1_1janus_1_1JanusApplication.html#aba9b65c3eb7c45a5af86088b560afcff", null ]
     ] ],
+    [ "inet::janus::JanusContention", "classinet_1_1janus_1_1JanusContention.html", [
+      [ "Decision", "classinet_1_1janus_1_1JanusContention.html#a1d56f4a8d8dcc5668bbd5f0784077dae", [
+        [ "WAIT", "classinet_1_1janus_1_1JanusContention.html#a1d56f4a8d8dcc5668bbd5f0784077daea987921365f7d928afd196a39f31f58cf", null ],
+        [ "DRAW", "classinet_1_1janus_1_1JanusContention.html#a1d56f4a8d8dcc5668bbd5f0784077daea766bc07679eaefcb367d3af7a5a4d065", null ],
+        [ "GIVE_UP", "classinet_1_1janus_1_1JanusContention.html#a1d56f4a8d8dcc5668bbd5f0784077daea184cbc732aaeb6ab5fa87722ec6849eb", null ]
+      ] ],
+      [ "observe", "classinet_1_1janus_1_1JanusContention.html#ae0bb2efcd2a547a76690d22f8526213b", null ],
+      [ "probability", "classinet_1_1janus_1_1JanusContention.html#a6ccc06eea5cbdd142f2a929a2543c89e", null ]
+    ] ],
     [ "inet::janus::JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", [
       [ "addInitialSample", "classinet_1_1janus_1_1JanusBackgroundEstimator.html#af0ea18210bc94259dee286edb3d56cc1", null ],
       [ "getEstimate", "classinet_1_1janus_1_1JanusBackgroundEstimator.html#af19acdb4b8f7e5c54ade1caaee1529cd", null ],
@@ -101,7 +110,7 @@ var group__maritime__janus =
       [ "backgroundEstimator", "classinet_1_1janus_1_1JanusMac.html#ae60d969693e45cd7c78ca0691f9a7eb9", null ],
       [ "baselineDuration", "classinet_1_1janus_1_1JanusMac.html#aa4b5b243bacd3a45b3d752b50d35401b", null ],
       [ "busyThreshold", "classinet_1_1janus_1_1JanusMac.html#acabebdd498f6945da8b8fecd877a325b", null ],
-      [ "contentionCount", "classinet_1_1janus_1_1JanusMac.html#a754970f1a9d472e92ba041de9837a7b0", null ],
+      [ "contention", "classinet_1_1janus_1_1JanusMac.html#a19611e957abe5a61f069892bb1f2f6bb", null ],
       [ "decoderBattery", "classinet_1_1janus_1_1JanusMac.html#aaf7d808500bf5230dbb00fda1cad03b7", null ],
       [ "decoderReady", "classinet_1_1janus_1_1JanusMac.html#a76074dcd97ab221968ca7cf55cdb51e4", null ],
       [ "decoderRunning", "classinet_1_1janus_1_1JanusMac.html#ab972e0bb4a25413af7121aa627ec8159", null ],
@@ -127,7 +136,6 @@ var group__maritime__janus =
       [ "singleRepeat", "classinet_1_1janus_1_1JanusMac.html#a48868976d85515da4b656223c4467863", null ],
       [ "singleRepeatService", "classinet_1_1janus_1_1JanusMac.html#a10a7bda0f4a6a3e796b34d9ac378e186", null ],
       [ "sleepingDrops", "classinet_1_1janus_1_1JanusMac.html#a6145c6fb8362f03d151fcf6ec53aca53", null ],
-      [ "slotBusy", "classinet_1_1janus_1_1JanusMac.html#a760ddc330a4838bfe910688f8b46c873", null ],
       [ "startupTime", "classinet_1_1janus_1_1JanusMac.html#aadf375ad5685d42e21e64baab0169bfe", null ],
       [ "wakeTimer", "classinet_1_1janus_1_1JanusMac.html#adfc5d52b4fae90038fcda5a1fca59be9", null ],
       [ "windowDuration", "classinet_1_1janus_1_1JanusMac.html#a4cd67d3b88364eb386e1b66d38dfe171", null ]

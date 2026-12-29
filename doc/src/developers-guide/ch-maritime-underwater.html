@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -801,7 +803,118 @@ implement baseline framing and reception. <a class="reference external" href="..
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janusper.JanusPerTransmitter.html">JanusPerTransmitter</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janusper.JanusPerReceiver.html">JanusPerReceiver</a> to keep the phased signal
 and one whole-frame error decision together.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/underwater-phy-pipeline.svg"><img alt="Top panel shows a packet leaving at 9.95 s reading the same departure-time snapshot for delay and 10-cell band gain even though the table changes at 10.00 s. Bottom panel shows AcousticPerMedium authorizing one cached RNG-0 decision shared across MAC and observers." src="../../../_images/underwater-phy-pipeline.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/underwater-phy-pipeline.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 416" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/underwater-phy-pipeline.svg" data-alt="Top panel shows a packet leaving at 9.95 s reading the same departure-time snapshot for delay and 10-cell band gain even though the table changes at 10.00 s. Bottom panel shows AcousticPerMedium authorizing one cached RNG-0 decision shared across MAC and observers." aria-label="Top panel shows a packet leaving at 9.95 s reading the same departure-time snapshot for delay and 10-cell band gain even though the table changes at 10.00 s. Bottom panel shows AcousticPerMedium authorizing one cached RNG-0 decision shared across MAC and observers." role="img">
+<title>Underwater PHY Developer Invariants: Departure-Time Snapshot and Single-Commit PER Decision</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="414.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Underwater PHY Invariants: Departure-Time Channel State &amp; Single-Commit PER</text>
+
+<!-- TOP CARD: Departure-Time Snapshot Invariant -->
+<rect x="24" y="52" width="792" height="156" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="52" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="792" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Same Channel Snapshot for Both Delay and Gain (Departure Time = 9.95 s, Table Flips at 10.00 s)</text>
+
+<!-- Timeline segments -->
+<rect x="44" y="96" width="376" height="42" rx="6" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.5" />
+<text x="232" y="114" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Snapshot A (active at t_tx = 9.95 s)</text>
+<text x="232" y="130" fill="#103550" font-size="11" text-anchor="middle">Supplies BOTH propagation delay (0.10 s) &amp; 10-cell band gain</text>
+
+<rect x="424" y="96" width="372" height="42" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3" />
+<text x="610" y="114" fill="#475569" font-size="12" font-weight="700" text-anchor="middle">Snapshot B (starts at t = 10.00 s)</text>
+<text x="610" y="130" fill="#c0392b" font-size="11" font-weight="600" text-anchor="middle">NOT read by packet in flight — prevents mixing states</text>
+
+<!-- Divider at 10.00 s -->
+<line x1="422" y1="90" x2="422" y2="188" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3" />
+<text x="422" y="201" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">Table change: 10.00 s</text>
+
+<!-- Packet flight arrow from 9.95 s to 10.05 s -->
+<circle cx="316" cy="166" r="5.5" fill="#2856a1" stroke="#ffffff" stroke-width="1.5" />
+<text x="316" y="185" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">TX leaves: 9.95 s</text>
+
+<line x1="322" y1="166" x2="520" y2="166" stroke="#2856a1" stroke-width="2.6" marker-end="url(#asvg-1-arr-blue)" />
+<rect x="430" y="144" width="122" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" />
+<text x="491" y="157" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">0.10 s acoustic flight</text>
+
+<circle cx="528" cy="166" r="5.5" fill="#00776f" stroke="#ffffff" stroke-width="1.5" />
+<text x="528" y="185" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">RX arrives: 10.05 s</text>
+
+<!-- Callout on left -->
+<text x="46" y="162" fill="#103550" font-size="11.5" font-weight="700">Ordered binding:</text>
+<text x="46" y="178" fill="#4b6b82" font-size="11">AcousticChannelData</text>
+<text x="46" y="193" fill="#4b6b82" font-size="11">keeps TX → RX order</text>
+
+<!-- Callout on right -->
+<text x="616" y="162" fill="#103550" font-size="11.5" font-weight="700">Analog model:</text>
+<text x="616" y="178" fill="#4b6b82" font-size="11">10 frequency cells</text>
+<text x="616" y="193" fill="#4b6b82" font-size="11">integrated over band</text>
+
+<!-- BOTTOM CARD: Single-Commit Stochastic PER Pipeline -->
+<rect x="24" y="222" width="792" height="172" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="222" width="792" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="240" width="792" height="12" fill="#e1f5f2" />
+<text x="40" y="242" fill="#00776f" font-size="12.5" font-weight="700">2. Commit Each Stochastic PER Decision Once (Adding Observers Never Perturbs RNG Streams)</text>
+
+<!-- Step 1 -->
+<rect x="40" y="266" width="166" height="92" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="123" y="287" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">AcousticPerMedium</text>
+<text x="123" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Authorizes one</text>
+<text x="123" y="322" fill="#103550" font-size="11.5" text-anchor="middle">whole-signal decision</text>
+<text x="123" y="340" fill="#4b6b82" font-size="10.5" text-anchor="middle">per (radio, transmission)</text>
+
+<line x1="206" y1="312" x2="232" y2="312" stroke="#2856a1" stroke-width="2.2" marker-end="url(#asvg-1-arr-blue)" />
+
+<!-- Step 2 -->
+<rect x="236" y="266" width="188" height="92" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.6" />
+<text x="330" y="287" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">commitDecision()</text>
+<text x="330" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Min or mean linear SNIR</text>
+<text x="330" y="322" fill="#103550" font-size="11.5" text-anchor="middle">→ PER table lookup</text>
+<text x="330" y="340" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">At most 1 draw (RNG 0)</text>
+
+<line x1="424" y1="312" x2="450" y2="312" stroke="#c96b14" stroke-width="2.2" marker-end="url(#asvg-1-arr-amber)" />
+
+<!-- Step 3 -->
+<rect x="454" y="266" width="152" height="92" rx="8" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.5" />
+<text x="530" y="287" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Cached Result</text>
+<text x="530" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Frozen outcome +</text>
+<text x="530" y="322" fill="#103550" font-size="11.5" text-anchor="middle">predicted PER</text>
+<text x="530" y="340" fill="#00776f" font-size="10.5" font-weight="600" text-anchor="middle">0 extra RNG draws</text>
+
+<line x1="606" y1="294" x2="634" y2="294" stroke="#00776f" stroke-width="2" marker-end="url(#asvg-1-arr-teal)" />
+<line x1="606" y1="330" x2="634" y2="330" stroke="#00776f" stroke-width="2" marker-end="url(#asvg-1-arr-teal)" />
+
+<!-- Step 4a & 4b -->
+<rect x="638" y="268" width="162" height="40" rx="6" fill="#f7fbfe" stroke="#0d9488" stroke-width="1.3" />
+<text x="719" y="286" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">MAC / Protocol</text>
+<text x="719" y="301" fill="#4b6b82" font-size="10.5" text-anchor="middle">computeReceptionResult()</text>
+
+<rect x="638" y="316" width="162" height="40" rx="6" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.3" />
+<text x="719" y="334" fill="#6d4c9e" font-size="11.5" font-weight="700" text-anchor="middle">Listeners &amp; Traces</text>
+<text x="719" y="349" fill="#4b6b82" font-size="10.5" text-anchor="middle">Read-only, never resample</text>
+
+<!-- Bottom footnote -->
+<text x="40" y="381" fill="#4b6b82" font-size="11">Skipped signals (below sensitivity) leave PER attempts unchanged; PER = 0 or 1 decides deterministically without consuming RNG 0.</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Two core underwater PHY invariants: delay and gain always evaluate the
@@ -867,7 +980,136 @@ modeled service discipline.</p>
 <section id="publish-a-position-estimate">
 <h2>Publish a position estimate<a class="headerlink" href="#publish-a-position-estimate" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/depth.svg"><img alt="Anchor exchanges feed a local estimator and depth adapter. A relay hold outlives the original fix and must be canceled." src="../../../_images/depth.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/depth.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 336" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../../_images/depth.svg" data-alt="Anchor exchanges feed a local estimator and depth adapter. A relay hold outlives the original fix and must be canceled." aria-label="Anchor exchanges feed a local estimator and depth adapter. A relay hold outlives the original fix and must be canceled." role="img">
+<title>Why a new fix cannot rescue a pending hold</title>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs><rect x="0" y="0" width="840" height="336" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="26" y="39" fill="#0c2d48" font-size="17" text-anchor="start" font-weight="700" letter-spacing="-0.015em">Why a new fix cannot rescue a pending hold</text>
+<rect x="24" y="64" width="173" height="47" rx="6" fill="#103550" />
+<text x="124" y="94" fill="white" font-size="12.5" text-anchor="middle" font-weight="700">Anchor replies</text>
+<path d="M199 87 L226 87" stroke="#00776f" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(226 87) rotate(0)" fill="#00776f" />
+<rect x="230" y="64" width="173" height="47" rx="6" fill="#103550" />
+<text x="316" y="94" fill="white" font-size="12.5" text-anchor="middle" font-weight="700">Position fit</text>
+<path d="M405 87 L432 87" stroke="#00776f" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(432 87) rotate(0)" fill="#00776f" />
+<rect x="436" y="64" width="173" height="47" rx="6" fill="#103550" />
+<text x="522" y="94" fill="white" font-size="12.5" text-anchor="middle" font-weight="700">Depth adapter</text>
+<path d="M611 87 L638 87" stroke="#00776f" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(638 87) rotate(0)" fill="#00776f" />
+<rect x="642" y="64" width="173" height="47" rx="6" fill="url(#asvg-2-mm-accent-blue)" filter="url(#asvg-2-mm-shadow-sm)" />
+<text x="747" y="94" fill="white" font-size="12.5" text-anchor="middle" font-weight="700">DBR relay</text>
+<text x="29" y="161" fill="#103550" font-size="12.5" text-anchor="start" font-weight="700">Fix A</text>
+<rect x="184" y="144" width="348" height="22" rx="6" fill="#2856a1" />
+<circle cx="184" cy="155" r="7" stroke="white" stroke-width="2" fill="#2856a1" />
+<text x="29" y="210" fill="#103550" font-size="12.5" text-anchor="start" font-weight="700">Fix B</text>
+<rect x="418" y="193" width="380" height="22" rx="6" fill="#00776f" />
+<circle cx="418" cy="204" r="7" stroke="white" stroke-width="2" fill="#00776f" />
+<text x="29" y="261" fill="#103550" font-size="12.5" text-anchor="start" font-weight="700">Relay hold</text>
+<rect x="308" y="244" width="224" height="22" rx="6" fill="#2856a1" />
+<circle cx="308" cy="255" r="7" stroke="white" stroke-width="2" fill="#2856a1" />
+<path d="M532 128 L532 276" stroke="#b7551d" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M532 255 L721 255" stroke="#b7551d" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="721" y="262" fill="#b7551d" font-size="17" text-anchor="middle" font-weight="700" letter-spacing="-0.015em">×</text>
+<text x="308" y="301" fill="#2856a1" font-size="12.5" text-anchor="middle" font-weight="700">Admit</text>
+<text x="532" y="301" fill="#b7551d" font-size="12.5" text-anchor="middle" font-weight="700">A expires</text>
+<text x="718" y="301" fill="#103550" font-size="12.5" text-anchor="middle" font-weight="700">Planned send</text>
+<use href="#asvg-2-icon-anchor" transform="translate(29 68) scale(0.7917)"/>
+<use href="#asvg-2-icon-relay" transform="translate(655 69) scale(0.75)"/>
+<defs>
+<linearGradient id="asvg-2-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42">
+    <stop offset="0%" stop-color="#dbe7f0"/>
+    <stop offset="50%" stop-color="#7c96ad"/>
+    <stop offset="100%" stop-color="#334e68"/>
+  </linearGradient>
+
+<g id="asvg-2-icon-anchor">
+  <circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+  <line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-2-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-2-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-2-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<linearGradient id="asvg-2-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8"/>
+    <stop offset="55%" stop-color="#7c9ab5"/>
+    <stop offset="100%" stop-color="#43607a"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+
+<g id="asvg-2-icon-relay">
+  <!-- Top wet-mate connector -->
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1"/>
+  <!-- Orange corner bumpers -->
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-2-mi-relay-cap)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Brushed titanium housing -->
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-2-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1"/>
+  <!-- Bidirectional relay arrows -->
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">An illustrative hold starts under fix A. Fix B is available before
@@ -910,7 +1152,164 @@ decisions at once: where the vehicle moves next, and which acoustic anchor it
 polls next. Before editing either policy, trace which module owns each signal
 in <code class="docutils literal notranslate"><span class="pre">src/ardora/applications/ranging/exchange</span></code>.</p>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/fusion-guidance-loop.svg"><img alt="Closed-loop diagram from UnderwaterNavigationSensor through UnderwaterPositionFusion into UnderwaterWaypointController and SyntheticRangingEndpoint, with the worked 12.75 s waypoint acceptance check." src="../../../_images/fusion-guidance-loop.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/fusion-guidance-loop.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 398" role="img" aria-labelledby="asvg-3-title asvg-3-desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 880px;" data-src="../../../_images/fusion-guidance-loop.svg" data-alt="Closed-loop diagram from UnderwaterNavigationSensor through UnderwaterPositionFusion into UnderwaterWaypointController and SyntheticRangingEndpoint, with the worked 12.75 s waypoint acceptance check.">
+  <title id="asvg-3-title">Underwater sensor fusion, waypoint guidance, and adaptive anchor selection loop</title>
+  <desc id="asvg-3-desc">Shows the closed-loop C++ signal flow from UnderwaterNavigationSensor (0.25 s samples and noisy range observations) into UnderwaterPositionFusion (history replay emitting positionUncertainty and positionEstimate), branching to UnderwaterWaypointController (hold and arrival margin check with worked 12.75 s numbers) and SyntheticRangingEndpoint (adaptive spacing and selectAnchor priority order).</desc>
+  <defs id="asvg-3-mm-theme-defs">
+    <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7e5cb2" />
+      <stop offset="100%" stop-color="#5d3f8f" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+      <filter id="asvg-3-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#051c2e" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="838.5" height="396.5" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">From noisy sensor samples to waypoint and anchor decisions</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">Signal ownership in InformationWaypoint (src/ardora/applications/ranging/exchange)</text>
+
+  <!-- Stage 1: Sensor -->
+  <rect x="24" y="84" width="224" height="140" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <rect x="24" y="84" width="224" height="30" rx="10" fill="url(#asvg-3-mm-accent-blue)" />
+  <rect x="24" y="104" width="224" height="10" fill="url(#asvg-3-mm-accent-blue)" />
+  <text x="136" y="104" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">1. Sample (Sensor)</text>
+  <text x="136" y="133" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterNavigationSensor</text>
+  <text x="38" y="154" fill="#4b6b82" font-size="11.5">• Reads mobility every 0.25 s</text>
+  <text x="38" y="172" fill="#4b6b82" font-size="11.5">• Emits navigationSample</text>
+  <text x="38" y="190" fill="#4b6b82" font-size="11.5">• Adds synthetic error to</text>
+  <text x="48" y="206" fill="#4b6b82" font-size="11.5">endpoint observationGroup</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M250 154 L286 154" stroke="#2856a1" stroke-width="2.4" />
+  <polygon points="290,154 282,149 282,159" fill="#2856a1" />
+
+  <!-- Stage 2: Fusion -->
+  <rect x="292" y="84" width="236" height="140" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <rect x="292" y="84" width="236" height="30" rx="10" fill="url(#asvg-3-mm-accent-teal)" />
+  <rect x="292" y="104" width="236" height="10" fill="url(#asvg-3-mm-accent-teal)" />
+  <text x="410" y="104" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">2. Update (Fusion Filter)</text>
+  <text x="410" y="133" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterPositionFusion</text>
+  <text x="306" y="154" fill="#4b6b82" font-size="11.5">• Buffers valid ranges</text>
+  <text x="306" y="172" fill="#4b6b82" font-size="11.5">• Replays from nearest sample</text>
+  <text x="306" y="190" fill="#076e66" font-size="11.5" font-weight="600">• Emits positionUncertainty</text>
+  <text x="306" y="208" fill="#076e66" font-size="11.5" font-weight="600">  then positionEstimate (local!)</text>
+
+  <!-- Branching arrows 2 -> 3A (top right) and 2 -> 3B (bottom right) -->
+  <path d="M530 132 L566 132" stroke="#076e66" stroke-width="2.4" />
+  <polygon points="570,132 562,127 562,137" fill="#076e66" />
+
+  <path d="M530 184 L550 184 L550 296 L566 296" stroke="#7e5cb2" stroke-width="2.4" fill="none" />
+  <polygon points="570,296 562,291 562,301" fill="#7e5cb2" />
+
+  <!-- Stage 3A: Waypoint Controller -->
+  <rect x="572" y="76" width="244" height="148" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <rect x="572" y="76" width="244" height="30" rx="10" fill="url(#asvg-3-mm-accent-amber)" />
+  <rect x="572" y="96" width="244" height="10" fill="url(#asvg-3-mm-accent-amber)" />
+  <text x="694" y="96" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3A. Move (Waypoint Controller)</text>
+  <text x="694" y="124" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterWaypointController</text>
+  <text x="586" y="144" fill="#4b6b82" font-size="11.5">• Hold if u ≥ 0.85 m or stale</text>
+  <text x="586" y="162" fill="#4b6b82" font-size="11.5">• Accept if dist + 1.5·u ≤ 1.10 m</text>
+  <rect x="580" y="172" width="228" height="42" rx="6" fill="#fef8ee" stroke="#e8c78e" />
+  <text x="694" y="189" fill="#8f4508" font-size="11" font-weight="700" text-anchor="middle">Worked check at t = 12.75 s (run 0):</text>
+  <text x="694" y="205" fill="#103550" font-size="10.5" text-anchor="middle">0.053 + 0.989 = 1.042 m ≤ 1.10 m → Accept</text>
+
+  <!-- Stage 3B: Adaptive Ranging Endpoint -->
+  <rect x="572" y="242" width="244" height="134" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <rect x="572" y="242" width="244" height="30" rx="10" fill="url(#asvg-3-mm-accent-purple)" />
+  <rect x="572" y="262" width="244" height="10" fill="url(#asvg-3-mm-accent-purple)" />
+  <text x="694" y="262" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3B. Range (Anchor Selector)</text>
+  <text x="694" y="290" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">SyntheticRangingEndpoint</text>
+  <text x="586" y="310" fill="#4b6b82" font-size="11.5">• Fast vs 2 s relaxed spacing</text>
+  <text x="586" y="328" fill="#4b6b82" font-size="11.5">• selectAnchor(): skip backoff →</text>
+  <text x="596" y="344" fill="#4b6b82" font-size="11.5">untried/overdue → max info gain</text>
+  <text x="596" y="360" fill="#4b6b82" font-size="11.5">→ round-robin fallback</text>
+
+  <!-- Feedback return paths -->
+  <!-- Controller -> Mobility -> Sensor (bottom-left box) -->
+  <rect x="24" y="266" width="490" height="110" rx="10" fill="#f3f8fc" stroke="#bfd4ec" stroke-width="1.2" />
+  <text x="42" y="290" fill="#0c2d48" font-size="13" font-weight="700">Two closed feedback loops back into Stage 1:</text>
+  <text x="42" y="313" fill="#204a91" font-size="12" font-weight="700">• Motion loop:</text>
+  <text x="135" y="313" fill="#103550" font-size="12">Controller calls hold() or moveBy() → updates vehicle mobility</text>
+  <text x="42" y="336" fill="#5d3f8f" font-size="12" font-weight="700">• Ranging loop:</text>
+  <text x="142" y="336" fill="#103550" font-size="12">Endpoint polls chosen anchor → observationGroup → Sensor</text>
+  <text x="42" y="361" fill="#4b6b82" font-size="11.5">Invariant: filter subscribes to Sensor (never directly to Endpoint) so errors are not bypassed.</text>
+
+  <!-- Connecting arrow from Endpoint back to Sensor -->
+  <path d="M572 318 L518 318" stroke="#5d3f8f" stroke-width="2" stroke-dasharray="5 3" />
+  <polygon points="514,318 522,313 522,323" fill="#5d3f8f" />
+  <path d="M136 266 L136 230" stroke="#204a91" stroke-width="2.2" />
+  <polygon points="136,226 131,234 141,234" fill="#204a91" />
+
+  <!-- ARDORA_ICONS_START -->
+<g filter="url(#asvg-3-mm-icon-shadow)">
+    <use href="#asvg-3-icon-auv" transform="translate(708 14) scale(0.95)" />
+    <use href="#asvg-3-icon-anchor" transform="translate(768 14) scale(0.95)" />
+  </g>
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="asvg-3-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-3-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="asvg-3-flt-anchor-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42">
+    <stop offset="0%" stop-color="#dbe7f0"/>
+    <stop offset="50%" stop-color="#7c96ad"/>
+    <stop offset="100%" stop-color="#334e68"/>
+  </linearGradient>
+<g id="asvg-3-icon-auv">
+  <!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-3-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-3-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+<g id="asvg-3-icon-anchor">
+  <circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+  <line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-3-flt-anchor-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-3-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-3-flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Closed-loop signal flow in <code class="docutils literal notranslate"><span class="pre">InformationWaypoint</span></code>. The fusion filter always
@@ -983,7 +1382,138 @@ is the station and <code class="docutils literal notranslate"><span class="pre">
 Inspect <code class="docutils literal notranslate"><span class="pre">chargingPower</span></code> on the vehicle. The relevant handlers are in
 <code class="docutils literal notranslate"><span class="pre">src/ardora/applications/underwatercooperation/CooperativePeerApps.cc</span></code>.</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/lost-confirmation.svg"><img alt="The station receives the arrival and sends confirmation. The vehicle never receives it and draws no charging power." src="../../../_images/lost-confirmation.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/lost-confirmation.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 411" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s4" style="width: 728px;" data-src="../../../_images/lost-confirmation.svg" data-alt="The station receives the arrival and sends confirmation. The vehicle never receives it and draws no charging power." aria-label="The station receives the arrival and sends confirmation. The vehicle never receives it and draws no charging power." role="img">
+<title>A lost confirmation leaves the vehicle waiting</title>
+<defs id="asvg-4-mm-theme-defs">
+<linearGradient id="asvg-4-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-4-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="asvg-4-flt-underwater_dock-mi-dock-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="55%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-4-flt-underwater_dock-mi-dock-stand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-4-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-4-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-4-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-4-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-4-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-4-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="409" rx="14" fill="url(#asvg-4-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="17.5" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">A lost confirmation leaves the vehicle waiting</text>
+<use href="#asvg-4-icon-auv" transform="translate(113 49) scale(1.542)"/>
+<use href="#asvg-4-icon-underwater_dock" transform="translate(653 54) scale(1.333)"/>
+<text x="150" y="139" text-anchor="middle" font-size="15" fill="#2856a1" font-weight="700">Vehicle  ·  second</text>
+<text x="685" y="139" text-anchor="middle" font-size="15" fill="#00776f" font-weight="700">Station  ·  first</text>
+<path d="M150 155 V324" stroke="#adc4d4" stroke-width="2"/><path d="M685 155 V324" stroke="#adc4d4" stroke-width="2"/><path d="M150 175 H685" stroke="#2856a1" stroke-width="3"/><path d="M685 175 l-12 -7 v14 Z" fill="#2856a1"/><rect x="294" y="156" width="252" height="37" rx="9" fill="#fff" stroke="none"/>
+<text x="420" y="182" text-anchor="middle" font-size="15" fill="#2856a1" font-weight="700">Request a lease</text>
+<path d="M685 221 H150" stroke="#00776f" stroke-width="3"/><path d="M150 221 l12 -7 v14 Z" fill="#00776f"/><rect x="294" y="202" width="252" height="37" rx="9" fill="#fff" stroke="none"/>
+<text x="420" y="228" text-anchor="middle" font-size="15" fill="#00776f" font-weight="700">Grant the berth</text>
+<path d="M150 267 H685" stroke="#2856a1" stroke-width="3"/><path d="M685 267 l-12 -7 v14 Z" fill="#2856a1"/><rect x="294" y="248" width="252" height="37" rx="9" fill="#fff" stroke="none"/>
+<text x="420" y="274" text-anchor="middle" font-size="15" fill="#2856a1" font-weight="700">Report arrival</text>
+<path d="M685 313 H230" stroke="#ad501d" stroke-width="3"/><path d="M230 313 l12 -7 v14 Z" fill="#ad501d"/><rect x="294" y="294" width="252" height="37" rx="9" fill="#fff" stroke="none"/>
+<text x="420" y="320" text-anchor="middle" font-size="15" fill="#ad501d" font-weight="700">Confirmation lost</text>
+<path d="M195 301 l24 24 M219 301 l-24 24" stroke="#ad501d" stroke-width="5"/><rect x="24" y="342" width="385" height="50" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-4-mm-shadow)"/>
+<rect x="430" y="342" width="385" height="50" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-4-mm-shadow)"/>
+<text x="216" y="374" text-anchor="middle" font-size="15" fill="#ad501d" font-weight="700">No charging  ·  battery stays at 25 J</text>
+<text x="622" y="374" text-anchor="middle" font-size="15" fill="#00776f" font-weight="700">Occupied until the lease expires</text>
+<defs>
+<g id="asvg-4-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-4-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-4-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+<g id="asvg-4-icon-underwater_dock">
+<!-- Steel seabed frame -->
+  <path d="M9 40 L14 29 H36 L41 40 Z" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M7 40 H43" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 35 H38" stroke="url(#asvg-4-flt-underwater_dock-mi-dock-stand)" stroke-width="2"/>
+  <!-- Docking cylinder barrel -->
+  <path d="M16 12 H39 Q43 16 43 22 Q43 28 39 32 H16 Z" fill="url(#asvg-4-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="27" y1="12" x2="27" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <line x1="35" y1="12" x2="35" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <!-- Capture funnel mouth -->
+  <ellipse cx="15" cy="22" rx="7.5" ry="11.5" fill="url(#asvg-4-flt-underwater_dock-mi-dock-body)" stroke="#0f172a" stroke-width="1.5"/>
+  <ellipse cx="14.5" cy="22" rx="4.8" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+  <!-- Homing optical beacon -->
+  <circle cx="15" cy="8.5" r="2.6" fill="#22d3ee" stroke="#0f172a" stroke-width="1.2"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">DockingLostConfirmation</span></code> the acoustic noise burst covers the
@@ -1161,7 +1691,7 @@ or a trace-driven generator with a switchable load.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

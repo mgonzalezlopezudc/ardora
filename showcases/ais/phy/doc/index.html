@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -725,7 +727,48 @@ packet error probability there, then check whether <a class="reference external"
 received a decoded report. A probability describes the chance of failure. A
 single decoded report gives one outcome.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/paths-to-monitor.svg"><img alt="In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms." src="../../../../_images/paths-to-monitor.svg" style="width: 700px;" />
+<a class="reference internal image-reference" href="../../../../_images/paths-to-monitor.svg"><svg xmlns="http://www.w3.org/2000/svg" font-size="17" fill="#103550" viewBox="0 0 820 388" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 700px;" data-src="../../../../_images/paths-to-monitor.svg" data-alt="In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms." aria-label="In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms." role="img">
+<title>Arrival times during TrainingOverlap on AIS 1</title>
+  <desc>A shore monitor between two stations. The second burst starts later and travels farther.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="388" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">Two paths to the AIS monitor</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">Add each signal’s travel time to its departure time before comparing the two arrivals.</text>
+<rect x="22" y="72" width="776" height="298" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<rect x="14" y="130" width="732" height="138" fill="#e1f1f7" rx="8"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="100" y="36" fill="#a7470b">Interferer</text><text x="410" y="36">Monitor</text>
+    <text x="656" y="36" fill="#2856a1">Source</text>
+  </g>
+  <path d="M139 73H359" stroke="#a7470b" stroke-width="3"/><path d="M373 73L357 66V80Z" fill="#a7470b"/>
+  <path d="M617 73H461" stroke="#2856a1" stroke-width="3"/><path d="M447 73L463 66V80Z" fill="#2856a1"/>
+  <g text-anchor="middle"><text x="255" y="61">1,258.93 m</text><text x="533" y="61">1,000 m</text>
+    <text x="255" y="102" fill="#a7470b">4.199 µs</text><text x="533" y="102" fill="#2856a1">3.336 µs</text>
+    <text x="149" y="160" font-weight="bold">Burst on AIS 1</text>
+    <text x="396" y="160" font-weight="bold">Departure (ms)</text>
+    <text x="626" y="160" font-weight="bold">Arrival (ms)</text>
+    <g fill="#2856a1"><text x="149" y="202">Wanted</text><text x="396" y="202">5.000000</text><text x="626" y="202">5.003336</text></g>
+    <g fill="#a7470b"><text x="149" y="241">Interfering</text><text x="396" y="241">5.416667</text><text x="626" y="241">5.420866</text></g>
+  </g>
+  <path d="M42 174H718" stroke="#9cbdcc"/>
+  <use href="#asvg-1-ardora-coaststation" x="60.5" y="45.5" width="79" height="79"/>
+  <use href="#asvg-1-ardora-coaststation" x="370.5" y="45.5" width="79" height="79"/>
+  <use href="#asvg-1-ardora-coaststation" x="616.5" y="45.5" width="79" height="79"/>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-1-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Put your finger on the monitor. Which transmitter started first?
@@ -863,7 +906,107 @@ AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
 two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
 lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.</p>
 <figure class="align-default" id="id2">
-<span id="ais-phy-overlap"></span><a class="reference internal image-reference" href="../../../../_images/overlap.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." src="../../../../_images/overlap.svg" style="width: 940px;" />
+<span id="ais-phy-overlap"></span><a class="reference internal image-reference" href="../../../../_images/overlap.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" viewBox="0 0 860 367" class="ardora-inline-svg ardora-svg-s2" style="width: 860px;" data-src="../../../../_images/overlap.svg" data-alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." aria-label="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." role="img">
+<title>How much of the wanted AIS burst overlaps?</title>
+<desc>Compare the packet error rate (PER) for interference early and late in the burst.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<rect x="1" y="1" width="858" height="365" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">How much of the wanted AIS burst overlaps?</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare the packet error rate (PER) for interference early and late in the burst.</text>
+<use href="#asvg-2-ardora-coaststation" x="788" y="12" width="48" height="48"/>
+<rect x="22" y="74" width="816" height="275" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 36)">
+<path d="M202.0 96 L202.0 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="202.0" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">0 ms</text>
+<path d="M296.4 96 L296.4 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="296.4" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">5 ms</text>
+<path d="M390.8 96 L390.8 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="390.8" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">10 ms</text>
+<path d="M485.2 96 L485.2 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="485.2" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">15 ms</text>
+<path d="M579.6 96 L579.6 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="579.6" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">20 ms</text>
+<path d="M674.0 96 L674.0 252" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="674.0" y="276" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">25 ms</text>
+<text x="26" y="117" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Wanted burst</text>
+<rect x="202.0" y="97" width="15.669999999999987" height="28" rx="0" fill="#c6dce4" />
+<rect x="217.67" y="97" width="47.20000000000002" height="28" rx="0" fill="url(#asvg-2-mm-accent-blue)" filter="url(#asvg-2-mm-shadow-sm)" />
+<rect x="264.87" y="97" width="395.35" height="28" rx="0" fill="#cfede8" />
+<text x="241.27" y="81" text-anchor="middle" fill="#2856a1" font-size="12" font-weight="700">Training</text>
+<text x="730" y="117" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="700">PER</text>
+<text x="26" y="180" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Early overlap</text>
+<rect x="202.0" y="161" width="458.22" height="26" rx="0" fill="#cfede8" />
+<rect x="209.89" y="161" width="450.33000000000004" height="26" rx="0" fill="#b34619" />
+<text x="435.055" y="179" text-anchor="middle" fill="white" font-size="12" font-weight="700">23.85 ms</text>
+<text x="730" y="180" text-anchor="middle" fill="#b34619" font-size="12" font-weight="700">45.6%</text>
+<text x="26" y="232" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Late overlap</text>
+<rect x="202.0" y="213" width="458.22" height="26" rx="0" fill="#cfede8" />
+<rect x="579.62" y="213" width="80.60000000000002" height="26" rx="0" fill="#b34619" />
+<text x="619.9200000000001" y="231" text-anchor="middle" fill="white" font-size="12" font-weight="700">4.27 ms</text>
+<text x="730" y="232" text-anchor="middle" fill="#b34619" font-size="12" font-weight="700">11.7%</text>
+
+</g>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Time starts when the wanted burst reaches the monitor. Blue marks
@@ -1070,7 +1213,7 @@ they overlap to make a packet decision.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

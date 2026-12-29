@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -845,7 +847,76 @@ bitrate.</p>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/mean-snir.svg"><img alt="At 45 kHz, resolving the band raises the mean from −8.34 to −5.20 dB but lowers the minimum from −8.34 to −16.76 dB." src="../../../_images/mean-snir.svg" style="width: 784px;" />
+<a class="reference internal image-reference" href="../../../_images/mean-snir.svg"><svg xmlns="http://www.w3.org/2000/svg" font-size="17" fill="#12334c" viewBox="0 0 860 480" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 658px;" data-src="../../../_images/mean-snir.svg" data-alt="At 45 kHz, resolving the band raises the mean from −8.34 to −5.20 dB but lowers the minimum from −8.34 to −16.76 dB." aria-label="At 45 kHz, resolving the band raises the mean from −8.34 to −5.20 dB but lowers the minimum from −8.34 to −16.76 dB." role="img">
+<title>Mean and minimum SNIR for one packet per configuration</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="860" height="480" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" style="fill:#0c2d48;font-size:17.4px;font-weight:700;letter-spacing:-0.015em">How much interference does one frame encounter?</text>
+<text x="24" y="54" text-anchor="start" style="fill:#4b6b82;font-size:13.1px">Compare the mean over the frame with the lowest ratio during reception.</text>
+<use href="#asvg-1-ardora-acoustic_modem" x="794.048" y="15.3571" width="40.9524" height="40.9524"/>
+<rect x="22" y="76" width="816" height="386" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 84)">
+<rect x="6" y="5" width="788" height="44" fill="#eff6fc" rx="6"/>
+<text x="20" y="33" text-anchor="start" fill="#103550">Signal-to-noise-and-interference ratio (dB)</text>
+<text x="555" y="33" text-anchor="start" fill="#00776f">● Mean</text>
+<text x="655" y="33" text-anchor="start" fill="#a7470b">│ Minimum</text>
+<path d="M192 65V326" stroke="#cbdce6"/>
+<text x="192" y="350" text-anchor="middle" fill="#103550">−20</text>
+<path d="M282 65V326" stroke="#cbdce6"/>
+<text x="282" y="350" text-anchor="middle" fill="#103550">−10</text>
+<path d="M372 65V326" stroke="#cbdce6"/>
+<text x="372" y="350" text-anchor="middle" fill="#103550">0</text>
+<path d="M462 65V326" stroke="#cbdce6"/>
+<text x="462" y="350" text-anchor="middle" fill="#103550">10</text>
+<path d="M552 65V326" stroke="#cbdce6"/>
+<text x="552" y="350" text-anchor="middle" fill="#103550">20</text>
+<path d="M642 65V326" stroke="#cbdce6"/>
+<text x="642" y="350" text-anchor="middle" fill="#103550">30</text>
+<path d="M732 65V326" stroke="#cbdce6"/>
+<text x="732" y="350" text-anchor="middle" fill="#103550">40</text>
+<text x="16" y="105" text-anchor="start" fill="#103550">Fixed noise</text>
+<path d="M192 100H732" stroke="#cbdce6" stroke-width="1"/>
+<path d="M672.21 100H672.21" stroke="#4e7287" stroke-width="4"/>
+<circle cx="672.21" cy="100" r="8" fill="#00776f"/>
+<path d="M672.21 87v26" stroke="#a7470b" stroke-width="4"/>
+<text x="686.21" y="106" text-anchor="start" fill="#00776f">33.36</text>
+<text x="16" y="159" text-anchor="start" fill="#103550">Ambient noise</text>
+<path d="M192 154H732" stroke="#cbdce6" stroke-width="1"/>
+<path d="M717.57 154H720.67" stroke="#4e7287" stroke-width="4"/>
+<circle cx="720.67" cy="154" r="8" fill="#00776f"/>
+<path d="M717.57 141v26" stroke="#a7470b" stroke-width="4"/>
+<text x="734.67" y="160" text-anchor="start" fill="#00776f">38.74</text>
+<text x="706.57" y="160" text-anchor="end" fill="#a7470b">38.40</text>
+<text x="16" y="245" text-anchor="start" fill="#103550">Center frequency</text>
+<path d="M192 240H732" stroke="#cbdce6" stroke-width="1"/>
+<path d="M296.91 240H296.91" stroke="#4e7287" stroke-width="4"/>
+<circle cx="296.91" cy="240" r="8" fill="#00776f"/>
+<path d="M296.91 227v26" stroke="#a7470b" stroke-width="4"/>
+<text x="310.91" y="246" text-anchor="start" fill="#00776f">−8.34</text>
+<text x="16" y="301" text-anchor="start" fill="#103550">Across the band</text>
+<path d="M192 296H732" stroke="#cbdce6" stroke-width="1"/>
+<path d="M221.18 296H325.16" stroke="#4e7287" stroke-width="4"/>
+<circle cx="325.16" cy="296" r="8" fill="#00776f"/>
+<path d="M221.18 283v26" stroke="#a7470b" stroke-width="4"/>
+<text x="339.16" y="302" text-anchor="start" fill="#00776f">−5.20</text>
+<text x="210.18" y="302" text-anchor="end" fill="#a7470b">−16.76</text>
+<path d="M16 190H782" stroke="#a5bac6" stroke-width="1"/>
+<text x="16" y="68" text-anchor="start" fill="#2856a1">12 kHz over 1 km</text>
+<text x="16" y="212" text-anchor="start" fill="#2856a1">45 kHz over 10 km</text>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-acoustic_modem" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4" /><stop offset="50%" stop-color="#0d9488" /><stop offset="100%" stop-color="#115e59" /></linearGradient><linearGradient id="asvg-1-mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#64748b" /></linearGradient><linearGradient id="asvg-1-mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa" /><stop offset="100%" stop-color="#ea580c" /></linearGradient></defs><g id="asvg-1-icon-acoustic_modem"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6" /><ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#asvg-1-mi-am-float)" stroke="#7c2d12" stroke-width="1.2" /><line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8" /><rect x="17" y="22" width="14" height="14" rx="4" fill="url(#asvg-1-mi-am-body)" stroke="#0f3f3c" stroke-width="1.3" /><rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#asvg-1-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#asvg-1-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9" /><path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round" /><line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8" /><path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each row represents one received packet. A vertical tick through
@@ -888,7 +959,7 @@ grep<span class="w"> </span>-A2<span class="w"> </span><span class="s1">'^statis
 <code class="docutils literal notranslate"><span class="pre">0.021096</span></code> in the histogram. Apply <span class="math notranslate nohighlight">\(10\log_{10}(x)\)</span> to each
 and check the bottom row. Now try <code class="docutils literal notranslate"><span class="pre">CenterFrequency</span></code>. Why do the
 two values coincide there?</p>
-<p>The <a class="reference download internal" download="" href="../../../_downloads/a136f0ce23687842de15ba5876b32eb4/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the source powers and reference
+<p>The <a class="reference download internal" download="" href="../../../_downloads/783087b6cfdec0b2c6764941531ddc4e/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the source powers and reference
 units.</p>
 </section>
 </section>
@@ -977,7 +1048,7 @@ units.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -1,0 +1,19 @@
+<div class="mpe-panel" id="contact-panel">
+  <div class="mpe-title">Transmission starts for five queued records</div>
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="contact-length">Window length <span class="mpe-val" id="contact-length-val"></span></label>
+      <input id="contact-length" type="range" min="1" max="10" step="1" value="4">
+    </div>
+    <div class="mpe-control">
+      <label for="contact-pace">Start spacing <span class="mpe-val" id="contact-pace-val"></span></label>
+      <input id="contact-pace" type="range" min="0.5" max="3" step="0.5" value="1">
+    </div>
+  </div>
+  <div class="mpe-chart">
+    <strong>Contact window</strong> · Each blue tick marks a start.
+    <div class="mpe-track" id="contact-track" aria-hidden="true"></div>
+    <div class="mpe-scale"><span>10 s</span><span>15 s</span><span>20 s</span></div>
+  </div>
+  <div class="mpe-note" id="contact-report" aria-live="polite"></div>
+</div>

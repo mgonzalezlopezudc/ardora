@@ -68,6 +68,7 @@ requires SciPy. Record its version alongside your results.
    comparisons
    validation
    reporting
+   warning-paths
 
 For a missing observation at shore, trace the
 :doc:`gateway experiment </doc/project/guide/experiments>`.

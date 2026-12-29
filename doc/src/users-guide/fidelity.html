@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -724,53 +726,70 @@ second you will need evidence about the place you intend to serve.</p>
 planner marks a location for further investigation whenever the desired
 signal falls below −50 dBm. This is a screening rule we invent for the
 exercise. Keep the receiver settings unchanged.</p>
-<p>A direct ray spreads out as it travels. A second ray reflected from the
-sea can partly cancel the first. Predict which model will flag the site.
-Then run both from the repository root after <a class="reference internal" href="../../../install.html"><span class="doc">installation</span></a>.</p>
+<p>The ship’s antenna is 5 m above the sea. Start with the shore antenna
+at 20 m, then consider a 40 m mast and a 100 m hilltop site directly
+above the same point on the chart. The direct path gets slightly
+longer each time. What would raising the antenna do to the path
+reflected from the sea? Sketch the two paths before running the
+comparison from the repository root after <a class="reference internal" href="../../../install.html"><span class="doc">installation</span></a>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>./setenv
 <span class="nb">cd</span><span class="w"> </span>showcases/wireless/maritimepropagation
 <span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
-<span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>FreeSpace<span class="w"> </span>LossyFlatSea<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
-<span class="w">    </span>awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $3=="MaritimePropagation.receiver" &amp;&amp;</span>
-<span class="s1">         $4=="desiredSignalPower:vector" {id=$2}</span>
-<span class="s1">         id!="" &amp;&amp; $1==id {print $3, $4, 10*log(1000*$4)/log(10)}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">"</span>/*.vec
+<span class="k">for</span><span class="w"> </span>height<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="m">100</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>FreeSpace<span class="w"> </span>LossyFlatSea<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">        </span><span class="nv">dir</span><span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$c</span><span class="s2">-</span><span class="nv">$height</span><span class="s2">"</span>
+<span class="w">        </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">            </span><span class="s2">"--*.receiverMobility.initialZ=</span><span class="si">${</span><span class="nv">height</span><span class="si">}</span><span class="s2">m"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span><span class="w"> </span><span class="m">2</span>
+<span class="w">        </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2"> at </span><span class="nv">$height</span><span class="s2"> m"</span>
+<span class="w">        </span>awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $3=="MaritimePropagation.receiver" &amp;&amp;</span>
+<span class="s1">             $4=="desiredSignalPower:vector" {id=$2}</span>
+<span class="s1">             id!="" &amp;&amp; $1==id {print $3, $4, 10*log(1000*$4)/log(10)}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>/*.vec
+<span class="w">    </span><span class="k">done</span>
 <span class="k">done</span>
 </pre></div>
 </div>
 <p>The columns are time in seconds, power in watts and power in dBm.
-Check the node name if you find two results for one transmission.
-The transmitter also has a recording for the same quantity.</p>
+Expect two frames at each setting, one second apart. Both traverse
+the same stationary link, so repeated values tell us little about
+how reception would vary as the ship moves.</p>
 <div class="table-wrapper docutils container" id="id1">
 <table class="docutils align-default" id="id1">
-<caption><span class="caption-text">One geometry, two predictions</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<caption><span class="caption-text">Desired power at 162 MHz, with a fixed horizontal separation of 1 km</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
 <thead>
-<tr class="row-odd"><th class="head"><p>Model</p></th>
-<th class="head"><p>Received power</p></th>
-<th class="head"><p>Margin above −50 dBm</p></th>
-<th class="head"><p>Investigate?</p></th>
+<tr class="row-odd"><th class="head"><p>Propagation model</p></th>
+<th class="head"><p>20 m</p></th>
+<th class="head"><p>40 m</p></th>
+<th class="head"><p>100 m</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FreeSpace</span></code></p></td>
-<td><p>21.68 nW</p></td>
-<td><p>+3.36 dB</p></td>
-<td><p>No</p></td>
+<td><p>−46.64 dBm</p></td>
+<td><p>−46.64 dBm</p></td>
+<td><p>−46.68 dBm</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LossyFlatSea</span></code></p></td>
-<td><p>6.92 nW</p></td>
-<td><p>−1.60 dB</p></td>
-<td><p>Yes</p></td>
+<td><p>−51.60 dBm</p></td>
+<td><p>−50.33 dBm</p></td>
+<td><p>−49.40 dBm</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The change in the prediction is nearly 5 dB. Does this matter if the
-screening level is −55 dBm? Both predictions now clear the threshold.
-At −45 dBm both fail. The difference matters most when the decision
-lies between the predictions. Neither value tells us how many frames
-a busy receiver decodes. We would need the timing and power of other
-signals and the receiver’s decision rule.</p>
+<p>Read down the 20 m column. A prediction of 21.68 nW becomes 6.92 nW
+when the calculation includes the reflected ray. Only the second
+prediction falls below our screening level. Now read across.
+Raising the antenna hardly affects free-space spreading, but it
+changes how the two waves combine. In the reflection model, doubling
+the mast height still leaves a deficit of 0.33 dB. Only the 100 m
+site clears the threshold, with <strong>0.60 dB to spare</strong>.</p>
+<p>Try a −55 dBm screening level. Both models now clear it at all three
+heights. At −45 dBm both fail everywhere. These models disagree about
+power in every case, yet the difference changes our decision only
+when the screening level lies between the predictions. Keep that
+level separate from the receiver sensitivity of −140 dBm in
+<code class="docutils literal notranslate"><span class="pre">link-budget.ini</span></code>. Counting decoded frames here would miss the
+planner’s distinction.</p>
 </section>
 <section id="choose-the-next-effect-to-investigate">
 <h2>Choose the next effect to investigate<a class="headerlink" href="#choose-the-next-effect-to-investigate" title="Link to this heading">¶</a></h2>
@@ -778,31 +797,81 @@ signals and the receiver’s decision rule.</p>
 fail. For the mast, move the ship behind the headland. A smooth sea
 extends through the land in the reflection calculation. Even perfect
 knowledge of the reflection coefficient cannot supply the missing
-terrain. Compare a <a class="reference internal" href="horizon.html"><span class="doc">coastal path profile</span></a> with the open
-crossing before spending time on the demodulator.</p>
-<p>The same test works below the surface.</p>
-<ul class="simple">
-<li><p><strong>Will the acknowledgement arrive before timeout?</strong> Start with a
-direct acoustic path. At 1,500 m/s a separation of 750 m consumes
-1 s of round-trip travel alone. A timer of 0.9 s starting at the
-end of the request already fails, even with instantaneous processing.
-A 1.1 s timer leaves 100 ms for turnaround and the entire reply.
-Use <a class="reference internal" href="channel-models.html"><span class="doc">Chapter 20</span></a> if delayed arrivals could change the result.</p></li>
-<li><p><strong>Will the relay make progress?</strong> Perfect coordinates let you check
-the forwarding geometry. To study a relay that loses its position
-estimate, keep its physical route fixed and change the information
-available to the routing protocol. Compare the ideal and replay
-controls in <a class="reference internal" href="geographic-routing.html"><span class="doc">Chapter 27</span></a>.</p></li>
-<li><p><strong>Will shore see fresher readings?</strong> Substitute an instantaneous
-first hop on your timeline. If both versions still wait in the same
-queue for the same contact, the next useful measurement is the
-departure time at the gateway.</p></li>
-</ul>
-<p>Write down one omitted effect for each prediction and a condition
-under which it matters. For example, a 150-byte reply at 8 kbit/s
-requires 150 ms before any extra framing. That alone rules out the
-1.1 s timer. You have learned something useful even before selecting
-a more elaborate propagation model.</p>
+terrain. In the <a class="reference internal" href="measured-links.html"><span class="doc">coastal crossing</span></a>, compare
+<code class="docutils literal notranslate"><span class="pre">TrackOpen</span></code> with <code class="docutils literal notranslate"><span class="pre">TrackRidge</span></code> to see how to test the effect of
+an obstruction. That experiment supplies its own route and terrain.
+For a decision about this harbour, we would need a profile along
+the actual path and measurements accurate enough to resolve that
+0.60 dB margin.</p>
+</section>
+<section id="how-much-detail-does-a-timeout-need">
+<h2>How much detail does a timeout need?<a class="headerlink" href="#how-much-detail-does-a-timeout-need" title="Link to this heading">¶</a></h2>
+<p>Sometimes a simple calculation can rule out a design. Start a timer
+when the last bit of an acoustic request leaves the modem. Stop it
+when the complete reply returns. Assume stationary modems 750 m apart,
+a sound speed of 1,500 m/s and a responder that waits for the entire
+request. Even an instantaneous reply would cost a second of round-trip
+travel, so a 0.9 s timer will always expire.</p>
+<p>Would 1.1 s suffice? We now need the reply length. At 8 kbit/s
+a 150-byte reply takes 150 ms to send. Even before adding a preamble
+or processing time, the earliest possible completion is <strong>1.15 s</strong>.
+For a 1.2 s timer those omitted effects matter. Together they have to
+fit in 50 ms, with room for any additional delay in the channel.
+Compare this bound with the <a class="reference internal" href="reliability.html"><span class="doc">route discovery timers</span></a>
+to see which events a sender can actually time.</p>
+</section>
+<section id="choose-a-comparison-for-a-missing-reading">
+<h2>Choose a comparison for a missing reading<a class="headerlink" href="#choose-a-comparison-for-a-missing-reading" title="Link to this heading">¶</a></h2>
+<p>Suppose a reading is missing at the destination. Pick one of the explanations
+below and cover the last column. Which measurement would allow you
+to reject the explanation? The rows refer to separate experiments.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 36.0%" />
+<col style="width: 39.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Suspected cause</p></th>
+<th class="head"><p>What the model needs</p></th>
+<th class="head"><p>Check against a second run</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>The beam was too weak.</p></td>
+<td><p>Keep the planned optical window open and vary attenuation on
+the <a class="reference internal" href="optical.html"><span class="doc">aligned path</span></a>.</p></td>
+<td><p>At 0.34 m⁻¹ the source still sends by light. At 0.32 m⁻¹
+received power clears the threshold and both missing readings return.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Two senders heard silence.</p></td>
+<td><p>Give each sender its own view of the channel. Change when B
+has data ready in <a class="reference internal" href="carrier-sensing.html"><span class="doc">the listening experiment</span></a>.</p></td>
+<td><p>B sends at 1.4 s in the early run. In the other run B waits
+until 2.48 s. Compare arrival intervals at the buoy.</p></td>
+</tr>
+<tr class="row-even"><td><p>A relay declined to forward.</p></td>
+<td><p>Keep the radio in place and vary the position the
+<a class="reference internal" href="geographic-routing.html"><span class="doc">forwarding rule</span></a> sees.</p></td>
+<td><p>Move the estimated offset from 25 to 25.001 m. Three relay
+submissions become three rejections after reception.</p></td>
+</tr>
+<tr class="row-odd"><td><p>The application never received the packet.</p></td>
+<td><p>Keep both the radio and the destination application in
+the <a class="reference internal" href="confirmation.html"><span class="doc">harbour exchange</span></a>.</p></td>
+<td><p>Leave the port unbound. The ship still sees five confirmations
+while laboratory deliveries fall from five to zero.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For the relay, a successful decode rules out loss on that incoming
+hop. It leaves open why the position was wrong. To investigate that
+question, replace the supplied coordinates with <a class="reference internal" href="localization.html"><span class="doc">live position
+estimates</span></a> and compare them with the true track at
+the same instants. Use the <a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html"><span class="doc">learning map</span></a> to find the corresponding
+interfaces and their limits.</p>
 <p>In <a class="reference internal" href="controlled-experiments.html"><span class="doc">Chapter 46</span></a> we hold the channel model fixed and
 compare two interface configurations. The difficult part will be giving
 both protocols the same opportunity to succeed.</p>
@@ -870,6 +939,8 @@ both protocols the same opportunity to succeed.</p>
 <li><a class="reference internal" href="#">45. Choosing the appropriate level of model fidelity</a><ul>
 <li><a class="reference internal" href="#find-a-case-where-two-models-disagree">Find a case where two models disagree</a></li>
 <li><a class="reference internal" href="#choose-the-next-effect-to-investigate">Choose the next effect to investigate</a></li>
+<li><a class="reference internal" href="#how-much-detail-does-a-timeout-need">How much detail does a timeout need?</a></li>
+<li><a class="reference internal" href="#choose-a-comparison-for-a-missing-reading">Choose a comparison for a missing reading</a></li>
 </ul>
 </li>
 </ul>
@@ -885,7 +956,7 @@ both protocols the same opportunity to succeed.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

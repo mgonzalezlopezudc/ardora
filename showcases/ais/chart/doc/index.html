@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -722,7 +724,160 @@ moves the vessel between them. The map and the velocity arrow both use that
 motion. Compare the arrow with the displacement over one leg. No radio report
 is needed to draw the ship here.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/chart.svg"><img alt="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." src="../../../../_images/chart.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../../_images/chart.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 336" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../../_images/chart.svg" data-alt="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." aria-label="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." role="img">
+<title>Two tracks off A Coruña</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+<linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f" />
+    <stop offset="50%" stop-color="#18324d" />
+    <stop offset="100%" stop-color="#0d1e31" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885" />
+    <stop offset="100%" stop-color="#2c4863" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff" />
+    <stop offset="100%" stop-color="#c9dae8" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-tanker-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#c94a38" />
+    <stop offset="55%" stop-color="#9c2d20" />
+    <stop offset="100%" stop-color="#5c1710" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-tanker-deck" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e06753" />
+    <stop offset="100%" stop-color="#a83928" />
+  </linearGradient>
+</defs><rect x="0" y="0" width="840" height="336" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="26" y="39" fill="#0c2d48" font-size="17" text-anchor="start" font-weight="700" letter-spacing="-0.015em">Two tracks off A Coruña</text>
+<rect x="20" y="59" width="496" height="255" rx="6" fill="#d3eaf3" />
+<path d="M44 60 L44 314" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 83 L516 83" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M152 60 L152 314" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 132 L516 132" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M260 60 L260 314" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 181 L516 181" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M368 60 L368 314" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 230 L516 230" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M476 60 L476 314" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M20 279 L516 279" stroke="white" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M295 297 L112 171" stroke="#00776f" stroke-width="4" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="295" cy="297" r="6" stroke="white" stroke-width="2" fill="#00776f" />
+<circle cx="234" cy="255" r="6" stroke="white" stroke-width="2" fill="#00776f" />
+<circle cx="173" cy="213" r="6" stroke="white" stroke-width="2" fill="#00776f" />
+<circle cx="112" cy="171" r="6" stroke="white" stroke-width="2" fill="#00776f" />
+<g transform="translate(112 171) rotate(214) scale(1.3) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-cargo" transform="translate(-2 -2) scale(0.9167)">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" />
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)" />
+  
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" />
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" />
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" />
+  
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" />
+  
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" />
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" />
+</g>
+</g>
+<path d="M234 90 L417 216" stroke="#2856a1" stroke-width="4" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="234" cy="90" r="6" stroke="white" stroke-width="2" fill="#2856a1" />
+<circle cx="295" cy="132" r="6" stroke="white" stroke-width="2" fill="#2856a1" />
+<circle cx="356" cy="174" r="6" stroke="white" stroke-width="2" fill="#2856a1" />
+<circle cx="417" cy="216" r="6" stroke="white" stroke-width="2" fill="#2856a1" />
+<g transform="translate(417 216) rotate(34) scale(1.3) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-tanker" transform="translate(-2 -2) scale(0.9167)">
+  <path d="M3 15.5 Q3 13.5 5 13.5 H32 Q40 13.5 45 24 Q40 34.5 32 34.5 H5 Q3 34.5 3 32.5 Z" fill="url(#asvg-1-mi-tanker-hull)" stroke="#380c08" stroke-width="1.4" />
+  <path d="M5.5 16 H31.8 Q38.2 16 42 24 Q38.2 32 31.8 32 H5.5 Z" fill="url(#asvg-1-mi-tanker-deck)" />
+  
+  <rect x="6.5" y="17.5" width="7.2" height="13" rx="1.8" fill="#f7fbff" stroke="#364a5e" stroke-width="0.9" />
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#1e3a56" />
+  <circle cx="8.8" cy="24" r="1.8" fill="#e67e22" />
+  
+  <line x1="14.5" y1="24" x2="38" y2="24" stroke="#e2ecf5" stroke-width="2.4" stroke-linecap="round" />
+  <line x1="15" y1="21.2" x2="35" y2="21.2" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" />
+  <line x1="15" y1="26.8" x2="35" y2="26.8" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" />
+  <circle cx="19.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" />
+  <circle cx="26.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" />
+  <circle cx="33.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" />
+</g>
+</g>
+<text x="67" y="100" fill="#103550" font-size="12.5" text-anchor="middle" font-weight="700">N ↑</text>
+<text x="135" y="148" fill="#00776f" font-size="12.5" text-anchor="start" font-weight="500">540 s</text>
+<text x="359" y="255" fill="#2856a1" font-size="12.5" text-anchor="start" font-weight="500">540 s</text>
+<text x="257" y="92" fill="#2856a1" font-size="12.5" text-anchor="start" font-weight="500">0 s</text>
+<text x="316" y="301" fill="#00776f" font-size="12.5" text-anchor="start" font-weight="500">0 s</text>
+<text x="544" y="97" fill="#00776f" font-size="15" text-anchor="start" font-weight="700">Cargo ship</text>
+<text x="544" y="118.9" fill="#103550" font-size="12.5" text-anchor="start" font-weight="500">Northwest • 10.6 kn</text>
+<text x="544" y="181.1" fill="#2856a1" font-size="15" text-anchor="start" font-weight="700">Tanker</text>
+<text x="544" y="203" fill="#103550" font-size="12.5" text-anchor="start" font-weight="500">Southeast • 10.6 kn</text>
+<text x="544" y="263.1" fill="#103550" font-size="15" text-anchor="start" font-weight="700">Both vessels</text>
+<text x="544" y="284.9" fill="#103550" font-size="12.5" text-anchor="start" font-weight="500">At rest from 540 to 720 s</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Waypoints plotted with equal east and north local scales. Both vessels
@@ -879,7 +1034,7 @@ to see how vessel motion feeds into transmitted AIS position reports.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

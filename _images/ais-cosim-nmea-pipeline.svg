@@ -1,118 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="396" viewBox="0 0 840 396" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-<title>AIS External Integration: Read-Only NMEA 0183 Stream vs. Closed-Loop Co-Simulation</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="446" viewBox="0 0 840 446" font-family="'IBM Plex Sans', Inter, 'Liberation Sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title description">
+<title id="title">Read-only NMEA 0183 export versus closed-loop co-simulation</title>
+<desc id="description">Panel A shows one-way NMEA 0183 export from AisVessel or Shore through AisNmeaRecorder to shore.nmea file archive and live UDP port 40001 for an external chart. Panel B shows bidirectional closed-loop co-simulation between OMNeT++/ARDORA and an external controller across deterministic simulation-time barriers with session.jsonl record and replay.</desc>
 <defs>
-  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#fafdff" />
-    <stop offset="100%" stop-color="#ebf3f9" />
-  </linearGradient>
   <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
-    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+    <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0b2942" flood-opacity="0.07"/>
   </filter>
-  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 Z" fill="#2856a1"/>
   </marker>
-  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
-  </marker>
-  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
-  </marker>
-  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d4c9e" />
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 1 L 10 5 L 0 9 Z" fill="#00776f"/>
   </marker>
 </defs>
 
-<!-- Outer canvas -->
-<rect x="0.75" y="0.75" width="838.5" height="394.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
-<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Connecting ARDORA AIS to External Charts and Closed-Loop Controllers</text>
+<!-- PANEL A: Read-Only Live NMEA 0183 Feed -->
+<rect x="8" y="8" width="824" height="202" rx="10" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<path d="M 18 8 H 822 Q 832 8 832 18 V 42 H 8 V 18 Q 8 8 18 8 Z" fill="#e8f2fb"/>
+<text x="24" y="30" fill="#204a91" font-size="14.5" font-weight="600">A. Read-only NMEA 0183 export</text>
+<text x="816" y="30" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="end">One-way observation stream</text>
 
-<!-- MODE 1: Read-Only Live NMEA 0183 Feed -->
-<rect x="24" y="52" width="792" height="146" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
-<rect x="24" y="52" width="792" height="30" rx="10" fill="#e8f2fb" />
-<rect x="24" y="70" width="792" height="12" fill="#e8f2fb" />
-<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Read-Only Live Chart &amp; NMEA 0183 Export (one-way observation stream)</text>
+<!-- Col 1: AisVessel / Shore -->
+<rect x="24" y="56" width="214" height="138" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.3"/>
+<use href="#ardora-cargo" x="76" y="63" width="38" height="38"/>
+<use href="#ardora-coaststation" x="148" y="62" width="40" height="40"/>
+<text x="131" y="118" fill="#204a91" font-size="14" font-weight="500" text-anchor="middle">AisVessel / Shore</text>
+<text x="131" y="139" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">Decoded RX reports</text>
+<text x="131" y="157" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">&amp; own MAC TX</text>
+<text x="131" y="178" fill="#4b6b82" font-size="12" font-weight="400" text-anchor="middle">(AIS 1 &amp; AIS 2 only)</text>
 
-<!-- Box 1 -->
-<rect x="40" y="96" width="166" height="84" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
-<text x="123" y="118" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">AisVessel / Shore</text>
-<text x="123" y="137" fill="#103550" font-size="11.5" text-anchor="middle">Decoded RX reports</text>
-<text x="123" y="153" fill="#103550" font-size="11.5" text-anchor="middle">&amp; own MAC TX</text>
-<text x="123" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">(AIS 1 &amp; AIS 2 only)</text>
+<line x1="238" y1="125" x2="278" y2="125" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)"/>
 
-<line x1="206" y1="138" x2="246" y2="138" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+<!-- Col 2: AisNmeaRecorder -->
+<rect x="282" y="56" width="224" height="138" rx="8" fill="#e9f8f5" stroke="#00776f" stroke-width="1.3"/>
+<text x="394" y="84" fill="#00776f" font-size="14" font-weight="500" text-anchor="middle">AisNmeaRecorder</text>
+<text x="394" y="113" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">RX → !AIVDM sentences</text>
+<text x="394" y="134" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">TX → !AIVDO sentences</text>
+<text x="394" y="164" fill="#4b6b82" font-size="12" font-weight="400" text-anchor="middle">Preserves multipart order</text>
 
-<!-- Box 2 -->
-<rect x="250" y="96" width="186" height="84" rx="8" fill="#e1f5f2" stroke="#00776f" stroke-width="1.4" />
-<text x="343" y="118" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">AisNmeaRecorder</text>
-<text x="343" y="137" fill="#103550" font-size="11.5" text-anchor="middle">RX → !AIVDM sentences</text>
-<text x="343" y="153" fill="#103550" font-size="11.5" text-anchor="middle">TX → !AIVDO sentences</text>
-<text x="343" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">Preserves multipart order</text>
+<!-- Split arrows to File Archive & Live Chart -->
+<path d="M 506 88 H 546" fill="none" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<path d="M 506 158 H 546" fill="none" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)"/>
 
-<!-- Split arrows to File and Live UDP -->
-<path d="M 436 122 H 492" stroke="#00776f" stroke-width="2" marker-end="url(#arr-teal)" />
-<path d="M 436 156 H 492" stroke="#2856a1" stroke-width="2" marker-end="url(#arr-blue)" />
+<!-- Col 3 Top: File Archive -->
+<rect x="550" y="56" width="266" height="60" rx="8" fill="#f7fbfe" stroke="#00776f" stroke-width="1.3"/>
+<text x="683" y="80" fill="#00776f" font-size="13.5" font-weight="500" text-anchor="middle">File Archive</text>
+<text x="683" y="101" fill="#103550" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">shore.nmea · CSV</text>
 
-<!-- Box 3a: File -->
-<rect x="496" y="96" width="136" height="38" rx="6" fill="#f7fbfe" stroke="#00776f" stroke-width="1.3" />
-<text x="564" y="113" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">File Archive</text>
-<text x="564" y="128" fill="#103550" font-size="10.5" text-anchor="middle">shore.nmea / CSV</text>
+<!-- Col 3 Bottom: Live UDP + External Chart -->
+<rect x="550" y="126" width="266" height="68" rx="8" fill="#f5f0fc" stroke="#6d4c9e" stroke-width="1.3"/>
+<text x="683" y="148" fill="#6d4c9e" font-size="13.5" font-weight="500" text-anchor="middle">AisNmeaUdpApp → Chart</text>
+<text x="683" y="167" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">Live UDP port 40001</text>
+<text x="683" y="184" fill="#4b6b82" font-size="12" font-weight="400" text-anchor="middle">External chart / NMEA listener</text>
 
-<!-- Box 3b: Live UDP -->
-<rect x="496" y="142" width="136" height="38" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
-<text x="564" y="159" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">AisNmeaUdpApp</text>
-<text x="564" y="174" fill="#103550" font-size="10.5" text-anchor="middle">UDP port 40001</text>
+<!-- PANEL B: Closed-Loop Co-Simulation -->
+<rect x="8" y="226" width="824" height="212" rx="10" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#mm-shadow)"/>
+<path d="M 18 226 H 822 Q 832 226 832 236 V 260 H 8 V 236 Q 8 226 18 226 Z" fill="#fff7ea"/>
+<text x="24" y="248" fill="#ad501d" font-size="14.5" font-weight="600">B. Closed-loop co-simulation</text>
+<text x="816" y="248" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="end">Deterministic barriers · record &amp; replay</text>
 
-<line x1="632" y1="161" x2="664" y2="161" stroke="#2856a1" stroke-width="2" marker-end="url(#arr-blue)" />
+<!-- Left: OMNeT++ / ARDORA -->
+<rect x="24" y="274" width="214" height="148" rx="8" fill="#eef5fc" stroke="#2856a1" stroke-width="1.3"/>
+<text x="131" y="299" fill="#204a91" font-size="14" font-weight="500" text-anchor="middle">OMNeT++ / ARDORA</text>
+<text x="131" y="324" fill="#103550" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">AisReporting</text>
+<text x="131" y="344" fill="#103550" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">ExternalSegmentMobility</text>
+<text x="131" y="378" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">Advances accepted leg</text>
+<text x="131" y="396" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">between time barriers</text>
 
-<!-- Box 4: External Chart -->
-<rect x="668" y="106" width="132" height="70" rx="8" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.4" />
-<text x="734" y="130" fill="#6d4c9e" font-size="12" font-weight="700" text-anchor="middle">External Chart</text>
-<text x="734" y="148" fill="#103550" font-size="11" text-anchor="middle">Live display /</text>
-<text x="734" y="164" fill="#103550" font-size="11" text-anchor="middle">NMEA listener</text>
+<!-- Center: Sim-Time Barrier -->
+<rect x="314" y="274" width="212" height="148" rx="8" fill="#fff9ef" stroke="#d98218" stroke-width="1.4"/>
+<text x="420" y="299" fill="#ad501d" font-size="14" font-weight="500" text-anchor="middle">Sim-Time Barrier</text>
+<text x="420" y="322" fill="#103550" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">Coordinator::exchange()</text>
+<rect x="330" y="342" width="180" height="64" rx="7" fill="#ffffff" stroke="#d98218" stroke-width="1.1"/>
+<text x="420" y="367" fill="#ad501d" font-size="13" font-weight="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">session.jsonl</text>
+<text x="420" y="389" fill="#4b6b82" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">--record / --replay</text>
 
-<!-- MODE 2: Closed-Loop Co-Simulation -->
-<rect x="24" y="212" width="792" height="164" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
-<rect x="24" y="212" width="792" height="30" rx="10" fill="#fff7ea" />
-<rect x="24" y="230" width="792" height="12" fill="#fff7ea" />
-<text x="40" y="232" fill="#ad501d" font-size="12.5" font-weight="700">2. Closed-Loop Co-Simulation (AisCoSimulation: deterministic barriers + record &amp; replay)</text>
+<!-- Right: External Controller -->
+<rect x="602" y="274" width="214" height="148" rx="8" fill="#eef9f6" stroke="#00776f" stroke-width="1.3"/>
+<text x="709" y="299" fill="#00776f" font-size="14" font-weight="500" text-anchor="middle">External Controller</text>
+<text x="709" y="324" fill="#103550" font-size="12" font-family="'IBM Plex Mono', 'JetBrains Mono', 'Liberation Mono', ui-monospace, monospace" text-anchor="middle">run_cosimulation.py</text>
+<text x="709" y="352" fill="#103550" font-size="12.5" font-weight="400" text-anchor="middle">Reacts to decoded AIS</text>
+<text x="709" y="378" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">Issues evasive course</text>
+<text x="709" y="396" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">&amp; speed commands</text>
 
-<!-- OMNeT++ side -->
-<rect x="40" y="256" width="214" height="104" rx="8" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" />
-<text x="147" y="278" fill="#204a91" font-size="12.5" font-weight="700" text-anchor="middle">OMNeT++ / ARDORA</text>
-<text x="147" y="298" fill="#103550" font-size="11.5" text-anchor="middle">AisReporting → receiveSignal()</text>
-<text x="147" y="316" fill="#103550" font-size="11.5" text-anchor="middle">ExternalSegmentMobility</text>
-<text x="147" y="334" fill="#4b6b82" font-size="11" text-anchor="middle">Advances accepted segment</text>
-<text x="147" y="350" fill="#4b6b82" font-size="11" text-anchor="middle">between fixed time barriers</text>
+<!-- Top arrows: Observations (left -> right) -->
+<line x1="238" y1="322" x2="309" y2="322" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+<line x1="526" y1="322" x2="597" y2="322" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+<text x="276" y="311" fill="#204a91" font-size="12" font-weight="500" text-anchor="middle">AIS obs</text>
+<text x="564" y="311" fill="#204a91" font-size="12" font-weight="500" text-anchor="middle">AIS obs</text>
 
-<!-- Center Barrier / Coordinator -->
-<rect x="334" y="256" width="172" height="104" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.6" />
-<text x="420" y="278" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">Sim-Time Barrier</text>
-<text x="420" y="297" fill="#103550" font-size="11" text-anchor="middle">Coordinator::exchange()</text>
-<rect x="350" y="310" width="140" height="38" rx="5" fill="#ffffff" stroke="#d98218" stroke-width="1.1" />
-<text x="420" y="326" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">session.jsonl</text>
-<text x="420" y="341" fill="#4b6b82" font-size="10.5" text-anchor="middle">--record / --replay</text>
-
-<!-- External Controller side -->
-<rect x="586" y="256" width="214" height="104" rx="8" fill="#f1fbf8" stroke="#00776f" stroke-width="1.5" />
-<text x="693" y="278" fill="#00776f" font-size="12.5" font-weight="700" text-anchor="middle">External Controller</text>
-<text x="693" y="298" fill="#103550" font-size="11.5" text-anchor="middle">run_cosimulation.py</text>
-<text x="693" y="316" fill="#103550" font-size="11.5" text-anchor="middle">Reacts to decoded AIS</text>
-<text x="693" y="334" fill="#4b6b82" font-size="11" text-anchor="middle">Issues evasive course /</text>
-<text x="693" y="350" fill="#4b6b82" font-size="11" text-anchor="middle">speed segment commands</text>
-
-<!-- Top arrow: Observations (left -> right) -->
-<line x1="254" y1="286" x2="330" y2="286" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
-<line x1="506" y1="286" x2="582" y2="286" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
-<text x="292" y="278" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">AIS obs</text>
-<text x="544" y="278" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">AIS obs</text>
-
-<!-- Bottom arrow: Motion commands (right -> left) -->
-<line x1="586" y1="330" x2="510" y2="330" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
-<line x1="334" y1="330" x2="258" y2="330" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
-<text x="546" y="346" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Motion cmd</text>
-<text x="294" y="346" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Motion cmd</text>
-  <use href="#ardora-cargo" x="45.5" y="100.5" width="27" height="27"/>
-  <use href="#ardora-coaststation" x="172.5" y="99.5" width="29" height="29"/>
+<!-- Bottom arrows: Motion commands (right -> left) -->
+<line x1="602" y1="378" x2="531" y2="378" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<line x1="314" y1="378" x2="243" y2="378" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+<text x="564" y="398" fill="#00776f" font-size="12" font-weight="500" text-anchor="middle">Motion cmd</text>
+<text x="276" y="398" fill="#00776f" font-size="12" font-weight="500" text-anchor="middle">Motion cmd</text>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>

@@ -22,6 +22,7 @@ var namespaceinet_1_1vdes_1_1sat =
       [ "fragmentHeaderBytes", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDataSession_8cc_03.html#a765a60674dab0af84295d0e1ddd45c27", null ],
       [ "historyPositions", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDataSession_8cc_03.html#ad9e37001b0217a5b4b71bd3aa21ad94b", null ]
     ] ],
+    [ "anonymous_namespace{VdeSatDownlinkPolicy.cc}", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03.html", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03" ],
     [ "anonymous_namespace{VdeSatFrameCodec.cc}", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatFrameCodec_8cc_03.html", [
       [ "getMessageType", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatFrameCodec_8cc_03.html#af0a7fa18f41c7f81abf6b560c778b10b", null ],
       [ "satelliteCrc16", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatFrameCodec_8cc_03.html#a32ad92aa88397324acc2171306663945", null ],
@@ -68,6 +69,12 @@ var namespaceinet_1_1vdes_1_1sat =
     [ "VdeSatSegmentRequest", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest.html", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest" ],
     [ "VdeSatPendingUplink", "structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink.html", "structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink" ],
     [ "VdeSatDataSession", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession" ],
+    [ "VdeSatReport", "structinet_1_1vdes_1_1sat_1_1VdeSatReport.html", "structinet_1_1vdes_1_1sat_1_1VdeSatReport" ],
+    [ "VdeSatReportTransport", "classinet_1_1vdes_1_1sat_1_1VdeSatReportTransport.html", "classinet_1_1vdes_1_1sat_1_1VdeSatReportTransport" ],
+    [ "VdeSatReportHistory", "structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory.html", "structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory" ],
+    [ "VdeSatDownlinkContext", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext" ],
+    [ "VdeSatDownlinkDecision", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision" ],
+    [ "VdeSatDownlinkPolicy", "classinet_1_1vdes_1_1sat_1_1VdeSatDownlinkPolicy.html", "classinet_1_1vdes_1_1sat_1_1VdeSatDownlinkPolicy" ],
     [ "VdeSatMac", "classinet_1_1vdes_1_1sat_1_1VdeSatMac.html", "classinet_1_1vdes_1_1sat_1_1VdeSatMac" ],
     [ "VdeSatMessageSerializer", "classinet_1_1vdes_1_1sat_1_1VdeSatMessageSerializer.html", "classinet_1_1vdes_1_1sat_1_1VdeSatMessageSerializer" ],
     [ "VdeSatProtocolDissector", "classinet_1_1vdes_1_1sat_1_1VdeSatProtocolDissector.html", "classinet_1_1vdes_1_1sat_1_1VdeSatProtocolDissector" ],

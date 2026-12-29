@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -729,7 +731,66 @@ turns gives a curved ray. A ray is a way of tracing the direction
 energy travels when the wavelength is small compared with the scale
 of changes in the water.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/sound-channel.svg"><img alt="Sound speed decreases toward a minimum then increases below it. A ray launched obliquely near the minimum bends back toward that depth from above and below." src="../../../_images/sound-channel.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/sound-channel.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 430" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-1-title asvg-1-description" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../_images/sound-channel.svg" data-alt="Sound speed decreases toward a minimum then increases below it. A ray launched obliquely near the minimum bends back toward that depth from above and below.">
+<title id="asvg-1-title">How a sound channel guides a ray</title>
+<desc id="asvg-1-description">The speed profile has a minimum partway down the water column. An oblique ray bends down in faster water above the minimum and up in faster water below it.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="428.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How a sound channel guides a ray</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">Read both panels at the same depth. The ray bends towards slower water on either side of the sound-speed minimum.</text>
+<rect x="24" y="74" width="247" height="334" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="74" width="247" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="91" width="247" height="13" fill="#e1f5f2" />
+<text x="147.5" y="94" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">A. Sound speed profile</text>
+<rect x="287" y="74" width="529" height="334" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)" />
+<rect x="287" y="74" width="529" height="30" rx="10" fill="#e8f2fb" />
+<rect x="287" y="91" width="529" height="13" fill="#e8f2fb" />
+<text x="551.5" y="94" fill="#204a91" font-size="13" font-weight="700" text-anchor="middle">B. One ray in the water column</text>
+<rect x="300" y="120" width="503" height="240" rx="8" fill="url(#asvg-1-mm-ocean-bg)" />
+<path d="M307 120H796" fill="none" stroke="#52bcca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M80 120V360H247" fill="none" stroke="#89a6b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M80 240H300" fill="none" stroke="#00776f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" />
+<path d="M80 180H247M80 300H247" fill="none" stroke="#dae8ef" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" />
+<path d="M224 120C201 171 121 184 121 240S184 334 207 360" fill="none" stroke="#00776f" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="121" cy="240" r="6" fill="#00776f" stroke="#ffffff" stroke-width="1.6" />
+<text x="147" y="228" fill="#00776f" font-size="14" font-weight="700">Minimum</text>
+<text x="0" y="0" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle" transform="translate(53 230) rotate(-90)">Depth</text>
+<path d="M48 262V313" fill="none" stroke="#204a91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#asvg-1-arr-blue)" />
+<text x="137" y="389" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">Sound speed</text>
+<path d="M189 384H225" fill="none" stroke="#204a91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#asvg-1-arr-blue)" />
+<path d="M300 240H803" fill="none" stroke="#bce9f3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" />
+<path d="M332 240C372 198 399 168 440 168S510 198 550 240S617 312 658 312S728 282 768 240" fill="none" stroke="#ffca66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="332" cy="240" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" />
+<path d="M440 181V223m-6-8 6 8 6-8M658 299V257m-6 8 6-8 6 8" fill="none" stroke="#99ece0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="320" y="144" fill="#e0f2fe" font-size="13" font-weight="700">Surface</text>
+<text x="537" y="167" fill="#ffffff" font-size="14" font-weight="700">Faster water above</text>
+<text x="368" y="286" fill="#ffffff" font-size="13" font-weight="700">Source</text>
+<text x="392" y="337" fill="#ffffff" font-size="14" font-weight="700">Faster water below</text>
+<use href="#asvg-1-ardora-acoustic_modem" x="311" y="259" width="44" height="44" />
+<path d="M332 249v12" fill="none" stroke="#bce9f3" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="530" y="389" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">Horizontal distance</text>
+<path d="M606 384H653" fill="none" stroke="#204a91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#asvg-1-arr-blue)" />
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-acoustic_modem" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4" /><stop offset="50%" stop-color="#0d9488" /><stop offset="100%" stop-color="#115e59" /></linearGradient><linearGradient id="asvg-1-mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#64748b" /></linearGradient><linearGradient id="asvg-1-mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa" /><stop offset="100%" stop-color="#ea580c" /></linearGradient></defs><g id="asvg-1-icon-acoustic_modem"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6" /><ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#asvg-1-mi-am-float)" stroke="#7c2d12" stroke-width="1.2" /><line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8" /><rect x="17" y="22" width="14" height="14" rx="4" fill="url(#asvg-1-mi-am-body)" stroke="#0f3f3c" stroke-width="1.3" /><rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#asvg-1-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#asvg-1-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9" /><path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round" /><line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8" /><path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read the two panels at the same depth. Above the dashed line
@@ -949,7 +1010,7 @@ the path and the noise in the listening band.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

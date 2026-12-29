@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -811,23 +813,56 @@ mean that the return path failed.</p>
 </section>
 <section id="part-vi-practical-work-account-for-every-reading">
 <h2>Part VI practical work — Account for every reading<a class="headerlink" href="#part-vi-practical-work-account-for-every-reading" title="Link to this heading">¶</a></h2>
-<p>Make a separate timeline for each of the following comparisons. Keep a
-column for each source and record sequence. Include creation, admission,
-submission, first receipt and the time a confirmation returns. Leave
-unobserved cells blank. Three particularly useful controls are available.</p>
+<p>Draw a separate timeline for each comparison. Give each source and
+sequence number its own row. Mark creation, admission, submission,
+first receipt and the return of any confirmation. Leave unobserved
+events blank. Can you distinguish a lost reading from one still in
+transit when the simulation stops?</p>
 <ul class="simple">
-<li><p>In <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a> keep the five-second
-spacing and reduce the record age limit. One record expires in the
-gateway. It never has a chance to fail on the channel.</p></li>
-<li><p>In Step 4 let all three enter storage. With an eight-second limit at
-the sink only two are usable. The oldest has already waited nine
-seconds by contact opening. Repeat the baseline in Step 5 with 3D
-support and compare the selected scalars before trusting the overlay.</p></li>
-<li><p>For the <a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html"><span class="doc">surface observatory</span></a> compare the bound and
-unbound shore ports. The same three radio successes correspond to
-three and zero distinct readings. Mean receipt age is undefined
-in the latter run.</p></li>
+<li><p>In <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">Step 2</span></a> set the service
+interval to 5 s and the gateway age limit to 2 s. The sample taken
+at 4 s expires at 6 s. Check that the next shore receipt belongs
+to the sample taken at 7 s.</p></li>
+<li><p>In Step 4 let all three enter storage. With an eight-second limit
+at the sink only two are usable. At contact opening the first
+sample is 10 − 1 = <strong>9 s old</strong>, although the buoy has held it for
+only about 10 − 1.001 = <strong>8.999 s</strong>. Repeat the unmodified baseline
+in Step 5 if you have 3D support and compare the selected scalars.</p></li>
+<li><p>In the <a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html"><span class="doc">surface observatory</span></a> compare cable
+and coastal radio over the same 36 s watch. Both deliver three
+readings. Use the <a class="reference internal" href="freshness.html"><span class="doc">display intervals</span></a> to check
+why the cable provides about 13 s of fresh information and the
+radio path only 3.99 s. Now leave the shore port unbound. The radio
+still reports three successes, but no reading reaches the application.</p></li>
+<li><p>For <a class="reference internal" href="../../../tutorials/maritime/doc/labs.html#lab-3-dtn-custody-multi-satellite-leo-handover-60-min"><span class="std std-ref">Lab 3</span></a>
+find the sample taken at 184 s in the two satellite delivery runs.
+At 240 s both relays report one stored record. In the run with a
+second ground contact, shore already has a copy. Without that contact
+the reading is still waiting for its first submission to shore.
+Check <code class="docutils literal notranslate"><span class="pre">groundRelay.agent</span></code> for two UDP submissions versus one.</p></li>
 </ul>
+<p><strong>Can a minute erase a warning?</strong> In Observatory X, the shore
+detector can combine high readings until they are 40 minutes old.
+Predict what happens to identical readings at ages 40 and 41 minutes.
+From the root of a Git checkout with the release environment active,
+run the short packet experiment. It builds its own OMNeT++ probe in a
+temporary directory.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+python3<span class="w"> </span>showcases/observatoryx/study.py<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/packets"</span>
+<span class="k">for</span><span class="w"> </span>run<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">6</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>head<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/packets/</span><span class="nv">$run</span><span class="s2">/shore.txt"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>In a <code class="docutils literal notranslate"><span class="pre">received</span></code> line the first number is the arrival minute, followed
+by the site and the acquisition frame. Multiply the frame number by
+20 minutes and subtract it from the arrival minute. In run 5 all
+three rules can use the readings at age 40 minutes and each detects
+30 events. In run 6 the same packets reach shore a minute later.
+All three rules miss every event. Check the last two rows of
+<code class="docutils literal notranslate"><span class="pre">report/controls.csv</span></code> in the experiment directory. This control
+isolates the age limit with a synthetic packet schedule. It cannot
+predict the delay distribution in the field.</p>
 <p>For each failure propose one measurement that would disprove your
 explanation. If a counter cannot change under the failure you suspect,
 it cannot be your only test. In <a class="reference internal" href="fidelity.html"><span class="doc">Chapter 45</span></a> we use that principle
@@ -917,7 +952,7 @@ to choose the simplest model capable of answering a question.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

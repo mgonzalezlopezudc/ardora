@@ -23,28 +23,28 @@ var namespaceinet_1_1ais =
     ] ],
     [ "anonymous_namespace{AisFrameCodec.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03.html", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03" ],
     [ "anonymous_namespace{AisMac.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html", [
-      [ "channelFrequency", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a3f94d65f5bc3088dc49248a77245b293", null ],
-      [ "distanceNm", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#aa0ef901ba95dc687cc0dbc11ee17fddb", null ],
-      [ "frameSlot", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a1bfc980eaae7aa7307fec91ff79f153e", null ],
-      [ "hasPosition", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a081252114d4b676e23fc2efad513e98a", null ],
       [ "AIS_ACCESS_PRIORITY", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#abdc0644360d35e3baf0eb7ee93ef3f0e", null ],
       [ "baseStationObservedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a6d40997ca50e469bcb2ad1c0d5b49d3d", null ],
-      [ "candidateCountSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a2329c559db92bbf313b12a4869eadda3", null ],
-      [ "candidateSetEvaluatedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a497d7dbd587c6e2429327b5f05fddbe1", null ],
       [ "congestionStateChangedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a08154b355101e197e7279b972941d64d", null ],
       [ "evaluatedFrameSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a970f55afc9f946d48643df5ec7467403", null ],
-      [ "evaluatedFrequencySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a15711b3f7ce45389799298751ae3f1be", null ],
-      [ "FRAME_SECONDS", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#ab25e151936faf4cb11747e89e946579f", null ],
       [ "knownOccupiedSlotCountSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a7fb3fec7bc8b64a91b70fdc915e35ae7", null ],
-      [ "NOMINAL_CHANNEL_A", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#af4c20014dc2fc52e849f281874591427", null ],
-      [ "NOMINAL_CHANNEL_B", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a05a4d9ff6b60794ebe5029908e0f894e", null ],
       [ "occupancyFrequencyASignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a6f0db9019f3e61d8423e940a20851db8", null ],
       [ "occupancyFrequencyBSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a2d5f6939d09096c200d7df28106dfd02", null ],
-      [ "RADIO_RELEASE_PRIORITY", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#aeb883160d5300f6e55076cb66ba3a5c2", null ],
-      [ "REGION_LIFETIME_SECONDS", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a602b3ce3ac3f702fd77c9aed5b73586c", null ],
-      [ "selectedFrequencyOccupiedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a549ef2fc36fd35066801f140539060bb", null ],
-      [ "selectedFrequencySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a427a1c215c3e9e7f2f7bf798f1b655bc", null ],
-      [ "selectedReusePrioritySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a99475d86a402582203a3fab40cbd5a2e", null ]
+      [ "RADIO_RELEASE_PRIORITY", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#aeb883160d5300f6e55076cb66ba3a5c2", null ]
+    ] ],
+    [ "anonymous_namespace{AisMacCandidates.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html", [
+      [ "candidateCountSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#aabbeda25f9f80e428b3551a6022bded9", null ],
+      [ "candidateSetEvaluatedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#a2ed7ae3d27d6337b28dbe8db9c43cdb4", null ],
+      [ "evaluatedFrequencySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#a103d05131bff45de3b53275539762c8f", null ],
+      [ "selectedFrequencyOccupiedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#ac7990932b069beb7d262e902ca08fa62", null ],
+      [ "selectedFrequencySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#aaaa77020a443557b4a236d6182bbe6be", null ],
+      [ "selectedReusePrioritySignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacCandidates_8cc_03.html#a74e56364715202c3e65a69615b0002b0", null ]
+    ] ],
+    [ "anonymous_namespace{AisMacShore.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html", [
+      [ "channelFrequency", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a6109dc63ab1afd10ec23bdad317b5ecb", null ],
+      [ "NOMINAL_CHANNEL_A", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a8c54e4fb50aace3767bccb7ce1967a06", null ],
+      [ "NOMINAL_CHANNEL_B", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a27f1ec71734b5840062f8387504db519", null ],
+      [ "REGION_LIFETIME_SECONDS", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a139cab26a205f7fca2199be8e711d7b3", null ]
     ] ],
     [ "anonymous_namespace{AisMessageSerializer.cc}", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html", [
       [ "assignmentCount", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#affb06c187c2711d46fd82e57d388896b", null ],

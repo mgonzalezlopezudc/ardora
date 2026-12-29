@@ -102,8 +102,6 @@ Typedefs</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a2df9f82f2b61d887b6f7a9dbb824cdd7" id="r_a2df9f82f2b61d887b6f7a9dbb824cdd7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2df9f82f2b61d887b6f7a9dbb824cdd7">canEncapsulate</a> (unsigned id)</td></tr>
-<tr class="memitem:aeb8bedfae7ce55b5a83c61a6a12c08ac" id="r_aeb8bedfae7ce55b5a83c61a6a12c08ac"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb8bedfae7ce55b5a83c61a6a12c08ac">nextFixedSlot</a> (int64_t earliest, int phase, int step, int span)</td></tr>
-<tr class="memitem:a96b1122e53344e815a7b125263f137af" id="r_a96b1122e53344e815a7b125263f137af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96b1122e53344e815a7b125263f137af">readScheduleField</a> (const cXMLElement &amp;element, const char *name, int min, int max, int fallback=-1)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -112,7 +110,6 @@ Variables</h2></td></tr>
 <tr class="memitem:ae068d84ffcb7c236cc7f157d0a7ab665" id="r_ae068d84ffcb7c236cc7f157d0a7ab665"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae068d84ffcb7c236cc7f157d0a7ab665">baseStationObservedSignal</a> = cComponent::registerSignal(&quot;aisBaseStationObserved&quot;)</td></tr>
 <tr class="memitem:ac0ddaad148663fb33f8aa95f78d7e8b0" id="r_ac0ddaad148663fb33f8aa95f78d7e8b0"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0ddaad148663fb33f8aa95f78d7e8b0">reportReceivedSignal</a> = cComponent::registerSignal(&quot;reportReceived&quot;)</td></tr>
 <tr class="memitem:a0c458897df4001c37917bd2f9e1a5688" id="r_a0c458897df4001c37917bd2f9e1a5688"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c458897df4001c37917bd2f9e1a5688">encapsulatedVdmSignal</a> = cComponent::registerSignal(&quot;encapsulatedVdm&quot;)</td></tr>
-<tr class="memitem:a1d278125a8b32295d3822ae1587bf49e" id="r_a1d278125a8b32295d3822ae1587bf49e"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; int, 14 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d278125a8b32295d3822ae1587bf49e">fixedSteps</a> {2250, 30, 45, 50, 75, 90, 125, 150, 225, 250, 375, 450, 750, 1125}</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a9b1c8110c1a6a14716c71f1891423d55" name="a9b1c8110c1a6a14716c71f1891423d55"></a>
@@ -147,73 +144,6 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="aeb8bedfae7ce55b5a83c61a6a12c08ac" name="aeb8bedfae7ce55b5a83c61a6a12c08ac"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb8bedfae7ce55b5a83c61a6a12c08ac">&#9670;&#160;</a></span>nextFixedSlot()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int64_t inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::nextFixedSlot </td>
-          <td>(</td>
-          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>earliest</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>phase</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>step</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>span</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a96b1122e53344e815a7b125263f137af" name="a96b1122e53344e815a7b125263f137af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96b1122e53344e815a7b125263f137af">&#9670;&#160;</a></span>readScheduleField()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::readScheduleField </td>
-          <td>(</td>
-          <td class="paramtype">const cXMLElement &amp;</td>          <td class="paramname"><span class="paramname"><em>element</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>min</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>max</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fallback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-1</span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="ae068d84ffcb7c236cc7f157d0a7ab665" name="ae068d84ffcb7c236cc7f157d0a7ab665"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae068d84ffcb7c236cc7f157d0a7ab665">&#9670;&#160;</a></span>baseStationObservedSignal</h2>
@@ -239,28 +169,6 @@ Variables</h2></td></tr>
           <td class="memname">const simsignal_t inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::encapsulatedVdmSignal = cComponent::registerSignal(&quot;encapsulatedVdm&quot;)</td>
         </tr>
       </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a1d278125a8b32295d3822ae1587bf49e" name="a1d278125a8b32295d3822ae1587bf49e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d278125a8b32295d3822ae1587bf49e">&#9670;&#160;</a></span>fixedSteps</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt;int, 14&gt; inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::fixedSteps {2250, 30, 45, 50, 75, 90, 125, 150, 225, 250, 375, 450, 750, 1125}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 </div>

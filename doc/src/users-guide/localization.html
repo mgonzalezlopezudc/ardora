@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -740,7 +742,133 @@ range error can hide a large horizontal error. A small <strong>residual</strong>
 estimated position) tells you that the solution fits the measurements.
 It cannot by itself tell you how tightly the geometry constrains it.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 416" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/sequential-ranging-trilateration.svg" data-alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." aria-label="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." role="img">
+<title>Sequential Two-Way Acoustic Ranging and Four-Anchor 3D Trilateration</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="414.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From a round trip to a position in three dimensions</text>
+
+<!-- LEFT PANEL: Two-way RTT & Sequential Polling -->
+<rect x="24" y="52" width="400" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="52" width="400" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="400" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="13.5" font-weight="700">1. How far away is the anchor?</text>
+
+<!-- Vertical lifelines -->
+<rect x="38" y="96" width="138" height="28" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
+<text x="123" y="114" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Vehicle</text>
+<line x1="107" y1="124" x2="107" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+<rect x="264" y="96" width="148" height="28" rx="6" fill="#e1f5f2" stroke="#00776f" stroke-width="1.3" />
+<text x="353" y="114" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Anchor</text>
+<line x1="339" y1="124" x2="339" y2="274" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3" />
+
+<!-- Request arrow -->
+<line x1="109" y1="142" x2="335" y2="192" stroke="#2856a1" stroke-width="2.2" marker-end="url(#asvg-1-arr-blue)" />
+<text x="232" y="146" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Last bit of request · 100 ms</text>
+
+<!-- Anchor turnaround bracket -->
+<rect x="333" y="192" width="12" height="20" rx="3" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="352" y="199" fill="#ad501d" font-size="11" font-weight="700">Wait</text>
+<text x="352" y="213" fill="#ad501d" font-size="11" font-weight="700">40 ms</text>
+
+<!-- Reply arrow -->
+<line x1="337" y1="212" x2="111" y2="262" stroke="#00776f" stroke-width="2.2" marker-end="url(#asvg-1-arr-teal)" />
+<text x="232" y="269" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">First bit of reply · 100 ms</text>
+
+<!-- Total RTT bracket on left -->
+<path d="M 96 142 H 86 V 262 H 96" fill="none" stroke="#103550" stroke-width="1.6" />
+<text x="80" y="196" fill="#103550" font-size="11" font-weight="700" text-anchor="end">240 ms</text>
+<text x="80" y="210" fill="#4b6b82" font-size="10.5" text-anchor="end">measured</text>
+
+<!-- Formula card -->
+<rect x="40" y="284" width="368" height="96" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="54" y="305" fill="#103550" font-size="12" font-weight="700">Subtract the wait, then halve the travel time</text>
+<text x="54" y="325" fill="#00776f" font-size="12" font-weight="700">240 − 40 = 200 ms     ·     1,500 m/s × 0.100 s = 150 m</text>
+<text x="54" y="346" fill="#4b6b82" font-size="11.5">Poll A → B → C → D with a 10 ms gap between exchanges.</text>
+<text x="54" y="365" fill="#c0392b" font-size="11.5" font-weight="600">A timeout leaves less time to use the earlier ranges.</text>
+
+<!-- RIGHT PANEL: 3D 4-Anchor Noncoplanar Geometry -->
+<rect x="440" y="52" width="376" height="342" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<rect x="440" y="52" width="376" height="30" rx="10" fill="#e1f5f2" />
+<rect x="440" y="70" width="376" height="12" fill="#e1f5f2" />
+<text x="456" y="72" fill="#00776f" font-size="13.5" font-weight="700">2. Which side of the plane is the vehicle on?</text>
+
+<!-- 3D Perspective Plane formed by Anchors a, b, c -->
+<polygon points="486,214 612,184 776,220 644,256" fill="#2856a1" fill-opacity="0.10" stroke="#2856a1" stroke-width="1.4" stroke-dasharray="5 3" />
+<text x="685" y="224" fill="#204a91" font-size="11" font-weight="600" text-anchor="middle">Anchor plane</text>
+
+<!-- Anchors a, b, c -->
+<text x="475" y="232" fill="#204a91" font-size="11.5" font-weight="700">A</text>
+
+<text x="590" y="188" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">B</text>
+
+<text x="784" y="232" fill="#204a91" font-size="11.5" font-weight="700">C</text>
+
+<!-- True position p ABOVE plane -->
+<text x="655" y="126" fill="#00776f" font-size="12" font-weight="700">True position</text>
+
+<!-- Mirror ghost p' BELOW plane -->
+<circle cx="626" cy="296" r="7" fill="#ffffff" stroke="#c0392b" stroke-width="2" stroke-dasharray="3 2" />
+<text x="653" y="295" fill="#c0392b" font-size="11.5" font-weight="700">Mirror position</text>
+<text x="653" y="309" fill="#7f1d1d" font-size="10.5">Same ranges to A, B and C</text>
+
+<!-- Reflection axis -->
+<line x1="626" y1="138" x2="626" y2="288" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3" />
+
+<!-- Both positions give the same three ranges. -->
+<line x1="612" y1="188" x2="626" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="612" y1="188" x2="626" y2="289" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+<line x1="496" y1="212" x2="620" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="766" y1="218" x2="632" y2="134" stroke="#2856a1" stroke-width="1.2" stroke-opacity="0.55" />
+<line x1="496" y1="212" x2="620" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+<line x1="766" y1="218" x2="632" y2="292" stroke="#c0392b" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.6" />
+
+<!-- 4th noncoplanar anchor d -->
+<text x="510" y="114" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">Anchor D</text>
+<text x="510" y="128" fill="#ad501d" font-size="10.5" text-anchor="end">(out of plane)</text>
+
+<!-- Decisive range r_d to p -->
+<line x1="533" y1="119" x2="617" y2="129" stroke="#d98218" stroke-width="2.4" marker-end="url(#asvg-1-arr-amber)" />
+<text x="576" y="113" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">Fourth range</text>
+
+<!-- Bottom validation rules box -->
+<rect x="456" y="320" width="344" height="62" rx="7" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="470" y="339" fill="#103550" font-size="11.5" font-weight="700">Checks before accepting the estimate</text>
+<text x="470" y="356" fill="#4b6b82" font-size="12">At least four noncoplanar anchors, all ranges recent</text>
+<text x="470" y="372" fill="#4b6b82" font-size="12">RMS range residual within the configured limit</text>
+  <use href="#asvg-1-ardora-auv" x="42.5" y="92.5" width="35" height="35"/>
+  <use href="#asvg-1-ardora-anchor" x="269" y="96" width="28" height="28"/>
+  <use href="#asvg-1-ardora-anchor" x="479" y="195" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="595" y="171" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="749" y="201" width="34" height="34"/>
+  <use href="#asvg-1-ardora-anchor" x="509.5" y="101.5" width="33" height="33"/>
+  <use href="#asvg-1-ardora-auv" x="603.5" y="107.5" width="45" height="45"/>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="asvg-1-icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#asvg-1-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="asvg-1-mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="asvg-1-icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Cover anchor D on the right. From A, B and C the vehicle and its
@@ -849,7 +977,144 @@ but deliberately advertises <strong>34 m</strong> in each packet. The relay is
 with the relay’s own depth. Predict whether the relay sees upward
 progress before checking the three outcomes below.</p>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/dbr-depth-bias-scenario.svg"><img alt="Left panel shows vertical depths for DbrIdeal (90 m true relay rejecting 34 m source), DbrReplayBias (biased 4 m estimate advancing 4/4), and DbrLive (live 4 m fix advancing 2/4). Right panel shows the four-module live-depth pipeline." src="../../../_images/dbr-depth-bias-scenario.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/dbr-depth-bias-scenario.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 384" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 880px;" data-src="../../../_images/dbr-depth-bias-scenario.svg" data-alt="Left panel shows vertical depths for DbrIdeal (90 m true relay rejecting 34 m source), DbrReplayBias (biased 4 m estimate advancing 4/4), and DbrLive (live 4 m fix advancing 2/4). Right panel shows the four-module live-depth pipeline." aria-label="Left panel shows vertical depths for DbrIdeal (90 m true relay rejecting 34 m source), DbrReplayBias (biased 4 m estimate advancing 4/4), and DbrLive (live 4 m fix advancing 2/4). Right panel shows the four-module live-depth pipeline." role="img">
+<title>Live Depth Estimation &amp; Why Delivery Counts Alone Can Mislead</title>
+<defs>
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-2-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-2-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-2-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-2-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-2-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-2-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-2-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-2-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="382.5" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Live Depth Estimation &amp; Why Delivery Counts Alone Can Mislead</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Always measure position error separately from packet delivery — a biased survey can mask a wrong header.</text>
+
+<!-- Left: Vertical depth diagram explaining the 3 configurations -->
+<rect x="22" y="72" width="468" height="296" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-2-mm-shadow)"/>
+<text x="38" y="96" fill="#103550" font-size="12" font-weight="700">A. Why a Biased Depth Delivers More Packets (underwaterranging)</text>
+
+<rect x="38" y="108" width="436" height="244" rx="8" fill="url(#asvg-2-mm-ocean-light)" stroke="#b6d6e8"/>
+<line x1="38" y1="126" x2="474" y2="126" stroke="#0284c7" stroke-width="1.6"/>
+<text x="48" y="121" fill="#0369a1" font-size="10" font-weight="700">0 m (Surface)</text>
+<g transform="translate(428,124) scale(0.8)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+
+<!-- Reference lines -->
+<line x1="104" y1="146" x2="462" y2="146" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="46" y="150" fill="#00776f" font-size="10" font-weight="700">4 m</text>
+
+<line x1="104" y1="192" x2="462" y2="192" stroke="#d98218" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="46" y="196" fill="#ad501d" font-size="10" font-weight="700">34 m</text>
+<rect x="260" y="178" width="194" height="22" rx="5" fill="#fff7ea" stroke="#d98218"/>
+<text x="357" y="193" fill="#ad501d" font-size="10" font-weight="700" text-anchor="middle">Source advertises 34 m in header</text>
+
+<line x1="104" y1="264" x2="462" y2="264" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="46" y="268" fill="#c0392b" font-size="10" font-weight="700">90 m</text>
+
+<line x1="104" y1="316" x2="462" y2="316" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="46" y="320" fill="#334155" font-size="10" font-weight="700">120 m</text>
+
+<!-- Physical source -->
+<g transform="translate(148,314) scale(0.8)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<rect x="206" y="303" width="164" height="22" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1"/>
+<text x="288" y="318" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">Physical Source (120 m)</text>
+
+<!-- Relay true position -->
+<g transform="translate(148,264) scale(0.8)">
+  <rect x="-10" y="-9" width="20" height="18" rx="4" fill="#475569" stroke="#f59e0b" stroke-width="1.8"/>
+  <path d="M-5,-3 H5 M2,-6 L5,-3 L2,0" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5,3 H-5 M-2,0 L-5,3 L-2,6" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="172" y="246" width="184" height="34" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="264" y="261" fill="#c0392b" font-size="10.5" font-weight="700" text-anchor="middle">DbrIdeal: true 90 m</text>
+<text x="264" y="274" fill="#7f1d1d" font-size="9.5" text-anchor="middle">Δd = 34 − 90 = −56 m → 0/4</text>
+
+<!-- Relay biased / live estimated position -->
+<circle cx="148" cy="146" r="10" fill="#e1f5f2" stroke="#0d9488" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M148,250 V160" fill="none" stroke="#6b46c1" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#asvg-2-arr-purple)"/>
+<text x="114" y="226" fill="#5d3f8f" font-size="9.5" font-weight="700" text-anchor="middle">86 m shift</text>
+<rect x="172" y="132" width="212" height="36" rx="6" fill="#e1f5f2" stroke="#0d9488"/>
+<text x="278" y="147" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">DbrReplayBias (4/4) · DbrLive (2/4)</text>
+<text x="278" y="161" fill="#103550" font-size="9.5" text-anchor="middle">Δd = 34 − 4 = +30 m (looks shallower!)</text>
+
+<!-- Right: Live depth module pipeline -->
+<rect x="506" y="72" width="312" height="296" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-2-mm-shadow)"/>
+<text x="522" y="96" fill="#103550" font-size="12.5" font-weight="700">B. Live-Depth Module Pipeline</text>
+
+<rect x="526" y="112" width="272" height="44" rx="8" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3"/>
+<text x="662" y="130" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">1. SyntheticRangingEndpoint</text>
+<text x="662" y="146" fill="#4b6b82" font-size="10" text-anchor="middle">Polls anchors a → b → c → d sequentially</text>
+<line x1="662" y1="156" x2="662" y2="174" stroke="#475569" stroke-width="1.8" marker-end="url(#asvg-2-arr-slate)"/>
+
+<rect x="526" y="176" width="272" height="48" rx="8" fill="#f3eefc" stroke="#6b46c1" stroke-width="1.3"/>
+<text x="662" y="194" fill="#5d3f8f" font-size="11.5" font-weight="700" text-anchor="middle">2. RuntimeRangePositionEstimator</text>
+<text x="662" y="210" fill="#4b6b82" font-size="10" text-anchor="middle">Checks maxObservationAge &amp; maxRangeResidual</text>
+<line x1="662" y1="224" x2="662" y2="242" stroke="#475569" stroke-width="1.8" marker-end="url(#asvg-2-arr-slate)"/>
+
+<rect x="526" y="244" width="272" height="44" rx="8" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.3"/>
+<text x="662" y="262" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">3. RuntimeDepthAdapter (tank frame)</text>
+<text x="662" y="278" fill="#4b6b82" font-size="10" text-anchor="middle">Publishes live depth or withdraws on timeout</text>
+<line x1="662" y1="288" x2="662" y2="306" stroke="#475569" stroke-width="1.8" marker-end="url(#asvg-2-arr-slate)"/>
+
+<rect x="526" y="308" width="272" height="44" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.3"/>
+<text x="662" y="326" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">4. UnderwaterDbr (useLiveDepth = true)</text>
+<text x="662" y="342" fill="#4b6b82" font-size="10" text-anchor="middle">Never falls back to static depth when fix expires</text>
+
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Scenario geometry for the depth-bias trap (left) and the four-module
@@ -1036,7 +1301,7 @@ for motion between replies.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

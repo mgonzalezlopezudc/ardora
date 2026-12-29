@@ -104,7 +104,7 @@ Inheritance diagram for inet::janus::JanusMac:</div>
 <div class="dynheader">
 Collaboration diagram for inet::janus::JanusMac:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="620" height="1686"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="620" height="1698"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -199,8 +199,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a4ec3e04d26a1c0abed5970ce0e105261" id="r_a4ec3e04d26a1c0abed5970ce0e105261"><td class="memItemLeft" align="right" valign="top">Packet *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ec3e04d26a1c0abed5970ce0e105261">pendingPacket</a> = nullptr</td></tr>
 <tr class="memitem:a458d9ff6834fa3bdfc4db7c1f8f0b47c" id="r_a458d9ff6834fa3bdfc4db7c1f8f0b47c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ab6d10e0177b9618fb6febf525d9b026b">Phase</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a458d9ff6834fa3bdfc4db7c1f8f0b47c">phase</a> = <a class="el" href="#ab6d10e0177b9618fb6febf525d9b026ba5d27e69adc8d13fe8a3d249b841ea450">IDLE</a></td></tr>
 <tr class="memitem:a6a5c73193793ac2bfe350c1ab1bc8631" id="r_a6a5c73193793ac2bfe350c1ab1bc8631"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a5c73193793ac2bfe350c1ab1bc8631">observedWindows</a> = 0</td></tr>
-<tr class="memitem:a754970f1a9d472e92ba041de9837a7b0" id="r_a754970f1a9d472e92ba041de9837a7b0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a754970f1a9d472e92ba041de9837a7b0">contentionCount</a> = 1</td></tr>
-<tr class="memitem:a760ddc330a4838bfe910688f8b46c873" id="r_a760ddc330a4838bfe910688f8b46c873"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a760ddc330a4838bfe910688f8b46c873">slotBusy</a> = false</td></tr>
+<tr class="memitem:a19611e957abe5a61f069892bb1f2f6bb" id="r_a19611e957abe5a61f069892bb1f2f6bb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classinet_1_1janus_1_1JanusContention.html">JanusContention</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19611e957abe5a61f069892bb1f2f6bb">contention</a></td></tr>
 <tr class="memitem:a72406a39bd20a13be93d4c975469840a" id="r_a72406a39bd20a13be93d4c975469840a"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72406a39bd20a13be93d4c975469840a">lastBusyEnd</a></td></tr>
 <tr class="memitem:a938c34f31e113aa7faaadf55526f2edc" id="r_a938c34f31e113aa7faaadf55526f2edc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1janus_1_1JanusOccupiedInterval.html">JanusOccupiedInterval</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938c34f31e113aa7faaadf55526f2edc">occupiedIntervals</a></td></tr>
 <tr class="memitem:a4cd67d3b88364eb386e1b66d38dfe171" id="r_a4cd67d3b88364eb386e1b66d38dfe171"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cd67d3b88364eb386e1b66d38dfe171">windowDuration</a></td></tr>
@@ -1306,8 +1305,8 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a754970f1a9d472e92ba041de9837a7b0" name="a754970f1a9d472e92ba041de9837a7b0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a754970f1a9d472e92ba041de9837a7b0">&#9670;&#160;</a></span>contentionCount</h2>
+<a id="a19611e957abe5a61f069892bb1f2f6bb" name="a19611e957abe5a61f069892bb1f2f6bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19611e957abe5a61f069892bb1f2f6bb">&#9670;&#160;</a></span>contention</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1316,7 +1315,7 @@ Static Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int inet::janus::JanusMac::contentionCount = 1</td>
+          <td class="memname"><a class="el" href="classinet_1_1janus_1_1JanusContention.html">JanusContention</a> inet::janus::JanusMac::contention</td>
         </tr>
       </table>
   </td>
@@ -1933,28 +1932,6 @@ Static Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">long inet::janus::JanusMac::sleepingDrops = 0</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a760ddc330a4838bfe910688f8b46c873" name="a760ddc330a4838bfe910688f8b46c873"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a760ddc330a4838bfe910688f8b46c873">&#9670;&#160;</a></span>slotBusy</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool inet::janus::JanusMac::slotBusy = false</td>
         </tr>
       </table>
   </td>

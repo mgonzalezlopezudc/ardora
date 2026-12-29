@@ -20,6 +20,7 @@ var namespaceinet_1_1janus =
     ] ],
     [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
     [ "JanusEnvironmentalRequest", "structinet_1_1janus_1_1JanusEnvironmentalRequest.html", "structinet_1_1janus_1_1JanusEnvironmentalRequest" ],
+    [ "JanusContention", "classinet_1_1janus_1_1JanusContention.html", "classinet_1_1janus_1_1JanusContention" ],
     [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
     [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
     [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],

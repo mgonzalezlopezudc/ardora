@@ -205,10 +205,12 @@ salinity display, count the seconds without a usable reading.
 For a final experiment, try the :doc:`two-source capstone
 </showcases/maritimecapstone/doc/index>`. Before comparing total
 deliveries, separate the fixed sensor's records from the vehicle's.
-Would a faster optical transfer help both senders? The vehicle
-still sends by sound, but it overhears fewer transmissions from
-the fixed sensor. Compare its listening energy as well as the
-receipts ashore in :doc:`Chapter 49 <monitoring-mission>`.
+The buoy sends one reading every half second once the contact opens.
+Pick a reading near the back of the queue. If three older readings
+ahead of it disappear, how much earlier could it leave? With the same opening
+time and no empty slots, removing three departures saves **1.5 s**.
+In :doc:`Chapter 49 <monitoring-mission>`, test whether that saving
+improves the display while leaving gaps in the laboratory's archive.
 The :doc:`researcher’s guide </doc/src/researchers-guide/index>`
 shows how to test whether a difference survives another set of runs.
 

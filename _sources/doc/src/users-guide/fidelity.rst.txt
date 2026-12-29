@@ -26,48 +26,66 @@ planner marks a location for further investigation whenever the desired
 signal falls below −50 dBm. This is a screening rule we invent for the
 exercise. Keep the receiver settings unchanged.
 
-A direct ray spreads out as it travels. A second ray reflected from the
-sea can partly cancel the first. Predict which model will flag the site.
-Then run both from the repository root after :doc:`installation </install>`.
+The ship's antenna is 5 m above the sea. Start with the shore antenna
+at 20 m, then consider a 40 m mast and a 100 m hilltop site directly
+above the same point on the chart. The direct path gets slightly
+longer each time. What would raising the antenna do to the path
+reflected from the sea? Sketch the two paths before running the
+comparison from the repository root after :doc:`installation </install>`.
 
 .. code-block:: bash
 
    source ./setenv
    cd showcases/wireless/maritimepropagation
    runs=$(mktemp -d)
-   for c in FreeSpace LossyFlatSea; do
-       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs/$c" || break
-       awk '$1=="vector" && $3=="MaritimePropagation.receiver" &&
-            $4=="desiredSignalPower:vector" {id=$2}
-            id!="" && $1==id {print $3, $4, 10*log(1000*$4)/log(10)}' "$runs/$c"/*.vec
+   for height in 20 40 100; do
+       for c in FreeSpace LossyFlatSea; do
+           dir="$runs/$c-$height"
+           ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$dir" \
+               "--*.receiverMobility.initialZ=${height}m" || break 2
+           echo "$c at $height m"
+           awk '$1=="vector" && $3=="MaritimePropagation.receiver" &&
+                $4=="desiredSignalPower:vector" {id=$2}
+                id!="" && $1==id {print $3, $4, 10*log(1000*$4)/log(10)}' "$dir"/*.vec
+       done
    done
 
 The columns are time in seconds, power in watts and power in dBm.
-Check the node name if you find two results for one transmission.
-The transmitter also has a recording for the same quantity.
+Expect two frames at each setting, one second apart. Both traverse
+the same stationary link, so repeated values tell us little about
+how reception would vary as the ship moves.
 
-.. list-table:: One geometry, two predictions
+.. list-table:: Desired power at 162 MHz, with a fixed horizontal separation of 1 km
    :header-rows: 1
 
-   * - Model
-     - Received power
-     - Margin above −50 dBm
-     - Investigate?
+   * - Propagation model
+     - 20 m
+     - 40 m
+     - 100 m
    * - ``FreeSpace``
-     - 21.68 nW
-     - +3.36 dB
-     - No
+     - −46.64 dBm
+     - −46.64 dBm
+     - −46.68 dBm
    * - ``LossyFlatSea``
-     - 6.92 nW
-     - −1.60 dB
-     - Yes
+     - −51.60 dBm
+     - −50.33 dBm
+     - −49.40 dBm
 
-The change in the prediction is nearly 5 dB. Does this matter if the
-screening level is −55 dBm? Both predictions now clear the threshold.
-At −45 dBm both fail. The difference matters most when the decision
-lies between the predictions. Neither value tells us how many frames
-a busy receiver decodes. We would need the timing and power of other
-signals and the receiver's decision rule.
+Read down the 20 m column. A prediction of 21.68 nW becomes 6.92 nW
+when the calculation includes the reflected ray. Only the second
+prediction falls below our screening level. Now read across.
+Raising the antenna hardly affects free-space spreading, but it
+changes how the two waves combine. In the reflection model, doubling
+the mast height still leaves a deficit of 0.33 dB. Only the 100 m
+site clears the threshold, with **0.60 dB to spare**.
+
+Try a −55 dBm screening level. Both models now clear it at all three
+heights. At −45 dBm both fail everywhere. These models disagree about
+power in every case, yet the difference changes our decision only
+when the screening level lies between the predictions. Keep that
+level separate from the receiver sensitivity of −140 dBm in
+``link-budget.ini``. Counting decoded frames here would miss the
+planner's distinction.
 
 Choose the next effect to investigate
 --------------------------------------
@@ -76,32 +94,73 @@ Think of a second experiment that could make your preferred explanation
 fail. For the mast, move the ship behind the headland. A smooth sea
 extends through the land in the reflection calculation. Even perfect
 knowledge of the reflection coefficient cannot supply the missing
-terrain. Compare a :doc:`coastal path profile <horizon>` with the open
-crossing before spending time on the demodulator.
+terrain. In the :doc:`coastal crossing <measured-links>`, compare
+``TrackOpen`` with ``TrackRidge`` to see how to test the effect of
+an obstruction. That experiment supplies its own route and terrain.
+For a decision about this harbour, we would need a profile along
+the actual path and measurements accurate enough to resolve that
+0.60 dB margin.
 
-The same test works below the surface.
+How much detail does a timeout need?
+-------------------------------------
 
-* **Will the acknowledgement arrive before timeout?** Start with a
-  direct acoustic path. At 1,500 m/s a separation of 750 m consumes
-  1 s of round-trip travel alone. A timer of 0.9 s starting at the
-  end of the request already fails, even with instantaneous processing.
-  A 1.1 s timer leaves 100 ms for turnaround and the entire reply.
-  Use :doc:`Chapter 20 <channel-models>` if delayed arrivals could change the result.
-* **Will the relay make progress?** Perfect coordinates let you check
-  the forwarding geometry. To study a relay that loses its position
-  estimate, keep its physical route fixed and change the information
-  available to the routing protocol. Compare the ideal and replay
-  controls in :doc:`Chapter 27 <geographic-routing>`.
-* **Will shore see fresher readings?** Substitute an instantaneous
-  first hop on your timeline. If both versions still wait in the same
-  queue for the same contact, the next useful measurement is the
-  departure time at the gateway.
+Sometimes a simple calculation can rule out a design. Start a timer
+when the last bit of an acoustic request leaves the modem. Stop it
+when the complete reply returns. Assume stationary modems 750 m apart,
+a sound speed of 1,500 m/s and a responder that waits for the entire
+request. Even an instantaneous reply would cost a second of round-trip
+travel, so a 0.9 s timer will always expire.
 
-Write down one omitted effect for each prediction and a condition
-under which it matters. For example, a 150-byte reply at 8 kbit/s
-requires 150 ms before any extra framing. That alone rules out the
-1.1 s timer. You have learned something useful even before selecting
-a more elaborate propagation model.
+Would 1.1 s suffice? We now need the reply length. At 8 kbit/s
+a 150-byte reply takes 150 ms to send. Even before adding a preamble
+or processing time, the earliest possible completion is **1.15 s**.
+For a 1.2 s timer those omitted effects matter. Together they have to
+fit in 50 ms, with room for any additional delay in the channel.
+Compare this bound with the :doc:`route discovery timers <reliability>`
+to see which events a sender can actually time.
+
+Choose a comparison for a missing reading
+-------------------------------------------
+
+Suppose a reading is missing at the destination. Pick one of the explanations
+below and cover the last column. Which measurement would allow you
+to reject the explanation? The rows refer to separate experiments.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 36 39
+
+   * - Suspected cause
+     - What the model needs
+     - Check against a second run
+   * - The beam was too weak.
+     - Keep the planned optical window open and vary attenuation on
+       the :doc:`aligned path <optical>`.
+     - At 0.34 m⁻¹ the source still sends by light. At 0.32 m⁻¹
+       received power clears the threshold and both missing readings return.
+   * - Two senders heard silence.
+     - Give each sender its own view of the channel. Change when B
+       has data ready in :doc:`the listening experiment <carrier-sensing>`.
+     - B sends at 1.4 s in the early run. In the other run B waits
+       until 2.48 s. Compare arrival intervals at the buoy.
+   * - A relay declined to forward.
+     - Keep the radio in place and vary the position the
+       :doc:`forwarding rule <geographic-routing>` sees.
+     - Move the estimated offset from 25 to 25.001 m. Three relay
+       submissions become three rejections after reception.
+   * - The application never received the packet.
+     - Keep both the radio and the destination application in
+       the :doc:`harbour exchange <confirmation>`.
+     - Leave the port unbound. The ship still sees five confirmations
+       while laboratory deliveries fall from five to zero.
+
+For the relay, a successful decode rules out loss on that incoming
+hop. It leaves open why the position was wrong. To investigate that
+question, replace the supplied coordinates with :doc:`live position
+estimates <localization>` and compare them with the true track at
+the same instants. Use the :doc:`learning map
+</tutorials/maritime/doc/learning-map>` to find the corresponding
+interfaces and their limits.
 
 In :doc:`Chapter 46 <controlled-experiments>` we hold the channel model fixed and
 compare two interface configurations. The difficult part will be giving

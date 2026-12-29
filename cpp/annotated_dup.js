@@ -144,6 +144,7 @@ var annotated_dup =
       [ "janus", "namespaceinet_1_1janus.html", [
         [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
         [ "JanusEnvironmentalRequest", "structinet_1_1janus_1_1JanusEnvironmentalRequest.html", "structinet_1_1janus_1_1JanusEnvironmentalRequest" ],
+        [ "JanusContention", "classinet_1_1janus_1_1JanusContention.html", "classinet_1_1janus_1_1JanusContention" ],
         [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
         [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
         [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],
@@ -218,10 +219,21 @@ var annotated_dup =
           [ "AsmSocket", "classinet_1_1vdes_1_1asm___1_1AsmSocket.html", "classinet_1_1vdes_1_1asm___1_1AsmSocket" ]
         ] ],
         [ "sat", "namespaceinet_1_1vdes_1_1sat.html", [
+          [ "anonymous_namespace{VdeSatDownlinkPolicy.cc}", "namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03.html", [
+            [ "ConstantPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1ConstantPolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1ConstantPolicy" ],
+            [ "FeedbackPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy" ],
+            [ "PredictivePolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1PredictivePolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1PredictivePolicy" ]
+          ] ],
           [ "VdeSatBulletin", "structinet_1_1vdes_1_1sat_1_1VdeSatBulletin.html", "structinet_1_1vdes_1_1sat_1_1VdeSatBulletin" ],
           [ "VdeSatSegmentRequest", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest.html", "structinet_1_1vdes_1_1sat_1_1VdeSatSegmentRequest" ],
           [ "VdeSatPendingUplink", "structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink.html", "structinet_1_1vdes_1_1sat_1_1VdeSatPendingUplink" ],
           [ "VdeSatDataSession", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession" ],
+          [ "VdeSatReport", "structinet_1_1vdes_1_1sat_1_1VdeSatReport.html", "structinet_1_1vdes_1_1sat_1_1VdeSatReport" ],
+          [ "VdeSatReportTransport", "classinet_1_1vdes_1_1sat_1_1VdeSatReportTransport.html", "classinet_1_1vdes_1_1sat_1_1VdeSatReportTransport" ],
+          [ "VdeSatReportHistory", "structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory.html", "structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory" ],
+          [ "VdeSatDownlinkContext", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext" ],
+          [ "VdeSatDownlinkDecision", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision" ],
+          [ "VdeSatDownlinkPolicy", "classinet_1_1vdes_1_1sat_1_1VdeSatDownlinkPolicy.html", "classinet_1_1vdes_1_1sat_1_1VdeSatDownlinkPolicy" ],
           [ "VdeSatMac", "classinet_1_1vdes_1_1sat_1_1VdeSatMac.html", "classinet_1_1vdes_1_1sat_1_1VdeSatMac" ],
           [ "VdeSatMessageSerializer", "classinet_1_1vdes_1_1sat_1_1VdeSatMessageSerializer.html", "classinet_1_1vdes_1_1sat_1_1VdeSatMessageSerializer" ],
           [ "VdeSatProtocolDissector", "classinet_1_1vdes_1_1sat_1_1VdeSatProtocolDissector.html", "classinet_1_1vdes_1_1sat_1_1VdeSatProtocolDissector" ],
@@ -231,6 +243,7 @@ var annotated_dup =
           [ "VdeSatSlotMap", "classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap.html", "classinet_1_1vdes_1_1sat_1_1VdeSatSlotMap" ],
           [ "VdesSatelliteTrajectory", "classinet_1_1vdes_1_1sat_1_1VdesSatelliteTrajectory.html", "classinet_1_1vdes_1_1sat_1_1VdesSatelliteTrajectory" ]
         ] ],
+        [ "VdesCandidateSlots", "classinet_1_1vdes_1_1VdesCandidateSlots.html", "classinet_1_1vdes_1_1VdesCandidateSlots" ],
         [ "VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html", "classinet_1_1vdes_1_1VdesSlotClock" ],
         [ "VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", "classinet_1_1vdes_1_1VdesTransmissionCoordinator" ]
       ] ],

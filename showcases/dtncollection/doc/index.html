@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -719,7 +721,190 @@ wired point-to-point links stay connected throughout. The contact
 plan controls when each agent can submit data. Change the bundle
 lifetime and check both stores when the second contact opens.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/contact-windows.svg"><img alt="The short-lived bundle expires just after 16 s, before the second contact." src="../../../_images/contact-windows.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/contact-windows.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" viewBox="0 0 860 394" class="ardora-inline-svg ardora-svg-s1" style="width: 860px;" data-src="../../../_images/contact-windows.svg" data-alt="The short-lived bundle expires just after 16 s, before the second contact." aria-label="The short-lived bundle expires just after 16 s, before the second contact." role="img">
+<title>Bundle lifetime and contacts</title>
+<desc>Compare each lifetime with the opening of the last hop.</desc>
+<defs id="asvg-1-mm-theme-defs">
+<linearGradient id="asvg-1-flt-relay-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8"/>
+    <stop offset="55%" stop-color="#7c9ab5"/>
+    <stop offset="100%" stop-color="#43607a"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-flt-relay-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+<linearGradient id="asvg-1-flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="asvg-1-flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="asvg-1-flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<rect x="1" y="1" width="858" height="392" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Will the bundle survive the wait?</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare each lifetime with the opening of the last hop.</text>
+<rect x="22" y="74" width="816" height="302" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
+<defs>
+<linearGradient id="asvg-1-sea" x2="0" y2="1"><stop stop-color="#def6f6"/><stop offset="1" stop-color="#95c6d9"/></linearGradient></defs>
+
+<rect x="248" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
+<text x="298" y="40" fill="#00776f" text-anchor="middle" font-weight="700" font-size="13">First hop</text>
+<rect x="648" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
+<text x="698" y="40" fill="#00776f" text-anchor="middle" font-weight="700" font-size="13">Last hop</text>
+<path d="M148 56 L148 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="148" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">0 s</text>
+<path d="M248 56 L248 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="248" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">5 s</text>
+<path d="M348 56 L348 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="348" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">10 s</text>
+<path d="M448 56 L448 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="448" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">15 s</text>
+<path d="M548 56 L548 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="548" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">20 s</text>
+<path d="M648 56 L648 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="648" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">25 s</text>
+<path d="M748 56 L748 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="748" y="256" fill="#4b6b82" text-anchor="middle" font-weight="400" font-size="12">30 s</text>
+<text x="122" y="113" fill="#103550" text-anchor="end" font-weight="700" font-size="13">Delivered</text>
+<path d="M168 107 L248 107" stroke="#2856a1" stroke-width="6" stroke-dasharray="none"/>
+<path d="M248 107 L648 107" stroke="#00776f" stroke-width="6" stroke-dasharray="none"/>
+<circle cx="168" cy="107" r="9" fill="#2856a1" stroke="white" stroke-width="2.5"/>
+<circle cx="248" cy="107" r="9" fill="#103550" stroke="white" stroke-width="2.5"/>
+<circle cx="648" cy="107" r="9" fill="#00776f" stroke="white" stroke-width="2.5"/>
+<text x="208" y="90" fill="#2856a1" text-anchor="middle" font-weight="700" font-size="12">Source</text>
+<text x="448.0" y="90" fill="#00776f" text-anchor="middle" font-weight="700" font-size="12">Relay</text>
+<text x="122" y="200" fill="#103550" text-anchor="end" font-weight="700" font-size="13">Expired</text>
+<path d="M168 194 L248 194" stroke="#2856a1" stroke-width="6" stroke-dasharray="none"/>
+<path d="M248 194 L468 194" stroke="#ad501d" stroke-width="6" stroke-dasharray="none"/>
+<circle cx="168" cy="194" r="9" fill="#2856a1" stroke="white" stroke-width="2.5"/>
+<circle cx="248" cy="194" r="9" fill="#103550" stroke="white" stroke-width="2.5"/>
+<circle cx="468" cy="194" r="9" fill="#ad501d" stroke="white" stroke-width="2.5"/>
+<text x="208" y="177" fill="#2856a1" text-anchor="middle" font-weight="700" font-size="12">Source</text>
+<text x="358.0" y="177" fill="#ad501d" text-anchor="middle" font-weight="700" font-size="12">Relay</text>
+<text x="664" y="113" fill="#00776f" text-anchor="start" font-weight="700" font-size="12">Sink</text>
+<text x="486" y="200" fill="#ad501d" text-anchor="start" font-weight="700" font-size="12">16 s</text>
+<use href="#asvg-1-icon-sensor" transform="translate(137 65) scale(0.75)"/>
+<use href="#asvg-1-icon-sensor" transform="translate(137 152) scale(0.75)"/>
+<use href="#asvg-1-icon-relay" transform="translate(383 67) scale(0.6667)"/>
+<use href="#asvg-1-icon-relay" transform="translate(295 154) scale(0.6667)"/>
+<use href="#asvg-1-icon-shore" transform="translate(703 83) scale(0.9583)"/>
+<defs>
+
+<g id="asvg-1-icon-relay">
+<!-- Top wet-mate connector -->
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1"/>
+  <!-- Orange corner bumpers -->
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-1-flt-relay-mi-relay-cap)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Brushed titanium housing -->
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-1-flt-relay-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1"/>
+  <!-- Bidirectional relay arrows -->
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+<g id="asvg-1-icon-sensor">
+<!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
+</g>
+
+<g id="asvg-1-icon-shore">
+<!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-1-flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-1-flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+</defs>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Shading marks the two submission windows. Each trace follows the bundle to
@@ -884,7 +1069,124 @@ separately.</p>
 will expire before the relay can forward it. Which policy can recognize at 5 s
 that the transmission is futile?</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/late.svg"><img alt="The first link opens from 5 to 10 seconds. The second opens at 25 seconds or at 42 seconds, after expiry." src="../../../_images/late.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/late.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" viewBox="0 0 860 349" class="ardora-inline-svg ardora-svg-s2" style="width: 860px;" data-src="../../../_images/late.svg" data-alt="The first link opens from 5 to 10 seconds. The second opens at 25 seconds or at 42 seconds, after expiry." aria-label="The first link opens from 5 to 10 seconds. The second opens at 25 seconds or at 42 seconds, after expiry." role="img">
+<title>Should the source use the first contact?</title>
+<desc>Follow each route to the second hop and check when the bundle expires.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<rect x="1" y="1" width="858" height="347" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Should the source use the first contact?</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Follow each route to the second hop and check when the bundle expires.</text>
+<rect x="22" y="74" width="816" height="257" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 36)">
+<path d="M180.0 78 L180.0 232" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="180.0" y="256" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">0 s</text>
+<path d="M306.22 78 L306.22 232" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="306.22" y="256" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">10 s</text>
+<path d="M432.44 78 L432.44 232" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="432.44" y="256" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">20 s</text>
+<path d="M558.67 78 L558.67 232" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="558.67" y="256" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">30 s</text>
+<path d="M684.89 78 L684.89 232" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="684.89" y="256" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">40 s</text>
+<text x="26" y="118" text-anchor="start" fill="#103550" font-size="12" font-weight="700">On time</text>
+<text x="26" y="203" text-anchor="start" fill="#103550" font-size="12" font-weight="700">Late</text>
+<path d="M180.0 112 L748.0 112" stroke="#c6dce4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="243.11" y="99" width="63.110000000000014" height="26" rx="5" fill="url(#asvg-2-mm-accent-blue)" filter="url(#asvg-2-mm-shadow-sm)" />
+<text x="274.67" y="117" text-anchor="middle" fill="white" font-size="12" font-weight="700">5–10</text>
+<rect x="495.56" y="99" width="63.10999999999996" height="26" rx="5" fill="#00776f" />
+<path d="M180.0 197 L748.0 197" stroke="#c6dce4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="243.11" y="184" width="63.110000000000014" height="26" rx="5" fill="url(#asvg-2-mm-accent-blue)" filter="url(#asvg-2-mm-shadow-sm)" />
+<text x="274.67" y="202" text-anchor="middle" fill="white" font-size="12" font-weight="700">5–10</text>
+<rect x="710.13" y="184" width="25.25" height="26" rx="5" fill="#b34619" />
+<text x="527.11" y="117" text-anchor="middle" fill="white" font-size="12" font-weight="700">25–30</text>
+<text x="722.76" y="174" text-anchor="middle" fill="#b34619" font-size="12" font-weight="700">42–44</text>
+<path d="M697.52 79 L697.52 232" stroke="#b34619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="697.52" y="71" text-anchor="end" fill="#b34619" font-size="12" font-weight="700">Expiry  41.001 s</text>
+<text x="400.89" y="103" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">Relay waits</text>
+<text x="482.93" y="188" text-anchor="middle" fill="#b34619" font-size="12" font-weight="700">No timely second hop</text>
+<use href="#asvg-2-icon-relay" transform="translate(383.5 53.5) scale(0.7292)"/>
+<defs>
+<linearGradient id="asvg-2-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8"/>
+    <stop offset="55%" stop-color="#7c9ab5"/>
+    <stop offset="100%" stop-color="#43607a"/>
+  </linearGradient>
+  <linearGradient id="asvg-2-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+
+<g id="asvg-2-icon-relay">
+  <!-- Top wet-mate connector -->
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1"/>
+  <!-- Orange corner bumpers -->
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-2-mi-relay-cap)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Brushed titanium housing -->
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-2-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1"/>
+  <!-- Bidirectional relay arrows -->
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</defs>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The shaded bars mark submission opportunities; their width represents
@@ -917,7 +1219,67 @@ way to reach shore if the ship loses its planned contact at 25 s.
 All three links use wired PPP. The scenario changes the agents’
 knowledge of contact availability while the physical links stay up.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/withdrawal.svg"><img alt="With both nodes informed, source recovery restores delivery at 35.001752 seconds. With only the sensor informed, the later copy is a duplicate." src="../../../_images/withdrawal.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/withdrawal.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-3-title asvg-3-desc" viewBox="0 0 900 419" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 815px;" data-src="../../../_images/withdrawal.svg" data-alt="With both nodes informed, source recovery restores delivery at 35.001752 seconds. With only the sensor informed, the later copy is a duplicate.">
+<title id="asvg-3-title">Who learns that the relay will miss shore?</title>
+  <desc id="asvg-3-desc">The sensor sends at 5 seconds. With recovery disabled and both nodes informed, neither sends to shore. With recovery enabled, the sensor sends at 35 seconds. If the relay receives no notice, it also sends at 25 seconds. Shore delivers the first arrival and ignores the duplicate.</desc>
+<defs id="asvg-3-mm-theme-defs">
+  <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="900" height="419" fill="url(#asvg-3-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="32" text-anchor="start" style="fill:#0c2d48;font-size:18.2px;font-weight:700;letter-spacing:-0.015em">Who learns that the relay will miss the contact?</text>
+<text x="24" y="57" text-anchor="start" style="fill:#4b6b82;font-size:13.7px">Follow each copy after the notice at 12 s. Check the first delivery at shore.</text>
+<use href="#asvg-3-ardora-shore" x="832.143" y="16.0714" width="42.8571" height="42.8571"/>
+<use href="#asvg-3-ardora-relay" x="781.786" y="16.0714" width="42.8571" height="42.8571"/>
+<use href="#asvg-3-ardora-sensor" x="731.429" y="16.0714" width="42.8571" height="42.8571"/>
+<rect x="22" y="79" width="856" height="322" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-3-mm-shadow)"/>
+<g class="diagram" transform="translate(30 87)">
+<style>.ardora-svg-s3 :where(.diagram) text{ font-size: 15px; fill: #103550 }.ardora-svg-s3 .bold{ font-weight: 650 }.ardora-svg-s3 .head{ font-size: 13px; font-weight: 600; fill: #4b6b82 }.ardora-svg-s3 .ok{ fill: #00776f; font-weight: 650 }.ardora-svg-s3 .miss{ fill: #924313 }.ardora-svg-s3 .light{ fill: #fff; font-weight: 600 }
+  </style>
+
+  <rect x="18" y="17" width="804" height="44" rx="8" fill="url(#asvg-3-mm-accent-blue)"/>
+  <text x="36" y="45" class="light">5 s</text>
+  <text x="86" y="45" class="light">The sensor sends one bundle to the relay and retains a copy.</text>
+  <g class="head">
+    <text class="head" x="30" y="92">Source recovery</text>
+    <text class="head" x="182" y="92">Notice at 12 s</text>
+    <text class="head" x="342" y="92">Relay at 25 s</text>
+    <text class="head" x="480" y="92">Sensor at 35 s</text>
+    <text class="head" x="633" y="92">Shore application</text>
+  </g>
+  <rect x="18" y="105" width="804" height="45" rx="5" fill="#fff"/>
+  <rect x="18" y="154" width="804" height="45" rx="5" fill="#e1f5f2"/>
+  <rect x="18" y="203" width="804" height="45" rx="5" fill="#fff"/>
+  <g transform="translate(0 133)">
+    <text class="bold" x="30">Off</text><text x="182">Both nodes</text>
+    <text x="342">Silent</text><text x="480">Silent</text><text class="miss" x="633">No delivery</text>
+  </g>
+  <g transform="translate(0 182)">
+    <text class="bold" x="30">On</text><text x="182">Both nodes</text>
+    <text x="342">Silent</text><text class="ok" x="480">Sends</text><text class="ok" x="633">35.001752 s</text>
+  </g>
+  <g transform="translate(0 231)">
+    <text class="bold" x="30">On</text><text x="182">Sensor only</text>
+    <text class="ok" x="342">Sends</text><text class="ok" x="480">Sends</text><text class="ok" x="633">25.001752 s</text>
+  </g>
+  <text x="30" y="281">In the last run, shore recognizes the second copy at 35.001752 s and discards it.</text>
+</g>
+<defs id="asvg-3-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-relay" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-relay-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c6d8e8" /><stop offset="55%" stop-color="#7c9ab5" /><stop offset="100%" stop-color="#43607a" /></linearGradient><linearGradient id="asvg-3-mi-relay-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#d97706" /></linearGradient></defs><g id="asvg-3-icon-relay"><rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1" /><rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-3-mi-relay-cap)" stroke="#78350f" stroke-width="1.2" /><rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-3-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1" /><path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-3-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-3-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-3-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-3-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="asvg-3-mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="asvg-3-icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-3-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-3-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">In all three runs the sensor submits the same bundle at 5 s.
@@ -945,7 +1307,7 @@ shortens the lifetime to 30 s. The original bundle expires at
 31.001 s and cannot use the direct link.</p>
 <p>Next, follow <a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">two observations sharing a contact</span></a>.</p>
 <p>The README explains the per-hop accounting:
-<a class="reference download internal" download="" href="../../../_downloads/414563b2ef12f1805e50eb6a1601e716/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
+<a class="reference download internal" download="" href="../../../_downloads/a2ff1c3fa961a7c9b25a9302c7dcd961/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
 </section>
 </section>
 
@@ -1032,7 +1394,7 @@ shortens the lifetime to 30 s. The original bundle expires at
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

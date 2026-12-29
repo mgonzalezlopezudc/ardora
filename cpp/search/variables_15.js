@@ -19,12 +19,13 @@ var searchData=
   ['vessel_16',['vessel',['../structinet_1_1vdes_1_1ter_1_1VdeTerAssignment.html#afc2a40acbc170b8c0096e74db5c5cc72',1,'inet::vdes::ter::VdeTerAssignment']]],
   ['vesselclass_17',['vesselClass',['../structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html#aed2651dfdcc76cb6cff30ca7c255a93b',1,'inet::ais::AisVesselTracker::Vessel']]],
   ['vessels_18',['vessels',['../classinet_1_1ais_1_1AisVesselTracker.html#a26ed5e0384ed4053d7eace0b60e1b6c4',1,'inet::ais::AisVesselTracker::vessels'],['../classinet_1_1MaritimeCoSimulationCoordinator.html#acaedac81702ef0d225affe4b7b86e9de',1,'inet::MaritimeCoSimulationCoordinator::vessels']]],
-  ['visits_19',['visits',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Task.html#a27ddb54104a5422cb84826bd39f83bda',1,'inet::anonymous_namespace{CoastalStudy.cc}::Task::visits'],['../structobvi_1_1Budget.html#ad5dff223d11da3170ea79e4202e34770',1,'obvi::Budget::visits']]],
-  ['votephase_20',['votePhase',['../classinet_1_1CooperativeFleetFormationApp.html#a406daa362fe9233cc0021a82440e7bd3',1,'inet::CooperativeFleetFormationApp']]],
-  ['votereceivedsignal_21',['voteReceivedSignal',['../classinet_1_1CooperativeFleetFormationApp.html#a2304b171e4d391ccfbfa985bba48bd28',1,'inet::CooperativeFleetFormationApp']]],
-  ['votes_22',['votes',['../classinet_1_1CooperativeFleetFormationApp.html#a7c9e5069aea02c04bc659d4349a53bd8',1,'inet::CooperativeFleetFormationApp']]],
-  ['votesentsignal_23',['voteSentSignal',['../classinet_1_1CooperativeFleetFormationApp.html#af3b5a4a8d9db7185af77ff9b81597ee1',1,'inet::CooperativeFleetFormationApp']]],
-  ['votetimer_24',['voteTimer',['../classinet_1_1CooperativeFleetFormationApp.html#a7a6251cbe31a6dd88c24e6fab1fb26e2',1,'inet::CooperativeFleetFormationApp']]],
-  ['vx_25',['vx',['../structobv_1_1Link.html#a536ebfdde5754d656dee379b6b7a6b94',1,'obv::Link::vx'],['../structobv_1_1Vehicle.html#ac0b7fbf90a193f2b1bf9ef1b73b4d678',1,'obv::Vehicle::vx']]],
-  ['vy_26',['vy',['../structobv_1_1Link.html#a8ae4d83b575e230af426410d5a3f0282',1,'obv::Link::vy'],['../structobv_1_1Vehicle.html#a3a295b2d46f92929d7ee23a649dc2363',1,'obv::Vehicle::vy']]]
+  ['veto_19',['veto',['../structinet_1_1vdes_1_1sat_1_1VdeSatReportHistory.html#a20493fab88e0e5bb367cc249b1141389',1,'inet::vdes::sat::VdeSatReportHistory']]],
+  ['visits_20',['visits',['../structinet_1_1anonymous__namespace_02CoastalStudy_8cc_03_1_1Task.html#a27ddb54104a5422cb84826bd39f83bda',1,'inet::anonymous_namespace{CoastalStudy.cc}::Task::visits'],['../structobvi_1_1Budget.html#ad5dff223d11da3170ea79e4202e34770',1,'obvi::Budget::visits']]],
+  ['votephase_21',['votePhase',['../classinet_1_1CooperativeFleetFormationApp.html#a406daa362fe9233cc0021a82440e7bd3',1,'inet::CooperativeFleetFormationApp']]],
+  ['votereceivedsignal_22',['voteReceivedSignal',['../classinet_1_1CooperativeFleetFormationApp.html#a2304b171e4d391ccfbfa985bba48bd28',1,'inet::CooperativeFleetFormationApp']]],
+  ['votes_23',['votes',['../classinet_1_1CooperativeFleetFormationApp.html#a7c9e5069aea02c04bc659d4349a53bd8',1,'inet::CooperativeFleetFormationApp']]],
+  ['votesentsignal_24',['voteSentSignal',['../classinet_1_1CooperativeFleetFormationApp.html#af3b5a4a8d9db7185af77ff9b81597ee1',1,'inet::CooperativeFleetFormationApp']]],
+  ['votetimer_25',['voteTimer',['../classinet_1_1CooperativeFleetFormationApp.html#a7a6251cbe31a6dd88c24e6fab1fb26e2',1,'inet::CooperativeFleetFormationApp']]],
+  ['vx_26',['vx',['../structobv_1_1Link.html#a536ebfdde5754d656dee379b6b7a6b94',1,'obv::Link::vx'],['../structobv_1_1Vehicle.html#ac0b7fbf90a193f2b1bf9ef1b73b4d678',1,'obv::Vehicle::vx']]],
+  ['vy_27',['vy',['../structobv_1_1Link.html#a8ae4d83b575e230af426410d5a3f0282',1,'obv::Link::vy'],['../structobv_1_1Vehicle.html#a3a295b2d46f92929d7ee23a649dc2363',1,'obv::Vehicle::vy']]]
 ];

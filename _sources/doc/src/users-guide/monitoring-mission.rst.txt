@@ -57,27 +57,32 @@ still change the order in the queue. Check each sample at shore.
 Collect the evidence
 --------------------
 
-Start at the repository root with the release build. Keep the runs
-separate. The first command inside the loop runs the mission. The
-next two read the shore count and convert mean power in watts to
-energy in joules. The last prints sampling time, receipt time and
-delay in seconds for each reading.
+Start at the repository root with the release build. Use the same
+shell for the experiments below. The function takes a configuration,
+a label for the results directory and any settings you want to change.
+It prints the buoy's admissions, the shore count and each node's
+radio energy in joules, followed by sampling time, receipt time and
+delay in seconds. Keep all nine decimal places for the deadline test.
 
 .. code-block:: bash
 
    source ./setenv
    cd showcases/maritimecapstone
    runs=$(mktemp -d)
-   for c in AcousticOnlyDtnPass HybridDtnPass; do
-       echo "$c"
-       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs/$c" || break
-       grep 'shore.app\[1\] unique ' "$runs/$c"/*.sca
+   run_monitoring_mission() {
+       local config=$1 dir="$runs/$1-$2"
+       shift 2
+       echo "$dir"
+       ardora --release -u Cmdenv -c "$config" -r 0 --result-dir="$dir" "$@" || return 1
+       grep -E 'buoy.app\[0\] dtnAdmitted |shore.app\[1\] unique ' "$dir"/*.sca
        awk '$1=="scalar" && $3=="powerConsumption:timeavg" &&
-            $2 ~ /energyStorage$/ {print $2,34*$4}' "$runs/$c"/*.sca
+            $2 ~ /energyStorage$/ {print $2,34*$4,"J"}' "$dir"/*.sca
        awk '$1=="vector" && $3=="MaritimeCapstoneNetwork.shore.app[1]" &&
             $4=="observationDelay:vector" {id=$2}
-            id!="" && $1==id {print $3-$4,$3,$4}' "$runs/$c"/*.vec
-   done
+            id!="" && $1==id {printf "%.9f %.9f %.9f\n",$3-$4,$3,$4}' "$dir"/*.vec
+   }
+   run_monitoring_mission AcousticOnlyDtnPass baseline
+   run_monitoring_mission HybridDtnPass baseline
 
 The vector uses event number, time and value after the vector ID.
 Subtract delay from receipt time to recover sampling time. Match
@@ -180,12 +185,8 @@ draw for both busy and idle time. Save these results separately.
 .. code-block:: bash
 
    for c in AcousticOnlyDtnPass HybridDtnPass; do
-       echo "$c"
-       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs/$c-matched" \
+       run_monitoring_mission "$c" matched \
            '--*.buoy.wlan[0].radio.energyConsumer.receiverBusyPowerConsumption=50mW' || break
-       awk '$1=="scalar" && $3=="powerConsumption:timeavg" &&
-            $2 ~ /energyStorage$/ {print $2,34*$4,"J"}' "$runs/$c-matched"/*.sca
-       grep 'shore.app\[1\] unique ' "$runs/$c-matched"/*.sca
    done
 
 The hybrid buoy now uses **5.28 J**, close to the acoustic control's
@@ -198,12 +199,79 @@ instrument's energy target. Both deliver four readings per source.
 The time saved underwater becomes extra waiting at the buoy, so
 neither display gains a second of freshness.
 
-Now raise the fixed display requirement to 3 s. Both designs fail.
-With the last fixed sample expiring at 23 s, it must reach shore by
-20 s to provide those three seconds on its own. Advancing the contact
-by exactly one second would still leave the small transport delay.
-Test an earlier opportunity or a different queue order and recheck
-the vehicle's display. Moving one reading forward can move another back.
+How early must the contact open?
+---------------------------------
+
+Raise the fixed display requirement to 3 s. Both designs now fail.
+To earn three seconds on its own, the 13 s sample must arrive by
+20 s. It is seventh in line, so six half-second gaps separate its
+departure from the first. Would opening the contact at 17 s work?
+Check the 9 s sample too. It reaches the age limit at 19 s.
+
+Change only the opening time in the buoy's contact with peer 0.
+The closing time stays at 28 s. This is a change to the schedule
+of the bundle adapter, ``buoy.app[1]``. The gateway in ``buoy.app[0]``
+can already hand records to local storage throughout the trial.
+
+.. code-block:: bash
+
+   for opening in 17 16.75; do
+       run_monitoring_mission HybridDtnPass "open-$opening" \
+           "--*.buoy.app[1].contacts=\"0 $opening 28.0\"" || break
+   done
+
+With a 17 s opening the two fixed readings arrive at **19.000011810 s** and
+**20.000011810 s**. The first is already too old. The second earns
+2.999988190 s. Rounding to milliseconds before comparing with the
+target would turn a failure into a pass.
+
+With a 16.75 s opening both readings contribute. The display is fresh from
+18.750011810 to 19 s, then from 19.750011810 to 23 s. That gives
+almost **3.50 s** in total. Check the vehicle separately. Its last
+two useful intervals overlap, so the display stays fresh from
+19.250011730 to 26 s, almost **6.75 s**. All eight readings reach
+shore and the fixed sensor still uses 7.01 J. The new schedule
+meets the stronger requirement if the earlier contact is available.
+
+Can losing readings improve freshness?
+---------------------------------------
+
+Return to the original 18 s opening. Suppose the water becomes
+less transparent while the sensor still expects light to be the
+cheaper way to send. The 10 m optical path has the same beam,
+aperture and threshold as the :doc:`calculation in Chapter 18
+<optical>`. Predict which samples survive at each extinction
+coefficient, then cross out the missing entries in the queue
+before assigning the remaining departure times.
+
+.. code-block:: bash
+
+   for c in AcousticOnlyDtnPass HybridDtnPass; do
+       for k in 0.32 0.34; do
+           run_monitoring_mission "$c" "water-$k" \
+               "--*.opticalMedium.pathLoss.extinctionCoefficient=${k}per_m" || break 2
+       done
+   done
+
+The acoustic control delivers all eight readings at both settings.
+With the hybrid policy at 0.32 m⁻¹, the buoy also admits eight
+bundles. At 0.34 m⁻¹ it admits only five. Shore receives all five,
+so look upstream of storage for the loss. Match the missing times
+of 1, 5 and 9 s to the fixed sensor's optical transmissions.
+The :doc:`selector <selection>` uses the configured estimates and
+still chooses light. It receives no feedback to retry by sound.
+
+The 13 s reading now moves from seventh to **fourth** in line.
+It reaches shore just after 19.5 s, giving almost **3.50 s** of
+fresh display time. The sensor still spends 7.01 J, but that
+expenditure now buys just one fixed reading. The previous experiment
+gave almost the same fresh time and delivered all four. Which
+would you choose if the laboratory also needs the temperature history?
+
+In the more turbid water neither design meets the original brief.
+The hybrid design fails coverage, while sound alone exceeds the
+energy budget. An earlier shore contact cannot recover readings
+the buoy never received.
 
 Defend the recommendation
 --------------------------

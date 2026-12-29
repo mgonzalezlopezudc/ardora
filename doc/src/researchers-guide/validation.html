@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -729,7 +731,177 @@ at sea.</p>
 <section id="running-the-ardora-validation-suite">
 <h2>Running the ARDORA validation suite<a class="headerlink" href="#running-the-ardora-validation-suite" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/validation-scenarios.svg"><img alt="Left panel shows three stochastic PER links of 10,000 eligible attempts checked against binomial bounds. Right panel shows FreeSpace, LossyFlatSea two-ray reflection, and SphericalEarth diffraction geometries." src="../../../_images/validation-scenarios.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/validation-scenarios.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 338" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/validation-scenarios.svg" data-alt="Left panel shows three stochastic PER links of 10,000 eligible attempts checked against binomial bounds. Right panel shows FreeSpace, LossyFlatSea two-ray reflection, and SphericalEarth diffraction geometries." aria-label="Left panel shows three stochastic PER links of 10,000 eligible attempts checked against binomial bounds. Right panel shows FreeSpace, LossyFlatSea two-ray reflection, and SphericalEarth diffraction geometries." role="img">
+<title>Six Reference Qualification Scenarios (make validation)</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-1-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-1-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-1-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-1-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="336.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Six Reference Qualification Scenarios (make validation)</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Each check qualifies a distinct physical-layer equation or sampler against an independent analytical reference.</text>
+
+<!-- Left: 3 Stochastic PER checks -->
+<rect x="22" y="72" width="388" height="250" rx="10" fill="#ffffff" stroke="#6b46c1" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="22" y="72" width="388" height="28" rx="10" fill="#f3eefc"/>
+<rect x="22" y="88" width="388" height="12" fill="#f3eefc"/>
+<text x="38" y="91" fill="#5d3f8f" font-size="12" font-weight="700">A. Three Stochastic PER Reference Checks</text>
+
+<rect x="36" y="110" width="360" height="86" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(84,152) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<line x1="104" y1="152" x2="210" y2="152" stroke="#6b46c1" stroke-width="2.2" marker-end="url(#asvg-1-arr-purple)"/>
+<text x="157" y="142" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">10,000 eligible</text>
+<text x="157" y="168" fill="#4b6b82" font-size="9.5" text-anchor="middle">attempts (seed 42)</text>
+<rect x="216" y="124" width="166" height="56" rx="7" fill="#ffffff" stroke="#6b46c1"/>
+<text x="299" y="143" fill="#103550" font-size="11" font-weight="700" text-anchor="middle">receiver.receiver</text>
+<text x="299" y="159" fill="#4b6b82" font-size="10" text-anchor="middle">0 out-of-table queries</text>
+<text x="299" y="173" fill="#00776f" font-size="9.5" font-weight="600" text-anchor="middle">Two-sided α = 0.01 bounds</text>
+
+<!-- Three target pills -->
+<rect x="36" y="210" width="112" height="50" rx="7" fill="#e1f5f2" stroke="#0d9488"/>
+<text x="92" y="229" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">PER = 0.1</text>
+<text x="92" y="246" fill="#103550" font-size="10" text-anchor="middle">1,022 / 10,000</text>
+
+<rect x="160" y="210" width="112" height="50" rx="7" fill="#e8f2fb" stroke="#2856a1"/>
+<text x="216" y="229" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">PER = 0.5</text>
+<text x="216" y="246" fill="#103550" font-size="10" text-anchor="middle">5,011 / 10,000</text>
+
+<rect x="284" y="210" width="112" height="50" rx="7" fill="#fff7ea" stroke="#d98218"/>
+<text x="340" y="229" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">PER = 0.9</text>
+<text x="340" y="246" fill="#103550" font-size="10" text-anchor="middle">8,994 / 10,000</text>
+
+<text x="216" y="286" fill="#4b6b82" font-size="10.5" text-anchor="middle">Verifies RNG table sampling (sub-sensitivity drops excluded)</text>
+<text x="216" y="304" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">SyntheticPer01 · SyntheticPer05 · SyntheticPer09</text>
+
+<!-- Right: 3 Over-Water RF Propagation Budgets -->
+<rect x="430" y="72" width="388" height="250" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="430" y="72" width="388" height="28" rx="10" fill="#e1f5f2"/>
+<rect x="430" y="88" width="388" height="12" fill="#e1f5f2"/>
+<text x="446" y="91" fill="#00776f" font-size="12" font-weight="700">B. Three Over-Water RF Link-Budget Checks</text>
+
+<!-- Row 1: FreeSpace -->
+<rect x="444" y="110" width="360" height="50" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,136) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<line x1="494" y1="136" x2="626" y2="136" stroke="#2856a1" stroke-width="2" marker-end="url(#asvg-1-arr-blue)"/>
+<g transform="translate(646,134) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="128" fill="#204a91" font-size="10" font-weight="700" text-anchor="middle">FreeSpace (direct LOS)</text>
+<text x="734" y="132" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−46.639 dBm</text>
+<text x="734" y="147" fill="#4b6b82" font-size="9.5" text-anchor="middle">±0.0005 dB tol</text>
+
+<!-- Row 2: LossyFlatSea -->
+<rect x="444" y="168" width="360" height="50" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,192) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<line x1="494" y1="190" x2="626" y2="190" stroke="#0d9488" stroke-width="1.8" marker-end="url(#asvg-1-arr-teal)"/>
+<polyline points="494,195 560,210 626,195" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 2"/>
+<g transform="translate(646,190) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="183" fill="#00776f" font-size="10" font-weight="700" text-anchor="middle">LossyFlatSea (2-ray)</text>
+<text x="734" y="190" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−51.598 dBm</text>
+<text x="734" y="205" fill="#4b6b82" font-size="9.5" text-anchor="middle">Sea reflection</text>
+
+<!-- Row 3: SphericalEarth -->
+<rect x="444" y="226" width="360" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,258) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<path d="M490,270 Q560,254 632,270" fill="none" stroke="#0284c7" stroke-width="2"/>
+<path d="M494,256 Q560,242 626,256" fill="none" stroke="#d98218" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#asvg-1-arr-amber)"/>
+<g transform="translate(646,256) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="239" fill="#ad501d" font-size="10" font-weight="700" text-anchor="middle">SphericalEarth (diffraction)</text>
+<text x="734" y="248" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−119.660 dBm</text>
+<text x="734" y="263" fill="#4b6b82" font-size="9.5" text-anchor="middle">WGS84 horizon</text>
+
+<text x="624" y="304" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Run all 6 checks with: make validation</text>
+
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The six qualification scenarios executed by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">validation</span></code>: stochastic
@@ -782,7 +954,41 @@ radio also exposes them. Require <strong>10,000 attempts</strong> and <strong>ze
 out-of-table queries</strong>. A signal rejected before the attempt
 increments neither attempts nor PER failures.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/sampling-bounds.svg"><img alt="The observed 1,022 failures and expected 1,000 lie inside the test bounds of 913 to 1,089 failures." src="../../../_images/sampling-bounds.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/sampling-bounds.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-2-title" viewBox="0 0 820 369" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 711px;" data-src="../../../_images/sampling-bounds.svg" data-alt="The observed 1,022 failures and expected 1,000 lie inside the test bounds of 913 to 1,089 failures.">
+<title id="asvg-2-title">Repeated sampling with one fixed error probability</title>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="369" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">How many failures would you expect?</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">The shaded interval marks the counts accepted by the test.</text>
+<rect x="22" y="72" width="776" height="279" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <text x="374" y="49" text-anchor="end" font-size="15" fill="#103550" font-weight="bold">Expected</text>
+    <text x="450" y="49" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Observed</text>
+    <path d="M54 143 L710 143" stroke="#4b6b82" stroke-width="2"/>
+    <rect x="144" y="112" width="481" height="31" rx="0" fill="#e1f5f2"/>
+    <path d="M144 103 L144 152" stroke="#00776f" stroke-width="3"/>
+    <text x="144" y="178" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">913</text>
+    <path d="M625 103 L625 152" stroke="#00776f" stroke-width="3"/>
+    <text x="625" y="178" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">1,089</text>
+    <path d="M382 85 L382 152" stroke="#2856a1" stroke-width="3"/>
+    <path d="M442 85 L442 152" stroke="#2856a1" stroke-width="3"/>
+    <text x="374" y="79" text-anchor="end" font-size="15" fill="#2856a1" font-weight="bold">1,000</text>
+    <text x="450" y="79" text-anchor="start" font-size="15" fill="#2856a1" font-weight="bold">1,022</text>
+    <text x="380" y="211" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">Accepted failure counts for 10,000 attempts</text>
+    <text x="380" y="240" text-anchor="middle" font-size="15" fill="#4b6b82">SyntheticPer01   /   seed set 42</text>
+  </g>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read the first row as a test of the failure count in a new run. The bounds
@@ -844,7 +1050,216 @@ python3<span class="w"> </span>tests/maritime/research.py<span class="w"> </span
 </pre></div>
 </div>
 <figure class="align-center" id="id5">
-<a class="reference internal image-reference" href="../../../_images/validation-grid.svg"><img alt="Twelve-cell sensitivity matrix across three ranges, two sound speeds, and two thresholds, alongside a bar chart showing constant 188.8 ms frame overhead plus slant-range travel time." src="../../../_images/validation-grid.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/validation-grid.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 390" role="img" aria-labelledby="asvg-3-title asvg-3-desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 840px;" data-src="../../../_images/validation-grid.svg" data-alt="Twelve-cell sensitivity matrix across three ranges, two sound speeds, and two thresholds, alongside a bar chart showing constant 188.8 ms frame overhead plus slant-range travel time.">
+  <title id="asvg-3-title">Acoustic sensitivity grid and travel-time decomposition</title>
+  <desc id="asvg-3-desc">Left panel shows the 12-cell sensitivity grid across three horizontal ranges (20, 1000, 3000 m), two sound speeds (1450 and 1550 m/s), and two sensitivity thresholds (-130 and -80 dBm). The two 3000 m cells at -80 dBm deliver zero packets and leave delay undefined. Right panel shows how subtracting slant-range travel time leaves a constant serialization and processing offset across all six full-delivery controls.</desc>
+  <defs id="asvg-3-mm-theme-defs">
+    <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="asvg-3-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+    <filter id="asvg-3-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+    </filter>
+      <filter id="asvg-3-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#051c2e" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.75" y="0.75" width="838.5" height="388.5" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Qualifying delay and cutoff across the 12-cell sensitivity grid</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">3 horizontal ranges × 2 sound speeds × 2 sensitivity thresholds (15 m vertical depth)</text>
+
+  <!-- Left Card: 12-cell matrix -->
+  <rect x="22" y="74" width="446" height="294" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <text x="40" y="100" fill="#0c2d48" font-size="15.5" font-weight="700">A. 12-cell delivery outcome matrix</text>
+
+  <!-- Column group headers -->
+  <rect x="132" y="112" width="154" height="26" rx="5" fill="url(#asvg-3-mm-accent-teal)" />
+  <text x="209" y="130" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">−130 dBm (sensitive)</text>
+  <rect x="296" y="112" width="154" height="26" rx="5" fill="url(#asvg-3-mm-accent-amber)" />
+  <text x="373" y="130" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">−80 dBm (cutoff test)</text>
+
+  <!-- Sub-headers: sound speeds -->
+  <text x="170" y="155" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">1450 m/s</text>
+  <text x="248" y="155" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">1550 m/s</text>
+  <text x="334" y="155" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">1450 m/s</text>
+  <text x="412" y="155" fill="#4b6b82" font-size="12" font-weight="700" text-anchor="middle">1550 m/s</text>
+
+  <!-- Row 1: 20 m -->
+  <text x="122" y="187" fill="#103550" font-size="13" font-weight="700" text-anchor="end">20 m</text>
+  <text x="122" y="202" fill="#4b6b82" font-size="11" text-anchor="end">(slant 25.0 m)</text>
+  <rect x="134" y="166" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="170" y="185" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="170" y="201" fill="#103550" font-size="11" text-anchor="middle">206.0 ms</text>
+  <rect x="212" y="166" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="248" y="185" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="248" y="201" fill="#103550" font-size="11" text-anchor="middle">204.9 ms</text>
+  <rect x="298" y="166" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="334" y="185" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="334" y="201" fill="#103550" font-size="11" text-anchor="middle">206.0 ms</text>
+  <rect x="376" y="166" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="412" y="185" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="412" y="201" fill="#103550" font-size="11" text-anchor="middle">204.9 ms</text>
+
+  <!-- Row 2: 1,000 m -->
+  <text x="122" y="241" fill="#103550" font-size="13" font-weight="700" text-anchor="end">1,000 m</text>
+  <text x="122" y="256" fill="#4b6b82" font-size="11" text-anchor="end">(slant 1000.1 m)</text>
+  <rect x="134" y="220" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="170" y="239" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="170" y="255" fill="#103550" font-size="11" text-anchor="middle">878.5 ms</text>
+  <rect x="212" y="220" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="248" y="239" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="248" y="255" fill="#103550" font-size="11" text-anchor="middle">834.0 ms</text>
+  <rect x="298" y="220" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="334" y="239" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="334" y="255" fill="#103550" font-size="11" text-anchor="middle">878.5 ms</text>
+  <rect x="376" y="220" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="412" y="239" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="412" y="255" fill="#103550" font-size="11" text-anchor="middle">834.0 ms</text>
+
+  <!-- Row 3: 3,000 m -->
+  <text x="122" y="295" fill="#103550" font-size="13" font-weight="700" text-anchor="end">3,000 m</text>
+  <text x="122" y="310" fill="#4b6b82" font-size="11" text-anchor="end">(slant 3000.0 m)</text>
+  <rect x="134" y="274" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="170" y="293" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="170" y="309" fill="#103550" font-size="11" text-anchor="middle">2.258 s</text>
+  <rect x="212" y="274" width="72" height="44" rx="6" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="248" y="293" fill="#076e66" font-size="13" font-weight="700" text-anchor="middle">3 / 3</text>
+  <text x="248" y="309" fill="#103550" font-size="11" text-anchor="middle">2.124 s</text>
+  <rect x="298" y="274" width="72" height="44" rx="6" fill="#fdf1ed" stroke="#c84b31" stroke-width="1.4" stroke-dasharray="4 3" />
+  <text x="334" y="293" fill="#b3361c" font-size="13" font-weight="700" text-anchor="middle">0 / 3</text>
+  <text x="334" y="309" fill="#b3361c" font-size="11" font-weight="600" text-anchor="middle">Undefined</text>
+  <rect x="376" y="274" width="72" height="44" rx="6" fill="#fdf1ed" stroke="#c84b31" stroke-width="1.4" stroke-dasharray="4 3" />
+  <text x="412" y="293" fill="#b3361c" font-size="13" font-weight="700" text-anchor="middle">0 / 3</text>
+  <text x="412" y="309" fill="#b3361c" font-size="11" font-weight="600" text-anchor="middle">Undefined</text>
+
+  <!-- Legend bottom of left card -->
+  <rect x="40" y="334" width="14" height="14" rx="3" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2" />
+  <text x="60" y="345" fill="#103550" font-size="12">Full delivery (3/3)</text>
+  <rect x="195" y="334" width="14" height="14" rx="3" fill="#fdf1ed" stroke="#c84b31" stroke-width="1.2" stroke-dasharray="3 2" />
+  <text x="215" y="345" fill="#103550" font-size="12">Below threshold — keep delay undefined</text>
+
+  <!-- Right Card: Delay Decomposition -->
+  <rect x="484" y="74" width="334" height="294" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+  <text x="502" y="100" fill="#0c2d48" font-size="15.5" font-weight="700">B. Isolating constant frame overhead</text>
+  <text x="502" y="120" fill="#4b6b82" font-size="12">Total delay = (slant range / c) + fixed overhead</text>
+
+  <!-- Bar chart: 3 ranges at 1550 m/s (-130 dBm) -->
+  <!-- Scale: max 2.3 s = 230 px -> 100 px per second -->
+  <!-- Fixed overhead: 0.1888 s = 19 px (make visually clear: 36 px fixed + scaled prop) -->
+  <!-- Actually let's use exact proportional scale: 0..2.3 s across 236 px => 102.6 px/s -->
+  <g transform="translate(502, 138)">
+    <!-- Row 1: 20 m (0.016 s prop + 0.189 s fixed = 0.205 s) -->
+    <text x="0" y="15" fill="#103550" font-size="12.5" font-weight="700">20 m  (1550 m/s)</text>
+    <rect x="0" y="22" width="19.5" height="22" rx="3" fill="url(#asvg-3-mm-accent-blue)" />
+    <rect x="20.5" y="22" width="3" height="22" rx="1.5" fill="url(#asvg-3-mm-accent-teal)" />
+    <text x="32" y="37" fill="#103550" font-size="11.5" font-weight="600">188.8 ms + 16.1 ms = 204.9 ms</text>
+
+    <!-- Row 2: 1000 m (0.645 s prop + 0.189 s fixed = 0.834 s) -->
+    <text x="0" y="72" fill="#103550" font-size="12.5" font-weight="700">1,000 m  (1550 m/s)</text>
+    <rect x="0" y="79" width="19.5" height="22" rx="3" fill="url(#asvg-3-mm-accent-blue)" />
+    <rect x="20.5" y="79" width="66.2" height="22" rx="3" fill="url(#asvg-3-mm-accent-teal)" />
+    <text x="95" y="94" fill="#103550" font-size="11.5" font-weight="600">188.8 ms + 645.2 ms</text>
+
+    <!-- Row 3: 3000 m (1.935 s prop + 0.189 s fixed = 2.124 s) -->
+    <text x="0" y="129" fill="#103550" font-size="12.5" font-weight="700">3,000 m  (1550 m/s)</text>
+    <rect x="0" y="136" width="19.5" height="22" rx="3" fill="url(#asvg-3-mm-accent-blue)" />
+    <rect x="20.5" y="136" width="198.5" height="22" rx="3" fill="url(#asvg-3-mm-accent-teal)" />
+    <text x="226" y="151" fill="#103550" font-size="11.5" font-weight="600">2.124 s</text>
+
+    <!-- Vertical alignment dashed line on fixed overhead -->
+    <path d="M19.5 20 L19.5 166" stroke="#204a91" stroke-width="1.5" stroke-dasharray="3 3" />
+
+    <!-- Legend & Invariant box -->
+    <rect x="0" y="176" width="12" height="12" rx="2.5" fill="url(#asvg-3-mm-accent-blue)" />
+    <text x="18" y="186" fill="#103550" font-size="11.5">Fixed overhead (~188.8 ms)</text>
+    <rect x="172" y="176" width="12" height="12" rx="2.5" fill="url(#asvg-3-mm-accent-teal)" />
+    <text x="190" y="186" fill="#103550" font-size="11.5">Travel (d / c)</text>
+
+    <rect x="0" y="198" width="298" height="24" rx="6" fill="#eef5fc" stroke="#b9d2ea" stroke-width="1" />
+    <text x="149" y="214" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Check: delay_offset_span_s ≤ 10 ns across all 6 controls</text>
+  </g>
+
+  <!-- ARDORA_ICONS_START -->
+<g filter="url(#asvg-3-mm-icon-shadow)">
+    <use href="#asvg-3-icon-sensor" transform="translate(694 14) scale(0.92)" />
+    <path d="M744 38 L762 38" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="3 2" />
+    <polygon points="766,38 759,34 759,42" fill="#0d9488" />
+    <use href="#asvg-3-icon-buoy" transform="translate(770 14) scale(0.92)" />
+  </g>
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="asvg-3-flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="asvg-3-flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="asvg-3-flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-3-flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<g id="asvg-3-icon-sensor">
+  <!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-3-flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-3-flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
+</g>
+<g id="asvg-3-icon-buoy">
+  <!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-3-flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Left: delivery counts and mean delays across all 12 cells (two 3,000 m cells
@@ -957,7 +1372,7 @@ repeat it.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

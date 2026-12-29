@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -777,7 +779,277 @@ TDMA (FATDMA), a base station can advertise the allocation in a
 Message 20. Stations that decode it can plan around the block.</p></li>
 </ul>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><img alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." src="../../../_images/ais-tdma-slots.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 448" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../_images/ais-tdma-slots.svg" data-alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." aria-label="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." role="img">
+<title>AIS 1-Minute TDMA Frame and Access Schemes</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs><defs>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-1-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-1-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d4c9e" />
+  </marker>
+  <marker id="asvg-1-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#103550" />
+  </marker>
+</defs>
+<rect x="0" y="0" width="840" height="448" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="38" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">AIS 1-Minute TDMA Frame and Access Schemes</text>
+
+<text x="24" y="62" fill="#4b6b82" font-size="12.5">Each 25 kHz channel has 2,250 slots per UTC minute (26.67 ms or 256 bits per slot).</text>
+<rect x="24" y="78" width="792" height="48" rx="8" fill="#ffffff" stroke="#cbdce6" stroke-width="1.2" />
+<text x="38" y="107" fill="#103550" font-size="12.5" font-weight="700">UTC Minute</text>
+<rect x="148" y="89" width="650" height="26" rx="5" fill="#dcebf3" stroke="#2856a1" stroke-width="1.2" />
+<line x1="184.1" y1="89" x2="184.1" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="220.2" y1="89" x2="220.2" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="256.3" y1="89" x2="256.3" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="292.4" y1="89" x2="292.4" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="328.6" y1="89" x2="328.6" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="364.7" y1="89" x2="364.7" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="400.8" y1="89" x2="400.8" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="436.9" y1="89" x2="436.9" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="473.0" y1="89" x2="473.0" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="509.1" y1="89" x2="509.1" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="545.2" y1="89" x2="545.2" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="581.3" y1="89" x2="581.3" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="617.4" y1="89" x2="617.4" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="653.6" y1="89" x2="653.6" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="689.7" y1="89" x2="689.7" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="725.8" y1="89" x2="725.8" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<line x1="761.9" y1="89" x2="761.9" y2="115" stroke="#b6d0df" stroke-width="1" stroke-linecap="round" />
+<text x="158" y="107" fill="#103550" font-size="12.5" font-weight="700">Slot 0</text>
+<text x="473.0" y="107" fill="#2856a1" font-size="12.5" font-weight="700" text-anchor="middle">2,250 slots = 60.0 s (26.67 ms each)</text>
+<text x="788" y="107" fill="#103550" font-size="12.5" font-weight="700" text-anchor="end">Slot 2249</text>
+<rect x="24" y="140" width="792" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="140" width="9" height="62" rx="3" fill="url(#asvg-1-mm-accent-blue)" />
+<text x="44" y="165" fill="#2856a1" font-size="14" font-weight="700">SOTDMA</text>
+<text x="44" y="186" fill="#4b6b82" font-size="12.5">A / B-SO</text>
+<rect x="186.0" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="262.8" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="301.1" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="339.5" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="377.9" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="416.2" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="454.6" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="493.0" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="531.4" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="569.8" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="608.1" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="646.5" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="684.9" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="723.2" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="761.6" y="148" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="148" width="74.2" height="24" rx="4" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="261.5" y="165" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Rpt</text>
+<rect x="454.6" y="148" width="74.2" height="24" rx="4" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="491.8" y="165" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Rpt</text>
+<rect x="684.9" y="148" width="74.2" height="24" rx="4" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="722.0" y="165" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Rpt</text>
+<text x="186" y="192" fill="#103550" font-size="12.5">Periodic reports reserve future slots after 60 s initial listen.</text>
+<rect x="24" y="212" width="792" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="212" width="9" height="62" rx="3" fill="url(#asvg-1-mm-accent-teal)" />
+<text x="44" y="237" fill="#00776f" font-size="14" font-weight="700">RATDMA</text>
+<text x="44" y="258" fill="#4b6b82" font-size="12.5">A / B-SO</text>
+<rect x="186.0" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="262.8" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="301.1" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="339.5" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="377.9" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="416.2" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="454.6" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="493.0" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="531.4" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="569.8" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="608.1" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="646.5" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="684.9" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="723.2" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="761.6" y="220" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="339.5" y="220" width="151.0" height="24" rx="4" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="415.0" y="237" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Msg 8 (2 slots)</text>
+<text x="186" y="264" fill="#103550" font-size="12.5">Spontaneous burst (up to 3 contiguous free slots).</text>
+<rect x="24" y="284" width="792" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="284" width="9" height="62" rx="3" fill="url(#asvg-1-mm-accent-amber)" />
+<text x="44" y="309" fill="#ad501d" font-size="14" font-weight="700">ITDMA</text>
+<text x="44" y="330" fill="#4b6b82" font-size="12.5">A / B-SO</text>
+<rect x="186.0" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="262.8" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="301.1" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="339.5" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="377.9" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="416.2" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="454.6" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="493.0" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="531.4" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="569.8" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="608.1" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="646.5" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="684.9" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="723.2" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="761.6" y="292" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="292" width="74.2" height="24" rx="4" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="261.5" y="309" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">M18</text>
+<rect x="531.4" y="292" width="151.0" height="24" rx="4" fill="url(#asvg-1-mm-accent-amber)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="606.9" y="309" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Announced</text>
+<path d="M 262.8 292 Q 400.9 278 539.0 291" fill="none" stroke="#d98218" stroke-width="2.2" marker-end="url(#asvg-1-arr-amber)" stroke-linecap="round" stroke-linejoin="round" />
+<text x="186" y="336" fill="#103550" font-size="12.5">Position report announces future burst (+28 slots = 0.747 s).</text>
+<rect x="24" y="356" width="792" height="62" rx="8" fill="#ffffff" stroke="#d0e1ec" stroke-width="1" filter="url(#asvg-1-mm-shadow)" />
+<rect x="24" y="356" width="9" height="62" rx="3" fill="url(#asvg-1-mm-accent-purple)" />
+<text x="44" y="381" fill="#6d4c9e" font-size="14" font-weight="700">FATDMA</text>
+<text x="44" y="402" fill="#4b6b82" font-size="12.5">Shore</text>
+<rect x="186.0" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="224.4" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="262.8" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="301.1" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="339.5" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="377.9" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="416.2" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="454.6" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="493.0" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="531.4" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="569.8" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="608.1" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="646.5" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="684.9" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="723.2" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="761.6" y="364" width="35.9" height="24" rx="3" fill="#f1f7fa" stroke="#d0e0ea" stroke-width="0.9" />
+<rect x="186.0" y="364" width="151.0" height="24" rx="4" fill="url(#asvg-1-mm-accent-purple)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="261.5" y="381" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Shore</text>
+<rect x="454.6" y="364" width="151.0" height="24" rx="4" fill="url(#asvg-1-mm-accent-purple)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="530.1" y="381" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Shore</text>
+<rect x="684.9" y="364" width="112.6" height="24" rx="4" fill="url(#asvg-1-mm-accent-purple)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="741.2" y="381" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">Shore</text>
+<text x="186" y="408" fill="#103550" font-size="12.5">Shore advertises repeating blocks (Msg 20, up to 5 slots).</text>
+<use href="#asvg-1-icon-cargo" transform="translate(129 141) scale(0.7917)"/>
+<use href="#asvg-1-icon-cargo" transform="translate(129 213) scale(0.7917)"/>
+<use href="#asvg-1-icon-cargo" transform="translate(129 285) scale(0.7917)"/>
+<use href="#asvg-1-icon-coaststation" transform="translate(129.5 360.5) scale(0.7708)"/>
+<defs>
+<linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f"/>
+    <stop offset="50%" stop-color="#18324d"/>
+    <stop offset="100%" stop-color="#0d1e31"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885"/>
+    <stop offset="100%" stop-color="#2c4863"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dae8"/>
+  </linearGradient>
+
+<g id="asvg-1-icon-cargo">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)"/>
+  <!-- Aft bridge -->
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9"/>
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d"/>
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706"/>
+  <!-- Container stacks -->
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6"/>
+  <!-- Bow highlight -->
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8"/>
+</g>
+<linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+
+<g id="asvg-1-icon-coaststation">
+  <!-- RF arcs -->
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steel lattice tower -->
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4"/>
+  <!-- Equipment hut -->
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1"/>
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af"/>
+  <!-- Beacon -->
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The four rows are schematic. In the ITDMA row the announcing
@@ -798,7 +1070,86 @@ These ships are <strong>hidden terminals</strong>. Both clocks agree that the ne
 slot is 104 on AIS 1. A has announced its plan to use it. Shore
 heard the announcement. What did B hear?</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/slots-at-shore.svg"><img alt="On one channel A plans to use slot 104. B sees no reservation there and also selects it. Both bursts reach shore in slot 104." src="../../../_images/slots-at-shore.svg" style="width: 930px;" />
+<a class="reference internal image-reference" href="../../../_images/slots-at-shore.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 364" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-2-title asvg-2-description" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../../_images/slots-at-shore.svg" data-alt="On one channel A plans to use slot 104. B sees no reservation there and also selects it. Both bursts reach shore in slot 104.">
+<title id="asvg-2-title">Two local slot plans and one overlap at shore</title>
+<desc id="asvg-2-description">Slots 102 to 106 are shown for one channel. Ship A and ship B both choose slot 104. The shore receiver sees two simultaneous bursts in this slot.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="362.5" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Two local slot plans and one overlap at shore</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">Ship B misses A’s reservation and selects the same slot. Both bursts reach the coast station on AIS 1.</text>
+<rect x="24" y="76" width="792" height="45" fill="#ffffff" rx="8" stroke="#d0e1ec"/>
+<text x="47" y="104" fill="#103550" font-size="14" font-weight="700">AIS 1 · Slot number</text>
+<rect x="24" y="133" width="792" height="58" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-2-mm-shadow)"/>
+<rect x="24" y="133" width="8" height="58" fill="url(#asvg-2-mm-accent-blue)" rx="3"/>
+<rect x="24" y="201" width="792" height="58" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-2-mm-shadow)"/>
+<rect x="24" y="201" width="8" height="58" fill="url(#asvg-2-mm-accent-teal)" rx="3"/>
+<rect x="24" y="269" width="792" height="74" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-2-mm-shadow)"/>
+<rect x="24" y="269" width="8" height="74" fill="url(#asvg-2-mm-accent-purple)" rx="3"/>
+<rect x="474" y="81" width="106" height="257" fill="#ffefd6" rx="7" stroke="#f2c487"/>
+<text x="307" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">102</text>
+<text x="417" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">103</text>
+<text x="527" y="104" fill="#ad501d" font-size="14" font-weight="700" text-anchor="middle">104</text>
+<text x="637" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">105</text>
+<text x="747" y="104" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">106</text>
+<use href="#asvg-2-ardora-cargo" x="41.5" y="140.5" width="43" height="43"/>
+<text x="96" y="160.0" fill="#2856a1" font-size="14" font-weight="700">Ship A</text>
+<text x="96" y="179.0" fill="#4b6b82" font-size="12.5">Announces its plan</text>
+<rect x="257" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="143" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="143" width="92" height="38" fill="url(#asvg-2-mm-accent-blue)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="527.0" y="166.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<use href="#asvg-2-ardora-tanker" x="41.5" y="208.5" width="43" height="43"/>
+<text x="96" y="228.0" fill="#00776f" font-size="14" font-weight="700">Ship B</text>
+<text x="96" y="247.0" fill="#4b6b82" font-size="12.5">Misses A’s reservation</text>
+<rect x="257" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="211" width="100" height="38" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="211" width="92" height="38" fill="url(#asvg-2-mm-accent-teal)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="527.0" y="234.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<use href="#asvg-2-ardora-coaststation" x="41.5" y="284.5" width="43" height="43"/>
+<text x="96" y="304.0" fill="#6d4c9e" font-size="14" font-weight="700">Shore</text>
+<text x="96" y="323.0" fill="#4b6b82" font-size="12.5">Hears both bursts</text>
+<rect x="257" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="367" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="587" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="697" y="279" width="100" height="54" fill="#f1f7fa" rx="4" stroke="#d0e0ea"/>
+<rect x="481" y="279" width="92" height="25" fill="url(#asvg-2-mm-accent-blue)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="527.0" y="296.0" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">A</text>
+<rect x="481" y="308" width="92" height="25" fill="url(#asvg-2-mm-accent-teal)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="527.0" y="325.0" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">B</text>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-2-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-2-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-2-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-2-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-2-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-2-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-tanker" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-tanker-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c94a38" /><stop offset="55%" stop-color="#9c2d20" /><stop offset="100%" stop-color="#5c1710" /></linearGradient><linearGradient id="asvg-2-mi-tanker-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e06753" /><stop offset="100%" stop-color="#a83928" /></linearGradient></defs><g id="asvg-2-icon-tanker"><path d="M3 15.5 Q3 13.5 5 13.5 H32 Q40 13.5 45 24 Q40 34.5 32 34.5 H5 Q3 34.5 3 32.5 Z" fill="url(#asvg-2-mi-tanker-hull)" stroke="#380c08" stroke-width="1.4" /><path d="M5.5 16 H31.8 Q38.2 16 42 24 Q38.2 32 31.8 32 H5.5 Z" fill="url(#asvg-2-mi-tanker-deck)" /><rect x="6.5" y="17.5" width="7.2" height="13" rx="1.8" fill="#f7fbff" stroke="#364a5e" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#1e3a56" /><circle cx="8.8" cy="24" r="1.8" fill="#e67e22" /><line x1="14.5" y1="24" x2="38" y2="24" stroke="#e2ecf5" stroke-width="2.4" stroke-linecap="round" /><line x1="15" y1="21.2" x2="35" y2="21.2" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" /><line x1="15" y1="26.8" x2="35" y2="26.8" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" /><circle cx="19.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /><circle cx="26.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /><circle cx="33.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read down the highlighted column. First inspect the two plans,
@@ -835,7 +1186,62 @@ of 375 slots. If the first nominal slot is 100, the second is 475.
 Ten percent of 375 is 37.5, so the first window includes whole slots
 63 through 137. The second includes 438 through 512.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/ais-entry.svg"><img alt="The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots." src="../../../_images/ais-entry.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/ais-entry.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 358" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-3-title asvg-3-description" class="ardora-inline-svg ardora-svg-s3" style="width: 840px;" data-src="../../../_images/ais-entry.svg" data-alt="The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots.">
+<title id="asvg-3-title">How AIS slot choices change the time between reports</title>
+<desc id="asvg-3-description">The windows cover slots 63–137 and 438–512, centred on 100 and 475. Choosing 130 and 460 gives 330 slots between transmissions instead of the nominal 375.</desc>
+<defs id="asvg-3-mm-theme-defs">
+  <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <marker id="asvg-3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="356.5" fill="url(#asvg-3-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How AIS slot choices change the time between reports</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The two channels alternate. Each selection window stays centred on its nominal slot, even when the ship transmits early or late.</text>
+<use href="#asvg-3-ardora-cargo" x="751.5" y="4.5" width="53" height="53"/>
+<rect x="24" y="76" width="792" height="260" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-3-mm-shadow)"/>
+
+<!-- One horizontal scale for both channels, 1.2 units per slot. -->
+<path d="M242 111H692" fill="none" stroke="#2856a1" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#asvg-3-arr-blue)" marker-start="url(#asvg-3-arr-blue)"/>
+<text x="467" y="100" fill="#2856a1" font-size="13.5" font-weight="700" text-anchor="middle">375 slots between nominal starts · 10 s</text>
+<text x="48" y="170" fill="#2856a1" font-size="14" font-weight="700">Channel A</text>
+<path d="M160 165H785" fill="none" stroke="#b6d0df" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="197.6" y="150" width="88.8" height="30" fill="#d7eafb" rx="4" stroke="#a1c6e7"/>
+<path d="M242 145v40" fill="none" stroke="#2856a1" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="242" y="138" fill="#2856a1" font-size="14" font-weight="700" text-anchor="middle">100</text>
+<text x="197.6" y="199" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">63</text>
+<text x="286.4" y="199" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">137</text>
+<circle cx="278" cy="165" r="6.8" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="48" y="265" fill="#6d4c9e" font-size="14" font-weight="700">Channel B</text>
+<path d="M160 260H785" fill="none" stroke="#b6d0df" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="647.6" y="245" width="88.8" height="30" fill="#d7eafb" rx="4" stroke="#a1c6e7"/>
+<path d="M692 240v40" fill="none" stroke="#2856a1" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="692" y="233" fill="#2856a1" font-size="14" font-weight="700" text-anchor="middle">475</text>
+<text x="647.6" y="294" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">438</text>
+<text x="736.4" y="294" fill="#4b6b82" font-size="13" font-weight="700" text-anchor="middle">512</text>
+<circle cx="674" cy="260" r="6.8" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<path d="M278 157l33 -21H326M674 268l-38 10H622" fill="none" stroke="#00776f" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="334" y="141" fill="#00776f" font-size="13.5" font-weight="700">Sent in slot 130</text>
+<text x="614" y="283" fill="#00776f" font-size="13.5" font-weight="700" text-anchor="end">Sent in slot 460</text>
+<path d="M278 174L674 251" fill="none" stroke="#00776f" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="476" y="200" fill="#00776f" font-size="13.5" font-weight="700" text-anchor="middle" transform="rotate(11 476 200)">330 slots between reports · 8.8 s</text>
+<rect x="140" y="310" width="32" height="14" fill="#d7eafb" rx="3" stroke="#a1c6e7"/>
+<text x="181" y="322" fill="#103550" font-size="13">Selection window</text>
+<path d="M371 307V326" fill="none" stroke="#2856a1" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="383" y="322" fill="#103550" font-size="13">Nominal slot</text>
+<circle cx="570" cy="317" r="6.8" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<text x="584" y="322" fill="#103550" font-size="13">Chosen slot</text>
+<defs id="asvg-3-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-3-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-3-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-3-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-3-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-3-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-3-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The centres stay ten seconds apart. Choosing late in the first
@@ -1060,7 +1466,7 @@ additional VHF data services, continue with <a class="reference internal" href="
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

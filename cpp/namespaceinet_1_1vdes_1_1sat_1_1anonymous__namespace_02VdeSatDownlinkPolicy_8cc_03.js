@@ -1,0 +1,6 @@
+var namespaceinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03 =
+[
+    [ "ConstantPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1ConstantPolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1ConstantPolicy" ],
+    [ "FeedbackPolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy" ],
+    [ "PredictivePolicy", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1PredictivePolicy.html", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1PredictivePolicy" ]
+];

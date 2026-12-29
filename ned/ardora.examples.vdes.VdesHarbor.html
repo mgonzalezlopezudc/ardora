@@ -166,14 +166,14 @@ legacy: AisVessel if hasLegacyVessel {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.vdes.VdesHarbor-usage.png" width="885" height="114" usemap="#ardora.examples.vdes.VdesHarbor-usage"/>
+<img src="ardora.examples.vdes.VdesHarbor-usage.png" width="886" height="114" usemap="#ardora.examples.vdes.VdesHarbor-usage"/>
 <map id="ardora.examples.vdes.VdesHarbor-usage" name="ardora.examples.vdes.VdesHarbor-usage">
-<area shape="rect" id="node1" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="326,6,424,33"/>
+<area shape="rect" id="node1" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="397,6,494,33"/>
 <area shape="rect" id="node2" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="6,81,142,109"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="166,81,309,109"/>
-<area shape="rect" id="node4" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="333,81,417,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="440,81,761,109"/>
-<area shape="rect" id="node6" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="785,81,880,109"/>
+<area shape="rect" id="node3" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="166,81,261,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="286,81,606,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="630,81,773,109"/>
+<area shape="rect" id="node6" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="797,81,881,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1050,6 +1050,108 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.requireSharedDownlinkPowerLimit</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional operator policy for Link 28. The ceiling must cover the weakest
+terrestrial link in the footprint. Zero means no bound is known.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.sharedDownlinkPowerLimit</td>
+      <td>double</td>
+      <td>0W</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.adaptiveSharedDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional research policy. Require the power ceiling above and recent,
+successful upper-band VDE-TER receptions at every listed radio.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.downlinkPolicy</td>
+      <td>string</td>
+      <td>adaptiveSharedDownlink ? "feedback" : "fixed"</td>
+      <td>
+<p>exclusive, fixed, feedback, predictive or a registered VdeSatDownlinkPolicy class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Operator backhaul. Delay and error are sampled for each surviving report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportLossProbability</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local RNG index for loss draws only.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportPowerErrorDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Signed dB bias or a random expression.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Look ahead from each decision.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.predictionMarginDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Extra projected headroom above the floor.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.monitoredTerrestrialRadios</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated radio paths. An empty list forces pair A.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.minimumTerrestrialSignalPower</td>
+      <td>double</td>
+      <td>0W</td>
+      <td>
+<p>Operator floor at the receivers for the configured ceiling. Zero disables sharing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.terrestrialReportLifetime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Reports expire at this age. Zero disables sharing.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">shore</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.satelliteId</td>
       <td>int</td>
       <td>1</td>
@@ -1833,6 +1935,108 @@ Each &lt;window first="..." count="..."/&gt; starts at a zero-based slot and may
       <td>enableSharing</td>
       <td>
 <p>Prefer a shared downlink when available.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.requireSharedDownlinkPowerLimit</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional operator policy for Link 28. The ceiling must cover the weakest
+terrestrial link in the footprint. Zero means no bound is known.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.sharedDownlinkPowerLimit</td>
+      <td>double</td>
+      <td>0W</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.adaptiveSharedDownlink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Optional research policy. Require the power ceiling above and recent,
+successful upper-band VDE-TER receptions at every listed radio.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.downlinkPolicy</td>
+      <td>string</td>
+      <td>adaptiveSharedDownlink ? "feedback" : "fixed"</td>
+      <td>
+<p>exclusive, fixed, feedback, predictive or a registered VdeSatDownlinkPolicy class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Operator backhaul. Delay and error are sampled for each surviving report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportLossProbability</td>
+      <td>double</td>
+      <td>0</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local RNG index for loss draws only.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.reportPowerErrorDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Signed dB bias or a random expression.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Look ahead from each decision.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.predictionMarginDb</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Extra projected headroom above the floor.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.monitoredTerrestrialRadios</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated radio paths. An empty list forces pair A.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.minimumTerrestrialSignalPower</td>
+      <td>double</td>
+      <td>0W</td>
+      <td>
+<p>Operator floor at the receivers for the configured ceiling. Zero disables sharing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">ship</a>.<a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.terrestrialReportLifetime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Reports expire at this age. Zero disables sharing.</p>
 </td>
    </tr>
    <tr>

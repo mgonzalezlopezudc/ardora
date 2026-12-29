@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -714,7 +716,7 @@ another seven seconds waiting for a radio slot.</p>
 the wait for a slot. Do the same for the next reading at <strong>0:44</strong>. At
 <strong>1:06</strong> the last packet goes to an unused port. Which of the three
 counters can still advance?</p>
-<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/8bc42a1e865b20901b84fe3450663945/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser
+<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/a929ae11301a00533673851328dcbc14/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser
 to pause on any event. The clock starts at 08:00 UTC. The buttons give
 minutes and seconds into the voyage, so <strong>04:46</strong> selects the sample
 taken at 286 s. The times beside it count from that sample. Select
@@ -750,7 +752,109 @@ and again at 293.253 s. It sends <strong>one</strong> data message at 293.973 s.
 The slot schedule and random selection in this run account for the
 <strong>7.002 s</strong> between submission and transmission.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/coruna-delay.svg"><img alt="Five bars end at application delivery. The third has the shortest sound travel and the longest wait for VDE access." src="../../../../_images/coruna-delay.svg" style="width: 837px;" />
+<a class="reference internal image-reference" href="../../../../_images/coruna-delay.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-1-title asvg-1-desc" viewBox="0 0 972 478" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 729px;" data-src="../../../../_images/coruna-delay.svg" data-alt="Five bars end at application delivery. The third has the shortest sound travel and the longest wait for VDE access.">
+<title id="asvg-1-title">Time from sampling to delivery on shore</title>
+  <desc id="asvg-1-desc">The third reading spends seven seconds waiting for a VDE slot. The sound travels less than forty milliseconds. All five bursts take 932 milliseconds to transmit.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-1-mm-accent-rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d26834" />
+    <stop offset="100%" stop-color="#ae400d" />
+  </linearGradient>
+</defs>
+<rect x="0" y="0" width="972" height="478" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" text-anchor="start" style="fill:#0c2d48;font-size:19.7px;font-weight:700;letter-spacing:-0.015em">Where does each reading spend its time?</text>
+<text x="24" y="61" text-anchor="start" style="fill:#4b6b82;font-size:14.8px">Each bar begins at sampling and ends at delivery on shore.</text>
+<use href="#asvg-1-ardora-coaststation" x="900.714" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#asvg-1-ardora-passenger" x="846.329" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#asvg-1-ardora-sensor" x="791.943" y="17.3571" width="46.2857" height="46.2857"/>
+<rect x="22" y="86" width="928" height="374" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 94)">
+<rect x="6" y="5" width="900" height="44" fill="#eff6fc" rx="6"/>
+<style>.ardora-svg-s1 :where(.diagram) text{ font-family: inherit; font-size: 18px; fill: #103550 }.ardora-svg-s1 .clock{ font-family: inherit}.ardora-svg-s1 .callout{ font-weight: bold; fill: white }
+  </style>
+
+  <rect x="22" y="18" width="16" height="16" fill="url(#asvg-1-mm-accent-teal)"/><text x="47" y="33">Sound travel</text>
+  <rect x="211" y="18" width="16" height="16" fill="url(#asvg-1-mm-accent-blue)"/><text x="236" y="33">Acoustic burst</text>
+  <rect x="438" y="18" width="16" height="16" fill="url(#asvg-1-mm-accent-rust)"/><text x="463" y="33">VDE wait</text>
+  <rect x="608" y="18" width="16" height="16" fill="url(#asvg-1-mm-accent-purple)"/><text x="633" y="33">VDE frame and forwarding</text>
+  <path d="M100 54V293" stroke="#cbdce6"/><text x="100" y="317" text-anchor="middle">0</text>
+  <path d="M186 54V293" stroke="#cbdce6"/><text x="186" y="317" text-anchor="middle">1</text>
+  <path d="M272 54V293" stroke="#cbdce6"/><text x="272" y="317" text-anchor="middle">2</text>
+  <path d="M358 54V293" stroke="#cbdce6"/><text x="358" y="317" text-anchor="middle">3</text>
+  <path d="M444 54V293" stroke="#cbdce6"/><text x="444" y="317" text-anchor="middle">4</text>
+  <path d="M530 54V293" stroke="#cbdce6"/><text x="530" y="317" text-anchor="middle">5</text>
+  <path d="M616 54V293" stroke="#cbdce6"/><text x="616" y="317" text-anchor="middle">6</text>
+  <path d="M702 54V293" stroke="#cbdce6"/><text x="702" y="317" text-anchor="middle">7</text>
+  <path d="M788 54V293" stroke="#cbdce6"/><text x="788" y="317" text-anchor="middle">8</text>
+  <text x="444" y="346" text-anchor="middle">Seconds since sampling</text>
+  <g transform="translate(0 60)">
+    <text class="clock" x="21" y="24">00:35</text>
+    <rect x="100.000" y="0" width="53.605" height="34" fill="url(#asvg-1-mm-accent-teal)"/>
+    <rect x="153.605" y="0" width="80.152" height="34" fill="url(#asvg-1-mm-accent-blue)"/>
+    <rect x="233.757" y="0" width="64.616" height="34" fill="url(#asvg-1-mm-accent-rust)"/>
+    <rect x="298.373" y="0" width="2.223" height="34" fill="url(#asvg-1-mm-accent-purple)"/>
+    <text class="clock" x="314.60" y="24">2.333 s</text>
+  </g>
+  <g transform="translate(0 109)">
+    <text class="clock" x="21" y="24">02:58</text>
+    <rect x="100.000" y="0" width="22.383" height="34" fill="url(#asvg-1-mm-accent-teal)"/>
+    <rect x="122.383" y="0" width="80.152" height="34" fill="url(#asvg-1-mm-accent-blue)"/>
+    <rect x="202.535" y="0" width="35.065" height="34" fill="url(#asvg-1-mm-accent-rust)"/>
+    <rect x="237.600" y="0" width="2.223" height="34" fill="url(#asvg-1-mm-accent-purple)"/>
+    <text class="clock" x="253.82" y="24">1.626 s</text>
+  </g>
+  <g transform="translate(0 158)">
+    <text class="clock" x="21" y="24">04:46</text>
+    <rect x="100.000" y="0" width="3.348" height="34" fill="url(#asvg-1-mm-accent-teal)"/>
+    <rect x="103.348" y="0" width="80.152" height="34" fill="url(#asvg-1-mm-accent-blue)"/>
+    <rect x="183.500" y="0" width="602.206" height="34" fill="url(#asvg-1-mm-accent-rust)"/>
+    <text class="callout" x="484.60" y="24" text-anchor="middle">7.002 s waiting for a slot</text>
+    <rect x="785.707" y="0" width="2.223" height="34" fill="url(#asvg-1-mm-accent-purple)"/>
+    <text class="clock" x="801.93" y="24">7.999 s</text>
+  </g>
+  <g transform="translate(0 207)">
+    <text class="clock" x="21" y="24">06:44</text>
+    <rect x="100.000" y="0" width="22.707" height="34" fill="url(#asvg-1-mm-accent-teal)"/>
+    <rect x="122.707" y="0" width="80.152" height="34" fill="url(#asvg-1-mm-accent-blue)"/>
+    <rect x="202.859" y="0" width="9.514" height="34" fill="url(#asvg-1-mm-accent-rust)"/>
+    <rect x="212.373" y="0" width="2.223" height="34" fill="url(#asvg-1-mm-accent-purple)"/>
+    <text class="clock" x="228.60" y="24">1.333 s</text>
+  </g>
+  <g transform="translate(0 256)">
+    <text class="clock" x="21" y="24">07:58</text>
+    <rect x="100.000" y="0" width="34.165" height="34" fill="url(#asvg-1-mm-accent-teal)"/>
+    <rect x="134.165" y="0" width="80.152" height="34" fill="url(#asvg-1-mm-accent-blue)"/>
+    <rect x="214.317" y="0" width="126.483" height="34" fill="url(#asvg-1-mm-accent-rust)"/>
+    <rect x="340.800" y="0" width="2.223" height="34" fill="url(#asvg-1-mm-accent-purple)"/>
+    <text class="clock" x="357.02" y="24">2.826 s</text>
+  </g>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-1-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-passenger" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-pass-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="70%" stop-color="#dbe9f4" /><stop offset="100%" stop-color="#194a7a" /></linearGradient></defs><g id="asvg-1-icon-passenger"><path d="M4 16 Q4 14 7 14 H33 Q40 14 45 24 Q40 34 33 34 H7 Q4 34 4 32 Z" fill="url(#asvg-1-mi-pass-hull)" stroke="#12314f" stroke-width="1.4" /><rect x="8" y="17.2" width="26" height="13.6" rx="5" fill="#f8fcff" stroke="#7aa2c4" stroke-width="0.9" /><rect x="12" y="19.4" width="18" height="9.2" rx="3.5" fill="#d0ebf7" stroke="#2a73a8" stroke-width="0.8" /><rect x="16" y="21.4" width="6" height="5.2" rx="1.8" fill="#0d9488" /><path d="M31 19.5 Q35.5 20.5 37 24 Q35.5 27.5 31 28.5" fill="none" stroke="#183a5a" stroke-width="1.6" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-1-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-1-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The wait for a slot accounts for 88% of the third reading’s age at
@@ -922,7 +1026,7 @@ It matches source bytes through each local handoff and checks radio
 state changes, slot searches, application delivery ages and completion
 results against the replay. It also checks the receiver track and each
 direct path against every grid cell they cross. Neither original GeoTIFF
-is needed for these checks. The <a class="reference download internal" download="" href="../../../../_downloads/c2685e9081981515930b1f3bf7408885/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a>
+is needed for these checks. The <a class="reference download internal" download="" href="../../../../_downloads/ccf8dea77d052d03c6dad0032590f0df/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a>
 describe how to reproduce the extract.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">replay.py</span></code> to refresh the embedded data after an intentional
 change. The video and Qtenv captures show an earlier run. For the
@@ -1014,7 +1118,7 @@ applies to the seabed extract. Both views are unsuitable for navigation.</p>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

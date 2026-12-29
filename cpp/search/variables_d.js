@@ -20,14 +20,15 @@ var searchData=
   ['nodeeid_17',['nodeEid',['../structinet_1_1dtn_1_1BundleDecodeResult_1_1PreviousNodeBlock.html#a4c860e3fe95309b0c3631405e26b0f65',1,'inet::dtn::BundleDecodeResult::PreviousNodeBlock']]],
   ['noisewatts_18',['noiseWatts',['../structinet_1_1CoastalChannel_1_1Result.html#a9e949098479d6c52f6cb00cc7e1542f1',1,'inet::CoastalChannel::Result']]],
   ['nominal_19',['nominal',['../structinet_1_1ais_1_1AisClassBSoCadence.html#ad51b00e8b5958c735720e92e6e286aa1',1,'inet::ais::AisClassBSoCadence']]],
-  ['nominal_5fchannel_5fa_20',['NOMINAL_CHANNEL_A',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#af4c20014dc2fc52e849f281874591427',1,'inet::ais::anonymous_namespace{AisMac.cc}']]],
-  ['nominal_5fchannel_5fb_21',['NOMINAL_CHANNEL_B',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a05a4d9ff6b60794ebe5029908e0f894e',1,'inet::ais::anonymous_namespace{AisMac.cc}']]],
+  ['nominal_5fchannel_5fa_20',['NOMINAL_CHANNEL_A',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a8c54e4fb50aace3767bccb7ce1967a06',1,'inet::ais::anonymous_namespace{AisMacShore.cc}']]],
+  ['nominal_5fchannel_5fb_21',['NOMINAL_CHANNEL_B',['../namespaceinet_1_1ais_1_1anonymous__namespace_02AisMacShore_8cc_03.html#a27f1ec71734b5840062f8387504db519',1,'inet::ais::anonymous_namespace{AisMacShore.cc}']]],
   ['north_22',['north',['../structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html#a99ffa12dd3a3055600da431fe668674f',1,'inet::vdes::ter::VdeTerBulletin']]],
   ['not_5facceptable_23',['NOT_ACCEPTABLE',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#afab2dcda77a37e021db2acd114531fd3',1,'inet::dtn::anonymous_namespace{BundleTcpCla.cc}']]],
   ['notifications_24',['notifications',['../classinet_1_1OceanManager.html#a5986d2301bd120d4140bd28396d9ebef',1,'inet::OceanManager']]],
-  ['number_25',['number',['../structinet_1_1dtn_1_1BundleDecodeResult_1_1PreviousNodeBlock.html#a88fc52cfa585ea92bba6927769b9e6f0',1,'inet::dtn::BundleDecodeResult::PreviousNodeBlock']]],
-  ['numericpayload_26',['numericPayload',['../classinet_1_1MarineObservationSink.html#a4e3d72e2958cfe9077d2b9652dd56510',1,'inet::MarineObservationSink']]],
-  ['numericworkload_27',['numericWorkload',['../classinet_1_1MarineObservationSource.html#ac6341b67854ce16b31f945baad850a6e',1,'inet::MarineObservationSource']]],
-  ['numreceived_28',['numReceived',['../classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html#accfa26ce0a40528ea72dffcbbfd0f8d3',1,'inet::visualizer::MaritimeCanvasVisualizer']]],
-  ['numsent_29',['numSent',['../classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html#a7261847778673a5248b6f196bd286c63',1,'inet::visualizer::MaritimeCanvasVisualizer']]]
+  ['now_25',['now',['../structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkContext.html#a2850e5b330e7d678c343b17a5416de94',1,'inet::vdes::sat::VdeSatDownlinkContext']]],
+  ['number_26',['number',['../structinet_1_1dtn_1_1BundleDecodeResult_1_1PreviousNodeBlock.html#a88fc52cfa585ea92bba6927769b9e6f0',1,'inet::dtn::BundleDecodeResult::PreviousNodeBlock']]],
+  ['numericpayload_27',['numericPayload',['../classinet_1_1MarineObservationSink.html#a4e3d72e2958cfe9077d2b9652dd56510',1,'inet::MarineObservationSink']]],
+  ['numericworkload_28',['numericWorkload',['../classinet_1_1MarineObservationSource.html#ac6341b67854ce16b31f945baad850a6e',1,'inet::MarineObservationSource']]],
+  ['numreceived_29',['numReceived',['../classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html#accfa26ce0a40528ea72dffcbbfd0f8d3',1,'inet::visualizer::MaritimeCanvasVisualizer']]],
+  ['numsent_30',['numSent',['../classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html#a7261847778673a5248b6f196bd286c63',1,'inet::visualizer::MaritimeCanvasVisualizer']]]
 ];

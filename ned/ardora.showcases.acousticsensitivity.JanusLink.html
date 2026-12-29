@@ -1,0 +1,1073 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>JanusLink</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">JanusLink</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_acousticsensitivity">ardora.showcases.acousticsensitivity</a></p>
+<h2 class="comptitle" style="float: left;">JanusLink</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<img src="ardora.showcases.acousticsensitivity.JanusLink-type.png" width="585" height="376" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html" title="radioMedium : AcousticPerMedium
+
+Dedicated medium for paired, whole-signal acoustic PER radios.
+
+Source:
+radioMedium: AcousticPerMedium;" alt="radioMedium : AcousticPerMedium
+
+Dedicated medium for paired, whole-signal acoustic PER radios.
+
+Source:
+radioMedium: AcousticPerMedium;" coords="162,212,255,273">
+<area shape="rect" href="ardora.node.janusper.JanusPerNode.html" title="source : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+source: JanusPerNode;" alt="source : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+source: JanusPerNode;" coords="9,47,55,122">
+<area shape="rect" href="ardora.node.janusper.JanusPerNode.html" title="destination : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+destination: JanusPerNode;" alt="destination : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+destination: JanusPerNode;" coords="331,253,408,328">
+<area shape="rect" href="ardora.node.janusper.JanusPerNode.html" title="other : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+other: JanusPerNode if competing;" alt="other : JanusPerNode
+
+Half-duplex baseline JANUS node for a dedicated AcousticPerMedium.
+
+Source:
+other: JanusPerNode if competing;" coords="539,156,576,231">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html" title="measurement : AcousticMultipathMeasurement
+
+Observe packet indications without changing reception decisions.
+
+Source:
+measurement: AcousticMultipathMeasurement {
+    radioModule = &quot;^.destination.radio&quot;;
+}" alt="measurement : AcousticMultipathMeasurement
+
+Observe packet indications without changing reception decisions.
+
+Source:
+measurement: AcousticMultipathMeasurement {
+    radioModule = &quot;^.destination.radio&quot;;
+}" coords="204,310,300,371">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.acousticsensitivity.JanusLink-usage.png" width="548" height="114" usemap="#ardora.showcases.acousticsensitivity.JanusLink-usage"/>
+<map id="ardora.showcases.acousticsensitivity.JanusLink-usage" name="ardora.showcases.acousticsensitivity.JanusLink-usage">
+<area shape="rect" id="node1" href="ardora.showcases.acousticsensitivity.JanusLink.html" target="_parent" title="Network JanusLink" alt="" coords="252,6,336,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html" target="_parent" title="Compound Module AcousticPerMedium" alt="" coords="6,81,156,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html" target="_parent" title="Simple Module AcousticMultipathMeasurement" alt="" coords="180,81,408,109"/>
+<area shape="rect" id="node4" href="ardora.node.janusper.JanusPerNode.html" target="_parent" title="Compound Module JanusPerNode" alt="" coords="432,81,543,109"/>
+</map>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>competing</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.classUserId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Eight-bit JANUS class user identifier.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Six-bit application code within the selected class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationData</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Unsigned 34-bit baseline application field before any scheduled repeat encoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.environmentalRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Band A, v4 008-50. Requester replaces the three generic baseline fields. Station only listens.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestBathy</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select bathythermal observations (bit 29).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestVelo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select sound velocity profile (bit 32).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestedPhy</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVI raw code 0..15. No change to baseline modulation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.soundVelocityCode</td>
+      <td>int</td>
+      <td>255</td>
+      <td>
+<p>Table XXV raw 0..255, 255 denotes at least 1548 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--m.html">m</a>/s.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestTimeCode</td>
+      <td>int</td>
+      <td>1023</td>
+      <td>
+<p>Raw 0..1023, 1023 denotes empty.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.channelModelCode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVII raw 0..3.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.mobilityFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Set the baseline header flag identifying a mobile transmitter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.announceSingleRepeat</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Queue one scheduled pair at startTime. Requires singleRepeatService in the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Private one-shot multi-frame exchange. The sender uses applicationData as a unique 16-bit transaction ID.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendWakeMarker</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Precede the announcement with a separate baseline in the private experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentCargo</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Unsigned two-byte follow-up value, or -1 to send only the announcement after the optional wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.startTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendInterval</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time between successive application submissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.radioModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Path to the radio used for channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundPower</td>
+      <td>double</td>
+      <td>1pW</td>
+      <td>
+<p>Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundEstimationMode</td>
+      <td>string</td>
+      <td>"fixed"</td>
+      <td>
+<p>Use configured background power or adapt it from successive channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.experimentWakeReceiver</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.wakeProbability</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Detection probability conditional on receiving a valid private wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakeDuration</td>
+      <td>double</td>
+      <td>7s</td>
+      <td>
+<p>Hold the decoder awake for this long from each detection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.falseWakeTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Inject one spurious detector event. -1 s disables it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.detectorPower</td>
+      <td>double</td>
+      <td>1mW</td>
+      <td>
+<p>Synthetic total receiver power during decoder sleep.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakePower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Synthetic total receiver power while decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderStartup</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Time from cold detection until a whole frame can be decoded.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.startupPower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Total receiver power during decoder startup.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">source</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderBatteryModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional EP battery used by the decoder load. Empty assumes unlimited energy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.classUserId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Eight-bit JANUS class user identifier.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Six-bit application code within the selected class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationData</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Unsigned 34-bit baseline application field before any scheduled repeat encoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.environmentalRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Band A, v4 008-50. Requester replaces the three generic baseline fields. Station only listens.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestBathy</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select bathythermal observations (bit 29).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestVelo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select sound velocity profile (bit 32).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestedPhy</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVI raw code 0..15. No change to baseline modulation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.soundVelocityCode</td>
+      <td>int</td>
+      <td>255</td>
+      <td>
+<p>Table XXV raw 0..255, 255 denotes at least 1548 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--m.html">m</a>/s.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestTimeCode</td>
+      <td>int</td>
+      <td>1023</td>
+      <td>
+<p>Raw 0..1023, 1023 denotes empty.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.channelModelCode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVII raw 0..3.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.mobilityFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Set the baseline header flag identifying a mobile transmitter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.announceSingleRepeat</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Queue one scheduled pair at startTime. Requires singleRepeatService in the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Private one-shot multi-frame exchange. The sender uses applicationData as a unique 16-bit transaction ID.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendWakeMarker</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Precede the announcement with a separate baseline in the private experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentCargo</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Unsigned two-byte follow-up value, or -1 to send only the announcement after the optional wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.startTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendInterval</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time between successive application submissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.radioModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Path to the radio used for channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundPower</td>
+      <td>double</td>
+      <td>1pW</td>
+      <td>
+<p>Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundEstimationMode</td>
+      <td>string</td>
+      <td>"fixed"</td>
+      <td>
+<p>Use configured background power or adapt it from successive channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.experimentWakeReceiver</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.wakeProbability</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Detection probability conditional on receiving a valid private wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakeDuration</td>
+      <td>double</td>
+      <td>7s</td>
+      <td>
+<p>Hold the decoder awake for this long from each detection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.falseWakeTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Inject one spurious detector event. -1 s disables it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.detectorPower</td>
+      <td>double</td>
+      <td>1mW</td>
+      <td>
+<p>Synthetic total receiver power during decoder sleep.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakePower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Synthetic total receiver power while decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderStartup</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Time from cold detection until a whole frame can be decoded.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.startupPower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Total receiver power during decoder startup.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">destination</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderBatteryModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional EP battery used by the decoder load. Empty assumes unlimited energy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.classUserId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Eight-bit JANUS class user identifier.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Six-bit application code within the selected class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationData</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Unsigned 34-bit baseline application field before any scheduled repeat encoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.environmentalRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Band A, v4 008-50. Requester replaces the three generic baseline fields. Station only listens.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestBathy</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select bathythermal observations (bit 29).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestVelo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select sound velocity profile (bit 32).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestedPhy</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVI raw code 0..15. No change to baseline modulation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.soundVelocityCode</td>
+      <td>int</td>
+      <td>255</td>
+      <td>
+<p>Table XXV raw 0..255, 255 denotes at least 1548 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--m.html">m</a>/s.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.requestTimeCode</td>
+      <td>int</td>
+      <td>1023</td>
+      <td>
+<p>Raw 0..1023, 1023 denotes empty.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.channelModelCode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Table XXVII raw 0..3.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.mobilityFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Set the baseline header flag identifying a mobile transmitter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.announceSingleRepeat</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Queue one scheduled pair at startTime. Requires singleRepeatService in the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Private one-shot multi-frame exchange. The sender uses applicationData as a unique 16-bit transaction ID.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendWakeMarker</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Precede the announcement with a separate baseline in the private experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentCargo</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Unsigned two-byte follow-up value, or -1 to send only the announcement after the optional wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.startTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendInterval</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time between successive application submissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.radioModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Path to the radio used for channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundPower</td>
+      <td>double</td>
+      <td>1pW</td>
+      <td>
+<p>Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundEstimationMode</td>
+      <td>string</td>
+      <td>"fixed"</td>
+      <td>
+<p>Use configured background power or adapt it from successive channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.experimentWakeReceiver</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.wakeProbability</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Detection probability conditional on receiving a valid private wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakeDuration</td>
+      <td>double</td>
+      <td>7s</td>
+      <td>
+<p>Hold the decoder awake for this long from each detection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.falseWakeTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Inject one spurious detector event. -1 s disables it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.detectorPower</td>
+      <td>double</td>
+      <td>1mW</td>
+      <td>
+<p>Synthetic total receiver power during decoder sleep.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakePower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Synthetic total receiver power while decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderStartup</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Time from cold detection until a whole frame can be decoded.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.startupPower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Total receiver power during decoder startup.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">other</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderBatteryModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional EP battery used by the decoder load. Empty assumes unlimited energy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html">measurement</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusLink</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">competing</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticPerMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">JanusPerNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">JanusPerNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">other</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">JanusPerNode</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">competing</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticMultipathMeasurement</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.destination.radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+}
+</span></pre>
+File: <a href="showcases-acousticsensitivity-JanusLink.ned.html">showcases/acousticsensitivity/JanusLink.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

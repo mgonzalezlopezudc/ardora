@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -789,7 +791,75 @@ it twice.</p>
 s</strong> in the replay and <strong>11.100 s</strong> in the calculation. The sink gets the
 packet only after the remaining bits have arrived.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/third-arrival.svg"><img alt="The same 300 ms burst begins at 11 s. Reception runs from 11.100 to 11.400 s or from 11.120 to 11.420 s." src="../../../_images/third-arrival.svg" style="width: 847px;" />
+<a class="reference internal image-reference" href="../../../_images/third-arrival.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-1-title" viewBox="0 0 820 369" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 711px;" data-src="../../../_images/third-arrival.svg" data-alt="The same 300 ms burst begins at 11 s. Reception runs from 11.100 to 11.400 s or from 11.120 to 11.420 s.">
+<title id="asvg-1-title">When the third acoustic frame is in flight</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="369" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">The third arrival on a replayed channel</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">The burst keeps its duration. Its two edges arrive 20 ms later on the imported path.</text>
+<use href="#asvg-1-ardora-buoy" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#asvg-1-ardora-sensor" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+<rect x="22" y="72" width="776" height="279" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <path d="M192 52 L192 206" stroke="#a8bdcd" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="192" y="36" text-anchor="middle" font-size="15" fill="#4b6b82">11.0 s</text>
+    <path d="M312 52 L312 206" stroke="#a8bdcd" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="312" y="36" text-anchor="middle" font-size="15" fill="#4b6b82">11.1 s</text>
+    <path d="M432 52 L432 206" stroke="#a8bdcd" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="432" y="36" text-anchor="middle" font-size="15" fill="#4b6b82">11.2 s</text>
+    <path d="M552 52 L552 206" stroke="#a8bdcd" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="552" y="36" text-anchor="middle" font-size="15" fill="#4b6b82">11.3 s</text>
+    <path d="M672 52 L672 206" stroke="#a8bdcd" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="672" y="36" text-anchor="middle" font-size="15" fill="#4b6b82">11.4 s</text>
+    <text x="18" y="82" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Transmitter</text>
+    <rect x="192" y="56" width="360" height="37" rx="5" fill="#103550"/>
+    <text x="372.0" y="80.5" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Send for 300 ms</text>
+    <text x="18" y="133" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Calculated</text>
+    <rect x="312" y="107" width="360" height="37" rx="5" fill="url(#asvg-1-mm-accent-blue)"/>
+    <text x="492.0" y="131.5" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Receive for 300 ms</text>
+    <text x="18" y="184" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Imported</text>
+    <rect x="336" y="158" width="360" height="37" rx="5" fill="url(#asvg-1-mm-accent-teal)"/>
+    <text x="516.0" y="182.5" text-anchor="middle" font-size="15" fill="white" font-weight="bold">Receive for 300 ms</text>
+    <path d="M192 127 L307 127" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(307 127) rotate(0.00)"/>
+    <rect x="204" y="113" width="84" height="28" rx="0" fill="#ffffff"/>
+    <text x="246" y="133" text-anchor="middle" font-size="16" fill="#103550" font-weight="bold">100 ms</text>
+    <path d="M192 178 L331 178" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(331 178) rotate(0.00)"/>
+    <rect x="204" y="164" width="84" height="28" rx="0" fill="#ffffff"/>
+    <text x="246" y="184" text-anchor="middle" font-size="16" fill="#103550" font-weight="bold">120 ms</text>
+    <path d="M312 146 L312 216" stroke="#2856a1" stroke-width="2"/>
+    <path d="M336 196 L336 216" stroke="#00776f" stroke-width="2"/>
+    <path d="M267 211 L310 211" stroke="#2856a1" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#2856a1" transform="translate(310 211) rotate(0.00)"/>
+    <path d="M381 211 L338 211" stroke="#00776f" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#00776f" transform="translate(338 211) rotate(180.00)"/>
+    <text x="325" y="243" text-anchor="middle" font-size="15" fill="#00776f" font-weight="bold">20 ms later</text>
+  </g>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="asvg-1-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="asvg-1-icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-1-mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-1-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-1-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read left to right on the same clock. The extra 20 ms shifts both ends of the
@@ -840,7 +910,101 @@ python<span class="w"> </span>plot_comparison.py<span class="w"> </span><span cl
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/comparison.svg"><img alt="Imported delay and loss increase at the third departure." src="../../../_images/comparison.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/comparison.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 472" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-2-title asvg-2-description" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../../_images/comparison.svg" data-alt="Imported delay and loss increase at the third departure.">
+<title id="asvg-2-title">Stationary acoustic channel replay</title>
+<desc id="asvg-2-description">Packets depart at 1, 6 and 11 s. Direct delay is 100 ms and loss is 32.869 dB. Imported delay rises from 100 to 120 ms and loss rises from 40.458 to 43.468 dB.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="470.5" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Stationary acoustic channel replay</text>
+<text x="24" y="55" fill="#4b6b82" font-size="12.5">The sensor and buoy stay 150 m apart. Only the last packet departs after the imported channel changes at 10 s.</text>
+<rect x="24" y="74" width="792" height="376" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)" />
+<circle cx="61" cy="99" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<text x="81" y="104" fill="#204a91" font-size="13" font-weight="700">Analytical direct path</text>
+<path d="M302 93.2l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<text x="320" y="104" fill="#ad501d" font-size="13" font-weight="700">Imported snapshots</text>
+<path d="M570 99h32" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="615" y="104" fill="#6d4c9e" font-size="13" font-weight="700">Snapshot change at 10 s</text>
+<path d="M43 121H797" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="0" y="0" fill="#103550" font-size="13" font-weight="700" text-anchor="middle" transform="translate(52 192) rotate(-90)">Arrival delay (ms)</text>
+<path d="M106 228H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="232.5" fill="#4b6b82" font-size="13" text-anchor="end">100</text>
+<path d="M106 191.5H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="196" fill="#4b6b82" font-size="13" text-anchor="end">110</text>
+<path d="M106 155H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="159.5" fill="#4b6b82" font-size="13" text-anchor="end">120</text>
+<path d="M106 140V244H778" fill="none" stroke="#90aabd" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M666 140V244" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" />
+<circle cx="162" cy="228" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M162 222.2l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<circle cx="442" cy="228" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M442 222.2l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<circle cx="722" cy="228" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M722 149.2l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<text x="302" y="178" fill="#103550" font-size="13" font-weight="700" text-anchor="middle">Both models give 100 ms at 1 s and 6 s.</text>
+<text x="722" y="183" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">120 ms</text>
+<text x="0" y="0" fill="#103550" font-size="13" font-weight="700" text-anchor="middle" transform="translate(52 330) rotate(-90)">Power loss (dB)</text>
+<path d="M106 380H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="384.5" fill="#4b6b82" font-size="13" text-anchor="end">32.5</text>
+<path d="M106 357.5H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="362" fill="#4b6b82" font-size="13" text-anchor="end">35</text>
+<path d="M106 335H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="339.5" fill="#4b6b82" font-size="13" text-anchor="end">37.5</text>
+<path d="M106 312.5H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="317" fill="#4b6b82" font-size="13" text-anchor="end">40</text>
+<path d="M106 290H778" fill="none" stroke="#cbdce6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="95" y="294.5" fill="#4b6b82" font-size="13" text-anchor="end">42.5</text>
+<path d="M106 268V392H778" fill="none" stroke="#90aabd" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M666 268V392" fill="none" stroke="#6d4c9e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" />
+<circle cx="162" cy="376.678" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M162 302.582l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<text x="179" y="372.678" fill="#204a91" font-size="13" font-weight="700">32.869 dB</text>
+<text x="179" y="305.382" fill="#ad501d" font-size="13" font-weight="700">40.458 dB</text>
+<circle cx="442" cy="376.678" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M442 302.582l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<circle cx="722" cy="376.678" r="8.5" fill="#ffffff" stroke="#204a91" stroke-width="2.4" />
+<path d="M722 275.489l5.8 5.8-5.8 5.8-5.8-5.8Z" fill="url(#asvg-2-mm-accent-amber)" stroke="#ad501d" stroke-width="1" />
+<text x="722" y="306.289" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">43.468 dB</text>
+<path d="M106 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="106" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">0</text>
+<path d="M162 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="162" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">1</text>
+<path d="M218 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="218" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">2</text>
+<path d="M274 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="274" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">3</text>
+<path d="M330 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="330" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">4</text>
+<path d="M386 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="386" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">5</text>
+<path d="M442 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="442" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">6</text>
+<path d="M498 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="498" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">7</text>
+<path d="M554 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="554" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">8</text>
+<path d="M610 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="610" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">9</text>
+<path d="M666 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="666" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">10</text>
+<path d="M722 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="722" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">11</text>
+<path d="M778 392v4" fill="none" stroke="#4b6b82" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="778" y="413" fill="#4b6b82" font-size="13" text-anchor="middle">12</text>
+<text x="442" y="436" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">Departure time (s)</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The dashed line marks the snapshot change. At 1 s and 6 s, the two
@@ -852,7 +1016,7 @@ delay stays fixed at 100 ms throughout. The imported table changes at 10 s.
 The packet sent at 11 s therefore takes 120 ms instead of 100 ms. Its
 transmission loss rises from 40.458 to 43.468 dB. Both values agree with the
 table to the precision shown.</p>
-<p>The <a class="reference download internal" download="" href="../../../_downloads/b2f077a3ea2a865309092b553784ec8a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the calculation and links to the
+<p>The <a class="reference download internal" download="" href="../../../_downloads/9aa04e6f7c53e7bcb14f496f1ee4062a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the calculation and links to the
 source data.</p>
 </section>
 </section>
@@ -937,7 +1101,7 @@ source data.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

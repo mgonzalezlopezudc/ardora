@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -734,7 +736,236 @@ Beneath the buoy, an underwater microphone called a <strong>hydrophone</strong>
 picks up the sound. Once the receiver has recovered the reading, the
 buoy can send it to shore through a radio antenna above the water.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/journeys.svg"><img alt="A vessel reports directly to shore. Below it a submerged instrument reaches a buoy through another underwater node. The buoy forwards the reading to shore." src="../../../_images/journeys.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/journeys.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 336" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 728px;" data-src="../../../_images/journeys.svg" data-alt="A vessel reports directly to shore. Below it a submerged instrument reaches a buoy through another underwater node. The buoy forwards the reading to shore." aria-label="A vessel reports directly to shore. Below it a submerged instrument reaches a buoy through another underwater node. The buoy forwards the reading to shore." role="img">
+<title>Two journeys to shore</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+<linearGradient id="asvg-1-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066" />
+    <stop offset="50%" stop-color="#f59e0b" />
+    <stop offset="100%" stop-color="#b45309" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1" />
+    <stop offset="100%" stop-color="#64748b" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f" />
+    <stop offset="50%" stop-color="#18324d" />
+    <stop offset="100%" stop-color="#0d1e31" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885" />
+    <stop offset="100%" stop-color="#2c4863" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff" />
+    <stop offset="100%" stop-color="#c9dae8" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1" />
+    <stop offset="55%" stop-color="#64748b" />
+    <stop offset="100%" stop-color="#334155" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8" />
+    <stop offset="55%" stop-color="#7c9ab5" />
+    <stop offset="100%" stop-color="#43607a" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24" />
+    <stop offset="100%" stop-color="#d97706" />
+  </linearGradient>
+<linearGradient id="asvg-1-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5" />
+    <stop offset="50%" stop-color="#9fb8cc" />
+    <stop offset="100%" stop-color="#53728c" />
+  </linearGradient>
+  <radialGradient id="asvg-1-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc" />
+    <stop offset="55%" stop-color="#14b8a6" />
+    <stop offset="100%" stop-color="#0f5c5c" />
+  </radialGradient>
+<linearGradient id="asvg-1-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff" />
+    <stop offset="100%" stop-color="#c9dce9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94" />
+    <stop offset="100%" stop-color="#1e4261" />
+  </linearGradient>
+</defs><rect x="0" y="0" width="840" height="336" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="26" y="39" fill="#0c2d48" font-size="20" text-anchor="start" font-weight="700" letter-spacing="-0.015em">Two journeys to shore</text>
+<rect x="12" y="56" width="816" height="266" rx="12" fill="url(#asvg-1-mm-sky-bg)" stroke="#b8d7e8" stroke-width="1" />
+<path d="M12 154 Q170 145 336 156 T655 151 V322 H24 Q12 322 12 310Z" fill="url(#asvg-1-mm-ocean-bg)" /><path d="M614 151L700 128L815 129L828 138V310Q828 322 816 322H572Z" fill="url(#asvg-1-mm-shore-bg)" />
+<g transform="translate(102 141) rotate(0) scale(1.35) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-cargo" transform="translate(-2 -2) scale(0.9167)">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" />
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)" />
+  
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" />
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" />
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" />
+  
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" />
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" />
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" />
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" />
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" />
+  
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" />
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" />
+</g>
+</g>
+<g transform="translate(702 106) rotate(0) scale(1.35) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-coaststation" transform="translate(-2 -2) scale(0.9167)">
+  
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" />
+  
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" />
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" />
+  
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" />
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" />
+  
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" />
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7" />
+</g>
+</g>
+<g transform="translate(767 193) rotate(0) scale(1.2) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-shore" transform="translate(-2 -2) scale(0.9167)">
+  
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-1-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" />
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-1-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" />
+  
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" />
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" />
+  
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" />
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+</g>
+</g>
+<g transform="translate(96 264) rotate(0) scale(1.25) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-sensor" transform="translate(-2 -2) scale(0.9167)">
+  
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" />
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" />
+  
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" />
+  
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-mi-sens-body)" stroke="#243b53" stroke-width="1.2" />
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" />
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" />
+  
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" />
+</g>
+</g>
+<g transform="translate(263 222) rotate(0) scale(1.18) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-relay" transform="translate(-2 -2) scale(0.9167)">
+  
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1" />
+  
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-1-mi-relay-cap)" stroke="#78350f" stroke-width="1.2" />
+  
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-1-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1" />
+  
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+</g>
+<g transform="translate(476 142) rotate(0) scale(1.4) translate(-20 -20)" filter="url(#asvg-1-mm-icon-shadow)"><g id="asvg-1-icon-buoy" transform="translate(-2 -2) scale(0.9167)">
+  
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-1-mi-buoy-float)" stroke="#78350f" stroke-width="1.3" />
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" />
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" />
+  
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" />
+  
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" />
+  
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" />
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a" />
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" />
+</g>
+</g>
+<path d="M141 128 L664 101" stroke="#2856a1" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(664 101) rotate(-2.9552847339341985)" fill="#2856a1" />
+<text x="388" y="91" fill="#2856a1" font-size="16.5" text-anchor="middle" font-weight="700">AIS position report</text>
+<text x="102" y="93" fill="#103550" font-size="15" text-anchor="middle" font-weight="700">Ship</text>
+<text x="738" y="72" fill="#103550" font-size="15" text-anchor="middle" font-weight="700">Coast station</text>
+<path d="M128 257 L235 230" stroke="#46d0c0" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(235 230) rotate(-14.162168055312756)" fill="#46d0c0" />
+<path d="M290 214 L445 161" stroke="#46d0c0" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(445 161) rotate(-18.877378480961482)" fill="#46d0c0" />
+<text x="96" y="310" fill="white" font-size="15" text-anchor="middle" font-weight="700">Sensor</text>
+<text x="263" y="269" fill="white" font-size="15" text-anchor="middle" font-weight="700">Relay</text>
+<text x="475" y="194" fill="white" font-size="15" text-anchor="middle" font-weight="700">Gateway</text>
+<text x="382" y="218" fill="#46d0c0" font-size="15" text-anchor="middle" font-weight="700" transform="rotate(-18.88 382 218)">Acoustic hops</text>
+<path d="M504 147 L739 190" stroke="#ecab36" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 0L-13 -7V7Z" transform="translate(739 190) rotate(10.36919961974298)" fill="#ecab36" />
+<text x="628" y="153" fill="#9a5400" font-size="15" text-anchor="middle" font-weight="700" transform="rotate(10.37 628 153)">Surface link</text>
+<text x="757" y="238" fill="#103550" font-size="15" text-anchor="middle" font-weight="700">Shore</text>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The ferry reports directly to shore. The lower route includes an
@@ -1018,7 +1249,7 @@ tell those two directions apart.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

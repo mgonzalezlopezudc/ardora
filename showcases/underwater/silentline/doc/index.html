@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -712,7 +714,7 @@ on either side receive <strong>both</strong>, including the packet that travelle
 straight past the silent station.</p>
 <p>Can you move the silence one station east without moving any equipment?</p>
 <div class="silent-line docutils container">
-<p><a class="reference download internal" download="" href="../../../../_downloads/9f18e326721c46645bd18d720163a439/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">the</span> <span class="pre">interactive</span> <span class="pre">replay</span></code></a> to explore all
+<p><a class="reference download internal" download="" href="../../../../_downloads/a7aebf141218e4767704aacafcedcb0a/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">the</span> <span class="pre">interactive</span> <span class="pre">replay</span></code></a> to explore all
 34 runs offline. Select any numbered station to see when each burst arrives.</p>
 <iframe title="The Silent Line interactive acoustic replay" allowfullscreen
         style="display:block;width:100%;height:720px;border:0;border-radius:8px"></iframe>
@@ -799,7 +801,370 @@ final tally below the controls while you move the clock.</p>
 <section id="can-a-different-delay-save-the-longer-packets">
 <h2>Can a different delay save the longer packets?<a class="headerlink" href="#can-a-different-delay-save-the-longer-packets" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/deliveries.svg"><img alt="At nine delays, one station misses both packets with either payload. At the eight intermediate delays all stations get the short packets but two neighbouring stations miss the long ones." src="../../../../_images/deliveries.svg" style="width: 840px;" />
+<a class="reference internal image-reference" href="../../../../_images/deliveries.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 578" role="img" aria-labelledby="asvg-1-title" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../../_images/deliveries.svg" data-alt="At nine delays, one station misses both packets with either payload. At the eight intermediate delays all stations get the short packets but two neighbouring stations miss the long ones.">
+<title id="asvg-1-title">Packets delivered at each station in all 34 runs</title>
+<rect width="840" height="578" rx="12" fill="#071d30"/>
+<g font-family="system-ui, sans-serif" font-size="16" text-anchor="middle" fill="#effaff">
+<text x="203" y="35" font-size="21" font-weight="600">37 bytes  ·  150 ms</text>
+<text x="51" y="70">1</text>
+<text x="89" y="70">2</text>
+<text x="127" y="70">3</text>
+<text x="165" y="70">4</text>
+<text x="203" y="70">5</text>
+<text x="241" y="70">6</text>
+<text x="279" y="70">7</text>
+<text x="317" y="70">8</text>
+<text x="355" y="70">9</text>
+<text x="637" y="35" font-size="21" font-weight="600">137 bytes  ·  250 ms</text>
+<text x="485" y="70">1</text>
+<text x="523" y="70">2</text>
+<text x="561" y="70">3</text>
+<text x="599" y="70">4</text>
+<text x="637" y="70">5</text>
+<text x="675" y="70">6</text>
+<text x="713" y="70">7</text>
+<text x="751" y="70">8</text>
+<text x="789" y="70">9</text>
+<text x="420" y="46">Sender delay</text><text x="420" y="69">(ms)</text>
+<rect x="18" y="83" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="100">West 1600</text>
+<text x="420" y="125">West 1400</text>
+<rect x="18" y="133" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="150">West 1200</text>
+<text x="420" y="175">West 1000</text>
+<rect x="18" y="183" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="200">West 800</text>
+<text x="420" y="225">West 600</text>
+<rect x="18" y="233" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="250">West 400</text>
+<text x="420" y="275">West 200</text>
+<rect x="18" y="283" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="300">Together</text>
+<text x="420" y="325">East 200</text>
+<rect x="18" y="333" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="350">East 400</text>
+<text x="420" y="375">East 600</text>
+<rect x="18" y="383" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="400">East 800</text>
+<text x="420" y="425">East 1000</text>
+<rect x="18" y="433" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="450">East 1200</text>
+<text x="420" y="475">East 1400</text>
+<rect x="18" y="483" width="804" height="24" rx="5" fill="#102d43"/>
+<text x="420" y="500">East 1600</text>
+<path d="M46 90l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="89" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="145" r="4" fill="#51e4d3"/>
+<path d="M84 140l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="127" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="195" r="4" fill="#51e4d3"/>
+<path d="M122 190l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="165" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="245" r="4" fill="#51e4d3"/>
+<path d="M160 240l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="203" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="295" r="4" fill="#51e4d3"/>
+<path d="M198 290l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="241" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="345" r="4" fill="#51e4d3"/>
+<path d="M236 340l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="279" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="395" r="4" fill="#51e4d3"/>
+<path d="M274 390l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="317" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="445" r="4" fill="#51e4d3"/>
+<path d="M312 440l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="355" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="355" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="51" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="89" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="127" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="165" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="203" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="241" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="279" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="317" cy="495" r="4" fill="#51e4d3"/>
+<path d="M350 490l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M480 90l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="523" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="95" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="95" r="4" fill="#51e4d3"/>
+<path d="M480 115l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M518 115l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="561" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="120" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="145" r="4" fill="#51e4d3"/>
+<path d="M518 140l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="561" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="145" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="170" r="4" fill="#51e4d3"/>
+<path d="M518 165l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M556 165l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="599" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="170" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="195" r="4" fill="#51e4d3"/>
+<path d="M556 190l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="599" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="195" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="220" r="4" fill="#51e4d3"/>
+<path d="M556 215l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M594 215l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="637" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="220" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="245" r="4" fill="#51e4d3"/>
+<path d="M594 240l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="637" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="245" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="270" r="4" fill="#51e4d3"/>
+<path d="M594 265l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M632 265l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="675" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="270" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="295" r="4" fill="#51e4d3"/>
+<path d="M632 290l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="675" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="295" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="320" r="4" fill="#51e4d3"/>
+<path d="M632 315l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M670 315l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="713" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="320" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="345" r="4" fill="#51e4d3"/>
+<path d="M670 340l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="713" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="345" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="370" r="4" fill="#51e4d3"/>
+<path d="M670 365l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M708 365l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="751" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="370" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="395" r="4" fill="#51e4d3"/>
+<path d="M708 390l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="751" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="789" cy="395" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="420" r="4" fill="#51e4d3"/>
+<path d="M708 415l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M746 415l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="789" cy="420" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="445" r="4" fill="#51e4d3"/>
+<path d="M746 440l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="789" cy="445" r="4" fill="#51e4d3"/>
+<circle cx="485" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="470" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="470" r="4" fill="#51e4d3"/>
+<path d="M746 465l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<path d="M784 465l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="485" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="523" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="561" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="599" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="637" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="675" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="713" cy="495" r="4" fill="#51e4d3"/>
+<circle cx="751" cy="495" r="4" fill="#51e4d3"/>
+<path d="M784 490l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<circle cx="221" cy="548" r="4" fill="#51e4d3"/>
+<text x="310" y="553">Both delivered</text>
+<path d="M451 543l10 10m0 -10l-10 10" stroke="#ff9792" stroke-width="3"/>
+<text x="552" y="553">Neither delivered</text>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each row compares two runs. Read across stations 1 to 9 from west to
@@ -851,13 +1216,13 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 python3<span class="w"> </span>replay.py<span class="w"> </span>--check
 </pre></div>
 </div>
-<p>The <a class="reference download internal" download="" href="../../../../_downloads/61d7e413c671cd58652a0aee2970cdd3/SilentLine.ned"><code class="xref download docutils literal notranslate"><span class="pre">network</span></code></a> has a UDP sink for West on
+<p>The <a class="reference download internal" download="" href="../../../../_downloads/71760b3d173a0d40554b35b12ae9f710/SilentLine.ned"><code class="xref download docutils literal notranslate"><span class="pre">network</span></code></a> has a UDP sink for West on
 port 5000 and another for East on 5001 at each station. In the
-<a class="reference download internal" download="" href="../../../../_downloads/0d516168728f74de82c82498d586fad5/omnetpp.ini"><code class="xref download docutils literal notranslate"><span class="pre">configuration</span></code></a>, each of the 17 offsets
+<a class="reference download internal" download="" href="../../../../_downloads/6154a8f76ebccf3174a6b797ced5e040/omnetpp.ini"><code class="xref download docutils literal notranslate"><span class="pre">configuration</span></code></a>, each of the 17 offsets
 runs once with each payload. Runs 8, 9 and 10 give the three rows in
 the first table. All runs use seed set 1 and stop at 5 s. The replay
 ends when the last burst clears the last listening station.</p>
-<p>The <a class="reference download internal" download="" href="../../../../_downloads/89d98f37a312d5727bb244cad61eb16c/replay.py"><code class="xref download docutils literal notranslate"><span class="pre">checker</span></code></a> includes <code class="docutils literal notranslate"><span class="pre">Beyond</span></code>, <code class="docutils literal notranslate"><span class="pre">WestOnly</span></code>
+<p>The <a class="reference download internal" download="" href="../../../../_downloads/73813819947707f8d31f14ee3d63d8b0/replay.py"><code class="xref download docutils literal notranslate"><span class="pre">checker</span></code></a> includes <code class="docutils literal notranslate"><span class="pre">Beyond</span></code>, <code class="docutils literal notranslate"><span class="pre">WestOnly</span></code>
 and <code class="docutils literal notranslate"><span class="pre">EastOnly</span></code>. Each transmitter alone delivers the larger packet to all
 nine stations. The checker uses the recorded transmit times and the
 geometry to predict the arrival intervals. It checks receiver states,
@@ -946,7 +1311,7 @@ checks.</p>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

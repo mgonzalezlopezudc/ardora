@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -717,7 +719,400 @@ the age plot, then compare the cable and terrestrial radio paths
 with the same sampling schedule. The <a class="reference internal" href="../../../../doc/src/users-guide/freshness.html"><span class="doc">worked example</span></a> shows how to count the seconds
 of fresh display time by hand.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/age.svg"><img alt="The wired display has a reading after 8 s and VDE-TER after 12.826 s. Both finish with a 25-second-old reading." src="../../../../_images/age.svg" style="width: 844px;" />
+<a class="reference internal image-reference" href="../../../../_images/age.svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 708 513.6" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 708px;" data-src="../../../../_images/age.svg" data-alt="The wired display has a reading after 8 s and VDE-TER after 12.826 s. Both finish with a 25-second-old reading." aria-label="The wired display has a reading after 8 s and VDE-TER after 12.826 s. Both finish with a 25-second-old reading." role="img">
+<title>How old is the latest reading at shore?</title>
+<desc>Compare the two paths at the same instant in the 36 s watch.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="708" height="513.6" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="25" text-anchor="start" style="fill:#0c2d48;font-size:14.3px;font-weight:700;letter-spacing:-0.015em">How old is the latest reading at shore?</text>
+<text x="24" y="45" text-anchor="start" style="fill:#4b6b82;font-size:10.8px">Compare the two paths at the same instant in the 36 s watch.</text>
+<use href="#asvg-1-ardora-shore" x="649.286" y="12.6429" width="33.7143" height="33.7143"/>
+<rect x="22" y="62" width="664" height="433.6" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 70)">
+<metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.7+dfsg1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">.ardora-svg-s1 *{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="asvg-1-figure_1">
+  <g id="asvg-1-patch_1">
+   <path d="M 0 417.6
+L 648 417.6
+L 648 0
+L 0 0
+L 0 417.6
+z
+" style="fill: none"/>
+  </g>
+  <g id="asvg-1-axes_1">
+   <g id="asvg-1-patch_2">
+    <path d="M 40.533834 185.39476
+L 637.45976 185.39476
+L 637.45976 19.401803
+L 40.533834 19.401803
+L 40.533834 185.39476
+z
+" style="fill: none"/>
+   </g>
+   <g id="asvg-1-matplotlib.axis_1">
+    <g id="asvg-1-xtick_1">
+     <g id="asvg-1-line2d_1"/>
+    </g>
+    <g id="asvg-1-xtick_2">
+     <g id="asvg-1-line2d_2"/>
+    </g>
+    <g id="asvg-1-xtick_3">
+     <g id="asvg-1-line2d_3"/>
+    </g>
+    <g id="asvg-1-xtick_4">
+     <g id="asvg-1-line2d_4"/>
+    </g>
+    <g id="asvg-1-xtick_5">
+     <g id="asvg-1-line2d_5"/>
+    </g>
+    <g id="asvg-1-xtick_6">
+     <g id="asvg-1-line2d_6"/>
+    </g>
+    <g id="asvg-1-xtick_7">
+     <g id="asvg-1-line2d_7"/>
+    </g>
+    <g id="asvg-1-xtick_8">
+     <g id="asvg-1-line2d_8"/>
+    </g>
+    <g id="asvg-1-xtick_9">
+     <g id="asvg-1-line2d_9"/>
+    </g>
+    <g id="asvg-1-xtick_10">
+     <g id="asvg-1-line2d_10"/>
+    </g>
+   </g>
+   <g id="asvg-1-matplotlib.axis_2">
+    <g id="asvg-1-ytick_1">
+     <g id="asvg-1-line2d_11">
+      <path d="M 40.533834 185.39476
+L 637.45976 185.39476
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_12"/>
+     <g id="asvg-1-text_1">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="190.182416" transform="rotate(-0 34.533834 190.182416)">0</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_2">
+     <g id="asvg-1-line2d_13">
+      <path d="M 40.533834 123.915887
+L 637.45976 123.915887
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_14"/>
+     <g id="asvg-1-text_2">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="128.703543" transform="rotate(-0 34.533834 128.703543)">10</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_3">
+     <g id="asvg-1-line2d_15">
+      <path d="M 40.533834 62.437014
+L 637.45976 62.437014
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_16"/>
+     <g id="asvg-1-text_3">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="67.22467" transform="rotate(-0 34.533834 67.22467)">20</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_4">
+     <g id="asvg-1-line2d_17">
+      <path d="M 40.533834 31.697577
+L 637.45976 31.697577
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_18"/>
+     <g id="asvg-1-text_4">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="36.485233" transform="rotate(-0 34.533834 36.485233)">25</text>
+     </g>
+    </g>
+    <g id="asvg-1-text_5">
+     <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="13.081334" y="102.398281" transform="rotate(-90 13.081334 102.398281)">Age (s)</text>
+    </g>
+   </g>
+   <g id="asvg-1-patch_3">
+    <path d="M 40.533834 185.39476
+L 173.18435 185.39476
+L 173.18435 19.401803
+L 40.533834 19.401803
+z
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: #e7eef3; stroke: #e7eef3; stroke-linejoin: miter"/>
+   </g>
+   <g id="asvg-1-line2d_19">
+    <path d="M 173.18435 142.359434
+L 189.765433 136.211618
+L 189.765433 166.951054
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #00776f; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-line2d_20">
+    <path d="M 189.765433 166.951054
+L 239.111309 148.654942
+L 239.111309 179.394378
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #00776f; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-line2d_21">
+    <path d="M 239.111309 179.394378
+L 637.45976 31.697577
+" clip-path="url(#asvg-1-pa417ad1377)" style="fill: none; stroke: #00776f; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-text_6">
+    <text style="font-size: 13px; text-anchor: middle; fill: #4b6b82" x="106.859092" y="117.768" transform="rotate(-0 106.859092 117.768)">No data</text>
+   </g>
+   <g id="asvg-1-PathCollection_1">
+    <defs>
+     <path id="asvg-1-mf7aa474e28" d="M 0 4.123106
+C 1.09346 4.123106 2.142283 3.688669 2.915476 2.915476
+C 3.688669 2.142283 4.123106 1.09346 4.123106 0
+C 4.123106 -1.09346 3.688669 -2.142283 2.915476 -2.915476
+C 2.142283 -3.688669 1.09346 -4.123106 0 -4.123106
+C -1.09346 -4.123106 -2.142283 -3.688669 -2.915476 -2.915476
+C -3.688669 -2.142283 -4.123106 -1.09346 -4.123106 0
+C -4.123106 1.09346 -3.688669 2.142283 -2.915476 2.915476
+C -2.142283 3.688669 -1.09346 4.123106 0 4.123106
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#asvg-1-pa417ad1377)">
+     <use xlink:href="#asvg-1-mf7aa474e28" x="173.18435" y="142.359434" style="fill: #00776f; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-PathCollection_2">
+    <g clip-path="url(#asvg-1-pa417ad1377)">
+     <use xlink:href="#asvg-1-mf7aa474e28" x="189.765433" y="166.951054" style="fill: #00776f; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-PathCollection_3">
+    <g clip-path="url(#asvg-1-pa417ad1377)">
+     <use xlink:href="#asvg-1-mf7aa474e28" x="239.111309" y="179.394378" style="fill: #00776f; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-text_7">
+    <text style="font-weight: 700; font-size: 14px; text-anchor: start; fill: #00776f" x="40.533834" y="13.401803" transform="rotate(-0 40.533834 13.401803)">Wired UDP</text>
+   </g>
+  </g>
+  <g id="asvg-1-axes_2">
+   <g id="asvg-1-patch_4">
+    <path d="M 40.533834 380.807729
+L 637.45976 380.807729
+L 637.45976 214.814771
+L 40.533834 214.814771
+L 40.533834 380.807729
+z
+" style="fill: none"/>
+   </g>
+   <g id="asvg-1-matplotlib.axis_3">
+    <g id="asvg-1-xtick_11">
+     <g id="asvg-1-line2d_22"/>
+     <g id="asvg-1-text_8">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="40.533834" y="396.383041" transform="rotate(-0 40.533834 396.383041)">0</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_12">
+     <g id="asvg-1-line2d_23"/>
+     <g id="asvg-1-text_9">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="106.858937" y="396.383041" transform="rotate(-0 106.858937 396.383041)">4</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_13">
+     <g id="asvg-1-line2d_24"/>
+     <g id="asvg-1-text_10">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="173.18404" y="396.383041" transform="rotate(-0 173.18404 396.383041)">8</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_14">
+     <g id="asvg-1-line2d_25"/>
+     <g id="asvg-1-text_11">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="239.509143" y="396.383041" transform="rotate(-0 239.509143 396.383041)">12</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_15">
+     <g id="asvg-1-line2d_26"/>
+     <g id="asvg-1-text_12">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="305.834245" y="396.383041" transform="rotate(-0 305.834245 396.383041)">16</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_16">
+     <g id="asvg-1-line2d_27"/>
+     <g id="asvg-1-text_13">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="372.159348" y="396.383041" transform="rotate(-0 372.159348 396.383041)">20</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_17">
+     <g id="asvg-1-line2d_28"/>
+     <g id="asvg-1-text_14">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="438.484451" y="396.383041" transform="rotate(-0 438.484451 396.383041)">24</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_18">
+     <g id="asvg-1-line2d_29"/>
+     <g id="asvg-1-text_15">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="504.809554" y="396.383041" transform="rotate(-0 504.809554 396.383041)">28</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_19">
+     <g id="asvg-1-line2d_30"/>
+     <g id="asvg-1-text_16">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="571.134657" y="396.383041" transform="rotate(-0 571.134657 396.383041)">32</text>
+     </g>
+    </g>
+    <g id="asvg-1-xtick_20">
+     <g id="asvg-1-line2d_31"/>
+     <g id="asvg-1-text_17">
+      <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="637.45976" y="396.383041" transform="rotate(-0 637.45976 396.383041)">36</text>
+     </g>
+    </g>
+    <g id="asvg-1-text_18">
+     <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="338.996797" y="412.369447" transform="rotate(-0 338.996797 412.369447)">Simulation time (s)</text>
+    </g>
+   </g>
+   <g id="asvg-1-matplotlib.axis_4">
+    <g id="asvg-1-ytick_5">
+     <g id="asvg-1-line2d_32">
+      <path d="M 40.533834 380.807729
+L 637.45976 380.807729
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_33"/>
+     <g id="asvg-1-text_19">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="385.595385" transform="rotate(-0 34.533834 385.595385)">0</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_6">
+     <g id="asvg-1-line2d_34">
+      <path d="M 40.533834 319.328856
+L 637.45976 319.328856
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_35"/>
+     <g id="asvg-1-text_20">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="324.116512" transform="rotate(-0 34.533834 324.116512)">10</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_7">
+     <g id="asvg-1-line2d_36">
+      <path d="M 40.533834 257.849982
+L 637.45976 257.849982
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_37"/>
+     <g id="asvg-1-text_21">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="262.637639" transform="rotate(-0 34.533834 262.637639)">20</text>
+     </g>
+    </g>
+    <g id="asvg-1-ytick_8">
+     <g id="asvg-1-line2d_38">
+      <path d="M 40.533834 227.110546
+L 637.45976 227.110546
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #dbe5ed; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="asvg-1-line2d_39"/>
+     <g id="asvg-1-text_22">
+      <text style="font-size: 13px; text-anchor: end; fill: #103550" x="34.533834" y="231.898202" transform="rotate(-0 34.533834 231.898202)">25</text>
+     </g>
+    </g>
+    <g id="asvg-1-text_23">
+     <text style="font-size: 13px; text-anchor: middle; fill: #103550" x="13.081334" y="297.81125" transform="rotate(-90 13.081334 297.81125)">Age (s)</text>
+    </g>
+   </g>
+   <g id="asvg-1-patch_5">
+    <path d="M 40.533834 380.807729
+L 253.202834 380.807729
+L 253.202834 214.814771
+L 40.533834 214.814771
+z
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: #e7eef3; stroke: #e7eef3; stroke-linejoin: miter"/>
+   </g>
+   <g id="asvg-1-line2d_40">
+    <path d="M 253.202834 308.103719
+L 300.956715 290.397875
+L 300.956715 321.137311
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #2856a1; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-line2d_41">
+    <path d="M 300.956715 321.137311
+L 327.486757 311.300692
+L 327.486757 342.040128
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #2856a1; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-line2d_42">
+    <path d="M 327.486757 342.040128
+L 637.45976 227.110546
+" clip-path="url(#asvg-1-p5e02e48bf9)" style="fill: none; stroke: #2856a1; stroke-width: 2.6; stroke-linecap: square"/>
+   </g>
+   <g id="asvg-1-text_24">
+    <text style="font-size: 13px; text-anchor: middle; fill: #4b6b82" x="146.868334" y="313.180968" transform="rotate(-0 146.868334 313.180968)">No data</text>
+   </g>
+   <g id="asvg-1-PathCollection_4">
+    <defs>
+     <path id="asvg-1-m5d41a91bb7" d="M 0 4.123106
+C 1.09346 4.123106 2.142283 3.688669 2.915476 2.915476
+C 3.688669 2.142283 4.123106 1.09346 4.123106 0
+C 4.123106 -1.09346 3.688669 -2.142283 2.915476 -2.915476
+C 2.142283 -3.688669 1.09346 -4.123106 0 -4.123106
+C -1.09346 -4.123106 -2.142283 -3.688669 -2.915476 -2.915476
+C -3.688669 -2.142283 -4.123106 -1.09346 -4.123106 0
+C -4.123106 1.09346 -3.688669 2.142283 -2.915476 2.915476
+C -2.142283 3.688669 -1.09346 4.123106 0 4.123106
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#asvg-1-p5e02e48bf9)">
+     <use xlink:href="#asvg-1-m5d41a91bb7" x="253.202834" y="308.103719" style="fill: #2856a1; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-PathCollection_5">
+    <g clip-path="url(#asvg-1-p5e02e48bf9)">
+     <use xlink:href="#asvg-1-m5d41a91bb7" x="300.956715" y="321.137311" style="fill: #2856a1; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-PathCollection_6">
+    <g clip-path="url(#asvg-1-p5e02e48bf9)">
+     <use xlink:href="#asvg-1-m5d41a91bb7" x="327.486757" y="342.040128" style="fill: #2856a1; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="asvg-1-text_25">
+    <text style="font-weight: 700; font-size: 14px; text-anchor: start; fill: #2856a1" x="40.533834" y="208.814771" transform="rotate(-0 40.533834 208.814771)">VDE-TER</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="asvg-1-pa417ad1377">
+   <rect x="40.533834" y="19.401803" width="596.925926" height="165.992958"/>
+  </clipPath>
+  <clipPath id="asvg-1-p5e02e48bf9">
+   <rect x="40.533834" y="214.814771" width="596.925926" height="165.992957"/>
+  </clipPath>
+ </defs>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="asvg-1-mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="asvg-1-icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-1-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-1-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each dot marks a shore receipt. The initial gap represents time with no
@@ -882,7 +1277,64 @@ cleanly at 36 s:</p>
 </pre></div>
 </div>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../../_images/receipts-by-port.svg"><img alt="Both runs complete three radio requests. Only the run with a listening UDP port delivers three readings to shore." src="../../../../_images/receipts-by-port.svg" style="width: 847px;" />
+<a class="reference internal image-reference" href="../../../../_images/receipts-by-port.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-2-title" viewBox="0 0 820 353" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 711px;" data-src="../../../../_images/receipts-by-port.svg" data-alt="Both runs complete three radio requests. Only the run with a listening UDP port delivers three readings to shore.">
+<title id="asvg-2-title">Two outcomes for a salinity reading sent to shore</title>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="353" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">One radio exchange, two possible outcomes at shore</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">Compare the reply to the ship with what reaches the listening UDP port.</text>
+<use href="#asvg-2-ardora-shore" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#asvg-2-ardora-coaststation" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+
+<g class="diagram" transform="translate(30 80)">
+<g font-size="15">
+    <rect x="18" y="86" width="202" height="74" rx="7" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.25" filter="url(#asvg-2-mm-shadow-sm)"/>
+    <text x="119.0" y="115" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Coast station</text>
+    <text x="119.0" y="141" text-anchor="middle" font-size="15" fill="#103550">3 readings</text>
+    <path d="M220 123 L246 123" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 123 L246 61" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 61 L275 61" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 61) rotate(0.00)"/>
+    <rect x="279" y="24" width="190" height="74" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.25" filter="url(#asvg-2-mm-shadow-sm)"/>
+    <text x="374.0" y="53" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">Radio reply</text>
+    <text x="374.0" y="79" text-anchor="middle" font-size="15" fill="#103550">to the ship</text>
+    <path d="M470 61 L502 61" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(502 61) rotate(0.00)"/>
+    <text x="515" y="54" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3000</text>
+    <text x="580" y="54" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3 completions</text>
+    <text x="515" y="80" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3001</text>
+    <text x="580" y="80" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3 completions</text>
+    <path d="M220 123 L246 123" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 123 L246 182" stroke="#4b6b82" stroke-width="2"/>
+    <path d="M246 182 L275 182" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(275 182) rotate(0.00)"/>
+    <rect x="279" y="145" width="190" height="74" rx="7" fill="#fff3df" stroke="#d98218" stroke-width="1.25" filter="url(#asvg-2-mm-shadow-sm)"/>
+    <text x="374.0" y="174" text-anchor="middle" font-size="15" fill="#103550" font-weight="bold">UDP packet</text>
+    <text x="374.0" y="200" text-anchor="middle" font-size="15" fill="#103550">to the shore port</text>
+    <path d="M470 182 L502 182" stroke="#4b6b82" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#4b6b82" transform="translate(502 182) rotate(0.00)"/>
+    <text x="515" y="175" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3000</text>
+    <text x="580" y="175" text-anchor="start" font-size="15" fill="#00776f" font-weight="bold">3 readings</text>
+    <text x="515" y="201" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">3001</text>
+    <text x="580" y="201" text-anchor="start" font-size="15" fill="#a7470b" font-weight="bold">0 readings</text>
+    <text x="515" y="26" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Port</text>
+    <text x="580" y="26" text-anchor="start" font-size="15" fill="#103550" font-weight="bold">Run 0</text>
+  </g>
+</g>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="asvg-2-mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="asvg-2-icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-2-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-2-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the two branches in <code class="docutils literal notranslate"><span class="pre">RecordedObservatoryVdeTer</span></code> and
@@ -979,7 +1431,7 @@ applies a similar control to separate an incomplete object from an expired one.<
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

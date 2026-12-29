@@ -121,6 +121,10 @@ var group__maritime__vdes =
       [ "setCallback", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#a1f128dfc69b0d7702381c381f600405e", null ],
       [ "setServiceProtocol", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html#aa6401655ce9d37df5de5e63c9075d72a", null ]
     ] ],
+    [ "inet::vdes::VdesCandidateSlots", "classinet_1_1vdes_1_1VdesCandidateSlots.html", [
+      [ "add", "classinet_1_1vdes_1_1VdesCandidateSlots.html#aa9b01b822aabba7d70c322b4c137cfb2", null ],
+      [ "select", "classinet_1_1vdes_1_1VdesCandidateSlots.html#a720f842bd04cc7dcb696a29e7a6b5cd2", null ]
+    ] ],
     [ "inet::vdes::VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html", [
       [ "VdesSlotClock", "classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458", null ],
       [ "atSlot", "classinet_1_1vdes_1_1VdesSlotClock.html#a12ba4378f3d45535974433d258440d31", null ],

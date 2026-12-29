@@ -5,6 +5,8 @@ var dir_089cf8268b090bda19c27aa77490da39 =
     [ "VdeSatDataAccess.cc", "VdeSatDataAccess_8cc.html", "VdeSatDataAccess_8cc" ],
     [ "VdeSatDataSession.cc", "VdeSatDataSession_8cc.html", "VdeSatDataSession_8cc" ],
     [ "VdeSatDataSession.h", "VdeSatDataSession_8h.html", "VdeSatDataSession_8h" ],
+    [ "VdeSatDownlinkPolicy.cc", "VdeSatDownlinkPolicy_8cc.html", "VdeSatDownlinkPolicy_8cc" ],
+    [ "VdeSatDownlinkPolicy.h", "VdeSatDownlinkPolicy_8h.html", "VdeSatDownlinkPolicy_8h" ],
     [ "VdeSatFrameCodec.cc", "VdeSatFrameCodec_8cc.html", "VdeSatFrameCodec_8cc" ],
     [ "VdeSatFrameCodec.h", "VdeSatFrameCodec_8h.html", "VdeSatFrameCodec_8h" ],
     [ "VdeSatMac.cc", "VdeSatMac_8cc.html", "VdeSatMac_8cc" ],

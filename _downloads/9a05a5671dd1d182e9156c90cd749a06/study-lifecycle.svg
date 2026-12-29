@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="296" viewBox="0 0 840 296" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Three Stages of a Defensible ARDORA Simulation Study</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="294.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Three Stages of a Defensible Simulation Study in ARDORA</text>
+
+<!-- STAGE 1: COMPARE -->
+<rect x="24" y="54" width="244" height="218" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.6" filter="url(#mm-shadow)" />
+<rect x="24" y="54" width="244" height="34" rx="10" fill="#2856a1" />
+<rect x="24" y="76" width="244" height="12" fill="#2856a1" />
+<text x="146" y="76" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">1. Compare Protocols</text>
+
+<text x="40" y="110" fill="#204a91" font-size="12" font-weight="700">Matched paired workloads</text>
+<text x="40" y="130" fill="#103550" font-size="11.5">• Identical seeds &amp; traffic</text>
+<text x="40" y="148" fill="#103550" font-size="11.5">• Paired differences (B − A)</text>
+<text x="40" y="166" fill="#103550" font-size="11.5">• Report mean + CI width</text>
+<text x="40" y="184" fill="#103550" font-size="11.5">• Show per-seed spread</text>
+
+<rect x="38" y="202" width="216" height="54" rx="6" fill="#e8f2fb" stroke="#b9d4ee" stroke-width="1" />
+<text x="146" y="222" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">Example caution:</text>
+<text x="146" y="239" fill="#103550" font-size="11" text-anchor="middle">+30 pp mean can hide 2/5</text>
+<text x="146" y="252" fill="#103550" font-size="11" text-anchor="middle">runs with zero gain</text>
+
+<!-- Arrow 1 -> 2 -->
+<line x1="268" y1="163" x2="294" y2="163" stroke="#2856a1" stroke-width="2.6" marker-end="url(#arr-blue)" />
+
+<!-- STAGE 2: QUALIFY -->
+<rect x="298" y="54" width="244" height="218" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6" filter="url(#mm-shadow)" />
+<rect x="298" y="54" width="244" height="34" rx="10" fill="#0d9488" />
+<rect x="298" y="76" width="244" height="12" fill="#0d9488" />
+<text x="420" y="76" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">2. Qualify the Model</text>
+
+<text x="314" y="110" fill="#00776f" font-size="12" font-weight="700">Six reference checks</text>
+<text x="314" y="130" fill="#103550" font-size="11.5">• Stochastic PER drop rates</text>
+<text x="314" y="148" fill="#103550" font-size="11.5">• Analytical link budgets</text>
+<text x="314" y="166" fill="#103550" font-size="11.5">• Separate travel vs. delay</text>
+<text x="314" y="184" fill="#103550" font-size="11.5">• Verify against closed form</text>
+
+<rect x="312" y="202" width="216" height="54" rx="6" fill="#e1f5f2" stroke="#a7dfd7" stroke-width="1" />
+<text x="420" y="222" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Validation target:</text>
+<text x="420" y="239" fill="#103550" font-size="11" text-anchor="middle">Confirm PHY, noise &amp; timing</text>
+<text x="420" y="252" fill="#103550" font-size="11" text-anchor="middle">before trusting MAC claims</text>
+
+<!-- Arrow 2 -> 3 -->
+<line x1="542" y1="163" x2="568" y2="163" stroke="#00776f" stroke-width="2.6" marker-end="url(#arr-teal)" />
+
+<!-- STAGE 3: REPORT -->
+<rect x="572" y="54" width="244" height="218" rx="10" fill="#ffffff" stroke="#6d4c9e" stroke-width="1.6" filter="url(#mm-shadow)" />
+<rect x="572" y="54" width="244" height="34" rx="10" fill="#6d4c9e" />
+<rect x="572" y="76" width="244" height="12" fill="#6d4c9e" />
+<text x="694" y="76" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3. Report &amp; Package</text>
+
+<text x="588" y="110" fill="#6d4c9e" font-size="12" font-weight="700">Reproducible evidence</text>
+<text x="588" y="130" fill="#103550" font-size="11.5">• Split calibration vs. test</text>
+<text x="588" y="148" fill="#103550" font-size="11.5">• State evidence tier clearly</text>
+<text x="588" y="166" fill="#103550" font-size="11.5">• Record INET/SciPy versions</text>
+<text x="588" y="184" fill="#103550" font-size="11.5">• Bundle INI, scripts &amp; seeds</text>
+
+<rect x="586" y="202" width="216" height="54" rx="6" fill="#f2ecfa" stroke="#cbbbe6" stroke-width="1" />
+<text x="694" y="222" fill="#6d4c9e" font-size="11.5" font-weight="700" text-anchor="middle">Paper artifact:</text>
+<text x="694" y="239" fill="#103550" font-size="11" text-anchor="middle">Figures clarify uncertainty</text>
+<text x="694" y="252" fill="#103550" font-size="11" text-anchor="middle">and exact scope of validity</text>
+</svg>

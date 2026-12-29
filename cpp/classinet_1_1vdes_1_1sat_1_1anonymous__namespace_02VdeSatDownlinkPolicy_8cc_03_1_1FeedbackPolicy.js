@@ -1,0 +1,4 @@
+var classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy =
+[
+    [ "decide", "classinet_1_1vdes_1_1sat_1_1anonymous__namespace_02VdeSatDownlinkPolicy_8cc_03_1_1FeedbackPolicy.html#adfda40cc7b503cb734927939a61bceca", null ]
+];

@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -744,7 +746,129 @@ example below uses the same two links for both decisions.</p>
 <p>The gateway makes two decisions. First it chooses a queued record.
 Then it compares the services that could carry that record.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/gateway-queue-pipeline.svg"><img alt="Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking." src="../../../_images/gateway-queue-pipeline.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/gateway-queue-pipeline.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 432" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/gateway-queue-pipeline.svg" data-alt="Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking." aria-label="Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking." role="img">
+<title>Marine Observation Gateway: Wire-Size Budget, Queue Admission, and Multi-Bearer Selection</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="430.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Gateway Pipeline: Wire-Size Budget, Queue Admission &amp; Multi-Bearer Ranking</text>
+
+<!-- TOP PANEL: Wire-size budget comparison -->
+<rect x="24" y="52" width="792" height="122" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<text x="40" y="74" fill="#103550" font-size="12.5" font-weight="700">1. Cross-Link Wire-Size Budget (example: 200 B payload fits acoustic IPv4 but overflows VDE-TER short by 6 B)</text>
+
+<!-- Row 1: Acoustic IPv4 256 B -->
+<text x="40" y="108" fill="#204a91" font-size="12" font-weight="700">Acoustic IPv4</text>
+<text x="40" y="123" fill="#4b6b82" font-size="11">256 B path MTU</text>
+
+<!-- Stacked bar: total 256 B = 576 px (2.25 px/B) starting at x=164 -->
+<rect x="158" y="92" width="44" height="30" rx="4" fill="#64748b" />
+<text x="180" y="111" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">IP 20</text>
+<rect x="204" y="92" width="38" height="30" rx="3" fill="#94a3b8" />
+<text x="223" y="111" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">UDP 8</text>
+<rect x="244" y="92" width="52" height="30" rx="3" fill="#2856a1" />
+<text x="270" y="111" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">Obs 23</text>
+<rect x="298" y="92" width="448" height="30" rx="4" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.4" />
+<text x="522" y="111" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Max Payload: 205 B  (200 B fits with 5 B spare)</text>
+<text x="756" y="111" fill="#4b6b82" font-size="11.5" font-weight="700">256 B</text>
+
+<!-- Row 2: VDE-TER short 217 B -->
+<text x="40" y="150" fill="#ad501d" font-size="12" font-weight="700">VDE-TER Short</text>
+<text x="40" y="164" fill="#4b6b82" font-size="11">217 B app limit</text>
+
+<rect x="244" y="134" width="52" height="28" rx="3" fill="#2856a1" />
+<text x="270" y="152" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">Obs 23</text>
+<rect x="298" y="134" width="424" height="28" rx="4" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="510" y="152" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">Max Payload: 194 B  (200 B overflows by 6 B!)</text>
+<text x="732" y="152" fill="#ad501d" font-size="11.5" font-weight="700">217 B</text>
+
+<!-- BOTTOM PANEL: Two-Stage Gateway Decision Pipeline -->
+<rect x="24" y="188" width="792" height="224" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)" />
+<text x="40" y="211" fill="#103550" font-size="12.5" font-weight="700">2. Two-Stage Gateway Service Decision (MarineMultiBearerGateway / MarineSatMultiBearerGateway)</text>
+
+<!-- Stage 1: Ingress & Admission -->
+<rect x="40" y="226" width="166" height="114" rx="8" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" />
+<text x="123" y="248" fill="#204a91" font-size="12.5" font-weight="700" text-anchor="middle">Ingress &amp; Queue</text>
+<text x="123" y="268" fill="#103550" font-size="11.5" text-anchor="middle">Check original age</text>
+<text x="123" y="285" fill="#103550" font-size="11.5" text-anchor="middle">vs. maxRecordAge</text>
+<text x="123" y="304" fill="#4b6b82" font-size="11" text-anchor="middle">queueCapacity &amp;</text>
+<text x="123" y="319" fill="#4b6b82" font-size="11" text-anchor="middle">queueByteCapacity</text>
+
+<!-- Drop arrow below Stage 1 -->
+<line x1="123" y1="340" x2="123" y2="368" stroke="#c0392b" stroke-width="1.8" marker-end="url(#asvg-1-arr-red)" />
+<rect x="40" y="372" width="166" height="28" rx="5" fill="#fdecea" stroke="#e5a199" stroke-width="1" />
+<text x="123" y="390" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">expiredOnArrival / overflow</text>
+
+<!-- Arrow 1 -> 2 -->
+<line x1="206" y1="283" x2="238" y2="283" stroke="#2856a1" stroke-width="2.2" marker-end="url(#asvg-1-arr-blue)" />
+
+<!-- Stage 2: Pick Queued Record -->
+<rect x="242" y="226" width="174" height="114" rx="8" fill="#f1fbf8" stroke="#0d9488" stroke-width="1.5" />
+<text x="329" y="248" fill="#00776f" font-size="12.5" font-weight="700" text-anchor="middle">A. Pick Next Record</text>
+<text x="329" y="268" fill="#103550" font-size="11.5" text-anchor="middle">Earliest deadline first</text>
+<text x="329" y="285" fill="#103550" font-size="11.5" text-anchor="middle">+ oldest-first fairness</text>
+<text x="329" y="304" fill="#4b6b82" font-size="11" text-anchor="middle">udpOldestFirstInterval</text>
+<text x="329" y="319" fill="#4b6b82" font-size="11" text-anchor="middle">(0 = strict FIFO)</text>
+
+<!-- Drop arrow below Stage 2 -->
+<line x1="329" y1="340" x2="329" y2="368" stroke="#c0392b" stroke-width="1.8" marker-end="url(#asvg-1-arr-red)" />
+<rect x="248" y="372" width="162" height="28" rx="5" fill="#fdecea" stroke="#e5a199" stroke-width="1" />
+<text x="329" y="390" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">expiredInQueue / dup</text>
+
+<!-- Arrow 2 -> 3 -->
+<line x1="416" y1="283" x2="448" y2="283" stroke="#00776f" stroke-width="2.2" marker-end="url(#asvg-1-arr-teal)" />
+
+<!-- Stage 3: Filter & Rank Bearers -->
+<rect x="452" y="226" width="194" height="114" rx="8" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.5" />
+<text x="549" y="248" fill="#6d4c9e" font-size="12.5" font-weight="700" text-anchor="middle">B. Filter &amp; Rank Bearers</text>
+<text x="549" y="268" fill="#103550" font-size="11.5" text-anchor="middle">1. ready_mask (1/2/4)</text>
+<text x="549" y="285" fill="#103550" font-size="11.5" text-anchor="middle">2. Exclude arrival ≥ deadline</text>
+<text x="549" y="304" fill="#103550" font-size="11.5" text-anchor="middle">3. Maximize p̂ / D̂ or p̂ / Ê</text>
+<text x="549" y="321" fill="#6d4c9e" font-size="11" font-weight="600" text-anchor="middle">+ bearerSwitchMargin</text>
+
+<!-- Note below Stage 3 -->
+<rect x="452" y="354" width="348" height="46" rx="6" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="626" y="373" fill="#103550" font-size="11.5" font-weight="600" text-anchor="middle">Trace correlation: handoff ↔ completion via (bearer, request_id)</text>
+<text x="626" y="390" fill="#4b6b82" font-size="11" text-anchor="middle">End-to-end receipt at shore always keyed by (source_id, sequence)</text>
+
+<!-- Arrow 3 -> 4 (Egress bearers) -->
+<line x1="646" y1="250" x2="678" y2="250" stroke="#2856a1" stroke-width="2" marker-end="url(#asvg-1-arr-blue)" />
+<line x1="646" y1="283" x2="678" y2="283" stroke="#00776f" stroke-width="2" marker-end="url(#asvg-1-arr-teal)" />
+<line x1="646" y1="316" x2="678" y2="316" stroke="#6d4c9e" stroke-width="2" marker-end="url(#asvg-1-arr-teal)" />
+
+<!-- Egress badges -->
+<rect x="682" y="236" width="118" height="28" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
+<text x="741" y="254" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">UDP (mask 1)</text>
+
+<rect x="682" y="269" width="118" height="28" rx="6" fill="#e1f5f2" stroke="#00776f" stroke-width="1.3" />
+<text x="741" y="287" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">VDE-TER (2)</text>
+
+<rect x="682" y="302" width="118" height="28" rx="6" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.3" />
+<text x="741" y="320" fill="#6d4c9e" font-size="11.5" font-weight="700" text-anchor="middle">VDE-SAT / DTN</text>
+  <use href="#asvg-1-ardora-buoy" x="753.5" y="3.5" width="45" height="45"/>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="asvg-1-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="asvg-1-icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-1-mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Cross-link wire-size budget (top) and the two-stage decision pipeline inside
@@ -863,7 +987,125 @@ showing the multi-bearer coastal and satellite topology.</span><a class="headerl
 </figcaption>
 </figure>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/sequence.svg"><img alt="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." src="../../../_images/sequence.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/sequence.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 880px;" data-src="../../../_images/sequence.svg" data-alt="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." aria-label="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." role="img">
+<title>Out-of-Order Multi-Bearer Delivery: Two Services, One Request Number</title>
+<defs>
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-2-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-2-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-2-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-2-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-2-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-2-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-2-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-2-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="338.5" rx="14" fill="url(#asvg-2-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Out-of-Order Multi-Bearer Delivery: Two Services, One Request Number</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">While Record 42/0 occupies the satellite link, Record 42/1 takes terrestrial VDE and arrives ashore 30.368 s earlier.</text>
+
+<rect x="22" y="72" width="796" height="252" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-2-mm-shadow)"/>
+<text x="38" y="96" fill="#103550" font-size="12.5" font-weight="700">Shared Simulation-Time Axis in WeightedEnergy (run 0, sourceId = 42)</text>
+
+<!-- Time axis ticks: 62 s at x=136, 104 s at x=778 => ~15.28 px/s -->
+<line x1="136" y1="274" x2="786" y2="274" stroke="#64748b" stroke-width="2"/>
+<text x="136" y="294" fill="#475569" font-size="10.5" font-weight="600" text-anchor="middle">62 s</text>
+<text x="258" y="294" fill="#475569" font-size="10.5" font-weight="600" text-anchor="middle">70 s</text>
+<text x="411" y="294" fill="#475569" font-size="10.5" font-weight="600" text-anchor="middle">80 s</text>
+<text x="564" y="294" fill="#475569" font-size="10.5" font-weight="600" text-anchor="middle">90 s</text>
+<text x="717" y="294" fill="#475569" font-size="10.5" font-weight="600" text-anchor="middle">100 s</text>
+
+<!-- Vertical gridlines -->
+<line x1="258" y1="112" x2="258" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="411" y1="112" x2="411" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="564" y1="112" x2="564" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+<line x1="717" y1="112" x2="717" y2="274" stroke="#e2e8f0" stroke-width="1"/>
+
+<!-- Row 1: Record 42/0 via VDE-SAT -->
+<text x="38" y="142" fill="#204a91" font-size="12" font-weight="700">Record 42 / 0</text>
+<text x="38" y="158" fill="#4b6b82" font-size="10.5">VDE-SAT · req 1</text>
+<text x="38" y="172" fill="#4b6b82" font-size="10">ready_mask = 7</text>
+
+<!-- 63 s = 151, 64 s = 166, 96.421 s = 662, 101.192 s = 735 -->
+<rect x="151" y="130" width="15" height="30" rx="4" fill="#cbd5e1"/>
+<rect x="166" y="130" width="496" height="30" rx="5" fill="#2856a1"/>
+<text x="414" y="149" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">VDE-SAT transfer in flight (64.000 s → shore at 96.421 s)</text>
+<rect x="662" y="130" width="73" height="30" rx="5" fill="#93c5fd" stroke="#2856a1"/>
+<text x="698" y="149" fill="#0c2d48" font-size="10" font-weight="700" text-anchor="middle">Done 101.2</text>
+
+<circle cx="662" cy="145" r="5" fill="#ffffff" stroke="#0c2d48" stroke-width="2"/>
+<text x="662" y="122" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">Shore: 96.421 s</text>
+
+<!-- Row 2: Record 42/1 via VDE-TER -->
+<text x="38" y="218" fill="#00776f" font-size="12" font-weight="700">Record 42 / 1</text>
+<text x="38" y="234" fill="#4b6b82" font-size="10.5">VDE-TER · req 1</text>
+<text x="38" y="248" fill="#4b6b82" font-size="10">ready_mask = 3 (SAT busy)</text>
+
+<!-- 66 s = 197, 66.053 s = 198, 66.266 s = 202 => exaggerate visibility bar with callout -->
+<rect x="196" y="206" width="22" height="30" rx="5" fill="#0d9488"/>
+<circle cx="207" cy="221" r="5" fill="#ffffff" stroke="#00776f" stroke-width="2"/>
+<line x1="218" y1="221" x2="268" y2="221" stroke="#0d9488" stroke-width="2" marker-end="url(#asvg-2-arr-teal)"/>
+<rect x="272" y="198" width="256" height="46" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.3"/>
+<text x="400" y="216" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Shore receives 42/1 at 66.053 s!</text>
+<text x="400" y="233" fill="#103550" font-size="10.5" text-anchor="middle">Arrives 30.368 s earlier · TER done 66.266 s</text>
+
+<!-- Overtake arrow -->
+<line x1="207" y1="256" x2="660" y2="256" stroke="#d98218" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#asvg-2-arr-amber)" marker-end="url(#asvg-2-arr-amber)"/>
+<rect x="348" y="245" width="176" height="20" rx="5" fill="#fff7ea" stroke="#d98218"/>
+<text x="436" y="259" fill="#ad501d" font-size="10.5" font-weight="700" text-anchor="middle">42/1 overtakes 42/0 by 30.368 s</text>
+
+<text x="420" y="314" fill="#4b6b82" font-size="10.5" text-anchor="middle">Correlate handoff ↔ completion via (bearer, request_id) — both sockets assign request ID 1; correlate shore receipt via (sourceId, sequence).</text>
+
+  <use href="#asvg-2-ardora-satellite" x="118" y="133" width="28" height="28"/>
+  <use href="#asvg-2-ardora-coaststation" x="112" y="205" width="32" height="32"/>
+  <use href="#asvg-2-ardora-shore" x="768" y="121" width="38" height="38"/>
+  <use href="#asvg-2-ardora-shore" x="768" y="201" width="38" height="38"/>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="asvg-2-mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="asvg-2-icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-2-mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="asvg-2-mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="asvg-2-icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-2-mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-2-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0), the satellite request for record 42/0
@@ -1045,7 +1287,7 @@ watch at the receiving station.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

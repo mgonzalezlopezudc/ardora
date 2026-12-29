@@ -21,6 +21,7 @@ var BundleTcpCla_8cc =
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::REJECT", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a4f0e2cd3a625d27bb0694e7ce3664785", null ],
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::REPLY", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#afb3e2cb2368de7902548f73136eec0bc", null ],
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::SEGMENT", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a512e27b2b9c9b55e4b00c0c22304ce26", null ],
+    [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::SESSION_TERMINATING", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a23ff28c7992da2e4fa89216648b47265", null ],
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::START", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a57b5d22eb545d403f1382cac31074639", null ],
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::TERM", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#a822272d10a14af07f61dc074c38ed268", null ],
     [ "inet::dtn::anonymous_namespace{BundleTcpCla.cc}::TRANSFER_LENGTH", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleTcpCla_8cc_03.html#ab0b9dd9643348f90d78a63dcad3cb847", null ]

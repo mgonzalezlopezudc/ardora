@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -735,7 +737,136 @@ elevation mask, excludes the low part of the sky where an obstruction
 on deck could block the path. Altitude measures height above Earth.
 Slant range measures distance from the ship.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/elevation.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 471" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-1-title asvg-1-description" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../_images/elevation.svg" data-alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km.">
+<title id="asvg-1-title">How the elevation mask shortens an overhead pass</title>
+<desc id="asvg-1-description">At 10° the ship can see the satellite for 510 s and the range at each crossing is 1,932 km. At 30° those values fall to 247 s and 1,075 km.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="469.5" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How the elevation mask shortens an overhead pass</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The satellite follows a circular orbit at 600 km. Raising the minimum elevation from 10° to 30° cuts visibility by 263 s.</text>
+<use href="#asvg-1-ardora-satellite" x="752" y="10" width="52" height="52"/>
+<rect x="24" y="76" width="792" height="375" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-1-mm-shadow)"/>
+<text x="46" y="102" fill="#103550" font-size="14" font-weight="700">Elevation above the local horizon</text>
+
+<!-- Retain the sampled elevation profile with the original horizontal and vertical scales. -->
+<rect x="207.05" y="122" width="445.9" height="180" fill="url(#asvg-1-mm-card-teal)" rx="4"/>
+<path d="M80 302H780" fill="none" stroke="#92adbf" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="306" fill="#4b6b82" font-size="13" text-anchor="end">0°</text>
+<path d="M80 282H780" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="286" fill="#4b6b82" font-size="13" text-anchor="end">10°</text>
+<path d="M80 242H780" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="246" fill="#4b6b82" font-size="13" text-anchor="end">30°</text>
+<path d="M80 182H780" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="186" fill="#4b6b82" font-size="13" text-anchor="end">60°</text>
+<path d="M80 122H780" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="66" y="126" fill="#4b6b82" font-size="13" text-anchor="end">90°</text>
+<path d="M80.0 122V307" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="80.0" y="324" fill="#4b6b82" font-size="13" text-anchor="middle">−400</text>
+<path d="M255.0 122V307" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="255.0" y="324" fill="#4b6b82" font-size="13" text-anchor="middle">−200</text>
+<path d="M430.0 122V307" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="430.0" y="324" fill="#4b6b82" font-size="13" text-anchor="middle">0</text>
+<path d="M605.0 122V307" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="605.0" y="324" fill="#4b6b82" font-size="13" text-anchor="middle">200</text>
+<path d="M780.0 122V307" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="780.0" y="324" fill="#4b6b82" font-size="13" text-anchor="middle">400</text>
+<polyline transform="translate(30 70)" fill="none" stroke="#2856a1" stroke-width="3.2" stroke-linejoin="round" points="
+  63.12,231.96 64.88,231.72 66.62,231.46 68.38,231.21 70.12,230.96 71.88,230.71 73.62,230.45 75.38,230.19
+  77.12,229.93 78.88,229.67 80.62,229.41 82.38,229.15 84.12,228.89 85.88,228.62 87.62,228.35 89.38,228.09
+  91.12,227.82 92.88,227.54 94.62,227.27 96.38,227.00 98.12,226.72 99.88,226.44 101.62,226.16 103.38,225.88
+  105.12,225.60 106.88,225.31 108.62,225.03 110.38,224.74 112.12,224.45 113.88,224.15 115.62,223.86 117.38,223.56
+  119.12,223.27 120.88,222.97 122.62,222.66 124.38,222.36 126.12,222.05 127.88,221.74 129.62,221.43 131.38,221.12
+  133.12,220.80 134.88,220.49 136.62,220.17 138.38,219.84 140.12,219.52 141.88,219.19 143.62,218.86 145.38,218.53
+  147.12,218.19 148.88,217.86 150.62,217.52 152.38,217.17 154.12,216.83 155.88,216.48 157.62,216.12 159.38,215.77
+  161.12,215.41 162.88,215.05 164.62,214.69 166.38,214.32 168.12,213.95 169.88,213.57 171.62,213.19 173.38,212.81
+  175.12,212.43 176.88,212.04 178.62,211.65 180.38,211.25 182.12,210.85 183.88,210.45 185.62,210.04 187.38,209.63
+  189.12,209.21 190.88,208.79 192.62,208.36 194.38,207.93 196.12,207.50 197.88,207.06 199.62,206.61 201.38,206.16
+  203.12,205.71 204.88,205.25 206.62,204.79 208.38,204.32 210.12,203.84 211.88,203.36 213.62,202.87 215.38,202.38
+  217.12,201.88 218.88,201.37 220.62,200.86 222.38,200.34 224.12,199.82 225.88,199.29 227.62,198.75 229.38,198.20
+  231.12,197.65 232.88,197.09 234.62,196.52 236.38,195.94 238.12,195.36 239.88,194.77 241.62,194.16 243.38,193.55
+  245.12,192.93 246.88,192.31 248.62,191.67 250.38,191.02 252.12,190.36 253.88,189.70 255.62,189.02 257.38,188.33
+  259.12,187.63 260.88,186.92 262.62,186.19 264.38,185.46 266.12,184.71 267.88,183.95 269.62,183.18 271.38,182.39
+  273.12,181.59 274.88,180.77 276.62,179.95 278.38,179.10 280.12,178.24 281.88,177.37 283.62,176.47 285.38,175.57
+  287.12,174.64 288.88,173.70 290.62,172.74 292.38,171.76 294.12,170.76 295.88,169.74 297.62,168.70 299.38,167.63
+  301.12,166.55 302.88,165.45 304.62,164.32 306.38,163.17 308.12,161.99 309.88,160.79 311.62,159.57 313.38,158.31
+  315.12,157.03 316.88,155.73 318.62,154.39 320.38,153.03 322.12,151.63 323.88,150.20 325.62,148.75 327.38,147.26
+  329.12,145.73 330.88,144.17 332.62,142.58 334.38,140.95 336.12,139.29 337.88,137.59 339.62,135.85 341.38,134.07
+  343.12,132.25 344.88,130.39 346.62,128.49 348.38,126.55 350.12,124.57 351.88,122.55 353.62,120.48 355.38,118.37
+  357.12,116.22 358.88,114.02 360.62,111.79 362.38,109.50 364.12,107.18 365.88,104.81 367.62,102.40 369.38,99.95
+  371.12,97.46 372.88,94.93 374.62,92.36 376.38,89.75 378.12,87.11 379.88,84.44 381.62,81.73 383.38,78.99
+  385.12,76.23 386.88,73.44 388.62,70.63 390.38,67.80 392.12,64.95 393.88,62.09 395.62,59.21 397.38,56.33
+  399.12,53.44 400.88,53.44 402.62,56.33 404.38,59.21 406.12,62.09 407.88,64.95 409.62,67.80 411.38,70.63
+  413.12,73.44 414.88,76.23 416.62,78.99 418.38,81.73 420.12,84.44 421.88,87.11 423.62,89.75 425.38,92.36
+  427.12,94.93 428.88,97.46 430.62,99.95 432.38,102.40 434.12,104.81 435.88,107.18 437.62,109.50 439.38,111.79
+  441.12,114.02 442.88,116.22 444.62,118.37 446.38,120.48 448.12,122.55 449.88,124.57 451.62,126.55 453.38,128.49
+  455.12,130.39 456.88,132.25 458.62,134.07 460.38,135.85 462.12,137.59 463.88,139.29 465.62,140.95 467.38,142.58
+  469.12,144.17 470.88,145.73 472.62,147.26 474.38,148.75 476.12,150.20 477.88,151.63 479.62,153.03 481.38,154.39
+  483.12,155.73 484.88,157.03 486.62,158.31 488.38,159.57 490.12,160.79 491.88,161.99 493.62,163.17 495.38,164.32
+  497.12,165.45 498.88,166.55 500.62,167.63 502.38,168.70 504.12,169.74 505.88,170.76 507.62,171.76 509.38,172.74
+  511.12,173.70 512.88,174.64 514.62,175.57 516.38,176.47 518.12,177.37 519.88,178.24 521.62,179.10 523.38,179.95
+  525.12,180.77 526.88,181.59 528.62,182.39 530.38,183.18 532.12,183.95 533.88,184.71 535.62,185.46 537.38,186.19
+  539.12,186.92 540.88,187.63 542.62,188.33 544.38,189.02 546.12,189.70 547.88,190.36 549.62,191.02 551.38,191.67
+  553.12,192.31 554.88,192.93 556.62,193.55 558.38,194.16 560.12,194.77 561.88,195.36 563.62,195.94 565.38,196.52
+  567.12,197.09 568.88,197.65 570.62,198.20 572.38,198.75 574.12,199.29 575.88,199.82 577.62,200.34 579.38,200.86
+  581.12,201.37 582.88,201.88 584.62,202.38 586.38,202.87 588.12,203.36 589.88,203.84 591.62,204.32 593.38,204.79
+  595.12,205.25 596.88,205.71 598.62,206.16 600.38,206.61 602.12,207.06 603.88,207.50 605.62,207.93 607.38,208.36
+  609.12,208.79 610.88,209.21 612.62,209.63 614.38,210.04 616.12,210.45 617.88,210.85 619.62,211.25 621.38,211.65
+  623.12,212.04 624.88,212.43 626.62,212.81 628.38,213.19 630.12,213.57 631.88,213.95 633.62,214.32 635.38,214.69
+  637.12,215.05 638.88,215.41 640.62,215.77 642.38,216.12 644.12,216.48 645.88,216.83 647.62,217.17 649.38,217.52
+  651.12,217.86 652.88,218.19 654.62,218.53 656.38,218.86 658.12,219.19 659.88,219.52 661.62,219.84 663.38,220.17
+  665.12,220.49 666.88,220.80 668.62,221.12 670.38,221.43 672.12,221.74 673.88,222.05 675.62,222.36 677.38,222.66
+  679.12,222.97 680.88,223.27 682.62,223.56 684.38,223.86 686.12,224.15 687.88,224.45 689.62,224.74 691.38,225.03
+  693.12,225.31 694.88,225.60 696.62,225.88 698.38,226.16 700.12,226.44 701.88,226.72 703.62,227.00 705.38,227.27
+  707.12,227.54 708.88,227.82 710.62,228.09 712.38,228.35 714.12,228.62 715.88,228.89 717.62,229.15 719.38,229.41
+  721.12,229.67 722.88,229.93 724.62,230.19 726.38,230.45 728.12,230.71 729.88,230.96 731.62,231.21 733.38,231.46
+  735.12,231.72 736.88,231.96"/>
+<path d="M207 282H653" fill="none" stroke="#00776f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M207 282V353" fill="none" stroke="#00776f" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="207" cy="282" r="5.7" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<path d="M653 282V353" fill="none" stroke="#00776f" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="653" cy="282" r="5.7" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<rect x="207" y="343" width="446" height="20" fill="url(#asvg-1-mm-accent-teal)" rx="4" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="194" y="358" fill="#00776f" font-size="14" font-weight="700" text-anchor="end">10°</text>
+<text x="666" y="358" fill="#00776f" font-size="14" font-weight="700">510 s</text>
+<path d="M321.9 242H538.1" fill="none" stroke="#d98218" stroke-width="2" stroke-linejoin="round"/>
+<path d="M321.9 242V391" fill="none" stroke="#d98218" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="321.9" cy="242" r="5.7" fill="#d98218" stroke="white" stroke-width="1.5"/>
+<path d="M538.1 242V391" fill="none" stroke="#d98218" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="538.1" cy="242" r="5.7" fill="#d98218" stroke="white" stroke-width="1.5"/>
+<rect x="321.9" y="381" width="216.2" height="20" fill="url(#asvg-1-mm-accent-amber)" rx="4" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="308.9" y="396" fill="#ad501d" font-size="14" font-weight="700" text-anchor="end">30°</text>
+<text x="551.1" y="396" fill="#ad501d" font-size="14" font-weight="700">247 s</text>
+<text x="189" y="268" fill="#00776f" font-size="14" font-weight="700" text-anchor="end">1,932 km</text>
+<text x="565" y="231" fill="#ad501d" font-size="14" font-weight="700">1,075 km</text>
+<text x="430" y="434" fill="#103550" font-size="13.5" font-weight="700" text-anchor="middle">Time from overhead crossing (s)</text>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="asvg-1-mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="asvg-1-icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-1-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-1-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-1-mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Follow the curve from left to right. At each pair of dots the
@@ -764,7 +895,67 @@ for higher orbits.</p>
 clock measures an angle around <strong>Earth’s centre</strong>. To convert between
 them, join the ship, the satellite and Earth’s centre in a triangle.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/pass-geometry.svg"><img alt="At the ship, the radius is perpendicular to the local horizon. The line of sight makes angle E above that horizon. At Earth's centre the angle between the ship and satellite is phi." src="../../../_images/pass-geometry.svg" style="width: 690px;" />
+<a class="reference internal image-reference" href="../../../_images/pass-geometry.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 447" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-2-title asvg-2-description" class="ardora-inline-svg ardora-svg-s2" style="width: 690px;" data-src="../../../_images/pass-geometry.svg" data-alt="At the ship, the radius is perpendicular to the local horizon. The line of sight makes angle E above that horizon. At Earth's centre the angle between the ship and satellite is phi.">
+<title id="asvg-2-title">From elevation at sea to an angle along the orbit</title>
+<desc id="asvg-2-description">The radius to the ship is perpendicular to the local horizon. The radius to the satellite is R + h, where h is altitude. The drawing exaggerates altitude to separate the two angles.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="445.5" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From elevation at sea to an angle along the orbit</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">The ship measures elevation E above its local horizon. The angle φ at Earth’s centre determines the time along a circular orbit.</text>
+<rect x="24" y="76" width="792" height="350" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-2-mm-shadow)"/>
+<rect x="36" y="88" width="768" height="326" fill="url(#asvg-2-mm-card-blue)" rx="8"/>
+
+<!-- Exaggerated altitude. Both circular arcs share the same centre. -->
+<clipPath id="asvg-2-scene">
+  <rect x="36" y="88" width="768" height="326" rx="8"/>
+</clipPath>
+<g clip-path="url(#asvg-2-scene)">
+<circle cx="199" cy="370" r="172" fill="url(#asvg-2-mm-ocean-light)" stroke="#367392" stroke-width="2"/>
+<circle cx="199" cy="370" r="371.65" fill="none" stroke="#69869d" stroke-width="2" stroke-dasharray="6 5"/>
+</g>
+<path d="M199 198V370L477.2 123.45" fill="none" stroke="#0c2d48" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M199 198L304 169.86A108.7 108.7 0 0 1 307.7 198Z" fill="#ffe1b3" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<path d="M304 169.86A108.7 108.7 0 0 1 307.7 198" fill="none" stroke="#d98218" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M199 198H744" fill="none" stroke="#4b6b82" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M199 213H214V198" fill="none" stroke="#4b6b82" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M199 198L477.2 123.45" fill="none" stroke="#d98218" stroke-width="3" stroke-linejoin="round"/>
+<path d="M199 302A68 68 0 0 1 249.89 324.91" fill="none" stroke="#00776f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="199" cy="370" r="5.8" fill="#0c2d48" stroke="white" stroke-width="1.5"/>
+<circle cx="199" cy="198" r="6.3" fill="#00776f" stroke="white" stroke-width="1.5"/>
+<use href="#asvg-2-ardora-cargo" x="116" y="154" width="58" height="58"/>
+<use href="#asvg-2-ardora-satellite" x="445.2" y="91.45" width="64" height="64"/>
+<text x="145" y="157" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">Ship</text>
+<text x="528" y="127" fill="#103550" font-size="14" font-weight="700">Satellite</text>
+<text x="626" y="184" fill="#4b6b82" font-size="14" font-weight="700">Local horizon</text>
+<text x="592" y="325" fill="#4b6b82" font-size="14" font-weight="700">Circular orbit</text>
+<text x="317" y="188" fill="#ad501d" font-size="19" font-weight="700" font-style="italic">E</text>
+<text x="286" y="164" fill="#ad501d" font-size="14" font-weight="700" transform="rotate(-15 286 164)">Slant range</text>
+<text x="229" y="295" fill="#00776f" font-size="21" font-weight="700" font-style="italic">φ</text>
+<text x="175" y="281" fill="#103550" font-size="16" font-weight="700" font-style="italic">R</text>
+<text x="361" y="260" fill="#103550" font-size="16" font-weight="700" font-style="italic">R + h</text>
+<text x="199" y="398" fill="#103550" font-size="14" font-weight="700" text-anchor="middle">Earth’s centre</text>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-2-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-2-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-2-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-2-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-2-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-2-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="asvg-2-mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="asvg-2-icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-2-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-2-mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">At the ship, start at the horizon and look up through angle
@@ -915,6 +1106,52 @@ equipment use, start with <strong>AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT</strong
 This order cannot resolve every simultaneous event. If terrestrial
 access and a satellite bulletin tie, their insertion order matters.</p></li>
 </ul>
+<section id="choosing-a-downlink-when-the-terrestrial-margin-is-unknown">
+<h3>Choosing a downlink when the terrestrial margin is unknown<a class="headerlink" href="#choosing-a-downlink-when-the-terrestrial-margin-is-unknown" title="Link to this heading">¶</a></h3>
+<p>A satellite can know the power of its own transmission without knowing
+how well a ship hears its neighbour. In one simulated crossing, a ship
+received all 192 terrestrial messages while the satellite transmitted
+at 3.125 W on Pair C. Reducing the neighbouring transmitter from 4 to
+3 µW at the same 1 km separation cost the receiver all 16 messages
+that overlapped satellite data. The satellite schedule had not changed.</p>
+<p>To give terrestrial delivery priority when planning a shared network,
+enable the following policy on the satellite.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.satellite.satMac.requireSharedDownlinkPowerLimit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</pre></div>
+</div>
+<p>With the default limit of zero, the satellite sends data segments on
+Pair A. If you have established a power ceiling for the weakest
+terrestrial link in the footprint, set <code class="docutils literal notranslate"><span class="pre">sharedDownlinkPowerLimit</span></code>
+in watts. A positive ceiling allows the satellite to consider Pair C
+when its configured <code class="docutils literal notranslate"><span class="pre">transmitPower</span></code> is at or below that ceiling.
+The usual sharing, flux and reservation checks still apply.</p>
+<p>The MAC chooses the channel before dividing the segment into fragments.
+It keeps the configured transmit power. In the crossing above, a 900-byte
+segment needed two fragments on Pair A, increasing mean delivery time
+from about 31 to 47 seconds. The ceiling is an operator input, so it
+cannot track changes in receiver conditions. Leave it at zero if the
+available evidence does not cover the whole footprint. This optional
+model policy is off by default and affects only satellite data downlinks.</p>
+</section>
+<section id="what-if-ships-could-report-their-reception-conditions">
+<h3>What if ships could report their reception conditions?<a class="headerlink" href="#what-if-ships-could-report-their-reception-conditions" title="Link to this heading">¶</a></h3>
+<p>Enable <code class="docutils literal notranslate"><span class="pre">adaptiveSharedDownlink</span></code> to explore this question. In the
+<a class="reference external" href="https://github.com/mgonzalezlopezudc/ardora/blob/main/audit/coexistence/README.md">receiver feedback experiment</a>,
+the satellite starts on Pair A. To consider Pair C it needs a positive
+power ceiling and a recent successful report from each monitored radio.
+A weak or failed reception vetoes sharing for the full report lifetime.
+An expired report can therefore change the next grant even if neither
+vessel moves. If permission lapses after the shared grant, the satellite
+can interrupt the transfer before its next burst.</p>
+<p>In the 240-run comparison, a 120 fW minimum signal and a 60 s lifetime
+preserved all 1,152 terrestrial deliveries. Mean satellite delay fell
+from 47.2 s on Pair A to 40.3 s with feedback. Lowering the threshold
+to 50 fW cost 16 terrestrial deliveries across the two weakest links.
+The reports arrive instantly and cost no airtime in this experiment.
+Only completed receiver attempts generate reports. A local transmission
+can abort a reception before it generates feedback.
+A ship outside the monitored set has no way to veto a transmission.</p>
+</section>
 <section id="how-much-of-the-wait-is-flight-time">
 <h3>How much of the wait is flight time?<a class="headerlink" href="#how-much-of-the-wait-is-flight-time" title="Link to this heading">¶</a></h3>
 <p>Run <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> and <code class="docutils literal notranslate"><span class="pre">VdeSatDataTransfer</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>.
@@ -971,7 +1208,174 @@ two acquisitions separated by a gap. The scalar <code class="docutils literal no
 counts <strong>both acquisitions</strong>, including the first one. It cannot tell
 you the length of the gap or whether an upload reached shore.</p>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 446" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 880px;" data-src="../../../_images/vdes-ter-sat-handover.svg" data-alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." aria-label="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." role="img">
+<title>VDE-TER Coastal Coverage and Multi-Satellite VDE-SAT LEO Handover</title>
+<defs>
+  <linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-3-sky-band" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#eef7fd" />
+    <stop offset="100%" stop-color="#dff0fb" />
+  </linearGradient>
+  <linearGradient id="asvg-3-sea-band" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d4eaf7" />
+    <stop offset="100%" stop-color="#b9dcf0" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <filter id="asvg-3-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0b2942" flood-opacity="0.10" />
+  </filter>
+  <marker id="asvg-3-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-3-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-3-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+  <marker id="asvg-3-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d4c9e" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="444.5" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">VDE-TER Coastal Coverage, Rate Adaptation &amp; VDE-SAT LEO Handover</text>
+
+<!-- LEFT PANEL: VDE-TER Coastal Regimes & Adaptive Feedback -->
+<rect x="24" y="52" width="388" height="372" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+<rect x="24" y="52" width="388" height="32" rx="10" fill="#e8f2fb" />
+<rect x="24" y="72" width="388" height="12" fill="#e8f2fb" />
+<text x="38" y="73" fill="#204a91" font-size="13" font-weight="700">1. Terrestrial VDE (VDE-TER): Bulletins &amp; Rate Feedback</text>
+
+<!-- Coastal service area map -->
+<rect x="38" y="96" width="360" height="156" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+
+<!-- Overlapping coverage circles -->
+<ellipse cx="136" cy="176" rx="84" ry="58" fill="#2856a1" fill-opacity="0.09" stroke="#2856a1" stroke-width="1.6" stroke-dasharray="5 3" />
+<ellipse cx="230" cy="176" rx="76" ry="54" fill="#00776f" fill-opacity="0.09" stroke="#00776f" stroke-width="1.6" stroke-dasharray="5 3" />
+
+<!-- Shore A & Shore B badges -->
+<rect x="64" y="106" width="84" height="24" rx="5" fill="#2856a1" />
+<text x="106" y="122" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">Shore A</text>
+<rect x="220" y="106" width="84" height="24" rx="5" fill="#00776f" />
+<text x="262" y="122" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">Shore B</text>
+
+<!-- Overlap callout -->
+<rect x="148" y="146" width="76" height="44" rx="6" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="186" y="164" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">Overlap</text>
+<text x="186" y="180" fill="#103550" font-size="11" text-anchor="middle">Stay locked</text>
+
+<!-- Ship inside A -->
+
+<text x="106" y="189" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">Shore-granted</text>
+<text x="106" y="203" fill="#4b6b82" font-size="10.5" text-anchor="middle">Bulletin map</text>
+
+<!-- Autonomous ship outside coverage -->
+
+<text x="348" y="156" fill="#6d4c9e" font-size="11" font-weight="700" text-anchor="middle">Outside</text>
+<text x="348" y="198" fill="#6d4c9e" font-size="11" font-weight="700" text-anchor="middle">Autonomous</text>
+<text x="348" y="212" fill="#4b6b82" font-size="10.5" text-anchor="middle">Upper-leg map</text>
+
+<!-- Disjoint note -->
+<text x="218" y="242" fill="#4b6b82" font-size="11" text-anchor="middle">Adjacent shores use disjoint bulletins, slots &amp; data lanes</text>
+
+<!-- Adaptive Rate Feedback bar chart (worked example) -->
+<rect x="38" y="264" width="360" height="146" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="52" y="285" fill="#103550" font-size="12.5" font-weight="700">Rate-Adaptation Feedback (16 kB ship upload)</text>
+<text x="52" y="302" fill="#4b6b82" font-size="11.5">Link ID 17 → 19 upgrades future grants (never active bursts)</text>
+
+<!-- Bar 1: adaptiveMode = false -->
+<text x="52" y="328" fill="#103550" font-size="11.5" font-weight="600">Fixed (false)</text>
+<rect x="148" y="314" width="186" height="20" rx="4" fill="#94a3b8" />
+<text x="342" y="328" fill="#103550" font-size="12" font-weight="700">19.6 s</text>
+
+<!-- Bar 2: adaptiveMode = true -->
+<text x="52" y="358" fill="#00776f" font-size="11.5" font-weight="700">Adaptive (true)</text>
+<rect x="148" y="344" width="95" height="20" rx="4" fill="#0d9488" />
+<text x="251" y="358" fill="#00776f" font-size="12" font-weight="700">10.0 s (−49%)</text>
+
+<text x="52" y="385" fill="#4b6b82" font-size="11.5">VdeSocket payloads: up to 65,535 B addressed · 3,006 B bcast</text>
+<text x="52" y="401" fill="#4b6b82" font-size="11.5">Both bulletin chains stay active through data-band transitions</text>
+
+<!-- RIGHT PANEL: VDE-SAT LEO Pass & Multi-Satellite Handover -->
+<rect x="428" y="52" width="388" height="372" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)" />
+<rect x="428" y="52" width="388" height="32" rx="10" fill="#e1f5f2" />
+<rect x="428" y="72" width="388" height="12" fill="#e1f5f2" />
+<text x="442" y="73" fill="#00776f" font-size="13" font-weight="700">2. Satellite VDE (VDE-SAT): LEO Pass Handover</text>
+
+<!-- Orbit + Earth arc diagram -->
+<rect x="442" y="96" width="360" height="176" rx="8" fill="url(#asvg-3-sky-band)" stroke="#c7dfef" stroke-width="1" />
+
+<!-- Orbit arc -->
+<path d="M 462 146 Q 622 96 782 146" fill="none" stroke="#6d4c9e" stroke-width="1.8" stroke-dasharray="5 4" />
+<text x="622" y="114" fill="#6d4c9e" font-size="11" font-weight="700" text-anchor="middle">LEO Keplerian ECEF Trajectory</text>
+
+<!-- Setting Satellite 1 -->
+
+<text x="488" y="162" fill="#475569" font-size="11.5" font-weight="700" text-anchor="middle">Sat 1 (setting)</text>
+<text x="488" y="176" fill="#c0392b" font-size="11" font-weight="600" text-anchor="middle">Bulletin expires</text>
+
+<!-- Rising Satellite 2 -->
+
+<text x="752" y="162" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Sat 2 (rising)</text>
+<text x="752" y="176" fill="#00776f" font-size="11" font-weight="600" text-anchor="middle">New satelliteId</text>
+
+<!-- Curved sea horizon -->
+<path d="M 442 238 Q 622 214 802 238 L 802 272 L 442 272 Z" fill="url(#asvg-3-sea-band)" />
+<path d="M 442 238 Q 622 214 802 238" fill="none" stroke="#2856a1" stroke-width="1.6" />
+
+<!-- Vessel on sea -->
+
+<text x="622" y="256" fill="#0c2d48" font-size="11.5" font-weight="700" text-anchor="middle">VdesVessel (VdeSatMac)</text>
+
+<!-- Link 1 (fading) -->
+<line x1="528" y1="158" x2="610" y2="222" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 4" />
+<text x="534" y="208" fill="#64748b" font-size="10.5" text-anchor="middle">d &gt; 3,000 km</text>
+
+<!-- Link 2 (active) -->
+<line x1="706" y1="164" x2="634" y2="222" stroke="#00776f" stroke-width="2.4" marker-end="url(#asvg-3-arr-teal)" />
+<text x="716" y="208" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">d ≤ 3,000 km</text>
+
+<!-- Handover arrow between sat bulletins -->
+<path d="M 556 134 H 682" fill="none" stroke="#c96b14" stroke-width="2" marker-end="url(#asvg-3-arr-amber)" />
+<rect x="562" y="138" width="118" height="22" rx="4" fill="#fff7ea" stroke="#d98218" stroke-width="1.1" />
+<text x="621" y="153" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">satelliteHandover</text>
+
+<!-- Pair A / Pair C + Priority Box -->
+<rect x="442" y="284" width="360" height="126" rx="8" fill="#f7fbfe" stroke="#d5e4ef" stroke-width="1" />
+<text x="456" y="305" fill="#103550" font-size="12.5" font-weight="700">Channel Pairs &amp; Coastal Sharing Rules</text>
+
+<rect x="456" y="314" width="160" height="52" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.2" />
+<text x="536" y="333" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">Pair A (Control + Data)</text>
+<text x="536" y="350" fill="#103550" font-size="11" text-anchor="middle">Bulletin, 1 B/23 B, SACK</text>
+
+<rect x="626" y="314" width="162" height="52" rx="6" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.2" />
+<text x="707" y="333" fill="#6d4c9e" font-size="12" font-weight="700" text-anchor="middle">Pair C (Shared Uplink)</text>
+<text x="707" y="350" fill="#103550" font-size="11" text-anchor="middle">Yields to coastal grants</text>
+
+<text x="456" y="386" fill="#103550" font-size="11.5" font-weight="700">Equipment priority:  AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT</text>
+<text x="456" y="402" fill="#4b6b82" font-size="11">Signals: activeSatelliteId:vector · satelliteHandovers:last</text>
+  <use href="#asvg-3-ardora-coaststation" x="32" y="101" width="34" height="34"/>
+  <use href="#asvg-3-ardora-coaststation" x="303" y="101" width="34" height="34"/>
+  <use href="#asvg-3-ardora-cargo" x="89" y="147" width="34" height="34"/>
+  <use href="#asvg-3-ardora-tanker" x="331" y="157" width="34" height="34"/>
+  <use href="#asvg-3-ardora-satellite" x="480" y="108" width="44" height="44"/>
+  <use href="#asvg-3-ardora-satellite" x="718" y="108" width="44" height="44"/>
+  <use href="#asvg-3-ardora-cargo" x="602" y="211" width="40" height="40"/>
+<defs id="asvg-3-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-3-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-3-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-3-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-3-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-3-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-3-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-3-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-3-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="asvg-3-mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="asvg-3-icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-3-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#asvg-3-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#asvg-3-mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-3-ardora-tanker" viewBox="0 0 48 48"><defs><linearGradient id="asvg-3-mi-tanker-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c94a38" /><stop offset="55%" stop-color="#9c2d20" /><stop offset="100%" stop-color="#5c1710" /></linearGradient><linearGradient id="asvg-3-mi-tanker-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e06753" /><stop offset="100%" stop-color="#a83928" /></linearGradient></defs><g id="asvg-3-icon-tanker"><path d="M3 15.5 Q3 13.5 5 13.5 H32 Q40 13.5 45 24 Q40 34.5 32 34.5 H5 Q3 34.5 3 32.5 Z" fill="url(#asvg-3-mi-tanker-hull)" stroke="#380c08" stroke-width="1.4" /><path d="M5.5 16 H31.8 Q38.2 16 42 24 Q38.2 32 31.8 32 H5.5 Z" fill="url(#asvg-3-mi-tanker-deck)" /><rect x="6.5" y="17.5" width="7.2" height="13" rx="1.8" fill="#f7fbff" stroke="#364a5e" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#1e3a56" /><circle cx="8.8" cy="24" r="1.8" fill="#e67e22" /><line x1="14.5" y1="24" x2="38" y2="24" stroke="#e2ecf5" stroke-width="2.4" stroke-linecap="round" /><line x1="15" y1="21.2" x2="35" y2="21.2" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" /><line x1="15" y1="26.8" x2="35" y2="26.8" stroke="#bfd2e2" stroke-width="1.1" stroke-linecap="round" /><circle cx="19.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /><circle cx="26.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /><circle cx="33.5" cy="24" r="1.8" fill="#8fa8be" stroke="#2a3d4f" stroke-width="0.7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The left panel recalls the terrestrial coverage and rate example from
@@ -1113,6 +1517,8 @@ range limit. Neither establishes the performance of a deployed service.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#satellite-access-and-bulletin-acquisition">Satellite access and bulletin acquisition</a><ul>
+<li><a class="reference internal" href="#choosing-a-downlink-when-the-terrestrial-margin-is-unknown">Choosing a downlink when the terrestrial margin is unknown</a></li>
+<li><a class="reference internal" href="#what-if-ships-could-report-their-reception-conditions">What if ships could report their reception conditions?</a></li>
 <li><a class="reference internal" href="#how-much-of-the-wait-is-flight-time">How much of the wait is flight time?</a></li>
 <li><a class="reference internal" href="#multi-satellite-leo-constellations-and-pass-handovers">Multi-satellite LEO constellations and pass handovers</a></li>
 <li><a class="reference internal" href="#detecting-the-start-of-a-bulletin">Detecting the start of a bulletin</a></li>
@@ -1135,7 +1541,7 @@ range limit. Neither establishes the performance of a deployed service.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

@@ -1,0 +1,66 @@
+<div class="mpe-panel" id="mpe-panel-acoustic">
+  <div class="mpe-title">Acoustic loss and received signal</div>
+  <div class="mpe-grid">
+    <div class="mpe-control">
+      <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
+      <input type="range" id="ac-freq" min="2" max="45" step="0.5" value="12">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-dist">Distance <span class="mpe-val" id="ac-dist-val">1000 m</span></label>
+      <input type="range" id="ac-dist" min="10" max="10000" step="5" value="1000">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-k">Spreading factor (k) <span class="mpe-val" id="ac-k-val">1.50</span></label>
+      <input type="range" id="ac-k" min="1.0" max="2.0" step="0.05" value="1.5">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-ptx">TX power <span class="mpe-val" id="ac-ptx-val">10.0 W</span></label>
+      <input type="range" id="ac-ptx" min="0.5" max="100" step="0.5" value="10">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-bw">Bandwidth <span class="mpe-val" id="ac-bw-val">4000 Hz</span></label>
+      <input type="range" id="ac-bw" min="500" max="8000" step="100" value="4000">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-ship">Shipping activity (s) <span class="mpe-val" id="ac-ship-val">0.50</span></label>
+      <input type="range" id="ac-ship" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="mpe-control">
+      <label for="ac-wind">Wind speed <span class="mpe-val" id="ac-wind-val">5.0 m/s</span></label>
+      <input type="range" id="ac-wind" min="0" max="15" step="0.5" value="5">
+    </div>
+  </div>
+  <div id="ac-band-warning" role="alert" hidden>
+    The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
+  </div>
+  <div class="mpe-results">
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Thorp absorption</div>
+      <div class="mpe-card-value" id="ac-out-alpha">—</div>
+    </div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Transmission loss</div>
+      <div class="mpe-card-value" id="ac-out-tl">—</div>
+    </div>
+    <div class="mpe-card mpe-blue">
+      <div class="mpe-card-label">Received power</div>
+      <div class="mpe-card-value" id="ac-out-prx">—</div>
+    </div>
+    <div class="mpe-card mpe-teal">
+      <div class="mpe-card-label">Wenz band noise</div>
+      <div class="mpe-card-value" id="ac-out-noise">—</div>
+    </div>
+    <div class="mpe-card mpe-teal">
+      <div class="mpe-card-label">Received SNR</div>
+      <div class="mpe-card-value" id="ac-out-snr">—</div>
+    </div>
+    <div class="mpe-card mpe-purple">
+      <div class="mpe-card-label">Propagation delay (1500 m/s)</div>
+      <div class="mpe-card-value" id="ac-out-delay">—</div>
+    </div>
+  </div>
+  <div class="mpe-note">
+    Matches <code>AcousticPathLoss::computeTransmissionLoss</code> (with <code>referenceDistance = 1 m</code>) and
+    <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise.html"><code>AcousticBackgroundNoise</code></a> (10 Hz bin integration across <code>[f - B/2, f + B/2]</code>).
+  </div>
+</div>

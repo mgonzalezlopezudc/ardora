@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -716,7 +718,7 @@ both readings. Over the whole voyage, the shore application receives
 the same measurements with the delay. Pause at <strong>0:31</strong> and pick the two
 readings you think will still go missing. At <strong>0:52</strong> check your answer
 against the ship’s queue.</p>
-<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/8f2ada658ea2d88f30b5d2484bbf0c72/collection.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser.
+<p>Open the <a class="reference download internal" download="" href="../../../../_downloads/374e22a6737506da20d3bd48546c54cc/collection.html"><code class="xref download docutils literal notranslate"><span class="pre">interactive</span> <span class="pre">replay</span></code></a> in a browser.
 It starts during the overlap. Select <strong>EPCO +2 s</strong> to switch runs at
 the same instant. Select <strong>07:53</strong> to play that pair again. The buttons
 give minutes and seconds since 08:00 UTC. Both cards measure elapsed
@@ -772,7 +774,73 @@ from E4CO and 856.0 m from EPCO. At 1,500 m/s the ship hears E4CO
 after 389 ms and EPCO after 571 ms. Each burst lasts 932 ms. The
 182 ms head start leaves 750 ms of overlap.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/coruna-bursts.svg"><img alt="Overlapping reception intervals from 0.571 to 1.321 s become two separate intervals when the EPCO transmitter waits two seconds." src="../../../../_images/coruna-bursts.svg" style="width: 779px;" />
+<a class="reference internal image-reference" href="../../../../_images/coruna-bursts.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-1-title asvg-1-desc" viewBox="0 0 972 505" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 733px;" data-src="../../../../_images/coruna-bursts.svg" data-alt="Overlapping reception intervals from 0.571 to 1.321 s become two separate intervals when the EPCO transmitter waits two seconds.">
+<title id="asvg-1-title">Arrival times at the ship for the 07:53 samples</title>
+  <desc id="asvg-1-desc">The bursts overlap by 750 milliseconds. After holding the EPCO reading for two seconds the ship hears a clear interval of 1.246 seconds between the two bursts.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="972" height="505" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" text-anchor="start" style="fill:#0c2d48;font-size:19.7px;font-weight:700;letter-spacing:-0.015em">Two acoustic bursts at the ship</text>
+<text x="24" y="61" text-anchor="start" style="fill:#4b6b82;font-size:14.8px">Both readings are taken at 07:53. Compare the overlap before and after the hold at EPCO.</text>
+<use href="#asvg-1-ardora-passenger" x="900.714" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#asvg-1-ardora-sensor" x="846.329" y="17.3571" width="46.2857" height="46.2857"/>
+<rect x="22" y="86" width="928" height="401" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 94)">
+<defs>
+    <pattern id="asvg-1-overlap" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#aa3041"/><rect width="4" height="9" fill="#faaf91"/>
+    </pattern>
+    <style>.ardora-svg-s1 :where(.diagram) text{ font-family: inherit; font-size: 19px; fill: #103550 }.ardora-svg-s1 .label{ font-size: 21px; font-weight: bold }.ardora-svg-s1 .e4{ fill: #00776f }.ardora-svg-s1 .ep{ fill: #6d4c9e }.ardora-svg-s1 .note{ fill: #963042; font-weight: bold }.ardora-svg-s1 .bracket{ fill: none; stroke-width: 2 }
+    </style>
+  </defs>
+
+  <g stroke="#cbdce6">
+    <path d="M130 58V310 M314 58V310 M498 58V310 M682 58V310 M866 58V310"/>
+  </g>
+  <text x="24" y="34" class="label">Transmit together</text>
+  <text x="24" y="192" class="label">Hold EPCO for two seconds</text>
+  <g text-anchor="end">
+    <text class="e4" x="108" y="85">E4CO</text><text class="ep" x="108" y="129">EPCO</text>
+    <text class="e4" x="108" y="245">E4CO</text><text class="ep" x="108" y="289">EPCO</text>
+  </g>
+  <!-- 184 units per second, measured at the modem. -->
+  <rect class="e4" style="fill:url(#asvg-1-mm-accent-teal)" x="201.58" y="62" width="171.49" height="32" rx="3"/>
+  <rect class="ep" style="fill:url(#asvg-1-mm-accent-purple)" x="235.00" y="106" width="171.49" height="32" rx="3"/>
+  <rect fill="url(#asvg-1-overlap)" x="235.00" y="62" width="138.07" height="76"/>
+  <path class="bracket" d="M373 100H424" stroke="#963042"/>
+  <text x="436" y="93" class="note">750 ms of overlap</text>
+  <text x="436" y="120">Neither frame is decoded</text>
+  <rect class="e4" style="fill:url(#asvg-1-mm-accent-teal)" x="201.58" y="222" width="171.49" height="32" rx="3"/>
+  <rect class="ep" style="fill:url(#asvg-1-mm-accent-purple)" x="602.35" y="266" width="171.49" height="32" rx="3"/>
+  <path class="bracket" d="M373 256V269H602V256" stroke="#4b6b82"/>
+  <text x="488" y="244" text-anchor="middle" font-weight="bold">1.246 s clear</text>
+  <g text-anchor="middle">
+    <text x="130" y="335">0</text><text x="314" y="335">1</text><text x="498" y="335">2</text>
+    <text x="682" y="335">3</text><text x="866" y="335">4</text>
+    <text x="498" y="368">Seconds since sampling</text>
+  </g>
+</g>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-passenger" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-pass-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="70%" stop-color="#dbe9f4" /><stop offset="100%" stop-color="#194a7a" /></linearGradient></defs><g id="asvg-1-icon-passenger"><path d="M4 16 Q4 14 7 14 H33 Q40 14 45 24 Q40 34 33 34 H7 Q4 34 4 32 Z" fill="url(#asvg-1-mi-pass-hull)" stroke="#12314f" stroke-width="1.4" /><rect x="8" y="17.2" width="26" height="13.6" rx="5" fill="#f8fcff" stroke="#7aa2c4" stroke-width="0.9" /><rect x="12" y="19.4" width="18" height="9.2" rx="3.5" fill="#d0ebf7" stroke="#2a73a8" stroke-width="0.8" /><rect x="16" y="21.4" width="6" height="5.2" rx="1.8" fill="#0d9488" /><path d="M31 19.5 Q35.5 20.5 37 24 Q35.5 27.5 31 28.5" fill="none" stroke="#183a5a" stroke-width="1.6" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-1-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-1-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-1-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-1-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The striped interval is the time both signals are present at the
@@ -842,7 +910,88 @@ card. The ship has both readings, yet only E4CO has a radio request
 pending. The gateway allows one outstanding request. EPCO must wait
 for the ship to receive the radio acknowledgement (ACK) for E4CO.</p>
 <figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../../_images/coruna-queue.svg"><img alt="Both stations sample at 286 seconds. EPCO waits two seconds at the sensor and another 4.504 seconds at the ship between decoding and the acknowledgement of E4CO." src="../../../../_images/coruna-queue.svg" style="width: 799px;" />
+<a class="reference internal image-reference" href="../../../../_images/coruna-queue.svg"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="asvg-2-title asvg-2-desc" viewBox="0 0 972 470" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 729px;" data-src="../../../../_images/coruna-queue.svg" data-alt="Both stations sample at 286 seconds. EPCO waits two seconds at the sensor and another 4.504 seconds at the ship between decoding and the acknowledgement of E4CO.">
+<title id="asvg-2-title">Two readings sampled at 04:46 in the staggered run</title>
+  <desc id="asvg-2-desc">The ship decodes E4CO after 0.971 seconds and EPCO after 3.762 seconds. The radio acknowledgement for E4CO releases the next request at 8.266 seconds. Application delivery precedes each acknowledgement.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-2-mm-accent-rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d26834" />
+    <stop offset="100%" stop-color="#ae400d" />
+  </linearGradient>
+</defs>
+<rect x="0" y="0" width="972" height="470" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" text-anchor="start" style="fill:#0c2d48;font-size:19.7px;font-weight:700;letter-spacing:-0.015em">Two readings share the ship’s radio</text>
+<text x="24" y="61" text-anchor="start" style="fill:#4b6b82;font-size:14.8px">Start both clocks at 04:46. The acknowledgement for E4CO frees the radio for EPCO.</text>
+<use href="#asvg-2-ardora-coaststation" x="900.714" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#asvg-2-ardora-passenger" x="846.329" y="17.3571" width="46.2857" height="46.2857"/>
+<use href="#asvg-2-ardora-sensor" x="791.943" y="17.3571" width="46.2857" height="46.2857"/>
+<rect x="22" y="86" width="928" height="366" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 94)">
+<rect x="6" y="5" width="900" height="44" fill="#eff6fc" rx="6"/>
+<style>.ardora-svg-s2 :where(.diagram) text{ font-family: inherit; font-size: 18px; fill: #103550 }.ardora-svg-s2 .site{ font-size: 21px; font-weight: bold }.ardora-svg-s2 .label{ font-weight: bold; fill: #fff; text-anchor: middle }.ardora-svg-s2 .guide{ stroke: #cbdce6; stroke-width: 1.2 }.ardora-svg-s2 .handoff{ stroke: #933916; stroke-width: 3; fill: none }.ardora-svg-s2 .arrival{ fill: #103550; stroke: #fff; stroke-width: 3 }
+  </style>
+
+  <rect x="22" y="18" width="16" height="16" fill="url(#asvg-2-mm-accent-purple)"/><text x="46" y="33">Sensor hold</text>
+  <rect x="185" y="18" width="16" height="16" fill="url(#asvg-2-mm-accent-teal)"/><text x="209" y="33">Acoustic link</text>
+  <rect x="361" y="18" width="16" height="16" fill="url(#asvg-2-mm-accent-rust)"/><text x="385" y="33">Ship queue</text>
+  <rect x="525" y="18" width="16" height="16" fill="url(#asvg-2-mm-accent-blue)"/><text x="549" y="33">Request to ACK</text>
+  <circle cx="740" cy="26" r="10" class="arrival"/><text x="756" y="33">At shore</text>
+  <!-- The origin is x=104. Each simulated second occupies 86 units. -->
+  <path class="guide" d="M104 52V278 M190 52V278 M276 52V278 M362 52V278 M448 52V278 M534 52V278 M620 52V278 M706 52V278 M792 52V278 M878 52V278"/>
+  <text x="20" y="117" class="site">E4CO</text>
+  <text x="188" y="76" text-anchor="middle">Decoded +0.971 s</text>
+  <rect x="104" y="90" width="83.5" height="40" fill="url(#asvg-2-mm-accent-teal)"/>
+  <rect x="187.5" y="90" width="627.36" height="40" fill="url(#asvg-2-mm-accent-blue)"/>
+  <text x="495" y="117" class="label">Waiting for a slot, sending and awaiting the ACK</text>
+  <text x="792" y="76" text-anchor="end">At shore +7.999 s</text>
+  <circle class="arrival" cx="791.93" cy="110" r="9"/>
+  <path class="handoff" d="M815 130V186 M807 176L815 186L823 176"/>
+  <text x="798" y="165" text-anchor="end" style="fill:#933916;font-weight:bold">ACK releases the next request at +8.266 s</text>
+  <text x="20" y="217" class="site">EPCO</text>
+  <rect x="104" y="190" width="172" height="40" fill="url(#asvg-2-mm-accent-purple)"/>
+  <rect x="276" y="190" width="151.54" height="40" fill="url(#asvg-2-mm-accent-teal)"/>
+  <rect x="427.54" y="190" width="387.32" height="40" fill="url(#asvg-2-mm-accent-rust)"/>
+  <rect x="814.86" y="190" width="55.04" height="40" fill="url(#asvg-2-mm-accent-blue)"/>
+  <text x="190" y="217" class="label">Held for 2 s</text>
+  <text x="621" y="217" class="label">Queued for 4.504 s</text>
+  <circle class="arrival" cx="865.32" cy="210" r="9"/>
+  <text x="428" y="259" text-anchor="middle">Decoded +3.762 s</text>
+  <text x="866" y="259" text-anchor="end">At shore +8.853 s</text>
+  <g text-anchor="middle">
+    <text x="104" y="299">0</text><text x="190" y="299">1</text>
+    <text x="276" y="299">2</text><text x="362" y="299">3</text>
+    <text x="448" y="299">4</text><text x="534" y="299">5</text>
+    <text x="620" y="299">6</text><text x="706" y="299">7</text>
+    <text x="792" y="299">8</text><text x="878" y="299">9</text>
+    <text x="491" y="333">Seconds since sampling</text>
+  </g>
+</g>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-passenger" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-pass-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="70%" stop-color="#dbe9f4" /><stop offset="100%" stop-color="#194a7a" /></linearGradient></defs><g id="asvg-2-icon-passenger"><path d="M4 16 Q4 14 7 14 H33 Q40 14 45 24 Q40 34 33 34 H7 Q4 34 4 32 Z" fill="url(#asvg-2-mi-pass-hull)" stroke="#12314f" stroke-width="1.4" /><rect x="8" y="17.2" width="26" height="13.6" rx="5" fill="#f8fcff" stroke="#7aa2c4" stroke-width="0.9" /><rect x="12" y="19.4" width="18" height="9.2" rx="3.5" fill="#d0ebf7" stroke="#2a73a8" stroke-width="0.8" /><rect x="16" y="21.4" width="6" height="5.2" rx="1.8" fill="#0d9488" /><path d="M31 19.5 Q35.5 20.5 37 24 Q35.5 27.5 31 28.5" fill="none" stroke="#183a5a" stroke-width="1.6" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-2-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-2-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-2-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-2-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Read the two rows from the same start time. EPCO spends 2 s at
@@ -931,7 +1080,7 @@ the modem, gateway, VDE station, bridge and sink. It reconciles the
 queue transitions, radio bursts, acknowledgements and unique deliveries.
 Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">collection.py</span></code> to replace the replay data after an
 intentional change. The video, diagrams and Qtenv captures show run 0.</p>
-<p>The <a class="reference download internal" download="" href="../../../../_downloads/c2685e9081981515930b1f3bf7408885/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a> describe the shared extract
+<p>The <a class="reference download internal" download="" href="../../../../_downloads/ccf8dea77d052d03c6dad0032590f0df/README.md"><code class="xref download docutils literal notranslate"><span class="pre">data</span> <span class="pre">notes</span></code></a> describe the shared extract
 and its coordinate system. The <a class="reference external" href="https://ideihm.covam.es/portal/licencias/">nautical chart</a>
 and <a class="reference external" href="https://ideihm.covam.es/documentos/LICENCIA_GENERICA_MBAR24_CDIHM.pdf">bathymetry</a>
 are © Instituto Hidrográfico de la Marina. Noncommercial use only.
@@ -1019,7 +1168,7 @@ Unsuitable for navigation.</p>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

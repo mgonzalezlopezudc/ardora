@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -728,7 +730,71 @@ cancellation in this exercise.</p>
 position report arrives, the crew’s display can disagree with the
 authority’s record. We can measure the duration of that disagreement.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/warning-times.svg"><img alt="The same ship learns of the warning 8.693 seconds late in both runs. It clears the warning at 407.413 seconds in one run and still shows it at 480 seconds in the other." src="../../../_images/warning-times.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/warning-times.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 365" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-1-title asvg-1-description" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../_images/warning-times.svg" data-alt="The same ship learns of the warning 8.693 seconds late in both runs. It clears the warning at 407.413 seconds in one run and still shows it at 480 seconds in the other.">
+<title id="asvg-1-title">How long the warning stays on display</title>
+<desc id="asvg-1-description">The port authority issues the warning at 240 s and withdraws it at 400 s. The ship receives it at 248.693 s. With cancellation the display clears at 407.413 s. Without it the warning is still active at 480 s.</desc>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="363.5" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How long the warning stays on display</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">In both runs the ship receives the warning 8.693 s after issue. Orange shows how long it remains on display after withdrawal.</text>
+<rect x="24" y="76" width="792" height="268" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-1-mm-shadow)"/>
+<text x="240" y="103" fill="#103550" font-size="13.5" font-weight="700" text-anchor="middle">240 s</text>
+<path d="M240 111V302" fill="none" stroke="#91afc3" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="592" y="103" fill="#103550" font-size="13.5" font-weight="700" text-anchor="middle">400 s</text>
+<path d="M592 111V302" fill="none" stroke="#91afc3" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="768" y="103" fill="#103550" font-size="13.5" font-weight="700" text-anchor="middle">480 s</text>
+<path d="M768 111V302" fill="none" stroke="#91afc3" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<use href="#asvg-1-ardora-coaststation" x="41.5" y="119.5" width="41" height="41"/>
+<text x="92" y="138" fill="#2856a1" font-size="14" font-weight="700">Port authority</text>
+<text x="92" y="157" fill="#4b6b82" font-size="12.5">Issues and withdraws</text>
+<rect x="240" y="123" width="352" height="34" fill="url(#asvg-1-mm-accent-blue)" rx="4" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="416.0" y="144.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Warning in force</text>
+<use href="#asvg-1-ardora-cargo" x="41.5" y="188.5" width="41" height="41"/>
+<text x="92" y="207" fill="#00776f" font-size="14" font-weight="700">Ship</text>
+<text x="92" y="226" fill="#4b6b82" font-size="12.5">With cancellation</text>
+<rect x="259.1246" y="192" width="332.8754" height="34" fill="url(#asvg-1-mm-accent-teal)" rx="4" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="425.56" y="213.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Active aboard</text>
+<rect x="592" y="192" width="16.3086" height="34" fill="url(#asvg-1-mm-accent-amber)" rx="3" filter="url(#asvg-1-mm-shadow-sm)"/>
+<use href="#asvg-1-ardora-cargo" x="41.5" y="257.5" width="41" height="41"/>
+<text x="92" y="276" fill="#00776f" font-size="14" font-weight="700">Ship</text>
+<text x="92" y="295" fill="#4b6b82" font-size="12.5">Without cancellation</text>
+<rect x="259.1246" y="261" width="332.8754" height="34" fill="url(#asvg-1-mm-accent-teal)" rx="4" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="425.56" y="282.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Active aboard</text>
+<rect x="592" y="261" width="176" height="34" fill="url(#asvg-1-mm-accent-amber)" rx="3" filter="url(#asvg-1-mm-shadow-sm)"/>
+<text x="622" y="206" fill="#ad501d" font-size="13.5" font-weight="700">7.413 s stale</text>
+<text x="622" y="224" fill="#4b6b82" font-size="12.5">Clears at 407.413 s</text>
+<text x="680" y="283" fill="#0c2d48" font-size="14" font-weight="700" text-anchor="middle">80 s stale</text>
+<path d="M259.1246 295V317H276" fill="none" stroke="#00776f" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="283" y="322" fill="#00776f" font-size="13" font-weight="700">Received at 248.693 s</text>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-1-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-1-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-1-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">In the <a class="reference internal" href="../../../showcases/vdes/coruna/doc/index.html"><span class="doc">A Coruña exercise</span></a>,
@@ -888,7 +954,85 @@ station as soon as the terrestrial VDE controller changes and a warning
 is still active. The same ship clears the warning <strong>81.6 s earlier</strong>
 on this track.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/warning-handover.svg"><img alt="The western grant becomes unusable at the change of station. East acknowledges the query at 395.546 s and delivers the cancellation at 397.866 s." src="../../../_images/warning-handover.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/warning-handover.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 483" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" role="img" aria-labelledby="asvg-2-title asvg-2-description" class="ardora-inline-svg ardora-svg-s2" style="width: 840px;" data-src="../../../_images/warning-handover.svg" data-alt="The western grant becomes unusable at the change of station. East acknowledges the query at 395.546 s and delivers the cancellation at 397.866 s.">
+<title id="asvg-2-title">How the ship obtains the cancellation after handover</title>
+<desc id="asvg-2-description">The ship switches from west to east at 388.800 s. The query acknowledgment at 395.546 s leaves the warning active. Only the matching cancellation at 397.866 s clears it.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <marker id="asvg-2-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="asvg-2-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="481.5" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="35" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">How the ship obtains the cancellation after handover</text>
+<text x="24" y="57" fill="#4b6b82" font-size="12.5">AutoRecovery shows the events in order. The vertical spacing does not measure elapsed time.</text>
+<rect x="24" y="76" width="792" height="386" fill="#ffffff" rx="9" stroke="#d0e1ec" filter="url(#asvg-2-mm-shadow)"/>
+<text x="45" y="111" fill="#4b6b82" font-size="13" font-weight="700">Time</text>
+<use href="#asvg-2-ardora-coaststation" x="155" y="87" width="38" height="38"/>
+<text x="200" y="111" fill="#2856a1" font-size="14" font-weight="700">West</text>
+<path d="M198 130V448" fill="none" stroke="#93aec0" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<use href="#asvg-2-ardora-cargo" x="427" y="87" width="38" height="38"/>
+<text x="472" y="111" fill="#6d4c9e" font-size="14" font-weight="700">Ship</text>
+<path d="M470 130V448" fill="none" stroke="#93aec0" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<use href="#asvg-2-ardora-coaststation" x="691" y="87" width="38" height="38"/>
+<text x="736" y="111" fill="#00776f" font-size="14" font-weight="700">East</text>
+<path d="M734 130V448" fill="none" stroke="#93aec0" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M42 129H798" fill="none" stroke="#d0e1ec" stroke-width="1" stroke-linejoin="round"/>
+<text x="126" y="167" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">387.840 s</text>
+<text x="126" y="204" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">388.800 s</text>
+<text x="126" y="253" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">388.827 s</text>
+<text x="126" y="297" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">393.627 s</text>
+<text x="126" y="341" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">394.080 s</text>
+<text x="126" y="385" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">395.546 s</text>
+<text x="126" y="433" fill="#4b6b82" font-size="13.5" font-weight="700" text-anchor="end">397.866 s</text>
+<path d="M198 164H465" fill="none" stroke="#2856a1" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#asvg-2-arr-blue)"/>
+<text x="333" y="155" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">Grant for the next frame</text>
+<rect x="344" y="184" width="252" height="34" fill="url(#asvg-2-mm-accent-purple)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="470.0" y="205.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Switch to east and queue query</text>
+
+<!-- The ship hears these fragments after changing controller. -->
+<path d="M198 250H462" fill="none" stroke="#d98218" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M464 244l12 12m0 -12l-12 12" fill="none" stroke="#ad501d" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="332" y="241" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">First fragment</text>
+<path d="M198 294H462" fill="none" stroke="#d98218" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M464 288l12 12m0 -12l-12 12" fill="none" stroke="#ad501d" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="332" y="285" fill="#ad501d" font-size="13" font-weight="700" text-anchor="middle">Retry begins</text>
+<text x="490" y="256" fill="#ad501d" font-size="13" font-weight="700">The old grant no longer applies.</text>
+<path d="M470 338H729" fill="none" stroke="#2856a1" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#asvg-2-arr-blue)"/>
+<text x="602" y="329" fill="#2856a1" font-size="13" font-weight="700" text-anchor="middle">Query on air</text>
+<path d="M734 382H475" fill="none" stroke="#00776f" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#asvg-2-arr-teal)"/>
+<text x="602" y="373" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">Query acknowledged</text>
+<path d="M734 430H475" fill="none" stroke="#00776f" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#asvg-2-arr-teal)"/>
+<text x="602" y="421" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">Cancellation received</text>
+<text x="333" y="386" fill="#ad501d" font-size="14" font-weight="700" text-anchor="middle">Warning still active</text>
+<rect x="231" y="413" width="204" height="34" fill="url(#asvg-2-mm-accent-teal)" rx="4" filter="url(#asvg-2-mm-shadow-sm)"/>
+<text x="333.0" y="434.5" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Warning cleared</text>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-2-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-2-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-2-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-2-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-2-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-2-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="asvg-2-icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#asvg-2-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">The ship hears the western fragments after the change. The western
@@ -1105,7 +1249,7 @@ reflection in <a class="reference internal" href="multipath.html"><span class="d
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

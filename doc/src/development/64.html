@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -740,7 +742,7 @@ constraints, not universal properties of slotted ALOHA.</p>
 </section>
 <section id="test-the-probability-decision">
 <h2>Test the probability decision<a class="headerlink" href="#test-the-probability-decision" title="Link to this heading">¶</a></h2>
-<p>Use <a class="reference download internal" download="" href="../../../_downloads/ae2a9ea0f376141916752deb0da7b1a0/access-exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">access-exercise.ini</span></code></a> in
+<p>Use <a class="reference download internal" download="" href="../../../_downloads/e1b8009a6d7eb01dcee4a7664a71a80b/access-exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">access-exercise.ini</span></code></a> in
 <code class="docutils literal notranslate"><span class="pre">doc/src/development</span></code> in your ARDORA checkout. It includes the existing
 example and defines three derived configurations. After activating the
 project environment, run from <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>.</p>
@@ -768,13 +770,13 @@ path is relative to the exercise file, so keep it in the stated location.</p>
 <code class="docutils literal notranslate"><span class="pre">doc/src/development/access-example</span></code>. Keep the NED files in
 their <code class="docutils literal notranslate"><span class="pre">bookaccess</span></code> subdirectory.</p>
 <ul class="simple">
-<li><p><a class="reference download internal" download="" href="../../../_downloads/fff5c6a81ca4d02faed636083055b532/AlternatingMac.cc"><code class="xref download docutils literal notranslate"><span class="pre">AlternatingMac.cc</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/36f917929ca34abda5985eccab07fb6c/AlternatingMac.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingMac.ned</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/2724c3c178e0665d60f8e510c2deffb7/AlternatingInterface.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingInterface.ned</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/71f54e5810c01fc1f0dc689bb8c9d18c/exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">exercise.ini</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/27bd0595da0cb55a6a86cc4f6df26428/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/29d2d47a399ae902f18a7e7990139b43/run.sh"><code class="xref download docutils literal notranslate"><span class="pre">run.sh</span></code></a></p></li>
-<li><p><a class="reference download internal" download="" href="../../../_downloads/7bfa847c3f6be505672a7f6250e3b2ae/verify.py"><code class="xref download docutils literal notranslate"><span class="pre">verify.py</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/9f420b76249f4da8abc6567f05413a7b/AlternatingMac.cc"><code class="xref download docutils literal notranslate"><span class="pre">AlternatingMac.cc</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/ebb3171c3cd8ef4f9ccd091983b89914/AlternatingMac.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingMac.ned</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/99e5212ea5d63e30fdca0e45a68cfca1/AlternatingInterface.ned"><code class="xref download docutils literal notranslate"><span class="pre">bookaccess/AlternatingInterface.ned</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/e61a726b1dcc21c5f4a0436fedb52871/exercise.ini"><code class="xref download docutils literal notranslate"><span class="pre">exercise.ini</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/3a2985ee72ee8d8d972a9eba2766ad45/comparison.ini"><code class="xref download docutils literal notranslate"><span class="pre">comparison.ini</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/a51f68782b8f2f13b39bfeb17d9df499/run.sh"><code class="xref download docutils literal notranslate"><span class="pre">run.sh</span></code></a></p></li>
+<li><p><a class="reference download internal" download="" href="../../../_downloads/eda47b94aec3d21c00360cc7f32565b7/verify.py"><code class="xref download docutils literal notranslate"><span class="pre">verify.py</span></code></a></p></li>
 </ul>
 <p>From the project root, activate its built release environment and run the
 script. It compiles a shared library in a temporary directory, loads the
@@ -907,7 +909,7 @@ busy radio, oversized frames, stop/restart and two simultaneous senders.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

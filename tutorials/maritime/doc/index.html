@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -733,7 +735,217 @@ until it can send them. Decide which ones are still fresh on arrival.</p></li>
 Step 4 to check whether adding the visualizer changed them.</p></li>
 </ol>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/tutorial-scenarios.svg"><img alt="Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5." src="../../../_images/tutorial-scenarios.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/tutorial-scenarios.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 410" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 880px;" data-src="../../../_images/tutorial-scenarios.svg" data-alt="Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5." aria-label="Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5." role="img">
+<title>From the seabed to shore in five steps</title>
+<defs>
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="asvg-1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="asvg-1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="asvg-1-arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="asvg-1-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="asvg-1-arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="asvg-1-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="asvg-1-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="asvg-1-arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="408.5" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">From the seabed to shore in five steps</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Follow one reading. Where does it travel, and where does it wait?</text>
+
+<!-- Step 1 -->
+<rect x="22" y="70" width="252" height="154" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="22" y="70" width="252" height="26" rx="10" fill="#e8f2fb"/>
+<rect x="22" y="84" width="252" height="12" fill="#e8f2fb"/>
+<text x="34" y="88" fill="#204a91" font-size="13" font-weight="700">Step 1 · Sound over 25 m</text>
+<rect x="34" y="106" width="228" height="84" rx="7" fill="url(#asvg-1-mm-ocean-light)" stroke="#b6d6e8"/>
+<line x1="34" y1="126" x2="262" y2="126" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="42" y="121" fill="#0369a1" font-size="11.5" font-weight="600">z = 0 m</text>
+<g transform="translate(78,170) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g transform="translate(218,126) scale(0.85)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<line x1="92" y1="164" x2="202" y2="132" stroke="#00776f" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#asvg-1-arr-teal)"/>
+<rect x="116" y="156" width="132" height="28" rx="5" fill="#ffffff" fill-opacity="0.9" stroke="#b6d6e8"/>
+<text x="182" y="168" fill="#0c2d48" font-size="11.5" font-weight="700" text-anchor="middle">25 m diagonal</text>
+<text x="182" y="180" fill="#103550" font-size="11.5" text-anchor="middle">10 kbit/s · 16.7 ms flight</text>
+<text x="148" y="210" fill="#4b6b82" font-size="11.5" text-anchor="middle">15 m deep · 20 m across</text>
+
+<!-- Step 2 -->
+<rect x="294" y="70" width="252" height="154" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="294" y="70" width="252" height="26" rx="10" fill="#e1f5f2"/>
+<rect x="294" y="84" width="252" height="12" fill="#e1f5f2"/>
+<text x="306" y="88" fill="#00776f" font-size="13" font-weight="700">Step 2 · A queue at the buoy</text>
+<rect x="306" y="106" width="228" height="84" rx="7" fill="url(#asvg-1-mm-ocean-light)" stroke="#b6d6e8"/>
+<rect x="466" y="106" width="68" height="84" rx="6" fill="url(#asvg-1-mm-shore-bg)"/>
+<line x1="306" y1="130" x2="466" y2="130" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g transform="translate(338,170) scale(0.8)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g transform="translate(420,130) scale(0.8)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<g transform="translate(502,132) scale(0.85)">
+  <polygon points="-14,-2 0,-12 14,-2" fill="#1e4261" stroke="#0c2d48" stroke-width="1.2"/>
+  <rect x="-11" y="-2" width="22" height="14" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <rect x="-3" y="4" width="6" height="8" rx="0.8" fill="#2563eb"/>
+  <rect x="-8.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+  <rect x="4.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+</g>
+<line x1="350" y1="163" x2="407" y2="137" stroke="#00776f" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#asvg-1-arr-teal)"/>
+<line x1="436" y1="131" x2="486" y2="131" stroke="#d98218" stroke-width="2.2" marker-end="url(#asvg-1-arr-amber)"/>
+<text x="461" y="122" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="middle">100 Mbit/s</text>
+<text x="415" y="175" fill="#0c2d48" font-size="11.5" font-weight="700" text-anchor="middle">Queue in arrival order</text>
+<text x="420" y="210" fill="#4b6b82" font-size="11.5" text-anchor="middle">Track source 42 and its sequence number</text>
+
+<!-- Step 3 -->
+<rect x="566" y="70" width="252" height="154" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="566" y="70" width="252" height="26" rx="10" fill="#fff7ea"/>
+<rect x="566" y="84" width="252" height="12" fill="#fff7ea"/>
+<text x="578" y="88" fill="#ad501d" font-size="13" font-weight="700">Step 3 · Light and sound</text>
+<rect x="578" y="106" width="228" height="84" rx="7" fill="url(#asvg-1-mm-ocean-light)" stroke="#b6d6e8"/>
+<polygon points="622,148 730,126 730,170" fill="#38bdf8" fill-opacity="0.32" stroke="#0284c7" stroke-width="1"/>
+<g transform="translate(614,148) scale(0.8)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g transform="translate(734,146) scale(0.8)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<g transform="translate(788,134) scale(0.72)">
+  <polygon points="-14,-2 0,-12 14,-2" fill="#1e4261" stroke="#0c2d48" stroke-width="1.2"/>
+  <rect x="-11" y="-2" width="22" height="14" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <rect x="-3" y="4" width="6" height="8" rx="0.8" fill="#2563eb"/>
+  <rect x="-8.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+  <rect x="4.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+</g>
+<line x1="628" y1="148" x2="718" y2="148" stroke="#0284c7" stroke-width="2" marker-end="url(#asvg-1-arr-cyan)"/>
+<path d="M626,158 Q674,180 720,158" fill="none" stroke="#00776f" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#asvg-1-arr-teal)"/>
+<text x="692" y="122" fill="#0369a1" font-size="11.5" font-weight="700" text-anchor="middle">10 m apart · 5 m deep · 20° half-angle</text>
+<text x="692" y="182" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Light at 1 and 4 s · Sound at 7 s</text>
+<text x="692" y="210" fill="#4b6b82" font-size="11.5" text-anchor="middle">44% less sensor energy than sound alone</text>
+
+<!-- Step 4 -->
+<rect x="22" y="238" width="468" height="156" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="22" y="238" width="468" height="26" rx="10" fill="#f3eefc"/>
+<rect x="22" y="252" width="468" height="12" fill="#f3eefc"/>
+<text x="34" y="256" fill="#5d3f8f" font-size="13" font-weight="700">Step 4 · Store three readings until the contact opens</text>
+<g transform="translate(64,314) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<text x="64" y="346" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Sensor</text>
+<text x="64" y="360" fill="#4b6b82" font-size="11.5" text-anchor="middle">t = 1, 4, 7 s</text>
+
+<line x1="84" y1="314" x2="146" y2="314" stroke="#0284c7" stroke-width="2" marker-end="url(#asvg-1-arr-cyan)"/>
+
+<rect x="150" y="278" width="144" height="72" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.4"/>
+<g transform="translate(176,312) scale(0.8)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<text x="236" y="300" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">Buoy</text>
+<text x="236" y="317" fill="#103550" font-size="11.5" text-anchor="middle">Bundle store</text>
+<text x="236" y="333" fill="#4b6b82" font-size="11.5" text-anchor="middle">holds 3 bundles</text>
+
+<line x1="296" y1="314" x2="380" y2="314" stroke="#6b46c1" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#asvg-1-arr-purple)"/>
+<rect x="303" y="286" width="70" height="22" rx="5" fill="#f3eefc" stroke="#c4b5fd"/>
+<text x="338" y="301" fill="#5d3f8f" font-size="11.5" font-weight="700" text-anchor="middle">10–14 s</text>
+<text x="338" y="332" fill="#4b6b82" font-size="11.5" text-anchor="middle">1 bundle / s</text>
+
+<g transform="translate(428,312) scale(0.9)">
+  <polygon points="-14,-2 0,-12 14,-2" fill="#1e4261" stroke="#0c2d48" stroke-width="1.2"/>
+  <rect x="-11" y="-2" width="22" height="14" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <rect x="-3" y="4" width="6" height="8" rx="0.8" fill="#2563eb"/>
+  <rect x="-8.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+  <rect x="4.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+</g>
+<text x="428" y="346" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Shore</text>
+<text x="428" y="360" fill="#4b6b82" font-size="11.5" text-anchor="middle">checks age on arrival</text>
+<text x="256" y="382" fill="#4b6b82" font-size="11.5" text-anchor="middle">Sample at 1 s   →   Send at 10 s   →   Receive at 10.001 s   ·   Age 9.001 s</text>
+
+<!-- Step 5 -->
+<rect x="506" y="238" width="312" height="156" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-1-mm-shadow)"/>
+<rect x="506" y="238" width="312" height="26" rx="10" fill="#e8f2fb"/>
+<rect x="506" y="252" width="312" height="12" fill="#e8f2fb"/>
+<text x="518" y="256" fill="#204a91" font-size="13" font-weight="700">Step 5 · Watch the exchange in 3D</text>
+<rect x="520" y="276" width="284" height="74" rx="8" fill="#0b2942" stroke="#1e4261"/>
+<circle cx="566" cy="314" r="22" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4 3"/>
+<circle cx="566" cy="314" r="12" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="566" cy="314" r="4" fill="#38bdf8"/>
+<path d="M570,314 L636,296 L636,332 Z" fill="#38bdf8" fill-opacity="0.28"/>
+<circle cx="654" cy="314" r="14" fill="none" stroke="#fbbf24" stroke-width="2.2"/>
+<path d="M664,306 Q712,276 762,308" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 3"/>
+<circle cx="766" cy="312" r="5" fill="#f8fafc"/>
+<text x="566" y="344" fill="#5eead4" font-size="11.5" text-anchor="middle">Sound and light</text>
+<text x="654" y="344" fill="#fde68a" font-size="11.5" text-anchor="middle">Storage</text>
+<text x="748" y="344" fill="#fde68a" font-size="11.5" text-anchor="middle">Transfer</text>
+<text x="662" y="370" fill="#103550" font-size="11" font-weight="700" text-anchor="middle">Same network and contact</text>
+<text x="662" y="384" fill="#4b6b82" font-size="11.5" text-anchor="middle">Compare counts and power with Step 4</text>
+
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">In Steps 1 and 2, the sensor is 15 m deep and the buoy is 20 m
@@ -939,7 +1151,60 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'expiredI
 </pre></div>
 </div>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><img alt="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." src="../../../_images/queue-deadlines.svg" style="width: 766px;" />
+<a class="reference internal image-reference" href="../../../_images/queue-deadlines.svg"><svg xmlns="http://www.w3.org/2000/svg" font-size="16" fill="#123653" viewBox="0 0 820 528" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s2" style="width: 642px;" data-src="../../../_images/queue-deadlines.svg" data-alt="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." aria-label="With five seconds between submissions the buoy sends at 1.1935, 6.1935 and 11.1935 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.1935 s." role="img">
+<title>Which reading runs out of time at the buoy?</title>
+<desc>The service interval stays at five seconds. With a two-second age limit the second reading expires at six seconds, leaving the buoy free for the third reading.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+</defs>
+<rect x="0" y="0" width="820" height="528" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="29" text-anchor="start" style="fill:#0c2d48;font-size:16.6px;font-weight:700;letter-spacing:-0.015em">Which reading expires at the buoy?</text>
+<text x="24" y="52" text-anchor="start" style="fill:#4b6b82;font-size:12.5px">The service interval stays at five seconds. Only the age limit changes.</text>
+<use href="#asvg-2-ardora-buoy" x="755.952" y="14.6429" width="39.0476" height="39.0476"/>
+<use href="#asvg-2-ardora-sensor" x="710.071" y="14.6429" width="39.0476" height="39.0476"/>
+<rect x="22" y="72" width="776" height="438" fill="#ffffff" rx="9" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 80)">
+<path d="M115 40V349M211 40V349M307 40V349M403 40V349M499 40V349M595 40V349M691 40V349" stroke="#aac5d5" stroke-dasharray="4 5"/>
+<rect x="9" y="4" width="742" height="32" fill="#e8f2fb" rx="6"/><rect x="9" y="167" width="742" height="32" fill="#e1f5f2" rx="6"/>
+<g id="asvg-2-rows">
+  <path d="M115 58H691M115 99H691M115 140H691" stroke="#cbdce6"/>
+  <text x="20" y="64">Record 0</text><text x="20" y="105">Record 1</text><text x="20" y="146">Record 2</text>
+  <path d="M163 58h9.29M307 99h9.29M451 140h9.29" stroke="#2856a1" stroke-width="16"/>
+  <circle cx="172.29" cy="58" r="6" fill="#00776f"/>
+  <text x="186" y="64" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">1.1935 s</text>
+</g>
+<text x="20" y="28" font-size="18" font-weight="bold">A. Allow 20 s from sampling</text>
+<path d="M316.29 99H412.29M460.29 140H652.29" stroke="#f09b28" stroke-width="16"/>
+<g fill="#00776f"><circle cx="412.29" cy="99" r="6"/><circle cx="652.29" cy="140" r="6"/></g>
+<text x="425" y="105" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">6.1935 s</text><text x="665" y="146" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">11.1935 s</text>
+
+<text x="20" y="190" font-size="18" font-weight="bold">B. Allow 2 s from sampling</text>
+<use href="#asvg-2-rows" y="169"/>
+<path d="M316.29 268H403" stroke="#f09b28" stroke-width="16"/>
+<path d="M395 260l16 16m0 -16l-16 16" stroke="#a7470b" stroke-width="4"/>
+<text x="423" y="274" fill="#a7470b" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">Expired at 6 s</text>
+<circle cx="460.29" cy="309" r="6" fill="#00776f"/>
+<text x="474" y="315" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">7.1935 s</text>
+<path d="M115 342H691" stroke="#103550"/>
+<g text-anchor="middle"><text x="115" y="365">0</text><text x="211" y="365">2</text><text x="307" y="365">4</text><text x="403" y="365">6</text><text x="499" y="365">8</text><text x="595" y="365">10</text><text x="691" y="365">12</text></g>
+<text x="20" y="365">Time (s)</text>
+<path d="M111 396h26" stroke="#2856a1" stroke-width="14"/><text x="147" y="402">Underwater hop</text>
+<path d="M319 396h26" stroke="#f09b28" stroke-width="14"/><text x="355" y="402">In queue</text>
+<circle cx="490" cy="396" r="6" fill="#00776f"/><text x="546" y="402">Sent by buoy</text>
+  <use href="#asvg-2-ardora-buoy" x="494" y="377" width="40" height="40"/>
+</g>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="asvg-2-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="asvg-2-icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-2-mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="asvg-2-mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="asvg-2-icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-2-mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-2-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Follow record 1 in both panels. In A the buoy sends it at 6.1935 s.
@@ -1199,7 +1464,209 @@ for run 0. Packet timing requires a separate event or vector comparison.</p>
 <section id="where-did-the-missing-reading-go">
 <h2>Where did the missing reading go?<a class="headerlink" href="#where-did-the-missing-reading-go" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id5">
-<a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><img alt="Trace a missing reading through reception, channel access, IP addressing, gateway expiry and bundle contacts." src="../../../_images/debug-funnel.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 486" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s3" style="width: 840px;" data-src="../../../_images/debug-funnel.svg" data-alt="Trace a missing reading through reception, channel access, IP addressing, gateway expiry and bundle contacts." aria-label="Trace a missing reading through reception, channel access, IP addressing, gateway expiry and bundle contacts." role="img">
+<title>Tracing a packet drop from the physical layer up</title>
+<defs id="asvg-3-mm-theme-defs">
+<linearGradient id="asvg-3-flt-acoustic_modem-mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4"/><stop offset="50%" stop-color="#0d9488"/><stop offset="100%" stop-color="#115e59"/></linearGradient>
+  <linearGradient id="asvg-3-flt-acoustic_modem-mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+  <linearGradient id="asvg-3-flt-acoustic_modem-mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="asvg-3-flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="asvg-3-flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<linearGradient id="asvg-3-flt-relay-mi-relay-box" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#c6d8e8"/>
+    <stop offset="55%" stop-color="#7c9ab5"/>
+    <stop offset="100%" stop-color="#43607a"/>
+  </linearGradient>
+  <linearGradient id="asvg-3-flt-relay-mi-relay-cap" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fbbf24"/>
+    <stop offset="100%" stop-color="#d97706"/>
+  </linearGradient>
+<linearGradient id="asvg-3-flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="asvg-3-flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="asvg-3-flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="asvg-3-flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-3-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-3-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-3-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-3-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-3-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<defs>
+<linearGradient id="asvg-3-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+</defs>
+<rect x="1" y="1" width="838" height="484" rx="14" fill="url(#asvg-3-mm-canvas-bg)" stroke="#c9dbe7"/>
+<text x="24" y="38" text-anchor="start" font-size="17" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">Tracing a packet drop from the physical layer up</text>
+<rect x="22" y="56" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="56" width="8" height="74" rx="4" fill="#2856a1" stroke="#2856a1"/>
+<use href="#asvg-3-icon-sensor" transform="translate(38 64) scale(1.208)"/>
+<text x="106" y="100" text-anchor="start" font-size="13.5" fill="#2856a1" font-weight="700">1   Link geometry</text>
+<text x="316" y="89.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">Check receiver sensitivity and SNIR.</text>
+<text x="316" y="107.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Inspect the optical cone or sound-speed profile.</text>
+<rect x="22" y="140" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="140" width="8" height="74" rx="4" fill="#00776f" stroke="#00776f"/>
+<use href="#asvg-3-icon-acoustic_modem" transform="translate(38 148) scale(1.208)"/>
+<text x="106" y="184" text-anchor="start" font-size="13.5" fill="#00776f" font-weight="700">2   Channel access</text>
+<text x="316" y="173.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">Look for simultaneous ALOHA transmissions.</text>
+<text x="316" y="191.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Check FAMA and T-Lohi slot timing.</text>
+<rect x="22" y="224" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="224" width="8" height="74" rx="4" fill="#ad501d" stroke="#ad501d"/>
+<use href="#asvg-3-icon-relay" transform="translate(38 232) scale(1.208)"/>
+<text x="106" y="268" text-anchor="start" font-size="13.5" fill="#ad501d" font-weight="700">3   IPv4 and ARP</text>
+<text x="316" y="257.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">Compare packet size with the interface MTU.</text>
+<text x="316" y="275.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Verify GlobalArp and the route to the next hop.</text>
+<rect x="22" y="308" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="308" width="8" height="74" rx="4" fill="#6d4c9e" stroke="#6d4c9e"/>
+<use href="#asvg-3-icon-buoy" transform="translate(38 316) scale(1.208)"/>
+<text x="106" y="352" text-anchor="start" font-size="13.5" fill="#6d4c9e" font-weight="700">4   Gateway queue</text>
+<text x="316" y="341.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">Check overflow and expiredInQueue.</text>
+<text x="316" y="359.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Compare record age with the configured limit.</text>
+<rect x="22" y="392" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#asvg-3-mm-shadow)"/>
+<rect x="22" y="392" width="8" height="74" rx="4" fill="#2856a1" stroke="#2856a1"/>
+<use href="#asvg-3-icon-shore" transform="translate(38 400) scale(1.208)"/>
+<text x="106" y="436" text-anchor="start" font-size="13.5" fill="#2856a1" font-weight="700">5   DTN delivery</text>
+<text x="316" y="425.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">Check contact windows and transmission pacing.</text>
+<text x="316" y="443.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Verify the endpoint identifiers at both ends.</text>
+<defs>
+<g id="asvg-3-icon-acoustic_modem">
+<line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6"/>
+  <ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#asvg-3-flt-acoustic_modem-mi-am-float)" stroke="#7c2d12" stroke-width="1.2"/>
+  <line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8"/>
+  <rect x="17" y="22" width="14" height="14" rx="4" fill="url(#asvg-3-flt-acoustic_modem-mi-am-body)" stroke="#0f3f3c" stroke-width="1.3"/>
+  <rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#asvg-3-flt-acoustic_modem-mi-am-cap)" stroke="#1e3448" stroke-width="0.9"/>
+  <rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#asvg-3-flt-acoustic_modem-mi-am-cap)" stroke="#1e3448" stroke-width="0.9"/>
+  <circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9"/>
+  <path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round"/>
+  <line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8"/>
+  <path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round"/>
+</g>
+<g id="asvg-3-icon-buoy">
+<!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#asvg-3-flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+<g id="asvg-3-icon-relay">
+<!-- Top wet-mate connector -->
+  <rect x="20" y="6" width="8" height="5" rx="1.8" fill="#64748b" stroke="#1e293b" stroke-width="1.1"/>
+  <!-- Orange corner bumpers -->
+  <rect x="9" y="10" width="30" height="30" rx="6" fill="url(#asvg-3-flt-relay-mi-relay-cap)" stroke="#78350f" stroke-width="1.2"/>
+  <!-- Brushed titanium housing -->
+  <rect x="11.5" y="12.5" width="25" height="25" rx="4" fill="url(#asvg-3-flt-relay-mi-relay-box)" stroke="#1e3a56" stroke-width="1.1"/>
+  <!-- Bidirectional relay arrows -->
+  <path d="M16 21 H31 M27 17.5 L31.5 21 L27 24.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 29 H17 M21 25.5 L16.5 29 L21 32.5" fill="none" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="asvg-3-icon-sensor">
+<!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#asvg-3-flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#asvg-3-flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
+</g>
+<g id="asvg-3-icon-shore">
+<!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#asvg-3-flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#asvg-3-flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+</defs>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Start with the last event you can confirm. For the lost reading in
@@ -1423,7 +1890,7 @@ from the point where your reading disappeared.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

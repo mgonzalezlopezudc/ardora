@@ -65,6 +65,9 @@ Making and checking a change in ARDORA
    * - **Classify claims and limitations**
      - :doc:`/doc/project/rule/scientific-modelling`
      - Five evidence tiers and exclusions
+   * - **Design diagrams, plots and figures**
+     - :doc:`/doc/project/guide/diagrams-and-figures`
+     - Ten figure types, palette, icons and checklist
 
 .. toctree::
    :maxdepth: 1
@@ -78,6 +81,7 @@ Making and checking a change in ARDORA
    /doc/project/guide/derive-tests
    /doc/project/guide/change-a-baseline
    /doc/project/guide/experiments
+   /doc/project/guide/diagrams-and-figures
    /doc/project/domain/review
    /doc/project/guide/review
 
@@ -98,6 +102,10 @@ in your checkout to match your revision.
 
 Show the equipment in a diagram
 -------------------------------
+
+See :doc:`/doc/project/guide/diagrams-and-figures` for the complete taxonomy of
+ARDORA visual assets, shared canvas and color tokens, and type-by-type design
+rules.
 
 Use the icons in ``images/ardora/svg/flat/`` whenever a figure represents a
 ship, buoy, sensor or other object in ARDORA. Keep a short label beside the

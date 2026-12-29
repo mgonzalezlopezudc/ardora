@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -716,7 +718,148 @@ departure ARDORA can calculate the direct path from the motion or
 look up delay and gain in an imported channel. Match the endpoint
 identities and departure time before comparing the two predictions.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/mobile-departures.svg"><img alt="Both endpoints move east at 1 m/s and remain 150 m apart." src="../../../_images/mobile-departures.svg" style="width: 760px;" />
+<a class="reference internal image-reference" href="../../../_images/mobile-departures.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" viewBox="0 0 860 364" class="ardora-inline-svg ardora-svg-s1" style="width: 760px;" data-src="../../../_images/mobile-departures.svg" data-alt="Both endpoints move east at 1 m/s and remain 150 m apart." aria-label="Both endpoints move east at 1 m/s and remain 150 m apart." role="img">
+<title>Two moving endpoints at constant separation</title>
+<desc>Each departure samples the link between the two moving endpoints.</desc>
+<defs id="asvg-1-mm-theme-defs">
+<linearGradient id="asvg-1-flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="asvg-1-flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<rect x="1" y="1" width="858" height="362" fill="url(#asvg-1-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Moving together at constant separation</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Each departure samples the link between the two moving endpoints.</text>
+<rect x="22" y="74" width="816" height="272" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-1-mm-shadow)"/>
+<g class="diagram" transform="translate(30 82)">
+<defs>
+<linearGradient id="asvg-1-sea" x2="0" y2="1"><stop stop-color="#def6f6"/><stop offset="1" stop-color="#95c6d9"/></linearGradient></defs>
+
+<text x="132" y="39" fill="#103550" text-anchor="middle" font-weight="700" font-size="15.5">Surveyor</text>
+<text x="672" y="39" fill="#103550" text-anchor="middle" font-weight="700" font-size="15.5">Logger</text>
+<text x="66" y="82" fill="#4b6b82" text-anchor="end" font-weight="700" font-size="13.5">1 s</text>
+<path d="M130.6 76 L633.6 76.0" stroke="#00776f" stroke-width="4" stroke-dasharray="none"/>
+<path d="M643.6 76 l-14.0 7.0 l0.0 -14.0Z" fill="#00776f"/>
+
+
+<rect x="293.6" y="59" width="188" height="34" rx="0" fill="#f5f9fb"/>
+<text x="387.6" y="82" fill="#00776f" text-anchor="middle" font-weight="700" font-size="14">150 m  ·  100 ms</text>
+<text x="66" y="147" fill="#4b6b82" text-anchor="end" font-weight="700" font-size="13.5">6 s</text>
+<path d="M148.6 141 L651.6 141.0" stroke="#00776f" stroke-width="4" stroke-dasharray="none"/>
+<path d="M661.6 141 l-14.0 7.0 l0.0 -14.0Z" fill="#00776f"/>
+
+
+<rect x="311.6" y="124" width="188" height="34" rx="0" fill="#f5f9fb"/>
+<text x="405.6" y="147" fill="#00776f" text-anchor="middle" font-weight="700" font-size="14">150 m  ·  100 ms</text>
+<text x="66" y="212" fill="#4b6b82" text-anchor="end" font-weight="700" font-size="13.5">11 s</text>
+<path d="M166.6 206 L669.6 206.0" stroke="#00776f" stroke-width="4" stroke-dasharray="none"/>
+<path d="M679.6 206 l-14.0 7.0 l0.0 -14.0Z" fill="#00776f"/>
+
+
+<rect x="329.6" y="189" width="188" height="34" rx="0" fill="#f5f9fb"/>
+<text x="423.6" y="212" fill="#00776f" text-anchor="middle" font-weight="700" font-size="14">150 m  ·  100 ms</text>
+<path d="M117.6 76 L153.6 206" stroke="#4b6b82" stroke-width="1.5" stroke-dasharray="3 6"/>
+
+
+
+
+
+
+<path d="M657.6 76 L693.6 206" stroke="#4b6b82" stroke-width="1.5" stroke-dasharray="3 6"/>
+
+
+
+
+
+
+<use href="#asvg-1-icon-auv" transform="translate(92.6 51) scale(1.042)"/>
+<use href="#asvg-1-icon-auv" transform="translate(110.6 116) scale(1.042)"/>
+<use href="#asvg-1-icon-auv" transform="translate(128.6 181) scale(1.042)"/>
+<use href="#asvg-1-icon-auv" transform="translate(632.6 51) scale(1.042)"/>
+<use href="#asvg-1-icon-auv" transform="translate(650.6 116) scale(1.042)"/>
+<use href="#asvg-1-icon-auv" transform="translate(668.6 181) scale(1.042)"/>
+<defs>
+
+<g id="asvg-1-icon-auv">
+<!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#asvg-1-flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#asvg-1-flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+</defs>
+</g>
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each row shows both positions at departure. The dotted lines follow
@@ -858,7 +1001,106 @@ same distance. The analytical model uses one direct path. The generated
 dataset takes the first BELLHOP arrival for delay and sums the powers of
 two eigenrays.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/gain.svg"><img alt="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." src="../../../_images/gain.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../_images/gain.svg"><svg xmlns="http://www.w3.org/2000/svg" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" viewBox="0 0 860 406" class="ardora-inline-svg ardora-svg-s2" style="width: 860px;" data-src="../../../_images/gain.svg" data-alt="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." aria-label="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." role="img">
+<title>Similar delays hide a sixfold difference in power gain</title>
+<desc>Compare the analytical and replayed gains at each departure.</desc>
+<defs id="asvg-2-mm-theme-defs">
+  <linearGradient id="asvg-2-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-2-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-2-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-2-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-2-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
+<rect x="1" y="1" width="858" height="404" fill="url(#asvg-2-mm-canvas-bg)" rx="14" stroke="#c9dbe7" stroke-width="1.25"/>
+<text x="24" y="31" text-anchor="start" fill="#0c2d48" font-size="17" font-weight="700" letter-spacing="-0.015em">Similar delays hide a sixfold difference in power gain</text>
+<text x="24" y="54" text-anchor="start" fill="#4b6b82" font-size="12.8">Compare the analytical and replayed gains at each departure.</text>
+<use href="#asvg-2-ardora-acoustic_modem" x="788" y="12" width="48" height="48"/>
+<rect x="22" y="74" width="816" height="314" rx="9" fill="#ffffff" stroke="#cbdce6" stroke-width="1.1" filter="url(#asvg-2-mm-shadow)"/>
+<g class="diagram" transform="translate(30 36)">
+<text x="26" y="134" text-anchor="start" fill="#103550" font-size="12" font-weight="700">1 s</text>
+<text x="127" y="134" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">151.0 m</text>
+<text x="279" y="134" text-anchor="middle" fill="#103550" font-size="12" font-weight="700">100.667 ms</text>
+<rect x="384" y="109" width="301.6221091817652" height="14" rx="3" fill="url(#asvg-2-mm-accent-blue)" />
+<text x="695.6221091817652" y="121" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">5.11</text>
+<text x="26" y="203" text-anchor="start" fill="#103550" font-size="12" font-weight="700">6 s</text>
+<text x="127" y="203" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">155.7 m</text>
+<text x="279" y="203" text-anchor="middle" fill="#103550" font-size="12" font-weight="700">103.810 ms</text>
+<rect x="384" y="178" width="287.55138009314555" height="14" rx="3" fill="url(#asvg-2-mm-accent-blue)" />
+<text x="681.5513800931456" y="190" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">4.87</text>
+<text x="26" y="272" text-anchor="start" fill="#103550" font-size="12" font-weight="700">11 s</text>
+<text x="127" y="272" text-anchor="middle" fill="#4b6b82" font-size="12" font-weight="400">159.3 m</text>
+<text x="279" y="272" text-anchor="middle" fill="#103550" font-size="12" font-weight="700">106.190 ms</text>
+<rect x="384" y="247" width="277.5857109145314" height="14" rx="3" fill="url(#asvg-2-mm-accent-blue)" />
+<text x="671.5857109145313" y="259" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">4.70</text>
+<rect x="384" y="134" width="51.30598554174034" height="14" rx="3" fill="url(#asvg-2-mm-accent-teal)" />
+<text x="445.30598554174037" y="146" text-anchor="start" fill="#00776f" font-size="12" font-weight="700">0.87</text>
+<rect x="384" y="203" width="48.271007739856955" height="14" rx="3" fill="url(#asvg-2-mm-accent-teal)" />
+<text x="442.27100773985694" y="215" text-anchor="start" fill="#00776f" font-size="12" font-weight="700">0.82</text>
+<rect x="384" y="272" width="46.147150124846654" height="14" rx="3" fill="url(#asvg-2-mm-accent-teal)" />
+<text x="440.14715012484663" y="284" text-anchor="start" fill="#00776f" font-size="12" font-weight="700">0.78</text>
+<text x="26" y="83" text-anchor="start" fill="#4b6b82" font-size="12" font-weight="700">Sent</text>
+<text x="98" y="83" text-anchor="start" fill="#4b6b82" font-size="12" font-weight="700">Range</text>
+<text x="245" y="83" text-anchor="start" fill="#4b6b82" font-size="12" font-weight="700">Delay</text>
+<text x="384" y="83" text-anchor="start" fill="#4b6b82" font-size="12" font-weight="700">Power gain   × 10⁻⁴</text>
+<path d="M384 101 L384 295" stroke="#103550" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="384" y="322" text-anchor="start" fill="#2856a1" font-size="12" font-weight="700">Top   Analytical</text>
+<text x="745" y="322" text-anchor="end" fill="#00776f" font-size="12" font-weight="700">Bottom   BELLHOP</text>
+</g>
+<defs id="asvg-2-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-2-ardora-acoustic_modem" viewBox="0 0 48 48"><defs><linearGradient id="asvg-2-mi-am-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#99f6e4" /><stop offset="50%" stop-color="#0d9488" /><stop offset="100%" stop-color="#115e59" /></linearGradient><linearGradient id="asvg-2-mi-am-cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#64748b" /></linearGradient><linearGradient id="asvg-2-mi-am-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fed7aa" /><stop offset="100%" stop-color="#ea580c" /></linearGradient></defs><g id="asvg-2-icon-acoustic_modem"><line x1="24" y1="2" x2="24" y2="8" stroke="#334155" stroke-width="1.6" /><ellipse cx="24" cy="12" rx="7" ry="5.4" fill="url(#asvg-2-mi-am-float)" stroke="#7c2d12" stroke-width="1.2" /><line x1="24" y1="17" x2="24" y2="23" stroke="#475569" stroke-width="1.8" /><rect x="17" y="22" width="14" height="14" rx="4" fill="url(#asvg-2-mi-am-body)" stroke="#0f3f3c" stroke-width="1.3" /><rect x="17" y="22" width="14" height="3.6" rx="1.8" fill="url(#asvg-2-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><rect x="17" y="32.4" width="14" height="3.6" rx="1.8" fill="url(#asvg-2-mi-am-cap)" stroke="#1e3448" stroke-width="0.9" /><circle cx="24" cy="29" r="2.2" fill="#fef3c7" stroke="#115e59" stroke-width="0.9" /><path d="M10.5 24 Q7 29 10.5 34 M6.5 21.5 Q1.5 29 6.5 36.5 M37.5 24 Q41 29 37.5 34 M41.5 21.5 Q46.5 29 41.5 36.5" fill="none" stroke="#14b8a6" stroke-width="1.7" stroke-linecap="round" /><line x1="24" y1="36" x2="24" y2="41" stroke="#475569" stroke-width="1.8" /><path d="M19 41 H29 L27.5 46 H20.5 Z" fill="#334155" stroke="#0f172a" stroke-width="1.1" stroke-linejoin="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Each pair represents one departure. Delay agrees to the nearest
@@ -877,7 +1119,7 @@ two fixed configurations.</p>
 python3<span class="w"> </span>../acousticchannels/plot_comparison.py<span class="w"> </span>--generated<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/plots"</span>
 </pre></div>
 </div>
-<p>The <a class="reference download internal" download="" href="../../../_downloads/3bc37ab3933764e813f18aff8735c063/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> explains how to regenerate and validate
+<p>The <a class="reference download internal" download="" href="../../../_downloads/8acb094cc9632937b80d4ff4c418bf77/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> explains how to regenerate and validate
 the dataset.</p>
 </section>
 </section>
@@ -964,7 +1206,7 @@ the dataset.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

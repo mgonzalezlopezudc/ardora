@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -711,7 +713,7 @@ The two hulls are actually <strong>785 m apart</strong>. The amber outline shows
 where shore expects to find the turning ship. Which piece of information
 would make that outline change course?</p>
 <div class="night-watch turn docutils container">
-<p><a class="reference download internal" download="" href="../../../_downloads/6ceee0e346df6a780f38c67f91a1a9a9/night-watch.html"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Night</span> <span class="pre">Watch</span></code></a> to replay all
+<p><a class="reference download internal" download="" href="../../../_downloads/4d1d9a5949d5a05818bf07c0076e809b/night-watch.html"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Night</span> <span class="pre">Watch</span></code></a> to replay all
 three experiments offline. Select <strong>Blind Turn</strong>.</p>
 <iframe title="Night Watch interactive replay" allowfullscreen
         style="display:block;width:100%;height:650px;border:0;border-radius:8px"></iframe>
@@ -843,7 +845,7 @@ specified event.</p>
 <p>The checker runs both cases through 300 s with seed set 0.
 In <code class="docutils literal notranslate"><span class="pre">results/Blind-0.csv</span></code>, compare the shore observer’s <code class="docutils literal notranslate"><span class="pre">DELIVERY</span></code>
 rows for 244001001 with its <code class="docutils literal notranslate"><span class="pre">TRACK</span></code> rows for station 5.
-The <a class="reference download internal" download="" href="../../../_downloads/8df519d7913bbce05cdf6c28f3063e80/trace.json"><code class="xref download docutils literal notranslate"><span class="pre">replay</span> <span class="pre">samples</span></code></a> pair predictions
+The <a class="reference download internal" download="" href="../../../_downloads/d6aa1826bd55abe741c473abcbdcb624/trace.json"><code class="xref download docutils literal notranslate"><span class="pre">replay</span> <span class="pre">samples</span></code></a> pair predictions
 with positions calculated from the fictional routes once per second
 from 0 to 299 s. The local projection approximates distances near the
 equator. The samples cannot establish a continuous-time minimum.</p>
@@ -932,7 +934,7 @@ can lose sight of a moving transmitter, dive below the harbour in
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

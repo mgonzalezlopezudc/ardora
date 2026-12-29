@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -719,7 +721,131 @@ and the time of reception aboard the ship.</p>
 <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a> can send the burst. At the receiving ship look for one
 decoded message. A four-slot reservation still carries just one copy.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/multislot.svg"><img alt="A 40-byte message spans two slots and a 100-byte message spans four. Four isolated slots cannot carry the longer burst." src="../../../../_images/multislot.svg" style="width: 940px;" />
+<a class="reference internal image-reference" href="../../../../_images/multislot.svg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 336" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" class="ardora-inline-svg ardora-svg-s1" style="width: 840px;" data-src="../../../../_images/multislot.svg" data-alt="A 40-byte message spans two slots and a 100-byte message spans four. Four isolated slots cannot carry the longer burst." aria-label="A 40-byte message spans two slots and a 100-byte message spans four. Four isolated slots cannot carry the longer burst." role="img">
+<title>Four free slots can still be too few</title>
+<defs id="asvg-1-mm-theme-defs">
+  <linearGradient id="asvg-1-mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="asvg-1-mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="asvg-1-mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="asvg-1-mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="asvg-1-mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs><rect x="0" y="0" width="840" height="336" rx="14" fill="url(#asvg-1-mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="26" y="39" fill="#0c2d48" font-size="14.5" text-anchor="start" font-weight="700" letter-spacing="-0.015em">Four free slots can still be too few</text>
+<text x="26" y="103" fill="#103550" font-size="11" text-anchor="start" font-weight="700">40 bytes</text>
+<rect x="222" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="271" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="320" y="79" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="342" y="103" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="369" y="79" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="391" y="103" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="418" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="467" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="516" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="565" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="614" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="663" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="712" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="761" y="79" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="26" y="181" fill="#103550" font-size="11" text-anchor="start" font-weight="700">100 bytes</text>
+<rect x="222" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="271" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="320" y="157" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="342" y="181" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="369" y="157" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="391" y="181" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="418" y="157" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="440" y="181" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="467" y="157" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="489" y="181" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">•</text>
+<rect x="516" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="565" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="614" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="663" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="712" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="761" y="157" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="26" y="259" fill="#103550" font-size="11" text-anchor="start" font-weight="700">Four gaps</text>
+<rect x="222" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="244" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="271" y="235" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="320" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="342" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="369" y="235" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="418" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="440" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="467" y="235" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="516" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="538" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="565" y="235" width="44" height="36" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<rect x="614" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="636" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="663" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="685" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="712" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="734" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="761" y="235" width="44" height="36" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="783" y="259" fill="#fff" font-size="12.5" text-anchor="middle" font-weight="700">×</text>
+<rect x="27" y="296" width="22" height="22" rx="6" fill="url(#asvg-1-mm-accent-blue)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="59" y="313" fill="#103550" font-size="11" text-anchor="start" font-weight="500">Busy</text>
+<rect x="296" y="296" width="22" height="22" rx="6" fill="url(#asvg-1-mm-accent-teal)" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="328" y="313" fill="#103550" font-size="11" text-anchor="start" font-weight="500">Message 8</text>
+<rect x="596" y="296" width="22" height="22" rx="6" fill="#fff" stroke="#c4d7e5" stroke-width="1.25" filter="url(#asvg-1-mm-shadow-sm)" />
+<text x="628" y="313" fill="#103550" font-size="11" text-anchor="start" font-weight="500">Unclaimed</text>
+  <use href="#asvg-1-ardora-cargo" x="755.5" y="7.5" width="53" height="53"/>
+<defs id="asvg-1-ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="asvg-1-ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="asvg-1-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="asvg-1-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="asvg-1-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="asvg-1-icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#asvg-1-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#asvg-1-mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#asvg-1-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+
 </a>
 <figcaption>
 <p><span class="caption-text">Colored spans indicate occupied slot intervals, although the physical radio
@@ -905,7 +1031,7 @@ sender wait for a chance to transmit?</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

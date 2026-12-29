@@ -24,13 +24,14 @@ var searchData=
   ['validtext_21',['validText',['../namespaceinet_1_1maritimeradio_1_1anonymous__namespace_02CoastalNotice_8cc_03.html#a634dc01f1dab15221be35edde8bed2f9',1,'inet::maritimeradio::anonymous_namespace{CoastalNotice.cc}']]],
   ['validunicast_22',['validUnicast',['../namespaceinet_1_1anonymous__namespace_02AcousticFamaMac_8cc_03.html#ac91ee81817cfd7051a3d448985fed238',1,'inet::anonymous_namespace{AcousticFamaMac.cc}']]],
   ['vbfcoordinate_23',['vbfCoordinate',['../namespaceinet_1_1anonymous__namespace_02UnderwaterForwarder_8cc_03.html#a51ea4aa8ac8f8f2927367cd3eb4b434d',1,'inet::anonymous_namespace{UnderwaterForwarder.cc}']]],
-  ['vdesatprotocol_24',['vdeSatProtocol',['../namespaceinet_1_1vdes_1_1sat.html#ad26de8a230df63a374f8e800f13d92a0',1,'inet::vdes::sat']]],
-  ['vdesattrainingsequence_25',['vdeSatTrainingSequence',['../namespaceinet_1_1physicallayer.html#a3bcd4f344096ad2337728263b2b668b6',1,'inet::physicallayer']]],
-  ['vdesslotclock_26',['VdesSlotClock',['../classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458',1,'inet::vdes::VdesSlotClock']]],
-  ['vdeterdownlinkwindow_27',['VdeTerDownlinkWindow',['../structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html#a59d6faba9b2b49afbe8c4b74ae698dba',1,'inet::vdes::ter::VdeTerDownlinkWindow']]],
-  ['vdetermac_28',['VdeTerMac',['../classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#af73eb4dbe43a91b88c9fedb30b6258f4',1,'inet::vdes::ter::VdeTerMac']]],
-  ['vdeterprotocol_29',['vdeTerProtocol',['../namespaceinet_1_1vdes_1_1ter.html#a061f828339a77ee1ba6e3c922273b708',1,'inet::vdes::ter']]],
-  ['verify_30',['verify',['../classinet_1_1dtn_1_1IBundleSecurity.html#ae6add4fdf805698ace1ff748da472a4e',1,'inet::dtn::IBundleSecurity::verify()'],['../classinet_1_1dtn_1_1BundleSecurity.html#a082fd51b5bad227f88d66d5565fd900c',1,'inet::dtn::BundleSecurity::verify()'],['../structobviii_1_1Service.html#ae1d474c7de3ed7c8dde5fb22b6a17331',1,'obviii::Service::verify()'],['../classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html#a977bc85cf831c731acd1ca2d5b09a559',1,'inet::vdes::ter::VdeTerMac::BulletinVerifier::verify()']]],
-  ['vessel_31',['vessel',['../namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e',1,'inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}']]],
-  ['voltage_32',['voltage',['../structobvi_1_1Battery.html#aedf623b2699025ff895fcb69bf69cc2f',1,'obvi::Battery']]]
+  ['vdesatdownlinkdecision_24',['VdeSatDownlinkDecision',['../structinet_1_1vdes_1_1sat_1_1VdeSatDownlinkDecision.html#a3bdb0b307d2d82540c8a677041f7bcd6',1,'inet::vdes::sat::VdeSatDownlinkDecision']]],
+  ['vdesatprotocol_25',['vdeSatProtocol',['../namespaceinet_1_1vdes_1_1sat.html#ad26de8a230df63a374f8e800f13d92a0',1,'inet::vdes::sat']]],
+  ['vdesattrainingsequence_26',['vdeSatTrainingSequence',['../namespaceinet_1_1physicallayer.html#a3bcd4f344096ad2337728263b2b668b6',1,'inet::physicallayer']]],
+  ['vdesslotclock_27',['VdesSlotClock',['../classinet_1_1vdes_1_1VdesSlotClock.html#a9b5870ba5e926da0b2cba92818569458',1,'inet::vdes::VdesSlotClock']]],
+  ['vdeterdownlinkwindow_28',['VdeTerDownlinkWindow',['../structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html#a59d6faba9b2b49afbe8c4b74ae698dba',1,'inet::vdes::ter::VdeTerDownlinkWindow']]],
+  ['vdetermac_29',['VdeTerMac',['../classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#af73eb4dbe43a91b88c9fedb30b6258f4',1,'inet::vdes::ter::VdeTerMac']]],
+  ['vdeterprotocol_30',['vdeTerProtocol',['../namespaceinet_1_1vdes_1_1ter.html#a061f828339a77ee1ba6e3c922273b708',1,'inet::vdes::ter']]],
+  ['verify_31',['verify',['../classinet_1_1dtn_1_1IBundleSecurity.html#ae6add4fdf805698ace1ff748da472a4e',1,'inet::dtn::IBundleSecurity::verify()'],['../classinet_1_1dtn_1_1BundleSecurity.html#a082fd51b5bad227f88d66d5565fd900c',1,'inet::dtn::BundleSecurity::verify()'],['../structobviii_1_1Service.html#ae1d474c7de3ed7c8dde5fb22b6a17331',1,'obviii::Service::verify()'],['../classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html#a977bc85cf831c731acd1ca2d5b09a559',1,'inet::vdes::ter::VdeTerMac::BulletinVerifier::verify()']]],
+  ['vessel_32',['vessel',['../namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#a59d4527420412e18d48bb60e04efa83e',1,'inet::visualizer::anonymous_namespace{MaritimeOsgVisualizer.cc}']]],
+  ['voltage_33',['voltage',['../structobvi_1_1Battery.html#aedf623b2699025ff895fcb69bf69cc2f',1,'obvi::Battery']]]
 ];

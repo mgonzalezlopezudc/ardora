@@ -1,0 +1,447 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Ocean Observatory · ARDORA</title>
+<style>
+  :root { --ink:#103550; --muted:#4b6b82; --line:#c8dce7; --blue:#145b91; --green:#007669; --amber:#995707 }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:#edf5f9; font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+  main { max-width:1100px; margin:auto; padding:24px 16px 60px }
+  header, .row, .controls, .key { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  header, .row { justify-content:space-between }
+  header { margin-bottom:16px }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(23px,3vw,32px); letter-spacing:-.03em }
+  h2,summary { font-size:17px; font-weight:650 }
+  summary { cursor:pointer }
+  small, .note { font-size:13px; color:var(--muted) }
+  .eyebrow { color:var(--green); letter-spacing:.14em; text-transform:uppercase; font-weight:bold; font-size:11px }
+  article, details { background:white; border:1px solid var(--line); padding:18px; border-radius:12px; min-width:0 }
+  article + article, details { margin-top:14px }
+  .grid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; align-items:start; margin-top:14px }
+  .grid > article { margin:0 }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); margin:16px 0; gap:10px }
+  .stats div { border-left:3px solid var(--line); padding-left:10px }
+  strong { display:block; font-size:18px }
+  input,select,button { font:inherit; border:1px solid #a3bccd; border-radius:6px; background:white; color:inherit; padding:6px 9px }
+  input[type=range] { flex:1; min-width:80px; padding:0; accent-color:var(--blue) }
+  button { cursor:pointer }
+  button:hover { border-color:var(--blue); background:#eaf4fb }
+  button:disabled { cursor:default; opacity:.5 }
+  .primary { background:var(--ink); color:white; border-color:var(--ink); font-weight:600 }
+  .primary:hover { background:var(--blue) }
+  svg { width:100%; display:block; font:13px system-ui; fill:var(--ink); margin:10px 0 }
+  #timeline { cursor:crosshair; min-height:94px }
+  #clock { font:600 16px ui-monospace,monospace; min-width:96px; text-align:right }
+  #log { padding:0; list-style:none; max-height:330px; overflow:auto }
+  #log button { width:100%; display:flex; justify-content:space-between; gap:8px; align-items:center; text-align:left; font-size:14px; border:0; border-top:1px solid var(--line); border-radius:0; padding:10px 4px }
+  #log button[aria-current=true] { background:#e0f4ee; color:#00594a; font-weight:bold }
+  #log button.future { color:var(--muted); font-style:italic }
+  #log span { font-size:12px; white-space:nowrap; font-family:ui-monospace,monospace }
+  #error { color:#972c22; font-weight:600 }
+  .fields { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin:12px 0 }
+  .fields input { width:100%; margin-top:4px }
+  code, pre { font-size:13px; color:var(--ink); overflow-wrap:anywhere; white-space:pre-wrap }
+  pre { background:#edf5f9; padding:12px }
+  @media(max-width:750px) {
+    .grid { grid-template-columns:1fr }
+    .stats { grid-template-columns:repeat(2,1fr) }
+    main { padding:16px 10px 40px }
+    article,details { padding:12px }
+    #timeline, #routes { min-width:625px }
+    .scroll { overflow-x:auto }
+  }
+</style>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;margin:0"><defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-dtn_server" viewBox="0 0 48 48"><defs><linearGradient id="mi-ds-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b" /><stop offset="100%" stop-color="#1e293b" /></linearGradient><linearGradient id="mi-ds-unit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0" /><stop offset="100%" stop-color="#94a3b8" /></linearGradient></defs><g id="icon-dtn_server"><rect x="9" y="5" width="30" height="38" rx="3" fill="url(#mi-ds-rack)" stroke="#0f172a" stroke-width="1.4" /><rect x="11.5" y="8" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="17" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="26" width="25" height="7" rx="1.6" fill="url(#mi-ds-unit)" stroke="#1e3448" stroke-width="1" /><rect x="11.5" y="35" width="25" height="5.6" rx="1.6" fill="#0f766e" stroke="#042f2e" stroke-width="1" /><circle cx="15" cy="11.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="11.5" r="1.3" fill="#22c55e" /><circle cx="15" cy="20.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="20.5" r="1.3" fill="#f59e0b" /><circle cx="15" cy="29.5" r="1.3" fill="#22c55e" /><circle cx="18.6" cy="29.5" r="1.3" fill="#22c55e" /><path d="M25 11.5 H33.5 M25 20.5 H33.5 M25 29.5 H33.5" stroke="#475569" stroke-width="1.3" stroke-linecap="round" /><path d="M16 38 H32" stroke="#99f6e4" stroke-width="1.3" stroke-linecap="round" /><path d="M27 38 l2.8 0 M29.8 38 l-1.6 -1.6 M29.8 38 l-1.6 1.6" stroke="#ccfbf1" stroke-width="1" stroke-linecap="round" fill="none" /><rect x="41" y="12" width="6" height="12" rx="1.6" fill="#fde047" stroke="#78350f" stroke-width="1.1" /><path d="M42.5 14 H45.5 M42.5 18 H45.5 M42.5 22 H45.5" stroke="#78350f" stroke-width="0.9" /><path d="M39 18 H41" stroke="#475569" stroke-width="1.5" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-ground_station" viewBox="0 0 48 48"><defs><radialGradient id="mi-gs-dish" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff" /><stop offset="65%" stop-color="#dbe7f0" /><stop offset="100%" stop-color="#8aa3b8" /></radialGradient><linearGradient id="mi-gs-hut" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc" /><stop offset="100%" stop-color="#b8cede" /></linearGradient></defs><g id="icon-ground_station"><ellipse cx="24" cy="43" rx="17" ry="3" fill="#94a3b8" opacity="0.55" /><polygon points="9,36 20,30.5 31,36 20,41.5" fill="#cbd5e1" stroke="#334e68" stroke-width="1.1" stroke-linejoin="round" /><polygon points="9,36 20,41.5 20,44 9,38.5" fill="#64748b" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round" /><polygon points="20,41.5 31,36 31,38.5 20,44" fill="#475569" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round" /><polygon points="32,35 39,31.5 45,34.5 38,38" fill="url(#mi-gs-hut)" stroke="#334e68" stroke-width="1" stroke-linejoin="round" /><polygon points="32,35 38,38 38,42 32,39" fill="#94a3b8" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round" /><polygon points="38,38 45,34.5 45,38.5 38,42" fill="#64748b" stroke="#334e68" stroke-width="0.9" stroke-linejoin="round" /><path d="M20 33 V22" stroke="#475569" stroke-width="3" stroke-linecap="round" /><path d="M7 14 Q9 29 27 25 Q33 11 19 7.5 Q9.5 7 7 14 Z" fill="url(#mi-gs-dish)" stroke="#243b53" stroke-width="1.3" stroke-linejoin="round" /><ellipse cx="19.5" cy="16.5" rx="9" ry="6.6" transform="rotate(35 19.5 16.5)" fill="none" stroke="#94a3b8" stroke-width="0.9" /><line x1="19.5" y1="16.5" x2="30.5" y2="6.5" stroke="#334e68" stroke-width="1.6" stroke-linecap="round" /><circle cx="31.5" cy="5.5" r="2" fill="#f59e0b" stroke="#78350f" stroke-width="0.9" /><path d="M35 3.5 Q38.5 7 35 10.5 M39 1.5 Q44 7 39 12.5" fill="none" stroke="#6366f1" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
+<main>
+  <header>
+    <div><p class="eyebrow">ARDORA · Maritime replay</p><h1>Smart Ocean Observatory</h1></div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button class="primary" id="open">Open run JSON</button>
+  </header>
+  <article>
+    <div class="row"><h2 id="run">Open a trace or drop it here</h2><output id="clock">— s</output></div>
+    <p id="hint" class="note">Use the JSON generated by <code>observatory.py</code>. Files stay in this browser.</p>
+    <p id="error" role="alert"></p>
+    <div class="stats">
+      <div><small>Shore receipts / offers</small><strong id="counts">—</strong></div>
+      <div><small>Past deadline, missing</small><strong id="misses">—</strong></div>
+      <div><small>Active satellite</small><strong id="sat">—</strong></div>
+      <div><small>Ground contact</small><strong id="contact">—</strong></div>
+    </div>
+    <div class="controls">
+      <button id="play" disabled>Play</button>
+      <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select>
+      <input id="time" type="range" min="0" max="1" step="any" value="0" aria-label="Simulation time in seconds" disabled>
+      <button id="end" disabled>End</button>
+    </div>
+    <div class="scroll"><svg id="timeline" viewBox="0 0 920 114" aria-label="Satellite, ground contact and selected record timeline"></svg></div>
+    <p class="note">The satellite number identifies the schedule the vessel is using. Green intervals show when the ground relay can send stored bundles. Select one reading. On its row, follow the blue events to the green shore receipt and compare that time with the red deadline.</p>
+    <div id="connectivity" hidden>
+      <div class="scroll"><svg id="routes" viewBox="0 0 920 90" aria-label="Availability of optical, satellite, coastal and scheduled ground links"></svg></div>
+      <p class="note">A highlighted link can still accept a request. The sender may then have to wait for permission to transmit. Check the receipt at the far end. The autonomous underwater vehicle (AUV) sends by sound throughout.</p>
+    </div>
+  </article>
+  <div class="grid">
+    <section>
+      <article>
+        <div class="row"><h2>Local geometry</h2><label class="controls">Rotate <input type="range" id="yaw" min="-180" max="180" value="25"></label></div>
+        <svg id="scene" viewBox="0 0 560 280" aria-label="Rotatable orthographic view of local transducer positions"></svg>
+        <p id="geometry" class="note"></p>
+      </article>
+      <article>
+        <h2>Battery energy</h2>
+        <svg id="energy" viewBox="0 0 560 176" aria-label="Residual energy in joules, separately scaled for each battery"></svg>
+        <p class="note">Each row spans its own measured range. Numbers show the most recent sample at the cursor. The graph holds each value until the next sample.</p>
+      </article>
+    </section>
+    <article>
+      <div class="row"><h2>Packet journey</h2><select aria-label="Observation" id="record" disabled></select></div>
+      <p class="note" id="age">Select a source and sequence number.</p>
+      <ol id="log"></ol>
+      <p class="note">Select an event to seek to its exact time. Italic entries happen later. A bundle submission alone does not establish admission or delivery.</p>
+    </article>
+  </div>
+  <details>
+    <summary>Configure a new simulation</summary>
+    <p>Start from the <code>Observatory</code> configuration. A single contact opens and closes within its 240 s horizon. To test a missed contact, close it before the first offer at 64 s.</p>
+    <form id="config">
+      <div class="fields">
+        <label>Contact start (s)<input id="start" type="number" min="0" max="239" value="110" required></label>
+        <label>Contact end (s)<input id="stop" type="number" min="1" max="240" value="160" required></label>
+        <label>Spacing (s)<input id="pacing" type="number" min="0.1" max="240" step="0.1" value="1" required></label>
+        <label>Shore age limit (s)<input id="limit" type="number" min="1" max="240" value="150" required></label>
+        <label>Buoy heave (m)<input id="heave" type="number" min="0" max="4" step="0.05" value="0" required></label>
+        <label>Buoy pitch (°)<input id="pitch" type="number" min="0" max="90" value="0" required></label>
+        <label>Wave period (s)<input id="period" type="number" min="1" max="120" value="6" required></label>
+        <label>AUV speed (m/s)<input id="velocity" type="number" min="0" max="5" step="0.1" value="0.6" required></label>
+      </div>
+      <button class="primary">Download ocean.ini</button>
+    </form>
+    <p>Save the file next to <code>observatory.ini</code> in <code>showcases/maritimecapstone</code>. Load OMNeT++, INET and ARDORA, then run these commands from that directory.</p>
+    <pre>ardora --release -u Cmdenv -f ocean.ini -c CustomOcean -r 0 --result-dir=results
+python3 observatory.py results --config CustomOcean</pre>
+    <p>Open <code>results/CustomOcean.json</code> above to inspect the new run.</p>
+    <p class="note">These overrides apply to a new run. They leave the open trace and the original NED network unchanged.</p>
+  </details>
+</main>
+<script>
+"use strict";
+// Keep the position marker on the measurement, even when two nodes are close.
+const artwork = {
+  source: '<use href="#ardora-sensor" width="48" height="48"/>',
+  gateway: '<use href="#ardora-buoy" width="48" height="48"/>',
+  auv: '<use href="#ardora-auv" width="48" height="48"/>',
+  satellite: '<use href="#ardora-satellite" width="48" height="48"/>',
+  ground: '<use href="#ardora-ground_station" width="48" height="48"/>',
+  shore: '<use href="#ardora-dtn_server" width="48" height="48"/>'
+};
+function icon(key, x, y, size) {
+  return '<g aria-hidden="true" transform="translate('+(x-size/2)+' '+(y-size/2)+') scale('+size/48+')">'+artwork[key]+'</g>';
+}
+
+const $ = id => document.getElementById(id);
+const colors = {source:"#145b91", gateway:"#007669", auv:"#995707"};
+const names = {source:"Sensor", gateway:"Buoy", auv:"AUV"};
+const stages = {
+  sent:"Source sent", refused:"Source refused", ingress0:"Buoy accepted",
+  egress0:"Buoy submitted", ingress1:"Satellite received", ingress2:"Coastal ingress",
+  egress2:"Coastal forwarding", ingress3:"Ground relay accepted", bundle3:"Submitted to BPv7",
+  received:"Shore received"
+};
+const initial = {source:[0,0,-5], gateway:[10,0,-5], auv:[-40,12,-18]};
+const nodes = Object.keys(names);
+let data, timer, instant = 0;
+const selected = () => data?.records[$("record").value];
+const seconds = t => Number(t.toFixed(9)) + " s";
+const at = (samples, t) => samples.findLast(row => row[0] <= t);
+function validate(d) {
+  const check = (v, message) => { if (!v) throw Error(message); };
+  const time = t => Number.isFinite(t) && t >= 0;
+  check(typeof d.config === "string" && time(d.horizon) && d.horizon > 0, "Missing configuration or invalid horizon.");
+  const traces = [["satellite",d.satellite], ["contacts",d.contacts], ...Object.entries(d.energy || {}), ...Object.entries(d.positions || {})];
+  for (const [k,rows] of traces) {
+    check(Array.isArray(rows) && rows.every((r,i) =>
+      Array.isArray(r) && r.length >= 2 && r.every(Number.isFinite) && time(r[0]) &&
+      (!i || r[0] >= rows[i-1][0]) && (k !== "contacts" || r[1] > r[0])), "Invalid or unsorted samples for " + k);
+  }
+  for (const k of nodes) {
+    check(Array.isArray(d.energy?.[k]), "Missing energy trace for " + k);
+    check(!d.positions?.[k] || d.positions[k].every(r => r.length === 4 ||
+      (r.length === 7 && r.slice(4).every(time))), "Use time, x, y, z and optional uncertainty radii for each position.");
+  }
+  if (d.links) {
+    for (const k of ["optical","sat","udp"])
+      check(Array.isArray(d.links[k]) && d.links[k].every(r =>
+        Array.isArray(r) && r.length === 2 && r.every(time) && r[0] < r[1]), "Invalid link schedule for " + k);
+  }
+  check(Array.isArray(d.records), "Missing observations.");
+  for (const r of d.records) {
+    check(Number.isSafeInteger(r.source) && Number.isSafeInteger(r.sequence) &&
+      time(r.created) && time(r.deadline) && r.deadline >= r.created && Array.isArray(r.events) &&
+      r.events.every((e,i) => Array.isArray(e) && typeof e[0] === "string" && time(e[1]) &&
+        e[1]+1e-9 >= r.created && (!i || e[1] >= r.events[i-1][1])), "Invalid observation identity, deadline or event order.");
+  }
+  return d;
+}
+
+// SVG labels contain only local strings and validated numeric values.
+const label = (x,y,text,anchor="start") => '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+text+'</text>';
+const line = (x,y,a,b,color,width=1) => '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'"/>';
+function timeline(t) {
+  const x = s => 114 + 790*Math.min(1,s/data.horizon);
+  let chart = "";
+  for (const [i,name] of ["Satellite ID","Ground DTN","Packet"].entries()) {
+    if (i < 2) chart += icon(i === 0 ? "satellite" : "ground",14,16+i*28,28);
+    chart += label(30,21+i*28,name) + line(114,16+i*28,904,16+i*28,"#edf5f9",18);
+  }
+  data.satellite.forEach(([start,id],i) => {
+    const stop = data.satellite[i+1]?.[0] ?? data.horizon;
+    if (!id) return;
+    chart += line(x(start),16,x(stop),16,"#a4d5f3",18);
+    if (x(stop)-x(start) > 24) chart += label((x(start)+x(stop))/2,21,id,"middle");
+  });
+  for (const [a,b] of data.contacts) chart += line(x(a),44,x(b),44,"#52bda8",18);
+  const r = selected();
+  if (r) {
+    if (r.deadline <= data.horizon) chart += line(x(r.deadline),59,x(r.deadline),85,"#a4372d",2);
+    for (const [kind,s] of r.events) chart += line(x(s),64,x(s),80,kind==="received"?"#007669":"#145b91",4);
+  }
+  for (let i=0;i<=6;i++) {
+    const s = i*data.horizon/6;
+    chart += label(x(s),106,Number(s.toFixed(2))+" s",i===6?"end":"middle");
+  }
+  $("timeline").innerHTML = chart + line(x(t),1,x(t),89,"#d98218",2);
+}
+function connectivity(t) {
+  $("connectivity").hidden = !data.links;
+  if (!data.links) return;
+  let chart = "";
+  function path(a,b,y,name,windows) {
+    const active = windows.find(([start,end]) => start<=t && t<end);
+    const text = active ? seconds(Math.ceil((active[1]-t)*10)/10)+" left" : "closed";
+    const color = active ? "#007669" : "#c8dce7";
+    chart += line(a,45,a+23,y,color,3)+line(a+23,y,b-23,y,color,3)+line(b-23,y,b,45,color,3);
+    chart += label((a+b)/2,y===65?82:y-9,name+" · "+text,"middle");
+  }
+  path(40,312,45,"Optical",data.links.optical);
+  path(312,595,25,"VDE-SAT",data.links.sat);
+  path(312,595,65,"Coastal UDP",data.links.udp);
+  path(595,873,45,"BPv7",data.contacts);
+  for (const [x,key,name] of [[40,"source","Sensor"],[312,"gateway","Buoy"],
+                              [595,"ground","Ground relay"],[873,"shore","Shore"]]) {
+    const width = name==="Ground relay" ? 107 : 78;
+    chart += '<rect x="'+(x-width/2)+'" y="14" width="'+width+'" height="62" rx="8" fill="#eaf4fb" stroke="#a3bccd"/>';
+    chart += icon(key,x,34,38) + label(x,68,name,"middle");
+  }
+  $("routes").innerHTML = chart;
+}
+function energy(t) {
+  const x = s => 68 + 386*s/data.horizon;
+  let chart = "";
+  for (const [i,k] of nodes.entries()) {
+    const y = 55*i+42, rows = data.energy[k], value = at(rows,t)?.[1];
+    chart += icon(k,29,y-26,32) + label(29,y+2,names[k],"middle") + line(68,y,454,y,"#c8dce7") +
+      label(558,y-6,value===undefined?"—":value.toFixed(2)+" J","end");
+    if (!rows.length) continue;
+    const low = rows.reduce((v,r)=>Math.min(v,r[1]),Infinity);
+    const high = rows.reduce((v,r)=>Math.max(v,r[1]),-Infinity);
+    const scale = v => y-32*(v-low)/(high-low || 1);
+    let path = "M"+x(rows[0][0])+" "+scale(rows[0][1]);
+    for (const [s,v] of rows) path += "H"+x(s)+"V"+scale(v);
+    chart += '<path d="'+path+'H454" fill="none" stroke="'+colors[k]+'" stroke-width="2"/>';
+  }
+  $("energy").innerHTML = chart + line(x(t),1,x(t),160,"#d98218",2) +
+    label(68,174,"0 s") + label(454,174,seconds(data.horizon),"end");
+}
+
+function scene(t) {
+  const angle = $("yaw").value * Math.PI/180;
+  const poses = nodes.map(k => at(data?.positions?.[k] || [], t)?.slice(1));
+  const measured = poses.some(Boolean);
+  if (!measured) nodes.forEach((k,i) => poses[i] = initial[k]);
+  // Fit every projection to one horizontal and vertical scale in metres.
+  const radius = Math.max(32,...poses.filter(Boolean).map(([x,y,z,rx=0,ry=0,rz=0])=>
+    Math.hypot(x+15,y-6,z) + Math.max(rx,ry,rz)));
+  const project = ([x,y,z]) => {
+    const a = (x+15)*Math.cos(angle)-(y-6)*Math.sin(angle);
+    const b = (x+15)*Math.sin(angle)+(y-6)*Math.cos(angle);
+    return [280+190*a/radius, 115+190*(0.39*b-0.921*z)/radius];
+  };
+  let chart = "";
+  for (let i=-3;i<=3;i++) {
+    const s = radius*i/4;
+    chart += line(...project([-15+s,6-.75*radius,0]),...project([-15+s,6+.75*radius,0]),"#bedde9");
+    chart += line(...project([-15-.75*radius,6+s,0]),...project([-15+.75*radius,6+s,0]),"#bedde9");
+  }
+  chart += line(6,263,6+1900/radius,263,"#4b6b82",2) + label(13+1900/radius,267,"10 m");
+  const points = poses.filter(Boolean).map(project);
+  const labels = [];
+  poses.forEach((pose,i) => {
+    if (!pose) return;
+    const k=nodes[i], [x,y,z,rx,ry,rz]=pose, [u,v]=project(pose);
+    chart += line(...project([x,y,0]),u,v,colors[k],1.5);
+    if (rx!==undefined) {
+      // Three orthogonal great ellipses of the supplied uncertainty surface.
+      for (const [a,b] of [[0,1],[0,2],[1,2]]) {
+        let points = "";
+        for (let j=0;j<=48;j++) {
+          const point=[x,y,z], radii=[rx,ry,rz], theta=j*Math.PI/24;
+          point[a]+=radii[a]*Math.cos(theta);
+          point[b]+=radii[b]*Math.sin(theta);
+          points+=project(point).join(",")+" ";
+        }
+        chart+='<polyline points="'+points+'" fill="none" stroke="'+colors[k]+'"/>';
+      }
+    }
+    chart += '<circle cx="'+u+'" cy="'+v+'" r="7" stroke="white" stroke-width="2" fill="'+colors[k]+'"/>';
+    const text = names[k]+" · "+Number(z.toFixed(2))+" m";
+    // Rotating the view can put several instruments on the same line of sight.
+    // Search above and below in label-height steps, leaving room for the scale.
+    const bottom = u < 180 ? 240 : 263;
+    const candidates = [];
+    for (let gap=25; gap<280; gap+=32) {
+      for (const y of [v+gap,v-gap]) {
+        if (y>=16 && y<=bottom && labels.every(([a,b]) => Math.abs(a-u)>=145 || Math.abs(b-y)>=32))
+          candidates.push(y);
+      }
+    }
+    const h = candidates.find(y => points.every(([a,b]) => Math.abs(a-u)>=85 || Math.abs(b-y)>=23))
+              ?? candidates[0] ?? v-25;
+    labels.push([u,h]);
+    if (Math.abs(h-v)>26) chart += line(u,v,u,h+Math.sign(v-h)*12,colors[k]);
+    chart += icon(k,u-51,h,31) + label(u-32,h+5,text);
+  });
+  $("scene").innerHTML = chart;
+  $("geometry").textContent = measured ?
+    "Latest supplied positions. The built-in scenarios reconstruct motion from configuration. Rings indicate optional uncertainty radii. The surface grid is at z = 0 m." :
+    "Configured initial positions only. The grid is at z = 0 m. Include positions in the run file to replay movement and uncertainty.";
+}
+
+function journey() {
+  const log = $("log");
+  log.replaceChildren();
+  const r = selected();
+  if (!r) return;
+  for (const [kind,t] of r.events) {
+    const item = document.createElement("li"), button = document.createElement("button");
+    button.textContent = Object.hasOwn(stages,kind) ? stages[kind] : kind;
+    const time = document.createElement("span");
+    time.textContent = seconds(t);
+    button.append(time);
+    button.onclick = () => seek(t);
+    item.append(button);
+    log.append(item);
+  }
+}
+function paint(t) {
+  instant = Math.min(data.horizon,Math.max(0,t));
+  $("time").value = instant;
+  $("clock").value = seconds(instant);
+  const offered = data.records.filter(r => r.created <= instant);
+  const missing = offered.filter(r => !r.events.some(([stage,s])=>stage==="received" && s<=instant));
+  $("counts").textContent = (offered.length-missing.length)+" / "+offered.length;
+  $("misses").textContent = missing.filter(r=>r.deadline<=instant).length;
+  const id = at(data.satellite,instant)?.[1];
+  $("sat").textContent = id ? "ID "+id : "None";
+  $("contact").textContent = data.contacts.some(([a,b])=>a<=instant && instant<b) ? "Open" : "Closed";
+  const r = selected();
+  $("age").textContent = r ? "Created "+seconds(r.created)+" · Deadline "+seconds(r.deadline) : "No observations.";
+  if (r) {
+    const current = r.events.findLastIndex(e=>e[1]<=instant);
+    $("log").querySelectorAll("button").forEach((button,i) => {
+      button.classList.toggle("future",i>current);
+      button.setAttribute("aria-current",String(i===current));
+    });
+  }
+  timeline(instant);
+  connectivity(instant);
+  energy(instant);
+  scene(instant);
+}
+function pause() {
+  cancelAnimationFrame(timer);
+  timer = null;
+  $("play").textContent = "Play";
+}
+function seek(t) { pause(); paint(t); }
+$("play").onclick = () => {
+  if (timer) return pause();
+  if (instant >= data.horizon) paint(0);
+  let last = performance.now();
+  function tick(now) {
+    paint(instant + (now-last)*$("speed").value/1000);
+    last = now;
+    if (instant >= data.horizon) pause();
+    else timer = requestAnimationFrame(tick);
+  }
+  $("play").textContent = "Pause";
+  timer = requestAnimationFrame(tick);
+};
+$("end").onclick = () => seek(data.horizon);
+$("time").oninput = e => seek(Number(e.target.value));
+$("yaw").oninput = () => scene(instant);
+$("timeline").onclick = e => {
+  if (data) seek((new DOMPoint(e.clientX,e.clientY).matrixTransform($("timeline").getScreenCTM().inverse()).x-114)/790*data.horizon);
+};
+$("record").onchange = () => { journey(); paint(instant); };
+async function load(file) {
+  if (!file) return;
+  try {
+    data = validate(JSON.parse(await file.text()));
+    $("error").textContent = "";
+    $("run").textContent = data.config;
+    $("hint").textContent = "Simulation seconds · Source / sequence identifies each observation.";
+    $("time").max = data.horizon;
+    for (const id of ["time","play","end"]) $(id).disabled = false;
+    $("record").replaceChildren();
+    $("record").disabled = !data.records.length;
+    data.records.forEach((r,i) => $("record").add(new Option(r.source+" / "+r.sequence,i)));
+    journey();
+    seek(data.horizon);
+  } catch (e) {
+    $("error").textContent = "Cannot open "+file.name+". "+e.message;
+  }
+}
+$("open").onclick = () => $("file").click();
+$("file").onchange = e => load(e.target.files[0]);
+document.ondragover = e => e.preventDefault();
+document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+scene(0);
+
+function ini() {
+  const value = id => $(id).valueAsNumber;
+  return [
+    "include observatory.ini", "", "[Config CustomOcean]", "extends = Observatory",
+    "network = ardora.showcases.maritimecapstone.SmartOceanObservatory",
+    '*.groundRelay.app[0].contacts = "0 '+value("start")+" "+value("stop")+'"',
+    '*.groundRelay.app[0].pacingSeconds = "'+value("pacing")+'"',
+    "*.shore.app[1].maxRecordAge = "+value("limit")+"s",
+    "*.gateway.mobility.heaveAmplitude = "+value("heave")+"m",
+    "*.gateway.mobility.pitchAmplitude = "+value("pitch")+"deg",
+    "*.gateway.mobility.wavePeriod = "+value("period")+"s",
+    "*.auv.mobility.speed = "+value("velocity")+"mps", ""
+  ].join("\n");
+}
+$("config").oninput = () => $("stop").setCustomValidity(
+  $("start").valueAsNumber >= $("stop").valueAsNumber ? "End must be after start." : "");
+$("config").onsubmit = e => {
+  e.preventDefault();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([ini()], {type:"text/plain"}));
+  link.download = "ocean.ini";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+</script>
+</html>

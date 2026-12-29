@@ -13,8 +13,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=04289e7a" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=23b0fe33" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=52b1e578" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=91cb4fa4" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/instruments.css?v=484e45f5" />
     
     
 
@@ -49,7 +49,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script>
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
@@ -477,6 +477,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/researchers-guide/warning-paths.html">When three deliveries make a late warning</a></li>
 </ul>
 </li>
 </ul>
@@ -499,6 +500,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/derive-tests.html">Derive tests from a claim</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/change-a-baseline.html">Change a reference result</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/diagrams-and-figures.html">Design guidelines for ARDORA diagrams and figures</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/review.html">Maritime review checks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/guide/review.html">Review a change or audit a model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
@@ -712,12 +714,12 @@ the delivery count would look just as good.</p>
 <p><strong>Leave B in place and switch off A.</strong> The timer that kept B quiet now lets
 it deliver the remaining four readings.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%" playsinline="True"><source src="../../../_images/field-reef.mp4" type="video/mp4">The first two readings pass through A. After A fails, compare delivery with and without forwarding at B.</video></div><p>Choose <strong>Heron Reef</strong> and <strong>A fails</strong> in the
-<a class="reference download internal" download="" href="../../../_downloads/b6b031858711b20b6db0bb43643e9844/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">offline</span> <span class="pre">replay</span></code></a>. Both the replay and Qtenv
+<a class="reference download internal" download="" href="../../../_downloads/a8714715b6df1497cd558a8e2f7e54f2/replay.html"><code class="xref download docutils literal notranslate"><span class="pre">offline</span> <span class="pre">replay</span></code></a>. Both the replay and Qtenv
 look down on the lagoon. The sensor is east of the island receiver
 (<code class="docutils literal notranslate"><span class="pre">sink</span></code>). Relay A is north of B. The two relays also differ in depth.
 A is 1 m below the surface and B is 3 m below it. The map contains
 modified Copernicus Sentinel data from 2026.</p>
-<p>In the <a class="reference download internal" download="" href="../../../_downloads/f08314d57c26009e651ab90827b19c0c/Four-places-at-sea.pdf"><code class="xref download docutils literal notranslate"><span class="pre">illustrated</span> <span class="pre">guide</span> <span class="pre">(PDF)</span></code></a>,
+<p>In the <a class="reference download internal" download="" href="../../../_downloads/4ab6dd69ec0411708acccb2cbc1ae87f/Four-places-at-sea.pdf"><code class="xref download docutils literal notranslate"><span class="pre">illustrated</span> <span class="pre">guide</span> <span class="pre">(PDF)</span></code></a>,
 compare the runs on page 5 and follow the first and third readings through
 different relays on pages 16–20.</p>
 <section id="which-relay-wins">
@@ -936,7 +938,7 @@ power settings, repeated 25.4 °C test reading and failure are illustrative.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=27f913b2"></script>
+    <script src="../../../_static/ardora-ui.js?v=c2caff37"></script>
     <script defer="defer" src="../../../_static/instruments.js?v=52ee0e01"></script>
     </body>
 </html>

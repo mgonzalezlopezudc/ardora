@@ -20,6 +20,7 @@ namespace {
 constexpr uint8_t SEGMENT = 1, ACK = 2, REFUSE = 3, KEEPALIVE = 4, TERM = 5, REJECT = 6, INIT = 7;
 constexpr uint8_t END = 1, START = 2, REPLY = 1;
 constexpr uint8_t COMPLETED = 1, NO_RESOURCES = 2, NOT_ACCEPTABLE = 4, EXTENSION_FAILURE = 5;
+constexpr uint8_t SESSION_TERMINATING = 6;
 constexpr uint8_t CONTACT_FAILURE = 4;
 constexpr uint8_t IDLE_TIMEOUT = 1;
 constexpr uint8_t CAN_TLS = 1;
@@ -600,6 +601,28 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
     else if (phase == Phase::ENDING) {
         if (bytes[0] == REJECT)
             fail();
+        else if (bytes[0] == SEGMENT) {
+            // A START can cross our SESS_TERM. Refuse it and any segments
+            // already in flight without admitting bytes (RFC 9174 §§6.1, 5.2.4).
+            const auto id = getUnsigned(bytes, 2, 8);
+            if (bytes[1] & START) {
+                if (incomingId && !refusalReason)
+                    sessionInterrupted = true;
+                incoming.clear();
+                incomingId = id;
+                refusalReason.reset();
+                if (!refuse(id, SESSION_TERMINATING))
+                    return;
+            }
+            else if (incomingId == id && refusalReason) {
+                if (!refuse(id, *refusalReason))
+                    return;
+            }
+            else
+                return;
+            if (bytes[1] & END)
+                incomingId.reset();
+        }
     }
     else if (phase == Phase::SESSION && bytes[0] == INIT)
         receiveSessionInit(bytes);

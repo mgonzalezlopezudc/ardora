@@ -105,8 +105,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     std::map<std::pair<uint32_t, int64_t>, uint8_t> adaptations;
     VdeTerSessionResponseChannel *responseLoss = nullptr;
     std::map<int64_t, uint16_t> oldestFeedback;
-    std::vector<int64_t> firstFragmentFrames;
     std::map<int64_t, std::vector<unsigned>> ackRows;
+    std::vector<unsigned> freshAckFragments;
     std::map<int64_t, unsigned> inducedLossMasks;
     std::map<unsigned, int> receiverRequests;
     int64_t lostFrame = -1;
@@ -160,6 +160,11 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     void submit(size_t vessel, size_t size, unsigned seed)
     {
         ships[vessel]->submitSegment(controller, payload(size, seed));
+    }
+
+    simtime_t freshAckSubmissionTime() const
+    {
+        return SimTime(variant >= 5 ? 100 : 75);
     }
 
     void jam(int64_t frame)
@@ -549,7 +554,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             if (scenario == "concurrency")
                 submit(1, initialLength + 1, 23);
             if (scenario == "ack" || scenario == "lifecycle")
-                scheduleAt(SimTime(scenario == "lifecycle" ? 126 : variant >= 5 ? 100 : 75), action);
+                scheduleAt(scenario == "lifecycle" ? SimTime(126) : freshAckSubmissionTime(), action);
         }
         else if (scenario == "continuation" && (variant == 5 || variant == 6)) {
             if (actionIndex == 2) {
@@ -715,15 +720,27 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 if (scenario == "shipBroadcast" && variant == 2 && !interferenceCount)
                     jam(frame);
                 const bool lossRow = scenario == "loss" && (variant == 3 || variant == 6);
-                if (lossRow || (scenario == "ack" && (variant == 3 || variant >= 5))) {
+                if (lossRow || (scenario == "ack" && (variant == 2 || variant == 3 || variant >= 5))) {
                     auto& row = ackRows[frame];
                     require(position == row.size() + 1, "Nonconsecutive fragment position");
                     row.push_back(fragment->getFragmentNumber());
                 }
+                if (scenario == "ack" && simTime() >= freshAckSubmissionTime()) {
+                    // The fresh segment uses a different payload and length.
+                    // A stale fragment with ordinal zero cannot qualify.
+                    const auto ordinal = fragment->getFragmentNumber();
+                    const auto expected = payload(700, 41);
+                    require(ordinal == freshAckFragments.size() && ordinal < 4, "Stale or repeated burst in the fresh transfer");
+                    const size_t headerLength = ordinal == 0 ? segmentHeader : 0;
+                    const size_t payloadOffset = ordinal == 0 ? 0 : ordinal * fragmentCapacity - segmentHeader;
+                    const auto expectedLength = std::min<size_t>(fragmentCapacity - headerLength, expected.size() - payloadOffset);
+                    require(length == headerLength + expectedLength, "Wrong fresh fragment length");
+                    for (size_t i = 0; i < expectedLength; ++i)
+                        require(fragment->getPayload(headerLength + i) == expected[payloadOffset + i], "Stale payload in the fresh transfer");
+                    freshAckFragments.push_back(ordinal);
+                }
                 if (scenario == "ack" && variant == 6 && frame == lostFrame + 1 && position == 2 && interferenceCount == 1)
                     jam(frame);
-                if (scenario == "ack" && variant >= 5 && simTime() < SimTime(100) && fragment->getFragmentNumber() == 0)
-                    firstFragmentFrames.push_back(frame);
                 if (scenario == "ack" && (variant == 2 || variant >= 5) && !interferenceCount)
                     jam(frame);
                 if (lossRow) {
@@ -992,6 +1009,31 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             const simtime_t margin = getParentModule()->getSubmodule("ship", 0)->getSubmodule("terMac")->par("maximumArrivalMargin");
             const auto exact = clock.atSlot(VdeTerSlot::toAbsoluteSlot(lostFrame + 3, 0, 0)) + margin;
             require(results.at(2).first == VDE_SUCCESS, "A fresh request did not recover after the first transfer");
+            require(freshAckFragments.size() == 4, "Missing fresh RF fragments after ACK loss");
+            if (variant == 2 || variant >= 5) {
+                const auto missingSecond = variant == 6 ? ackRows.at(lostFrame + 1).at(1) : 0;
+                std::vector<unsigned> repeats;
+                unsigned nextOrdinal = 0;
+                const auto freshFrame = VdeTerSlot::fromAbsoluteSlot(clock.slotAt(freshAckSubmissionTime())).frame;
+                for (const auto& [frame, row] : ackRows) {
+                    if (frame >= freshFrame)
+                        break;
+                    for (auto ordinal : row) {
+                        if (ordinal == nextOrdinal)
+                            ++nextOrdinal;
+                        else {
+                            const auto feedbackFrame = lostFrame + (variant == 2 ? 1 : 2);
+                            require(frame > feedbackFrame && (ordinal == 0 || (variant == 6 && ordinal == missingSecond)),
+                                "Unexpected or premature fragment retry after ACK loss");
+                            repeats.push_back(ordinal);
+                        }
+                    }
+                }
+                std::sort(repeats.begin(), repeats.end());
+                require(nextOrdinal == (segmentHeader + initialLength + fragmentCapacity - 1) / fragmentCapacity &&
+                    repeats == (variant == 6 ? std::vector<unsigned>{0, missingSecond} : std::vector<unsigned>{0}),
+                    "Missing original data or selective retries after ACK loss");
+            }
             if (variant == 2) {
                 require(results.at(1).first == VDE_SUCCESS && previousFeedback.at({firstVessel, lostFrame + 1}) == 1,
                     "The next actual ACK did not recover position zero from the older row");
@@ -1016,9 +1058,6 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                                 require(++copies == 1 || frame == lostFrame + 3, "Second loss retried outside the next grant");
                     require(copies == 2, "Expected exactly one retry of the second loss");
                 }
-                require(firstFragmentFrames.size() == 2 && firstFragmentFrames.front() == lostFrame &&
-                    firstFragmentFrames.back() > lostFrame + 2,
-                    "Expected exactly one retry of the oldest missing fragment after feedback");
                 require(results.at(1).first == VDE_SUCCESS && shore->segments.size() == 2,
                     "Expected recovered and fresh segments only");
                 verifyDelivery(firstVessel, initialLength, 17);

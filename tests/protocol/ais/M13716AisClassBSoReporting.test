@@ -1,5 +1,6 @@
 %description:
-Observe Class B SO Message 18 and both Message 24 static parts.
+Correlate Class B SO Message 18 and both Message 24 static parts with
+their RF departures and shore receptions.
 
 %extraargs: -r 0..1
 
@@ -38,12 +39,26 @@ class Observer : public inet::aistest::EntryProbe
         const auto positions = select("ship", true, 18, 18);
         if (positions.size() != 5 || positions.front().time < SimTime(60))
             throw cRuntimeError("Expected five stationary Message 18 reports after listening");
+        const auto heardPositions = select("shore", false, 18, 18);
+        if (heardPositions.size() != positions.size() || std::count_if(shipFrames.begin(), shipFrames.end(), [](const auto& entry) {
+                return entry.second->getMessageId() == 18;
+            }) != positions.size())
+            throw cRuntimeError("Expected five Message 18 departures and corresponding shore receptions");
         for (size_t i = 0; i < positions.size(); ++i) {
-            const auto report = dynamicPtrCast<const AisClassBPositionReport>(positions[i].report);
+            const auto& position = positions[i];
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(shipFrames.at(position.time));
+            const auto local = dynamicPtrCast<const AisClassBPositionReport>(position.report);
+            const auto& reception = heardPositions[i];
+            const auto arrival = dynamicPtrCast<const AisClassBPositionReport>(reception.report);
             if (!report || report->getAssigned() || report->getCarrierSense() || !report->getItdma() ||
-                report->getMmsi() != 244001001 || report->getSpeedOverGround() > 20)
+                report->getMmsi() != 244001001 || report->getSpeedOverGround() != 0 || report->getChunkLength() != b(168))
                 throw cRuntimeError("Expected autonomous low-speed Class B SO");
             const auto state = report->getCommunicationState();
+            const auto flight = (reception.frameStart - position.time).dbl();
+            if (!local || !arrival || state != local->getCommunicationState() || state != arrival->getCommunicationState() ||
+                arrival->getMmsi() != report->getMmsi() || shipFrequencies.at(position.time) != position.frequency ||
+                reception.frequency != position.frequency || std::abs(flight - 1200. / 299792458) > 1e-8)
+                throw cRuntimeError("Shore reception did not match the transmitted position report");
             if ((state & 15) != 10) {
                 // A position report can announce a nearer static-report
                 // opportunity in place of its extended position increment.

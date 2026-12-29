@@ -8,8 +8,10 @@ and invalid magic. Cases 27–29 check missing headers and crossed refusals.
 Cases 30–31 check unsupported version and a nonzero termination reason.
 Case 32 refuses transfer zero after a TCP prefix of the first segment.
 Cases 33–40 exercise unacceptable session parameters, message rejection,
-and declared transfer lengths under segmentation. Case 48 repeats the
-same Transfer Length item twice in one START.
+and declared transfer lengths under segmentation. Case 45 rejects ACKs
+with the active Transfer ID but incorrect cumulative length or flags.
+Case 48 repeats the same Transfer Length item twice in one START.
+Case 49 pipelines a new START and END after the other peer has entered Ending.
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
@@ -546,7 +548,7 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     size_t phase = 0;
     enum Scenario { BASELINE = 17, UNKNOWN_ACK, SESSION_OPTIONAL, SESSION_CRITICAL, TRANSFER_OPTIONAL, TRANSFER_CRITICAL,
                     DELAYED, RESERVED, REFUSE_START, BAD_MAGIC, MISSING, CROSSED, ACTIVE_MISSING, BAD_VERSION, NONZERO_TERM, REFUSE_PREFIX,
-                    ZERO_SEGMENT, ZERO_TRANSFER, INVALID_NODE, DOUBLE_INIT, UNKNOWN_TYPE, LENGTH_MATCH, LENGTH_SHORT, LENGTH_LONG, REFUSE_QUEUED, CROSS_TERM, CONTINUATION_EXTENSION, FRAGMENT_WIDTH, MRU_CROSS_OK, MRU_CROSS_SMALL, DISABLED_KEEPALIVE, DUPLICATE_LENGTH };
+                    ZERO_SEGMENT, ZERO_TRANSFER, INVALID_NODE, DOUBLE_INIT, UNKNOWN_TYPE, LENGTH_MATCH, LENGTH_SHORT, LENGTH_LONG, REFUSE_QUEUED, CROSS_TERM, CONTINUATION_EXTENSION, FRAGMENT_WIDTH, MRU_CROSS_OK, MRU_CROSS_SMALL, DISABLED_KEEPALIVE, DUPLICATE_LENGTH, ENDING_START };
     bool refusedPrefix = false;
     bool contactSent = false;
     bool peerClosed = false;
@@ -555,10 +557,12 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     int scenario = BASELINE;
     bool rejectSeen = false;
     bool lengthAck = false;
+    int badAcksRejected = 0;
+    std::vector<uint8_t> finalAck;
     int queuedSegments = 0;
     std::vector<uint8_t> queuedWire;
 
-    bool listens() const { return scenario == REFUSE_START || scenario == REFUSE_PREFIX || scenario == ACTIVE_MISSING || scenario == REFUSE_QUEUED || scenario == CROSS_TERM || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL; }
+    bool listens() const { return scenario == REFUSE_START || scenario == REFUSE_PREFIX || scenario == ACTIVE_MISSING || scenario == REFUSE_QUEUED || scenario == CROSS_TERM || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL || scenario == ENDING_START; }
     bool refusesPrefix() const { return scenario == REFUSE_PREFIX || scenario == REFUSE_QUEUED; }
     bool invalidInit() const { return scenario == ZERO_SEGMENT || scenario == ZERO_TRANSFER || scenario == INVALID_NODE; }
     bool lengthCase() const { return scenario >= LENGTH_MATCH && scenario <= LENGTH_LONG || scenario == CONTINUATION_EXTENSION; }
@@ -755,27 +759,60 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                     auto ack = fromHex("020000000000000000000000000000000000");
                     ack[1] = frame[1];
                     ack.back() = queuedWire.size();
+                    if (!(frame[1] & 1)) {
+                        sendBytes(ack);
+                        continue;
+                    }
+                    // The ID and flags are valid. A cumulative length one
+                    // byte short must neither complete nor advance the transfer.
+                    finalAck = ack;
+                    --ack.back();
                     sendBytes(ack);
-                    if (!(frame[1] & 1))
+                }
+                else if (phase == 3 && scenario == MRU_CROSS_OK && frame == fromHex("060302") && badAcksRejected < 2) {
+                    ++badAcksRejected;
+                    auto ack = finalAck;
+                    if (badAcksRejected == 1)
+                        ack[1] ^= 2; // The same ID and length now have the wrong START flag.
+                    sendBytes(ack);
+                    if (badAcksRejected == 1)
                         continue;
                 }
-                else if ((phase == 3 && scenario == MRU_CROSS_OK || phase == 2 && scenario == MRU_CROSS_SMALL) && frame == fromHex("050000"))
+                else if ((phase == 4 && scenario == MRU_CROSS_OK || phase == 2 && scenario == MRU_CROSS_SMALL) && frame == fromHex("050000"))
                     sendBytes(fromHex("050100"));
                 else
                     throw cRuntimeError("Unexpected cross-limit response %d phase %zu, reason %d", frame.front(), phase, frame.size() > 2 ? frame[2] : -1);
                 ++phase;
                 continue;
             }
-            if (scenario == CROSS_TERM) {
+            if (scenario == CROSS_TERM || scenario == ENDING_START) {
                 if (phase == 0 && frame == fromHex("64746e210400"))
                     sendContact();
                 else if (phase == 1 && frame.front() == 7)
                     sendBytes(fromHex("07000000000000000001000000000000010000000b64746e3a2f2f73696e6b2f00000000"));
                 else if (phase == 2 && frame.size() == 81 && frame[0] == 1 && frame[1] == 3 && frame[21] == 59) {
-                    // ACK the complete transfer, then initiate termination in
-                    // the very same write. The sender's own termination follows
-                    // the ACK, crossing this independently initiated SESS_TERM.
-                    sendBytes(fromHex("02030000000000000000000000000000003b050003"));
+                    // Only CROSS_TERM appends an independent SESS_TERM to the ACK.
+                    // ENDING_START waits for the sender to terminate first.
+                    sendBytes(fromHex(scenario == CROSS_TERM ? "02030000000000000000000000000000003b050003" :
+                        "02030000000000000000000000000000003b"));
+                }
+                else if (scenario == ENDING_START) {
+                    if (phase == 3 && frame == fromHex("050000")) {
+                        // Wait for SESS_TERM to prove the peer is already
+                        // Ending, and withhold the reply until both refusals.
+                        // Pipeline the END before any refusal can arrive.
+                        sendBytes(fromHex("010200000000000000090000000000000000000000019f"
+                                          "010100000000000000090000000000000001ff"));
+                    }
+                    else if ((phase == 4 || phase == 5) && frame.size() == 10 && frame.front() == 3 &&
+                             std::all_of(frame.begin() + 2, frame.end() - 1, [](uint8_t b) { return b == 0; }) && frame.back() == 9) {
+                        if (phase == 4 && frame[1] != 6)
+                            throw cRuntimeError("Expected Session Terminating for the new transfer, got reason %u", frame[1]);
+                        if (phase == 5)
+                            sendBytes(fromHex("050100"));
+                    }
+                    else
+                        throw cRuntimeError("Unexpected Ending response %d in phase %zu", frame[0], phase);
                 }
                 else if (phase == 3 && frame == fromHex("050000")) {
                     // Acknowledge the crossed request, retaining its reason.
@@ -949,7 +986,7 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     }
     void socketPeerClosed(TcpSocket *) override
     {
-        if (scenario == NONZERO_TERM || scenario == SESSION_CRITICAL || scenario == UNKNOWN_TYPE || scenario == CROSS_TERM || scenario == CONTINUATION_EXTENSION || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL) {
+        if (scenario == NONZERO_TERM || scenario == SESSION_CRITICAL || scenario == UNKNOWN_TYPE || scenario == CROSS_TERM || scenario == CONTINUATION_EXTENSION || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL || scenario == ENDING_START) {
             peerClosed = true;
             socket.close();
         }
@@ -989,13 +1026,19 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     void finish() override
     {
         if (scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL) {
-            if (phase != (scenario == MRU_CROSS_OK ? 4 : 3) || !peerClosed || !unread.empty())
+            if (phase != (scenario == MRU_CROSS_OK ? 5 : 3) || !peerClosed || !unread.empty() ||
+                (scenario == MRU_CROSS_OK && badAcksRejected != 2))
                 throw cRuntimeError("Cross-limit exchange did not close cleanly");
             return;
         }
         if (scenario == CROSS_TERM) {
             if ((phase != 4 && phase != 5) || !peerClosed || !unread.empty())
                 throw cRuntimeError("Crossed termination did not close the transport cleanly");
+            return;
+        }
+        if (scenario == ENDING_START) {
+            if (phase != 6 || !peerClosed || !unread.empty())
+                throw cRuntimeError("Ending session did not refuse both segments and close cleanly, phase %zu", phase);
             return;
         }
         if (scenario == REFUSE_START || refusesPrefix()) {
@@ -1037,8 +1080,8 @@ sim-time-limit = ${case} >= 7 ? 24s : 5s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 **.numApps = 1
-*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer ! case}"
-*.receiver.app[0].typename = "${receiverType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp ! case}"
+*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp ! case}"
+*.receiver.app[0].typename = "${receiverType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer ! case}"
 *.receiver.app[0].scenario = ${case}
 *.sensor.app[0].scenario = ${case}
 *.sensor.app[0].active = true
@@ -1051,14 +1094,14 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].sourceEid = "dtn://sensor/"
 *.receiver.app[0].sourceEid = "dtn://sink/"
 *.sensor.app[0].peerNode = "dtn://sink/"
-*.receiver.app[0].peerNode = ${case=0..48} == 3 ? "dtn://other/" : "dtn://sensor/"
+*.receiver.app[0].peerNode = ${case=0..49} == 3 ? "dtn://other/" : "dtn://sensor/"
 *.linkDelay = ${case} == 9 ? 1200ms : (${case} == 7 || ${case} == 8 ? 600ms : 1ms)
-*.sensor.app[0].secondProducer = ${case} >= 10 && ${case} != 25 && ${case} != 32 && ${case} != 42 && ${case} != 45 && ${case} != 46
+*.sensor.app[0].secondProducer = ${case} >= 10 && ${case} != 25 && ${case} != 32 && ${case} != 42 && ${case} != 45 && ${case} != 46 && ${case} != 49
 *.sensor.app[0].secondEndpoint.requestForwarding = ${case} >= 12 && ${case} <= 15
 *.sensor.app[0].agent.enableForwardingReports = ${case} >= 12 && ${case} <= 15
 *.sensor.app[0].secondEndpoint.aduLength = ${case} == 44 ? 25 : ${case} >= 14 && ${case} != 41 ? 5 : 1
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} == 44 ? 24B : ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 ? 2B : 0B
-*.sensor.app[0].endpoint.role = ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 ? "idle" : "produce"
+*.sensor.app[0].agent.fragmentPayloadBytes = ${case} == 44 ? 24B : ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 && ${case} != 49 ? 2B : 0B
+*.sensor.app[0].endpoint.role = ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 && ${case} != 49 ? "idle" : "produce"
 *.receiver.app[0].secondConsumer = ${case} >= 10
 *.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 1 || ${case} == 7 || ${case} == 8 || (${case} >= 10 && ${case} <= 13) ? 1 : 0
 *.sensor.app[0].secondEndpoint.expectWholeReport = ${case} == 12
@@ -1083,9 +1126,9 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].agent.maxTombstones = ${case} == 11 || ${case} == 13 ? 1 : 128
 *.sensor.app[0].endpoint.lifetimeMs = ${case} == 6 ? 100 : 40000
 
-%extraargs: -r 0..48
+%extraargs: -r 0..49
 %contains: stdout
-Run statistics: total 49, successful 49
+Run statistics: total 50, successful 50
 %contains-regex: case-0.sca
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
 %contains-regex: case-0.sca
@@ -1224,3 +1267,9 @@ scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 0(?=\s|$)
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
 %contains-regex: case-46.sca
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)
+%contains-regex: case-49.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-49.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla receivedSegments 0(?=\s|$)
+%contains-regex: case-49.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla terminated 1(?=\s|$)

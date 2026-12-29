@@ -1,0 +1,158 @@
+{
+  "simulator": "OMNeT++ 6.5.0 ccd51e11a4",
+  "framework": "INET 4.8.0",
+  "outputs": {
+    "summary.csv": "49439998e7ad6add024fe150e9663803989cb62523a9dece7a18e67f64a9e89a",
+    "packets.csv": "1adbeee2994eefeeb1a799c03cbd4a30f891fc93752e84c497d7adfef2da346a"
+  },
+  "modes": {
+    "release": {
+      "binary_sha256": "0fafadec4afc823a1fe55a3ca3f2f032ce79dacee9d1e23ba33eda141c0d06b9",
+      "inet_binary_sha256": "76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b",
+      "runs": [
+        {
+          "config": "Coast",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4711
+        },
+        {
+          "config": "Orbit",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4759
+        },
+        {
+          "config": "Vessel",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4627
+        },
+        {
+          "config": "Expiry",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4582
+        },
+        {
+          "config": "Overlap",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4544
+        },
+        {
+          "config": "Collinear",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4516
+        },
+        {
+          "config": "Quiet",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4711
+        },
+        {
+          "config": "Hover",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 3481
+        }
+      ]
+    },
+    "debug": {
+      "binary_sha256": "162007ef702f2f624cad7259d904adf5dde860f8eaf3d2563566409d24da8b2d",
+      "inet_binary_sha256": "6661c26fa84b4c234c9d05fd2220ac7faf971e6059681c93076fc6f9b830bb2e",
+      "runs": [
+        {
+          "config": "Coast",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4711
+        },
+        {
+          "config": "Orbit",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4759
+        },
+        {
+          "config": "Vessel",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4627
+        },
+        {
+          "config": "Expiry",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4582
+        },
+        {
+          "config": "Overlap",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4544
+        },
+        {
+          "config": "Collinear",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4516
+        },
+        {
+          "config": "Quiet",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 4711
+        },
+        {
+          "config": "Hover",
+          "run": 0,
+          "seed": 0,
+          "horizon_s": "123",
+          "events": 3481
+        }
+      ]
+    }
+  },
+  "revision": "0754e9f47c7cc1862d3310db6c2cf72e455021d6",
+  "inputs": {
+    "showcases/contactstudy/ContactStudy.ned": "8860377db12bc144f076833429e98d56a99f3c6fa93358b967a4668f6abade2b",
+    "showcases/contactstudy/interfaces.xml": "aef85f3dbbb7f31670f78a90bdda6ac57c86bdb02bb0da748e47fba8fd3bcdab",
+    "showcases/contactstudy/omnetpp.ini": "c49cd61934725e28f57128ccebba272faab8c17921a796aa0a5d71709bad68ec",
+    "showcases/maritimegatewayvde/adaptive/AdaptiveObservation.ned": "d9f98d09431346dac604f05e1194ae1b888074aa58f2346b78521a86758cb613",
+    "showcases/maritimegatewayvde/adaptive/energy.ini": "0073cad94724ad14f48b23c127c079d4754ae0fe2bf6b2f411d2d5879153a708",
+    "showcases/maritimegatewayvde/adaptive/interfaces.xml": "068db56da530f79c144e2b526088a3db91984652aa08e29b45e78a5bc1a442d5",
+    "showcases/maritimegatewayvde/adaptive/omnetpp.ini": "eb6783ba62ef402f0b8ff8fe688bff5a5caf2bfe91262d8c872ccf7fc5682d44",
+    "showcases/maritimegatewayvde/unified/UnifiedObservation.ned": "edac34ce412f5397bbda505809dba62a97e0f7667721ebfbccd3bc4b1354a4e5",
+    "showcases/maritimegatewayvde/unified/identity.ini": "8b4ddf0b4d85588668c47d2157f7e8c0c67a1a34924b0b0da9c9837044744e94",
+    "showcases/maritimegatewayvde/unified/multipath.ini": "b41776a41571c9ef2e6ec43ce32b987f2fa8c6b2ca2e7c638d8bfde65bdbd8bb",
+    "showcases/maritimegatewayvde/unified/omnetpp.ini": "07687fb27fee0c95ee56249a46976c0b7d8d2f4ddaac1bf63b60b75cdff7a55a",
+    "showcases/maritimegatewayvde/unified/online.ini": "34163e8290a172bb62fee9bccfa3fdd5371912e4d67615e5f62758907e9d909b",
+    "showcases/maritimegatewayvde/unified/receipts.ini": "2fdab0386eded8a4fe96abfe93b81002f63c1aa920ce1f4404973db73aece60f",
+    "showcases/observatoryviii/decisions.py": "f19185502d5eb4d2115cab67c202a3d6093535ee3282084a59d950c298b1e1ce",
+    "showcases/observatoryxi/model.py": "76a8e9fbd9825f8625a27884f930c0b4c8304c9923a9d7bcffe8a52475641fe3",
+    "showcases/observatoryxii/WarningNetwork.ned": "9ba9ea7c978b76761f30a48dc5a6038a12685a2412858e5d32aa19ea3b4bc467",
+    "showcases/observatoryxii/interfaces.xml": "48e776903404635acc772bc54166a3dc3c5f662176e2f8da466797c460e5afb7",
+    "showcases/observatoryxii/omnetpp.ini": "c624ff0667baf36748cddc366155d88cbd25454e2747dec066c578ab3f9440a3",
+    "showcases/observatoryxii/run.py": "17d418e2b6f46d3e90264dd8b5b6731048da5ec93ae9c51a8131da735baa05e2"
+  },
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "feature_state_sha256": "f247327c05b78df014a5d218048a3f407771da7330adb4bdf81a09863045fb61"
+}

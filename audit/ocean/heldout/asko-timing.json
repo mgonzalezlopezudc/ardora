@@ -1,0 +1,83 @@
+{
+  "asko_archive_sha256": "89b7f2f24945a40b97e7482f3099cd8c7a7818e4660af2e8ee0ca72030c2b598",
+  "deployments": {
+    "first-run": {
+      "counts": {
+        "ambiguous_completions": 0,
+        "completions": 13170,
+        "completions_without_start": 0,
+        "paired": 13170,
+        "starts": 13172,
+        "starts_without_unique_completion": 2
+      },
+      "host_notification_spacing": {
+        "bad_frame": {
+          "count": 4369,
+          "max_ms": 525,
+          "min_ms": 378,
+          "p01_ms": 426,
+          "p50_ms": 472,
+          "p95_ms": 484,
+          "p99_ms": 493
+        },
+        "decode": {
+          "count": 8801,
+          "max_ms": 536,
+          "min_ms": 379,
+          "p01_ms": 429,
+          "p50_ms": 472,
+          "p95_ms": 483,
+          "p99_ms": 491
+        }
+      },
+      "paired_local_start_counter_difference_us": {
+        "-1": 2901,
+        "0": 7364,
+        "1": 2905
+      },
+      "paired_receiver_reported_duration_us": {
+        "550000": 13170
+      }
+    },
+    "second-run": {
+      "counts": {
+        "ambiguous_completions": 0,
+        "completions": 71503,
+        "completions_without_start": 199,
+        "paired": 71304,
+        "starts": 71503,
+        "starts_without_unique_completion": 199
+      },
+      "host_notification_spacing": {
+        "bad_frame": {
+          "count": 16091,
+          "max_ms": 703,
+          "min_ms": 315,
+          "p01_ms": 427,
+          "p50_ms": 472,
+          "p95_ms": 486,
+          "p99_ms": 494
+        },
+        "decode": {
+          "count": 55213,
+          "max_ms": 720,
+          "min_ms": 230,
+          "p01_ms": 427,
+          "p50_ms": 472,
+          "p95_ms": 486,
+          "p99_ms": 493
+        }
+      },
+      "paired_local_start_counter_difference_us": {
+        "-1": 15782,
+        "0": 39812,
+        "1": 15710
+      },
+      "paired_receiver_reported_duration_us": {
+        "550000": 71304
+      }
+    }
+  },
+  "max_host_spacing_ms": 2000,
+  "tick_tolerance_us": 10
+}

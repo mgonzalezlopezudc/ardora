@@ -1,0 +1,612 @@
+{
+  "asuna_archive_sha256": "c29e05c4b55dfd179f482c41a875b31542e6596b3e45d74ea4e0decc032fe928",
+  "primary_lag_s": 30,
+  "results": {
+    "adjacent": {
+      "1": {
+        "sesimbra": {
+          "availability": 0.005210918114143921,
+          "availability_after_down": 0.0018569330118344835,
+          "availability_after_up": 0.6455026455026455,
+          "brier_always_down": 0.005210918114143921,
+          "brier_conditioned": 0.009595486631504325,
+          "brier_constant": 0.21341094776960118,
+          "brier_repeat_last": 0.0036945133719327268,
+          "pairs": 36270
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.003931936817842858,
+            "availability_after_down": 0.0012250731640917444,
+            "availability_after_up": 0.6896551724137931,
+            "brier_always_down": 0.003931936817842858,
+            "brier_conditioned": 0.008557574532993276,
+            "brier_constant": 0.21331254316960993,
+            "brier_repeat_last": 0.0024405125076266015,
+            "pairs": 14751
+          },
+          "2": {
+            "availability": 0.007698072075754479,
+            "availability_after_down": 0.002883427159137718,
+            "availability_after_up": 0.6283185840707964,
+            "brier_always_down": 0.007698072075754479,
+            "brier_conditioned": 0.011274926692262516,
+            "brier_constant": 0.21360230896574744,
+            "brier_repeat_last": 0.005722460658082976,
+            "pairs": 14679
+          },
+          "3": {
+            "availability": 0.002631578947368421,
+            "availability_after_down": 0.0010260920551158018,
+            "availability_after_up": 0.6111111111111112,
+            "brier_always_down": 0.002631578947368421,
+            "brier_conditioned": 0.00822965925040301,
+            "brier_constant": 0.21321249385969462,
+            "brier_repeat_last": 0.0020467836257309943,
+            "pairs": 6840
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.08083529808016167,
+          "after_up": 0.9062081989141553,
+          "constant": 0.4615300863758438
+        },
+        "werbellin_pairs": 27554
+      },
+      "5": {
+        "sesimbra": {
+          "availability": 0.0051435208229633315,
+          "availability_after_down": 0.004614572040141217,
+          "availability_after_up": 0.10582010582010581,
+          "brier_always_down": 0.0051435208229633315,
+          "brier_conditioned": 0.03291159682501828,
+          "brier_constant": 0.21460544647631954,
+          "brier_repeat_last": 0.00926386814888557,
+          "pairs": 36162
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.0039415562351342165,
+            "availability_after_down": 0.00368424643515044,
+            "availability_after_up": 0.06896551724137931,
+            "brier_always_down": 0.0039415562351342165,
+            "brier_conditioned": 0.03165428730824344,
+            "brier_constant": 0.2145161225460439,
+            "brier_repeat_last": 0.007339449541284404,
+            "pairs": 14715
+          },
+          "2": {
+            "availability": 0.007512121832957727,
+            "availability_after_down": 0.006469373709566414,
+            "availability_after_up": 0.1415929203539823,
+            "brier_always_down": 0.007512121832957727,
+            "brier_conditioned": 0.035381865496829666,
+            "brier_constant": 0.2147814689262402,
+            "brier_repeat_last": 0.013043775182681145,
+            "pairs": 14643
+          },
+          "3": {
+            "availability": 0.0026455026455026454,
+            "availability_after_down": 0.002652519893899204,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.0026455026455026454,
+            "brier_conditioned": 0.030314472394978215,
+            "brier_constant": 0.21441980639692773,
+            "brier_repeat_last": 0.005291005291005291,
+            "pairs": 6804
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.1638888888888889,
+          "after_up": 0.8127676447264076,
+          "constant": 0.4628425283156741
+        },
+        "werbellin_pairs": 27370
+      },
+      "30": {
+        "sesimbra": {
+          "availability": 0.004959562656747542,
+          "availability_after_down": 0.00484378098178625,
+          "availability_after_up": 0.02717391304347826,
+          "brier_always_down": 0.004959562656747542,
+          "brier_conditioned": 0.06031029384274908,
+          "brier_constant": 0.2175101307948707,
+          "brier_repeat_last": 0.009862766646941133,
+          "pairs": 35487
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.004002760524499655,
+            "availability_after_down": 0.004018847006651885,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.004002760524499655,
+            "brier_conditioned": 0.059366190613639944,
+            "brier_constant": 0.21744510328153485,
+            "brier_repeat_last": 0.00800552104899931,
+            "pairs": 14490
+          },
+          "2": {
+            "availability": 0.006935774726036899,
+            "availability_after_down": 0.0068483577917540185,
+            "availability_after_up": 0.018518518518518517,
+            "brier_always_down": 0.006935774726036899,
+            "brier_conditioned": 0.062488616144310914,
+            "brier_constant": 0.21764444085999174,
+            "brier_repeat_last": 0.014148980441115273,
+            "pairs": 14418
+          },
+          "3": {
+            "availability": 0.0027359781121751026,
+            "availability_after_down": 0.002286236854138089,
+            "availability_after_up": 0.16666666666666666,
+            "brier_always_down": 0.0027359781121751026,
+            "brier_conditioned": 0.0576158121351754,
+            "brier_constant": 0.21735900845854622,
+            "brier_repeat_last": 0.004559963520291838,
+            "pairs": 6579
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.23512827741753595,
+          "after_up": 0.73828125,
+          "constant": 0.4660183066361556
+        },
+        "werbellin_pairs": 26220
+      },
+      "60": {
+        "sesimbra": {
+          "availability": 0.005075410214263056,
+          "availability_after_down": 0.00484072002087017,
+          "availability_after_up": 0.05056179775280899,
+          "brier_always_down": 0.005075410214263056,
+          "brier_conditioned": 0.06463738055783,
+          "brier_constant": 0.2193443535757,
+          "brier_repeat_last": 0.009689419499956744,
+          "pairs": 34677
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.004078762306610408,
+            "availability_after_down": 0.00409373235460192,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.004078762306610408,
+            "brier_conditioned": 0.06367844250921047,
+            "brier_constant": 0.2192805584801619,
+            "brier_repeat_last": 0.007735583684950774,
+            "pairs": 14220
+          },
+          "2": {
+            "availability": 0.007068136839129205,
+            "availability_after_down": 0.006481481481481481,
+            "availability_after_up": 0.08333333333333333,
+            "brier_always_down": 0.007068136839129205,
+            "brier_conditioned": 0.06647863122246041,
+            "brier_constant": 0.2194719073330888,
+            "brier_repeat_last": 0.01342945999434549,
+            "pairs": 14148
+          },
+          "3": {
+            "availability": 0.0028530670470756064,
+            "availability_after_down": 0.002861230329041488,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.0028530670470756064,
+            "brier_conditioned": 0.06266972873474844,
+            "brier_constant": 0.21920210214108535,
+            "brier_repeat_last": 0.005706134094151213,
+            "pairs": 6309
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.24465081723625556,
+          "after_up": 0.7321616871704745,
+          "constant": 0.46799516908212563
+        },
+        "werbellin_pairs": 24840
+      }
+    },
+    "adjacent_full": {
+      "1": {
+        "sesimbra": {
+          "availability": 0.005210918114143921,
+          "availability_after_down": 0.0018569330118344835,
+          "availability_after_up": 0.6455026455026455,
+          "brier_always_down": 0.005210918114143921,
+          "brier_conditioned": 0.009595486631504325,
+          "brier_constant": 0.21341094776960118,
+          "brier_repeat_last": 0.0036945133719327268,
+          "pairs": 36270
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.003931936817842858,
+            "availability_after_down": 0.0012250731640917444,
+            "availability_after_up": 0.6896551724137931,
+            "brier_always_down": 0.003931936817842858,
+            "brier_conditioned": 0.008557574532993276,
+            "brier_constant": 0.21331254316960993,
+            "brier_repeat_last": 0.0024405125076266015,
+            "pairs": 14751
+          },
+          "2": {
+            "availability": 0.007698072075754479,
+            "availability_after_down": 0.002883427159137718,
+            "availability_after_up": 0.6283185840707964,
+            "brier_always_down": 0.007698072075754479,
+            "brier_conditioned": 0.011274926692262516,
+            "brier_constant": 0.21360230896574744,
+            "brier_repeat_last": 0.005722460658082976,
+            "pairs": 14679
+          },
+          "3": {
+            "availability": 0.002631578947368421,
+            "availability_after_down": 0.0010260920551158018,
+            "availability_after_up": 0.6111111111111112,
+            "brier_always_down": 0.002631578947368421,
+            "brier_conditioned": 0.00822965925040301,
+            "brier_constant": 0.21321249385969462,
+            "brier_repeat_last": 0.0020467836257309943,
+            "pairs": 6840
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.08083529808016167,
+          "after_up": 0.9062081989141553,
+          "constant": 0.4615300863758438
+        },
+        "werbellin_pairs": 27554
+      },
+      "5": {
+        "sesimbra": {
+          "availability": 0.005171174160721199,
+          "availability_after_down": 0.004642370666889056,
+          "availability_after_up": 0.10582010582010581,
+          "brier_always_down": 0.005171174160721199,
+          "brier_conditioned": 0.03293018601317774,
+          "brier_constant": 0.21460750153254898,
+          "brier_repeat_last": 0.009291521486643438,
+          "pairs": 36162
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.0039415562351342165,
+            "availability_after_down": 0.00368424643515044,
+            "availability_after_up": 0.06896551724137931,
+            "brier_always_down": 0.0039415562351342165,
+            "brier_conditioned": 0.03165428730824344,
+            "brier_constant": 0.2145161225460439,
+            "brier_repeat_last": 0.007339449541284404,
+            "pairs": 14715
+          },
+          "2": {
+            "availability": 0.00758041384962098,
+            "availability_after_down": 0.00653819683413627,
+            "availability_after_up": 0.1415929203539823,
+            "brier_always_down": 0.00758041384962098,
+            "brier_conditioned": 0.03542777290803108,
+            "brier_constant": 0.21478654404359107,
+            "brier_repeat_last": 0.013112067199344397,
+            "pairs": 14643
+          },
+          "3": {
+            "availability": 0.0026455026455026454,
+            "availability_after_down": 0.002652519893899204,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.0026455026455026454,
+            "brier_conditioned": 0.030314472394978215,
+            "brier_constant": 0.21441980639692773,
+            "brier_repeat_last": 0.005291005291005291,
+            "pairs": 6804
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.1638888888888889,
+          "after_up": 0.8127676447264076,
+          "constant": 0.4628425283156741
+        },
+        "werbellin_pairs": 27370
+      },
+      "30": {
+        "sesimbra": {
+          "availability": 0.004959562656747542,
+          "availability_after_down": 0.00484378098178625,
+          "availability_after_up": 0.02717391304347826,
+          "brier_always_down": 0.004959562656747542,
+          "brier_conditioned": 0.06031029384274908,
+          "brier_constant": 0.2175101307948707,
+          "brier_repeat_last": 0.009862766646941133,
+          "pairs": 35487
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.004002760524499655,
+            "availability_after_down": 0.004018847006651885,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.004002760524499655,
+            "brier_conditioned": 0.059366190613639944,
+            "brier_constant": 0.21744510328153485,
+            "brier_repeat_last": 0.00800552104899931,
+            "pairs": 14490
+          },
+          "2": {
+            "availability": 0.006935774726036899,
+            "availability_after_down": 0.0068483577917540185,
+            "availability_after_up": 0.018518518518518517,
+            "brier_always_down": 0.006935774726036899,
+            "brier_conditioned": 0.062488616144310914,
+            "brier_constant": 0.21764444085999174,
+            "brier_repeat_last": 0.014148980441115273,
+            "pairs": 14418
+          },
+          "3": {
+            "availability": 0.0027359781121751026,
+            "availability_after_down": 0.002286236854138089,
+            "availability_after_up": 0.16666666666666666,
+            "brier_always_down": 0.0027359781121751026,
+            "brier_conditioned": 0.0576158121351754,
+            "brier_constant": 0.21735900845854622,
+            "brier_repeat_last": 0.004559963520291838,
+            "pairs": 6579
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.23512827741753595,
+          "after_up": 0.73828125,
+          "constant": 0.4660183066361556
+        },
+        "werbellin_pairs": 26220
+      },
+      "60": {
+        "sesimbra": {
+          "availability": 0.005075410214263056,
+          "availability_after_down": 0.00484072002087017,
+          "availability_after_up": 0.05056179775280899,
+          "brier_always_down": 0.005075410214263056,
+          "brier_conditioned": 0.06463738055783,
+          "brier_constant": 0.2193443535757,
+          "brier_repeat_last": 0.009689419499956744,
+          "pairs": 34677
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.004078762306610408,
+            "availability_after_down": 0.00409373235460192,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.004078762306610408,
+            "brier_conditioned": 0.06367844250921047,
+            "brier_constant": 0.2192805584801619,
+            "brier_repeat_last": 0.007735583684950774,
+            "pairs": 14220
+          },
+          "2": {
+            "availability": 0.007068136839129205,
+            "availability_after_down": 0.006481481481481481,
+            "availability_after_up": 0.08333333333333333,
+            "brier_always_down": 0.007068136839129205,
+            "brier_conditioned": 0.06647863122246041,
+            "brier_constant": 0.2194719073330888,
+            "brier_repeat_last": 0.01342945999434549,
+            "pairs": 14148
+          },
+          "3": {
+            "availability": 0.0028530670470756064,
+            "availability_after_down": 0.002861230329041488,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.0028530670470756064,
+            "brier_conditioned": 0.06266972873474844,
+            "brier_constant": 0.21920210214108535,
+            "brier_repeat_last": 0.005706134094151213,
+            "pairs": 6309
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.24465081723625556,
+          "after_up": 0.7321616871704745,
+          "constant": 0.46799516908212563
+        },
+        "werbellin_pairs": 24840
+      }
+    },
+    "capable": {
+      "1": {
+        "sesimbra": {
+          "availability": 0.0039081885856079406,
+          "availability_after_down": 0.0013908783292852546,
+          "availability_after_up": 0.6455026455026455,
+          "brier_always_down": 0.0039081885856079406,
+          "brier_conditioned": 0.003590338317519777,
+          "brier_constant": 0.07619353198217133,
+          "brier_repeat_last": 0.0027708850289495453,
+          "pairs": 48360
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.0029489526133821436,
+            "availability_after_down": 0.0009178990311065783,
+            "availability_after_up": 0.6896551724137931,
+            "brier_always_down": 0.0029489526133821436,
+            "brier_conditioned": 0.0027588130169499962,
+            "brier_constant": 0.0757576473476819,
+            "brier_repeat_last": 0.0018303843807199512,
+            "pairs": 19668
+          },
+          "2": {
+            "availability": 0.0057735540568158595,
+            "availability_after_down": 0.0021583842951847475,
+            "availability_after_up": 0.6283185840707964,
+            "brier_always_down": 0.0057735540568158595,
+            "brier_conditioned": 0.004937206875233857,
+            "brier_constant": 0.07704116923739229,
+            "brier_repeat_last": 0.004291845493562232,
+            "pairs": 19572
+          },
+          "3": {
+            "availability": 0.001973684210526316,
+            "availability_after_down": 0.0007690617446715008,
+            "availability_after_up": 0.6111111111111112,
+            "brier_always_down": 0.001973684210526316,
+            "brier_conditioned": 0.0024931374622595196,
+            "brier_constant": 0.07531447744620133,
+            "brier_repeat_last": 0.0015350877192982456,
+            "pairs": 9120
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.03366212191589934,
+          "after_up": 0.9108405628052781,
+          "constant": 0.2727959297241434
+        },
+        "werbellin_pairs": 50316
+      },
+      "5": {
+        "sesimbra": {
+          "availability": 0.0038576406172224987,
+          "availability_after_down": 0.0034563891144564515,
+          "availability_after_up": 0.10582010582010581,
+          "brier_always_down": 0.0038576406172224987,
+          "brier_conditioned": 0.010087616234877141,
+          "brier_constant": 0.07663038491536339,
+          "brier_repeat_last": 0.006947901111664178,
+          "pairs": 48216
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.002956167176350663,
+            "availability_after_down": 0.002760453941314794,
+            "availability_after_up": 0.06896551724137931,
+            "brier_always_down": 0.002956167176350663,
+            "brier_conditioned": 0.008983816553370159,
+            "brier_constant": 0.0762222869146998,
+            "brier_repeat_last": 0.005504587155963303,
+            "pairs": 19620
+          },
+          "2": {
+            "availability": 0.005634091374718295,
+            "availability_after_down": 0.004842615012106538,
+            "availability_after_up": 0.1415929203539823,
+            "brier_always_down": 0.005634091374718295,
+            "brier_conditioned": 0.012258399085636976,
+            "brier_constant": 0.0774345860926163,
+            "brier_repeat_last": 0.009782831387010858,
+            "pairs": 19524
+          },
+          "3": {
+            "availability": 0.001984126984126984,
+            "availability_after_down": 0.0019880715705765406,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.001984126984126984,
+            "brier_conditioned": 0.0078030246754560596,
+            "brier_constant": 0.07578224326945665,
+            "brier_repeat_last": 0.003968253968253968,
+            "pairs": 9072
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.06904801187922785,
+          "after_up": 0.8201851035698545,
+          "constant": 0.2736494597839136
+        },
+        "werbellin_pairs": 49980
+      },
+      "30": {
+        "sesimbra": {
+          "availability": 0.003719671992560656,
+          "availability_after_down": 0.003628108291606552,
+          "availability_after_up": 0.02717391304347826,
+          "brier_always_down": 0.003719671992560656,
+          "brier_conditioned": 0.014859532875059934,
+          "brier_constant": 0.07763919526784961,
+          "brier_repeat_last": 0.00739707498520585,
+          "pairs": 47316
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.003002070393374741,
+            "availability_after_down": 0.003011109957429135,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.003002070393374741,
+            "brier_conditioned": 0.013934163518317439,
+            "brier_constant": 0.07731717379834026,
+            "brier_repeat_last": 0.006004140786749482,
+            "pairs": 19320
+          },
+          "2": {
+            "availability": 0.005201831044527674,
+            "availability_after_down": 0.005126595522075748,
+            "availability_after_up": 0.018518518518518517,
+            "brier_always_down": 0.005201831044527674,
+            "brier_conditioned": 0.016999973236069946,
+            "brier_constant": 0.07830430949906439,
+            "brier_repeat_last": 0.010611735330836454,
+            "pairs": 19224
+          },
+          "3": {
+            "availability": 0.002051983584131327,
+            "availability_after_down": 0.0017135023989033585,
+            "availability_after_up": 0.16666666666666666,
+            "brier_always_down": 0.002051983584131327,
+            "brier_conditioned": 0.012206809490678778,
+            "brier_constant": 0.07689082531915471,
+            "brier_repeat_last": 0.003419972640218878,
+            "pairs": 8772
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.09938921228457546,
+          "after_up": 0.7481356192819251,
+          "constant": 0.2756265664160401
+        },
+        "werbellin_pairs": 47880
+      },
+      "60": {
+        "sesimbra": {
+          "availability": 0.0038065576606972924,
+          "availability_after_down": 0.0036258630422510746,
+          "availability_after_up": 0.05056179775280899,
+          "brier_always_down": 0.0038065576606972924,
+          "brier_conditioned": 0.015537684568743807,
+          "brier_constant": 0.07828561743922363,
+          "brier_repeat_last": 0.007267064624967558,
+          "pairs": 46236
+        },
+        "sesimbra_topologies": {
+          "1": {
+            "availability": 0.003059071729957806,
+            "availability_after_down": 0.003067484662576687,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.003059071729957806,
+            "brier_conditioned": 0.014596321383963978,
+            "brier_constant": 0.07795185244713373,
+            "brier_repeat_last": 0.0058016877637130804,
+            "pairs": 18960
+          },
+          "2": {
+            "availability": 0.005301102629346904,
+            "availability_after_down": 0.004851780763489017,
+            "availability_after_up": 0.08333333333333333,
+            "brier_always_down": 0.005301102629346904,
+            "brier_conditioned": 0.017373685085759066,
+            "brier_constant": 0.07895295680860256,
+            "brier_repeat_last": 0.010072094995759118,
+            "pairs": 18864
+          },
+          "3": {
+            "availability": 0.0021398002853067048,
+            "availability_after_down": 0.002144388849177984,
+            "availability_after_up": 0.0,
+            "brier_always_down": 0.0021398002853067048,
+            "brier_conditioned": 0.013542193868607062,
+            "brier_constant": 0.07754138234484177,
+            "brier_repeat_last": 0.0042796005706134095,
+            "pairs": 8412
+          }
+        },
+        "werbellin_fit": {
+          "after_down": 0.10339921905742047,
+          "after_up": 0.7414590602937596,
+          "constant": 0.2767416225749559
+        },
+        "werbellin_pairs": 45360
+      }
+    }
+  }
+}

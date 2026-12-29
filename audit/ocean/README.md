@@ -18,10 +18,13 @@ For phases 26–30 see the [annual scarcity and detection study](vi/README.md).
 
 [Observatory IX](ix/README.md) tests when two persistent witnesses
 improve on fixed warning rules, following the [VIII storm and annual
-comparisons](viii/README.md).
+comparisons](viii/README.md). [Observatory X](x/README.md) compares
+those decisions with warnings issued as individual packets arrive.
 
 Read the [Askö field comparison](calibration/README.md) for measured
-delivery, held-out prediction errors and the limits of receiver calibration.
+delivery and held-out prediction errors. The [JANUS v4 acquisition
+protocol](calibration/janus-field.md) specifies how to test a compatible
+receiver on previously unseen deployments.
 
 The original review below retains the earlier build hashes.
 

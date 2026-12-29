@@ -137,6 +137,31 @@ transit when the simulation stops?
   the reading is still waiting for its first submission to shore.
   Check ``groundRelay.agent`` for two UDP submissions versus one.
 
+**Can a minute erase a warning?** In Observatory X, the shore
+detector can combine high readings until they are 40 minutes old.
+Predict what happens to identical readings at ages 40 and 41 minutes.
+From the root of a Git checkout with the release environment active,
+run the short packet experiment. It builds its own OMNeT++ probe in a
+temporary directory.
+
+.. code-block:: bash
+
+   work=$(mktemp -d)
+   python3 showcases/observatoryx/study.py "$work/packets"
+   for run in 5 6; do
+       head "$work/packets/$run/shore.txt"
+   done
+
+In a ``received`` line the first number is the arrival minute, followed
+by the site and the acquisition frame. Multiply the frame number by
+20 minutes and subtract it from the arrival minute. In run 5 all
+three rules can use the readings at age 40 minutes and each detects
+30 events. In run 6 the same packets reach shore a minute later.
+All three rules miss every event. Check the last two rows of
+``report/controls.csv`` in the experiment directory. This control
+isolates the age limit with a synthetic packet schedule. It cannot
+predict the delay distribution in the field.
+
 For each failure propose one measurement that would disprove your
 explanation. If a counter cannot change under the failure you suspect,
 it cannot be your only test. In :doc:`Chapter 45 <fidelity>` we use that principle

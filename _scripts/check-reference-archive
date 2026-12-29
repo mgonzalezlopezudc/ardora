@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Verify two independent exports and the contents of a reference source archive."""
+
+import argparse
+import hashlib
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def verify(path, tree, listing):
+    expected = {}
+    for item in listing.split(b"\0"):
+        if not item:
+            continue
+        header, name = item.split(b"\t", 1)
+        mode, kind, oid = header.decode().split()
+        if kind != "blob":
+            raise ValueError(f"Unsupported Git entry {name!r}")
+        expected["ardora/" + name.decode()] = mode, oid
+    count = len(expected)
+    marker = "ardora/ARDORA-TREE"
+    if marker in expected:
+        raise ValueError(f"Reserved path {marker}")
+    expected[marker] = "100644", None
+    with tarfile.open(path, "r|gz") as archive:
+        for entry in archive:
+            if entry.isdir():
+                if entry.name.split("/")[0] != "ardora" or ".." in entry.name.split("/"):
+                    raise ValueError(f"Unexpected directory {entry.name}")
+                continue
+            if entry.name not in expected:
+                raise ValueError(f"Unexpected or repeated member {entry.name}")
+            mode, oid = expected.pop(entry.name)
+            if mode == "120000" and entry.issym():
+                data = entry.linkname.encode()
+            elif mode in ("100644", "100755") and entry.isfile() and bool(entry.mode & 0o111) == (mode == "100755"):
+                data = archive.extractfile(entry).read()
+            else:
+                raise ValueError(f"Wrong type or executable mode for {entry.name}")
+            if oid is None:
+                if data != tree.encode():
+                    raise ValueError("Incorrect ARDORA-TREE")
+            else:
+                digest = hashlib.new("sha1" if len(oid) == 40 else "sha256")
+                digest.update(f"blob {len(data)}\0".encode())
+                digest.update(data)
+                if digest.hexdigest() != oid:
+                    raise ValueError(f"Content differs from Git for {entry.name}")
+    if expected:
+        raise ValueError(f"Missing {len(expected)} members, including {next(iter(expected))}")
+    return count
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revision", nargs="?", default="HEAD")
+    args = parser.parse_args()
+    tree = git("rev-parse", "--verify", "--end-of-options", args.revision + "^{tree}").decode().strip()
+    with tempfile.TemporaryDirectory() as work:
+        paths = [Path(work) / name for name in ("first.tar.gz", "second.tar.gz")]
+        for path in paths:
+            with path.open("wb") as stream:
+                subprocess.run([ROOT / "_scripts/reference-archive", tree], cwd=ROOT, stdout=stream, check=True)
+        subprocess.run(["cmp", *paths], check=True)
+        count = verify(paths[0], tree, git("ls-tree", "-rz", tree))
+        with paths[0].open("rb") as stream:
+            checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    print(f"Two identical exports of {tree}, {count} Git files verified, SHA-256 {checksum}")
+
+
+if __name__ == "__main__":
+    main()

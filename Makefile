@@ -53,6 +53,10 @@ preview-theme:
 publish-docs:
 	bash doc/publish.sh
 
+.PHONY: check-archive
+check-archive:
+	python3 _scripts/check-reference-archive
+
 .PHONY: check-project check-models check-manual check-standards check-showcases benchmark-scripts
 check-standards: check-project
 	python3 doc/project/enforcement/check_standards.py
@@ -78,6 +82,8 @@ SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
 check-showcases:
 	python3 -m unittest discover -s audit/ocean/calibration
 	python3 -m unittest discover -s showcases/observatoryix
+	python3 -m unittest discover -s showcases/observatoryx
+	python3 -m unittest discover -s examples/vdes -p test_offloading.py
 	python3 showcases/nightwatch/replay.py --offline --check
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/ais/analysis
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/maritimecooperation

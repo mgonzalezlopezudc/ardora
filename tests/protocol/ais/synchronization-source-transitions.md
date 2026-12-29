@@ -33,7 +33,7 @@ sequenceDiagram
 
 Runs 0–3 check UTC-indirect precedence, higher received-station count,
 lower-MMSI tie breaking and qualification ahead of a higher unqualified
-count. The remaining selection runs use scripted mobile peers with
+count. The next selection runs use scripted mobile peers with
 distinct 2 ms and 10 ms phases, and verify the resulting Class A reports
 on the production MAC and radio path.
 
@@ -91,13 +91,42 @@ M.1371-6 Annex 2 §§ A2-3.1.1.3–A2-3.1.1.4,
 A2-3.1.3.3.2 and A2-3.1.3.4.3, Tables 9 and 10.
 [ITU-R M.1371-6](https://www.itu.int/rec/R-REC-M.1371-6-202602-I/en)
 
-Run the debug controls from the INET checkout.
+## When the selected source loses priority
 
-```sh
-opp_run_protocol_tests --load . -p inet -m debug --no-build \
-    -w '^tests/protocol/ais$' \
-    -f 'M13716Ais(SynchronizationSourceSelection|SynchronizationSourceLoss)\.test$'
+In runs 23–28, two clocks qualify with advertised counts of 30 and 20.
+Only the first station transmits another report, at slot 3600. The second
+station remains eligible because its two reports are still inside the
+40-second window. The ship must therefore compare the new advertisement
+with the information it already holds.
+
+| Run | Change at the first station | Expected phase |
+|---|---|---|
+| 23 | Base count remains 30 | First, 2 ms |
+| 24 | Base count drops to 10 | Second, 10 ms |
+| 25 | Base count drops to 20 and the second base has the lower MMSI | Second, 10 ms |
+| 26 | Both Class A relays remain in state 2 with unchanged counts | First, 2 ms |
+| 27 | The selected relay changes from state 2 to state 3 | Second, 10 ms |
+| 28 | Both mobiles advertise state 3 and the first count drops to 10 | Second, 10 ms |
+
+The relay case illustrates why a check of the synchronization bits alone
+can miss a wrong choice. The ship advertises state 3 with either clock.
+The fixture matches the MAC report to the decoded radio transmission,
+then compares its departure with the received phase of the expected
+station between 101 and 109 seconds. This window belongs to the test.
+M.1371-6 recommends the count and MMSI ordering and requires an available
+state-2 reference under the conditions of § A2-3.1.1.3, without specifying
+a reselection deadline.
+
+From a built ARDORA checkout, run both comparisons in each mode.
+
+```bash
+source ./setenv
+for mode in release debug; do
+    MODE="$mode" tests/run-test tests/protocol/ais/M13716AisSynchronizationSource{Selection,Loss}.test
+done
 ```
+
+## Historical INET results
 
 The original branch tip `efae686b6d` passed eight and failed two of
 the initial ten runs. After adding cadence and source-demotion controls,

@@ -570,12 +570,19 @@ void AisMac::observe(const Ptr<const AisMessage>& message, int channel, simtime_
         peer.synchronization = state >> 17;
         const auto timeout = (state >> 14) & 7;
         const auto submessage = state & 0x3FFF;
+        const int previousCount = peer.heardCount;
         if (!itdma && timeout >= 3 && timeout % 2)
             peer.heardCount = submessage;
         if (message->getRepeatIndicator() == 0) {
             peer.arrival = arrival;
             peer.reportedSlot = !itdma && (timeout == 2 || timeout == 4 || timeout == 6) ? submessage : -1;
-            updateSynchronization(peer, message->getMmsi(), itdma ? 0 : timeout, submessage, arrival);
+            // A2-3.1.1.3–4. A silent but still qualified peer can overtake
+            // the current clock. Select the winner before adjusting phase.
+            if (synchronizationPeer && synchronizationPeer == message->getMmsi() &&
+                (qualifySource(peer) > synchronizationSource || peer.heardCount < previousCount))
+                clearSynchronizationSource();
+            else
+                updateSynchronization(peer, message->getMmsi(), itdma ? 0 : timeout, submessage, arrival);
         }
         else
             peer.arrival = -1; // A retransmission cannot provide a fresh clock sample.

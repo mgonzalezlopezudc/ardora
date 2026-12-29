@@ -2,6 +2,24 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [AIS plan](../../../../../plan/done/ais.md), [Coverage](coverage.md)
 
+## Synchronization source selection
+
+The five synchronization fixtures passed 46 cases in each of release
+and debug. In [source selection](../../../../../tests/protocol/ais/M13716AisSynchronizationSourceSelection.test)
+runs 23–28, two clocks qualify and then only the selected station
+transmits again. Its competitor remains eligible under the two-report,
+40-second rule. The clocks differ by 8 ms, so the phase of the next
+Class A transmissions identifies which clock the ship followed even
+when both choices produce the same synchronization bits.
+
+The ship kept the first clock in controls 23 and 26. It switched when
+the first base advertised a lower count (24), when the counts tied and
+the second base had the lower MMSI (25), when the first relay lost
+priority (27) and when the first mobile semaphore advertised a lower
+count (28). The [case descriptions](../../../../../tests/protocol/ais/synchronization-source-transitions.md)
+give the inputs. These checks establish relative clock selection. The
+absolute mobile and shore timing tolerances remain separate questions.
+
 ## Silent mode and UTC inquiries
 
 All 26 cases across the three new fixtures passed in release and debug

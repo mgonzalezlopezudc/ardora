@@ -94,39 +94,36 @@ hooks in [doc/conf.py](../../conf.py),
 [doc/_static/ardora-book.css.jinja](../../_static/ardora-book.css.jinja), and
 [doc/_static/instruments.css](../../_static/instruments.css).
 
-### 1. Frameless web-first canvas, proportions, and sizing
+### 1. Frameless 1:1 canvas, proportions, and sizing
 
-ARDORA documentation is an **online website** read at arm’s length on desktop
-and laptop displays—not a 600-DPI printed book. The reading column spans
-`64rem` (~`952 px` max usable width on wide monitors, and ~`700–800 px` on
-laptops or split windows) with `16 px` body prose.
-
-Once a figure reaches `100%` of the reading column, **CSS cannot make its text
-or icons any larger**—rendered size is strictly governed by the SVG’s internal
-ratios (`font_size / viewBox_width` and `icon_size / viewBox_width`). Old
-figures drawn at `840 px` with `9.5–11.5 px` text and `28 px` icons stay small
-even at full column width.
+ARDORA documentation is an online technical book whose reading column spans
+`64rem` (`~952 px` max usable width on desktop) with `15–16 px` body prose
+(`1rem` = `16 px` in *Atlas*, `0.9375rem` = `15 px` in the other three themes),
+`14.7 px` figure captions, `13.8 px` table text, and `13 px` code blocks.
 
 Author every new book and showcase SVG (Types 1–6) on a **transparent,
-frameless canvas** sized for generous on-screen legibility:
+frameless canvas** at true **`1:1` CSS pixel scale** so diagram text sits
+calmly below body prose (`12–14 px`, never louder than `15–16 px` paragraphs or
+`17 px` `h3` headings) without scaling distortion:
 
 | Element | Standard specification | Notes |
 |---|---|---|
-| **Standard web viewBox widths** | **Full-width:** `780–800 px` (scaled up to `920–952 px` on wide desktop by `svg_normalized_width()`) · **Compact:** `540–640 px` · **Tall portrait:** `<= 640 px` | Authoring in an `800 px` canvas with `14.5–16.5 px` text gives a `~1.8–2.1%` font-to-width ratio: `doc/conf.py` targets ~`17 px` median labels at full desktop width so text matches `16 px` body prose and stays `14–16 px` even on a narrower laptop window with the sidebar open. |
-| **Horizontal layout density** | **Max 2 columns** side-by-side in a single diagram (use stacked horizontal rows for 3+ stages) | Cramming 3–4 columns side-by-side forces tiny text and `28 px` icons. Prefer wider cards stacked vertically over narrow multi-column grids. |
+| **Standard 1:1 viewBox widths** | **Full-width:** `760–840 px` (rendered `1:1` up to `880 px`) · **Compact:** `540–640 px` · **Tall portrait:** `<= 640 px` | `svg_normalized_width()` in [doc/conf.py](../../conf.py) preserves SVGs whose median label size is `12–14 px` at exact `1:1` (`width = vw`), and gently normalizes undersized legacy SVGs or oversized plots toward `13 px` median labels (`0.75×`–`1.20×`, capped at `880 px`). Narrower windows scale figures smoothly via `max-width: 100%`, and readers can click any figure to open the full-size zoom lightbox. |
+| **Horizontal layout density** | **Max 2–3 spacious columns** side-by-side in a single diagram (use stacked horizontal rows for 4+ stages) | Cramming 4+ narrow columns forces tiny text (`< 11 px`) and cramped icons. Prefer wider cards stacked vertically over tight multi-column grids. |
 | **SVG background** | **Transparent** (no outer rectangle or card border), tight `8–12 px` outer margin | Blends seamlessly into all four Light Mode book themes (`Atlas`, `Observatory`, `Telemetry`, `Pelagic`) and prints cleanly. `svg_needs_light_surface()` adds a soft light card automatically in Dark Mode. |
 | **Inner panel grouping (when needed)** | Optional clean white cards (`fill="#ffffff"`, `rx="9"`, `stroke="#cbdce6"` `1 px`, subtle `#mm-shadow`) for 2-panel comparisons or architectural host boundaries | Use inner panels only when structure genuinely needs grouping. Single-viewport plots and clean schematics can sit directly on the transparent canvas. |
-| **Panel sub-headers** | Compact `A.` / `B.` headings inside multi-panel SVGs (`17–19 px` semibold `#0c2d48`) | Keep sub-headers inside multi-panel figures so the `.rst` caption can refer directly to `(A)` and `(B)`. Omit a redundant main figure title inside the SVG. |
-| **Accent rail (optional)** | Left vertical bar `width="6"` to `8 px`, `rx="3"`–`4` | Use on stacked lanes or layer cards to bind category color without heavy fills. |
+| **Panel sub-headers** | Compact `A.` / `B.` headings inside multi-panel SVGs (`14.5–15.5 px` semibold `#0c2d48`) | Keep sub-headers inside multi-panel figures so the `.rst` caption can refer directly to `(A)` and `(B)`. Omit a redundant main figure title inside the SVG. |
+| **Accent rail (optional)** | Left vertical bar `width="6"` to `7 px`, `rx="3"`–`3.5` | Use on stacked lanes or layer cards to bind category color without heavy fills. |
 | **Standalone / interactive exceptions** | Framed `#fafdff` → `#ebf3f9` card (`rx="14"`, `#c9dbe7` stroke) + internal title | Reserve the framed outer card for **Type 7 interactive HTML instruments** (`.mpe-panel`) and **standalone external figures** (such as `README.md` hero diagrams outside `.rst`). |
 | **Side-by-side auto-pairing** | Automatic only when compact SVGs remain legible | `group_adjacent_figures()` pairs adjacent SVGs only if median label size stays `>= 10.5 px` at `460 px` column width. |
 
 ### 2. Typography and label hierarchy
 
-On a website with `16 px` body prose, diagram text should **match or closely
-track body text** (`14–18 px` inside an `800 px` viewBox—roughly `1.8%–2.3%` of
-`viewBox` width)—and use **weight (`400`/`500`/`600`)** and muted slate ink
-rather than tiny font sizes to create hierarchy.
+Diagram text should sit **just below body prose** (`12–14.5 px` at `1:1` vs.
+`15–16 px` body text, `14.7 px` captions, and `13.8 px` table cells) so figures
+feel editorial and calm rather than shouty—relying on **weight
+(`400`/`500`/`600`)** and muted slate ink rather than oversized text or
+micro-print to establish hierarchy.
 
 Set the root SVG font stack to ARDORA’s crisp technical pairing (dropping
 soft humanist fallbacks like `Lato` and wide `DejaVu Sans Mono`):
@@ -151,17 +148,17 @@ for NED/C++ identifiers, INI keys, port numbers, bit fields, and MMSI values.
 > outside the site. Pass `-D ardora_inline_svg=0` to `sphinx-build` to disable
 > inlining if needed.
 
-| Role | Size (`800 px` viewBox) | Ratio to `vw` | Weight | Color | Rules |
+| Role | Size (`1:1` px, `840 px` canvas) | Ratio to `16 px` prose | Weight | Color | Rules |
 |---|---|---|---|---|---|
-| **Panel / lane heading (`A.`, `B.`)** | `17–19 px` | ~2.1–2.4% | `600` (Semibold) | `#0c2d48` or semantic accent | Concise (2–5 words). Main figure title belongs in the `.rst` caption. |
-| **Entity / curve names & key callouts** | `15.5–17 px` | ~1.9–2.1% | `500` (Medium) | `#103550` (or `#ffffff` on dark fills) | Effortlessly readable on desktop and laptop screens; prefer `500` over heavy `700`. |
-| **Axis titles, arrow labels & descriptions** | `14.5–16 px` | ~1.8–2.0% | `400` (Regular) | `#103550` | Keep **75–85%** of all diagram text at Regular (`400`) so emphasis stands out. |
-| **Ticks, legends & secondary notes** | `13.5–14.5 px` | ~1.7–1.8% | `400` (Regular) | `#4b6b82` | Hard floor **`13 px`** in an `800 px` viewBox (never `9–11 px` print micro-type). |
-| **Zone / medium micro-labels (`AIR`, `WATER`)** | `12.5–13.5 px` | ~1.6–1.7% | `600` (Semibold) | `#4b6b82` | Uppercase with `letter-spacing="0.06em"` for quiet spatial labeling. |
-| **Numeric readouts & focal values** | `15–17 px` | ~1.9–2.1% | `500–600` | Semantic accent or `#103550` | Use `tabular-nums`, aligned decimals, and SI spacing (`1,400 B`, `7.173 s`, `12 kHz`). |
+| **Panel / lane heading (`A.`, `B.`)** | `14.5–15.5 px` | ~0.91–0.97× | `600` (Semibold) | `#0c2d48` or semantic accent | Concise (2–5 words), clearly subordinate to `17 px` `h3`. Main figure title belongs in the `.rst` caption. |
+| **Entity / curve names & key callouts** | `13.5–14.5 px` | ~0.84–0.91× | `500` (Medium) | `#103550` (or `#ffffff` on dark fills) | Visually matches `14.7 px` caption weight; prefer `500` over heavy `700`. |
+| **Axis titles, arrow labels & descriptions** | `12.5–13.5 px` | ~0.78–0.84× | `400` (Regular) | `#103550` | Matches `13–13.8 px` code/table scale; keep **75–85%** of diagram text at Regular (`400`). |
+| **Subtitles, ticks, legends & mono IDs** | `11.5–12.5 px` | ~0.72–0.78× | `400` (Regular) | `#4b6b82` | Hard floor **`11.5 px`** at `1:1` (never `8–10 px` print micro-type). |
+| **Zone / medium micro-labels (`AIR`, `COAST`)** | `11–11.5 px` | ~0.69–0.72× | `600` (Semibold) | `#4b6b82` | Uppercase with `letter-spacing="0.06em"` for quiet spatial labeling. |
+| **Numeric readouts & focal values** | `13–14.5 px` | ~0.81–0.91× | `500–600` | Semantic accent or `#103550` | Use `tabular-nums`, aligned decimals, and SI spacing (`1,400 B`, `7.173 s`, `12 kHz`). |
 | **Math variables** | Match surrounding | — | `400` *Italic* | Inherit | Italicize single-letter variables (`t`, `d`, `c(z)`, `f`) while keeping units (`s`, `m`, `kHz`) upright. |
-| **Matplotlib web parity** | `12–14 pt` (`16–18.7 px`) | ~1.9–2.2% | `400` / `600` | — | Size figures with `figsize=(8.4, 3.8)` (~`806 px` native) so `12–14 pt` text lands clearly alongside `16 px` web prose. |
-| **Standalone external title (exception only)** | `19–21 px` | ~2.4–2.6% | `700` (Bold) | `#0c2d48` | Used only in standalone non-`.rst` figures (e.g. `README.md`) and Type 7 `.mpe-panel` widgets. |
+| **Matplotlib 1:1 parity** | `9.5–11.5 pt` (`12.7–15.3 px`) | ~0.79–0.96× | `400` / `600` | — | Size figures with `figsize=(8.4, 3.8)` (~`806 px` native) and `figures.mplstyle` (`font.size: 10.5`, `titlesize: 11.5`, `tick/legend: 9.5`) so plots render `1:1` alongside SVG diagrams. |
+| **Standalone external title (exception only)** | `16–18 px` | ~1.00–1.12× | `700` (Bold) | `#0c2d48` | Used only in standalone non-`.rst` figures (e.g. `README.md`) and Type 7 `.mpe-panel` widgets. |
 
 Always preserve live SVG `<text>` elements (`svg.fonttype: none` in Matplotlib).
 Do not convert text to `<path>` outlines: outlined text breaks browser search,
@@ -309,11 +306,12 @@ variants are being compared*.
   a tinted header band (`#e8f2fb`, `#e1f5f2`, `#fff7ea`), an identical mini
   viewport box, and 3–4 compact parameter/model callouts below the viewport so
   the reader can compare scenarios column-by-column.
-- **Anchor every entity with a prominent ARDORA flat icon + role label.**
-  Size icons at **`64–84 px`** (~`8–10%` of `viewBox` width) in full-width
-  spatial scenes (`52–64 px` in timeline/architecture lanes; minimum `40 px` in
-  header badges) with subtle `#mm-icon-shadow` on deep-water fills so vessel,
-  buoy, and sensor silhouettes are unmistakable at arm’s length.
+- **Anchor every entity with a crisp ARDORA flat icon + role label.**
+  Size icons at **`56–64 px`** (~`6.5–7.5%` of an `840 px` `viewBox`) in
+  full-width spatial scenes (`48–56 px` in schematics and timeline lanes;
+  `38–44 px` in architecture card badges) with subtle `#mm-icon-shadow` on
+  deep-water fills so vessel, buoy, and sensor silhouettes stay sharp without
+  overpowering labels.
 - **Avoid:** Mixing top-down and side-view perspectives inside the same panel;
   cluttering the ocean with decorative fish or wave patterns that compete with
   signal paths; omitting whether distances and depths are schematic.
@@ -681,8 +679,8 @@ themes via `make preview-manual`):
       stack and semantic maritime palette. (Framed `#mm-canvas-bg` card used
       only for Type 7 instruments or standalone external figures.)
 - [ ] Zero overlapping labels, clipped strokes, crooked alignments, or cramped
-      edges; minimum `13 px` screen text (`~1.7–2.2%` of `viewBox` width) and
-      prominent (`52–84 px`) equipment icons.
+      edges; `1:1` labels sit cleanly at `11.5–15.5 px` (subordinate to `15–16 px`
+      body prose) with proportionate (`38–64 px`) equipment icons.
 - [ ] Maritime equipment uses embedded icons from `images/ardora/svg/flat/` via
       `python3 doc/embed_icons.py`—no duplicate SVG IDs and no external file
       references.

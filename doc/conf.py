@@ -99,27 +99,31 @@ def _svg_metrics(svg_path):
 
 
 def svg_normalized_width(svg_path):
-    """Scale SVG diagrams/plots so median labels sit comfortably alongside 16px web prose."""
+    """Preserve crisp 1:1 SVGs and gently normalize outliers near 13px median labels."""
     metrics = _svg_metrics(svg_path)
     if not metrics:
         return None
     vw, vh, sizes, ntext = metrics
     if vh > vw * 1.15:
-        max_width = 680
+        max_width = 640
     elif ntext < 12:
-        max_width = 820
+        max_width = 760
     else:
-        max_width = 952
+        max_width = 880
     if not sizes:
         # Path-outlined SVGs (no <text> font-size): keep near native width, capped.
-        return f"{round(min(max(vw, 560), min(max_width, 880)))}px"
+        return f"{round(min(max(vw, 520), min(max_width, 840)))}px"
     median_fs = statistics.median(sizes)
     if median_fs <= 0:
         return None
-    # Aim for ~17px median labels at full desktop width so labels match 16px web prose
-    # (and stay ~14-16px even on narrower laptop viewports with the sidebar open).
-    raw_width = min(vw * (17.0 / median_fs), vw * 1.35)
-    return f"{round(max(560, min(max_width, raw_width)))}px"
+    # SVGs authored at 1:1 book scale (12-14px median labels, subordinate to 15-16px prose)
+    # render without scaling distortion.
+    if 12.0 <= median_fs <= 14.0 and vw <= max_width:
+        return f"{round(vw)}px"
+    # Gently bring undersized legacy SVGs or oversized plots toward 13px median labels.
+    raw_width = vw * (13.0 / median_fs)
+    raw_width = max(vw * 0.75, min(vw * 1.20, raw_width))
+    return f"{round(max(520, min(max_width, raw_width)))}px"
 
 
 @cache

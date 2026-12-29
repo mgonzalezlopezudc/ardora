@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="456" viewBox="0 0 800 456" font-family="'IBM Plex Sans', Inter, 'Liberation Sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="422" viewBox="0 0 840 422" font-family="'IBM Plex Sans', Inter, 'Liberation Sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="title description">
 <title id="title">Mixed AIS fleet, dual coast stations, and receiver-local slot views</title>
-<desc id="description">The opposing ship lies in both stations’ coverage areas. Its report may collide with the Class A ship’s report at Station 1 while Station 2 receives it cleanly. The Class B ferry reports to Station 2.</desc>
+<desc id="description">Harbor map showing a Class A cargo ship using SOTDMA, a Class B ferry using RATDMA/ITDMA, and an opposing hidden-terminal vessel communicating with two coastal shore stations whose overlapping coverage yields different local reception and slot maps.</desc>
 <defs id="mm-theme-defs">
   <linearGradient id="ais-sea-bg" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#e5f4fc"/>
@@ -11,18 +11,18 @@
     <stop offset="100%" stop-color="#84bca8"/>
   </linearGradient>
   <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
-    <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.16"/>
+    <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0b2942" flood-opacity="0.15"/>
   </filter>
   <clipPath id="ais-map-clip">
-    <rect x="8" y="8" width="784" height="390" rx="10"/>
+    <rect x="8" y="8" width="824" height="360" rx="10"/>
   </clipPath>
-  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
     <path d="M0 1 L10 5 L0 9 Z" fill="#2856a1"/>
   </marker>
-  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
     <path d="M0 1 L10 5 L0 9 Z" fill="#00776f"/>
   </marker>
-  <marker id="arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+  <marker id="arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
     <path d="M0 1 L10 5 L0 9 Z" fill="#a7470b"/>
   </marker>
 </defs>
@@ -30,77 +30,77 @@
 <!-- Frameless harbor map directly on transparent canvas -->
 <g clip-path="url(#ais-map-clip)">
   <!-- Open water -->
-  <rect x="8" y="8" width="784" height="390" fill="url(#ais-sea-bg)"/>
+  <rect x="8" y="8" width="824" height="360" fill="url(#ais-sea-bg)"/>
 
   <!-- Distant coastal shelf contour -->
-  <path d="M500,8 H792 V398 H514 Q472,292 486,192 Q496,112 500,8 Z" fill="#d3ebe2" opacity="0.55"/>
+  <path d="M548,8 H832 V368 H564 Q518,270 534,178 Q544,104 548,8 Z" fill="#d3ebe2" opacity="0.55"/>
   <!-- Coastline on right -->
-  <path d="M528,8 H792 V398 H538 Q504,294 516,194 Q524,110 528,8 Z" fill="url(#ais-shore-bg)"/>
+  <path d="M578,8 H832 V368 H590 Q554,272 566,180 Q574,104 578,8 Z" fill="url(#ais-shore-bg)"/>
 
-  <!-- Schematic coverage areas for Shore Station 1 & Shore Station 2 -->
-  <path d="M0 217 Q105 194 190 220 C229 244 187 299 363 307 Q459 316 535 339 T810 365 V0 H0 Z" fill="#2856a1" fill-opacity="0.04" stroke="#2856a1" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.32"/>
-  <path d="M0 247 Q153 245 189 164 C213 42 204 60 581 66 L810 53 V410 H0 Z" fill="#00776f" fill-opacity="0.04" stroke="#00776f" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.32"/>
+  <!-- Overlapping coverage rings for Shore Station 1 & Shore Station 2 -->
+  <circle cx="624" cy="102" r="216" fill="#2856a1" fill-opacity="0.04" stroke="#2856a1" stroke-width="1.3" stroke-dasharray="6 5" opacity="0.32"/>
+  <circle cx="632" cy="276" r="210" fill="#00776f" fill-opacity="0.04" stroke="#00776f" stroke-width="1.3" stroke-dasharray="6 5" opacity="0.32"/>
 
   <!-- Zone micro-labels -->
-  <text x="24" y="34" fill="#4b6b82" font-size="13" font-weight="600" letter-spacing="0.06em">HARBOR APPROACH · AIS 1 &amp; AIS 2 (25 kHz GMSK)</text>
-  <text x="774" y="34" fill="#1b5947" font-size="13" font-weight="600" letter-spacing="0.06em" text-anchor="end">COAST</text>
+  <text x="24" y="32" fill="#4b6b82" font-size="11" font-weight="600" letter-spacing="0.06em">HARBOR APPROACH · AIS 1 &amp; AIS 2 (25 KHZ GMSK)</text>
+  <text x="814" y="32" fill="#1b5947" font-size="11" font-weight="600" letter-spacing="0.06em" text-anchor="end">COAST</text>
 
   <!-- RF signal paths -->
   <!-- Class A -> Shore Station 1 -->
-  <path d="M164 110 H526" fill="none" stroke="#2856a1" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-blue)"/>
-  <text x="345" y="95" fill="#204a91" font-size="15" font-weight="500" text-anchor="middle">AIS 1 (161.975 MHz) · SOTDMA report</text>
+  <path d="M160 102 H584" fill="none" stroke="#2856a1" stroke-width="2.6" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-blue)"/>
+  <text x="372" y="89" fill="#204a91" font-size="13" font-weight="500" text-anchor="middle">AIS 1 (161.975 MHz) · SOTDMA report</text>
 
   <!-- Opposing ship -> Shore Station 1 (possible slot collision) -->
-  <path d="M368 202 L528 126" fill="none" stroke="#a7470b" stroke-width="2.8" stroke-dasharray="4 4" stroke-linecap="round" marker-end="url(#arr-rust)"/>
-  <rect x="352" y="124" width="168" height="28" rx="6" fill="#fef2f2" stroke="#e4b4a8" stroke-width="1"/>
-  <text x="436" y="143" fill="#a7470b" font-size="14.5" font-weight="600" text-anchor="middle">Slot collision risk</text>
+  <path d="M394 190 L586 118" fill="none" stroke="#a7470b" stroke-width="2.4" stroke-dasharray="4 4" stroke-linecap="round" marker-end="url(#arr-rust)"/>
+  <rect x="394" y="118" width="144" height="24" rx="5" fill="#fef2f2" stroke="#e4b4a8" stroke-width="1"/>
+  <text x="466" y="134" fill="#a7470b" font-size="12.5" font-weight="600" text-anchor="middle">Slot collision risk</text>
 
   <!-- Opposing ship -> Shore Station 2 (clean reception) -->
-  <path d="M368 228 L532 288" fill="none" stroke="#00776f" stroke-width="2.8" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-teal)"/>
-  <text x="486" y="242" fill="#006657" font-size="14.5" font-weight="400" text-anchor="middle">Decoded cleanly</text>
+  <path d="M394 214 L592 270" fill="none" stroke="#00776f" stroke-width="2.4" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-teal)"/>
+  <text x="518" y="232" fill="#006657" font-size="12.5" font-weight="400" text-anchor="middle">Decoded cleanly</text>
 
   <!-- Class B -> Shore Station 2 -->
-  <path d="M162 308 Q346 348 532 302" fill="none" stroke="#00776f" stroke-width="2.6" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-teal)"/>
+  <path d="M158 286 Q372 324 592 282" fill="none" stroke="#00776f" stroke-width="2.2" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#arr-teal)"/>
 
-  <!-- Embedded ARDORA flat icons (generous 74–80 px web scale) -->
+  <!-- Embedded ARDORA flat icons (refined 58–62 px book scale) -->
   <g filter="url(#mm-icon-shadow)">
-    <use href="#ardora-cargo" x="78" y="70" width="80" height="80"/>
-    <use href="#ardora-ferry" x="80" y="264" width="76" height="76"/>
-    <use href="#ardora-fishing" x="292" y="176" width="74" height="74"/>
-    <use href="#ardora-coaststation" x="534" y="68" width="78" height="78"/>
-    <use href="#ardora-coaststation" x="538" y="256" width="78" height="78"/>
+    <use href="#ardora-cargo" x="86" y="71" width="62" height="62"/>
+    <use href="#ardora-ferry" x="87" y="252" width="60" height="60"/>
+    <use href="#ardora-fishing" x="330" y="170" width="58" height="58"/>
+    <use href="#ardora-coaststation" x="593" y="71" width="62" height="62"/>
+    <use href="#ardora-coaststation" x="601" y="245" width="62" height="62"/>
   </g>
 
-  <!-- Vessel labels (clean 500 names + 400 subtitles) -->
-  <text x="118" y="166" fill="#0c2d48" font-size="16" font-weight="500" text-anchor="middle">Class A (SOTDMA)</text>
-  <text x="118" y="187" fill="#4b6b82" font-size="14.5" font-weight="400" text-anchor="middle">MMSI + mast offset</text>
+  <!-- Vessel labels (clean 14 px names + 12.5 px subtitles) -->
+  <text x="117" y="148" fill="#0c2d48" font-size="14" font-weight="500" text-anchor="middle">Class A (SOTDMA)</text>
+  <text x="117" y="166" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">MMSI + mast offset</text>
 
-  <text x="118" y="356" fill="#0c2d48" font-size="16" font-weight="500" text-anchor="middle">Class B-SO / B-CS</text>
-  <text x="118" y="377" fill="#4b6b82" font-size="14.5" font-weight="400" text-anchor="middle">Msg 8 · RATDMA / ITDMA</text>
+  <text x="117" y="328" fill="#0c2d48" font-size="14" font-weight="500" text-anchor="middle">Class B-SO / B-CS</text>
+  <text x="117" y="346" fill="#4b6b82" font-size="12.5" font-weight="400" text-anchor="middle">Msg 8 · RATDMA / ITDMA</text>
 
-  <text x="329" y="266" fill="#0c2d48" font-size="16" font-weight="500" text-anchor="middle">Opposing ship</text>
-  <text x="329" y="287" fill="#a7470b" font-size="14.5" font-weight="500" text-anchor="middle">Hidden-terminal peer</text>
+  <text x="359" y="244" fill="#0c2d48" font-size="14" font-weight="500" text-anchor="middle">Opposing ship</text>
+  <text x="359" y="262" fill="#a7470b" font-size="12.5" font-weight="500" text-anchor="middle">Hidden-terminal peer</text>
 
   <!-- Coast station labels -->
-  <text x="618" y="96" fill="#0c2d48" font-size="16" font-weight="500">Shore Station 1</text>
-  <text x="618" y="118" fill="#2b4c5e" font-size="14.5" font-weight="400">FATDMA · Tracker</text>
-  <text x="618" y="139" fill="#2b4c5e" font-size="14.5" font-weight="400">Threshold / GMSK RX</text>
+  <text x="665" y="94" fill="#0c2d48" font-size="14" font-weight="500">Shore Station 1</text>
+  <text x="665" y="113" fill="#2b4c5e" font-size="12.5" font-weight="400">FATDMA · Tracker</text>
+  <text x="665" y="131" fill="#2b4c5e" font-size="12.5" font-weight="400">Threshold / GMSK RX</text>
 
-  <text x="622" y="284" fill="#0c2d48" font-size="16" font-weight="500">Shore Station 2</text>
-  <text x="622" y="306" fill="#2b4c5e" font-size="14.5" font-weight="400">Different local view</text>
-  <text x="622" y="327" fill="#2b4c5e" font-size="14.5" font-weight="400">NMEA / Co-Sim out</text>
+  <text x="673" y="268" fill="#0c2d48" font-size="14" font-weight="500">Shore Station 2</text>
+  <text x="673" y="287" fill="#2b4c5e" font-size="12.5" font-weight="400">Different local view</text>
+  <text x="673" y="305" fill="#2b4c5e" font-size="12.5" font-weight="400">NMEA / Co-Sim out</text>
 </g>
-<rect x="8" y="8" width="784" height="390" rx="10" fill="none" stroke="#cbdce6" stroke-width="1"/>
+<rect x="8" y="8" width="824" height="360" rx="10" fill="none" stroke="#cbdce6" stroke-width="1"/>
 
 <!-- Clean module strip directly below map -->
-<rect x="8" y="410" width="234" height="38" rx="7" fill="#e8f2fb"/>
-<text x="125" y="434" fill="#204a91" font-size="14.5" font-weight="500" text-anchor="middle">Medium: AisRadioMedium</text>
+<rect x="8" y="380" width="256" height="34" rx="7" fill="#e8f2fb"/>
+<text x="136" y="401.5" fill="#204a91" font-size="13" font-weight="500" text-anchor="middle">Medium: AisRadioMedium</text>
 
-<rect x="252" y="410" width="282" height="38" rx="7" fill="#e1f5f2"/>
-<text x="393" y="434" fill="#00776f" font-size="14.5" font-weight="500" text-anchor="middle">Observer: AisMeasurementObserver</text>
+<rect x="276" y="380" width="288" height="34" rx="7" fill="#e1f5f2"/>
+<text x="420" y="401.5" fill="#00776f" font-size="13" font-weight="500" text-anchor="middle">Observer: AisMeasurementObserver</text>
 
-<rect x="544" y="410" width="248" height="38" rx="7" fill="#fff7ea"/>
-<text x="668" y="434" fill="#ad501d" font-size="14.5" font-weight="500" text-anchor="middle">External: !AIVDM UDP &amp; Co-Sim</text>
+<rect x="576" y="380" width="256" height="34" rx="7" fill="#fff7ea"/>
+<text x="704" y="401.5" fill="#ad501d" font-size="13" font-weight="500" text-anchor="middle">External: !AIVDM UDP &amp; Co-Sim</text>
 <defs id="ardora-icons">
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-cargo" viewBox="0 0 48 48"><defs><linearGradient id="mi-cargo-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b4c6f" /><stop offset="50%" stop-color="#18324d" /><stop offset="100%" stop-color="#0d1e31" /></linearGradient><linearGradient id="mi-cargo-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#486885" /><stop offset="100%" stop-color="#2c4863" /></linearGradient><linearGradient id="mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-cargo"><path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round" /><path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#mi-cargo-deck)" /><rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9" /><rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d" /><rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706" /><rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6" /><rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6" /><rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6" /><rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6" /><rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6" /><path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round" /><circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8" /></g></symbol>
 <symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>

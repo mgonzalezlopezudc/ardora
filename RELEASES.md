@@ -1,5 +1,44 @@
 # ARDORA reference releases
 
+## Proposed v0.1.0-rc.2 · 29 December 2026
+
+This candidate corrects TCPCLv4 shutdown. When a new transfer crosses
+a session termination message, the endpoint now refuses it with reason
+0x06 and accepts no payload. Repeat studies that depend on the peer's
+response during shutdown before combining results across versions.
+
+Use [commit 2ed5ff41](https://github.com/mgonzalezlopezudc/ardora/commit/2ed5ff41c2af4997c19fea21dfec0788fcc50fd3)
+with OMNeT++ 6.5.0 and INET 4.8.0. The proposed name reserves no Git tag.
+The [qualification record](audit/rc2/README.md) covers 445 release
+fixtures on the rebuilt library. Debug verification combines 104
+rebuilt results with 341 earlier passes on unaffected code.
+
+The results archive includes a satellite trace replay, cross-site
+acoustic evidence and Observatory XII packet histories. Run
+`sh replay.sh` from the extracted results directory. The two-satellite
+estimate projects interference from a recorded schedule, and the
+acoustic observations cannot calibrate a JANUS v4 receiver.
+
+### Verify the second candidate
+
+```sh
+revision=2ed5ff41c2af4997c19fea21dfec0788fcc50fd3
+_scripts/check-reference-archive "$revision"
+_scripts/reference-archive "$revision" > ardora-50e4d83624d1.tar.gz
+sha256sum ardora-50e4d83624d1.tar.gz
+```
+
+Two exports matched byte for byte. The checker verified all 5,866 Git
+files and the additional `ARDORA-TREE` identifier
+`50e4d83624d1abe06bc563606e9d5cef30bc649b`. The ZIP checksums identify the prepared
+manual and results. Rebuilding them can change the archive metadata.
+
+| File | SHA-256 |
+|---|---|
+| ardora-50e4d83624d1.tar.gz | `d72753314eb2d396965eafb921a5a1ace50709e82b94e7570eed8fc096e5e28f` |
+| ardora-manual.zip | `d8c374c6b9f109327966c3853e0c99f02ccfde976fdaa44008c9e5f982632be8` |
+| ardora-results.zip | `baf4497143f4b45934b61ce8fe6399a39e1845e6d4c26d0cfc9f8d70d89e2444` |
+
 ## Proposed v0.1.0-rc.1 · 29 December 2026
 
 This candidate fixes Class A AIS reporting during and after a turn. The

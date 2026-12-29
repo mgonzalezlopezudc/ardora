@@ -64,6 +64,7 @@ VdeSatMac::~VdeSatMac()
     cancelAndDelete(bulletinTimer);
     cancelAndDelete(boardTimer);
     cancelAndDelete(serviceTimer);
+    cancelAndDelete(reportTimer);
 }
 
 simtime_t VdeSatMac::downlinkLead()
@@ -114,19 +115,104 @@ bool VdeSatMac::overlapsShoreGrant(simtime_t start, simtime_t end) const
     });
 }
 
-bool VdeSatMac::terrestrialReportsPermitSharing() const
+void VdeSatMac::configureDownlink()
 {
-    if (!adaptiveSharedDownlink)
-        return true;
-    // One strong sender must not erase a weaker sender's report. Two timestamps
-    // per receiver suffice to check every observation in the sliding window.
-    const auto cutoff = simTime() - terrestrialReportLifetime;
-    return !terrestrialReports.empty() && minimumTerrestrialSignalWatts > 0 &&
-        std::all_of(terrestrialReports.begin(), terrestrialReports.end(), [cutoff](const auto& entry) {
-            const auto& reports = entry.second;
-            return reports.lastSuccess && *reports.lastSuccess > cutoff &&
-                (!reports.lastVeto || *reports.lastVeto <= cutoff);
-        });
+    downlinkPolicy = VdeSatDownlinkPolicy::create(par("downlinkPolicy").stdstringValue());
+    const double watts = par("transmitPower").doubleValueInUnit("W");
+    const double limit = par("sharedDownlinkPowerLimit").doubleValueInUnit("W");
+    if (!std::isfinite(limit) || limit < 0)
+        throw cRuntimeError("Shared downlink power limit must be finite and nonnegative");
+    const bool fluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
+        par("minimumElevation").doubleValueInUnit("deg"), watts);
+    if (!par("preferSharedDownlink").boolValue())
+        sharingExclusion = "preference";
+    else if (!fluxAllowed)
+        sharingExclusion = "flux";
+    else if ((downlinkPolicy->needsReports() || par("requireSharedDownlinkPowerLimit").boolValue()) &&
+            !(limit > 0 && watts <= limit))
+        sharingExclusion = "ceiling";
+    if (downlinkPolicy->needsReports()) {
+        minimumTerrestrialSignalWatts = par("minimumTerrestrialSignalPower").doubleValueInUnit("W");
+        const double lifetime = par("terrestrialReportLifetime").doubleValueInUnit("s");
+        if (!std::isfinite(minimumTerrestrialSignalWatts) || minimumTerrestrialSignalWatts < 0 ||
+            !std::isfinite(lifetime) || lifetime < 0)
+            throw cRuntimeError("Terrestrial signal floor and report lifetime must be finite and nonnegative");
+        terrestrialReportLifetime = lifetime;
+        predictionHorizon = par("predictionHorizon");
+        predictionMarginDb = par("predictionMarginDb");
+        reportLossProbability = par("reportLossProbability");
+        reportRng = par("reportRng");
+        if (predictionHorizon < SIMTIME_ZERO || !std::isfinite(predictionMarginDb) || predictionMarginDb < 0 ||
+            !std::isfinite(reportLossProbability) || reportLossProbability < 0 || reportLossProbability > 1 || reportRng < 0)
+            throw cRuntimeError("Invalid prediction horizon, margin, report loss probability or RNG");
+    }
+}
+
+bool VdeSatMac::permitSharing(const VdeSatDataSession& session, const char *stage, bool reserved)
+{
+    const VdeSatDownlinkContext context{terrestrialReports, simTime(), terrestrialReportLifetime,
+        minimumTerrestrialSignalWatts, predictionHorizon, predictionMarginDb};
+    auto decision = sharingExclusion ? VdeSatDownlinkDecision(false, sharingExclusion) :
+        !mapForBand(true) ? VdeSatDownlinkDecision(false, "map") :
+        reserved ? VdeSatDownlinkDecision(false, "reservation") : downlinkPolicy->decide(context);
+    decision.stage = stage;
+    decision.requestId = session.request->id;
+    if (downlinkPolicy->needsReports()) {
+        for (const auto& [id, history] : terrestrialReports) {
+            if (!history.latest) {
+                decision.age.reset();
+                break;
+            }
+            decision.age = std::max(decision.age.value_or(SIMTIME_ZERO), simTime() - history.latest->observed);
+        }
+        if (decision.age) {
+            emit(registerSignal("feedbackAge"), *decision.age);
+            if (terrestrialReportLifetime > SIMTIME_ZERO)
+                decision.confidence = std::max(0., 1 - decision.age->dbl() / terrestrialReportLifetime.dbl());
+        }
+        emit(registerSignal("feedbackConfidence"), decision.confidence);
+    }
+    emit(registerSignal("downlinkDecision"), decision.reason.c_str(), &decision);
+    emit(registerSignal("downlinkSharingPermitted"), decision.share, &decision);
+    return decision.share;
+}
+
+void VdeSatMac::observeTerrestrial(int radioId, cObject *value, cObject *details)
+{
+    const auto reception = check_and_cast<const physicallayer::IReception *>(value);
+    const auto analog = dynamic_cast<const physicallayer::ScalarReceptionAnalogModel *>(reception->getAnalogModel());
+    const auto packet = dynamic_cast<const Packet *>(details);
+    // Total received power includes interference. Report only the desired component.
+    VdeSatReport report;
+    report.radioId = radioId;
+    report.observed = simTime();
+    report.watts = analog && std::isfinite(analog->getPower().get()) ? analog->getPower().get() : 0;
+    report.decoded = analog && analog->getCenterFrequency() == Hz(161837500) && analog->getBandwidth() == Hz(100000) &&
+        packet && !ter::decodeVdeTerFrames(*packet).empty();
+    emit(registerSignal("terrestrialReport"), "observed", &report);
+    if (reportLossProbability > 0 && uniform(0, 1, reportRng) < reportLossProbability) {
+        emit(registerSignal("terrestrialReport"), "lost", &report);
+        return;
+    }
+    const simtime_t delay = par("reportDelay");
+    reportTransport.enqueue(report, delay, par("reportPowerErrorDb").doubleValue());
+    deliverReports();
+}
+
+void VdeSatMac::deliverReports()
+{
+    while (auto due = reportTransport.nextDelivery()) {
+        if (*due > simTime()) {
+            if (!reportTimer)
+                reportTimer = new cMessage("Terrestrial feedback");
+            if (!reportTimer->isScheduled() || reportTimer->getArrivalTime() != *due)
+                rescheduleAt(*due, reportTimer);
+            break;
+        }
+        auto report = reportTransport.pop();
+        const bool late = terrestrialReports.at(report.radioId).insert(report, minimumTerrestrialSignalWatts);
+        emit(registerSignal("terrestrialReport"), late ? "reordered" : "received", &report);
+    }
 }
 
 void VdeSatMac::initialize(int stage)
@@ -136,28 +222,8 @@ void VdeSatMac::initialize(int stage)
         enableBulletin = par("enableBulletin");
         enableSharing = par("enableSharing");
         preferSharedUplink = par("preferSharedUplink");
-        if (satellite) {
-            const double watts = par("transmitPower").doubleValueInUnit("W");
-            const double limit = par("sharedDownlinkPowerLimit").doubleValueInUnit("W");
-            if (!std::isfinite(limit) || limit < 0)
-                throw cRuntimeError("Shared downlink power limit must be finite and nonnegative");
-            const bool fluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
-                par("minimumElevation").doubleValueInUnit("deg"), watts);
-            // The flux mask alone cannot protect an unknown terrestrial receiver.
-            // Select the carrier before fragmentation and keep the configured RF power.
-            const bool protectedPower = limit > 0 && watts <= limit;
-            adaptiveSharedDownlink = par("adaptiveSharedDownlink");
-            sharedDownlinkAllowed = par("preferSharedDownlink").boolValue() && fluxAllowed &&
-                (protectedPower || (!adaptiveSharedDownlink && !par("requireSharedDownlinkPowerLimit").boolValue()));
-            if (adaptiveSharedDownlink) {
-                minimumTerrestrialSignalWatts = par("minimumTerrestrialSignalPower").doubleValueInUnit("W");
-                const double lifetime = par("terrestrialReportLifetime").doubleValueInUnit("s");
-                if (!std::isfinite(minimumTerrestrialSignalWatts) || minimumTerrestrialSignalWatts < 0 ||
-                    !std::isfinite(lifetime) || lifetime < 0)
-                    throw cRuntimeError("Terrestrial signal floor and report lifetime must be finite and nonnegative");
-                terrestrialReportLifetime = lifetime;
-            }
-        }
+        if (satellite)
+            configureDownlink();
         const auto reservations = par("terrestrialReservations").xmlValue();
         if (std::string(reservations->getTagName()) != "reservations")
             throw cRuntimeError("Expected terrestrial <reservations>");
@@ -198,7 +264,7 @@ void VdeSatMac::initialize(int stage)
         const auto shore = par("coordinatedShoreMac").stdstringValue();
         if (!shore.empty())
             getModuleByPath(shore.c_str())->subscribe(registerSignal("upperDownlinkReserved"), this);
-        if (adaptiveSharedDownlink) {
+        if (downlinkPolicy->needsReports()) {
             cStringTokenizer paths(par("monitoredTerrestrialRadios").stringValue());
             while (paths.hasMoreTokens()) {
                 auto radio = getModuleByPath(paths.nextToken());
@@ -252,6 +318,9 @@ void VdeSatMac::stop()
     partial.reset();
     advertised.reset();
     shoreWindows.clear();
+    if (reportTimer)
+        cancelEvent(reportTimer);
+    reportTransport.clear();
     for (auto& entry : terrestrialReports)
         entry.second = {};
     boards.clear();
@@ -386,6 +455,8 @@ bool VdeSatMac::transmitFrame(const Ptr<const VdeSatMessage>& message, uint8_t l
             << " Link ID " << unsigned(linkId) << " until " << txBusyUntil << endl;
     if (satellite)
         setSatelliteReceivers(false);
+    if (satellite && (linkId == 25 || linkId == 28))
+        emit(registerSignal(shared ? "sharedBurstDuration" : "exclusiveBurstDuration"), mode.getDuration());
     send(packet, "radioOut");
     return true;
 }
@@ -398,6 +469,8 @@ void VdeSatMac::handleMessageWhenUp(cMessage *message)
         updateBoard();
     else if (message == serviceTimer)
         runService();
+    else if (message == reportTimer)
+        deliverReports();
     else if (message->arrivedOn("appIn"))
         handleApplication(check_and_cast<ter::VdeServiceRequest *>(message));
     else if (message->arrivedOn("scriptedIn"))
@@ -663,18 +736,8 @@ void VdeSatMac::receiveSignal(cComponent *source, simsignal_t signal, cObject *v
         if (completion)
             serviceChanged();
     }
-    else if (signal == receptionEndedSignal && isUp()) {
-        const auto reception = check_and_cast<const physicallayer::IReception *>(value);
-        const auto analog = dynamic_cast<const physicallayer::ScalarReceptionAnalogModel *>(reception->getAnalogModel());
-        const auto packet = dynamic_cast<const Packet *>(details);
-        // Use the desired component of this completed reception. Total received
-        // power can rise in the presence of the very interferer we want to avoid.
-        const bool strong = analog && analog->getCenterFrequency() == Hz(161837500) && analog->getBandwidth() == Hz(100000) &&
-            std::isfinite(analog->getPower().get()) && analog->getPower().get() >= minimumTerrestrialSignalWatts &&
-            packet && !ter::decodeVdeTerFrames(*packet).empty();
-        auto& reports = terrestrialReports.at(source->getId());
-        (strong ? reports.lastSuccess : reports.lastVeto) = simTime();
-    }
+    else if (signal == receptionEndedSignal && isUp())
+        observeTerrestrial(source->getId(), value, details);
     else if (signal == registerSignal("upperDownlinkReserved") && isUp()) {
         const auto window = check_and_cast<const ter::VdeTerDownlinkWindow *>(value);
         const auto now = simTime();

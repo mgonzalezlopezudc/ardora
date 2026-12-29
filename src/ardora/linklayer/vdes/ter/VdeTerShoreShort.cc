@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/vdes/VdesCandidateSlots.h"
 #include "ardora/linklayer/vdes/ter/VdeTerMessageSerializer.h"
 
 namespace inet::vdes::ter {
@@ -81,13 +82,11 @@ simtime_t VdeTerMac::shoreShortWake() const
 
 int64_t VdeTerMac::selectRacReply(int64_t first, int64_t end, VdeTerMap map)
 {
-    std::array<std::vector<int64_t>, 6> tiers;
+    VdesCandidateSlots tiers;
     for (auto slot = first; slot < end; slot++)
-        tiers[getRacCandidateTier(slot, false, map)].push_back(slot);
-    for (size_t tier = 1; tier < tiers.size(); tier++)
-        if (!tiers[tier].empty())
-            return tiers[tier][intuniform(0, tiers[tier].size() - 1)];
-    return end;
+        tiers.add(getRacCandidateTier(slot, false, map), slot);
+    const auto candidates = tiers.select(1);
+    return candidates.empty() ? end : candidates[intuniform(0, candidates.size() - 1)];
 }
 
 } // namespace inet::vdes::ter

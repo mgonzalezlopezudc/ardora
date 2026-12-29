@@ -1,0 +1,66 @@
+%description:
+A delayed veto expires at the observation boundary. Verify order-independent
+history, a declining-power forecast and a separately registered policy.
+
+%includes:
+#include "ardora/linklayer/vdes/sat/VdeSatDownlinkPolicy.h"
+
+using namespace inet::vdes::sat;
+
+class TestDownlinkPolicy : public VdeSatDownlinkPolicy
+{
+  public:
+    VdeSatDownlinkDecision decide(const VdeSatDownlinkContext& context) const override
+    {
+        return {context.monitors.size() == 1, "test"};
+    }
+};
+
+Register_Class(TestDownlinkPolicy);
+
+%activity:
+std::map<int, VdeSatReportHistory> monitors;
+VdeSatDownlinkContext context{monitors, 35, 30, 1, 10, 0};
+auto custom = VdeSatDownlinkPolicy::create("TestDownlinkPolicy");
+auto feedback = VdeSatDownlinkPolicy::create("feedback");
+auto predictive = VdeSatDownlinkPolicy::create("predictive");
+VdeSatReportTransport link;
+VdeSatReport report;
+report.radioId = 7;
+report.decoded = true;
+report.watts = 4;
+report.observed = 10;
+link.enqueue(report, 24, -10);
+report.observed = 20;
+link.enqueue(report, 12, 0);
+report.observed = 30;
+report.watts = 2;
+link.enqueue(report, 1, 0);
+for (int due : {31, 32, 34}) {
+    if (link.nextDelivery() != SimTime(due))
+        throw cRuntimeError("Unexpected report due time");
+    auto next = link.pop();
+    if (monitors[7].insert(next, context.floorWatts) != (due != 31))
+        throw cRuntimeError("Wrong report order");
+}
+if (link.nextDelivery() || !custom->decide(context).share || feedback->decide(context).reason != "weak")
+    throw cRuntimeError("Missing out-of-order veto");
+context.now = SimTime(40) - SimTime::fromRaw(1);
+if (feedback->decide(context).share)
+    throw cRuntimeError("Veto lost before expiry");
+context.now = 40;
+if (!feedback->decide(context).share || predictive->decide(context).reason != "forecastRisk")
+    throw cRuntimeError("Wrong observation-time expiry or forecast");
+context.horizon = 0;
+if (!predictive->decide(context).share)
+    throw cRuntimeError("Floor equality rejected");
+context.now = 50;
+if (predictive->decide(context).reason != "insufficientHistory")
+    throw cRuntimeError("Stale preceding observation");
+context.now = 60;
+if (feedback->decide(context).reason != "stale")
+    throw cRuntimeError("Arrival time extended lifetime");
+EV << "Feedback policy verified\n";
+
+%contains: stdout
+Feedback policy verified

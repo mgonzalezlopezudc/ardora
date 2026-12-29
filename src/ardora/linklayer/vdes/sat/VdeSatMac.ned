@@ -30,8 +30,15 @@ simple VdeSatMac extends SimpleModule
         double sharedDownlinkPowerLimit @unit(W) = default(0W);
         // Optional research policy. Require the power ceiling above and recent,
         // successful upper-band VDE-TER receptions at every listed radio.
-        // Reports travel over an ideal, instantaneous operator backhaul.
-        bool adaptiveSharedDownlink = default(false);
+        bool adaptiveSharedDownlink = default(false); // Select feedback by default for existing configurations.
+        string downlinkPolicy = default(adaptiveSharedDownlink ? "feedback" : "fixed"); // exclusive, fixed, feedback, predictive or a registered VdeSatDownlinkPolicy class.
+        // Operator backhaul. Delay and error are sampled for each surviving report.
+        volatile double reportDelay @unit(s) = default(0s);
+        double reportLossProbability = default(0);
+        int reportRng = default(0); // Local RNG index for loss draws only.
+        volatile double reportPowerErrorDb = default(0); // Signed dB bias or a random expression.
+        double predictionHorizon @unit(s) = default(30s); // Look ahead from each decision.
+        double predictionMarginDb = default(0); // Extra projected headroom above the floor.
         string monitoredTerrestrialRadios = default(""); // Space-separated radio paths. An empty list forces pair A.
         double minimumTerrestrialSignalPower @unit(W) = default(0W); // Operator floor at the receivers for the configured ceiling. Zero disables sharing.
         double terrestrialReportLifetime @unit(s) = default(0s); // Reports expire at this age. Zero disables sharing.
@@ -47,6 +54,18 @@ simple VdeSatMac extends SimpleModule
         xml accessControls = default(xml("<controls/>")); // XML schedule of satellite access control changes.
         double transmitPower @unit(W) = default(12.5W); // RF power requested for outgoing frames.
         @class(vdes::sat::VdeSatMac);
+        @signal[downlinkDecision](type=string); // Reason, with VdeSatDownlinkDecision details.
+        @signal[downlinkSharingPermitted](type=bool); // Each permission check, including retries.
+        @signal[terrestrialReport](type=string); // observed, lost, received or reordered, with VdeSatReport details.
+        @signal[feedbackAge](type=simtime_t); // Oldest latest observation at a decision, absent if any monitor is silent.
+        @signal[feedbackConfidence](type=double); // Smallest remaining fraction of report lifetime, zero for missing or stale reports.
+        @signal[sharedBurstDuration](type=simtime_t); // Airtime of an admitted Link 28 burst.
+        @signal[exclusiveBurstDuration](type=simtime_t); // Airtime of an admitted Link 25 burst.
+        @statistic[downlinkSharingPermitted](record=count,mean,vector);
+        @statistic[feedbackAge](unit=s; record=mean,max,vector);
+        @statistic[feedbackConfidence](record=mean,vector);
+        @statistic[sharedBurstDuration](unit=s; record=count,sum,vector);
+        @statistic[exclusiveBurstDuration](unit=s; record=count,sum,vector);
         @signal[serviceInterrupted](type=long); // Number of service requests interrupted by the satellite MAC.
         @signal[satelliteHandover](type=long); // Satellite identifier adopted when a mobile station acquires or hands over to a satellite pass.
         @signal[activeSatelliteId](type=long); // Currently active satellite identifier (0 when no satellite bulletin is active).

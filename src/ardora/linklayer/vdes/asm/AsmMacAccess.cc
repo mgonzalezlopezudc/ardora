@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/vdes/VdesCandidateSlots.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
@@ -69,14 +70,15 @@ void AsmMac::replenish(int64_t first)
 {
     if (candidates.size() + declined >= MIN_CANDIDATES)
         return;
-    std::array<std::vector<int64_t>, 6> tiers;
+    VdesCandidateSlots tiers;
     for (auto slot = first; slot < selectionEnd; slot++)
         if (!candidates.count(slot))
-            tiers[getCandidateTier(attemptChannel, slot, attemptSpan)].push_back(slot);
-    for (size_t tier = 1; tier < tiers.size() && candidates.size() + declined < MIN_CANDIDATES; tier++)
-        candidates.insert(tiers[tier].begin(), tiers[tier].end());
-    if (candidates.size() + declined < MIN_CANDIDATES)
+            tiers.add(getCandidateTier(attemptChannel, slot, attemptSpan), slot);
+    const auto additions = tiers.select(MIN_CANDIDATES - candidates.size() - declined);
+    if (additions.empty())
         candidates.clear();
+    else
+        candidates.insert(additions.begin(), additions.end());
 }
 
 int AsmMac::getCandidateTier(int channel, int64_t first, int span, bool usePeriodic, const Address *reply) const

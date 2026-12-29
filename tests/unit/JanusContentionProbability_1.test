@@ -11,6 +11,20 @@ const double expected[] = {2.0 / 3, 0.5, 1.0 / 3, 0.2, 0.2, 0.2, 0.2};
 JANUS_CHECK(contentionLimit == 8);
 for (int count = 1; count < 8; count++)
     JANUS_CHECK(janusAccessProbability(count) == expected[count - 1]);
+JanusContention policy;
+for (int count = 1; count <= 7; ++count) {
+    const auto first = policy.observe(false, 2);
+    const auto second = policy.observe(false, 2);
+    JANUS_CHECK(first == JanusContention::WAIT && second == JanusContention::DRAW);
+    JANUS_CHECK(policy.probability() == expected[count - 1]);
+    const auto busy = policy.observe(true, 2);
+    if (count == 7)
+        JANUS_CHECK(busy == JanusContention::GIVE_UP);
+    else {
+        const auto stillBusy = policy.observe(true, 2);
+        JANUS_CHECK(busy == JanusContention::WAIT && stillBusy == JanusContention::WAIT);
+    }
+}
 EV << "JANUS contention probabilities verified\n";
 
 %contains: stdout

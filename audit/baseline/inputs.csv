@@ -420,7 +420,7 @@ tests/unit/CooperativeWireCodec_1.test,356,,same,b7eed28ddad1dfd8ff9885f807d6648
 tests/unit/JanusBackgroundEstimation_1.test,357,J12 J13,same,8327df0b59cf59c045e1d6d443d397c4a22add7e7c87e51e6ebff050ca555ad2,tests/protocol/janus/JanusCheck.h
 tests/unit/JanusBaselineFormat_1.test,358,J01 J02,same,8ab08223fc0727a54767303eb3651688a55f65d78e29afd419c613d89a92fef8,tests/protocol/janus/JanusCheck.h
 tests/unit/JanusChatCoding_1.test,402,J09,same,becebc7bd1d1b641b436b709e211ad7f4385000302e70b1693ba18c764b8036b,
-tests/unit/JanusContentionProbability_1.test,359,J14,same,606fb0cb74fb1420d0d4a734d5f1d388bbe84ebe8de165f24666eecfc5888e39,tests/protocol/janus/JanusCheck.h
+tests/unit/JanusContentionProbability_1.test,359,J14,changed,6e7ec603686fc132b4e877b491d3074eec6d2d77bf90d817b65fb78e0d518f05,tests/protocol/janus/JanusCheck.h
 tests/unit/JanusIntervalResolution_1.test,,,new,948ff5f73ea2208ad3f4e8a0c9b251558ae041e6e2263c71218ee6a7e722647a,tests/protocol/janus/JanusCheck.h
 tests/unit/JanusIntervals_1.test,360,J10 J11,same,cacfd489e470ab9a0bf787eac8d1edc600ecdfa250e1ae45cafcce3c19e2cced,tests/protocol/janus/JanusCheck.h tests/protocol/janus/JanusReference.h
 tests/unit/LossyTwoRayInterference_1.test,361,,changed,504bd4af20e82e9fbebd57b6d4fab7a111703e9518b0bc2bda377a6e286508c0,tests/protocol/ProtocolCheck.h
@@ -442,6 +442,7 @@ tests/unit/UnderwaterRoutingHeader_1.test,374,,same,aab5ced22bb2d006656c15404927
 tests/unit/VbfForwarderHistory_1.test,375,,same,38d19db0e0bb4c1abc69c5058c548c4a86ee34841b256f981f05215e0a474872,
 tests/unit/VbfHop_1.test,376,,same,d6e6e5d9c8ed3491671e7edc9766fb3f48adca6cb6fc1a1752517205b0fbd0ff,
 tests/unit/VdeSatBulletinDetector_1.test,403,V64,same,4116ba1bb23d234a7df24f01600339e5508ca4695513c56d72e163a2f08ffddc,
+tests/unit/VdesCandidateSlots_1.test,,,new,d7ddaae4587283c0454f8b2ce7c7dec47715ca209902a729f6a1f8af8dc7333c,
 tests/unit/VdesSlotClock_1.test,377,,changed,ef904130cdaedca5d646f741a52bb16ed9fef9bd63f0cf5bbaee241ccc417c67,
 doc/project/evidence/model/dtn/verify_tcpcl_tls.py,S01,T03,supplement,6475fefdba4e40f6b692e595db3603ba2d489f35095c8e204218c4a2175afb14,
 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,S02,T03,supplement,6e0c02ba0a3d4a4dd9858ee724a013e63cf4bcf6f51590f5a81abbfffc7a484c,
@@ -489,6 +490,6 @@ tests/protocol/vdes/VdeTerShortTestSupport.h,,,helper,f7558ff90ababbd404d120a73c
 tests/protocol/vdes/check-adaptive-sharing.py,,,helper,eb2324395fcf29cafcaae58e7ef2eee758039b147e4a2d75bf4bc55c673c945f,
 tests/protocol/vdes/check-uncoordinated-sharing.py,,,helper,090419e3f93c2eee7dfe8eec716eb45760c32de5d91b6c4f023298dcf8b27118,
 tests/protocol/vdes/check-warning-crossing.py,,,helper,02f8efef574a2dcc51b6f165b408dc23e569d292106510589fcde26e8f98622a,
-model,,,group,43a1a5aef03e62b2bc59e6be4eccfe9251a3330f2b3c22827f4c8c1997de4887,
-support,,,group,33d9c229eac364f9dddd9827f66d9f7de05f9cd3ccaa6726d5ed7d52f891eec2,
+model,,,group,d354d815f921d4e40f05fa1a5c0ebd69855b65e6873ea46bbe3717ffc506da33,
+support,,,group,b09b1ce2f05092e19827e0c3cb411f582c19afaf80dccbc9a2237bfadec54726,
 review,,,group,b81cf429fe688bf6b77a1a36bfa63c4f10e7276bd2b8ec4f9c806c86caf048d2,

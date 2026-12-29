@@ -12,6 +12,7 @@
 #include "inet/common/packet/Packet.h"
 #include "ardora/linklayer/vdes/sat/VdeSatBulletin.h"
 #include "ardora/linklayer/vdes/sat/VdeSatDataSession.h"
+#include "ardora/linklayer/vdes/sat/VdeSatDownlinkPolicy.h"
 #include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
 #include "ardora/linklayer/vdes/ter/VdeTerLinkQuality.h"
 
@@ -120,16 +121,21 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     bool enableBulletin = true;
     bool enableSharing = false;
     bool preferSharedUplink = false;
-    bool sharedDownlinkAllowed = false;
-    bool adaptiveSharedDownlink = false;
+    std::unique_ptr<VdeSatDownlinkPolicy> downlinkPolicy;
+    const char *sharingExclusion = nullptr;
     double minimumTerrestrialSignalWatts = 0;
     simtime_t terrestrialReportLifetime;
-    struct TerrestrialReports {
-        std::optional<simtime_t> lastSuccess;
-        std::optional<simtime_t> lastVeto;
-    };
-    std::map<int, TerrestrialReports> terrestrialReports;
-    bool terrestrialReportsPermitSharing() const;
+    simtime_t predictionHorizon;
+    double predictionMarginDb = 0;
+    double reportLossProbability = 0;
+    int reportRng = 0;
+    VdeSatReportTransport reportTransport;
+    cMessage *reportTimer = nullptr;
+    std::map<int, VdeSatReportHistory> terrestrialReports;
+    void configureDownlink();
+    void observeTerrestrial(int radioId, cObject *value, cObject *details);
+    void deliverReports();
+    bool permitSharing(const VdeSatDataSession& session, const char *stage, bool reserved = false);
     std::vector<std::pair<simtime_t, simtime_t>> shoreWindows;
     bool overlapsShoreGrant(simtime_t start, simtime_t end) const;
     std::bitset<VdesSlotClock::SLOTS_PER_MINUTE> terrestrialReservations;

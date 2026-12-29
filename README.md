@@ -297,8 +297,19 @@ fall short of receiver calibration. [Observatory IX](showcases/observatoryix/REA
 uses synthetic reports to explore when two persistent witnesses justify
 an early warning. [Observatory X](showcases/observatoryx/README.md) follows
 the same reports through packet loss, constrained energy and delayed
-backhaul. The [JANUS acquisition protocol](audit/ocean/calibration/janus-field.md)
+backhaul. [Observatory XI](showcases/observatoryxi/README.md) tests
+how much a short observation history can recover when reports arrive
+out of order. See the [acoustic experiments](showcases/acousticsensitivity/README.md)
+for the effect of correlated outages and the [contact study](showcases/contactstudy/README.md)
+for delivery through a research vessel, terrestrial VDE or satellite VDE.
+The [JANUS acquisition protocol](audit/ocean/calibration/janus-field.md)
 describes the field measurements needed to validate the receiver.
+
+The [satellite sharing study](audit/coexistence/uncertainty/README.md)
+examines how delayed or missing reports affect the decision to share
+spectrum with terrestrial users.
+To compare all four studies without running the simulator,
+[build the offline reader](tests/maritime/research.md#compare-the-recorded-results-offline).
 
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to

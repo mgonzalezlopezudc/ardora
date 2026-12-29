@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/vdes/VdesCandidateSlots.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/socket/SocketTag_m.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
@@ -251,14 +252,12 @@ void VdeTerMac::processShortRac(int64_t slot)
     if (!racAttempt) {
         emit(registerSignal("racCandidateSearchStarted"), static_cast<intval_t>(earliest));
         const auto end = earliest + getRacInterval(map);
-        std::array<std::vector<int64_t>, 6> tiers;
+        VdesCandidateSlots tiers;
         for (auto possible = earliest; possible < end; possible++)
             if (board == nullptr || clock.atSlot(possible) < board->expiry)
-                tiers[getRacCandidateTier(possible, !selected->resource, map)].push_back(possible);
-        std::vector<int64_t> candidates;
-        for (size_t tier = 1; tier < tiers.size() && candidates.size() < minCandidates; tier++)
-            candidates.insert(candidates.end(), tiers[tier].begin(), tiers[tier].end());
-        const auto target = candidates.size() < minCandidates ? -1 : candidates[intuniform(0, candidates.size() - 1)];
+                tiers.add(getRacCandidateTier(possible, !selected->resource, map), possible);
+        const auto candidates = tiers.select(minCandidates);
+        const auto target = candidates.empty() ? -1 : candidates[intuniform(0, candidates.size() - 1)];
         racAttempt = RacAttempt{selected->id, identity, end, target};
     }
     if (racAttempt->selected == -1) {

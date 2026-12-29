@@ -1,0 +1,144 @@
+{
+  "design": {
+    "baseline_rows": {
+      "prompt": 640,
+      "variable": 640
+    },
+    "cases": [
+      "mixed-independent-separated-64-9000",
+      "mixed-independent-separated-64-3000",
+      "mixed-independent-separated-2-9000",
+      "mixed-independent-separated-2-3000",
+      "mixed-independent-persistent-64-9000",
+      "mixed-independent-persistent-64-3000",
+      "mixed-independent-persistent-2-9000",
+      "mixed-independent-persistent-2-3000",
+      "mixed-shared-separated-64-9000",
+      "mixed-shared-separated-64-3000",
+      "mixed-shared-separated-2-9000",
+      "mixed-shared-separated-2-3000",
+      "mixed-shared-persistent-64-9000",
+      "mixed-shared-persistent-64-3000",
+      "mixed-shared-persistent-2-9000",
+      "mixed-shared-persistent-2-3000"
+    ],
+    "channel_policies": [
+      "original",
+      "retry"
+    ],
+    "channels": [
+      "independent",
+      "temporal",
+      "spatial",
+      "sector",
+      "spatiotemporal"
+    ],
+    "policies": {
+      "combined": {
+        "deadline": true,
+        "oldest_first": true,
+        "relay_daily_uj": 12000,
+        "retry": true
+      },
+      "deadline": {
+        "deadline": true,
+        "oldest_first": false,
+        "relay_daily_uj": null,
+        "retry": false
+      },
+      "limited": {
+        "deadline": false,
+        "oldest_first": false,
+        "relay_daily_uj": 12000,
+        "retry": false
+      },
+      "limited-deadline": {
+        "deadline": true,
+        "oldest_first": false,
+        "relay_daily_uj": 12000,
+        "retry": false
+      },
+      "oldest": {
+        "deadline": false,
+        "oldest_first": true,
+        "relay_daily_uj": null,
+        "retry": false
+      },
+      "original": {
+        "deadline": false,
+        "oldest_first": false,
+        "relay_daily_uj": null,
+        "retry": false
+      },
+      "retry": {
+        "deadline": false,
+        "oldest_first": false,
+        "relay_daily_uj": null,
+        "retry": true
+      }
+    },
+    "primary": "mixed-shared-separated-2-9000"
+  },
+  "python": "3.14.4",
+  "revision": "8dcd25c63e6b54f4f7251327da13685874fae9f8",
+  "schema": 1,
+  "seeds": [
+    9001,
+    9002,
+    9003,
+    9004,
+    9005,
+    9006,
+    9007,
+    9008,
+    9009,
+    9010,
+    9011,
+    9012,
+    9013,
+    9014,
+    9015,
+    9016,
+    9017,
+    9018,
+    9019,
+    9020,
+    9021,
+    9022,
+    9023,
+    9024,
+    9025,
+    9026,
+    9027,
+    9028,
+    9029,
+    9030,
+    9031,
+    9032,
+    9033,
+    9034,
+    9035,
+    9036,
+    9037,
+    9038,
+    9039,
+    9040
+  ],
+  "sources": {
+    "audit/ocean/ix/holdout/pairs.csv": "75af00f318e1b94ba8514ec96dff0ecc606ac9d883d5f86050f3de1c9a27b639",
+    "audit/ocean/x/variable.csv": "165cb80fca916e73aa2f1fef366e1a0aa50e3c6f2eab8d8c8c6e89239735ec1d",
+    "examples/maritimegateway/scripts/observation_freshness.py": "7832654d6bd5f9f6a458bccd6a88283165770323bd6aec8809cb47136940b6cf",
+    "showcases/acousticsensitivity/channel.py": "3d4aa07f10fd84dd9352ffd4289eeb5392c1a8d5ec3b4a03d4f2f5f8eee5a9d3",
+    "showcases/observatoryix/run.py": "683ad22b2544f999d299a35c44c98c7bd745441677ca9e7b08c99720457bd4ed",
+    "showcases/observatoryviii/decisions.py": "f19185502d5eb4d2115cab67c202a3d6093535ee3282084a59d950c298b1e1ce",
+    "showcases/observatoryxi/model.py": "76a8e9fbd9825f8625a27884f930c0b4c8304c9923a9d7bcffe8a52475641fe3",
+    "showcases/observatoryxi/run.py": "e8dc2e04ba1c408e8209e9f2a31f1db6c891514e32550d23214476f5d78c2f87",
+    "tests/maritime/paired_campaign.py": "c432aaa58318f0917425e7c015b1f410fd11c84ce5d837264c7087e169b6c705"
+  },
+  "digests": {
+    "complete.json": "33afe6d0ac6b44d65ca149ec0203e2868b4cf6c7e6af119ba35b1496339d115c",
+    "events.jsonl": "331de603bbfb062cb862165cc035c4ca45d0ccb66c36fe11660d1a5bd2c871ef",
+    "contrasts.csv": "02064e48c1c32fd76f31d3550fa97bbd89781c3dcfd1d794811ea44be600b859",
+    "summary.csv": "4228986af66f027e30ca6c509431aa6a2fab0f01a9bd032949f25b919bb8045f"
+  }
+}

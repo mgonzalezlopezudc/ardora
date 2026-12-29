@@ -73,7 +73,7 @@ void VdeSatMac::submitSegment(const VdeServiceRequest& message, int socket)
         session.key = {destination, *sessionId, true};
         session.request = std::move(request);
         session.retries = getAccessSettings().getFragmentRetries();
-        session.downlinkMode = sharedDownlinkAllowed && mapForBand(true) && terrestrialReportsPermitSharing() ? 28 : downlinkMode;
+        session.downlinkMode = permitSharing(session, "submit") ? 28 : downlinkMode;
         session.fragments.resize(fragmentCount(session.request->segment.size(), session.downlinkMode));
         auto& current = dataSessions.emplace(session.key, std::move(session)).first->second;
         const auto next = nextAsc(firstSlotAtOrAfter(simTime() + downlinkLead()));
@@ -227,7 +227,7 @@ std::optional<VdeSatMac::AscJob> VdeSatMac::prepareAllocation(VdeSatDataSession&
         const auto block = dataResource(subframe, channel);
         if (!block || block->length < slots || !isDataChannelFree(session.ship(), *block, session.downlink()))
             continue;
-        if (session.downlink() && shared && (overlapsTerrestrialReservation(*block) || !terrestrialReportsPermitSharing())) {
+        if (session.downlink() && shared && !permitSharing(session, "allocate", overlapsTerrestrialReservation(*block))) {
             // Change the fragment capacity only before the first grant.
             // Later allocations must keep the original session's numbering.
             if (!session.rows.empty() || session.fragments.front().firstTransmission)
@@ -259,7 +259,7 @@ bool VdeSatMac::recheckDownlinkGrant(AscJob& job, int64_t subframe)
     if (it == dataSessions.end() || !it->second.request)
         return false;
     auto& session = it->second;
-    if (terrestrialReportsPermitSharing())
+    if (permitSharing(session, "grant"))
         return true;
     // The queued row has never been advertised. Remove it before looking
     // for an exclusive resource, keeping the selected ASC queue position.

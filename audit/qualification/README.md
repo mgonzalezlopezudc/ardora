@@ -125,7 +125,8 @@ and the six profile exclusions.
 
 The [working comparison](changes.csv) includes subsequent edits such
 as the longer JANUS chat reservation in J09. These bring the number of
-requirements citing changed inputs to 109.
+requirements citing changed inputs to 110, including the additional
+JANUS busy-slot checks for J14.
 
 The [mutation runner](../../tests/maritime/mutations.py) applies one
 change per private build, after requiring a passing control. Each

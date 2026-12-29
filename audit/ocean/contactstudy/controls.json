@@ -1,0 +1,92 @@
+{
+  "AcousticDirect": {
+    "bearer": "ter",
+    "ready_mask": 14,
+    "acoustic_s": 0.3768,
+    "queued_s": 0.6232,
+    "gateway_submissions": 0,
+    "collector_forwards": 0,
+    "receipt_s": 64.052507679433,
+    "service_s": 0.052507679433
+  },
+  "RelayTer": {
+    "bearer": "ter",
+    "ready_mask": 14,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 0,
+    "collector_forwards": 0,
+    "receipt_s": 64.052507679433,
+    "service_s": 0.052507679433
+  },
+  "RelaySat": {
+    "bearer": "sat",
+    "ready_mask": 12,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 0,
+    "collector_forwards": 0,
+    "receipt_s": 96.420669108856,
+    "service_s": 32.420669108856
+  },
+  "Collect": {
+    "bearer": "dtn",
+    "ready_mask": 8,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 1,
+    "collector_forwards": 1,
+    "receipt_s": 98.00001189,
+    "service_s": 34.00001189
+  },
+  "Miss": {
+    "bearer": "dtn",
+    "ready_mask": 8,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 1,
+    "collector_forwards": 0,
+    "receipt_s": null,
+    "service_s": null
+  },
+  "Plan": {
+    "bearer": "dtn",
+    "ready_mask": 8,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 1,
+    "collector_forwards": 1,
+    "receipt_s": 98.00001189,
+    "service_s": 34.00001189
+  },
+  "PlanMiss": {
+    "bearer": "dtn",
+    "ready_mask": 8,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 0,
+    "collector_forwards": 0,
+    "receipt_s": null,
+    "service_s": null
+  },
+  "Routine": {
+    "bearer": "dtn",
+    "ready_mask": 14,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 1,
+    "collector_forwards": 1,
+    "receipt_s": 98.00001189,
+    "service_s": 34.00001189
+  },
+  "Urgent": {
+    "bearer": "ter",
+    "ready_mask": 14,
+    "acoustic_s": 0.5536,
+    "queued_s": 0.4464,
+    "gateway_submissions": 0,
+    "collector_forwards": 0,
+    "receipt_s": 64.052507679433,
+    "service_s": 0.052507679433
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARDORA · Maritime research comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#11374e;background:#f3f8fa;font:16px/1.5 "Lato","Segoe UI",sans-serif}
+main{width:min(980px,94%);margin:24px auto}h1{font-size:20px;letter-spacing:-.3px;margin:0}
+.brand{display:flex;align-items:center;gap:14px}.brand img{width:64px}.brand small{font-size:14px;color:#496778}
+nav{display:flex;gap:14px;border-bottom:1px solid #bcd1dd;margin:20px 0 0}
+button,select{font:inherit;color:#134863;cursor:pointer}
+button{border:none;background:none;padding:10px 12px;border-bottom:4px solid transparent;font-weight:bold}
+button:first-child{padding-left:0}button[aria-pressed=true]{color:#056761;border-color:#067a73}
+button:hover{color:#00756e}button:focus-visible,select:focus-visible{outline:3px solid #ca6928;outline-offset:3px}
+article{margin:24px 0 40px}header{font-weight:bold;font-size:13px;color:#09685f;letter-spacing:1.1px;text-transform:uppercase}
+h2{font:700 clamp(25px,3vw,36px)/1.2 Georgia,serif;margin:8px 0 12px;color:#082f47}
+p{margin:10px 0}.lead{max-width:76ch;font-size:18px}
+select{background:white;border:1px solid #98b7c8;border-radius:6px;padding:7px 12px;margin-left:12px;max-width:100%}
+label{display:block;font-weight:bold;margin:22px 0 12px}
+section{padding:10px 24px 5px;background:white;border:1px solid #d5e4ec;border-radius:10px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:13px 10px}th:first-child{width:24%}thead th{font-size:15px;vertical-align:bottom}
+th small{float:right;font-weight:400;color:#536e7c}tr{border-bottom:1px solid #dfeaf0}
+td{--ink:#05776f;color:var(--ink)}td:last-child{--ink:#a94717}
+.value{float:right;width:71px;text-align:right;font-weight:bold}
+.axis{display:block;height:11px;background:#edf3f6;margin:7px 75px 6px 0;border-left:1px solid #aec5ce}
+i{display:block;height:100%;background:var(--ink);border-radius:0 3px 3px 0}
+section p{font-size:15px;color:#435f6e;margin:16px 10px}footer{color:#526a76;font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none}
+@media(max-width:780px){th small{display:block;float:none}th:first-child{width:25%}section{padding:8px 12px}}
+@media(max-width:620px){
+main{margin:14px auto}.brand img{width:50px}nav{gap:0;justify-content:space-between}
+button{padding:9px 3px;font-size:14px}.lead{font-size:16px}select{margin:4px 0 0;display:block}
+thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+table,tbody,tr,th,td{display:block}tr{padding:7px 0}th:first-child{width:auto}th,td{padding:4px}
+td{display:grid;grid-template-columns:42% 1fr 56px;gap:6px;font-size:13px;align-items:center}
+td:before{content:attr(data-label) "\A" attr(data-scale);white-space:pre-line;color:#445f70}.axis{grid-column:2;grid-row:1;margin:0}.value{width:auto;grid-column:3}
+section p{margin:12px 4px}header{font-size:11px}}
+@media print{body{background:white}nav,label{display:none}article[hidden],section[hidden],h3[hidden]{display:block}section{break-inside:avoid}article{break-before:page}article:first-of-type{break-before:auto}}
+</style>
+<main>
+<div class="brand"><img alt="" src="data:image/svg+xml;base64,LOGO"><div><h1>ARDORA &nbsp; / &nbsp; Maritime research</h1>
+<small>Four simulation studies · Synthetic conditions</small></div></div>
+<nav aria-label="Studies"></nav>
+<!-- studies -->
+</main>
+<script>
+const chapters = Array.from(document.querySelectorAll("article"));
+const nav = document.querySelector("nav");
+function choose(active) {
+  chapters.forEach((article, i) => {
+    article.hidden = i !== active;
+    nav.children[i].setAttribute("aria-pressed", i === active);
+  });
+}
+chapters.forEach((chapter, i) => {
+  const button = document.createElement("button");
+  button.textContent = chapter.dataset.name;
+  button.onclick = () => choose(i);
+  nav.append(button);
+  const panels = Array.from(chapter.querySelectorAll("section"));
+  const label = document.createElement("label");
+  label.textContent = "Scenario";
+  const select = document.createElement("select");
+  label.append(select);
+  panels[0].before(label);
+  panels.forEach((panel, j) => {
+    const title = panel.querySelector("h3");
+    select.add(new Option(title.textContent, j));
+    title.hidden = true;
+  });
+  select.onchange = () => panels.forEach((panel, j) => panel.hidden = j !== select.selectedIndex);
+  select.onchange();
+});
+choose(0);
+</script>
+</html>

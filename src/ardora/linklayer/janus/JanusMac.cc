@@ -5,7 +5,6 @@
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
-#include "ardora/linklayer/janus/JanusAccess.h"
 #include "ardora/linklayer/janus/JanusExperiment.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
@@ -298,7 +297,6 @@ void JanusMac::startOrdinaryAccess()
     }
     removeExpiredOccupancy();
     observedWindows = 0;
-    contentionCount = 1;
     lastBusyEnd.reset();
     if (adaptiveBackground)
         backgroundEstimator.reset();
@@ -359,25 +357,19 @@ void JanusMac::completeObservation()
     else if (phase == WAITING_FOR_IDLE && !accessBusy)
         enterContention();
     else if (phase == CONTENTION) {
-        if (accessBusy && !slotBusy) {
-            slotBusy = true;
-            if (++contentionCount == contentionLimit) {
-                if (singleRepeat && !singleRepeat->departure)
-                    singleRepeat.reset();
-                discardPacket(pendingPacket, CONGESTION);
-                pendingPacket = nullptr;
-                phase = IDLE;
-                acquirePacket();
-                return;
-            }
+        const auto decision = contention.observe(accessBusy, baselineChips / observationChips);
+        if (decision == JanusContention::GIVE_UP) {
+            if (singleRepeat && !singleRepeat->departure)
+                singleRepeat.reset();
+            discardPacket(pendingPacket, CONGESTION);
+            pendingPacket = nullptr;
+            phase = IDLE;
+            acquirePacket();
+            return;
         }
-        if (++observedWindows == baselineChips / observationChips) {
-            if (!slotBusy && canTransmit() && getRNG(0)->doubleRand() < janusAccessProbability(contentionCount)) {
-                transmitPendingPacket();
-                return;
-            }
-            observedWindows = 0;
-            slotBusy = false;
+        if (decision == JanusContention::DRAW && canTransmit() && getRNG(0)->doubleRand() < contention.probability()) {
+            transmitPendingPacket();
+            return;
         }
     }
     scheduleAfter(windowDuration, observationTimer);
@@ -482,8 +474,7 @@ void JanusMac::handleRepeatTimer()
 void JanusMac::enterContention()
 {
     phase = CONTENTION;
-    observedWindows = 0;
-    slotBusy = false;
+    contention = {};
 }
 
 bool JanusMac::needsWakeTones() const
@@ -595,8 +586,6 @@ void JanusMac::receiveSignal(cComponent *, simsignal_t signal, intval_t value, c
     cancelEvent(observationTimer);
     phase = INITIAL_OBSERVATION;
     observedWindows = 0;
-    contentionCount = 1;
-    slotBusy = false;
     backgroundEstimator.reset();
     if (value == IRadio::RADIO_MODE_RECEIVER)
         scheduleAfter(windowDuration, observationTimer);

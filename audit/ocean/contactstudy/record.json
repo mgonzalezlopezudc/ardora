@@ -1,0 +1,144 @@
+{
+  "design": {
+    "budgets_dj": [
+      240,
+      2160
+    ],
+    "costs_dj": {
+      "dtn": 1,
+      "sat": 5,
+      "ter": 30
+    },
+    "delays_s": {
+      "dtn": 34.00001189,
+      "sat": 32.420669108856,
+      "ter": 0.052507679433
+    },
+    "epochs": 144,
+    "interval_s": 120,
+    "policies": [
+      "ter",
+      "sat",
+      "dtn",
+      "contact",
+      "energy",
+      "hybrid"
+    ]
+  },
+  "python": "3.14.4",
+  "revision": "8dcd25c63e6b54f4f7251327da13685874fae9f8",
+  "schema": 1,
+  "seeds": [
+    13001,
+    13002,
+    13003,
+    13004,
+    13005,
+    13006,
+    13007,
+    13008,
+    13009,
+    13010,
+    13011,
+    13012,
+    13013,
+    13014,
+    13015,
+    13016,
+    13017,
+    13018,
+    13019,
+    13020,
+    13021,
+    13022,
+    13023,
+    13024,
+    13025,
+    13026,
+    13027,
+    13028,
+    13029,
+    13030,
+    13031,
+    13032,
+    13033,
+    13034,
+    13035,
+    13036,
+    13037,
+    13038,
+    13039,
+    13040,
+    13041,
+    13042,
+    13043,
+    13044,
+    13045,
+    13046,
+    13047,
+    13048
+  ],
+  "sources": {
+    "audit/ocean/contactstudy/controls.json": "5678b9125e2506dbb7c91efdd96b8cd5498bf311479f9e4ce70299e0ee84defc",
+    "showcases/acousticsensitivity/channel.py": "3d4aa07f10fd84dd9352ffd4289eeb5392c1a8d5ec3b4a03d4f2f5f8eee5a9d3",
+    "showcases/contactstudy/routes.py": "107d7efbb2ceaf404e63849c5a220b7f17278335467b4146efa450079d14f5c6",
+    "tests/maritime/paired_campaign.py": "c432aaa58318f0917425e7c015b1f410fd11c84ce5d837264c7087e169b6c705"
+  },
+  "native": {
+    "release": {
+      "binary_sha256": "0fafadec4afc823a1fe55a3ca3f2f032ce79dacee9d1e23ba33eda141c0d06b9",
+      "inet_binary_sha256": "76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b",
+      "feature_state_sha256": "f247327c05b78df014a5d218048a3f407771da7330adb4bdf81a09863045fb61",
+      "events": {
+        "AcousticDirect": 3192,
+        "RelayTer": 3207,
+        "RelaySat": 3311,
+        "Collect": 3179,
+        "Miss": 3164,
+        "Plan": 3179,
+        "PlanMiss": 3150,
+        "Routine": 3179,
+        "Urgent": 3207
+      }
+    },
+    "debug": {
+      "binary_sha256": "162007ef702f2f624cad7259d904adf5dde860f8eaf3d2563566409d24da8b2d",
+      "inet_binary_sha256": "6661c26fa84b4c234c9d05fd2220ac7faf971e6059681c93076fc6f9b830bb2e",
+      "feature_state_sha256": "f247327c05b78df014a5d218048a3f407771da7330adb4bdf81a09863045fb61",
+      "events": {
+        "AcousticDirect": 3192,
+        "RelayTer": 3207,
+        "RelaySat": 3311,
+        "Collect": 3179,
+        "Miss": 3164,
+        "Plan": 3179,
+        "PlanMiss": 3150,
+        "Routine": 3179,
+        "Urgent": 3207
+      }
+    }
+  },
+  "native_inputs": {
+    "showcases/contactstudy/native.py": "1f8ae9611a9d754456fddf5c107a644d08dd68c3b4cf0cc0d7e46690ff7bfa54",
+    "showcases/contactstudy/ContactStudy.ned": "8860377db12bc144f076833429e98d56a99f3c6fa93358b967a4668f6abade2b",
+    "showcases/contactstudy/interfaces.xml": "aef85f3dbbb7f31670f78a90bdda6ac57c86bdb02bb0da748e47fba8fd3bcdab",
+    "showcases/contactstudy/omnetpp.ini": "c49cd61934725e28f57128ccebba272faab8c17921a796aa0a5d71709bad68ec",
+    "showcases/maritimegatewayvde/adaptive/AdaptiveObservation.ned": "d9f98d09431346dac604f05e1194ae1b888074aa58f2346b78521a86758cb613",
+    "showcases/maritimegatewayvde/adaptive/energy.ini": "0073cad94724ad14f48b23c127c079d4754ae0fe2bf6b2f411d2d5879153a708",
+    "showcases/maritimegatewayvde/adaptive/interfaces.xml": "068db56da530f79c144e2b526088a3db91984652aa08e29b45e78a5bc1a442d5",
+    "showcases/maritimegatewayvde/adaptive/omnetpp.ini": "eb6783ba62ef402f0b8ff8fe688bff5a5caf2bfe91262d8c872ccf7fc5682d44",
+    "showcases/maritimegatewayvde/unified/multipath.ini": "b41776a41571c9ef2e6ec43ce32b987f2fa8c6b2ca2e7c638d8bfde65bdbd8bb",
+    "showcases/maritimegatewayvde/unified/UnifiedObservation.ned": "edac34ce412f5397bbda505809dba62a97e0f7667721ebfbccd3bc4b1354a4e5",
+    "showcases/maritimegatewayvde/unified/receipts.ini": "2fdab0386eded8a4fe96abfe93b81002f63c1aa920ce1f4404973db73aece60f",
+    "showcases/maritimegatewayvde/unified/online.ini": "34163e8290a172bb62fee9bccfa3fdd5371912e4d67615e5f62758907e9d909b",
+    "showcases/maritimegatewayvde/unified/identity.ini": "8b4ddf0b4d85588668c47d2157f7e8c0c67a1a34924b0b0da9c9837044744e94",
+    "showcases/maritimegatewayvde/unified/omnetpp.ini": "07687fb27fee0c95ee56249a46976c0b7d8d2f4ddaac1bf63b60b75cdff7a55a",
+    "showcases/contactstudy/contacts.csv": "b2537c3fe9daa6e441fd2b80d5c3573a5f1af8b9509ac7d268368025ef740ee7",
+    "showcases/contactstudy/late.csv": "ba1094b19857423ae30a4107623818e5b0bc92e93f750931076ef26f84b8471f"
+  },
+  "results": {
+    "routes.csv": "499659cc42438e95275d3dd1d7391c8d16bc3cc4e6496e4cf94689958d5164cd",
+    "controls.json": "5678b9125e2506dbb7c91efdd96b8cd5498bf311479f9e4ce70299e0ee84defc"
+  },
+  "blocks_sha256": "95c23e87a928b71be9b177974a5627cfcf3cfbcc7eb14dd1ec26ed23fb51fe7f"
+}

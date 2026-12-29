@@ -167,7 +167,7 @@ simtime_t VdeSatMac::processData()
                     // After a shared grant, a veto rules out another row of the
                     // same session. Report it now instead of waiting for an ACK
                     // timeout on a retry we cannot allocate.
-                    if (row.mode == 28 && !allConfirmed(session) && !terrestrialReportsPermitSharing()) {
+                    if (row.mode == 28 && !allConfirmed(session) && !permitSharing(session, "retry")) {
                         finishData(session, VDE_INTERRUPTED);
                         continue;
                     }
@@ -313,7 +313,7 @@ void VdeSatMac::transmitDataPosition(VdeSatDataSession& session, VdeSatDataSessi
     if (canSend && fragment != session.fragments.end()) {
         // Feedback can change after the grant. Changing Link ID now would
         // invalidate the receiver's fragment numbering and advertised band.
-        if (satellite && row.mode == 28 && !terrestrialReportsPermitSharing()) {
+        if (satellite && row.mode == 28 && !permitSharing(session, "burst")) {
             finishData(session, VDE_INTERRUPTED);
             return;
         }

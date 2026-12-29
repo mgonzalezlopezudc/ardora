@@ -1,0 +1,25 @@
+%description:
+Preserve whole-tier selection and chronological order inside a tier for random access.
+
+%includes:
+#include "ardora/linklayer/vdes/VdesCandidateSlots.h"
+
+%activity:
+inet::vdes::VdesCandidateSlots slots;
+slots.add(0, 0);
+slots.add(3, 1);
+slots.add(1, 2);
+slots.add(2, 3);
+slots.add(2, 4);
+slots.add(5, 5);
+slots.add(1, 6);
+if (slots.select(1) != std::vector<int64_t>{2, 6} || slots.select(2) != slots.select(1))
+    throw cRuntimeError("A shore reply must draw from the entire best tier");
+if (slots.select(3) != std::vector<int64_t>{2, 6, 3, 4})
+    throw cRuntimeError("The closing tier must include all tied candidates");
+if (slots.select(6) != std::vector<int64_t>{2, 6, 3, 4, 1, 5} || !slots.select(7).empty())
+    throw cRuntimeError("An excluded slot must not satisfy the quota");
+EV << "VDES candidate selection verified\n";
+
+%contains: stdout
+VDES candidate selection verified

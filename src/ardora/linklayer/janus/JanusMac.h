@@ -8,6 +8,7 @@
 
 #include "inet/common/SimpleModule.h"
 #include "inet/common/Simsignals_m.h"
+#include "ardora/linklayer/janus/JanusAccess.h"
 #include "ardora/linklayer/janus/JanusBackgroundEstimator.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -68,8 +69,7 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     Packet *pendingPacket = nullptr;
     Phase phase = IDLE;
     int observedWindows = 0;
-    int contentionCount = 1;
-    bool slotBusy = false;
+    JanusContention contention;
     std::optional<simtime_t> lastBusyEnd;
     std::vector<JanusOccupiedInterval> occupiedIntervals;
     simtime_t windowDuration;

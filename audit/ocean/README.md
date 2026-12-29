@@ -20,6 +20,14 @@ For phases 26–30 see the [annual scarcity and detection study](vi/README.md).
 improve on fixed warning rules, following the [VIII storm and annual
 comparisons](viii/README.md). [Observatory X](x/README.md) compares
 those decisions with warnings issued as individual packets arrive.
+[Observatory XI](xi/README.md) asks how many warnings can be recovered
+from the same receipts by keeping earlier observations.
+
+The [acoustic sensitivity study](acousticsensitivity/README.md)
+compares independent errors with shared outages and checks the JANUS
+receiver against controlled inputs. The [contact study](contactstudy/README.md)
+follows one reading from the seabed through a buoy to shore, then asks
+when a research vessel can replace a radio transmission.
 
 Read the [Askö field comparison](calibration/README.md) for measured
 delivery and held-out prediction errors. The [JANUS v4 acquisition

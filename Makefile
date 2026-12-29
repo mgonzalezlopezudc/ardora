@@ -57,6 +57,10 @@ publish-docs:
 check-archive:
 	python3 _scripts/check-reference-archive
 
+.PHONY: check-feedback
+check-feedback:
+	MODE=$(MODE) tests/run-test showcases/vdes/feedback/FeedbackPolicy.test showcases/vdes/feedback/Feedback.test
+
 .PHONY: check-project check-models check-manual check-standards check-showcases benchmark-scripts
 check-standards: check-project
 	python3 doc/project/enforcement/check_standards.py
@@ -69,6 +73,7 @@ check-project:
 	python3 doc/project/enforcement/fixtures.py
 	python3 -m unittest discover -s tests/validation
 	python3 -m unittest discover -s tests/maritime -p test_native_runner.py
+	python3 -m unittest discover -s tests/maritime -p test_paired_campaign.py
 
 check-models:
 	python3 doc/project/enforcement/models.py "$(INET_ROOT)"
@@ -83,6 +88,10 @@ check-showcases:
 	python3 -m unittest discover -s audit/ocean/calibration
 	python3 -m unittest discover -s showcases/observatoryix
 	python3 -m unittest discover -s showcases/observatoryx
+	python3 -m unittest discover -s showcases/observatoryxi
+	python3 -m unittest discover -s showcases/acousticsensitivity
+	python3 -m unittest discover -s showcases/contactstudy
+	python3 -m unittest discover -s showcases/vdes/feedback
 	python3 -m unittest discover -s examples/vdes -p test_offloading.py
 	python3 showcases/nightwatch/replay.py --offline --check
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/ais/analysis

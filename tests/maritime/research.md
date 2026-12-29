@@ -232,3 +232,97 @@ python3 tests/maritime/research.py smoke "$work/scheduled" \
     --match '^showcases/scheduledobservation/omnetpp.ini:NoRelay$' --full --timeout 30
 python3 tests/maritime/maritime.py missions --mode release --output "$work/missions"
 ```
+
+## Resume a paired study
+
+A policy that retries a packet consumes another random draw. If the
+next sensor uses the same stream, the extra draw can change its channel
+even though the experiment was meant to change only the retry rule.
+The [paired runner](paired_campaign.py) addresses this by indexing a
+draw with the seed and identifiers of the physical opportunity. For
+example, `uniform(seed, "decode", source, sequence, hop)` gives two
+routes the same first-hop draw. It does not force the same outcome if
+one route changes the distance. Use a separate key for a new attempt
+only when the model allows the channel to change.
+
+Use the existing [INI runner](campaign.py) to enumerate native
+configurations. Use `paired_campaign.campaign` when a study can return
+one complete JSON object containing all policies for a deployment.
+The [contact study](../../showcases/contactstudy/routes.py) supplies a
+small example and [Observatory XI](../../showcases/observatoryxi/run.py)
+also checks every reference deployment against archived receipt histories.
+
+1. Choose distinct integer seeds, an outcome denominator, a fixed
+   replication count and a reference policy before running the comparison.
+   Record the workload, horizon, controls and configuration in the design.
+2. List every input the callback reads, including imported study modules
+   and measured controls. For native runs retain library identities,
+   configurations, completion records and effective run metadata as well.
+   Use string keys in JSON records.
+3. Give each campaign an empty directory and one writer. The callback
+   must verify its own arm membership and event accounting. The runner
+   checks the design and input file identities before saving each block
+   and verifies the source digests again before marking completion.
+4. After interruption, rerun the same command in the same directory.
+   Each saved block binds its seed, result and campaign digest. A missing
+   block in a completed campaign or a changed input is an error. Start a
+   fresh directory after changing the design, revision or input hashes.
+   Keep the old run for diagnosis.
+5. Compute one difference per paired deployment. The fixed-sample
+   `paired_interval` reports the mean and pointwise 95% percentile limits
+   from 2,000 resamples of these differences. A degenerate interval on
+   identical observations describes the sample only. For sequential
+   stopping use the separate precision procedure above.
+
+These records detect accidental changes to declared inputs. They cannot
+discover undeclared dependencies or establish that a synthetic channel
+represents a deployed system.
+
+## Find the decision behind a missing observation
+
+Begin at the earliest point where the two policies diverge. A common
+seed and a different delivery count alone tell you little about which
+layer changed the outcome.
+
+| Question | Decision owner | Observable evidence |
+|---|---|---|
+| Did the satellite hear about a weak link in time? | [Report transport and policy](../../src/ardora/linklayer/vdes/sat/VdeSatDownlinkPolicy.h) | Compare the observation timestamp with delivery, loss or reordering in `terrestrialReport`. At each `downlinkDecision`, retain the request, stage, blocking radio and reason. |
+| Did the MAC have a choice of slots? | [VDES candidate selection](../../src/ardora/linklayer/vdes/VdesCandidateSlots.h) | Count the slots in each eligible tier. Compare the full closing tier with the draw in [ASM](../../src/ardora/linklayer/vdes/asm/AsmMacAccess.cc) or [terrestrial VDE](../../src/ardora/linklayer/vdes/ter/VdeTerShortAccess.cc). |
+| Did a busy interval defer JANUS twice? | [JANUS contention](../../src/ardora/linklayer/janus/JanusAccess.h) | Correlate `channelPower`, `energyBusy` and `accessBusy` over one slot. Only the first busy window advances the count. The MAC draws only after a clear slot when the radio can transmit. |
+| Did the gateway discard a packet or delay it? | [Observatory XI gateway](../../showcases/observatoryxi/model.py) | Join each site, frame and attempt to admission, rejection, forwarding and receipt. Sum energy once per charged operation. Trace the witnesses of the resulting warning. |
+| Did the last contact deliver the record? | [Native contact study](../../showcases/contactstudy/native.py) | Compare both sink captures by source, sequence and serialized bytes. Join the gateway handoff once, then check the collector's submission and the shore receipt independently. |
+
+A satellite policy receives a read-only view of observations that have
+arrived by decision time. Its recommendation still passes through the MAC's
+band and session constraints. An expired report can move a tentative
+allocation to the exclusive band, but an advertised shared allocation
+cannot change fragment numbering in place. To test a different forecast,
+register a policy as in [FeedbackPolicy.test](../../showcases/vdes/feedback/FeedbackPolicy.test)
+and keep the same access streams. Use `make check-feedback MODE=release`
+after building to run the policy control and the complete native matrix.
+
+The slot selector and the JANUS contention state have smaller roles.
+The VDES coordinator decides whether other services block a slot.
+The selector then includes every slot in the last qualifying tier,
+so an equally ranked slot does not lose its chance merely because
+it occurs later. The MAC retains the random stream and the transmit
+timer. In JANUS, successive calls to `observe` have no access to the
+radio or random stream. This lets the [unit control](../unit/JanusContentionProbability_1.test)
+exercise the last allowable draw and the first abandoned attempt
+without changing how channel power is measured.
+
+## Compare the recorded results offline
+
+Run `python3 tests/maritime/comparison.py "$work/research.html"` to
+build a self-contained reader from the saved results. Open it locally,
+choose a study and change the scenario. The scales stay fixed within
+each study. The reader needs neither a simulator nor a network connection.
+Print the page to compare all settings together.
+
+The four tables use different denominators. Spectrum compares the
+share of terrestrial messages lost with charged satellite delay.
+Warnings counts detections and unmatched alarms across 1,200 patches.
+Acoustics counts individual failures and complete four-sensor outages.
+Routes reports mean counts per deployment, with urgent readings
+included in the total. See each linked study in the
+[research overview](../../README.md) for replication units and limitations.

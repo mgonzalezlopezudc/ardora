@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/vdes/VdesCandidateSlots.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMessageSerializer.h"
 #include "ardora/linklayer/vdes/asm/AsmMitdmaMessageSerializer.h"
@@ -253,13 +254,11 @@ bool AsmMac::planMitdma(ActiveChain& chain)
 
 std::optional<int64_t> AsmMac::chooseMitdmaStart(int channel, int64_t first, int64_t last, int span)
 {
-    std::array<std::vector<int64_t>, 6> tiers;
+    VdesCandidateSlots tiers;
     for (auto slot = first; slot <= last; slot++)
-        tiers[getCandidateTier(channel, slot, span)].push_back(slot);
-    std::vector<int64_t> eligible;
-    for (size_t tier = 1; tier < tiers.size() && eligible.size() < MIN_CANDIDATES; tier++)
-        eligible.insert(eligible.end(), tiers[tier].begin(), tiers[tier].end());
-    if (eligible.size() < MIN_CANDIDATES)
+        tiers.add(getCandidateTier(channel, slot, span), slot);
+    const auto eligible = tiers.select(MIN_CANDIDATES);
+    if (eligible.empty())
         return std::nullopt;
     return eligible[intuniform(0, eligible.size() - 1)];
 }

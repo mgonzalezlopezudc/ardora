@@ -8,9 +8,10 @@ Before comparing timings, check that the runs used the same workload and
 comparable compiler caches. Start by identifying which fixtures ran.
 
 * **Full regression** runs every fixture in debug and release. [GitHub Actions](../../.github/workflows/verification.yml) selects it for changes to model code, scenarios, native tests, build inputs or CI scripts on pull requests and pushes to main. It also runs on Mondays at 03:37 UTC and on manual dispatch with `native=true`.
-* **Focused checks** run six selected fixtures for changes outside those paths, such as a manual chapter. A manual dispatch with `native=false` also selects these six.
+* **Focused checks** run six selected fixtures for other changes, such as a project guide. A manual dispatch with `native=false` also selects these six.
+* **Manual sources only** applies when a pull request or push changes only files under `doc/src/`, `doc/_static/` or `doc/_templates/`. These directories are absent from the simulation checkout. The documentation and Python jobs still run. There are no simulation results, receiver comparisons or performance report for this selection. Dispatch the workflow manually to obtain them.
 
-Both selections check the project, manual, model sources, analysis scripts and receiver references. The [selection script](../../_scripts/ci-native-selection) compares the tested tree with the pull request base or the branch tip before a push. It selects full regression if that commit is unavailable in the shallow checkout. Shared radios, helpers and imported networks can affect several suites, so model changes run the complete selection.
+Both native selections check the project, manual, model sources, analysis scripts and receiver references. The [selection script](../../_scripts/ci-native-selection) compares the tested tree with the pull request base or the branch tip before a push. It selects full regression if that commit is unavailable in the shallow checkout. Shared radios, helpers and imported networks can affect several suites, so model changes run the complete selection.
 
 ## Reproduce the checks
 
@@ -84,7 +85,7 @@ The family tables show median and nearest-rank 90th percentile fixture times. A 
 
 The setup table measures the interval from starting the two framework checkouts and Ubuntu installation to completing the concurrent restores and installation. A partial package hit means the runner fetched missing archives. A fallback means it also had to refresh package lists. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.
 
-To include queueing and setup, run `_scripts/ci-turnaround RUN_ID [RUN_ID ...]` with the GitHub CLI. Compare successful first attempts of the same selection and cache state. Setup and restore times can overlap. Use `total` for elapsed time including the performance report and `runner_seconds` for the sum of all job durations.
+For workflows that ran simulations, measure queueing and setup with `_scripts/ci-turnaround RUN_ID [RUN_ID ...]` with the GitHub CLI. Compare successful first attempts of the same selection and cache state. Setup and restore times can overlap. Use `total` for elapsed time including the performance report and `runner_seconds` for the sum of all job durations.
 
 ## Build and cache choices
 

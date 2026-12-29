@@ -112,7 +112,7 @@ classifies pushes to `main` and pull requests.
 
 | Selection | Faults per mode |
 |---|---:|
-| Focused run, including documentation-only changes with a known base | 0 |
+| Focused run or manual sources only (simulation skipped for the latter) | 0 |
 | Full native run on a push or pull request, or a manual run with `native` selected | 5 |
 | Monday schedule at 03:37 UTC | 39 |
 

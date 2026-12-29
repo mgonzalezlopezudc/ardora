@@ -34,21 +34,48 @@ class LtpAgeProbe : public cSimpleModule
             scheduleAt(replay && simTime() == 1 ? 6 : 9, msg);
             return;
         }
-        delete msg;
         auto sink = check_and_cast<BundleProtocolAgent *>(getModuleByPath("LtpContact.sink.app[0].agent"));
+        const BundleIdentity expected{"ipn:4.0", 0, 0};
+        const auto expiry = SimTime(13101, SIMTIME_MS);
+        if (simTime() > 9) {
+            // Read the stored expiry before any getForwardingRecords() call,
+            // which can itself purge stale entries and conceal a missing timer.
+            const auto deadline = sink->getForwardingExpiry(expected);
+            if (simTime() < expiry) {
+                PROTOCOL_CHECK(deadline == expiry);
+                msg->setSchedulingPriority(2); // Follow the agent's priority-1 expiry timer.
+                scheduleAt(expiry, msg);
+            }
+            else {
+                delete msg;
+                PROTOCOL_CHECK(simTime() == expiry && !deadline);
+                PROTOCOL_CHECK(sink->getForwardingRecords().empty());
+                EV << "Checked LTP expiry" << endl;
+            }
+            return;
+        }
         const auto& records = sink->getForwardingRecords();
         if (replay) {
+            delete msg;
             PROTOCOL_CHECK(records.empty());
+            auto sender = check_and_cast<BundleProtocolAgent *>(getModuleByPath("LtpContact.sensor.app[0].agent"));
+            const auto& retained = sender->getForwardingRecords();
+            PROTOCOL_CHECK(retained.size() == 1 && retained.count(expected) == 1);
+            const auto& replacement = retained.at(expected);
+            PROTOCOL_CHECK(replacement.admissionTime == SimTime(6));
+            PROTOCOL_CHECK(replacement.ageBlock && replacement.ageBlock->valueMs == 0);
             EV << "Replacement stayed at the sender" << endl;
             return;
         }
-        PROTOCOL_CHECK(records.size() == 1);
-        const auto& [id, record] = *records.begin();
+        PROTOCOL_CHECK(records.size() == 1 && records.count(expected) == 1);
+        const auto& record = records.at(expected);
+        PROTOCOL_CHECK(record.destination == "ipn:3.1" && !record.originatedHere);
         const int sent = par("sent").intValue();
         PROTOCOL_CHECK(record.admissionTime == SimTime(sent) + SimTime(100984, SIMTIME_US));
         PROTOCOL_CHECK(record.ageBlock && record.ageBlock->valueMs == (sent - 1) * 1000);
         // BP expiry is exclusive after the last live millisecond.
-        PROTOCOL_CHECK(sink->getForwardingExpiry(id) == SimTime(13101, SIMTIME_MS));
+        PROTOCOL_CHECK(sink->getForwardingExpiry(expected) == expiry);
+        scheduleAt(expiry - SimTime(1, SIMTIME_NS), msg);
         EV << "Checked LTP age at send time " << sent << endl;
     }
 };
@@ -124,7 +151,7 @@ network LtpContact
 [General]
 network = LtpContact
 simtime-resolution = ns
-sim-time-limit = 10s
+sim-time-limit = 14s
 seed-set = 1
 cmdenv-stop-batch-on-error = false
 output-scalar-file = "case-${runnumber}.sca"
@@ -134,7 +161,7 @@ output-scalar-file = "case-${runnumber}.sca"
 *.sink.app[0].sender = false
 **.app[0].scenario = ${case=0,1,2,3,4,5,6}
 # In case 1 a different bundle arrives while the original offer waits.
-**.producer.startTime = ${case} == 1 ? 4s : ${case} >= 3 && ${case} <= 5 ? 1s : 11s
+**.producer.startTime = ${case} == 1 ? 4s : ${case} >= 3 && ${case} <= 5 ? 1s : 15s
 *.sensor.app[0].ltp.startTime = ${case} == 2 ? 8s : 3s
 **.ltp.gapStart = 2s
 **.ltp.gapEnd = ${case} == 1 || ${case} == 3 || ${case} == 6 ? 8s : 2s
@@ -148,7 +175,7 @@ output-scalar-file = "case-${runnumber}.sca"
 %extraargs: -r 0..6
 %exitcode: 1
 %contains-regex: stdout
-Checked LTP age at send time 3.*Checked LTP age at send time 8.*Checked LTP age at send time 8.*Replacement stayed at the sender.*Run statistics: total 7, successful 5, errors 2
+Checked LTP age at send time 3.*Checked LTP expiry.*Checked LTP age at send time 8.*Checked LTP expiry.*Checked LTP age at send time 8.*Checked LTP expiry.*Replacement stayed at the sender.*Run statistics: total 7, successful 5, errors 2
 %contains-regex: stderr
 Queue export requires unsent locally originated whole bundles.*at t=3\.05s.*Queue export requires unsent locally originated whole bundles.*at t=5s
 %contains: case-1.sca
@@ -161,6 +188,24 @@ scalar LtpContact.sensor.app[0].ltp ltpAttempts 0
 scalar LtpContact.sensor.app[0].agent accepted 2
 %contains: case-6.sca
 scalar LtpContact.sensor.app[0].ltp ltpAttempts 0
-%postrun-command: head -n 1 queue-3.dat > header && test ! -e queue-4.dat && test ! -e queue-5.dat
-%contains: header
-INET-BP7-1 dtn://sensor/ 1000 1000000 0 5000000000 1
+%postrun-command: python3 check-queue.py
+
+%file: check-queue.py
+from pathlib import Path
+
+# At 5 s the queue holds one 59-byte bundle admitted at 1 s. The primary
+# block addresses dtn://sink/app from dtn://sensor/ with creation (2000, 0)
+# and a 40000 ms lifetime. Both CRC-32C values include a zeroed CRC field.
+header = b"INET-BP7-1 dtn://sensor/ 1000 1000000 0 5000000000 1\n1000000000 59\n"
+wire = bytes.fromhex("""
+    9f 89 07 04 02 82 01 6a 2f 2f 73 69 6e 6b 2f 61 70 70
+    82 01 69 2f 2f 73 65 6e 73 6f 72 2f 82 01 00 82 19 07 d0 00
+    19 9c 40 44 01 30 cb ce
+    86 01 01 00 02 41 aa 44 6c 83 1d 64 ff
+""")
+actual = Path("queue-3.dat").read_bytes()
+if actual != header + wire:
+    raise SystemExit(f"Unexpected waiting bundle export {actual!r}")
+for case in (4, 5):
+    if Path(f"queue-{case}.dat").exists():
+        raise SystemExit(f"Case {case} exported a submitted bundle")

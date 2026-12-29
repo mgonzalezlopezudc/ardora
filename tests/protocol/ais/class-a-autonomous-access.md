@@ -33,8 +33,11 @@ zero, the spacing is 375 slots and the margin is 37. The test checks each
 radio start against the original schedule through the last complete window.
 
 The keep bit in each entry report reserves that slot again one minute
-later. A positive Message 1 timeout counts down at each recurrence. At
-zero, the offset points to a new slot in the next selection interval.
+later. A positive Message 1 timeout counts down at each recurrence.
+At 6, 4 or 2, the report must give the slot number within the current
+minute (M.1371-6 Table 19). The observer derives that number from the
+radio start time, counting slots from 0 to 2,249. When the timeout
+reaches zero, the offset points to a new slot in the next selection interval.
 The test allows a displaced reservation only if a later Message 20
 received by the vessel reserved that slot on that channel. It also checks
 that the nine scheduled voyage reports still leave the radio.

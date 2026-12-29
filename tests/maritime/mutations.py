@@ -47,6 +47,11 @@ AIS_RESTART = "protocol/ais/M13716AisBinary8Restart"
 TER_RESTART = "protocol/vdes/VdeTerRepeatedRestart"
 TER_MAC = "linklayer/vdes/ter/VdeTerMac.cc"
 EXTENDED_FAULTS = [
+    ("turn-sampling", "linklayer/ais/AisMacReports.cc", "const auto duration = (end - start).dbl();",
+     "const auto duration = it->first >= windowStart ? 1.0 : 0.0;",
+     "protocol/ais/M13716AisClassACourseChange", "Expected one final supplemental report during turn recovery"),
+    ("hop-limit-255", "applications/dtn/BundleEncoding.cc", "limit < 1 || limit > 255", "limit < 1 || limit >= 255",
+     "protocol/dtn/BundleFormat", "Scenario 44 role"),
     ("optical-extinction", "physicallayer/wireless/optical/OpticalPathLoss.cc",
      "std::exp(-extinctionCoefficient * distance)", "std::exp(-extinctionCoefficient)",
      "unit/OpticalPathLoss_1", "std::abs(actual - expected) <= std::abs(expected) * 1e-8"),
@@ -114,7 +119,7 @@ EXTENDED_FAULTS = [
     ("miscredited-receipt", MULTI_BEARER, "ignoredReceipts++;",
      "for (auto& entry : attempts) if (entry.second.wire) { updateEstimate(entry.second, true); return; }\n"
      "    ignoredReceipts++;", OUTAGES, "seed 7 handoffs expected"),
-    ("ais-allowance", AIS_MAC, "allowanceUsed + span <= 20", "allowanceUsed + span <= 19",
+    ("ais-allowance", "linklayer/ais/AisMacApplications.cc", "allowanceUsed + span <= 20", "allowanceUsed + span <= 19",
      FLEET_LOAD, "transmitted == 20"),
     ("vde-limit", SHORT_ACCESS, "used < static_cast<unsigned>(getShortDataLimit(map))",
      "used <= static_cast<unsigned>(getShortDataLimit(map))", FLEET_LOAD, "used.second"),
@@ -160,8 +165,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["debug", "release"], required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--extended", action="store_true",
-                        help="also check optical gain, deadlines, AIS visibility, fleet reception, gateway recovery and MAC restarts")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--fault", action="append", choices=[row[0] for row in FAULTS + EXTENDED_FAULTS],
+                           help="run a named fault and its control, repeat to select several")
+    selection.add_argument("--extended", action="store_true",
+                           help="also check optical gain, deadlines, AIS visibility, fleet reception, gateway recovery and MAC restarts")
     args = parser.parse_args()
     if os.environ.get("ARDORA_ROOT") != str(ROOT):
         parser.error("Source this checkout's setenv first")
@@ -195,6 +203,8 @@ def main():
                                check=True, stdout=stream, stderr=subprocess.STDOUT)
 
         faults = FAULTS + EXTENDED_FAULTS if args.extended else FAULTS
+        if args.fault:
+            faults = [row for row in FAULTS + EXTENDED_FAULTS if row[0] in args.fault]
         build("control")
         for fixture in dict.fromkeys(row[4] for row in faults):
             run(tree, mode, fixture, output / f"{Path(fixture).name}.log")

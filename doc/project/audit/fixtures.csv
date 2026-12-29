@@ -146,13 +146,13 @@ tests/protocol/acoustic/TLohi.test,0,7,exception+stdout
 tests/protocol/acoustic/TLohiPilotContenderCount.test,0,4,exception+stdout
 tests/protocol/acousticfama/SlottedFama.test,0,34,exception+stdout
 tests/protocol/acousticfama/SlottedFamaRetry.test,0,35,exception+stdout
-tests/protocol/ais/AisBroadcastCommitment.test,0,10,exception+stdout
+tests/protocol/ais/AisBroadcastCommitment.test,0,15,exception+stdout
 tests/protocol/ais/AisDecodedBandFallback.test,0,5,exception+postrun+stdout
 tests/protocol/ais/AisFleetContention.test,0,17,exception+stdout
 tests/protocol/ais/AisHarbourWeatherAge.test,0,3,exception+stdout
 tests/protocol/ais/AisNmeaEncoding.test,0,11,exception+stdout
 tests/protocol/ais/AisNmeaObservation.test,0,5,exception+postrun+stdout
-tests/protocol/ais/AisServiceFrames.test,0,19,exception+stdout
+tests/protocol/ais/AisServiceFrames.test,0,26,exception+stdout
 tests/protocol/ais/M13716AisAddressedPayloads.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisAddressedService.test,0,30,exception+stdout
 tests/protocol/ais/M13716AisAddressedShoreChannel.test,0,4,exception+stdout
@@ -171,7 +171,8 @@ tests/protocol/ais/M13716AisBinary8Restart.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,9,exception+stdout
-tests/protocol/ais/M13716AisClassACourseChange.test,0,32,exception+stdout
+tests/protocol/ais/M13716AisClassACourseChange.test,0,35,exception+stdout
+tests/protocol/ais/M13716AisClassACourseRecovery.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisClassAEntry.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassAReporting.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,13,exception+stdout
@@ -234,7 +235,7 @@ tests/protocol/dtn/BundleContacts.test,0,30,exception+file+stdout
 tests/protocol/dtn/BundleDeliveryReport.test,0,19,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,20,exception+file+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,15,exception+file+stdout
-tests/protocol/dtn/BundleLtpContact.test,0,5,exception+file+diagnostic+postrun+stdout
+tests/protocol/dtn/BundleLtpContact.test,0,12,exception+file+diagnostic+postrun+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleNoTimelyContactReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+file+stdout
@@ -259,7 +260,7 @@ tests/protocol/dtn/Tcpclv4Stream.test,0,8,exception+stdout
 tests/protocol/janus/JanusAdaptiveAccess.test,0,41,exception+stdout
 tests/protocol/janus/JanusBaselineFormat.test,0,17,exception+stdout
 tests/protocol/janus/JanusChatCargo.test,0,11,exception+diagnostic+stdout
-tests/protocol/janus/JanusEnvironmentalRequest.test,0,13,exception+stdout
+tests/protocol/janus/JanusEnvironmentalRequest.test,0,15,exception+stdout
 tests/protocol/janus/JanusIdleAccess.test,0,136,exception+stdout
 tests/protocol/janus/JanusImportedChannel.test,0,13,exception+stdout
 tests/protocol/janus/JanusInterruptedWake.test,0,7,exception+diagnostic+stdout
@@ -313,7 +314,7 @@ tests/protocol/vdes/M20922AsmAddressedDelivery.test,0,0,stdout
 tests/protocol/vdes/M20922AsmBroadcastDelivery.test,0,0,stdout
 tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,0,0,stdout
 tests/protocol/vdes/M20922AsmChannelSelection.test,0,0,stdout
-tests/protocol/vdes/M20922AsmDesignatedAccess.test,0,0,stdout
+tests/protocol/vdes/M20922AsmDesignatedAccess.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922AsmFatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmFrameEncoding.test,0,14,exception+stdout
 tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0,0,stdout

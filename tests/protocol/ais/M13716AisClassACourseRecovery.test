@@ -1,0 +1,119 @@
+%description:
+A Class A ship must stay below the five-degree threshold for more than
+20 seconds before resuming its ordinary reporting interval.
+
+%extraargs: -r 0..3
+
+%includes:
+#include "ardora/applications/ais/AisReporting.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::ais;
+
+%module: ExactMotion
+class ExactMotion : public AisReporting, public cListener
+{
+    mutable bool sampled = false;
+    bool sawTurn = false;
+    int regular = 0;
+    int supplemental = 0;
+
+    void initialize(int stage) override
+    {
+        AisReporting::initialize(stage);
+        if (stage == INITSTAGE_LOCAL)
+            getModuleByPath("^.ship.radio.transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    Motion getMotion() const override
+    {
+        // At 196 s the preceding 30 s contain only northward headings.
+        // Supply the exact difference without rounding a geographic track.
+        double heading = simTime() < SimTime(165) ? 350 : 0;
+        if (simTime() == SimTime(196)) {
+            sampled = true;
+            heading = par("pulse").doubleValue();
+        }
+        return {2700000, 31200000, 10, 0, heading};
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto time = tx->getStartTime();
+        if (time < SimTime(165))
+            return;
+        const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+        if (!report || report->getMmsi() != 244001001 || report->getSpeedOverGround() != 100)
+            throw cRuntimeError("Unexpected Class A transmission at %s", time.str().c_str());
+        const auto id = report->getMessageId();
+        if (id == 3 && time <= SimTime(169))
+            sawTurn = true;
+        // Seed 0 places regular reports near 200 and 210 s. Count only
+        // supplemental reports inside this complete regular cycle.
+        if (time >= SimTime(198) && time < SimTime(212)) {
+            if (id == 1)
+                ++regular;
+            else if (id == 3 && regular == 1)
+                ++supplemental;
+            else
+                throw cRuntimeError("Unexpected Message %u at %s", unsigned(id), time.str().c_str());
+        }
+    }
+
+    void finish() override
+    {
+        // M.1371-6 A2-4.3.1.2. The mean crosses 5 degrees at 180 s.
+        // A sample of exactly 5 degrees interrupts the below-threshold
+        // period just as a larger one does, extending the turn past 216 s.
+        const double pulse = par("pulse").doubleValue();
+        const int expected = pulse >= 5 ? 2 : 0;
+        if (!sampled || !sawTurn || regular != 2 || supplemental != expected)
+            throw cRuntimeError("Heading %g degrees, sampled %d, saw turn %d, regular %d, supplemental %d (expected %d)",
+                pulse, sampled, sawTurn, regular, supplemental, expected);
+        AisReporting::finish();
+    }
+};
+
+Define_Module(ExactMotion);
+
+%file: test.ned
+import ardora.applications.ais.AisReporting;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+simple ExactMotion extends AisReporting
+{
+    parameters:
+        @class(ExactMotion);
+        double pulse;
+}
+network CourseRecoveryNetwork
+{
+    submodules:
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; mac.reportingModule = "^.^.motion"; }
+        motion: ExactMotion {
+            mmsi = 244001001;
+            navigationStatus = 0;
+            mobilityModule = "^.ship.mobility";
+            geographicCoordinateSystemModule = "^.geographicCoordinateSystem";
+        }
+    connections allowunconnected:
+}
+%inifile: omnetpp.ini
+[General]
+network = CourseRecoveryNetwork
+sim-time-limit = 215s
+seed-set = 0
+cmdenv-event-banners = false
+cmdenv-stop-batch-on-error = false
+*.motion.pulse = ${pulse=0,4.99,5,5.01}
+*.ship.mobility.initFromDisplayString = false
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 0m
+*.ship.mobility.initialZ = 0m
+
+%contains: stdout
+Run statistics: total 4, successful 4

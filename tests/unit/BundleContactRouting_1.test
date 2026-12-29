@@ -104,7 +104,12 @@ REQUIRE(independent && independent->firstContactId == "ad" && independent->onwar
 REQUIRE(independent->arrival == SimTime(6));
 REQUIRE(!search(1, {"cd", "ad"}, "dtn://b/"));
 const auto restored = search(0, {}, "");
-REQUIRE(restored && restored->onwardContacts == original->onwardContacts);
+// Restoring the plan at the original decision time must recover all three
+// one-second hops, including the first transmission interval.
+REQUIRE(restored && restored->firstContactId == "ab");
+REQUIRE(restored->start == SimTime(0) && restored->finish == SimTime(1));
+REQUIRE(restored->arrival == SimTime(3));
+REQUIRE(restored->onwardContacts == std::vector<std::string>({"bc", "cd"}));
 
 REQUIRE(Routing::nodeForEndpoint("ipn:23.1") == "ipn:23.0");
 REQUIRE(Routing::nodeForEndpoint("ipn:23.2") == "ipn:23.0");

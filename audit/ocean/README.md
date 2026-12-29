@@ -16,6 +16,13 @@ For phases 21–25 see the [180-day event detection study](v/README.md).
 
 For phases 26–30 see the [annual scarcity and detection study](vi/README.md).
 
+[Observatory IX](ix/README.md) tests when two persistent witnesses
+improve on fixed warning rules, following the [VIII storm and annual
+comparisons](viii/README.md).
+
+Read the [Askö field comparison](calibration/README.md) for measured
+delivery, held-out prediction errors and the limits of receiver calibration.
+
 The original review below retains the earlier build hashes.
 
 The review targets the U17–U30 worktree over a10da33c, including untracked

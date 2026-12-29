@@ -154,8 +154,8 @@ def build_relay(work, mode):
     return [str(ROOT / "bin" / "ardora"), f"--{mode}", "-l", str(work / "TcpclRelay")]
 
 
-def wait_for_port(process, path):
-    deadline = time.monotonic() + 8
+def wait_for_port(process, path, startup_timeout):
+    deadline = time.monotonic() + startup_timeout
     while time.monotonic() < deadline and process.poll() is None:
         if path.exists() and (port := path.read_text().strip()):
             return int(port)
@@ -163,7 +163,7 @@ def wait_for_port(process, path):
     raise RuntimeError("The simulation did not publish its loopback port")
 
 
-def run_case(work, binary, fixture, inet_active, control):
+def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
@@ -185,14 +185,14 @@ def run_case(work, binary, fixture, inet_active, control):
         if inet_active:
             listener.bind(("127.0.0.1", 0))
             listener.listen(1)
-            listener.settimeout(8)
+            listener.settimeout(startup_timeout)
             arguments.append(f"--*.relay.app[0].port={listener.getsockname()[1]}")
         process = subprocess.Popen(arguments, cwd=directory, stdout=log, stderr=subprocess.STDOUT)
         try:
             if inet_active:
                 connection, _ = listener.accept()
             else:
-                port = wait_for_port(process, directory / "relay.port")
+                port = wait_for_port(process, directory / "relay.port", startup_timeout)
                 connection = socket.create_connection(("127.0.0.1", port), timeout=5)
             with connection:
                 # Keep the TCP endpoint open after the TLS wrapper closes.
@@ -226,7 +226,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("debug", "release"), required=True)
     parser.add_argument("--work-dir", type=Path, help="retain run artifacts in a new directory")
+    parser.add_argument("--startup-timeout", type=int, default=8, metavar="SECONDS",
+                        help="wall time for the simulator to open its loopback connection or publish its port")
     args = parser.parse_args()
+    if args.startup_timeout <= 0:
+        parser.error("--startup-timeout must be positive")
 
     def run(work):
         binary = build_relay(work, args.mode)
@@ -237,7 +241,7 @@ def main():
         issue("wrong", "ipn:12.0", work)
         for inet_active in (True, False):
             for control in ("matched", "wrong-certificate", "wrong-session", "no-tls"):
-                run_case(work, binary, fixture, inet_active, control)
+                run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:
         work = args.work_dir.resolve()

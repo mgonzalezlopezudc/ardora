@@ -69,6 +69,9 @@ class ClassAReportingProbe : public EntryProbe
             const auto state = report->getCommunicationState();
             const int timeout = (state >> 14) & 7;
             if (!entry) {
+                // Table 19 uses the slot within the current minute for even, positive timeouts.
+                if (timeout == 2 || timeout == 4 || timeout == 6)
+                    AIS_CHECK((state & 0x3fff) == slot % frameSlots);
                 const auto& previous = reservations.at(nominal);
                 if (previous.slot != slot) {
                     ++displaced;

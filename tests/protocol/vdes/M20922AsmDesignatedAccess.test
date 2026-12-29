@@ -1,11 +1,29 @@
 %description:
 Send at the designated slot for ordinary and distant expiry times, and reject
 an expired designation. At 1 ps resolution, frames 153722 and 153723 straddle
-the clock limit at epoch zero. The last two cases put a designated block
+the clock limit at epoch zero. Cases 5 and 6 put a designated block
 beyond that limit, then a shore advertisement in the first unrepresentable
-slot (153722 minutes plus 1952 slots). A CPU limit bounds timer loops.
+slot (153722 minutes plus 1952 slots). Case 7 moves the
+assignment to the other channel and the next slot. A CPU limit bounds
+timer loops.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..7
+%postrun-command: python3 check.py
+
+%file: check.py
+import re
+from pathlib import Path
+
+# Silence alone cannot distinguish a pending request from an idle application.
+runs = re.split(r"^Scenario: \$variant=(\d+),", Path("test.out").read_text(), flags=re.M)
+if runs[1::2] != list("01234567"):
+    raise ValueError("Missing or repeated designation case")
+for case, output in enumerate(runs[2::2]):
+    requests = re.findall(r"^Submitted ASM request (\d+)$", output, re.M)
+    outcomes = re.findall(r"^ASM request (\d+) completed with result (\d+)$", output, re.M)
+    expected = [] if case in (5, 6) else [("1", "1" if case == 1 else "0")]
+    if requests != ["1"] or outcomes != expected:
+        raise ValueError(f"Case {case}: requests {requests}, outcomes {outcomes}, expected {expected}")
 
 %file: test.cc
 #include "FixedAccessTestSupport.h"
@@ -21,17 +39,20 @@ cpu-time-limit = 5s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "designated"
-*.probe.variant = ${variant=0,1,2,3,4,5,6}
+*.probe.variant = ${variant=0,1,2,3,4,5,6,7}
 *.first.hasAsmApp = true
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.requireDesignatedAccess = true
 *.first.asmApp.sendTime = ${variant} == 1 ? 61s : 2s
 *.first.aisProfile = ${variant} == 6 ? "shore" : "classA"
 *.first.aisMac.shoreSlot = 100
-*.first.asmMac.fixedSchedule = ${variant} == 6 ? \
+*.first.asmApp.applicationId = 4660
+*.first.asmApp.applicationData = "Z"
+*.first.asmMac.fixedSchedule = \
+    ${variant} == 7 ? xml("<schedule endFrame='1'><block channel='1' slot='251'/></schedule>") : ${variant} == 6 ? \
     xml("<schedule firstFrame='153722'><advertisement channel='1' slot='1952' timeout='1'/><block channel='2' slot='1953'/></schedule>") : \
     ${variant} == 5 ? xml("<schedule firstFrame='300000'><block channel='2' slot='250'/></schedule>") : \
-    xml("<schedule endFrame='${endFrame=1,1,153722,153723,300000,1,1 ! variant}'><block channel='2' slot='250'/></schedule>")
+    xml("<schedule endFrame='${endFrame=1,1,153722,153723,300000,1,1,1 ! variant}'><block channel='2' slot='250'/></schedule>")
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -42,4 +63,4 @@ seed-set = 0
 ASM fixed access observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 8, successful 8

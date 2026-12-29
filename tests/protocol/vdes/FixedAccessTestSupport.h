@@ -3,7 +3,7 @@
 #ifndef __INET_FIXEDACCESSTESTSUPPORT_H
 #define __INET_FIXEDACCESSTESTSUPPORT_H
 
-#include "AsmCheck.h"
+#include "AsmSocketTestSupport.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/common/ModuleAccess.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -139,6 +139,20 @@ class FixedAccessProbe : public cSimpleModule, public cListener
             peerBroadcasts.push_back(clock.slotAt(tx->getStartTime()));
         if (strcmp(node->getName(), "first") != 0)
             return;
+        if (scenario == "designated") {
+            if (dynamic_cast<const cModule *>(radio)->getParentModule() != node->getSubmodule("asmRadio"))
+                return;
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getMessageId() == 2 && frame->getSourceId() == 244001001);
+            verifyPayload(*frame, 0x1234, {0x5a});
+            ASM_CHECK(analog->getCenterFrequency() == Hz(variant == 7 ? 161950000 : 162000000));
+            ASM_CHECK(analog->getBandwidth() == Hz(16000));
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(variant == 7 ? 251 : 250));
+            ASM_CHECK(tx->getDuration() == SimTime(248) / 9600);
+            broadcasts.push_back(clock.slotAt(tx->getStartTime()));
+            return;
+        }
         if (strcmp(packet->getName(), "ASM Message 7") == 0) {
             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
             ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
@@ -168,11 +182,10 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "designated") {
             ASM_CHECK(simTime() >= SimTime(75));
-            ASM_CHECK(advertisements == 0);
-            if (variant == 1 || variant >= 5)
+            if (variant == 1 || variant == 5 || variant == 6)
                 ASM_CHECK(broadcasts.empty());
             else
-                ASM_CHECK(broadcasts == std::vector<int64_t>{250});
+                ASM_CHECK(broadcasts == std::vector<int64_t>{variant == 7 ? 251 : 250});
         }
         else {
             if (broadcasts.size() != 1)

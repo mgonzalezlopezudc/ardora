@@ -1,7 +1,8 @@
 %description:
 Deliver short Message 14 texts and two- and three-slot Message 6 payloads over
 the radio. Class B CS acknowledges Message 12 at the VHF link (M.1371-6 A7-3.5)
-and delivers only the single-slot text to its application.
+and delivers only the single-slot text to its application. Match each
+acknowledgement to the decoded request on air by source, destination, sequence and channel (A2-5.3.1 and A7-3.5, Table 54).
 
 %extraargs: -r 0..5
 
@@ -9,6 +10,7 @@ and delivers only the single-slot text to its application.
 #include "AisCheck.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
@@ -22,7 +24,12 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
     int variant = 0;
     int deliveries = 0;
     int completions = 0;
+    cModule *shipTransmitter = nullptr;
+    Ptr<const AisAddressedMessage> request;
+    Hz requestFrequency = Hz(0);
     int transmissions = 0;
+    int acknowledgements = 0;
+    uint32_t sequence = 0;
     bool sender = false;
     bool bound = false;
     uint64_t requestId = 0;
@@ -34,8 +41,14 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
         timer = new cMessage("bind");
-        scheduleAt(SimTime(130), timer);
-        getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        sequence = variant % 2 ? 3 : 0;
+        // With seed 0, the peer's most recent position report selects the request channel.
+        scheduleAt(SimTime(variant == 3 ? 140 : variant == 5 ? 300 : 130), timer);
+        if (sender) {
+            shipTransmitter = getParentModule()->getSubmodule("radio")->getSubmodule("transmitter");
+            shipTransmitter->subscribe("transmissionStarted", this);
+            getModuleByPath("^.^.peer.radio.transmitter")->subscribe("transmissionStarted", this);
+        }
     }
 
     void handleMessage(cMessage *message) override
@@ -55,7 +68,7 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
         if (variant < 2)
             requestId = socket.broadcastSafety(variant == 0 ? "A" : "AB");
         else if (variant < 4)
-            requestId = socket.addressedBinary(244001002, 0, 0, 0, std::vector<uint8_t>(variant == 2 ? 50 : 40));
+            requestId = socket.addressedBinary(244001002, sequence, 0, 0, std::vector<uint8_t>(variant == 2 ? 50 : 40));
         else {
             bool rejected = false;
             try {
@@ -65,7 +78,7 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
                 rejected = std::string(error.what()).find("Embedded NUL") != std::string::npos;
             }
             AIS_CHECK(rejected);
-            requestId = socket.addressedSafety(244001002, 0, std::string(variant == 4 ? 20 : 10, 'A'));
+            requestId = socket.addressedSafety(244001002, sequence, std::string(variant == 4 ? 20 : 10, 'A'));
             AIS_CHECK(requestId == 1);
         }
     }
@@ -102,21 +115,35 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
         ++deliveries;
     }
 
-    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override
     {
-        const auto frame = check_and_cast<const physicallayer::ITransmission *>(object)->getPacket();
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
+        const auto frame = tx->getPacket();
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
         const auto message = decodeAisFrame(*frame);
         AIS_CHECK(message);
         const auto id = message->getMessageId();
         if (id == 6 || id == 12 || id == 14) {
             static const int bits[] = {105, 112, 544, 464, 248, 192};
-            AIS_CHECK(sender && id == (variant < 2 ? 14 : variant < 4 ? 6 : 12));
+            AIS_CHECK(source == shipTransmitter && id == (variant < 2 ? 14 : variant < 4 ? 6 : 12));
             AIS_CHECK(frame->getDataLength() == b(bits[variant]));
+            if (id != 14) {
+                request = dynamicPtrCast<const AisAddressedMessage>(message);
+                AIS_CHECK(request && request->getMmsi() == 244001001 && request->getDestination() == 244001002);
+                AIS_CHECK(request->getSequence() == sequence && !request->getRetransmit());
+                requestFrequency = analog->getCenterFrequency();
+                AIS_CHECK(requestFrequency == Hz(variant % 2 ? 162025000 : 161975000));
+            }
             ++transmissions;
         }
         else if (id == 7 || id == 13) {
-            AIS_CHECK(!sender && variant >= 2 && id == (variant < 4 ? 7 : 13));
-            ++transmissions;
+            AIS_CHECK(source != shipTransmitter && request && id == request->getMessageId() + 1);
+            const auto ack = check_and_cast<const AisAcknowledgement *>(message.get());
+            AIS_CHECK(ack->getMmsi() == request->getDestination() && ack->getAcknowledgementsArraySize() == 1);
+            const auto& entry = ack->getAcknowledgements(0);
+            AIS_CHECK(entry.destination == request->getMmsi() && entry.sequence == request->getSequence());
+            AIS_CHECK(analog->getCenterFrequency() == requestFrequency);
+            ++acknowledgements;
         }
     }
 
@@ -125,7 +152,8 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
     void finish() override
     {
         AIS_CHECK(bound && completions == int(sender));
-        AIS_CHECK(transmissions == int(sender || variant >= 2));
+        AIS_CHECK(transmissions == int(sender));
+        AIS_CHECK(acknowledgements == int(sender && variant >= 2));
         AIS_CHECK(deliveries == int(!sender && variant != 4));
     }
 
@@ -168,7 +196,7 @@ network AisTestNet
 %inifile: omnetpp.ini
 [General]
 network = AisTestNet
-sim-time-limit = 190s
+sim-time-limit = 310s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false

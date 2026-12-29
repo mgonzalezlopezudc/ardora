@@ -56,6 +56,20 @@ def validate_study_groups(groups, campaigns):
     require(expected == actual, "Missing, duplicate or unexpected study campaign group")
 
 
+def source_state(root):
+    # A release can be unpacked inside an unrelated repository. Never borrow
+    # the enclosing checkout's revision or report an unchecked archive as clean.
+    if (root / ".git").exists():
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        status = subprocess.check_output(["git", "status", "--short"], cwd=root, text=True).splitlines()
+        return revision, status
+    marker = root / "ARDORA-TREE"
+    require(marker.is_file(), "Expected an ARDORA checkout or reference archive with ARDORA-TREE")
+    tree = marker.read_text().strip()
+    require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", tree), "Invalid ARDORA-TREE identifier")
+    return "tree:" + tree, ["Source archive, local changes not checked"]
+
+
 def run_command(command, cwd, log):
     print(f"{cwd.relative_to(ROOT) if cwd.is_relative_to(ROOT) else cwd}  {' '.join(command)}", flush=True)
     with log.open("w") as stream:
@@ -735,8 +749,8 @@ def main():
     print(f"Outputs in {output}", flush=True)
     os.environ.setdefault("MPLCONFIGDIR", str(output / "matplotlib"))
     library = ROOT / "src" / ("libARDORA_dbg.so" if args.mode == "debug" else "libARDORA.so")
-    metadata = dict(argv=sys.argv, revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-                    status=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
+    revision, status = source_state(ROOT)
+    metadata = dict(argv=sys.argv, revision=revision, status=status,
                     library=str(library), mode=args.mode)
     metadata["sha256"] = digest(library)
     inet_library = Path(os.environ["INET_ROOT"]) / "src" / library.name.replace("ARDORA", "INET")

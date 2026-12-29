@@ -76,6 +76,8 @@ check-manual:
 SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
 
 check-showcases:
+	python3 -m unittest discover -s audit/ocean/calibration
+	python3 -m unittest discover -s showcases/observatoryix
 	python3 showcases/nightwatch/replay.py --offline --check
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/ais/analysis
 	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/maritimecooperation

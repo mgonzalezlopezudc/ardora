@@ -287,7 +287,14 @@ how to reproduce the runs. Check each study’s feature and Python requirements.
 For the model assumptions, see the [maritime guide](doc/src/users-guide/ch-maritime.rst).
 For implementation details, see the [developer notes](doc/src/developers-guide/ch-maritime.rst).
 For protocol coverage and the limits of the latest checks, see the
-[conformance baseline](audit/baseline/README.md).
+[conformance baseline](audit/baseline/README.md) and the
+[reference candidate checks](audit/qualification/README.md).
+
+The [Askö field comparison](audit/ocean/calibration/README.md) shows
+what the modem logs reveal about delivery and where the measurements
+fall short of receiver calibration. [Observatory IX](showcases/observatoryix/README.md)
+uses synthetic reports to explore when two persistent witnesses justify
+an early warning.
 
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to

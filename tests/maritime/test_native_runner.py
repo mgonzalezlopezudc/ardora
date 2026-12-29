@@ -9,8 +9,24 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maritime import ROOT, SUITES, Suite, check_batch
+from maritime import ROOT, SUITES, Suite, check_batch, source_state
 from mutations import EXTENDED_FAULTS, FAULTS, GATEWAY, RETUNE, run as run_mutation
+
+
+class SourceStateTest(unittest.TestCase):
+    def test_archive_inside_checkout(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "tests") as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "reference archive"):
+                source_state(root)
+            marker = root / "ARDORA-TREE"
+            marker.write_text("invalid")
+            with self.assertRaisesRegex(ValueError, "identifier"):
+                source_state(root)
+            marker.write_text("f" * 40)
+            revision, status = source_state(root)
+            self.assertEqual(revision, "tree:" + "f" * 40)
+            self.assertTrue(status)
 
 
 class MutationTargetsTest(unittest.TestCase):

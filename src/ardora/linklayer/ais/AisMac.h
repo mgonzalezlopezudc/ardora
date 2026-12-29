@@ -312,6 +312,11 @@ class INET_API AisMac : public OperationalBase, public cListener
     simsignal_t frameRejectedSignal;
     simsignal_t carrierBusySignal;
 
+    static constexpr int FRAME_SECONDS = 60;
+    static int frameSlot(int64_t slot);
+    static bool hasPosition(int longitude, int latitude);
+    static double distanceNm(int fromLongitude, int fromLatitude, int toLongitude, int toLatitude);
+
     simtime_t atSlot(int64_t slot) const;
     int64_t slotAt(simtime_t time) const;
     bool isMobile() const { return profile == CLASS_A || profile == CLASS_B_SO || profile == CLASS_B_CS; }

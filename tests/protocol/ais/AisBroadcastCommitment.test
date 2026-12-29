@@ -2,15 +2,19 @@
 After a five-second assignment, submit a safety broadcast at 130 s.
 Check the pending slot before and after the first two access draws.
 Repeat with a simultaneous Message 16 addressed to another station,
-then with a matching command that should interrupt the request.
+then with a matching command that should interrupt the request. Decode
+the ship's RF bursts through 190 s to check the scheduled Message 14
+and rule out a late broadcast after interruption.
 
 %extraargs: -r 0..2
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 #include "ardora/linklayer/ais/AisMac.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -23,6 +27,8 @@ class Probe : public inet::aistest::ObservationProbe, public AisSocket::Callback
     int variant = 0;
     int outcomes = 0;
     int checks = 0;
+    int airBroadcasts = 0;
+    bool sawLaterPosition = false;
     uint64_t requestId = 0;
 
     void initialize() override
@@ -33,11 +39,28 @@ class Probe : public inet::aistest::ObservationProbe, public AisSocket::Callback
         timer = new cMessage("assignment or request");
         scheduleAt(SimTime(110), timer);
         if (getParentModule()->isName("ship")) {
-            transmitted = registerSignal("reportTransmitted");
-            received = registerSignal("reportReceived");
-            getParentModule()->subscribe(transmitted, this);
-            getParentModule()->subscribe(received, this);
+            ObservationProbe::initialize();
+            getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
         }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal == transmitted || signal == received) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto message = decodeAisFrame(*tx->getPacket());
+        AIS_CHECK(message && message->getMmsi() == 244001001);
+        if (message->getMessageId() == 14) {
+            const auto safety = check_and_cast<const AisSafetyBroadcast *>(message.get());
+            AIS_CHECK(std::string(safety->getText()) == "AB");
+            AIS_CHECK(tx->getStartTime() == SimTime(130080, SIMTIME_MS));
+            ++airBroadcasts;
+        }
+        else if (tx->getStartTime() > SimTime(130080, SIMTIME_MS) && dynamicPtrCast<const AisClassAPositionReport>(message))
+            sawLaterPosition = true;
     }
 
     void handleMessage(cMessage *message) override
@@ -112,6 +135,8 @@ class Probe : public inet::aistest::ObservationProbe, public AisSocket::Callback
         AIS_CHECK(checks == (variant == 2 ? 1 : 2) && outcomes == 1);
         const auto broadcasts = select("ship", true, 14, 14);
         AIS_CHECK(broadcasts.size() == (variant == 2 ? 0 : 1));
+        AIS_CHECK(airBroadcasts == (variant == 2 ? 0 : 1));
+        AIS_CHECK(sawLaterPosition);
         if (variant != 2)
             AIS_CHECK(broadcasts.front().time == SimTime(130080, SIMTIME_MS));
     }

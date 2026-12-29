@@ -63,12 +63,20 @@ class CourseObserver : public inet::aistest::ObservationProbe
     {
         const int speedCase = par("speedCase").intValue();
         AIS_CHECK(speedCase != 7 || sawStuffedReport);
+        // At 184 s the preceding 30 s include 11 s at 1 degree and
+        // 19 s at 15 degrees. The circular mean is still over 5 degrees
+        // from the new heading. The 20 s hold therefore extends past
+        // 204 s (M.1371-6 A2-4.3.1.2).
+        const auto turnStart = SimTime(165);
+        const auto holdThrough = SimTime(204);
         if (speedCase >= 3) {
             // Table 1. Above 23 kn a turn cannot further reduce the
             // two-second interval. Compare complete cycles in the turn.
             const double normal = speedCase == 3 ? 10 : speedCase >= 6 ? 2 : 6;
             const double fast = speedCase == 3 ? 10. / 3 : 2;
             int extra = 0, cycles = 0;
+            bool responded = false;
+            simtime_t lastSupplemental;
             simtime_t previous, regular;
             for (const auto& [time, report] : positionBursts) {
                 if (time < SimTime(120))
@@ -76,30 +84,38 @@ class CourseObserver : public inet::aistest::ObservationProbe
                 const int expected[] = {140, 141, 229, 253, 231, 231};
                 AIS_CHECK(std::abs(int(report->getSpeedOverGround()) - expected[speedCase - 3]) <= 1);
                 const bool turning = time >= SimTime(165) && time < SimTime(210);
+                // Either a scheduled or an inserted report may satisfy the 150-slot deadline.
+                if (time >= turnStart && time <= turnStart + SimTime(4))
+                    responded = true;
                 if (turning && speedCase == 8)
                     AIS_CHECK(report->getCourseOverGround() <= 20);
                 else if (turning)
                     AIS_CHECK(report->getCourseOverGround() >= 140 && report->getCourseOverGround() <= 160);
                 if (report->getMessageId() == 3) {
                     AIS_CHECK(turning && normal > 2);
+                    lastSupplemental = time;
                     ++extra;
                 }
                 else {
                     AIS_CHECK(report->getMessageId() == 1);
                     if (regular > SIMTIME_ZERO && std::abs((time - regular).dbl() - normal) > normal * 0.2 + 0.027)
                         throw cRuntimeError("Expected %g s between reports, got %s to %s at speed %d", normal, regular.str().c_str(), time.str().c_str(), int(report->getSpeedOverGround()));
-                    if (regular >= SimTime(170) && time < SimTime(199)) {
+                    if (regular >= turnStart && time <= holdThrough) {
                         AIS_CHECK(extra == (normal == 2 ? 0 : 2));
                         ++cycles;
                     }
                     extra = 0;
                     regular = time;
                 }
-                if (previous >= SimTime(170) && time < SimTime(199))
+                if (previous >= SimTime(170) && time <= holdThrough)
                     AIS_CHECK(std::abs((time - previous).dbl() - fast) <= fast * 0.3 + 0.027);
                 previous = time;
             }
-            AIS_CHECK(cycles >= 1 && regular > SimTime(230));
+            AIS_CHECK(responded && cycles >= 1 && regular > SimTime(230));
+            // The final regular cycle straddles recovery. Its first
+            // insertion at 14 kn and second above 14 kn are still due.
+            if (normal > 2)
+                AIS_CHECK(lastSupplemental >= holdThrough - SimTime(fast) && lastSupplemental <= holdThrough);
             return;
         }
         const bool headingAvailable = par("headingAvailable").boolValue();
@@ -174,9 +190,14 @@ class CourseObserver : public inet::aistest::ObservationProbe
                 }
             }
         }
-        if (!westOfNorth || !eastOfNorth || onsetReports != 1 || cycles != 3 || turn.size() != 1 ||
+        if (!westOfNorth || !eastOfNorth || onsetReports != 1 || cycles != 3 ||
             firstSupplemental < SimTime(165) || firstSupplemental > SimTime(169) || recovered.size() < 2)
             throw cRuntimeError("Incomplete course-change sequence");
+        // The last ten-second cycle crosses the end of the hold. One
+        // more Message 3 is due while the increased rate still applies.
+        if (turn.size() != 2)
+            throw cRuntimeError("Expected one final supplemental report during turn recovery");
+        AIS_CHECK(turn.back() <= holdThrough && std::abs((turn.back() - turn.front()).dbl() - 10.0 / 3) <= 1);
         // The temporary turn must preserve the periodic leases. A lease
         // with more than one frame remaining has its next report at exactly
         // the same slot in the following frame, with the countdown decreased.
@@ -200,7 +221,7 @@ class CourseObserver : public inet::aistest::ObservationProbe
             ++preserved;
         }
         AIS_CHECK(preserved >= 2);
-        recovered.insert(recovered.begin(), turn.back());
+        recovered.insert(recovered.begin(), turn.front());
         for (size_t i = 1; i < recovered.size(); ++i)
             if (std::abs((recovered[i] - recovered[i - 1]).dbl() - 10) > 2.0 + 1.0 / 37.5)
                 throw cRuntimeError("Regular cadence did not recover");

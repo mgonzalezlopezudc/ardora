@@ -32,7 +32,14 @@ The Message 7 wire fixture uses an independent Table 33 vector. Link ID 5 carrie
 | Fixture | Observed behavior |
 |---|---|
 | `M20922AsmFatdma.test` | Actual shore RF carries the management frame and fixed shore broadcast. At the mobile, the reservation spans two slots, expires or refreshes as configured, and requires a nearby base position. The independent wire case also rejects a reserved increment with a valid CRC. |
-| `M20922AsmDesignatedAccess.test` | A designated broadcast sends in slot 250 with an ordinary end time and on both sides of the 1 ps clock limit. Expired designations and schedules starting beyond the clock limit produce no ASM transmission. |
+| `M20922AsmDesignatedAccess.test` | The observer decodes Message 2 in slot 250 on ASM 2, then checks a changed designation in slot 251 on ASM 1. An expired request is rejected. Two schedules beyond the 1 ps clock limit leave a submitted request pending without transmission. |
 | `M20922AsmShoreRandomAccess.test` | A shore station without a fixed schedule uses autonomous access on clear and reserved maps and avoids the other station's decoded AIS Message 20 blocks. |
+
+In the designated cases, the probe compares the RF start, carrier, bandwidth,
+duration, sender, application ID 4660 and byte 0x5a. The application log
+must show exactly one request per run. A silent radio alone would also
+pass if the application never submitted anything. M.2092-2 A3-4.5.6
+describes designated access. The XML schedule and treatment of times
+outside the simulation clock are specific to ARDORA.
 
 The fixture does not yet isolate the missing-Message-4 and candidate tier 3 comparisons requested by the plan.

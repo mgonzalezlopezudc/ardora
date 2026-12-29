@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Export exactly the selected Git tree, including its identity for the native runner.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+tree=$(git rev-parse --verify "${1:-HEAD}^{tree}")
+git archive --format=tar --prefix=ardora/ --mtime=2000-01-01T00:00:00Z \
+    --add-virtual-file="ardora/ARDORA-TREE:$tree" "$tree" | gzip -n

@@ -108,23 +108,34 @@ mean that the return path failed.
 Part VI practical work — Account for every reading
 --------------------------------------------------
 
-Make a separate timeline for each of the following comparisons. Keep a
-column for each source and record sequence. Include creation, admission,
-submission, first receipt and the time a confirmation returns. Leave
-unobserved cells blank. Three particularly useful controls are available.
+Draw a separate timeline for each comparison. Give each source and
+sequence number its own row. Mark creation, admission, submission,
+first receipt and the return of any confirmation. Leave unobserved
+events blank. Can you distinguish a lost reading from one still in
+transit when the simulation stops?
 
-* In :doc:`Step 2 </tutorials/maritime/doc/index>` keep the five-second
-  spacing and reduce the record age limit. One record expires in the
-  gateway. It never has a chance to fail on the channel.
-* In Step 4 let all three enter storage. With an eight-second limit at
-  the sink only two are usable. The oldest has already waited nine
-  seconds by contact opening. Repeat the baseline in Step 5 with 3D
-  support and compare the selected scalars before trusting the overlay.
-* For the :doc:`surface observatory
-  </showcases/maritimegateway/freshness/doc/index>` compare the bound and
-  unbound shore ports. The same three radio successes correspond to
-  three and zero distinct readings. Mean receipt age is undefined
-  in the latter run.
+* In :doc:`Step 2 </tutorials/maritime/doc/index>` set the service
+  interval to 5 s and the gateway age limit to 2 s. The sample taken
+  at 4 s expires at 6 s. Check that the next shore receipt belongs
+  to the sample taken at 7 s.
+* In Step 4 let all three enter storage. With an eight-second limit
+  at the sink only two are usable. At contact opening the first
+  sample is 10 − 1 = **9 s old**, although the buoy has held it for
+  only about 10 − 1.001 = **8.999 s**. Repeat the unmodified baseline
+  in Step 5 if you have 3D support and compare the selected scalars.
+* In the :doc:`surface observatory
+  </showcases/maritimegateway/freshness/doc/index>` compare cable
+  and coastal radio over the same 36 s watch. Both deliver three
+  readings. Use the :doc:`display intervals <freshness>` to check
+  why the cable provides about 13 s of fresh information and the
+  radio path only 3.99 s. Now leave the shore port unbound. The radio
+  still reports three successes, but no reading reaches the application.
+* For :ref:`Lab 3 <lab-3-dtn-custody-multi-satellite-leo-handover-60-min>`
+  find the sample taken at 184 s in the two satellite delivery runs.
+  At 240 s both relays report one stored record. In the run with a
+  second ground contact, shore already has a copy. Without that contact
+  the reading is still waiting for its first submission to shore.
+  Check ``groundRelay.agent`` for two UDP submissions versus one.
 
 For each failure propose one measurement that would disprove your
 explanation. If a counter cannot change under the failure you suspect,

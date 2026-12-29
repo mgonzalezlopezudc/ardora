@@ -77,6 +77,9 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(report->getMessageId() == 3);
             const auto state = wireState(*tx->getPacket());
             AIS_CHECK(state == report->getCommunicationState());
+            // Table 20 applies even to the last burst on each channel.
+            // Code 5 extends the offset for one slot, with no kept recurrence.
+            AIS_CHECK(((state >> 1) & 7) == 5 && (state & 1) == 0);
             const auto frequency = band->getCenterFrequency();
             AIS_CHECK(frequency == Hz(161975000) || frequency == Hz(162025000));
             const auto slot = std::llround(tx->getStartTime().dbl() * 37.5);
@@ -103,7 +106,9 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(std::abs((tx[i].time - tx[i - 1].time).dbl() - 180) < 1);
         }
         for (size_t i = 0; i < rx.size(); ++i) {
-            AIS_CHECK(rx[i].report->getMessageId() == 3 && rx[i].report->getMmsi() == 244001001);
+            const auto received = dynamicPtrCast<const AisClassAPositionReport>(rx[i].report);
+            AIS_CHECK(received && received->getMessageId() == 3 && received->getMmsi() == 244001001);
+            AIS_CHECK(received->getCommunicationState() == bursts[i].state);
             AIS_CHECK(rx[i].frequency == tx[i].frequency);
         }
         // A2-3.3.7.3.2, Table 20. The next report *on this channel*
@@ -114,7 +119,6 @@ class Observer : public inet::aistest::ObservationProbe
             trace.open("announcements.txt", std::ios::app);
         for (size_t i = 0; i + 2 < tx.size(); ++i) {
             const auto state = bursts[i].state;
-            AIS_CHECK(((state >> 1) & 7) == 5 && (state & 1) == 0);
             const auto advertised = 8192 + ((state >> 4) & 0x1FFF);
             AIS_CHECK(tx[i].frequency == tx[i + 2].frequency);
             const auto separation = SimTime(2 * advertised) / 75;
@@ -137,11 +141,8 @@ class Observer : public inet::aistest::ObservationProbe
                 EV << "Announcement " << i + 1 << " advertised " << advertised << " slots, error " << delta.dbl() * 37.5 << " slots\n";
             }
             AIS_CHECK(matched);
-            if (!isolated) {
-                const auto received = dynamicPtrCast<const AisClassAPositionReport>(rx[i].report);
-                AIS_CHECK(received && state == received->getCommunicationState());
+            if (!isolated)
                 AIS_CHECK(std::abs((rx[i + 2].frameStart - rx[i].frameStart - separation).raw()) <= 1);
-            }
         }
         EV << "All ITDMA announcements matched\n";
     }

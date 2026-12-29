@@ -11,8 +11,12 @@ vessel and production radio configuration.
 The anchored fixture also runs without the shore station. Runs 5–36
 use seeds 0–31. Each has seven Message 3 departures and five observable
 same-channel successors. The test removes NRZI coding and bit stuffing,
-checks the frame checksum, then compares code 5's extended increment
-with the actual radio start within one simulation tick. The report on
+checks the frame checksum and verifies that every burst uses code 5
+with the keep flag clear (M.1371-6 Table 20). This announces a single
+slot at an extended offset without reserving the current slot again
+one minute later. For the five announcements whose successors fall
+within the run, the radio must start within one simulation tick of
+the advertised slot. The report on
 the other channel can move within its own selection interval without
 changing this commitment.
 
@@ -101,7 +105,24 @@ RF frames encode true heading as 511, retain the same course over ground,
 and meet the same report timing checks. A third run adds a shore Message 16
 before the turn. The vessel uses Message 2 for regular reports and sends
 two supplemental Message 3 reports between consecutive Message 2 reports
-during the turn. All three runs use seed set 0 and stop at 250 s.
+during each complete cycle of the turn. All three runs use seed set 0
+and stop at 250 s.
+
+The last cycle straddles the return to normal reporting. At 184 s, the
+previous 30 s include 11 s at 1° and 19 s at 15°. Their circular mean
+is about 9.875°, still more than 5° from the present heading. Under
+M.1371-6 A2-4.3.1.2 the higher rate must continue until that difference
+has remained below 5° for more than 20 s. The ship therefore still owes
+a supplemental transmission before 204 s. In the 10 s schedule the
+observer expects one more Message 3 after the regular report near 200 s.
+It checks the next regular report against the preceding regular one,
+so that adding the supplemental report cannot hide a shifted reservation.
+
+In the speed cases, check the first response within 150 slots of the
+turn and the insertions through the same recovery boundary. At 14.1
+and 22.9 knots the second insertion of the last six-second cycle falls
+at 202.720 s. Above 23 knots the ship already reports every two seconds.
+It needs no supplemental reports.
 
 The anchor-drag test holds the ship's heading east and begins movement at
 80 s at about 1.2 knots. At anchor, westward travel qualifies as anchor
@@ -111,3 +132,26 @@ retain the three-minute cadence. All three runs use seed set 0 and stop
 at 245 s.
 
 [Course change](M13716AisClassACourseChange.test) · [Anchor drag](M13716AisClassAAnchorDrag.test)
+
+The 204 s boundary gives a conservative lower bound on the hold.
+With seed 0 the regular slots and nominal spacing put the last insertion
+before 204 s and the following opportunity after recovery. A different
+slot draw can move a valid insertion past 204 s.
+
+## Exactly five degrees
+
+[The recovery fixture](M13716AisClassACourseRecovery.test) supplies
+headings directly so that rounding geographic coordinates cannot move
+a sample across the threshold. A ship travelling at 10 knots turns from
+350° to 0° at 165 s. By 196 s all headings in the preceding 30 seconds
+are zero. At that instant the fixture supplies one heading of 0°, 4.99°,
+5° or 5.01°, then returns to zero.
+
+A deviation must exceed 5° to start a turn, whereas recovery requires
+more than 20 continuous seconds below 5°. Equality therefore interrupts
+recovery without starting a new turn. Under seed 0 the two regular
+reports near 200 and 210 s bracket a complete cycle. The first two cases
+need no additional reports in that cycle. The last two still need both
+Message 3 insertions. In all four runs the probe verifies that the ship
+sampled the heading, began reporting the turn and kept both regular
+transmissions.

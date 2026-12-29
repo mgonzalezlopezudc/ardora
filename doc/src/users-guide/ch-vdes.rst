@@ -209,8 +209,44 @@ analogue interactions between nearby radios remain outside the model.
    inspect the co-site loss policy. The examples use the conservative
    profile and record receive conflicts separately.
 
-The configurations in ``examples/vdes`` cover mixed AIS/ASM operation, paired
-AIS Message 8 vs. ASM offloading workloads, and denser harbor traffic.
+Does a busier harbor change the answer?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In ``CongestedHarbor``, twelve vessels each submit ``HARBOR`` once.
+The first submits at 132 s and the others follow at 25 ms intervals.
+Before running the pair, decide what you want to improve. Will more
+messages reach shore, and will the same vessels see shorter delays?
+
+From the ARDORA root with the release environment active, run both
+pairs. The script counts each sender once at shore, ignoring copies
+received by other vessels. It measures delay from that vessel's scheduled
+submission to delivery at the shore application.
+
+.. code-block:: bash
+
+   cd examples/vdes
+   work=$(mktemp -d)
+   for scenario in AisAsmOffloading CongestedHarbor; do
+       for run in 0 1; do
+           ardora --release -u Cmdenv -c "$scenario" -r "$run" \
+               --result-dir="$work/$scenario-$run" \
+               > "$work/$scenario-$run.log" || exit 1
+       done
+       python3 offloading.py "$scenario" "$work/$scenario-0.log" "$work/$scenario-1.log"
+   done
+
+With seed set 1, shore received **9 of 12** messages on AIS and
+**10 of 12** on ASM. Compare the sender lists. Vessels 009 and 010
+appear only on ASM, while 011 appears only on AIS. Vessel 006 is
+absent from both. The net gain of one therefore hides three changes
+in who reached shore.
+
+Now find 244001012. Its submission time was 132.275 s, so its AIS
+arrival at 132.738 s took about 463 ms. On ASM the same message took
+871 ms. Comparing only the totals would conceal this longer wait.
+One seed shows how the outcomes can differ. To estimate how often
+they differ, repeat both runs with the same sequence of seed sets
+and compare delays for vessels heard in both runs.
 
 Terrestrial VDE (VDE-TER)
 -------------------------

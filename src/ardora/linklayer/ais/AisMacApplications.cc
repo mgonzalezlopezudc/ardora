@@ -6,6 +6,8 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/socket/SocketTag_m.h"
 
+#include <algorithm>
+
 namespace inet::ais {
 
 void AisMac::indicate(int socketId, AisServiceOperation operation, AisServiceResult result, uint64_t requestId)
@@ -377,6 +379,17 @@ AisServiceResult AisMac::checkBroadcastAccess() const
     return AIS_SUCCESS;
 }
 
+// M.1371-6 Table 44 and A2-4.2.3. Lower numbers have higher priority.
+static int broadcastPriority(int messageId)
+{
+    switch (messageId) {
+        case 21: return 1;
+        case 14: return 2;
+        case 8: return 4;
+        default: throw cRuntimeError("Unexpected AIS broadcast type %d", messageId);
+    }
+}
+
 void AisMac::submitBroadcast(const AisServiceRequest& request)
 {
     if (!applicationAccess)
@@ -446,14 +459,24 @@ void AisMac::submitBroadcast(const AisServiceRequest& request)
         indicate(*applicationSocket, operation, AIS_ALLOWANCE_EXHAUSTED, id);
         return;
     }
-    applicationRequests.push_back({id, now, payload, length, span});
+    // An active access procedure owns the front request, including its
+    // span and reservation. New requests follow all waiting ties.
+    auto waiting = applicationRequests.begin() + (applicationAccess ? 1 : 0);
+    auto position = std::upper_bound(waiting, applicationRequests.end(), broadcastPriority(payload->getMessageId()),
+        [](int priority, const BroadcastRequest& other) { return priority < broadcastPriority(other.payload->getMessageId()); });
+    applicationRequests.insert(position, BroadcastRequest{id, now, payload, length, span});
     if (scheduler->isScheduled() && scheduler->getKind() == PLAN && scheduler->getArrivalTime() > now)
         rescheduleAt(now, scheduler);
 }
 
 void AisMac::expireApplicationRequests()
 {
-    while (!applicationRequests.empty() && applicationRequests.front().due + SimTime(4) <= simTime())
+    // Priority order is independent of arrival time. Retire every expired
+    // request without changing the order of the surviving requests.
+    const auto now = simTime();
+    const auto live = std::stable_partition(applicationRequests.begin(), applicationRequests.end(),
+        [now](const auto& request) { return request.due + SimTime(4) <= now; });
+    for (auto remaining = live - applicationRequests.begin(); remaining > 0; --remaining)
         finishBroadcast(AIS_EXPIRED);
 }
 
@@ -651,6 +674,12 @@ void AisMac::reconsiderApplicationAccess()
             auto& request = applicationRequests.front();
             if (access == AIS_SUCCESS && request.span <= 3) {
                 request.ratdmaOnly = true;
+                // The cancelled reservation no longer owns the front. This
+                // request predates all waiting ties, so return it before them.
+                auto first = applicationRequests.begin();
+                auto position = std::lower_bound(first + 1, applicationRequests.end(), broadcastPriority(request.payload->getMessageId()),
+                    [](const BroadcastRequest& other, int priority) { return broadcastPriority(other.payload->getMessageId()) < priority; });
+                std::rotate(first, first + 1, position);
                 applicationAccess = NO_BROADCAST;
                 schedulePlan(now);
             }

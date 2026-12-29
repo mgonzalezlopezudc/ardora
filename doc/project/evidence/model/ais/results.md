@@ -2,6 +2,53 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [AIS plan](../../../../../plan/done/ais.md), [Coverage](coverage.md)
 
+## Broadcast priority
+
+The [original probe](../../../audit/direct-requirements/BroadcastOrder.test)
+reproduced the ordering failure in release before the change. With the
+corrected scheduler, the peer received safety Message 14 before binary
+Message 8 in either submission order. Both probe runs passed in debug
+and release.
+
+The [permanent regression](../../../../../tests/protocol/ais/M13716AisBroadcastPriority.test)
+checks payload identity at the peer and completion IDs at the sender.
+The two binary payloads are A and B. The network uses seed 1 and a
+142 s limit. The priority rule applies when selecting among waiting
+requests. Retaining an active slot selection and expiring requests
+from their original submission time are ARDORA scheduling choices.
+
+| General run | Input | Observed outcome in both builds |
+|---|---|---|
+| 0–1 | Safety and A submitted together at 132 s in either order | Safety, A |
+| 2–3 | Two binary requests followed by safety in the same event | Safety, A, B or safety, B, A in the original binary order |
+| 4 | Safety arrives 1 ms after A starts access | A, safety |
+| 5 | Shore safety and aid requests in one event | Aid Message 21, safety |
+| 6 | Shore A at 0.05 s, safety at 3.9 s and B at 5 s | A expires at the 5 s queue check. Safety and B arrive in order. |
+| 7 | A owns a fixed shore slot when safety arrives | A starts in slot 5032. The peer receives A, then safety. |
+| 8 | A peer announces a conflict in slot 5032 | The shore station releases the fixed slot and replans. The peer receives safety, then A. |
+
+The last two cases differ only in the conflicting announcement. The
+sender checks the completion slot of A and the peer checks both payloads.
+A request returning to the queue after losing a fixed allocation retains
+its original place among requests of equal priority.
+
+On 2026-12-30 the working tree based on ARDORA `ea273063` used OMNeT++
+6.5.0 and INET 4.8.0 (`d32fbda99f`). The 9 regression cases, 2 original
+probe cases and 115 neighboring cases passed per mode. The SHA-256 prefixes
+of the rebuilt ARDORA libraries were `ed894e4da51f1777` in debug and
+`25c42075d29ea71a` in release. To repeat the selection in Bash with
+the matched environment active, run from the project root.
+
+```bash
+for mode in debug release; do
+    MODE="$mode" tests/run-test tests/protocol/ais/M13716AisBroadcastPriority.test \
+        tests/protocol/ais/M13716AisBinary8{Lifecycle,Fatdma,Itdma,MobileAllowance,MultiSlotRatdma,ClassBSoAccess,Restart}.test \
+        doc/project/audit/direct-requirements/BroadcastOrder.test
+done
+```
+
+## Earlier INET verification
+
 The AIS working tree is based on INET commit `413f502e0d`. Verification used
 OMNeT++ 6.5 in Cmdenv.
 

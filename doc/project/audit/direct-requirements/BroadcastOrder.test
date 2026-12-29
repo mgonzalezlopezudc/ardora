@@ -1,0 +1,125 @@
+%description:
+Observe two one-slot broadcasts submitted together before RATDMA planning.
+The receiver must see safety traffic first, irrespective of submission order.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "ardora/linklayer/ais/AisSocket.h"
+#include <set>
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class PriorityObserver : public cSimpleModule, public AisSocket::Callback
+{
+    AisSocket socket;
+    std::set<uint64_t> pending;
+    std::string received;
+    bool submitted = false;
+
+    void initialize() override {
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.bind();
+    }
+    void socketBound(AisServiceResult result) override {
+        if (result != AIS_SUCCESS)
+            throw cRuntimeError("Bind failed");
+        if (par("sender").boolValue())
+            scheduleAt(SimTime(132), new cMessage("submit"));
+    }
+    void handleMessage(cMessage *msg) override {
+        if (!msg->isSelfMessage()) {
+            socket.processMessage(msg);
+            return;
+        }
+        delete msg;
+        submitted = true;
+        const bool safetyFirst = par("safetyFirst").boolValue();
+        if (safetyFirst)
+            pending.insert(socket.broadcastSafety("SAFE"));
+        pending.insert(socket.broadcast(42, 1, {0x31}));
+        if (!safetyFirst)
+            pending.insert(socket.broadcastSafety("SAFE"));
+        if (pending.size() != 2)
+            throw cRuntimeError("Nonunique request IDs");
+    }
+    void socketClosed() override { throw cRuntimeError("Unexpected close"); }
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override {
+        if (result != AIS_SUCCESS || pending.erase(id) != 1)
+            throw cRuntimeError("Broadcast completion failed, result %d", int(result));
+    }
+    void broadcastReceived(const AisBinaryBroadcast& data, int) override {
+        if (data.getMmsi() != 250000001 || data.getDac() != 42 || data.getFi() != 1 ||
+            data.getApplicationDataArraySize() != 1 || data.getApplicationData(0) != 0x31)
+            throw cRuntimeError("Unexpected binary payload");
+        received += "8 ";
+    }
+    void safetyBroadcastReceived(const AisSafetyBroadcast& data, int) override {
+        if (data.getMmsi() != 250000001 || std::string(data.getText()) != "SAFE")
+            throw cRuntimeError("Unexpected safety payload");
+        received += "14 ";
+    }
+    void finish() override {
+        if (par("sender").boolValue()) {
+            if (!submitted || !pending.empty())
+                throw cRuntimeError("Incomplete submission");
+        }
+        else if (received != "14 8 ")
+            throw cRuntimeError("Expected 14 8, received [%s]", received.c_str());
+    }
+};
+Define_Module(PriorityObserver);
+
+%activity:
+EV << "Priority observer compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple PriorityObserver like IApp
+{
+    parameters:
+        bool sender = default(false);
+        bool safetyFirst = default(false);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network PriorityNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 250000001; hasApp = true; }
+        peer: AisVessel { mmsi = 244001002; hasApp = true; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = PriorityNetwork
+sim-time-limit = 142s
+seed-set = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+*.peer.mobility.initialY = 500m
+*.ship.mobility.initialY = 1000m
+**.mobility.initialZ = 0m
+**.reporting.navigationStatus = 5
+**.app.typename = "PriorityObserver"
+*.ship.app.sender = true
+*.ship.app.safetyFirst = ${first=true,false}
+*.ship.mac.directUtc = true
+
+%contains: stdout
+Run statistics: total 2, successful 2

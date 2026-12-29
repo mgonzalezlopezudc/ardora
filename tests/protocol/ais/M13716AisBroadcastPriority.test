@@ -1,0 +1,206 @@
+%description:
+A Class A station submits binary (A and B) and safety (S) broadcasts.
+The peer must receive safety first and ties in submission order. In case 4
+the first request has already entered RATDMA when safety arrives. Case 5
+checks the higher priority of a shore aid report (N) over safety. Case 6
+expires an older binary request behind a later safety request. Cases 7 and 8
+compare a retained shore slot with one invalidated by a peer.
+
+%extraargs: -r 0..8
+
+%includes:
+#include "AisCheck.h"
+#include "AisFrameTags.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include <set>
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class PriorityObserver : public cSimpleModule, public AisSocket::Callback
+{
+    AisSocket socket;
+    std::set<uint64_t> pending;
+    std::string received;
+    int scenario;
+    int submitted = 0;
+    uint64_t firstRequestId = 0;
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.bind();
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        if (par("sender").boolValue())
+            scheduleAt(scenario == 6 ? SimTime(50, SIMTIME_MS) : SimTime(132), new cMessage("submit"));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (!msg->isSelfMessage()) {
+            socket.processMessage(msg);
+            return;
+        }
+        if (msg->getKind() == 1) {
+            delete msg;
+            // A peer announces the same slot after the shore planner has
+            // selected it. Access must be selected afresh for both requests.
+            auto report = makeShared<AisClassAPositionReport>();
+            report->setMessageId(3);
+            report->setMmsi(250000009);
+            report->setCommunicationState((5032 - 4970) << 4);
+            auto packet = new Packet("Late ITDMA conflict", encodeAisFrame(report));
+            aistest::setFrameTags(packet, Hz(161975000));
+            auto radio = getParentModule()->getParentModule()->getSubmodule("scriptedRadio");
+            sendDirect(packet, radio->gate("transmitIn"));
+            return;
+        }
+        delete msg;
+        static const char *orders[] = {"SA", "AS", "ABS", "BAS", "A", "SN", "", "A", "A"};
+        // The shore station waits for its fixed slot at 6 s. At 5 s, B
+        // triggers expiry of A even though S precedes A in priority order.
+        const std::string order = scenario == 6 ? std::string(1, "ASB"[submitted]) :
+            submitted ? "S" : orders[scenario];
+        for (char item : order) {
+            uint64_t id;
+            if (item == 'S')
+                id = socket.broadcastSafety("SAFE");
+            else if (item == 'N')
+                id = socket.broadcastAid(992500001, std::vector<bool>(234, false));
+            else
+                id = socket.broadcast(42, 1, {static_cast<uint8_t>(item)});
+            const bool inserted = pending.insert(id).second;
+            AIS_CHECK(inserted);
+            if (submitted == 0)
+                firstRequestId = id;
+            ++submitted;
+        }
+        if (scenario == 6 && submitted < 3)
+            scheduleAt(SimTime(submitted == 1 ? 3900 : 5000, SIMTIME_MS), new cMessage("next request"));
+        if ((scenario == 4 || scenario >= 7) && submitted == 1)
+            scheduleAfter(SimTime(1, SIMTIME_MS), new cMessage("during access"));
+        if (scenario == 8 && submitted == 2)
+            scheduleAt(aisBitTime(4970 * AIS_BITS_PER_SLOT), new cMessage("conflict", 1));
+    }
+
+    void socketClosed() override { throw cRuntimeError("Unexpected close"); }
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        const bool expires = scenario == 6 && id == firstRequestId;
+        if (expires)
+            AIS_CHECK(simTime() == SimTime(5));
+        // The socket completes at RF start. The peer checks delivery order separately.
+        if (scenario >= 7 && id == firstRequestId)
+            AIS_CHECK((std::llround(simTime().dbl() * 37.5) == 5032) == (scenario == 7));
+        const auto removed = pending.erase(id);
+        if (result != (expires ? AIS_EXPIRED : AIS_SUCCESS) || removed != 1)
+            throw cRuntimeError("Case %d request %llu failed, result %d", scenario, (unsigned long long)id, int(result));
+    }
+
+    void broadcastReceived(const AisBinaryBroadcast& data, int) override
+    {
+        AIS_CHECK(data.getMmsi() == 250000001 && data.getDac() == 42 && data.getFi() == 1);
+        AIS_CHECK(data.getApplicationDataArraySize() == 1);
+        received += char(data.getApplicationData(0));
+    }
+
+    void safetyBroadcastReceived(const AisSafetyBroadcast& data, int) override
+    {
+        AIS_CHECK(data.getMmsi() == 250000001 && std::string(data.getText()) == "SAFE");
+        received += 'S';
+    }
+
+    void aidReceived(const AisRelayPayload& data, int) override
+    {
+        AIS_CHECK(data.getMmsi() == 992500001);
+        received += 'N';
+    }
+
+    void finish() override
+    {
+        static const std::string expected[] = {"SA", "SA", "SAB", "SBA", "AS", "NS", "SB", "AS", "SA"};
+        if (par("sender").boolValue())
+            AIS_CHECK(submitted == int(expected[scenario].size()) + (scenario == 6) && pending.empty());
+        else if (received != expected[scenario])
+            throw cRuntimeError("Case %d expected %s, received %s", scenario, expected[scenario].c_str(), received.c_str());
+    }
+};
+Define_Module(PriorityObserver);
+
+%activity:
+EV << "Priority observer compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple PriorityObserver like IApp
+{
+    parameters:
+        bool sender = default(false);
+        int scenario;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network PriorityNetwork
+{
+    parameters:
+        bool shoreCase;
+        bool conflict;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation if shoreCase { mmsi = 250000001; hasApp = true; }
+        ship: AisVessel if !shoreCase { mmsi = 250000001; hasApp = true; }
+        scriptedRadio: ScriptedAisRadio if conflict {
+            parameters:
+                mobilityModule = "^.^.^.peer.mobility";
+                radioMediumModule = "^.^.radioMedium";
+        }
+        peer: AisVessel { mmsi = 244001002; hasApp = true; }
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+ned-path = ../../fixture
+network = PriorityNetwork
+sim-time-limit = 142s
+seed-set = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+*.peer.mobility.initialY = 500m
+**.mobility.initialY = 1000m
+**.mobility.initialZ = 0m
+**.reporting.navigationStatus = 5
+**.app.typename = "PriorityObserver"
+*.ship.app.sender = true
+*.shore.app.sender = true
+**.app.scenario = ${case=0..8}
+*.shoreCase = ${case} >= 5
+*.shore.mac.shoreSlot = ${case} == 6 ? 225 : 0
+*.ship.mac.directUtc = true
+*.conflict = ${case} == 8
+*.shore.mac.preferReservedBroadcastAccess = ${case} >= 7
+*.shore.mac.shoreReservations = ${case} >= 7 ? xml("<reservations><block channel='A' slot='32' count='5' increment='125' lifetime='7'/></reservations>") : xml("<reservations/>")
+
+%contains: stdout
+Run statistics: total 9, successful 9

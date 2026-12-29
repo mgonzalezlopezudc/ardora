@@ -230,6 +230,15 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     {
         Enter_Method_Silent();
         const auto tx = check_and_cast<const ITransmission *>(value);
+        if (scenario == "interrupt" && strcmp(tx->getPacket()->getName(), "Scripted MITDMA observation") == 0) {
+            ASM_CHECK(bursts.size() == 1);
+            const auto& first = bursts.front();
+            const auto next = clock.atSlot(first.slot + first.message->getReservations(0).increment);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(analog->getCenterFrequency() == first.frequency);
+            ASM_CHECK(tx->getStartTime() == next - SimTime(1, SIMTIME_MS) && tx->getEndTime() > next);
+            ++loadObserved;
+        }
         if (scenario == "chainQuiet" && strcmp(tx->getPacket()->getName(), "Scripted MITDMA observation") == 0) {
             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
             ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
@@ -463,6 +472,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(bursts.size() == 1 && deliveries.empty() && outcomes.size() == 2);
             ASM_CHECK(outcomes[0].first == 1 && outcomes[0].second == ASM_INTERRUPTED);
             ASM_CHECK(outcomes[1].first == 2 && outcomes[1].second == ASM_SUCCESS);
+            ASM_CHECK(loadObserved == 1 && ordinaryBursts == 1);
             ASM_CHECK(ordinaryStart >= bursts.front().end + SimTime(1));
         }
         EV << "ASM MITDMA observations passed\n";

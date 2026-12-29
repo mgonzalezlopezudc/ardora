@@ -1,10 +1,11 @@
 %description:
 ANEP-87 A v2 §§2.1.3–10, Annex B and Annex D Table XXIX. Send "OK"
-as 011-02 chat, verify every tone on air and the recovered peer bytes.
+as 011-02 chat, verify every tone for 640 ms and the cargo tones for 800 ms.
+Recover the same peer text in both cases.
 Compare a short reservation, wrong size, encryption, absent schedule,
 repeat, bad CRCs and the default profile.
 
-%extraargs: -r 0..1 --check-signals=true
+%extraargs: -r 0..3 --check-signals=true
 
 %file: observer.cc
 #include <set>
@@ -28,10 +29,15 @@ class ChatProbe : public cSimpleModule, public cListener
     simtime_t start;
     // 640 ms reservation, four cargo bytes, sender 17, broadcast.
     // MSB-first polynomial division with zero initial registers.
-    const std::vector<uint8_t> frame{0x46,11,8,8,0x18,0x8f,0xf8,0x74,0x4f,0x4b,0xa3,0xbc};
+    std::vector<uint8_t> frame{0x46,11,8,8,0x18,0x8f,0xf8,0x74,0x4f,0x4b,0xa3,0xbc};
 
     void initialize() override
     {
+        // Annex B index 3 reserves 800 ms. Only the header and its CRC change.
+        if (par("longReservation").boolValue()) {
+            frame[3] = 12;
+            frame[7] = 0x2c;
+        }
         auto source = getParentModule()->getSubmodule("source");
         source->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         source->getSubmodule("mac")->subscribe(packetDroppedSignal, this);
@@ -56,6 +62,10 @@ class ChatProbe : public cSimpleModule, public cListener
                 rejected.insert(packet->getTreeId());
             queue->pushPacket(packet, module->gate("in"));
         };
+        if (par("longReservation").boolValue()) {
+            push(3, 12, 0x2c);
+            return;
+        }
         push(3, 4, 0x9c); // 480 ms cannot contain 80 chips
         push(4, 0x20, 0xc4);
         push(6, 0xf9, 0x73);
@@ -87,7 +97,9 @@ class ChatProbe : public cSimpleModule, public cListener
                 "GIBPHDQCORKLOOYGAEYJNIFMXVXZUGGOKBYOEBVRPIPUJTTQMHSIIKXBGKMSVNRB";
             auto tones = tx->getPacket()->peekDataAsBytes();
             JANUS_CHECK(tones->getBytes().size() == expected.size());
-            for (size_t i = 0; i < expected.size(); ++i)
+            // A longer reservation changes the baseline but cannot pad the cargo.
+            size_t firstTone = par("longReservation").boolValue() ? 176 : 0;
+            for (size_t i = firstTone; i < expected.size(); ++i)
                 JANUS_CHECK(tones->getByte(i) == expected[i] - 'A');
             ++sent;
         }
@@ -120,6 +132,7 @@ simple ChatProbe
     parameters:
         @class(::ChatProbe);
         bool enabled;
+        bool longReservation;
 }
 
 network ChatTest
@@ -137,6 +150,7 @@ network = ChatTest
 simtime-resolution = ns
 sim-time-limit = 12s
 seed-set = 0
+*.probe.longReservation = ${longReservation=false,true}
 *.probe.enabled = ${enabled=true,false}
 **.mac.enableChatCargo = ${enabled}
 **.app.startTime = 100s
@@ -153,7 +167,7 @@ seed-set = 0
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 4, successful 4
 
 %not-contains: stderr
 undisposed object:

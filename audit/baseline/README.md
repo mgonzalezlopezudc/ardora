@@ -4,7 +4,8 @@
 out of 192 at the same 3.125 W satellite setting.** The [V55 experiment](v55.md)
 extends the earlier four profiles and tests an optional policy that
 selects exclusive pair A when the terrestrial margin is unknown.
-V55 remains partial because a configured power ceiling cannot establish
+The [receiver feedback experiment](../coexistence/README.md) tests how recent
+measurements change this decision. V55 remains partial because a configured power ceiling cannot establish
 the margin of an unobserved receiver.
 
 ## What has been reviewed?
@@ -14,6 +15,8 @@ decision to its present test files. The [input register](inputs.csv)
 maps those files back to requirements and identifies their shared helpers.
 The [reference candidate](../qualification/README.md) builds on `bccdb26f`
 and includes the AIS course-change correction and revised test inputs.
+The [independent reassessment](../reassessment/README.md) examines all 102
+requirements with changed evidence at the reference revision.
 The original [requirement decisions](../conformance-current/requirements.csv)
 come from `ae4dd94f`. They apply to the selected roles and profiles.
 
@@ -34,11 +37,11 @@ counted separately from native fixtures.
 
 Run `python3 audit/baseline/inventory.py` from the repository root.
 It reads the working files, including unignored additions. It compares
-the 440 regular fixtures and three resilience fixtures with the
+the 441 regular fixtures and three resilience fixtures with the
 [405-file index](../conformance-current/tests.csv), applying the
 [53 later entries](../conformance-current/fixture-refresh.csv) by ID.
-Together those indexes identify 418 distinct paths. Of the 443 paths
-in this checkout, 133 match their indexed hashes, 285 differ and 25
+Together those indexes identify 418 distinct paths. Of the 444 paths
+in this checkout, 132 match their indexed hashes, 286 differ and 26
 have no entry. New files receive no automatic standards credit.
 
 The register records SHA-256 digests of the fixtures, local quoted

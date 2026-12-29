@@ -30,6 +30,13 @@ NodePlan makeNodePlan(int scenario, int role)
     const bool later = scenario == BLOCK_FIRST_BACKUP;
     const auto directStart = (later ? 8 : 6) * SECOND;
     NodePlan plan;
+    // With no timely fallback, the source and relay retain the original bundle
+    // through age 12 s. Check the first expired millisecond on both nodes.
+    if (scenario == EXPIRED && role < 2) {
+        plan.expiringSubject = BundleIdentity{"ipn:1.0", 1000, 0, std::nullopt};
+        // Only the source has already submitted the bundle over UDP.
+        plan.recoveryOnly = role == 0;
+    }
     if (role == 0) {
         plan.offers.push_back({0, 1000, 0});
         if (viaRelay)

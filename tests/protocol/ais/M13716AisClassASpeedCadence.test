@@ -36,7 +36,12 @@ class CadenceObserver : public inet::aistest::ObservationProbe
                 if (event.time < SimTime(320) || event.report->getMessageId() != 1)
                     return false;
                 const auto report = CHK(dynamicPtrCast<const ais::AisClassAPositionReport>(event.report));
-                return (report->getCommunicationState() & 0x1FFFF) == 0;
+                if ((report->getCommunicationState() & 0x1FFFF) != 0)
+                    return false;
+                // Old reservations can be retired only during the first
+                // frame of this transition. Do not mask later releases.
+                AIS_CHECK(event.time < SimTime(380));
+                return true;
             }), reports.end());
         }
         AIS_CHECK(reports.size() >= 4);
@@ -47,10 +52,12 @@ class CadenceObserver : public inet::aistest::ObservationProbe
             const auto spacing = (reports[i].time - reports[i - 1].time).dbl();
             if (!speedDecrease)
                 AIS_CHECK(reports[i].frequency != reports[i - 1].frequency);
-            if (speedDecrease && reports[i - 1].time >= SimTime(400)) {
+            if (speedDecrease && reports[i - 1].time >= SimTime(320)) {
                 // Neighboring selection intervals can shift both ends of a report gap.
                 if (std::abs(spacing - 10) > 2.01)
                     throw cRuntimeError("Expected 10 s cadence, got %.6g s at %s", spacing, reports[i].time.str().c_str());
+                if (!slowed)
+                    AIS_CHECK(reports[i - 1].time <= SimTime(323));
                 ++slowed;
             }
             else if (!speedDecrease || reports[i].time <= SimTime(320)) {

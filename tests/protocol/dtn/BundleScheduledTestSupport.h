@@ -73,6 +73,7 @@ struct NodePlan
     std::vector<Delivery> deliveries;
     std::optional<int64_t> reportReceivedAt;
     std::optional<BundleIdentity> expiringSubject;
+    bool recoveryOnly = false;
 };
 
 NodePlan makeNodePlan(int scenario, int role);
@@ -192,10 +193,13 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
             const auto& id = *plan.expiringSubject;
             const bool before = expirySamples++ == 0;
             const auto deadline = agent->getForwardingExpiry(id);
-            if (agent->getForwardingRecords().count(id) != size_t(before) || bool(agent->getScheduledSnapshot(id)) != before ||
-                deadline.has_value() != before || (deadline && *deadline != SimTime(12001, SIMTIME_MS)))
-                throw cRuntimeError("Scheduled expiry at %s: record %zu, scheduled %d, expiry %s", simTime().str().c_str(),
-                    agent->getForwardingRecords().count(id), int(bool(agent->getScheduledSnapshot(id))),
+            const bool initial = agent->getScheduledSnapshot(id).has_value();
+            const bool recovery = agent->getScheduledSnapshot(id, true).has_value();
+            if (agent->getForwardingRecords().count(id) != size_t(before) || initial != (before && !plan.recoveryOnly) ||
+                recovery != (before && plan.recoveryOnly) || deadline.has_value() != before ||
+                (deadline && *deadline != SimTime(12001, SIMTIME_MS)))
+                throw cRuntimeError("Scheduled expiry at %s: record %zu, initial %d, recovery %d, expiry %s", simTime().str().c_str(),
+                    agent->getForwardingRecords().count(id), int(initial), int(recovery),
                     deadline ? deadline->str().c_str() : "none");
             return;
         }

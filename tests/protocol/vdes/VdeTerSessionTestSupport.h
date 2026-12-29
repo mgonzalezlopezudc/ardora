@@ -672,6 +672,20 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     "Invalid frame-local fragment envelope");
                 const auto length = fragment->getPayloadArraySize();
                 const auto bytes = packet->peekDataAsBytes()->getBytes();
+                // The Link ID precedes the 234-byte information block. Check
+                // its size first so missing padding cannot pass an empty loop.
+                if (scenario == "fragmentation") {
+                    require(bytes.size() == 235 && bytes[0] == 17, "Wrong Link 17 fragment size or identifier");
+                    // CRC-32/MPEG-2 over the information block including the
+                    // transmitted checksum leaves a zero remainder.
+                    uint32_t remainder = 0xffffffff;
+                    for (size_t i = 1; i < bytes.size(); ++i) {
+                        remainder ^= uint32_t(bytes[i]) << 24;
+                        for (int bit = 0; bit < 8; ++bit)
+                            remainder = (remainder << 1) ^ (remainder & 0x80000000 ? 0x04c11db7 : 0);
+                    }
+                    require(remainder == 0, "Invalid fragment CRC");
+                }
                 require(length <= fragmentCapacity && bytes[14] == (fragment->getMessageType() == 75 ?
                     position : fragment->getFragmentNumber()), "Wrong fragment wire fields");
                 for (size_t i = 1 + 15 + length; i < bytes.size() - 4; i++)

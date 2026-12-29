@@ -280,7 +280,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected extension retain/remove forwarding bytes");
         }
         else if ((scenario != 6 && scenario != 28) || ++dataSubmissions != 1 || simTime() != SimTime(800, SIMTIME_MS) || decoded.primary.destination != "dtn://sink/app" ||
-                 !decoded.hopCountBlock || decoded.hopCountBlock->count != 24)
+                 !decoded.hopCountBlock || decoded.hopCountBlock->limit != 24 || decoded.hopCountBlock->count != 24)
             throw cRuntimeError("Unexpected forwarded subject");
     }
 

@@ -101,10 +101,16 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0x23, 0xb0, 0x59, 0xba, 0x85};
         require(encodeVdeSatFrame(20, shortData())->getBytes() == uplink &&
             encodeVdeSatFrame(32, boardStart())->getBytes() == downlink, "Satellite PHY wire or CRC disagreed with the independent vector");
-        auto bad = downlink;
-        bad.back() ^= 1;
-        const Packet corrupt("Bad board CRC", makeShared<BytesChunk>(bad));
-        require(!decodeVdeSatFrame(32, corrupt) && !decodeVdeSatFrame(20, corrupt), "An invalid satellite block passed decode");
+        // Preserve the link-specific length when isolating a CRC error.
+        for (auto link : {20, 32}) {
+            auto bytes = link == 20 ? uplink : downlink;
+            const Packet valid("Valid block", makeShared<BytesChunk>(bytes));
+            require(decodeVdeSatFrame(link, valid) && !decodeVdeSatFrame(link == 20 ? 32 : 20, valid),
+                "A satellite block decoded on the wrong link or failed its control");
+            bytes.back() ^= 1;
+            const Packet corrupt("Bad CRC", makeShared<BytesChunk>(bytes));
+            require(!decodeVdeSatFrame(link, corrupt), "A satellite block with a damaged CRC passed decode");
+        }
     }
 
   protected:
@@ -221,6 +227,8 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             if (id.first == 8 && variant == 1)
                 transmitPower = 0.0125;
         }
+        if (scenario == "timing")
+            require(power > 0, "No received power on a clear timing path");
         if (power > 0) {
             const auto factor = c / (4 * M_PI * analog->getCenterFrequency().get() * distance);
             require(std::abs(power / (transmitPower * factor * factor) - 1) < 1e-9, "Satellite power disagreed with independent Friis loss");

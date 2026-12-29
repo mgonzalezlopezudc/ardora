@@ -110,16 +110,22 @@ These are conditional rankings for a single synthetic sector.
 
 ## Standards and fixture changes
 
-[The comparison](changes.csv) traces all 178 decisions back to the
-evidence at `ae4dd94f`. Of the 102 requirements citing changed inputs,
-54 cite a changed fixture or supplementary script directly. The other
-48 have changes only in dependencies. By family these 102 comprise 10
+The [candidate comparison](https://github.com/mgonzalezlopezudc/ardora/blob/0e1ff35fd6cc3df61f5194b995539a1619c2627f/audit/qualification/changes.csv)
+traces all 178 decisions back to the evidence at `ae4dd94f`. The
+[independent reassessment](../reassessment/README.md) examines the
+102 requirements whose evidence changed by the candidate revision.
+Of those, 54 cite a changed fixture or supplementary script directly,
+while 48 depend on a changed helper. The review covers 10
 AIS, 58 VDES, 22 BPv7 and 12 TCPCL requirements. The new JANUS request
 has no historical ID. Its cases are in the
 [current coverage ledger](../../doc/project/evidence/model/janus/coverage.md).
 Read the [case-by-case findings](evidence.md) before using any of the
 historical grades. The review preserves V55 as partial, U01 as unresolved
 and the six profile exclusions.
+
+The [working comparison](changes.csv) includes subsequent edits such
+as the longer JANUS chat reservation in J09. These bring the number of
+requirements citing changed inputs to 109.
 
 The [mutation runner](../../tests/maritime/mutations.py) applies one
 change per private build, after requiring a passing control. Each

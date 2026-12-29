@@ -8,6 +8,7 @@ to Class B SO, which uses Message 18. Run 10 covers that Class A-only case.
 %includes:
 #include "AisCheck.h"
 #include "AisBurstCheck.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "AisFrameTags.h"
 #include "ardora/linklayer/ais/AisMessageSerializer.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -43,6 +44,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     simtime_t burstTime;
     simtime_t lastPositionReport;
     int announcedFrequency = 0;
+    int payloadRfFrequency = 0;
     int announcedSpan = 0;
     unsigned int preloadSuccesses = 0;
     unsigned int preloadSlots = 0;
@@ -336,6 +338,11 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
             const auto medium = check_and_cast<physicallayer::IRadioMedium *>(source);
             const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+            if (carrierObserved && tx->getStartTime() == announcedTime && findContainingNode(radio) == getParentModule()) {
+                const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                AIS_CHECK(payloadRfFrequency == 0);
+                payloadRfFrequency = int(analog->getCenterFrequency().get());
+            }
             if (carrierSelected && tx->getStartTime() == carrierTime && findContainingNode(radio) == getParentModule()) {
                 AIS_CHECK(transmittedLevels.empty());
                 transmittedLevels = tx->getPacket()->peekAtFront<BitsChunk>()->getBits();
@@ -563,7 +570,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             AIS_CHECK(outcomes == 1 && applicationBursts == 1);
             AIS_CHECK(carrierObserved == (variant() != 1 && variant() != 3 && variant() != 9 && variant() != 10));
             if (carrierObserved)
-                AIS_CHECK(carrierReceived);
+                AIS_CHECK(carrierReceived && payloadRfFrequency == announcedFrequency);
         }
         AIS_CHECK(followupCompleted == (variant() == 6));
         AIS_CHECK(retuneReceived == (variant() == 7));

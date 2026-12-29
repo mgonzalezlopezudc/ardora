@@ -13,9 +13,10 @@ sim-time-limit = ${variant} >= 3 ? 132s : 70s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "fatdma"
-*.probe.variant = ${variant=0,1,2,3,4,5}
+*.probe.variant = ${variant=0,1,2,3,4,5,6}
 *.first.aisProfile = "shore"
-*.first.aisMac.shoreSlot = 100
+# Case 6 delays the first AIS shore report until after the first advertisement.
+*.first.aisMac.shoreSlot = ${variant} == 6 ? 350 : 100
 *.first.hasAsmApp = true
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.sendTime = 9s
@@ -26,7 +27,7 @@ seed-set = 0
 **.mobility.initialZ = 0m
 *.first.mobility.initialX = 0m
 *.peer.mobility.initialX = ${variant} == 2 ? 240000m : ${variant} == 3 ? 221000m : ${variant} == 4 ? 223500m : 200m
-*.peer.hasAsmApp = ${variant} >= 3
+*.peer.hasAsmApp = ${variant} >= 3 && ${variant} <= 5
 *.peer.asmApp.typename = "AsmTrafficApp"
 *.peer.asmApp.sendTime = 9s
 *.peer.asmApp.applicationData = "peer data"
@@ -36,6 +37,6 @@ seed-set = 0
 %contains: stdout
 ASM fixed access observations passed
 
-%extraargs: -r 0..5
+%extraargs: -r 0..6
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 7, successful 7

@@ -1,0 +1,160 @@
+Evidence,Repository_path,Changed,Groups
+022,tests/module/AisImportedTracks_1.test,no,022.1 022.2
+024,tests/module/AisReportingMotion_1.test,no,024.1
+035,tests/module/BundleAgent_1.test,no,035.1 035.2
+050,tests/module/MarineDtnObservationSink_1.test,no,050.1 050.2
+100,tests/protocol/ais/M13716AisAssignmentExpiry.test,no,100.1
+101,tests/protocol/ais/M13716AisAutonomousReservationMigration.test,no,101.1 101.2 101.3
+104,tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,no,104.1 104.2
+106,tests/protocol/ais/M13716AisBinary8Itdma.test,no,106.1 106.2 106.3
+109,tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,no,109.1 109.2
+111,tests/protocol/ais/M13716AisBinary8Restart.test,no,111.1 111.2
+113,tests/protocol/ais/M13716AisClassAAnchorDrag.test,no,113.1 113.2
+114,tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,no,114.1 114.2
+115,tests/protocol/ais/M13716AisClassACourseChange.test,yes,115.1 115.2 115.3 115.4
+116,tests/protocol/ais/M13716AisClassAEntry.test,yes,116.1 116.2 116.3 116.4 116.5
+117,tests/protocol/ais/M13716AisClassAReporting.test,yes,117.1 117.2 117.3
+118,tests/protocol/ais/M13716AisClassASpeedCadence.test,no,118.1 118.2 118.3
+127,tests/protocol/ais/M13716AisClassBSoCongestion.test,no,127.1 127.2 127.3
+129,tests/protocol/ais/M13716AisClassBSoCourseChange.test,no,129.1 129.2 129.3
+130,tests/protocol/ais/M13716AisClassBSoReporting.test,no,130.1 130.2
+132,tests/protocol/ais/M13716AisEntrySelection.test,no,132.1 132.2
+136,tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,no,136.1 136.2
+137,tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,no,137.1 137.2
+144,tests/protocol/ais/M13716AisPayloadEncoding.test,no,144.1 144.2
+145,tests/protocol/ais/M13716AisPendingShoreReservation.test,no,145.1 145.2
+146,tests/protocol/ais/M13716AisPostAssignmentCadence.test,no,146.1
+147,tests/protocol/ais/M13716AisRatdmaCandidateMaintenance.test,no,147.1 147.2
+152,tests/protocol/ais/M13716AisShoreAssignments.test,no,152.1 152.2
+156,tests/protocol/ais/M13716AisSlotRelease.test,no,156.1
+157,tests/protocol/ais/M13716AisSlotReuse.test,no,157.1 157.2
+158,tests/protocol/ais/M13716AisStationRestart.test,no,158.1 158.2
+162,tests/protocol/dtn/BundleBlindReplication.test,no,162.1 162.2
+163,tests/protocol/dtn/BundleContacts.test,no,163.1 163.2 163.3 163.4
+164,tests/protocol/dtn/BundleDeliveryReport.test,yes,164.1 164.2 164.3 164.4
+165,tests/protocol/dtn/BundleFormat.test,yes,165.1 165.2 165.3 165.4 165.5 165.6 165.7
+166,tests/protocol/dtn/BundleHopLimitReport.test,yes,166.1 166.2 166.3 166.4
+167,tests/protocol/dtn/BundleNoRouteReport.test,yes,167.1 167.2
+168,tests/protocol/dtn/BundleNoTimelyContactReport.test,no,168.1 168.2
+169,tests/protocol/dtn/BundleReassembly.test,yes,169.1 169.2 169.3 169.4
+170,tests/protocol/dtn/BundleReportDefaults.test,no,170.1 170.2
+171,tests/protocol/dtn/BundleScheduledRetention.test,yes,171.1 171.2
+175,tests/protocol/dtn/BundleTcpHopCount.test,yes,175.1 175.2
+176,tests/protocol/dtn/BundleTcpPreviousNode.test,yes,176.1 176.2
+177,tests/protocol/dtn/BundleTcpReconnect.test,no,177.1 177.2
+178,tests/protocol/dtn/BundleTcpResidenceExpiry.test,no,178.1 178.2 178.3
+179,tests/protocol/dtn/BundleTcpSession.test,yes,179.1 179.2 179.3 179.4 179.5 179.6 179.7 179.8 179.9 179.10 179.11
+180,tests/protocol/dtn/BundleTrafficPared.test,yes,180.1 180.2 180.3
+199,tests/protocol/maritime/MarineDtnGateway.test,no,199.1 199.2 199.3
+211,tests/protocol/maritime/MarineVdeTerGateway.test,no,211.1 211.2 211.3 211.4
+228,tests/protocol/vdes/AsmMotionProvider.test,yes,228.1 228.2
+229,tests/protocol/vdes/M20922AsmAddressedDelivery.test,yes,229.1 229.2 229.3
+230,tests/protocol/vdes/M20922AsmBroadcastDelivery.test,no,230.1 230.2 230.3 230.4 230.5 230.6
+231,tests/protocol/vdes/M20922AsmChannelSelection.test,no,231.1
+233,tests/protocol/vdes/M20922AsmFatdma.test,yes,233.1 233.2 233.3
+234,tests/protocol/vdes/M20922AsmFrameEncoding.test,yes,234.1 234.2 234.3 234.4 234.5
+235,tests/protocol/vdes/M20922AsmGeographicalMulticast.test,yes,235.1 235.2
+236,tests/protocol/vdes/M20922AsmMitdmaChain.test,no,236.1 236.2 236.3
+237,tests/protocol/vdes/M20922AsmMitdmaEncoding.test,yes,237.1 237.2
+239,tests/protocol/vdes/M20922AsmMitdmaInterrupted.test,no,239.1 239.2
+240,tests/protocol/vdes/M20922AsmMitdmaPeriodic.test,no,240.1 240.2
+241,tests/protocol/vdes/M20922AsmNetworkEntry.test,yes,241.1 241.2 241.3 241.4 241.5
+243,tests/protocol/vdes/M20922AsmPhyTiming.test,no,243.1 243.2
+245,tests/protocol/vdes/M20922AsmQuietTime.test,no,245.1 245.2
+246,tests/protocol/vdes/M20922AsmRatdma.test,yes,246.1 246.2 246.3
+247,tests/protocol/vdes/M20922AsmRetransmission.test,yes,247.1 247.2
+248,tests/protocol/vdes/M20922AsmRetryAllowance.test,yes,248.1 248.2 248.3
+249,tests/protocol/vdes/M20922AsmScheduledMessages.test,yes,249.1 249.2
+250,tests/protocol/vdes/M20922AsmShoreRandomAccess.test,yes,250.1
+251,tests/protocol/vdes/M20922VdeSatAllocation.test,yes,251.1
+252,tests/protocol/vdes/M20922VdeSatAscContention.test,yes,252.1 252.2
+254,tests/protocol/vdes/M20922VdeSatChannelPairs.test,yes,254.1 254.2
+255,tests/protocol/vdes/M20922VdeSatDownlinkAckHistory.test,yes,255.1 255.2 255.3
+256,tests/protocol/vdes/M20922VdeSatDownlinkAckLimit.test,yes,256.1
+257,tests/protocol/vdes/M20922VdeSatDownlinkSession.test,yes,257.1 257.2 257.3 257.4
+259,tests/protocol/vdes/M20922VdeSatGuardSlots.test,yes,259.1 259.2
+261,tests/protocol/vdes/M20922VdeSatMacAccessClass.test,yes,261.1
+262,tests/protocol/vdes/M20922VdeSatMacVersion.test,yes,262.1 262.2 262.3
+263,tests/protocol/vdes/M20922VdeSatModes.test,no,263.1 263.2 263.3 263.4 263.5 263.6 263.7
+264,tests/protocol/vdes/M20922VdeSatPaging.test,yes,264.1 264.2
+265,tests/protocol/vdes/M20922VdeSatPhyTiming.test,yes,265.1 265.2 265.3
+266,tests/protocol/vdes/M20922VdeSatPriority.test,yes,266.1 266.2
+268,tests/protocol/vdes/M20922VdeSatRac.test,yes,268.1
+269,tests/protocol/vdes/M20922VdeSatRacLimit.test,yes,269.1
+270,tests/protocol/vdes/M20922VdeSatRetry.test,yes,270.1
+271,tests/protocol/vdes/M20922VdeSatSbbBroadcast.test,yes,271.1
+272,tests/protocol/vdes/M20922VdeSatSbbEncoding.test,yes,272.1 272.2 272.3
+273,tests/protocol/vdes/M20922VdeSatSbbReception.test,yes,273.1 273.2
+274,tests/protocol/vdes/M20922VdeSatSbbTransition.test,yes,274.1
+275,tests/protocol/vdes/M20922VdeSatShortDownlink.test,yes,275.1
+276,tests/protocol/vdes/M20922VdeSatShortUplink.test,yes,276.1
+277,tests/protocol/vdes/M20922VdeSatUplinkAckHistory.test,yes,277.1 277.2
+278,tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test,yes,278.1 278.2 278.3
+279,tests/protocol/vdes/M20922VdeSatUplinkSession.test,yes,279.1
+282,tests/protocol/vdes/M20922VdeTerAckLoss.test,yes,282.1 282.2
+283,tests/protocol/vdes/M20922VdeTerAllocationLoss.test,yes,283.1
+284,tests/protocol/vdes/M20922VdeTerAutonomousAddressed.test,yes,284.1 284.2 284.3
+285,tests/protocol/vdes/M20922VdeTerAutonomousBroadcast.test,yes,285.1 285.2
+286,tests/protocol/vdes/M20922VdeTerAutonomousResourceReuse.test,yes,286.1 286.2 286.3 286.4
+287,tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,yes,287.1 287.2
+288,tests/protocol/vdes/M20922VdeTerContinuation.test,yes,288.1 288.2
+290,tests/protocol/vdes/M20922VdeTerControlledShortDirections.test,yes,290.1 290.2
+291,tests/protocol/vdes/M20922VdeTerCoverageTransition.test,yes,291.1 291.2
+292,tests/protocol/vdes/M20922VdeTerDuplexCoexistence.test,yes,292.1 292.2
+293,tests/protocol/vdes/M20922VdeTerDuplexMapping.test,yes,293.1 293.2 293.3
+294,tests/protocol/vdes/M20922VdeTerDuplexTransfer.test,yes,294.1 294.2
+295,tests/protocol/vdes/M20922VdeTerFragmentLoss.test,yes,295.1 295.2
+296,tests/protocol/vdes/M20922VdeTerFragmentation.test,yes,296.1 296.2 296.3
+297,tests/protocol/vdes/M20922VdeTerMacOverride.test,yes,297.1 297.2
+299,tests/protocol/vdes/M20922VdeTerModeTransition.test,yes,299.1 299.2 299.3
+300,tests/protocol/vdes/M20922VdeTerOverlappingTbb.test,yes,300.1 300.2 300.3 300.4
+302,tests/protocol/vdes/M20922VdeTerPhyTiming.test,no,302.1 302.2
+303,tests/protocol/vdes/M20922VdeTerPriority.test,yes,303.1
+304,tests/protocol/vdes/M20922VdeTerRacRetry.test,yes,304.1
+305,tests/protocol/vdes/M20922VdeTerRacSelection.test,yes,305.1
+306,tests/protocol/vdes/M20922VdeTerRacTiers.test,yes,306.1 306.2
+307,tests/protocol/vdes/M20922VdeTerResourceExhaustion.test,yes,307.1
+308,tests/protocol/vdes/M20922VdeTerResourceRelease.test,yes,308.1
+309,tests/protocol/vdes/M20922VdeTerResourceRequest.test,yes,309.1 309.2
+310,tests/protocol/vdes/M20922VdeTerServiceArea.test,yes,310.1 310.2
+311,tests/protocol/vdes/M20922VdeTerSessionConcurrency.test,yes,311.1
+313,tests/protocol/vdes/M20922VdeTerShipBroadcastControlled.test,yes,313.1 313.2
+314,tests/protocol/vdes/M20922VdeTerShoreBroadcast.test,yes,314.1
+315,tests/protocol/vdes/M20922VdeTerShoreToShip.test,yes,315.1 315.2
+316,tests/protocol/vdes/M20922VdeTerShortAckWindow.test,yes,316.1 316.2 316.3
+317,tests/protocol/vdes/M20922VdeTerShortData.test,yes,317.1 317.2
+318,tests/protocol/vdes/M20922VdeTerSlotMap.test,no,318.1
+319,tests/protocol/vdes/M20922VdeTerTbbChannels.test,yes,319.1 319.2 319.3
+320,tests/protocol/vdes/M20922VdeTerTbbEncoding.test,yes,320.1 320.2
+321,tests/protocol/vdes/M20922VdeTerTbbReception.test,yes,321.1 321.2 321.3
+323,tests/protocol/vdes/M20922VdesAisAsmCandidateRules.test,no,323.1 323.2
+325,tests/protocol/vdes/M20922VdesAisAsmPriority.test,no,325.1 325.2
+327,tests/protocol/vdes/M20922VdesAisMigrationConflict.test,no,327.1 327.2
+328,tests/protocol/vdes/M20922VdesLateAisCommitment.test,no,328.1 328.2
+329,tests/protocol/vdes/M20922VdesMitdmaTier.test,yes,329.1
+331,tests/protocol/vdes/M20922VdesSharedInterference.test,yes,331.1 331.2 331.3
+332,tests/protocol/vdes/M20922VdesSharedMode28.test,yes,332.1 332.2 332.3 332.4 332.5 332.6 332.7 332.8
+333,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,yes,333.1 333.2
+334,tests/protocol/vdes/M20922VdesTerrestrialSharing.test,yes,334.1 334.2
+350,tests/unit/AisClassACadence_1.test,no,350.1
+353,tests/unit/BundleEncoding_1.test,no,353.1 353.2 353.3 353.4 353.5 353.6 353.7 353.8
+355,tests/unit/BundleStore_1.test,no,355.1 355.2 355.3
+382,tests/protocol/ais/M13716AisItdmaAllocationEdges.test,no,382.1 382.2
+385,tests/protocol/ais/M13716AisPositionBoundaries.test,no,385.1
+388,tests/protocol/dtn/BundleProtectedCrc.test,yes,388.1 388.2
+389,tests/protocol/dtn/BundleTcpKeepaliveBoundary.test,yes,389.1 389.2
+391,tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,no,391.1 391.2
+392,tests/protocol/vdes/M20922AsmLiveRatdma.test,no,392.1 392.2 392.3
+394,tests/protocol/vdes/M20922VdeSatRacDraw.test,yes,394.1 394.2
+395,tests/protocol/vdes/M20922VdeSatReallocation.test,yes,395.1
+396,tests/protocol/vdes/M20922VdeTerAutonomousFreeLanes.test,yes,396.1 396.2
+397,tests/protocol/vdes/M20922VdeTerCqi.test,yes,397.1
+398,tests/protocol/vdes/M20922VdeTerFrameBoundaries.test,no,398.1 398.2 398.3 398.4
+399,tests/protocol/vdes/M20922VdeTerLateRacRetry.test,yes,399.1
+400,tests/protocol/vdes/M20922VdeTerSameFrameGrant.test,yes,400.1
+401,tests/protocol/vdes/M20922VdeTerTbbDualLeg.test,yes,401.1 401.2
+403,tests/unit/VdeSatBulletinDetector_1.test,no,403.1
+404,tests/protocol/vdes/M20922VdeSatTraining.test,yes,404.1 404.2
+405,tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,yes,405.1 405.2 405.3 405.4
+S01,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,no,S01.1 S01.2
+S02,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,yes,S02.1 S02.2 S02.3

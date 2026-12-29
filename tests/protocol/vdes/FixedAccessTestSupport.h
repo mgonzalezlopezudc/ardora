@@ -10,7 +10,6 @@
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
-#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
 namespace inet::vdes::test {
 
@@ -51,19 +50,22 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         const Packet received("independent FATDMA vector", makeShared<BytesChunk>(expected));
         const auto decoded = decodeAsmFatdmaFrame(received);
         ASM_CHECK(decoded && decoded->getBlocks(0).offset == 100 && decoded->getBlocks(0).span == 2);
-        // This vector has a valid CRC and reserved increment code 14.
-        auto invalid = expected;
-        invalid[9] |= 0x1c;
-        uint32_t crc = 0xffffffff;
-        for (size_t i = 1; i < invalid.size() - 4; i++) {
-            crc ^= uint32_t(invalid[i]) << 24;
-            for (int bit = 0; bit < 8; bit++)
-                crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+        // Table 33 leaves both 14 and 15 unused. Repair the CRC so the
+        // decoder must inspect the increment field to reject the frame.
+        for (auto code : {14, 15}) {
+            auto invalid = expected;
+            invalid[9] |= code << 1;
+            uint32_t crc = 0xffffffff;
+            for (size_t i = 1; i < invalid.size() - 4; i++) {
+                crc ^= uint32_t(invalid[i]) << 24;
+                for (int bit = 0; bit < 8; bit++)
+                    crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+            }
+            for (int i = 0; i < 4; i++)
+                invalid[invalid.size() - 4 + i] = crc >> (24 - 8 * i);
+            const Packet malformed("invalid fixed increment", makeShared<BytesChunk>(invalid));
+            ASM_CHECK(!decodeAsmFatdmaFrame(malformed));
         }
-        for (int i = 0; i < 4; i++)
-            invalid[invalid.size() - 4 + i] = crc >> (24 - 8 * i);
-        const Packet malformed("invalid fixed increment", makeShared<BytesChunk>(invalid));
-        ASM_CHECK(!decodeAsmFatdmaFrame(malformed));
     }
 
     ais::AisMac *getAisMac(const char *node) const
@@ -111,7 +113,7 @@ class FixedAccessProbe : public cSimpleModule, public cListener
                 scheduleAt(simTime() + SimTime(60), inspect);
         }
         else if (inspection++ == 0) {
-            const bool near = variant != 2 && variant != 4;
+            const bool near = variant != 2 && variant != 4 && variant != 6;
             ASM_CHECK(getAisMac("peer")->hasNearbyEquipmentBase(244001001) == near);
             ASM_CHECK(mac->isFatdmaExcluded(400) == near);
             ASM_CHECK(mac->isFatdmaExcluded(401) == near);
@@ -119,7 +121,9 @@ class FixedAccessProbe : public cSimpleModule, public cListener
             scheduleAt(SimTime(69), inspect);
         }
         else if (inspection == 2) {
-            ASM_CHECK(mac->isFatdmaExcluded(2650) == (variant == 0 || variant == 3));
+            if (variant == 6)
+                ASM_CHECK(getAisMac("peer")->hasNearbyEquipmentBase(244001001));
+            ASM_CHECK(mac->isFatdmaExcluded(2650) == (variant == 0 || variant == 3 || variant == 6));
             if (variant >= 3)
                 scheduleAt(SimTime(129), inspect);
         }
@@ -153,14 +157,19 @@ class FixedAccessProbe : public cSimpleModule, public cListener
             broadcasts.push_back(clock.slotAt(tx->getStartTime()));
             return;
         }
-        if (strcmp(packet->getName(), "ASM Message 7") == 0) {
+        if (dynamic_cast<const cModule *>(radio)->getParentModule() != node->getSubmodule("asmRadio"))
+            return;
+        if (scenario == "fatdma" && packet->peekAtFront<BytesChunk>(B(1))->getByte(0) == 5) {
             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
             ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
             const auto frame = decodeAsmFatdmaFrame(*packet);
-            ASM_CHECK(frame && frame->getBlocks(0).offset == (variant == 5 ? 110 : 100) && frame->getBlocks(0).channel == 1);
+            ASM_CHECK(frame && frame->getSourceId() == 244001001);
+            ASM_CHECK(frame->getBlocks(0).offset == (variant == 5 ? 110 : 100) && frame->getBlocks(0).channel == 1);
             ASM_CHECK(frame->getBlocks(0).span == (variant == 5 ? 15 : 2) &&
                 frame->getBlocks(0).increment == (variant == 5 ? 13 : 0) && frame->getBlocks(0).timeout == 1);
-            ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(5).getDuration());
+            ASM_CHECK(analog->getBandwidth() == Hz(16000));
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(300 + 2250 * advertisements));
+            ASM_CHECK(tx->getDuration() == SimTime(248) / 9600);
             advertisements++;
         }
         else if (strcmp(packet->getName(), "ASM broadcast") == 0)
@@ -172,7 +181,7 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         if (scenario == "fatdma") {
             ASM_CHECK(advertisements == (variant == 1 ? 1 : 2));
             ASM_CHECK(broadcasts == std::vector<int64_t>{variant == 5 ? 410 : 400});
-            if (variant >= 3) {
+            if (variant >= 3 && variant <= 5) {
                 // The peer is assigned the same opportunity each minute.
                 // While the decoded shore reservation remains protected, only
                 // the later post-expiry opportunity may carry the peer data.

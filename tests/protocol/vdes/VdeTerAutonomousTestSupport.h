@@ -649,6 +649,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     adaptiveQuality[frame] = ack->getChannelQuality();
                     recommendations[frame] = ack->getAdaptation();
                     adaptiveNacks[frame] = ack->getNackMask(0) | ack->getNackMask(1) | ack->getNackMask(2);
+                    // Table 38 permits a Link ID change only with no missing fragments.
+                    if (ack->getAdaptation() == 1 || ack->getAdaptation() == 2)
+                        require(adaptiveNacks.at(frame) == 0, "Mode change requested with unresolved fragments");
                     if (scenario == "adaptive" && variant == 1 && lostFrame == -1 && ack->getAdaptation() == 1) {
                         lostFrame = frame;
                         renewalEnd = tx->getEndTime();
@@ -903,7 +906,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     require(outcomes.at(1).first == VDE_SUCCESS, "Adaptive uplink did not complete");
                     if (variant == 3)
                         require(lostFrame == firstFrame && recommendations.at(firstFrame) == 0 && recommendations.at(firstFrame + 1) == 0 &&
-                            firstNew->first > firstFrame + 1, "The allocater switched before clearing the older missing-fragment history");
+                            firstNew->first > firstFrame + 1, "The allocator switched before clearing the older missing-fragment history");
                     else
                         require(adaptiveQuality.at(firstFrame) == 85 && recommendations.at(firstFrame) == 1 &&
                             firstNew->first == firstFrame + 1, "10 dB scalar SNIR did not produce the reference CQI and timely mode change");

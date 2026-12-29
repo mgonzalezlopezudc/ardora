@@ -119,10 +119,8 @@ class ReportDefaultsProbe : public cSimpleModule, public cListener
         if (registrations != 1)
             throw cRuntimeError("Missing or repeated local registration reply");
         using Status = BundleStatusAssertion;
-        // The enabled policy permits a forwarding report at UDP submission.
-        // BundleTcpReconnect requires one after a positive transfer ACK.
-        if (par("enabled").boolValue())
-            reports.erase({1, Status::FORWARDING});
+        // This profile requires a confirmed TCPCL transfer for forwarding
+        // reports. UDP submission alone must never produce one.
         const std::set<std::pair<uint64_t, Status>> expected = {
             {0, Status::RECEPTION}, {0, Status::DELIVERY}, {2, Status::DELETION}
         };
@@ -230,3 +228,5 @@ scalar ReportDefaultsFixture.relay.app[0].agent receptionReportsGenerated 1
 scalar ReportDefaultsFixture.relay.app[0].agent deliveryReportsGenerated 1
 %contains: case-true.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains: case-true.sca
+scalar ReportDefaultsFixture.relay.app[0].agent forwardingReportsGenerated 0

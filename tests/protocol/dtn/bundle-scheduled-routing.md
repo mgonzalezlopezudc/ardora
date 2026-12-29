@@ -129,6 +129,12 @@ even when B has stopped sending.
 | 13 | Only a route arriving at 12.001 s remains | The predicted arrival equals the first expired tick. No second send. |
 | 14 | A loses all timely paths and restores them at 2 s | The first hop finishes exactly at its 3 s close and reaches B. |
 
+Run 13 distinguishes a retained copy from a second submission. One
+nanosecond before 12.001 s, A still has a recovery opportunity and B
+still holds the initial forwarding record. Neither has a timely route.
+One nanosecond after that boundary, the probe requires both records,
+both scheduling views and their expiry deadlines to be gone.
+
 The probe compares every scheduled submission with the original 59
 bytes, checks the 94-byte PPP transmission and matches the arrival
 1.752 ms later at the neighboring adapter. At D it checks the delivered

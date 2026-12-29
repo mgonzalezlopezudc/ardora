@@ -592,6 +592,24 @@ for (const auto offset : {2, 4}) {
         part.payloadLength != 1)
         throw cRuntimeError("Eleven-field fragment at offset %d did not preserve its extent", offset);
 }
+// RFC 9171 §5.8. Build both fragments with a replicated private block
+// or put its non-replicated counterpart only on the initial fragment.
+// This codec accepts opaque blocks only on whole data bundles. It must
+// reject the unsupported combinations before losing an extension.
+for (bool replicate : {false, true}) {
+    const auto extension = checkedBlock(fromHex(replicate ? "8618c802010241ee" : "8618c802000241ee"));
+    for (int offset : {0, 1}) {
+        auto bytes = BundleEncoding::encode({"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000},
+                                            {uint8_t(0xaa + offset)}, BundleDecodeResult::Fragment{uint64_t(offset), 2});
+        const auto plain = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+        expectStatus("Plain fragment", plain.status, BundleDecodeStatus::ACCEPTED);
+        if (replicate || offset == 0)
+            bytes.insert(bytes.begin() + plain.primaryEnd, extension.begin(), extension.end());
+        const auto decoded = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+        expectStatus("Opaque fragment extension", decoded.status,
+                     replicate || offset == 0 ? BundleDecodeStatus::UNSUPPORTED_UNVALIDATED : BundleDecodeStatus::ACCEPTED);
+    }
+}
 const struct { const char *label; const char *prefix; std::string fields; } invalidPrimary[] = {
     {"Version 6", "890600", timing},
     {"Version 8", "890800", timing},

@@ -1,6 +1,7 @@
 %description:
 M.2092-2 A5-3.14. Force every selection index across the last complete
-burst of a guarded RAC and the beginning of the next RAC. Trace 64 ordinary draws as well.
+burst of a guarded RAC and the beginning of the next RAC. Check 259 ordinary
+departures from independently seeded runs on the same board.
 Repeat all 37 forced draws on a board with DSCH to DC, DC to ASC and RAC to downlink guards.
 
 %includes:
@@ -18,7 +19,7 @@ class RacDraw : public cMersenneTwister, public inet::vdes::test::RacDrawObserva
     {
         cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
         stream = id;
-        selected = seed >= 101 ? seed - 101 : seed;
+        selected = seed >= 101 && seed < 138 ? seed - 101 : seed;
         index = -1;
     }
 
@@ -34,12 +35,8 @@ class RacDraw : public cMersenneTwister, public inet::vdes::test::RacDrawObserva
             ++numDrawn;
             index = selected;
         }
-        else {
+        else
             index = cMersenneTwister::intRand(n);
-            // Across the fixed seeds require variation, without assuming
-            // a particular sequence or fitting a probability distribution.
-            EV_INFO << (index < 18 ? "Ordinary RAC draw below 18" : "Ordinary RAC draw at least 18") << "\n";
-        }
         return index;
     }
 };
@@ -48,7 +45,9 @@ Register_Class(RacDraw);
 %activity:
 EV << "RAC selection compiled\n";
 
-%extraargs: -r 0..137
+%extraargs: -r 0..332
+
+%postrun-command: python3 ../../check-random-access.py satellite test.out
 
 %inifile: omnetpp.ini
 [General]
@@ -56,7 +55,9 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 99s
 cmdenv-event-banners = false
-seed-set = ${case=0..137}
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = ${case=0..332}
 num-rngs = 2
 rng-class = "M20922VdeSatRacDraw::RacDraw"
 *.vessel.satMac.rng-0 = 1
@@ -64,19 +65,13 @@ rng-class = "M20922VdeSatRacDraw::RacDraw"
 *.probe.variant = ${case}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
-*.satellite.satMac.bulletins = ${case} < 101 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='0' sizes='662666622c00' functions='012414444355'/></board></bulletins>")
+*.satellite.satMac.bulletins = ${case} < 101 || ${case} >= 138 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='0' sizes='662666622c00' functions='012414444355'/></board></bulletins>")
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 138, successful 138
+Run statistics: total 333, successful 333
 
 %contains: stdout
 RAC selection passed
-
-%contains: stdout
-Ordinary RAC draw below 18
-
-%contains: stdout
-Ordinary RAC draw at least 18

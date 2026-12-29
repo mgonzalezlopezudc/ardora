@@ -370,3 +370,18 @@ Select `observatoryviii` for three matched short runs. They check
 local and shore decisions, distress capacity, deadline boundaries,
 duplicate handling and energy accounting. The [study guide](../../showcases/observatoryviii/README.md)
 covers the separate 40-year pairs, packet tests and regional controls.
+
+## Reproduce the reference comparisons
+
+After building the release library and sourcing `./setenv`, run these
+commands from the project root with fresh output directories.
+
+```sh
+make MODE=release check-overlap OUTPUT=/tmp/ardora-overlap
+make MODE=release check-observatory-xiii OUTPUT=/tmp/ardora-recovery
+python3 -S audit/reference/replay.py
+```
+
+The native targets compare generated tables with the saved references.
+The [offline replay](../../audit/reference/README.md) also scores forecasts
+from recorded link counts without access to the original acoustic files.

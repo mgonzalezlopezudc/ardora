@@ -6,6 +6,11 @@ import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.vdes.AsmRadioPort;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
+channel AsmForeignAck extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::AsmForeignAckChannel);
+}
+
 simple DeliveryFixtureMac extends AsmMac
 {
     parameters:

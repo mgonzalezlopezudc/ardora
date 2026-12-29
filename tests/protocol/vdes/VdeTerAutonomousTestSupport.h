@@ -216,7 +216,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             else if (offset < 84 && lane != firstGrant->lane && !(lane == 1 && hexslot < 3))
                 offsets.push_back(offset);
         }
-        require(firstGrant->upper && firstGrant->lane == 4 && offsets.size() == trace->firstRange,
+        const auto expectedLane = getParentModule()->par("reuseGrantLane").intValue();
+        require(firstGrant->upper && firstGrant->lane == expectedLane && offsets.size() == trace->firstRange,
             "Unexpected upper-leg assignment or candidate count");
         const int offset = offsets.at(trace->firstRank);
         if (offset == 234)
@@ -979,8 +980,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 selected.insert(grant.lane);
             }
             const int trials = variant ? 1 : 30;
-            const auto expectedLanes = variant ? std::set<int>{variant} : std::set<int>{1, 2, 3, 4, 5};
-            if (selected != expectedLanes || grants.size() != trials || dataFragments != trials || dataAcks != trials ||
+            const bool expectedSelection = variant == 6 ? selected.size() == 1 :
+                selected == (variant ? std::set<int>{variant} : std::set<int>{1, 2, 3, 4, 5});
+            if (!expectedSelection || grants.size() != trials || dataFragments != trials || dataAcks != trials ||
                 outcomes.size() != trials || apps[1]->segments.size() != trials || !apps[2]->segments.empty())
                 throw cRuntimeError("Observed %zu free lanes, %zu grants, %d fragments, %d ACKs, %zu outcomes, %zu deliveries",
                     selected.size(), grants.size(), dataFragments, dataAcks, outcomes.size(), apps[1]->segments.size());
@@ -993,6 +995,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 for (size_t i = 0; i < expected.size(); ++i)
                     require(segment->getPayload(i) == expected[i], "Randomized lane changed payload bytes");
             }
+            if (variant == 6)
+                EV_INFO << "Ordinary terrestrial lane " << *selected.begin() << "\n";
         }
         else if (scenario == "addressed" || scenario == "reuse") {
             if (scenario == "addressed" && variant == 1)

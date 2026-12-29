@@ -1,5 +1,22 @@
 # ARDORA reference releases
 
+## Preparing v0.1.0
+
+This working reference retains the rc.2 simulator and uses OMNeT++ 6.5.0
+with stock INET 4.8.0. No stable tag has been issued. The
+[additional checks](audit/phase-g/README.md) cover 24 earlier test
+opportunities, including unsupported extension-bearing fragments.
+Research runs can now record the source tree from an extracted reference
+archive without a Git checkout.
+
+The [replay dataset](audit/reference/README.md) adds two simultaneous
+satellite downlinks, within-deployment acoustic forecasts and recovery
+after an outage. Keep these results separate from the rc.2 studies.
+The satellite comparison changes the capture threshold, the acoustic
+records do not establish JANUS v4 receiver performance, and the warning
+study uses synthetic outages. The [hosted checks](audit/rc2/README.md)
+apply to rc.2. Qualify the final revision separately before tagging it.
+
 ## Proposed v0.1.0-rc.2 · 29 December 2026
 
 This candidate corrects TCPCLv4 shutdown. When a new transfer crosses

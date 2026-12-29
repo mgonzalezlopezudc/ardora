@@ -7,6 +7,16 @@ queued segment with reason 0x06 without admitting payload. The
 and distinguishes the improved comparisons from the 24 remaining
 test opportunities and the limits of the configured models.
 
+## Hosted verification
+
+All eight jobs in [run 52581824389](https://github.com/mgonzalezlopezudc/ardora/actions/runs/52581824389)
+passed on `45f3bb83`, which adds the archive checksums to the frozen
+candidate. Release and both debug shards ran the regular native suite.
+The contact checks, Observatory XII and ordinary mutation checks ran
+once per mode. The scheduled satellite campaign and extended mutations
+were outside this push. The local results below include the three
+additional resilience fixtures per mode.
+
 ## Native results
 
 The [fixture record](fixtures.csv) identifies the library used for each

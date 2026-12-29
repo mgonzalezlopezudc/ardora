@@ -153,12 +153,20 @@ class StandardsTest(unittest.TestCase):
         for values in re.findall(r"\$\{\w+\s*=\s*([^}]+)\}", source):
             if "!" in values:
                 continue
-            bounds = re.fullmatch(r"(\d+)\.\.(\d+)", values)
-            if bounds:
-                sweeps.append(int(bounds[2]) - int(bounds[1]) + 1)
-            else:
-                self.assertNotIn("..", values, name)
-                sweeps.append(len(values.split(",")))
+            # OMNeT++ concatenates literals and inclusive ranges. Repeated
+            # seeds still identify separate runs on different occupancy maps.
+            count = 0
+            for item in values.split(","):
+                value = item.strip()
+                self.assertTrue(value, name)
+                if ".." in value:
+                    bounds = re.fullmatch(r"(\d+)\.\.(\d+)", value)
+                    self.assertIsNotNone(bounds, name)
+                    self.assertLessEqual(int(bounds[1]), int(bounds[2]), name)
+                    count += int(bounds[2]) - int(bounds[1]) + 1
+                else:
+                    count += 1
+            sweeps.append(count)
         total = math.prod(sweeps)
         self.assertGreater(total, 0, name)
         selection = re.search(r"^%extraargs:.*?\s-r\s+(\S+)", source, re.M)
@@ -174,6 +182,10 @@ class StandardsTest(unittest.TestCase):
         return selected
 
     def test_run_selection(self):
+        self.assertEqual(self.run_range("seed-set = ${seed=0,0,1..3,2..3}", "ranges"), set(range(7)))
+        for invalid in ("1..0", "0,1..", "0,,2"):
+            with self.assertRaises(AssertionError):
+                self.run_range("seed-set = ${seed=" + invalid + "}", "invalid")
         source = "*.mode = ${case=a,b,c}\n*.bit = ${flag=0,0,1 ! case}\n"
         self.assertEqual(self.run_range(source + "*.band = ${channel=A,B}", "product"), set(range(6)))
         self.assertEqual(self.run_range(source + "%extraargs: -r 1..2", "subset"), {1, 2})

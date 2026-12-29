@@ -1,5 +1,6 @@
 %description:
 Exercise repeated autonomous peer allocations with all five logical data lanes initially free.
+Check one actual allocation per seed across 150 independent starting states.
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -17,7 +18,7 @@ class LaneDraw : public cMersenneTwister
     void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
     {
         cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
-        lane = id == 1 ? seed : 0;
+        lane = id == 1 && seed <= 5 ? seed : 0;
     }
 
     uint32_t intRand(uint32_t n) override
@@ -30,7 +31,9 @@ class LaneDraw : public cMersenneTwister
 };
 Register_Class(LaneDraw);
 
-%extraargs: -r 0..5
+%extraargs: -r 0..155
+
+%postrun-command: python3 ../../check-random-access.py terrestrial test.out
 
 %activity:
 EV << "VDE-TER autonomous fixture compiled\n";
@@ -40,15 +43,17 @@ EV << "VDE-TER autonomous fixture compiled\n";
 [General]
 network = VdeTerAutonomousFixture
 ned-path = ../../fixture
-sim-time-limit = ${lane} == 0 ? 470s : 45s
+sim-time-limit = ${case} == 0 ? 470s : 45s
 cmdenv-event-banners = false
-seed-set = ${lane}
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = ${case}
 num-rngs = 2
 rng-class = "M20922VdeTerAutonomousFreeLanes::LaneDraw"
 *.ship[1].terMac.rng-0 = 1
 *.controlled = false
 *.probe.scenario = "freeLanes"
-*.probe.variant = ${lane=0..5}
+*.probe.variant = min(${case=0..155}, 6)
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -65,4 +70,4 @@ rng-class = "M20922VdeTerAutonomousFreeLanes::LaneDraw"
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 156, successful 156

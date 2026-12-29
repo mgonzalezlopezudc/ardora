@@ -1,5 +1,7 @@
 %description:
 Recover a repeat-enabled scheduled broadcast and count deliveries including a replay near the 20-minute deadline.
+Release candidate slots shortly before and after the three-minute boundary
+and watch the actual sender through the 20-minute completion horizon.
 
 %file: test.cc
 #include "AsmDeliveryTestSupport.h"
@@ -12,13 +14,13 @@ ned-path = ../../fixture
 sim-time-limit = 1300s
 cmdenv-event-banners = false
 seed-set = 0
-*.lateReplay = true
+*.lateReplay = ${variant} < 2
 *.scriptedMobility.initialX = -100m
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
 *.probe.scenario = "repeat"
-*.probe.variant = ${variant=0,1}
-*.station[1].mac.drop = "repeat"
+*.probe.variant = ${variant=0..3}
+*.station[1].mac.drop = ${variant} < 2 ? "repeat" : ""
 *.station[1].mac.variant = ${variant}
 **.mac.drop = ""
 **.mac.variant = 0
@@ -33,3 +35,6 @@ seed-set = 0
 
 %contains: stdout
 ASM delivery observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

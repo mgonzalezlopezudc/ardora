@@ -302,6 +302,7 @@ class SenderTrace : public cSimpleModule
     uint64_t cumulative = 0;
     uint64_t activeId = 0;
     bool transferOpen = false;
+    bool admissionRefused = false;
 
     static uint64_t readUnsigned(const std::vector<uint8_t>& bytes, size_t offset, size_t length)
     {
@@ -395,7 +396,7 @@ class SenderTrace : public cSimpleModule
             checkSession(outgoing, frame);
             const bool active = getParentModule()->par("active").boolValue();
             const int scenario = par("scenario");
-            if (!active && scenario != 1 && scenario != 10 && scenario != 14 && scenario != 44)
+            if (!active && scenario != 1 && scenario != 2 && scenario != 10 && scenario != 14 && scenario != 44)
                 continue;
             // At the passive endpoint a frame is visible only after its final
             // read. Use the same ID and cumulative-length oracle for outgoing ACKs.
@@ -425,6 +426,14 @@ class SenderTrace : public cSimpleModule
                     completedIds.insert(id);
                     transferOpen = false;
                 }
+            }
+            else if (scenario == 2 && outgoing && frame[0] == 3) {
+                // With one byte of storage the final two bytes complete a
+                // valid transfer, but admission must fail before an END ACK.
+                if (admissionRefused || frame != fromHex("03020000000000000000") ||
+                    sentSegments.size() != 4 || acks.size() != 3 || transferOpen)
+                    throw cRuntimeError("Expected NO_RESOURCES only after the fourth segment");
+                admissionRefused = true;
             }
             else if (active != outgoing && frame[0] == 2) {
                 const Segment ack{readUnsigned(frame, 2, 8), frame[1], readUnsigned(frame, 10, 8), simTime()};
@@ -481,8 +490,14 @@ class SenderTrace : public cSimpleModule
                 throw cRuntimeError("Missing or incomplete TCPCL negotiation or frame");
             if ((scenario == 7 && !keepalives) || (scenario == 9 && (!idleTimeout || keepalives != 1)))
                 throw cRuntimeError("Missing KEEPALIVE or idle termination");
-            if (!active && scenario != 1 && scenario != 10 && scenario != 14 && scenario != 44)
+            if (!active && scenario != 1 && scenario != 2 && scenario != 10 && scenario != 14 && scenario != 44)
                 return;
+            if (scenario == 2) {
+                if (!admissionRefused || acks.size() != 3 || sentSegments.back().cumulative != 59 ||
+                    sentSegments.back().flags != 1 || acks.back().cumulative != 57)
+                    throw cRuntimeError("Unexpected final ACK or missing admission refusal");
+                return;
+            }
             if (scenario == 5) {
                 if (!sentSegments.empty() || !acks.empty() || !closing)
                     throw cRuntimeError("A 59-byte transfer was attempted under a 58-byte transfer MRU");
@@ -1087,7 +1102,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].active = true
 *.receiver.tcp.advertisedWindow = ${case} == 32 || ${case} == 41 ? 32 : 65535
 *.sensor.app[0].traceSender = ${case} <= 1 || ${case} == 5 || (${case} >= 7 && ${case} <= 10) || ${case} == 14 || ${case} == 25 || ${case} == 32 || ${case} == 41 || ${case} == 44
-*.receiver.app[0].traceSender = ${case} == 1 || (${case} >= 7 && ${case} <= 10) || ${case} == 14 || ${case} == 44
+*.receiver.app[0].traceSender = ${case} == 1 || ${case} == 2 || (${case} >= 7 && ${case} <= 10) || ${case} == 14 || ${case} == 44
 *.receiver.app[0].trace.scenario = ${case}
 *.sensor.app[0].trace.scenario = ${case}
 *.receiver.app[0].active = false

@@ -1,7 +1,9 @@
 %description:
 Require the next short downlink to wait for the first reply or timeout and deliver distinct bytes.
+In run 5, use all six short-data positions of two subsequent ASCs and
+alternate the local ship with an absent addressee.
 
-%extraargs: -r 0..4
+%extraargs: -r 0..5
 
 %file: test.cc
 #include "VdeSatBulletinTestSupport.h"
@@ -15,7 +17,7 @@ sim-time-limit = 121s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "downlink"
-*.probe.variant = ${case=0,1,2,3,4}
+*.probe.variant = ${case=0..5}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -27,4 +29,4 @@ seed-set = 0
 Satellite access passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 6, successful 6

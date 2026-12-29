@@ -4,6 +4,9 @@
 
 | Study | What the comparison can establish | Limit |
 |---|---|---|
+| [Observatory XIII](../../audit/ocean/xiii/README.md) | Compare warnings and freshness after coastal service returns. | Six readings follow a prescribed relay track. |
+| [Acoustic forecasts](../../audit/ocean/deployment/README.md) | Test the added predictive value of a previous link flag on later time blocks. | Availability flags do not measure JANUS receiver sensitivity. |
+| [Satellite overlap](../../audit/coexistence/overlap/README.md) | Compare two simultaneous downlinks, terrestrial losses and confirmation delays. | The default capture threshold suppressed data in the diagnostic cases. |
 | [Observatory XII](../../audit/ocean/xii/README.md) | Compare warning times from verified shore receptions over acoustic, VDE and bundle paths. | Eight controls isolate one synthetic event. |
 | [Cross-site availability](../../audit/ocean/heldout/README.md) | Fit forecasts on one measured deployment and test on another. | A sampled link flag does not describe the JANUS v4 receiver. |
 | [Monitor placement](../../audit/coexistence/placement/README.md) | Compare which vessel reports and how much power a pass uses. | The selector knows the deployment class before the pass. |

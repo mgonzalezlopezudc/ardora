@@ -6,6 +6,7 @@ namespace inet::vdes::test {
 
 class FeedbackProbe : public cSimpleModule, public cListener
 {
+  protected:
     int trial = 0;
     size_t delivered = 0;
     IRadioMedium *medium = nullptr;
@@ -148,6 +149,12 @@ class FeedbackProbe : public cSimpleModule, public cListener
     void finish() override
     {
         requireBulletin(ship->segments.size() == delivered && satellite->results.size() == 3, "Unexpected satellite counts");
+        verifyTerrestrial();
+        log("end") << delivered << "\n";
+    }
+
+    void verifyTerrestrial()
+    {
         for (int k = 0; k < 2; k++) {
             requireBulletin(sender[k]->results.size() == 24, "Missing terrestrial results");
             for (const auto& result : sender[k]->results)
@@ -159,7 +166,6 @@ class FeedbackProbe : public cSimpleModule, public cListener
                 log("rx") << k << " " << int(bytes.front()) << " " << peer[k]->terrestrialReceipts.at(i) << "\n";
             }
         }
-        log("end") << delivered << "\n";
     }
 };
 

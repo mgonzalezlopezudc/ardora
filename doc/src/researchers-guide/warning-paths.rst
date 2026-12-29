@@ -100,3 +100,37 @@ calibration for the JANUS version 4 receiver.
 The source distribution includes the native experiment under
 ``showcases/observatoryxii``, its event tables under ``audit/ocean/xii``
 and the cross-site measurement analysis under ``audit/ocean/heldout``.
+
+When a backup path delays a warning
+------------------------------------
+
+Observatory XIII adds a second scan at 75, 78 and 81 s. Suppose the
+coastal service returns at 74 s. Should the buoy keep the first scan
+in its queue or send each reading over the first available path?
+
+With only the coastal service configured, the buoy waits. The third
+site reaches shore at 80.773 s, so the warning takes 17.773 s from the
+first reading at 63 s. With all three services configured, the first
+reading travels by satellite and the other two leave as bundles.
+When the coast returns, those readings have already left the queue.
+Two newer readings overtake them, but neither supplies the missing
+third site. That site's bundle finally arrives at 99 s. The warning now takes
+36 seconds despite the same six deliveries.
+
+To see the effect, run the service combinations and interruption cases
+in a fresh directory after the release build.
+
+.. code-block:: bash
+
+   source ./setenv
+   work=$(mktemp -d)
+   make check-observatory-xiii MODE=release OUTPUT="$work/xiii"
+
+Compare ``CoastRestore`` with ``CoastRestoreAlone`` in ``packets.csv``.
+Sort by ``receipt_ps`` and count distinct sites as each row arrives.
+Then inspect ``SatelliteAlone`` in ``summary.csv``. One receipt leaves
+the warning time undefined. Any average over warnings alone will omit
+this case, so read it alongside the probability of warning in
+``resilience.csv``. Those probabilities weight the eight service
+combinations using hypothetical outage rates. The timed recovery cases
+answer a separate question about when a path becomes available again.

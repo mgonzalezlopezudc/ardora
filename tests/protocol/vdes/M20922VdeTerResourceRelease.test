@@ -1,5 +1,7 @@
 %description:
 Verify the delayed observer hold and reuse its logical resource after expiry.
+A competing request already waiting during the hold must activate at the
+first nonoverlapping frame.
 
 %file: test.cc
 #include "VdeTerAllocationTestSupport.h"
@@ -13,8 +15,8 @@ sim-time-limit = 60s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "release"
-*.probe.variant = ${case=0,1}
-*.shore.hasTerApp = ${case} == 1
+*.probe.variant = ${case=0..2}
+*.shore.hasTerApp = ${case} > 0
 *.shore.terApp.typename = "VdeTerSocketProbe"
 *.shore.terMac.uplinkLanes = 1
 *.shore.terMac.allocationDelay = 4
@@ -31,3 +33,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER allocation observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

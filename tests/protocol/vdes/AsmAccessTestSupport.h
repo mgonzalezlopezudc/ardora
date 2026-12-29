@@ -29,13 +29,14 @@ class FixtureAsmMac : public AsmMac
 
     // Eight candidates give 12.5%, then 12.5 + (100 - 12.5) / 8.
     // Test below, at and above each threshold on its corresponding attempt.
-    static double boundaryDraw(int trial, unsigned attempt)
+    static double boundaryDraw(int trial, unsigned attempt, unsigned candidates = 8)
     {
         if (attempt < unsigned(trial / 3))
             return 99;
         if (attempt > unsigned(trial / 3))
             return 0;
-        const double threshold = trial < 3 ? 12.5 : 23.4375;
+        const double initial = 100.0 / candidates;
+        const double threshold = trial < 3 ? initial : initial + (100.0 - initial) / candidates;
         return threshold + (trial % 3 - 1) * 0.0001;
     }
 
@@ -47,6 +48,10 @@ class FixtureAsmMac : public AsmMac
     {
         if (par("scenario").stdstringValue() == "liveRatdma") {
             const int pattern = par("accessPattern").intValue();
+            if (pattern >= 23)
+                return 0;
+            if (pattern >= 17)
+                return boundaryDraw(pattern - 17, draws++, 12);
             if (pattern >= 15)
                 return draws++ < 7 ? 99 : 0;
             if (pattern < 2 || pattern == 14)
@@ -81,7 +86,7 @@ class FixtureAsmMac : public AsmMac
         // The late reservation arrives over the radio. Control only the
         // availability of the last spare in the original selection interval.
         if (par("scenario").stdstringValue() == "liveRatdma" && slot == 2734 &&
-            par("accessPattern").intValue() >= 15) {
+            par("accessPattern").intValue() >= 15 && par("accessPattern").intValue() <= 16) {
             if (par("accessPattern").intValue() == 16 || simTime() < VdesSlotClock().atSlot(2700)) {
                 spareWithheld = true;
                 return false;
@@ -247,6 +252,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     int reservedSlots = 0;
     bool submitted = false;
     bool lateReservationChecked = false;
+    int offChannelArrivals = 0;
     unsigned advertisedCount = 0;
     std::array<std::set<int64_t>, 2> detectedLoad;
     std::array<std::set<int64_t>, 2> emittedLoad;
@@ -259,7 +265,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     int liveBlockedSlots() const
     {
         const int pattern = par("accessPattern").intValue();
-        return pattern >= 14 ? 226 : pattern == 1 ? 228 : 227;
+        return pattern >= 17 ? 223 : pattern >= 14 ? 226 : pattern == 1 ? 228 : 227;
     }
 
     void sendScripted(Packet *packet, int channel = 0, W power = W(12.5))
@@ -272,7 +278,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         send(packet, "scriptedOut");
     }
 
-    void reserveSlots(int64_t first, int span)
+    void reserveSlots(int64_t first, int span, int channel = 0)
     {
         const auto message = makeShared<AsmMitdmaMessage>();
         message->setSessionId(1);
@@ -285,7 +291,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         next.slots = span;
         message->setReservations(0, next);
         auto packet = new Packet("Scripted reservation", encodeAsmMitdmaFrame(1, message));
-        sendScripted(packet);
+        sendScripted(packet, channel);
     }
 
     void sendStartupBlock(const Ptr<AsmMitdmaMessage>& message)
@@ -382,6 +388,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     {
         scenario = par("scenario").stdstringValue();
         if (scenario == "quietWindow" || scenario == "entryLearned")
+            getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort")->subscribe("packetSentToUpper", this);
+        if (scenario == "liveRatdma" && par("accessPattern").intValue() >= 23)
             getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort")->subscribe("packetSentToUpper", this);
         if (externalRelay())
             for (int i : {0, 1}) {
@@ -534,14 +542,21 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 scheduleAt(reservedSlots < blocked ? VdesSlotClock().atSlot(2266 + reservedSlots) : VdesSlotClock().atSlot(2500) - SimTime::fromRaw(1), action);
             }
             else if (submitted) {
+                const int pattern = par("accessPattern").intValue();
                 if (!lateReservationChecked) {
-                    reserveSlots(2500 + blocked, 1);
+                    if (pattern == 23) {
+                        auto frame = makeShared<AsmBroadcastMessage>();
+                        frame->setSourceId(244002099);
+                        sendScripted(new Packet("Off-channel ordinary ASM", encodeAsmFrame(frame)), 1);
+                    }
+                    else
+                        reserveSlots(2500 + blocked, 1, pattern == 24 ? 1 : 0);
                     lateReservationChecked = true;
                     scheduleAt(VdesSlotClock().atSlot(2701), action);
                 }
                 else {
                     const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
-                    ASM_CHECK(mac->isMitdmaExcluded(2500 + blocked));
+                    ASM_CHECK(mac->isMitdmaExcluded(2500 + blocked) == (pattern != 23));
                 }
             }
             else {
@@ -553,7 +568,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 const int pattern = par("accessPattern").intValue();
                 socket.broadcast(0x7365, {});
                 submitted = true;
-                if (pattern >= 8)
+                if ((pattern >= 8 && pattern <= 16) || pattern >= 23)
                     scheduleAt(VdesSlotClock().atSlot(2700), action);
             }
         }
@@ -677,6 +692,17 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         }
         if (signal == registerSignal("packetSentToUpper")) {
             const auto packet = check_and_cast<const Packet *>(object);
+            if (scenario == "liveRatdma" && packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(162000000)) {
+                ASM_CHECK(!packet->hasBitError() && simTime() > VdesSlotClock().atSlot(2700));
+                const int pattern = par("accessPattern").intValue();
+                if (pattern == 23)
+                    ASM_CHECK(packet->isName("Off-channel ordinary ASM") && decodeAsmFrame(*packet));
+                else {
+                    const auto frame = decodeAsmMitdmaFrame(*packet);
+                    ASM_CHECK(frame && frame->getReservations(0).increment == 23 && frame->getReservations(0).slots == 1);
+                }
+                ++offChannelArrivals;
+            }
             if (packet->isName("External repeater")) {
                 ASM_CHECK(!packet->hasBitError() && packet->peekDataAsBytes()->getBytes() == repeatedBlock());
                 const auto index = source->getParentModule()->getParentModule()->getIndex();
@@ -931,7 +957,17 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 from.outcomes.front().second == ASM_SUCCESS);
             const auto used = VdesSlotClock().slotAt(sent.front().start);
             const int pattern = par("accessPattern").intValue();
-            if (pattern >= 15) {
+            if (pattern >= 23) {
+                ASM_CHECK(lateReservationChecked && offChannelArrivals == 1 && used == 2723 + (pattern == 24) &&
+                    sent.front().frequency == Hz(161950000));
+            }
+            else if (pattern >= 17) {
+                constexpr int expected[]{2723, 2723, 2724, 2724, 2724, 2725};
+                if (used != expected[pattern - 17])
+                    throw cRuntimeError("Twelve-candidate threshold pattern %d used slot %lld, expected %d", pattern,
+                        (long long)used, expected[pattern - 17]);
+            }
+            else if (pattern >= 15) {
                 const auto mac = check_and_cast<FixtureAsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
                 ASM_CHECK(mac->observedSpare(pattern == 15));
                 if (!lateReservationChecked || (pattern == 15 ? used != 2734 : used < 2735 || used >= 2970))

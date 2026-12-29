@@ -1,7 +1,10 @@
 %description:
 Check selective scheduled retries, repeated NACKs and a lost scheduled acknowledgment.
+Exhaust three retransmissions with persistent loss, then verify that a NACK
+from an unrelated source arriving in the return slot cannot trigger a retry.
+Repeat the one-block loss while first retry candidates are unavailable.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..6
 
 %file: test.cc
 #include "AsmDeliveryTestSupport.h"
@@ -11,13 +14,13 @@ Check selective scheduled retries, repeated NACKs and a lost scheduled acknowled
 [General]
 network = VdesAsmDeliveryFixture
 ned-path = ../../fixture
-sim-time-limit = 115s
+sim-time-limit = ${variant} >= 4 ? 290s : 115s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "retries"
-*.probe.variant = ${variant=0,1,2,3}
-*.station[0].mac.drop = ${variant} == 2 ? "scheduledAck" : ""
-*.station[1].mac.drop = ${variant} == 2 ? "" : "selective"
+*.probe.variant = ${variant=0..6}
+*.station[0].mac.drop = ${variant} == 2 ? "scheduledAck" : ${variant} == 5 ? "observeForeign" : ""
+*.station[1].mac.drop = ${variant} == 2 || ${variant} == 5 ? "" : "selective"
 *.station[1].mac.variant = ${variant}
 **.mac.drop = ""
 **.mac.variant = 0
@@ -34,4 +37,4 @@ seed-set = 0
 ASM delivery observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 7, successful 7

@@ -1,8 +1,38 @@
 %description:
 Exhaust four RAC intervals or recover after an authorized MAC control message extends the search.
+Force the final candidate of the extended interval, beyond the original
+interval, and check its RF departure and the received payload.
 
-%file: test.cc
+%includes:
 #include "VdeTerShortTestSupport.h"
+#include "omnetpp/cmersennetwister.h"
+
+%global:
+class OverrideWindowDraw : public cMersenneTwister
+{
+    bool ship = false;
+
+  public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        ship = id == 1;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (!ship)
+            return cMersenneTwister::intRand(n);
+        if (n != 18)
+            throw cRuntimeError("The extended RAC window contains %u candidates, expected 18", n);
+        ++numDrawn;
+        return n - 1;
+    }
+};
+Register_Class(OverrideWindowDraw);
+
+%activity:
+EV << "RAC override fixture compiled\n";
 
 %inifile: omnetpp.ini
 
@@ -12,6 +42,9 @@ ned-path = ../../fixture
 sim-time-limit = 15s
 cmdenv-event-banners = false
 seed-set = 0
+num-rngs = 2
+rng-class = "M20922VdeTerRacRetry::OverrideWindowDraw"
+*.ship.terMac.rng-0 = 1
 *.probe.scenario = "retry"
 *.probe.variant = ${variant=0,1}
 *.shore.terMac.bulletinRacInterval = 6
@@ -27,3 +60,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER short access observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

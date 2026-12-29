@@ -1,7 +1,9 @@
 %description:
-Learn 226, 227 or 228 reserved slots over real RF before a queued request and compare first legal ASM access.
+Learn 223, 226, 227 or 228 reserved slots over RF before a queued request.
+Bracket both access probabilities with twelve initial candidates, and contrast
+ordinary ASM 2 traffic with an ASM 2 MITDMA reservation of the first ASM 1 start.
 
-%extraargs: -r 0..16
+%extraargs: -r 0..24
 
 %file: test.cc
 #include "AsmAccessTestSupport.h"
@@ -15,8 +17,9 @@ sim-time-limit = 90s
 seed-set = 0
 cmdenv-event-banners = false
 *.probe.scenario = "liveRatdma"
-*.probe.accessPattern = ${pattern=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}
+*.probe.accessPattern = ${pattern=0..24}
 *.station[0].scenario = "liveRatdma"
+*.station[0].mac.asm2Enabled = ${pattern} >= 23
 **.mac.asm2Enabled = false
 *.station[0].mac.accessPattern = ${pattern}
 **.mobility.initFromDisplayString = false
@@ -34,4 +37,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 17, successful 17
+Run statistics: total 25, successful 25

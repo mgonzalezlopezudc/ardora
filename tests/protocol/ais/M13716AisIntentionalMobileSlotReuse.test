@@ -2,7 +2,7 @@
 Build the five intentional mobile reuse priorities with decoded ITDMA
 announcements. Check exact candidate membership and distance ordering.
 
-%extraargs: -r 0..141
+%extraargs: -r 0..399
 
 %includes:
 #include "AisCheck.h"
@@ -95,6 +95,14 @@ class Observer : public inet::aistest::ObservationProbe
             if (variant == 7)
                 matrix[1][0] = UNAVAILABLE;
         }
+        if (variant == 10 || variant == 11) {
+            // Reserve every entry slot except the final one, then close
+            // that last opportunity as well in the matched second case.
+            for (auto& pair : matrix)
+                pair = {UNAVAILABLE, FREE};
+            if (variant == 10)
+                matrix.back()[0] = FREE;
+        }
         if (variant != 5) {
             for (size_t offset = 0; offset < matrix.size(); ++offset)
                 for (int channel = 0; channel < 2; ++channel)
@@ -186,7 +194,16 @@ class Observer : public inet::aistest::ObservationProbe
         if (heard.size() != reservations.size())
             throw cRuntimeError("Missing reservation announcements");
         const int variant = par("variant");
-        if (!observed || firstCandidates != expected[variant] || !firstSelected || !firstCandidates.count(*firstSelected)) {
+        if (variant == 11) {
+            AIS_CHECK(observed && firstCandidates.empty() && !firstSelected);
+            AIS_CHECK(!airStarts.empty() && airStarts.begin()->first > last &&
+                      airStarts.begin()->first <= 2250 + 2 * 38 && airStarts.begin()->second == 161975000);
+        }
+        else if (variant == 10) {
+            AIS_CHECK(observed && firstCandidates == std::map<int64_t, int>{{2259, 0}});
+            AIS_CHECK(firstSelected == last);
+        }
+        else if (!observed || firstCandidates != expected[variant] || !firstSelected || !firstCandidates.count(*firstSelected)) {
             std::ostringstream actual;
             for (const auto& entry : firstCandidates)
                 actual << entry.first << "=" << entry.second << " ";
@@ -206,6 +223,8 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(2100 + 3 * i + ((state >> 4) & 8191) == reservation.slot);
             AIS_CHECK(((state >> 1) & 7) + 1 == reservation.span);
         }
+        if (variant == 11)
+            return;
         if (par("draw").intValue() >= 0 && par("draw").intValue() < 4)
             AIS_CHECK(*firstSelected == 2251 + par("draw").intValue());
         if (variant == 5 && !recentlyReused)
@@ -216,7 +235,7 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(!airStarts.empty() && airStarts.begin()->first == *firstSelected && airStarts.begin()->second == 161975000);
         if (par("draw").intValue() >= 4) {
             std::ofstream sample("choices.txt", std::ios::app);
-            sample << par("draw").intValue() << " " << airStarts.begin()->first << std::endl;
+            sample << variant << " " << par("draw").intValue() << " " << airStarts.begin()->first << std::endl;
             AIS_CHECK(sample.good());
         }
     }
@@ -263,8 +282,9 @@ network AisTestNet
 [General]
 ned-path = ../../fixture
 network = AisTestNet
-seed-set = ${seed=0..132}
-constraint = (${case} < 10 && ${seed} == 0) || (${case} == 10 && ${seed} >= 1)
+# Twelve deterministic maps, four forced choices and the same 128
+# ordinary stream seeds for each of the three independently checked maps.
+seed-set = ${seed=0,0,0,0,0,0,0,0,0,0,0,0,1..132,5..132,5..132}
 num-rngs = 2
 rng-class = "M13716AisIntentionalMobileSlotReuse::ReuseDraw"
 *.ship.mac.rng-0 = 1
@@ -279,17 +299,17 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 sim-time-limit = 66s
-*.observer.variant = ${case=0..10} < 10 ? ${case} : 0
-*.ship.mobility.typename = "${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! case}"
+*.observer.variant = ${runnumber} < 12 ? ${runnumber} : (${runnumber} < 144 ? 0 : (${runnumber} < 272 ? 2 : 7))
+*.ship.mobility.typename = "LinearMobility"
 *.ship.mobility.initialMovementHeading = 0deg
-*.ship.mobility.speed = 5mps
-*.ship.reporting.navigationStatus = ${case} == 5 ? 0 : 1
+*.ship.mobility.speed = ${runnumber} == 5 ? 5mps : 0mps
+*.ship.reporting.navigationStatus = ${runnumber} == 5 ? 0 : 1
 
 %contains: stdout
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 142, successful 142
+Run statistics: total 400, successful 400
 
 %postrun-command: python3 check.py
 
@@ -300,9 +320,13 @@ from pathlib import Path
 # Fixed seeds, four equally likely slots. Pearson's chi-square with three
 # degrees of freedom, upper 0.1% tail. This screens for large biases only.
 choices = [tuple(map(int, row.split())) for row in Path("choices.txt").read_text().splitlines()]
-if sorted(seed for seed, slot in choices) != list(range(4, 132)):
-    raise SystemExit("Missing or repeated ordinary selection case")
-counts = Counter(slot for seed, slot in choices)
-statistic = sum((counts[slot] - 32)**2 / 32 for slot in range(2251, 2255))
-if statistic > 16.266:
-    raise SystemExit(f"Unexpected selection bias {counts}, chi-square {statistic}")
+if len(choices) != 384:
+    raise SystemExit("Missing or repeated selection case")
+for variant, slots in [(0, (2251, 2252, 2253, 2254)), (2, (2251, 2252, 2255, 2256)), (7, (2253, 2254, 2255, 2256))]:
+    sample = [(seed, slot) for case, seed, slot in choices if case == variant]
+    if sorted(seed for seed, slot in sample) != list(range(4, 132)):
+        raise SystemExit("Missing or repeated ordinary selection case")
+    counts = Counter(slot for seed, slot in sample)
+    statistic = sum((counts[slot] - 32)**2 / 32 for slot in slots)
+    if not counts.keys() <= set(slots) or statistic > 16.266:
+        raise SystemExit(f"Unexpected selection bias for map {variant}, {counts}, chi-square {statistic}")

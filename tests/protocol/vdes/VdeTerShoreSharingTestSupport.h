@@ -21,6 +21,7 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
     int handoffCase = 0;
     int predecessorFragment = 0;
     int transmittedOverrides = 0;
+    std::vector<uint32_t> receivedOverrides;
     int postHandoffShortBursts = 0;
     int step = 0;
     int overlapTransmissionsAfterExpiry = 0;
@@ -110,6 +111,8 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
         }
         expire = par("expire");
         handoffCase = par("handoffCase");
+        if (handoffCase == 1 || handoffCase == 2)
+            network->getSubmodule("vessel", 0)->getSubmodule("terRadio")->subscribe("packetSentToUpper", this);
         network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
         action = new cMessage("Shore selection checkpoint");
         scheduleAt(handoffCase == 3 ? VdesSlotClock().atSlot(552) : SimTime(24), action);
@@ -205,14 +208,28 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                     postHandoffShortBursts != expectedBursts || shoreApps[1]->received.size() != static_cast<size_t>(expectedBursts) ||
                     apps[0]->outcomes.at(postHandoffRequest).first != (blocked ? VDE_EXPIRED : VDE_SUCCESS))
                     throw cRuntimeError("The post-handoff outcome did not match the override sender");
+                if (handoffCase == 1 || handoffCase == 2)
+                    require(receivedOverrides == std::vector<uint32_t>{244000000u + unsigned(handoffCase)},
+                        "The override did not reach the vessel from the tested shore identity");
                 EV << "Terrestrial shore sharing passed\n";
                 break;
             }
         }
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (packet->isName("Scripted shore handoff override")) {
+                const auto control = dynamicPtrCast<const VdeTerMacControl>(decodeVdeTerFrame(*packet));
+                require(!packet->hasBitError() && control && control->getShortDataLimit() == 0,
+                    "Invalid shore override at the vessel's MAC input");
+                expectShore(0, 244000002);
+                receivedOverrides.push_back(control->getSourceId());
+            }
+            return;
+        }
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         if (std::string(packet->getName()) == "Scripted shore handoff override") {

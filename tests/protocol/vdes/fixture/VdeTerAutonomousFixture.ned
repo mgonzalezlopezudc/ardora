@@ -30,6 +30,7 @@ network VdeTerAutonomousFixture
 {
     parameters:
         int reuseRank = default(-1);
+        int reuseGrantLane = default(4);
         bool singleReuseRequest = default(false);
         bool boundaryReuse = default(false);
         bool controlled = default(false);

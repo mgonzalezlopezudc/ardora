@@ -1,6 +1,7 @@
 """Reconcile current follow-ups with the bounded rows of the earlier assessment."""
 from collections import Counter
 import csv
+import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,4 +30,12 @@ def verify(rows, baseline):
 if __name__ == "__main__":
     with (HERE / "requirements.csv").open(newline="") as followups, \
             (HERE.parent / "reassessment/requirements.csv").open(newline="") as original:
-        print(verify(list(csv.DictReader(followups)), csv.DictReader(original)))
+        rows = list(csv.DictReader(followups))
+        print(verify(rows, csv.DictReader(original)))
+        expected = Counter(row["Requirement"] for row in rows if row["Disposition"] == "remaining test opportunity")
+        reports = HERE.parent / "phase-g"
+        observed = Counter()
+        for path in (reports / "README.md", reports / "vdes/README.md"):
+            observed.update(re.findall(r"^\| ([ABTV]\d{2})\b", path.read_text(), re.MULTILINE))
+        if observed != expected:
+            raise ValueError(f"Phase G missing {expected - observed}, unexpected {observed - expected}")

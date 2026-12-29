@@ -15,7 +15,7 @@ import statistics
 import subprocess
 import time
 
-from maritime import HERE, ROOT, TUTORIAL, Suite, Results, require
+from maritime import HERE, ROOT, TUTORIAL, Suite, Results, require, source_state
 from evidence import digest
 from execution import execute_isolated
 
@@ -248,14 +248,14 @@ def smoke(output, pattern, mode, horizon, timeout, first_per_ini=False):
 
 
 def environment(mode):
+    revision, status = source_state(ROOT)
     library = ROOT / "src" / ("libARDORA_dbg.so" if mode == "debug" else "libARDORA.so")
     inet = Path(os.environ["INET_ROOT"]).resolve()
     framework = inet / "src" / library.name.replace("ARDORA", "INET")
     features = inet / ".oppfeaturestate"
     return dict(schema=1, mode=mode, binary=str(library), binary_sha256=digest(library),
                 inet_binary=str(framework), inet_binary_sha256=digest(framework),
-                revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-                working_tree=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
+                revision=revision, working_tree=status,
                 python=os.sys.version, packages=sorted({d.metadata["Name"] + "==" + d.version
                                                         for d in metadata.distributions() if d.metadata["Name"]}),
                 feature_state_sha256=digest(features) if features.exists() else None)

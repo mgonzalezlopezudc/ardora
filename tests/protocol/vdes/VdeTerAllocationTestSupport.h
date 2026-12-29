@@ -72,6 +72,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
     bool competingGrant = false;
     int boundaryChecks = 0;
     int malformedGrants = 0;
+    std::vector<unsigned> receivedGrantDelays;
     std::array<int, 2> dataBursts{};
     std::array<int, 2> dataReplies{};
 
@@ -105,24 +106,31 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
         require(!macs[index]->permitsAssignedData(dc(grant.activation + 2)), "The observation hold incorrectly authorized data");
         require(!macs[index]->permitsAssignedData(dc(grant.activation + 3)), "Grant survived its hold");
         const auto observer = macs[1 - index];
-        require(!observer->observesUplinkAssignment(grant.tx, grant.activation - 1) &&
+        const bool immediatelyReused = scenario == "release" && variant == 2;
+        const bool predecessorActive = immediatelyReused && index == 1;
+        const bool successorActive = immediatelyReused && index == 0;
+        // The channel-level query includes both owners. On immediate reuse
+        // the predecessor is still active in the preceding frame.
+        require(observer->observesUplinkAssignment(grant.tx, grant.activation - 1) == predecessorActive &&
             observer->observesUplinkAssignment(grant.tx, grant.activation) &&
             observer->observesUplinkAssignment(grant.tx, grant.activation + 2) &&
             !observer->observesUplinkAssignment(grant.tx, grant.activation + 3), "Observer aged a pending grant early");
         gateChecks++;
-        if (scenario == "release" && variant == 1) {
+        if (scenario == "release" && variant != 0) {
             // Three consecutive unrenewed frames delimit the observer hold.
             const auto deadline = utc.atSlot(VdeTerSlot::toAbsoluteSlot(grant.activation + 3, 0, 0));
             add(deadline - SimTime::fromRaw(1), [this, observer, grant] {
                 require(observer->observesUplinkAssignment(grant.tx, grant.activation + 2), "Resource released before the final held frame");
                 ++boundaryChecks;
             });
-            add(deadline, [this, observer, grant] {
-                require(!observer->observesUplinkAssignment(grant.tx, grant.activation + 3), "Observer retained the resource past its release frame");
+            add(deadline, [this, observer, grant, successorActive] {
+                require(observer->observesUplinkAssignment(grant.tx, grant.activation + 3) == successorActive,
+                    "Unexpected occupancy at the release frame");
                 ++boundaryChecks;
             });
-            add(deadline + SimTime::fromRaw(1), [this, observer, grant] {
-                require(!observer->observesUplinkAssignment(grant.tx, grant.activation + 3), "Observer revived an expired grant");
+            add(deadline + SimTime::fromRaw(1), [this, observer, grant, successorActive] {
+                require(observer->observesUplinkAssignment(grant.tx, grant.activation + 3) == successorActive,
+                    "Unexpected occupancy after the release frame");
                 ++boundaryChecks;
             });
         }
@@ -151,6 +159,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
         step = new cMessage("VDE-TER allocation fixture action");
         if (scenario == "sameFrame") {
+            network->getSubmodule("ship", 0)->getSubmodule("terRadio")->subscribe("packetSentToUpper", this);
             auto source = network->getSubmodule("shore")->getSubmodule("terMac")->gate("radioOut");
             auto destination = source->getNextGate();
             source->disconnect();
@@ -183,17 +192,18 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "release") {
             add(SimTime(5), [this]() {
-                if (variant == 1)
+                if (variant != 0)
                     apps[0]->submitSegment(shoreId, std::vector<uint8_t>(100, 0x5a));
                 else
                     apps[0]->requestUplink(shoreId);
             });
-            add(SimTime(40), [this]() {
-                if (variant == 1)
-                    apps[1]->submitSegment(shoreId, std::vector<uint8_t>(100, 0xa5));
-                else
-                    apps[1]->requestUplink(shoreId);
-            });
+            if (variant != 2)
+                add(SimTime(40), [this]() {
+                    if (variant == 1)
+                        apps[1]->submitSegment(shoreId, std::vector<uint8_t>(100, 0xa5));
+                    else
+                        apps[1]->requestUplink(shoreId);
+                });
         }
         else {
             add(SimTime(5), [this]() { apps[variant]->requestUplink(shoreId); });
@@ -209,9 +219,18 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             rescheduleAt(actions.begin()->first, step);
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
         Enter_Method_Silent();
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto bytes = packet->peekDataAsBytes();
+            if (bytes->getChunkLength() == B(235) && bytes->getByte(0) == 17 && bytes->getByte(1) == 4) {
+                require(!packet->hasBitError(), "Allocation reached the ship with a bit error");
+                receivedGrantDelays.push_back(bytes->getByte(15));
+            }
+            return;
+        }
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         const auto decoded = decodeVdeTerFrame(*packet);
@@ -225,7 +244,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             ++malformedGrants;
             return;
         }
-        if ((scenario == "release" && variant == 1) || scenario == "sameFrame" || (scenario == "request" && variant == 3)) {
+        if ((scenario == "release" && variant != 0) || scenario == "sameFrame" || (scenario == "request" && variant == 3)) {
             if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decoded)) {
                 const auto source = fragment->getSourceId();
                 const auto observed = std::find_if(grants.begin(), grants.end(), [&](const Grant& grant) {
@@ -271,6 +290,14 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             const Grant observed{grant->getDestinationId(), frame, frame + grant->getFrameDelay(),
                 grant->getTransmitChannel(), grant->getReceiveChannel()};
             grants.push_back(observed);
+            if (scenario == "release" && variant == 2 && grants.size() == 1) {
+                // Compete while the original assignment is still pending.
+                // Delay is four frames, so the first nonoverlapping grant
+                // can be issued three frames after the first grant.
+                add(utc.atSlot(VdeTerSlot::toAbsoluteSlot(frame + 1, 0, 0)), [this] {
+                    apps[1]->submitSegment(shoreId, std::vector<uint8_t>(100, 0xa5));
+                });
+            }
             if (scenario == "request" && variant == 3) {
                 // A second ASC grant for the same ship and activation frame
                 // is visible to an observer but does not authorize two lanes.
@@ -316,6 +343,8 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             require(malformedGrants == 1 && requests[0] >= 2 && grants.size() == 1 && dataBursts[0] == 1 && dataReplies[0] == 1 &&
                 apps[0]->outcomes.at(1).first == VDE_SUCCESS && shoreApp->segments.size() == 1,
                 "Malformed same-frame grant did not force fresh access before valid delivery");
+            require(receivedGrantDelays == std::vector<unsigned>{0, unsigned(grants.front().activation - grants.front().frame)},
+                "The ship radio did not deliver both the same-frame and valid grants to its MAC");
             const auto& segment = shoreApp->segments.front();
             require(segment->getPayloadArraySize() == 100 && segment->getSourceId() == firstVessel && segment->getDestinationId() == shoreId,
                 "Same-frame grant recovery delivered incorrect segment");
@@ -347,7 +376,10 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             require(grants.size() == 2 && gateChecks == 2 && grants[0].tx == grants[1].tx &&
                 grants[0].vessel != grants[1].vessel && grants[0].activation + 3 <= grants[1].activation,
                 "Expired physical resource was not safely reused");
-            if (variant == 1) {
+            if (variant != 0) {
+                if (variant == 2)
+                    require(grants[1].activation == grants[0].activation + 3,
+                        "Waiting vessel did not obtain the first nonoverlapping activation");
                 const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
                 require(boundaryChecks == 6 && dataBursts == std::array<int, 2>{1, 1} && dataReplies == std::array<int, 2>{1, 1} &&
                     shoreApp->segments.size() == 2, "Incomplete boundary or RF reuse observations");

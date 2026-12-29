@@ -322,6 +322,12 @@ asks whether acoustic link observations from one campaign can predict
 availability in another. The [satellite comparison](audit/coexistence/placement/README.md)
 tests which receiver to monitor and how much power to use.
 
+The [reference dataset](audit/reference/README.md) lets you replay three
+comparisons with Python alone. See how two satellites sharing a channel
+affect terrestrial delivery, how long a recorded acoustic link state helps
+predict the next observation, and why restoring coastal service can make
+waiting faster than sending a warning over a backup path.
+
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to
 check local evidence links and NED package boundaries without a simulator.

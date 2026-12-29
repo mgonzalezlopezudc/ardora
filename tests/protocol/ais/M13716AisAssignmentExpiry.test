@@ -1,10 +1,11 @@
 %description:
 Observe the randomized Message 16 assignment lifetime and restored autonomous reporting.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..63
 
 %includes:
 #include "AisCheck.h"
+#include <fstream>
 #include "AisTestSupport.h"
 
 %global:
@@ -28,6 +29,9 @@ class Observer : public inet::aistest::ObservationProbe
         // allow a conservative 6 s before the first observable autonomous burst.
         const auto elapsed = after->time - firstAssigned->time;
         AIS_CHECK(elapsed >= SimTime(240) && elapsed <= SimTime(486));
+        std::ofstream sample("expiry.txt", std::ios::app);
+        sample << par("seed").intValue() << " " << elapsed << std::endl;
+        AIS_CHECK(sample.good());
         for (auto event = firstAssigned + 1; event <= after; ++event) {
             const auto gap = event->time - (event - 1)->time;
             AIS_CHECK(gap >= SimTime(4) && gap <= SimTime(6));
@@ -55,6 +59,7 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    int seed;
 }
 
 network AisTestNet
@@ -76,7 +81,8 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 900s
-seed-set = ${seed=0,3,7}
+seed-set = ${seed=0..63}
+*.observer.seed = ${seed}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -92,3 +98,24 @@ cmdenv-event-banners = false
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 64, successful 64
+
+%postrun-command: python3 check.py
+
+%file: check.py
+from math import log, sqrt
+from pathlib import Path
+
+sample = [line.split() for line in Path("expiry.txt").read_text().splitlines()]
+if sorted(int(seed) for seed, elapsed in sample) != list(range(64)):
+    raise SystemExit("Incomplete expiry sample")
+# Two-sided Dvoretzky-Kiefer-Wolfowitz bound, alpha=0.001. The first
+# autonomous RF start can follow expiry by up to 6 s. Compare the
+# empirical CDF at both sides of each jump with this allowed interval.
+n = len(sample)
+epsilon = sqrt(log(2000) / (2 * n))
+for i, elapsed in enumerate(sorted(float(t) for seed, t in sample)):
+    if (i + 1) / n > (elapsed - 240) / 240 + epsilon or i / n < (elapsed - 246) / 240 - epsilon:
+        raise SystemExit(f"Assignment expiry inconsistent with uniform draws at {elapsed} s")

@@ -43,6 +43,7 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
     int checks = 0;
     int mobileBursts = 0;
     int observedVersion = -1;
+    int transitionChecks = 0;
     std::vector<bool> verdicts;
 
     uint64_t request = 0;
@@ -144,6 +145,20 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected bulletin mobile Tx permission");
             checks++;
         });
+    }
+
+    void expectReceptionVersion()
+    {
+        const auto now = simTime();
+        const auto first = relative.atSlot(variant == 0 ? 180 : 450);
+        const int expected = now < first ? -1 : now < SimTime(21600, SIMTIME_MS) ? 1 :
+            now < SimTime(31200, SIMTIME_MS) ? 2 : now < SimTime(90) ? 3 :
+            now < SimTime(91200, SIMTIME_MS) ? -1 : 2;
+        const auto board = ship->getActiveBoard();
+        const int actual = board ? std::get<2>(board->identity) : -1;
+        if (actual != expected || ship->permitsMobileTransmission() != (expected == 1 || expected == 2))
+            throw cRuntimeError("Received terrestrial bulletin version %d at %s, expected %d", actual, now.str().c_str(), expected);
+        ++transitionChecks;
     }
 
     void submitAis(bool ship = false)
@@ -256,6 +271,17 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             actions.emplace(SimTime(64), [this]() { request = sender->submit(244000003, 6, false, SimTime(85)); });
         }
         else if (scenario == "reception") {
+            network->getSubmodule("ship")->getSubmodule("terRadio")->subscribe("packetSentToUpper", this);
+            const auto tick = SimTime::fromRaw(1);
+            // A complete board first becomes eligible at a TDMA frame
+            // boundary. Expiry can occur between frames.
+            for (int frame = 1; frame <= 38; ++frame) {
+                const auto boundary = relative.atSlot(90 * frame);
+                actions.emplace(boundary - tick, [this] { expectReceptionVersion(); });
+                actions.emplace(boundary + tick, [this] { expectReceptionVersion(); });
+            }
+            actions.emplace(SimTime(90) - tick, [this] { expectReceptionVersion(); });
+            actions.emplace(SimTime(90) + tick, [this] { expectReceptionVersion(); });
             VdeTerBulletin board;
             board.lifetimeMinutes = 3;
             board.priority = 2;
@@ -307,8 +333,19 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         verdicts.push_back(verified);
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (packet->isName("Scripted VDE-TER bulletin")) {
+                Enter_Method_Silent();
+                const auto time = simTime() + SimTime::fromRaw(1);
+                actions.emplace(time, [this] { expectReceptionVersion(); });
+                if (!action->isScheduled() || action->getArrivalTime() > time)
+                    rescheduleAt(time, action);
+            }
+            return;
+        }
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
         auto node = findContainingNode(radio);
@@ -368,6 +405,8 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
+        if (scenario == "reception" && transitionChecks != (variant == 1 || variant == 2 ? 93 : 94))
+            throw cRuntimeError("Missing terrestrial bulletin transition checks, observed %d", transitionChecks);
         if (scenario == "equipment") {
             const auto count = [&](const char *node, const char *packet) {
                 return std::count_if(bursts.begin(), bursts.end(), [&](const Burst& burst) {

@@ -545,8 +545,14 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                 require(shortData.empty() && ship->outcomes.at(1).first == VDE_NO_ACCESS &&
                     ship->outcomes.at(1).second == clock.atSlot(188 + 4 * 36), "RAC retry exhaustion did not respect its intervals");
             else
-                require(shortData.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS && shortData[0].slot >= 260,
-                    "RAC did not recover under the updated selection interval");
+                // Two 36-slot searches from 188 reach 260. The authorized
+                // 40-hexslot override then admits 18 RAC positions from
+                // 288 through 498, with 498 before the boundary at 500.
+                require(shortData.size() == 1 && shortData.front().slot == 498 &&
+                    ship->outcomes.at(1) == std::make_pair(VDE_SUCCESS, shortData.front().end),
+                    "Short data did not use the last opportunity of the extended RAC interval");
+            if (variant == 1)
+                shore->verifyShortData({{shipMmsi, controller, 6}});
         }
         else if (scenario == "override") {
             const auto expected = variant == 1 ? 45u : 5u;

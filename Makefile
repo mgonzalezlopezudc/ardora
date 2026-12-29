@@ -57,7 +57,7 @@ publish-docs:
 check-archive:
 	python3 _scripts/check-reference-archive
 
-.PHONY: check-feedback check-research check-feedback-reference check-placement check-observatory-xii
+.PHONY: check-feedback check-research check-feedback-reference check-placement check-observatory-xii check-observatory-xiii check-overlap
 check-feedback:
 	MODE=$(MODE) tests/run-test showcases/vdes/feedback/FeedbackPolicy.test showcases/vdes/feedback/Feedback.test
 
@@ -73,6 +73,23 @@ check-observatory-xii:
 	python3 showcases/observatoryxii/run.py "$(OUTPUT)" --mode "$(MODE)"
 	cmp "$(OUTPUT)/packets.csv" audit/ocean/xii/packets.csv
 	cmp "$(OUTPUT)/summary.csv" audit/ocean/xii/summary.csv
+
+check-observatory-xiii:
+	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
+	python3 showcases/observatoryxiii/run.py "$(OUTPUT)" --mode "$(MODE)"
+	@set -e; for table in packets summary resilience; do \
+	    cmp "$(OUTPUT)/$$table.csv" "audit/ocean/xiii/$$table.csv"; \
+	done
+
+check-overlap:
+	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
+	mkdir -p "$(OUTPUT)"
+	MODE=$(MODE) OVERLAP_LOG="$$(realpath -- "$(OUTPUT)")/native.log" tests/run-test showcases/vdes/feedback/Overlap.test
+	grep '^Feedback ' "$(OUTPUT)/native.log" > "$(OUTPUT)/trace.events"
+	python3 showcases/vdes/feedback/overlap.py "$(OUTPUT)/trace.events" "$(OUTPUT)"
+	@set -e; for table in passes holdout selected; do \
+	    cmp "$(OUTPUT)/$$table.csv" "audit/coexistence/overlap/$$table.csv"; \
+	done
 
 check-feedback-reference:
 	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
@@ -119,12 +136,15 @@ check-manual:
 SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
 
 check-showcases:
+	python3 -S audit/reference/replay.py
 	python3 -m unittest discover -s audit/ocean/calibration
 	$(SHOWCASE_PYTHON) -m unittest discover -s audit/ocean/heldout
+	$(SHOWCASE_PYTHON) -m unittest discover -s audit/ocean/deployment
 	python3 -m unittest discover -s showcases/observatoryix
 	python3 -m unittest discover -s showcases/observatoryx
 	python3 -m unittest discover -s showcases/observatoryxi
 	python3 -m unittest discover -s showcases/observatoryxii
+	python3 -m unittest discover -s showcases/observatoryxiii
 	python3 -m unittest discover -s showcases/acousticsensitivity
 	python3 -m unittest discover -s showcases/contactstudy
 	python3 -m unittest discover -s showcases/vdes/feedback

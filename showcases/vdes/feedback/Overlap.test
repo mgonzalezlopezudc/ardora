@@ -1,0 +1,140 @@
+%description:
+Two moving satellites serve distinct vessels across overlapping terrestrial links.
+
+%extraargs: -r 0..287
+%postrun-command: python3 -c "import os,shutil; dest=os.getenv('OVERLAP_LOG'); dest and shutil.copyfile('test.out',dest)"
+
+%file: test.cc
+#include "OverlapProbe.h"
+
+%file: Feedback.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple OverlapProbe
+{
+    int trial;
+    int arm;
+    int access;
+    @class(::inet::vdes::test::OverlapProbe);
+}
+
+network Feedback
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableSharing = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+        }
+        other: VdesSatellite {
+            enableSharing = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            satMac.satelliteId = 2;
+            satMac.stationId = 2;
+        }
+        vessel[6]: VdesVessel {
+            mmsi = 244001001 + index;
+            aisProfile = "scripted";
+            enableSat = true;
+            enableSatSharing = index == 0 || index == 5;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeSatSocketProbe";
+        }
+        probe: OverlapProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = Feedback
+ned-path = ../../../../../tests/protocol/vdes/fixture
+sim-time-limit = 330s
+cmdenv-event-banners = false
+**.param-recording = false
+**.statistic-recording = false
+**.cmdenv-log-level = warn
+iteration-nesting-order = access, profile, arm
+*.probe.trial = ${runnumber}
+*.probe.access = ${access=811..822}
+*.probe.arm = ${arm=0..7}
+num-rngs = 6
+seed-set = 0
+seed-1-mt = ${access}
+seed-2-mt = 1${access}
+seed-3-mt = 2${access}
+seed-4-mt = 3${access}
+seed-5-mt = 4${access}
+*.vessel[1].terMac.rng-0 = 1
+*.vessel[3].terMac.rng-0 = 2
+*.vessel[*].terMac.duplex = false
+*.vessel[*].terMac.reuseFreeDataForRac = false
+*.vessel[*].mobility.typename = "LinearMobility"
+*.other.mobility.typename = "LinearMobility"
+*.satellite.mobility.typename = "LinearMobility"
+**.mobility.initFromDisplayString = false
+**.mobility.faceForward = false
+**.mobility.updateInterval = 0s
+# Separate service receivers see the nearer satellite by capture.
+*.vessel[0].mobility.initialZ = 740000m
+*.vessel[5].mobility.initialZ = -740000m
+*.vessel[5].mobility.initialY = 0m
+*.vessel[0].mobility.initialX = 6335000m
+*.vessel[5].mobility.initialX = 6335000m
+**.satRadio.*.receiver.snirThreshold = 2dB
+*.vessel[*].mobility.initialX = 6378137m
+*.vessel[0].mobility.initialY = 0m
+*.vessel[1].mobility.initialY = 10m
+*.vessel[2].mobility.initialY = 1010m
+*.vessel[3].mobility.initialY = 20000m
+*.vessel[4].mobility.initialY = 20600m
+*.vessel[*].mobility.initialZ = 0m
+*.vessel[*].mobility.initialMovementHeading = 90deg
+*.vessel[4].mobility.speed = 7mps
+*.vessel[*].mobility.speed = 4mps
+*.vessel[2].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.vessel[4].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.vessel[*].terRadio.receiver[3].antenna.wireAxis = "x"
+*.vessel[*].terRadio.receiver[3].antenna.length = 0.927m
+# The senders cannot sense each other or the interfering satellite at this threshold.
+*.vessel[1].terRadio.sensitivity = -85dBm
+*.vessel[3].terRadio.sensitivity = -85dBm
+*.vessel[*].terRadio.sensitivity = -109dBm
+*.vessel[1].terMac.transmitPower = 8e-6W
+*.vessel[3].terMac.transmitPower = ${profile=2.7e-6W,4.5e-6W,10e-6W}
+*.satellite.mobility.initialX = 7353137m
+*.satellite.mobility.initialY = 0m
+*.satellite.mobility.initialZ = 740000m
+*.satellite.mobility.initialMovementHeading = 0deg
+*.satellite.mobility.initialMovementElevation = -90deg
+*.satellite.mobility.speed = 300mps
+*.other.mobility.initialX = 7353137m
+*.other.mobility.initialY = 0m
+*.other.mobility.initialZ = -740000m
+*.other.mobility.initialMovementHeading = 0deg
+*.other.mobility.initialMovementElevation = 90deg
+*.other.mobility.speed = 300mps
+*.satellite.satMac.transmitPower = (${arm} == 3 || ${arm} >= 6) ? 1.5625W : 3.125W
+*.other.satMac.transmitPower = (${arm} == 3 || ${arm} >= 6) ? 1.5625W : 3.125W
+*.satellite.satMac.downlinkPolicy = ${arm} == 2 ? "exclusive" : (${arm} >= 4 ? "predictive" : "fixed")
+*.other.satMac.downlinkPolicy = ${arm} == 2 ? "exclusive" : (${arm} >= 4 ? "predictive" : "fixed")
+**.satMac.minimumSlantRange = 1010000m
+**.satMac.minimumElevation = 52deg
+**.satMac.requireSharedDownlinkPowerLimit = true
+**.satMac.sharedDownlinkPowerLimit = 3.125W
+**.satMac.terrestrialReportLifetime = 60s
+**.satMac.minimumTerrestrialSignalPower = 120e-15W
+**.satMac.predictionHorizon = 30s
+**.satMac.monitoredTerrestrialRadios = (${arm} == 4 || ${arm} == 6) ? "^.^.vessel[2].terRadio.receiver[3]" : "^.^.vessel[4].terRadio.receiver[3]"
+**.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+
+%contains: stdout
+Run statistics: total 288, successful 288

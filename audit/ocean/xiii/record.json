@@ -1,0 +1,148 @@
+{
+  "revision": "45f3bb83914cbf060547b1bc004d080c8e363e5e",
+  "mode": "release",
+  "binary_sha256": "be9f05c321cdb9ed3a3eadd504847b75649224d11ed4873815ff14ae628221a7",
+  "inet_binary_sha256": "76cbf367743add7235d478be1ed9100823f858a4a85767fa0ca7defb03ca420b",
+  "inputs": {
+    "showcases/contactstudy/ContactStudy.ned": "8860377db12bc144f076833429e98d56a99f3c6fa93358b967a4668f6abade2b",
+    "showcases/contactstudy/omnetpp.ini": "c49cd61934725e28f57128ccebba272faab8c17921a796aa0a5d71709bad68ec",
+    "showcases/maritimegatewayvde/adaptive/AdaptiveObservation.ned": "d9f98d09431346dac604f05e1194ae1b888074aa58f2346b78521a86758cb613",
+    "showcases/maritimegatewayvde/adaptive/omnetpp.ini": "eb6783ba62ef402f0b8ff8fe688bff5a5caf2bfe91262d8c872ccf7fc5682d44",
+    "showcases/maritimegatewayvde/unified/UnifiedObservation.ned": "edac34ce412f5397bbda505809dba62a97e0f7667721ebfbccd3bc4b1354a4e5",
+    "showcases/maritimegatewayvde/unified/omnetpp.ini": "07687fb27fee0c95ee56249a46976c0b7d8d2f4ddaac1bf63b60b75cdff7a55a",
+    "showcases/observatoryxii/WarningNetwork.ned": "9ba9ea7c978b76761f30a48dc5a6038a12685a2412858e5d32aa19ea3b4bc467",
+    "showcases/observatoryxii/interfaces.xml": "48e776903404635acc772bc54166a3dc3c5f662176e2f8da466797c460e5afb7",
+    "showcases/observatoryxii/omnetpp.ini": "c624ff0667baf36748cddc366155d88cbd25454e2747dec066c578ab3f9440a3",
+    "showcases/observatoryxii/run.py": "17d418e2b6f46d3e90264dd8b5b6731048da5ec93ae9c51a8131da735baa05e2",
+    "showcases/observatoryxiii/RecoveryNetwork.ned": "af10a3f18813f422d937a6bfba87304b08b2d871fece0bd93a8e18f9b5ed2f76",
+    "showcases/observatoryxiii/omnetpp.ini": "1464555cc9b144ffd600755cfad6f40b1b1f483e06aa6eace2879a0f51f98e4c",
+    "showcases/observatoryxiii/run.py": "aac4a5c385f08849a43860d46a63ab6991ba25dffea11ec23cb04f144a822430",
+    "tests/maritime/evidence.py": "0bb22538240c744767e043aa58d276771c23b2e023be2ae551ca8b75ea495bdb",
+    "tests/maritime/research.py": "b361a3afb4cd925b4ba9395553d527f61ded7af47b1ea7a740105fee185cb326",
+    "showcases/observatoryxiii/study.py": "86ebebfc4b74f81e035c291678612913f0ab371f2114b9df2284677561f27fab",
+    "showcases/observatoryxi/model.py": "76a8e9fbd9825f8625a27884f930c0b4c8304c9923a9d7bcffe8a52475641fe3",
+    "showcases/observatoryviii/decisions.py": "f19185502d5eb4d2115cab67c202a3d6093535ee3282084a59d950c298b1e1ce",
+    "examples/maritimegateway/scripts/observation_freshness.py": "7832654d6bd5f9f6a458bccd6a88283165770323bd6aec8809cb47136940b6cf"
+  },
+  "feature_state_sha256": "f247327c05b78df014a5d218048a3f407771da7330adb4bdf81a09863045fb61",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "runs": [
+    {
+      "config": "Healthy",
+      "run": 0,
+      "seed": 0,
+      "events": 5013,
+      "horizon_s": "123"
+    },
+    {
+      "config": "NoCoast",
+      "run": 0,
+      "seed": 0,
+      "events": 4977,
+      "horizon_s": "123"
+    },
+    {
+      "config": "NoSatellite",
+      "run": 0,
+      "seed": 0,
+      "events": 5013,
+      "horizon_s": "123"
+    },
+    {
+      "config": "NoCollector",
+      "run": 0,
+      "seed": 0,
+      "events": 5013,
+      "horizon_s": "123"
+    },
+    {
+      "config": "CoastAlone",
+      "run": 0,
+      "seed": 0,
+      "events": 5013,
+      "horizon_s": "123"
+    },
+    {
+      "config": "SatelliteAlone",
+      "run": 0,
+      "seed": 0,
+      "events": 4817,
+      "horizon_s": "123"
+    },
+    {
+      "config": "ShipAlone",
+      "run": 0,
+      "seed": 0,
+      "events": 4845,
+      "horizon_s": "123"
+    },
+    {
+      "config": "NoShore",
+      "run": 0,
+      "seed": 0,
+      "events": 4653,
+      "horizon_s": "123"
+    },
+    {
+      "config": "RelayRestart",
+      "run": 0,
+      "seed": 0,
+      "events": 4513,
+      "horizon_s": "123"
+    },
+    {
+      "config": "RelayRecovery",
+      "run": 0,
+      "seed": 0,
+      "events": 4763,
+      "horizon_s": "123"
+    },
+    {
+      "config": "GatewayRestart",
+      "run": 0,
+      "seed": 0,
+      "events": 4912,
+      "horizon_s": "123"
+    },
+    {
+      "config": "CoastRestore",
+      "run": 0,
+      "seed": 0,
+      "events": 5032,
+      "horizon_s": "123"
+    },
+    {
+      "config": "CoastRestoreSat",
+      "run": 0,
+      "seed": 0,
+      "events": 5116,
+      "horizon_s": "123"
+    },
+    {
+      "config": "CoastRestoreShip",
+      "run": 0,
+      "seed": 0,
+      "events": 4928,
+      "horizon_s": "123"
+    },
+    {
+      "config": "CoastRestoreAlone",
+      "run": 0,
+      "seed": 0,
+      "events": 5012,
+      "horizon_s": "123"
+    },
+    {
+      "config": "ShipDelay",
+      "run": 0,
+      "seed": 0,
+      "events": 4947,
+      "horizon_s": "123"
+    }
+  ],
+  "outputs": {
+    "packets.csv": "42ffb20fb0875a888b9451bec0fc82eea771a18b9a655cc0ad36c098f62d877b",
+    "summary.csv": "f4e2a59fb2b3c2d60a6a5815d18b77d815ce831b47033049f335b3e75188887c",
+    "resilience.csv": "6cfaf2877e1f77fdc12c41021481458e9eda08ac80996d45dccb98fa1669cec3"
+  }
+}

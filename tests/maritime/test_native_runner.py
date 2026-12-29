@@ -14,6 +14,19 @@ from mutations import EXTENDED_FAULTS, FAULTS, GATEWAY, RETUNE, run as run_mutat
 
 
 class SourceStateTest(unittest.TestCase):
+    def test_research_archive_uses_tree_identity(self):
+        import research
+        with tempfile.TemporaryDirectory(dir=ROOT / "tests") as directory:
+            root = Path(directory)
+            (root / "ARDORA-TREE").write_text("a" * 40)
+            (root / "src").mkdir()
+            for library in ("libARDORA.so", "libINET.so"):
+                (root / "src" / library).write_bytes(b"fixture")
+            with patch.object(research, "ROOT", root), patch.dict(os.environ, INET_ROOT=directory):
+                env = research.environment("release")
+            self.assertEqual(env["revision"], "tree:" + "a" * 40)
+            self.assertEqual(env["working_tree"], ["Source archive, local changes not checked"])
+
     def test_archive_inside_checkout(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "tests") as directory:
             root = Path(directory)

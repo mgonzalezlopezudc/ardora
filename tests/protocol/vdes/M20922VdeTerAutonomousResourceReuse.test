@@ -1,7 +1,9 @@
 %description:
 Exercise reuse on the production terrestrial VDES access and packet-level radio paths.
+Hold the first candidate rank and change only the peer's allocation from
+lane 4 to lane 2. Require the short-data RF to vacate the now-assigned lane.
 
-%extraargs: -r 0..76
+%extraargs: -r 0..78
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -11,12 +13,22 @@ Exercise reuse on the production terrestrial VDES access and packet-level radio 
 %global:
 class TimedDraw : public cMersenneTwister, public inet::vdes::test::ReuseDrawTime
 {
+    int stream = -1;
+
   public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        stream = id;
+    }
+
     uint32_t intRand(uint32_t n) override
     {
         time = simTime();
         ++draws;
         auto result = cMersenneTwister::intRand(n);
+        if (stream == 2 && n == 5)
+            return getSimulation()->getSystemModule()->par("reuseGrantLane").intValue() - 1;
         if (forcedRank >= 0 && draws == 1) {
             if (n != 69 || result != 37)
                 throw cRuntimeError("Unexpected baseline reuse draw %u of %u", result, n);
@@ -50,16 +62,18 @@ sim-time-limit = ${case} < 7 ? 140s : 20s
 **.cmdenv-log-level = WARN
 cmdenv-event-banners = false
 seed-set = 0
-num-rngs = 2
+num-rngs = ${case} >= 77 ? 3 : 2
 rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 *.ship[2].terMac.rng-0 = 1
+*.ship[1].terMac.rng-0 = ${case} >= 77 ? 2 : 0
 # Keep the six-request controls. Sweep all ranks with one identified request.
-*.reuseRank = ${case} == 76 ? 68 : ${case} >= 7 ? ${case} - 7 : ${case} == 6 ? 38 : -1
+*.reuseRank = ${case} >= 77 ? 0 : ${case} == 76 ? 68 : ${case} >= 7 ? ${case} - 7 : ${case} == 6 ? 38 : -1
+*.reuseGrantLane = ${case} == 78 ? 2 : 4
 *.singleReuseRequest = ${case} >= 7
 *.boundaryReuse = ${case} >= 4
 *.controlled = ${case} < 7 && ${case} % 2 == 1
 *.probe.scenario = "reuse"
-*.probe.variant = ${case=0..76} < 7 ? ${case} % 2 : 0
+*.probe.variant = ${case=0..78} < 7 ? ${case} % 2 : 0
 **.terMac.reuseFreeDataForRac = ${case} < 2 || ${case} >= 4
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -78,4 +92,4 @@ rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 77, successful 77
+Run statistics: total 79, successful 79

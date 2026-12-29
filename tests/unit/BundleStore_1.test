@@ -25,6 +25,41 @@ auto admitSecond = [&](BundleStore& store, uint64_t now) {
 using Constraint = BundleStore::Constraint;
 const auto dispatch = Constraint::DISPATCH_PENDING;
 const auto reassembly = Constraint::REASSEMBLY_PENDING;
+// A corrupt arrival with the same identity cannot invalidate a previously
+// admitted copy. Expiry subsequently removes that copy despite its hold.
+for (bool requested : {false, true}) {
+    auto primary = first;
+    primary.requestDeletionReport = requested;
+    if (requested)
+        primary.reportTo = primary.source;
+    auto original = BundleEncoding::encode(primary, {0xaa});
+    BundleStore retained;
+    const auto admission = retained.admit(std::vector<uint8_t>(original), 1000);
+    PROTOCOL_CHECK(admission.acceptedIdentity);
+    const auto& id = *admission.acceptedIdentity;
+    const auto pending = retained.setConstraint(id, dispatch, true);
+    PROTOCOL_CHECK(pending);
+    auto damaged = original;
+    damaged.at(damaged.size() - 2) ^= 1; // Last payload CRC byte.
+    const auto rejected = retained.admit(std::move(damaged), 1500);
+    PROTOCOL_CHECK(rejected.wireStatus == BundleDecodeStatus::BAD_CRC);
+    std::vector<BundleStore::ExpiredReportSubject> subjects;
+    const auto before = retained.expire(3000, &subjects);
+    PROTOCOL_CHECK(!before && subjects.empty() && retained.hasConstraint(id, dispatch));
+    PROTOCOL_CHECK(retained.findWire(id) && *retained.findWire(id) == original);
+    const auto removed = retained.expire(3001, &subjects);
+    PROTOCOL_CHECK(removed == 1 && !retained.containsIdentity(id) && !retained.getByteCount());
+    PROTOCOL_CHECK(!retained.hasConstraint(id, dispatch) && subjects.size() == size_t(requested));
+    if (requested) {
+        const auto& subject = subjects.front();
+        PROTOCOL_CHECK(!subject.fragmentExtent && subject.primary.source == primary.source &&
+                       subject.primary.creationMs == 1000 && subject.primary.sequence == 0 &&
+                       subject.primary.reportTo == primary.source && subject.primary.requestDeletionReport);
+    }
+    const auto repeated = retained.expire(3002, &subjects);
+    PROTOCOL_CHECK(!repeated && subjects.size() == size_t(requested));
+}
+
 const auto fragment = BundleEncoding::encode(first, {0xaa}, BundleDecodeResult::Fragment{0, 2});
 for (int order = 0; order < 3; ++order) {
     BundleStore held;

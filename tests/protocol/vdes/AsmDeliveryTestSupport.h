@@ -23,11 +23,19 @@ class DeliveryFixtureMac : public AsmMac
   private:
     int blockZeroCount = 0;
     int lateBlocks = 0;
+    int foreignAcks = 0;
     bool firstAckDropped = false;
     bool firstRetryDropped = false;
+    std::pair<simtime_t, simtime_t> blockedAccess;
 
   protected:
     virtual double drawAccessProbability() override { return 0; }
+
+    virtual bool isCandidateFree(int channel, int64_t slot) const override
+    {
+        const auto start = VdesSlotClock().atSlot(slot);
+        return (start < blockedAccess.first || start >= blockedAccess.second) && AsmMac::isCandidateFree(channel, slot);
+    }
 
     virtual void handleMessageWhenUp(cMessage *message) override
     {
@@ -40,6 +48,8 @@ class DeliveryFixtureMac : public AsmMac
         const auto variant = par("variant").intValue();
         bool drop = false;
         if (const auto ack = dynamicPtrCast<const AsmAcknowledgment>(decodeAsmDeliveryFrame(*packet))) {
+            if (scenario == "observeForeign" && ack->getSourceId() == 244001003 && ack->getNackMask() == 2)
+                ++foreignAcks;
             if (scenario == "individual" && ack->getSessionId() == 0 && !firstAckDropped) {
                 drop = true;
                 firstAckDropped = true;
@@ -54,7 +64,9 @@ class DeliveryFixtureMac : public AsmMac
                 ++lateBlocks;
             }
             if (scenario == "selective" && frame->getMessageId() == 3) {
-                if (!frame->getRetransmit())
+                if (variant == 4)
+                    drop = block == 1;
+                else if (!frame->getRetransmit())
                     drop = variant == 3 ? (block == 1 || block == 3) : block == 0 || (variant == 1 && block == 2);
                 else if (variant == 1 && block == 2 && !firstRetryDropped) {
                     drop = true;
@@ -77,9 +89,30 @@ class DeliveryFixtureMac : public AsmMac
 
   public:
     int getLateBlocks() const { return lateBlocks; }
+    int getForeignAcks() const { return foreignAcks; }
+    void blockAccess(simtime_t first, simtime_t end) { blockedAccess = {first, end}; }
 };
 
 Define_Module(DeliveryFixtureMac);
+
+class AsmForeignAckChannel : public cIdealChannel
+{
+  public:
+    Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        const auto packet = check_and_cast<Packet *>(message);
+        if (const auto original = dynamicPtrCast<const AsmAcknowledgment>(decodeAsmDeliveryFrame(*packet))) {
+            auto foreign = staticPtrCast<AsmAcknowledgment>(original->dupShared());
+            foreign->setSourceId(244001003);
+            foreign->setNackMask(2);
+            packet->eraseAtFront(packet->getDataLength());
+            packet->insertAtFront(encodeAsmDeliveryFrame(5, foreign));
+        }
+        return Result();
+    }
+};
+
+Define_Channel(AsmForeignAckChannel);
 
 class AsmDeliveryProbe : public cSimpleModule, public cListener
 {
@@ -99,6 +132,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     std::vector<AirFrame> acknowledgments;
     std::vector<AirFrame> otherBursts;
     std::vector<int64_t> broadcasts;
+    std::array<unsigned, 4> stationDepartures{};
     std::string scenario;
     int variant = 0;
     cMessage *action = nullptr;
@@ -106,6 +140,11 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     std::vector<uint8_t> payload;
     static constexpr uint32_t sender = 244001001;
     static constexpr uint32_t receiver = 244001002;
+
+    DeliveryFixtureMac *senderMac() const
+    {
+        return check_and_cast<DeliveryFixtureMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+    }
 
     struct AllowanceRequest {
         size_t bytes;
@@ -278,6 +317,12 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         auto radioMedium = getParentModule()->getSubmodule("radioMedium");
         check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (scenario == "retries" && variant == 5) {
+            auto gate = getParentModule()->getSubmodule("station", 1)->getSubmodule("mac")->gate("transmitOut");
+            auto nextGate = gate->getNextGate();
+            gate->disconnect();
+            gate->connectTo(nextGate, cChannelType::get("AsmForeignAck")->create("foreignAck"));
+        }
         for (size_t i = 0; i < endpoints.size(); i++) {
             auto& endpoint = endpoints[i];
             endpoint.socket.setOutputGate(gate("appOut", i));
@@ -324,10 +369,38 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         }
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
     {
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
+        if (scenario == "geographic" || scenario == "individual" || scenario == "repeat") {
+            const auto medium = check_and_cast<const IRadioMedium *>(source);
+            const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+            const auto node = findContainingNode(radio);
+            for (size_t i = 0; i < stationDepartures.size(); ++i)
+                if (node == getParentModule()->getSubmodule("station", i))
+                    ++stationDepartures[i];
+            if (scenario == "geographic" && node == getParentModule()->getSubmodule("station", 0)) {
+                // Table 32. The 70 coordinate bits start after the eight-bit
+                // Link ID and 45-bit message header. Align them on the right.
+                // The antimeridian vector has a negative eastern longitude.
+                constexpr uint8_t expected[][9] = {
+                    {0x00, 0xa8, 0xc3, 0xd0, 0xe0, 0x14, 0xa0, 0x79, 0xa4},
+                    {0x25, 0xa2, 0x13, 0xd0, 0xe3, 0x4b, 0xbe, 0x79, 0xa4},
+                    {0x00, 0xa8, 0xc3, 0xd0, 0xe0, 0x14, 0xa0, 0x79, 0xa4},
+                    {0x00, 0xac, 0x83, 0xd0, 0xe0, 0x15, 0x18, 0x79, 0xa4},
+                    {0x00, 0xac, 0x83, 0xd0, 0xe0, 0x14, 0xa0, 0x79, 0xe0},
+                    {0x00, 0xac, 0x83, 0xcf, 0x00, 0x14, 0xa0, 0x79, 0xa4},
+                };
+                const auto bytes = packet->peekDataAsBytes()->getBytes();
+                ASM_CHECK(bytes.size() >= 16);
+                for (int bit = 0; bit < 70; ++bit) {
+                    const auto actualBit = (bytes[(53 + bit) / 8] >> (7 - (53 + bit) % 8)) & 1;
+                    const auto expectedBit = (expected[variant][(2 + bit) / 8] >> (7 - (2 + bit) % 8)) & 1;
+                    ASM_CHECK(actualBit == expectedBit);
+                }
+            }
+        }
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
         if (scenario == "mixed" && packet->isName("ASM broadcast")) {
             const auto frame = decodeAsmFrame(*packet);
@@ -340,7 +413,11 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         AirFrame air{clock.slotAt(tx->getStartTime()), analog->getCenterFrequency(), tx->getStartTime(),
             tx->getEndTime(), decodeAsmMitdmaFrame(*packet), decodeAsmDeliveryFrame(*packet)};
         if (air.scheduled) {
-            if (scenario == "repeat" && addressedBursts.size() < 2) {
+            if (scenario == "repeat" && variant >= 2 && addressedBursts.size() == 1) {
+                const auto release = addressedBursts.front().start + SimTime(variant == 2 ? 170 : 181);
+                senderMac()->blockAccess(air.end, release);
+            }
+            if (scenario == "repeat" && variant < 2 && addressedBursts.size() < 2) {
                 Enter_Method_Silent();
                 // Replay the original chain with its original spacing and channel.
                 auto duplicate = new Packet("Late ASM replay", packet->peekDataAsBytes());
@@ -360,6 +437,8 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 air.end - air.start != SimTime(248) / 9600 || clock.atSlot(air.slot) != air.start)
                 throw cRuntimeError("ASM acknowledgment disagrees with Link ID 5 RF dimensions");
             acknowledgments.push_back(air);
+            if (scenario == "retries" && variant == 6 && acknowledgments.size() == 1)
+                senderMac()->blockAccess(air.end, air.end + SimTime(8));
         }
         else if (air.delivery)
             otherBursts.push_back(air);
@@ -370,6 +449,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         const auto& deliveries = endpoints[1].deliveries;
         const auto& outcomes = endpoints[0].outcomes;
         if (scenario == "geographic") {
+            ASM_CHECK((stationDepartures == std::array<unsigned, 4>{1, 0, 0, 0}));
             ASM_CHECK(otherBursts.size() == 1 && acknowledgments.empty());
             ASM_CHECK(outcomes.size() == 1 && outcomes.front().second == ASM_SUCCESS);
             // All stations are in radio range. Station 3 reports a boundary position
@@ -387,6 +467,29 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             return;
         }
         if (scenario == "repeat") {
+            if (variant >= 2) {
+                const bool repeats = variant == 2;
+                const auto& first = addressedBursts.at(0);
+                const auto& last = addressedBursts.back();
+                ASM_CHECK((stationDepartures == std::array<unsigned, 4>{repeats ? 4u : 2u, 0, 0, 0}));
+                ASM_CHECK(addressedBursts.size() == (repeats ? 4 : 2) && otherBursts.empty() && acknowledgments.empty() &&
+                    outcomes.size() == 1 && outcomes.front().second == (repeats ? ASM_SUCCESS : ASM_INTERRUPTED));
+                ASM_CHECK(simTime() > first.start + SimTime(1200) && last.end <= first.start + SimTime(1200));
+                if (repeats)
+                    ASM_CHECK(addressedBursts[2].start >= first.start + SimTime(170) && addressedBursts[2].start < first.start + SimTime(180));
+                for (const auto& air : addressedBursts)
+                    ASM_CHECK(air.scheduled->getRetransmit() && air.scheduled->getSessionId() == first.scheduled->getSessionId() &&
+                        air.frequency == first.frequency);
+                for (size_t i = 1; i < endpoints.size(); ++i) {
+                    ASM_CHECK(endpoints[i].deliveries.size() == 1);
+                    const auto data = dynamicPtrCast<const AsmScheduledBroadcastData>(endpoints[i].deliveries.front());
+                    ASM_CHECK(data);
+                    verifyPayload(*data, 0x1082, payload);
+                }
+                EV << "ASM delivery observations passed\n";
+                return;
+            }
+            ASM_CHECK((stationDepartures == std::array<unsigned, 4>{4, 0, 0, 0}));
             ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 1 && outcomes.front().second == ASM_SUCCESS);
             ASM_CHECK(otherBursts.empty() && acknowledgments.empty() && addressedBursts.size() == 6);
             for (int i = 1; i < 4; ++i) {
@@ -431,6 +534,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         if (!endpoints[2].deliveries.empty() || !endpoints[3].deliveries.empty())
             throw cRuntimeError("Unintended ASM recipient");
         if (scenario == "individual") {
+            ASM_CHECK((stationDepartures == std::array<unsigned, 4>{4, 3, 0, 0}));
             if (otherBursts.size() != 2 || addressedBursts.size() != 2 || acknowledgments.size() != 3 ||
                 deliveries.size() != 3 || outcomes.size() != 2 || outcomes[0].first != 2 || outcomes[1].first != 1 ||
                 outcomes[0].second != ASM_SUCCESS || outcomes[1].second != ASM_SUCCESS)
@@ -464,27 +568,63 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "allowance")
             verifyAllowance();
+        else if (variant == 4) {
+            ASM_CHECK(deliveries.empty() && outcomes.size() == 1 && outcomes.front().second == ASM_NO_ACK &&
+                addressedBursts.size() == 9 && acknowledgments.size() == 4 && otherBursts.empty());
+            verifyChain(0, {0, 1, 2}, false, acknowledgments.front(), 2);
+            std::vector<int64_t> occupied;
+            for (int attempt = 0; attempt < 3; ++attempt) {
+                const int start = 3 + 2 * attempt;
+                verifyChain(start, {0, 1}, true, acknowledgments[attempt + 1], 2);
+                ASM_CHECK(addressedBursts[start].start > acknowledgments[attempt].end);
+                for (int block = 0; block < 2; ++block) {
+                    const auto& burst = addressedBursts[start + block];
+                    for (int i = 0; i < occupiedSlots(burst); ++i) {
+                        const auto slot = burst.slot + i;
+                        occupied.push_back(slot);
+                        const auto first = std::lower_bound(occupied.begin(), occupied.end(), slot - 2249);
+                        ASM_CHECK(std::distance(first, occupied.end()) <= 22);
+                    }
+                }
+            }
+        }
+        else if (variant == 5) {
+            ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 1 && outcomes.front().second == ASM_NO_ACK &&
+                addressedBursts.size() == 3 && acknowledgments.size() == 1 && otherBursts.empty());
+            const auto sent = addressedBursts.front().scheduled;
+            const auto& response = acknowledgments.front();
+            const auto foreign = dynamicPtrCast<const AsmAcknowledgment>(response.delivery);
+            const auto& last = addressedBursts.back();
+            ASM_CHECK(foreign && foreign->getSourceId() == 244001003 && foreign->getDestinationId() == sender &&
+                foreign->getSessionId() == sent->getSessionId() && foreign->getNackMask() == 2 &&
+                response.frequency == last.frequency && response.slot == last.slot + last.scheduled->getReservations(0).increment);
+            ASM_CHECK(senderMac()->getForeignAcks() == 1);
+            verifyPayload(*check_and_cast<const AsmScheduledAddressedData *>(deliveries.front().get()), 0x31c8, payload);
+        }
         else {
-            const size_t attempts = variant == 2 ? 1 : variant == 3 ? 2 : variant + 2;
+            const auto losses = variant == 6 ? 0 : variant;
+            const size_t attempts = losses == 2 ? 1 : losses == 3 ? 2 : losses + 2;
             if (deliveries.size() != 1 || outcomes.size() != 1 || outcomes.front().first != 1 ||
-                outcomes.front().second != (variant == 2 ? ASM_NO_ACK : ASM_SUCCESS) ||
+                outcomes.front().second != (losses == 2 ? ASM_NO_ACK : ASM_SUCCESS) ||
                 acknowledgments.size() != attempts || !otherBursts.empty() ||
-                addressedBursts.size() != (variant == 2 ? 3 : variant == 0 ? 4 : 7))
+                addressedBursts.size() != (losses == 2 ? 3 : losses == 0 ? 4 : 7))
                 throw cRuntimeError("Unexpected selective retry traffic or outcome");
-            verifyChain(0, variant == 3 ? std::vector<int>{0, 1, 2, 3} : std::vector<int>{0, 1, 2}, false,
-                acknowledgments[0], variant == 3 ? 10 : variant == 2 ? 0 : variant == 0 ? 1 : 5);
+            verifyChain(0, losses == 3 ? std::vector<int>{0, 1, 2, 3} : std::vector<int>{0, 1, 2}, false,
+                acknowledgments[0], losses == 3 ? 10 : losses == 2 ? 0 : losses == 0 ? 1 : 5);
+            if (variant == 6)
+                ASM_CHECK(addressedBursts[3].start >= acknowledgments.front().end + SimTime(8));
             for (size_t i = 1; i < attempts; ++i) {
-                const size_t first = (variant == 3 ? 4 : 3) + 2 * (i - 1);
+                const size_t first = (losses == 3 ? 4 : 3) + 2 * (i - 1);
                 const auto& air = addressedBursts[first];
                 if (air.scheduled->getSessionId() != addressedBursts[0].scheduled->getSessionId() ||
                     air.frequency != addressedBursts[0].frequency || air.start < acknowledgments[i - 1].end)
                     throw cRuntimeError("Retry changed session or preceded its NACK");
                 // Table 23 requires block zero even when only bit 2 remains set.
-                verifyChain(first, variant == 3 ? std::vector<int>{0, 1, 3} : variant == 0 ? std::vector<int>{0} : std::vector<int>{0, 2},
+                verifyChain(first, losses == 3 ? std::vector<int>{0, 1, 3} : losses == 0 ? std::vector<int>{0} : std::vector<int>{0, 2},
                             true, acknowledgments[i], i + 1 == attempts ? 0 : 4);
             }
             const auto received = dynamicPtrCast<const AsmScheduledAddressedData>(deliveries.front());
-            if (!received || received->getDestinationId() != receiver || received->getRetransmit() != (variant != 2))
+            if (!received || received->getDestinationId() != receiver || received->getRetransmit() != (losses != 2))
                 throw cRuntimeError("Unexpected reassembled ASM message");
             verifyPayload(*received, 0x31c8, payload);
         }

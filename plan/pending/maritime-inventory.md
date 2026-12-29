@@ -1,6 +1,24 @@
 # Maritime model maturity and evidence
 
-See the [U17–U30 audit](../../audit/ocean/README.md) and [U31–U40 experiments](maritime-u31-u40.md) for the latest underwater comparisons and their limits.
+## Research studies on main
+
+| Study | What the comparison can establish | Limit |
+|---|---|---|
+| [Observatory XII](../../audit/ocean/xii/README.md) | Compare warning times from verified shore receptions over acoustic, VDE and bundle paths. | Eight controls isolate one synthetic event. |
+| [Cross-site availability](../../audit/ocean/heldout/README.md) | Fit forecasts on one measured deployment and test on another. | A sampled link flag does not describe the JANUS v4 receiver. |
+| [Monitor placement](../../audit/coexistence/placement/README.md) | Compare which vessel reports and how much power a pass uses. | The selector knows the deployment class before the pass. |
+| [Satellite feedback](../../audit/coexistence/uncertainty/README.md) | Compare terrestrial losses and satellite delay across four policies on matched traffic. | Two moving links cannot establish protection across an entire footprint. |
+| [Vessel contacts](../../audit/ocean/contactstudy/README.md) | Follow the same reading from acoustic reception through gateway handoff to shore receipt. | Scheduled contacts represent the voyage. The vessel links do not model changing radio coverage. |
+| [Observatory XI](../../audit/ocean/xi/README.md) | Measure how retaining earlier observations changes detections and false alarms. | The effect depends on the persistence of synthetic sensor errors. |
+| [Acoustic sensitivity](../../audit/ocean/acousticsensitivity/README.md) | Compare simultaneous outages at a fixed individual loss probability. | Synthetic correlation does not calibrate a receiver. |
+
+The [native checks](../../tests/maritime/README.md#reproduce-native-research-results)
+exercise satellite decisions and contact delivery. The [Python checks](../../Makefile)
+cover analysis and replay across the studies. Both sets are separate
+from the 442 regular fixtures at `0754e9f4` (47 unit, 92 module and 303
+protocol). Three additional resilience fixtures run separately.
+
+## Underwater programme
 
 Use this inventory to choose an experiment and locate the tests for its assumptions. The [U7–U16 programme](maritime-u7-u16.md) and [five follow-on studies](maritime-next-five.md) retain their original proposal dates and acceptance boundaries. Later implementations have extended several of those designs. The [observatory implementation record](maritime-observatory.md) tracks current integration and the [regression runner](../../tests/maritime/README.md) provides the executable checks.
 

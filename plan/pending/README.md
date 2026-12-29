@@ -1,8 +1,27 @@
-# INET Maritime — underwater communications development programme
+# ARDORA maritime development programme
 
-See the [U17–U30 audit](../../audit/ocean/README.md) and [U31–U40 experiments](maritime-u31-u40.md) for the latest underwater comparisons and their limits.
+Start with the [model inventory](maritime-inventory.md) to find the current
+experiments and their limits. The [regression guide](../../tests/maritime/README.md#reproduce-native-research-results)
+explains how to reproduce the satellite and vessel results. For a release
+decision, use the [candidate record](../../RELEASES.md) and its pinned
+revision. The [reassessment](../../audit/reassessment/README.md) distinguishes
+the evidence available at that revision from later changes on main.
 
-See the [U17–U30 underwater sensing and communications programme](maritime-u17-u30.md) for the implemented experiments, checks and remaining research limits in standalone ARDORA.
+## Open research questions
+
+* Can satellite sharing protect vessels outside the reporting network?
+  The [moving-receiver experiment](../../audit/coexistence/uncertainty/README.md)
+  isolates losses at the unmonitored receiver. Vary coverage before
+  generalizing the result to larger fleets.
+* Which measurements can calibrate the JANUS receiver? The
+  [field assessment](../../audit/ocean/calibration/janus-field.md) explains
+  the recording and receiver profiles needed for a comparable test.
+
+## Original INET maritime programme
+
+The following decisions describe the original INET branch. ARDORA now
+builds separately against [stock INET](../../COMPATIBILITY.md). Consult
+the inventory before treating a historical proposal as unfinished work.
 
 Revision 21 · 2026-12-11 · Implementation underway.
 

@@ -288,8 +288,11 @@ For the model assumptions, see the [maritime guide](doc/src/users-guide/ch-marit
 For implementation details, see the [developer notes](doc/src/developers-guide/ch-maritime.rst).
 For protocol coverage and the limits of the latest checks, see the
 [conformance baseline](audit/baseline/README.md) and the
-[reference candidate checks](audit/qualification/README.md). See the
-[release notes](RELEASES.md) for the frozen revision and checksums.
+[first candidate checks](audit/qualification/README.md). The
+[follow-up review](audit/phase-b/README.md) explains the TCPCL shutdown
+correction and the [second candidate record](audit/rc2/README.md)
+documents its verification. See the [release notes](RELEASES.md) for
+the frozen revisions and checksums.
 
 The [Askö field comparison](audit/ocean/calibration/README.md) shows
 what the modem logs reveal about delivery and where the measurements
@@ -310,6 +313,14 @@ examines how delayed or missing reports affect the decision to share
 spectrum with terrestrial users.
 To compare all four studies without running the simulator,
 [build the offline reader](tests/maritime/research.md#compare-the-recorded-results-offline).
+
+In [Observatory XII](showcases/observatoryxii/README.md), follow three
+sensor readings through an underwater relay to a buoy. Changing the
+surface path delays the warning even when the shore station receives all
+three readings. The [cross-site study](audit/ocean/heldout/README.md)
+asks whether acoustic link observations from one campaign can predict
+availability in another. The [satellite comparison](audit/coexistence/placement/README.md)
+tests which receiver to monitor and how much power to use.
 
 To contribute a model or review a result, start with the
 [contributor’s guide](doc/project/README.md). Run `make check-project` to

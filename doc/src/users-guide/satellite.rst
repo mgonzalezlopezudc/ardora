@@ -203,6 +203,28 @@ cannot track changes in receiver conditions. Leave it at zero if the
 available evidence does not cover the whole footprint. This optional
 model policy is off by default and affects only satellite data downlinks.
 
+What if ships could report their reception conditions?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Enable ``adaptiveSharedDownlink`` to explore this question. In the
+`receiver feedback experiment
+<https://github.com/mgonzalezlopezudc/ardora/blob/main/audit/coexistence/README.md>`__,
+the satellite starts on Pair A. To consider Pair C it needs a positive
+power ceiling and a recent successful report from each monitored radio.
+A weak or failed reception vetoes sharing for the full report lifetime.
+An expired report can therefore change the next grant even if neither
+vessel moves. If permission lapses after the shared grant, the satellite
+can interrupt the transfer before its next burst.
+
+In the 240-run comparison, a 120 fW minimum signal and a 60 s lifetime
+preserved all 1,152 terrestrial deliveries. Mean satellite delay fell
+from 47.2 s on Pair A to 40.3 s with feedback. Lowering the threshold
+to 50 fW cost 16 terrestrial deliveries across the two weakest links.
+The reports arrive instantly and cost no airtime in this experiment.
+Only completed receiver attempts generate reports. A local transmission
+can abort a reception before it generates feedback.
+A ship outside the monitored set has no way to veto a transmission.
+
 How much of the wait is flight time?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

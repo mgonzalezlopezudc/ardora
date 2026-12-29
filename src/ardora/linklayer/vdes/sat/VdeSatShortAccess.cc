@@ -552,6 +552,13 @@ simtime_t VdeSatMac::processAsc()
         }
     }
     else if (selected != ascQueue.end()) {
+        // Receiver reports may have changed since the page response. An
+        // abandoned grant leaves this ASC opportunity free for another job.
+        if (adaptiveSharedDownlink && !recheckDownlinkGrant(*selected, subframe)) {
+            ascQueue.erase(selected);
+            nextAscSlot = opportunity->first;
+            return now;
+        }
         const auto type = selected->message->getMessageType();
         const auto application = selected->application;
         if (type == 14 && !racAllowed(36)) {

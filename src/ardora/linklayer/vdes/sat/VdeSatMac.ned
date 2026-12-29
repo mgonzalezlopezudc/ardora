@@ -28,6 +28,13 @@ simple VdeSatMac extends SimpleModule
         // terrestrial link in the footprint. Zero means no bound is known.
         bool requireSharedDownlinkPowerLimit = default(false);
         double sharedDownlinkPowerLimit @unit(W) = default(0W);
+        // Optional research policy. Require the power ceiling above and recent,
+        // successful upper-band VDE-TER receptions at every listed radio.
+        // Reports travel over an ideal, instantaneous operator backhaul.
+        bool adaptiveSharedDownlink = default(false);
+        string monitoredTerrestrialRadios = default(""); // Space-separated radio paths. An empty list forces pair A.
+        double minimumTerrestrialSignalPower @unit(W) = default(0W); // Operator floor at the receivers for the configured ceiling. Zero disables sharing.
+        double terrestrialReportLifetime @unit(s) = default(0s); // Reports expire at this age. Zero disables sharing.
         int utcEpochSeconds = default(946684800); // Unix seconds at simulation time zero. Use a common value across stations.
         int satelliteId = default(1); // Identifier of the satellite associated with the channel plan.
         int stationId = default(1); // Local station identifier used in VDE exchanges.

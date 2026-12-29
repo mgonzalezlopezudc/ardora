@@ -1,0 +1,236 @@
+%description:
+Compare terrestrial deliveries and satellite delay under receiver-assisted pair selection.
+
+%extraargs: -r 0..242
+%postrun-command: python3 ../../check-adaptive-sharing.py test.out
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class AdaptiveSharingProbe : public cSimpleModule, public cListener
+{
+    int trial = 0;
+    size_t delivered = 0;
+    int policy() const { return trial >= 240 ? 4 : trial % 5; }
+    IRadioMedium *medium = nullptr;
+    IRadio *receiver = nullptr;
+    VdeSatSocketProbe *sender = nullptr, *peer = nullptr, *satellite = nullptr, *ship = nullptr;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        trial = par("trial");
+        auto network = getParentModule();
+        auto radioMedium = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        auto app = [&](int index, const char *name) {
+            return check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("vessel", index)->getSubmodule(name));
+        };
+        receiver = check_and_cast<IRadio *>(network->getSubmodule("vessel", 2)->getSubmodule("terRadio")->getSubmodule("receiver", 3));
+        sender = app(1, "terApp");
+        peer = app(2, "terApp");
+        ship = app(0, "satApp");
+        satellite = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
+        // The profile 3 challenge weakens the first arrivals, then restores
+        // the nominal transmitter power before the next segment decision.
+        if (trial / 40 == 3 && policy() == 4) {
+            scheduleAt(119, new cMessage("weaken", 25));
+            scheduleAt(130, new cMessage("restore", 26));
+        }
+        // A weak packet reaches the monitor after a retry was queued at
+        // 196.269 s but before its next allocation announcement at 201.598 s.
+        if (trial == 242) {
+            scheduleAt(197, new cMessage("weaken", 25));
+            scheduleAt(199, new cMessage("restore", 26));
+        }
+        for (int period = 0; period < 3; ++period) {
+            if (policy() != 0) {
+                scheduleAt(100 + 60 * period, new cMessage("submit segment", 30 + period));
+                scheduleAt(159 + 60 * period, new cMessage("check segment", 40 + period));
+            }
+            for (int j = 0; j < 8; ++j)
+                scheduleAt(120 + 60 * period + 2 * j, new cMessage("submit short data", 1 + 8 * period + j));
+        }
+    }
+
+    void handleMessage(cMessage *timer) override
+    {
+        int kind = timer->getKind();
+        delete timer;
+        if (kind <= 24)
+            sender->submit(244001003, 17, false, kind);
+        else if (kind < 30)
+            sender->getParentModule()->getSubmodule("terMac")->par("transmitPower") = kind == 25 ? 3e-6 : trial == 242 ? 8e-6 : 4e-6;
+        else if (kind < 40)
+            satellite->submitSegment(244001001, 900, kind - 30);
+        else {
+            const size_t period = kind - 40;
+            requireBulletin(satellite->results.size() == period + 1, "Missing satellite outcome");
+            const auto& [id, status, time] = satellite->results.back();
+            requireBulletin(id == period + 1, "Unexpected satellite request");
+            if (status == VDE_INTERRUPTED) {
+                requireBulletin(policy() == 4 && ship->segments.size() == delivered, "Unexpected interruption or delivery");
+                std::cout << "Coexist " << trial << " interrupt " << period << " " << time << "\n";
+                return;
+            }
+            ++delivered;
+            requireBulletin(status == VDE_SUCCESS && ship->segments.size() == delivered && time > ship->segmentReceiptTime,
+                "Missing satellite confirmation or delivery");
+            const auto& [source, target, bytes] = ship->segments.back();
+            requireBulletin(source == 1 && target == 244001001 && bytes.size() == 900, "Wrong satellite payload");
+            for (size_t i = 0; i < bytes.size(); ++i)
+                requireBulletin(bytes[i] == (i + period) % 251, "Corrupt segment");
+            std::cout << "Coexist " << trial << " segment " << period << " " << ship->segmentReceiptTime << "\n";
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto protocol = packet->getTag<PacketProtocolTag>()->getProtocol();
+        if (protocol == &ter::vdeTerProtocol) {
+            const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*packet));
+            requireBulletin(data && data->getSourceId() == 244001002 && data->getDestinationId() == 244001003 &&
+                data->getPayloadArraySize() == 17 && band->getCenterFrequency() == Hz(161837500) && band->getBandwidth() == Hz(100000),
+                "Unexpected terrestrial transmission");
+            const auto slot = VdesSlotClock().slotAt(tx->getStartTime());
+            requireBulletin(tx->getStartTime() == VdesSlotClock().atSlot(slot), "Off-slot transmission");
+            const auto arrival = medium->getArrival(receiver, tx);
+            const auto signal = check_and_cast<const ScalarReceptionAnalogModel *>(medium->getReception(receiver, tx)->getAnalogModel());
+            std::cout << "Coexist " << trial << " tx " << int(data->getPayload(0)) << " " << slot << " "
+                      << arrival->getStartTime() << " " << arrival->getEndTime() << " " << band->getPower().get()
+                      << " " << signal->getPower().get() << "\n";
+        }
+        if (protocol == &vdeSatProtocol && packet->getDataLength() == B(39)) {
+            const auto grant = dynamicPtrCast<const VdeSatAllocation>(decodeVdeSatFrame(32, *packet));
+            if (grant && grant->getShips(0) == 244001001)
+                std::cout << "Coexist " << trial << " grant " << int(grant->getLinkIds(0)) << " " << tx->getStartTime() << "\n";
+        }
+        if (protocol == &vdeSatProtocol && (packet->getDataLength() == B(2640) || packet->getDataLength() == B(597))) {
+            const int mode = packet->getDataLength() == B(2640) ? 28 : 25;
+            const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(mode, *packet));
+            requireBulletin(fragment && band->getPower() == W(3.125) && band->getCenterFrequency() == Hz(mode == 28 ? 161837500 : 161912500) &&
+                band->getBandwidth() == Hz(mode == 28 ? 100000 : 50000), "Unexpected satellite data burst");
+            const auto arrival = medium->getArrival(receiver, tx);
+            std::cout << "Coexist " << trial << " sat " << mode << " " << int(fragment->getMessageType()) << " "
+                      << tx->getStartTime() << " " << arrival->getStartTime() << " " << arrival->getEndTime() << "\n";
+        }
+    }
+
+    void finish() override
+    {
+        const size_t expected = policy() == 0 ? 0 : 3;
+        requireBulletin(ship->segments.size() == delivered && satellite->results.size() == expected && sender->results.size() == 24,
+            "Unexpected final service counts");
+        for (const auto& result : sender->results)
+            requireBulletin(std::get<1>(result) == VDE_SUCCESS, "Failed terrestrial submission");
+        for (size_t i = 0; i < peer->delivered.size(); ++i) {
+            const auto& [source, target, bytes] = peer->delivered[i];
+            requireBulletin(source == 244001002 && target == 244001003 && bytes.size() == 17 &&
+                bytes == std::vector<uint8_t>(17, bytes.front()), "Incorrect terrestrial payload");
+            std::cout << "Coexist " << trial << " rx " << int(bytes.front()) << " " << peer->terrestrialReceipts.at(i) << "\n";
+        }
+    }
+};
+
+Define_Module(AdaptiveSharingProbe);
+
+} // namespace inet::vdes::test
+
+%file: AdaptiveSharing.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple AdaptiveSharingProbe
+{
+    int trial;
+    @class(::inet::vdes::test::AdaptiveSharingProbe);
+}
+
+network AdaptiveSharing
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableSharing = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+        }
+        vessel[3]: VdesVessel {
+            mmsi = 244001001 + index;
+            aisProfile = "scripted";
+            enableSat = true;
+            enableSatSharing = index == 0;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeSatSocketProbe";
+        }
+        probe: AdaptiveSharingProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AdaptiveSharing
+ned-path = ../../fixture
+sim-time-limit = 300s
+cmdenv-event-banners = false
+**.param-recording = false
+**.statistic-recording = false
+**.cmdenv-log-level = warn
+# Off, fixed C with ceiling, forced A, adaptive, profile-specific challenge.
+iteration-nesting-order = profile, access, policy
+# Three additional runs isolate report expiry at the actual grant and a
+# weak reception between scheduling and advertising a shared retry.
+constraint = ${profile} < 6 || (${access} == 701 && ${policy} >= 3) || (${access} == 706 && ${policy} == 4)
+*.probe.trial = ${profile=0..6} == 6 ? (${access=701..708} == 701 ? 237 + ${policy=0..4} : 242) : 40 * ${profile} + 5 * (${access} - 701) + ${policy}
+num-rngs = 2
+seed-set = 0
+seed-1-mt = ${access}
+*.vessel[1].terMac.rng-0 = 1
+*.vessel[*].terMac.duplex = false
+*.vessel[*].terMac.reuseFreeDataForRac = false
+*.vessel[*].mobility.initialX = 6378137m
+*.vessel[0].mobility.initialY = 0m
+*.vessel[1].mobility.initialY = ${profile} == 2 ? -8990m : 10m
+*.vessel[2].mobility.initialY = 1010m
+*.vessel[*].mobility.initialZ = 0m
+*.vessel[2].mobility.initialElevation = 90deg
+*.vessel[2].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.vessel[2].terRadio.receiver[3].antenna.length = 0.927m
+*.vessel[1].terRadio.sensitivity = -85dBm
+*.vessel[2].terRadio.sensitivity = -109dBm
+*.vessel[1].terMac.transmitPower = ${0.000008W,0.000016W,0.0008W,0.000004W,0.000003W,0.000002W,0.000008W ! profile}
+*.satellite.mobility.initialX = 6378137m + 1200000m * sin(54.4 * 0.017453292519943295)
+*.satellite.mobility.initialY = 0m
+*.satellite.mobility.initialZ = 1200000m * cos(54.4 * 0.017453292519943295)
+*.satellite.satMac.minimumSlantRange = 1200000m
+*.satellite.satMac.minimumElevation = 54.4deg
+*.satellite.satMac.transmitPower = 3.125W
+*.satellite.satMac.preferSharedDownlink = ${policy} != 2
+*.satellite.satMac.requireSharedDownlinkPowerLimit = ${policy} == 1
+*.satellite.satMac.adaptiveSharedDownlink = ${policy} >= 3
+# Challenges: stale reports, silent second radio, insufficient ceiling,
+# transient weak signal (probe), then overly permissive signal floors.
+*.satellite.satMac.terrestrialReportLifetime = ${profile} == 6 && ${access} == 701 ? (${policy} == 3 ? 29.092163331026s : 29.092163331027s) : \
+    ${policy} == 4 && ${profile} == 0 ? (${access} == 701 ? 31s : 1ms) : 60s
+*.satellite.satMac.monitoredTerrestrialRadios = ${policy} == 4 && ${profile} == 1 ? "^.^.vessel[2].terRadio.receiver[3] ^.^.vessel[1].terRadio.receiver[3]" : "^.^.vessel[2].terRadio.receiver[3]"
+*.satellite.satMac.sharedDownlinkPowerLimit = ${policy} == 4 && ${profile} == 2 ? 3W : 3.125W
+*.satellite.satMac.minimumTerrestrialSignalPower = ${policy} == 4 && (${profile} == 4 || ${profile} == 5) ? 5e-14W : 1.2e-13W
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 243, successful 243

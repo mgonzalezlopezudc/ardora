@@ -73,7 +73,7 @@ void VdeSatMac::submitSegment(const VdeServiceRequest& message, int socket)
         session.key = {destination, *sessionId, true};
         session.request = std::move(request);
         session.retries = getAccessSettings().getFragmentRetries();
-        session.downlinkMode = sharedDownlinkAllowed && mapForBand(true) ? 28 : downlinkMode;
+        session.downlinkMode = sharedDownlinkAllowed && mapForBand(true) && terrestrialReportsPermitSharing() ? 28 : downlinkMode;
         session.fragments.resize(fragmentCount(session.request->segment.size(), session.downlinkMode));
         auto& current = dataSessions.emplace(session.key, std::move(session)).first->second;
         const auto next = nextAsc(firstSlotAtOrAfter(simTime() + downlinkLead()));
@@ -204,11 +204,20 @@ bool VdeSatMac::overlapsTerrestrialReservation(const VdeSatOpportunity& block) c
 
 bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
 {
+    auto job = prepareAllocation(session, subframe);
+    if (!job)
+        return false;
+    ascQueue.push_back(std::move(*job));
+    return true;
+}
+
+std::optional<VdeSatMac::AscJob> VdeSatMac::prepareAllocation(VdeSatDataSession& session, int64_t subframe)
+{
     const auto& map = getSlotMap();
     const auto mode = session.downlink() ? session.downlinkMode : uplinkMode;
     const auto slots = physicallayer::getVdesPhyMode(mode).slots;
     if (!map.inSubframe(Function::ASC, subframe))
-        return false;
+        return std::nullopt;
     const auto existing = session.rows.find(subframe);
     const auto shared = session.downlink() ? mode == 28 : preferSharedUplink && mapForBand(true) != nullptr;
     for (auto index = firstDataChannel; index <= lastDataChannel; index++) {
@@ -218,14 +227,14 @@ bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
         const auto block = dataResource(subframe, channel);
         if (!block || block->length < slots || !isDataChannelFree(session.ship(), *block, session.downlink()))
             continue;
-        if (session.downlink() && shared && overlapsTerrestrialReservation(*block)) {
+        if (session.downlink() && shared && (overlapsTerrestrialReservation(*block) || !terrestrialReportsPermitSharing())) {
             // Change the fragment capacity only before the first grant.
             // Later allocations must keep the original session's numbering.
             if (!session.rows.empty() || session.fragments.front().firstTransmission)
                 continue;
             session.downlinkMode = downlinkMode;
             session.fragments.resize(fragmentCount(session.request->segment.size(), downlinkMode));
-            return queueAllocation(session, subframe);
+            return prepareAllocation(session, subframe);
         }
         auto grant = makeShared<VdeSatAllocation>();
         grant->setShips(0, session.ship());
@@ -234,12 +243,38 @@ bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
         grant->setSessions(0, session.id());
         for (size_t i = 1; i < grant->getChannelsArraySize(); i++)
             grant->setChannels(i, 255);
-        ascQueue.push_back({grant, subframe, subframe, deadline(Function::ASC, subframe), 1, false,
-            session.request ? session.request->socket : -1});
         installDataRow(session, *block, mode, false);
-        return true;
+        return AscJob{grant, subframe, subframe, deadline(Function::ASC, subframe), 1, false,
+            session.request ? session.request->socket : -1};
     }
-    return false;
+    return std::nullopt;
+}
+
+bool VdeSatMac::recheckDownlinkGrant(AscJob& job, int64_t subframe)
+{
+    const auto grant = dynamicPtrCast<const VdeSatAllocation>(job.message);
+    if (!grant || grant->getLinkIds(0) != 28)
+        return true;
+    const auto it = dataSessions.find({grant->getShips(0), grant->getSessions(0), true});
+    if (it == dataSessions.end() || !it->second.request)
+        return false;
+    auto& session = it->second;
+    if (terrestrialReportsPermitSharing())
+        return true;
+    // The queued row has never been advertised. Remove it before looking
+    // for an exclusive resource, keeping the selected ASC queue position.
+    session.rows.erase(subframe);
+    if (!session.rows.empty() || session.fragments.front().firstTransmission) {
+        finishData(session, VDE_INTERRUPTED);
+        return false;
+    }
+    auto replacement = prepareAllocation(session, subframe);
+    if (!replacement) {
+        finishData(session, VDE_NO_ALLOCATION);
+        return false;
+    }
+    job = std::move(*replacement);
+    return true;
 }
 
 void VdeSatMac::queueDataPage(VdeSatDataSession& session, int64_t first)

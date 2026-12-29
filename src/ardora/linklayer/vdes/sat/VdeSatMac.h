@@ -121,6 +121,15 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     bool enableSharing = false;
     bool preferSharedUplink = false;
     bool sharedDownlinkAllowed = false;
+    bool adaptiveSharedDownlink = false;
+    double minimumTerrestrialSignalWatts = 0;
+    simtime_t terrestrialReportLifetime;
+    struct TerrestrialReports {
+        std::optional<simtime_t> lastSuccess;
+        std::optional<simtime_t> lastVeto;
+    };
+    std::map<int, TerrestrialReports> terrestrialReports;
+    bool terrestrialReportsPermitSharing() const;
     std::vector<std::pair<simtime_t, simtime_t>> shoreWindows;
     bool overlapsShoreGrant(simtime_t start, simtime_t end) const;
     std::bitset<VdesSlotClock::SLOTS_PER_MINUTE> terrestrialReservations;
@@ -215,6 +224,8 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     bool hasAssociation(uint32_t ship) const;
     bool overlapsTerrestrialReservation(const VdeSatOpportunity& block) const;
     bool queueAllocation(VdeSatDataSession& session, int64_t subframe);
+    std::optional<AscJob> prepareAllocation(VdeSatDataSession& session, int64_t subframe);
+    bool recheckDownlinkGrant(AscJob& job, int64_t subframe);
     void queueDataPage(VdeSatDataSession& session, int64_t first);
     void installDataRow(VdeSatDataSession& session, const VdeSatOpportunity& opportunity, uint8_t mode, bool advertised);
     void queueUplinkAck(VdeSatDataSession& session, int64_t subframe);

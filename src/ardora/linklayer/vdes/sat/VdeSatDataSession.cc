@@ -164,6 +164,13 @@ simtime_t VdeSatMac::processData()
                             continue;
                         }
                     }
+                    // After a shared grant, a veto rules out another row of the
+                    // same session. Report it now instead of waiting for an ACK
+                    // timeout on a retry we cannot allocate.
+                    if (row.mode == 28 && !allConfirmed(session) && !terrestrialReportsPermitSharing()) {
+                        finishData(session, VDE_INTERRUPTED);
+                        continue;
+                    }
                     if (session.finalBroadcastEnd == SIMTIME_ZERO && !allConfirmed(session) && !queueAllocation(session, frame + 1)) {
                         if (session.ship() == 0)
                             finishData(session, VDE_INTERRUPTED);
@@ -304,6 +311,12 @@ void VdeSatMac::transmitDataPosition(VdeSatDataSession& session, VdeSatDataSessi
     const auto canSend = clock.atSlot(slot) - lead == simTime() && (!coordinator || coordinator->canAccess(Service::SAT,
         simTime(), clock.atSlot(slot + mode.slots) - lead));
     if (canSend && fragment != session.fragments.end()) {
+        // Feedback can change after the grant. Changing Link ID now would
+        // invalidate the receiver's fragment numbering and advertised band.
+        if (satellite && row.mode == 28 && !terrestrialReportsPermitSharing()) {
+            finishData(session, VDE_INTERRUPTED);
+            return;
+        }
         const auto index = std::distance(session.fragments.begin(), fragment);
         const auto last = session.fragments.size() - 1;
         const auto& request = *session.request;

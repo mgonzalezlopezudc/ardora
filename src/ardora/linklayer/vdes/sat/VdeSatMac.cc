@@ -8,9 +8,11 @@
 #include <cstring>
 
 #include "inet/common/ProtocolTag_m.h"
+#include "inet/common/Simsignals.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 #include "ardora/linklayer/vdes/ter/VdeTerAssignment.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
 #include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -112,6 +114,21 @@ bool VdeSatMac::overlapsShoreGrant(simtime_t start, simtime_t end) const
     });
 }
 
+bool VdeSatMac::terrestrialReportsPermitSharing() const
+{
+    if (!adaptiveSharedDownlink)
+        return true;
+    // One strong sender must not erase a weaker sender's report. Two timestamps
+    // per receiver suffice to check every observation in the sliding window.
+    const auto cutoff = simTime() - terrestrialReportLifetime;
+    return !terrestrialReports.empty() && minimumTerrestrialSignalWatts > 0 &&
+        std::all_of(terrestrialReports.begin(), terrestrialReports.end(), [cutoff](const auto& entry) {
+            const auto& reports = entry.second;
+            return reports.lastSuccess && *reports.lastSuccess > cutoff &&
+                (!reports.lastVeto || *reports.lastVeto <= cutoff);
+        });
+}
+
 void VdeSatMac::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
@@ -129,8 +146,17 @@ void VdeSatMac::initialize(int stage)
             // The flux mask alone cannot protect an unknown terrestrial receiver.
             // Select the carrier before fragmentation and keep the configured RF power.
             const bool protectedPower = limit > 0 && watts <= limit;
+            adaptiveSharedDownlink = par("adaptiveSharedDownlink");
             sharedDownlinkAllowed = par("preferSharedDownlink").boolValue() && fluxAllowed &&
-                (!par("requireSharedDownlinkPowerLimit").boolValue() || protectedPower);
+                (protectedPower || (!adaptiveSharedDownlink && !par("requireSharedDownlinkPowerLimit").boolValue()));
+            if (adaptiveSharedDownlink) {
+                minimumTerrestrialSignalWatts = par("minimumTerrestrialSignalPower").doubleValueInUnit("W");
+                const double lifetime = par("terrestrialReportLifetime").doubleValueInUnit("s");
+                if (!std::isfinite(minimumTerrestrialSignalWatts) || minimumTerrestrialSignalWatts < 0 ||
+                    !std::isfinite(lifetime) || lifetime < 0)
+                    throw cRuntimeError("Terrestrial signal floor and report lifetime must be finite and nonnegative");
+                terrestrialReportLifetime = lifetime;
+            }
         }
         const auto reservations = par("terrestrialReservations").xmlValue();
         if (std::string(reservations->getTagName()) != "reservations")
@@ -172,6 +198,15 @@ void VdeSatMac::initialize(int stage)
         const auto shore = par("coordinatedShoreMac").stdstringValue();
         if (!shore.empty())
             getModuleByPath(shore.c_str())->subscribe(registerSignal("upperDownlinkReserved"), this);
+        if (adaptiveSharedDownlink) {
+            cStringTokenizer paths(par("monitoredTerrestrialRadios").stringValue());
+            while (paths.hasMoreTokens()) {
+                auto radio = getModuleByPath(paths.nextToken());
+                if (!dynamic_cast<physicallayer::IRadio *>(radio) || !terrestrialReports.try_emplace(radio->getId()).second)
+                    throw cRuntimeError("Expected distinct terrestrial radios in monitoredTerrestrialRadios");
+                radio->subscribe(receptionEndedSignal, this);
+            }
+        }
         medium->subscribe(physicallayer::IRadioMedium::signalArrivalStartedSignal, this);
     }
     OperationalBase::initialize(stage);
@@ -217,6 +252,8 @@ void VdeSatMac::stop()
     partial.reset();
     advertised.reset();
     shoreWindows.clear();
+    for (auto& entry : terrestrialReports)
+        entry.second = {};
     boards.clear();
     settings.clear();
     advertisements.clear();
@@ -616,7 +653,7 @@ bool VdeSatMac::protectsBulletin(simtime_t start, simtime_t end) const
         clock.atSlot(window->first + window->length) - downlinkLead() + maximumArrivalDelay() > start;
 }
 
-void VdeSatMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *)
+void VdeSatMac::receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details)
 {
     Enter_Method_Silent();
     if (signal == transmissionEnded && isUp() && simTime() >= txBusyUntil) {
@@ -625,6 +662,18 @@ void VdeSatMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, 
             setSatelliteReceivers(true);
         if (completion)
             serviceChanged();
+    }
+    else if (signal == receptionEndedSignal && isUp()) {
+        const auto reception = check_and_cast<const physicallayer::IReception *>(value);
+        const auto analog = dynamic_cast<const physicallayer::ScalarReceptionAnalogModel *>(reception->getAnalogModel());
+        const auto packet = dynamic_cast<const Packet *>(details);
+        // Use the desired component of this completed reception. Total received
+        // power can rise in the presence of the very interferer we want to avoid.
+        const bool strong = analog && analog->getCenterFrequency() == Hz(161837500) && analog->getBandwidth() == Hz(100000) &&
+            std::isfinite(analog->getPower().get()) && analog->getPower().get() >= minimumTerrestrialSignalWatts &&
+            packet && !ter::decodeVdeTerFrames(*packet).empty();
+        auto& reports = terrestrialReports.at(source->getId());
+        (strong ? reports.lastSuccess : reports.lastVeto) = simTime();
     }
     else if (signal == registerSignal("upperDownlinkReserved") && isUp()) {
         const auto window = check_and_cast<const ter::VdeTerDownlinkWindow *>(value);

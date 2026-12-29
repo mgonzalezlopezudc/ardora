@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       full: ${{ steps.changes.outputs.full }}
+      manual_only: ${{ steps.changes.outputs.manual_only }}
     steps:
       - uses: actions/checkout@v6
         if: github.event_name == 'pull_request' || github.event_name == 'push'
@@ -39,7 +40,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == push ]]; then
-            FULL_NATIVE=$(_scripts/ci-native-selection "$BASE")
+            case $(_scripts/ci-native-selection "$BASE") in
+              manual)
+                echo "manual_only=true" >> "$GITHUB_OUTPUT"
+                echo "Only manual sources changed. Running documentation and Python checks without simulation or its performance report." >> "$GITHUB_STEP_SUMMARY"
+                ;;
+              focused) FULL_NATIVE=false ;;
+              full) FULL_NATIVE=true ;;
+              *) exit 1 ;;
+            esac
           fi
           echo "full=$FULL_NATIVE" >> "$GITHUB_OUTPUT"
 
@@ -88,6 +97,7 @@ jobs:
 
   simulation:
     needs: selection
+    if: needs.selection.outputs.manual_only != 'true'
     name: simulation (${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ needs.selection.outputs.full == 'true' && 240 || 120 }}

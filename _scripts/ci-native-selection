@@ -4,11 +4,22 @@
 # cannot establish that the six focused fixtures suffice.
 set -eu
 base=${1:-}
-if [[ -n $base ]] && git diff --quiet --no-renames "$base" HEAD -- \
+if [[ -z $base ]] || ! base_tree=$(git rev-parse --verify --quiet "$base^{tree}"); then
+    echo full
+    exit 0
+fi
+
+# The simulator checkout excludes these manual sources. Check the entire
+# diff, including deletions, before omitting simulation and its report.
+if git diff --quiet --no-renames "$base" HEAD -- . \
+    ':(exclude)doc/src/**' ':(exclude)doc/_static/**' ':(exclude)doc/_templates/**' &&
+    [[ $base_tree != "$(git rev-parse HEAD^{tree})" ]]; then
+    echo manual
+elif git diff --quiet --no-renames "$base" HEAD -- \
     src tests examples showcases tutorials bin setenv Makefile .nedfolders \
     .github/workflows/verification.yml '_scripts/ci-*' \
     ':(exclude)*.md' ':(exclude)*.rst'; then
-    echo false
+    echo focused
 else
-    echo true
+    echo full
 fi

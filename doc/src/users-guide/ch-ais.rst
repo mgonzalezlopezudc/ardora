@@ -272,6 +272,7 @@ not generate baseband waveform samples.
    :width: 100%
    :alt: True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage.
 
+   **Vessel motion vs. shore tracker extrapolation.**
    Start at the fix at 20 s. The report at 30 s is lost and the ship
    turns. The red arrow measures the gap between the prediction on the
    old course and the ship at the same instant. With the 20 s horizon
@@ -322,11 +323,15 @@ Measure what a station actually knows
 .. figure:: maritime/ais-harbor-scenario.svg
    :width: 100%
    :align: center
-   :alt: Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage.
+   :alt: The opposing ship lies in both coast stations’ coverage areas. Only Station 1 also receives the Class A ship’s transmission.
 
-   Imagine adding a second coast station. Pick a vessel in the
-   overlap. If only one station decodes its report, the two stations
-   can disagree about its position and its next transmission slot.
+   **Why two coast stations can hold different tracks of the same ship.**
+   Follow the two arrows from the opposing ship, which lies inside both
+   dashed coverage outlines. If it transmits in the same slot on AIS 1
+   as the Class A ship, the reports may collide at Station 1. Station 2
+   can still decode the opposing ship’s report because the Class A ship
+   is outside its coverage. In that case, only Station 2 learns the new
+   position and any slot reservation announced in the report.
 
 To record receiver-local observations cleanly without intrusive logging, place
 an :ned:`AisMeasurementObserver` module beside the stations in your network.
@@ -393,9 +398,10 @@ licensed sentence definitions remains open.
    :align: center
    :alt: Top panel shows one-way NMEA 0183 export via AisNmeaRecorder to shore.nmea and live UDP port 40001. Bottom panel shows bidirectional closed-loop co-simulation across fixed simulation-time barriers with session.jsonl record and replay.
 
-   Follow a report to the chart in the upper panel. The ship
-   keeps sailing on its original course. In the lower panel the
-   controller can respond to the same report with a new heading.
+   **Read-only NMEA 0183 export vs. closed-loop co-simulation.**
+   Follow a report to the chart in panel A: the ship keeps sailing on its
+   original course. In panel B the controller can respond to the same
+   report with a new heading across the next simulation-time barrier.
 
 **Display a report on a chart.** In ``examples/aisnmea``, start a
 local UDP listener on port ``40001`` before launching ``LoopbackNmea``.

@@ -1,6 +1,7 @@
 """Schedule independent invocations of tests/run-test with bounded concurrency."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import json
@@ -30,12 +31,14 @@ def longest_first(files, history):
 def generate_batch(files, directory):
     # opp_test maps the basename to an identifier. Keep repetitions and
     # ambiguous names on the isolated path so they cannot overwrite each other.
-    names = [Path(path).name for path in files]
-    if len(set(names)) != len(names) or not all(re.fullmatch(r"[a-zA-Z0-9_]+\.test", name) for name in names):
-        return False
-    result = subprocess.run(["opp_test", "gen", "-w", directory, *map(os.path.abspath, files)])
+    counts = Counter(Path(path).name for path in files)
+    batch = [path for path in files if counts[Path(path).name] == 1
+             and re.fullmatch(r"[a-zA-Z0-9_]+\.test", Path(path).name)]
+    if not batch:
+        return set()
+    result = subprocess.run(["opp_test", "gen", "-w", directory, *map(os.path.abspath, batch)])
     # Retry individually on errors to retain per-fixture diagnostics and --keep-going.
-    return result.returncode == 0
+    return set(batch) if result.returncode == 0 else set()
 
 
 def radio_exclusions(inet):
@@ -162,7 +165,7 @@ def main():
                     env["OMNETPP_NED_PACKAGE_EXCLUSIONS"] = ";".join(filter(None, exclusions))
                 if args.reuse_probe_rules:
                     env["ARDORA_PROBE_RULES"] = str(Path(directory) / templates[suite])
-                if generated:
+                if path in generated:
                     env["ARDORA_GENERATED_DIR"] = directory
                 start = time.monotonic()
                 result = subprocess.run([runner, path], stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -189,7 +192,7 @@ def main():
     scratch = tempfile.TemporaryDirectory(prefix=".ardora-test.", dir=runner.parent) if batch else nullcontext()
     with stream as profile, scratch as directory, ThreadPoolExecutor(max_workers=workers) as pool:
         arguments = launch_arguments(directory) if args.reuse_launcher else None
-        generated = args.batch_generate and generate_batch(args.files, directory)
+        generated = generate_batch(args.files, directory) if args.batch_generate else set()
         futures = [pool.submit(worker) for _ in range(workers)]
         for future in futures:
             future.result()

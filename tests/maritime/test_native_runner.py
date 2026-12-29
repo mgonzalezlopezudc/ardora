@@ -291,6 +291,15 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         self.assertEqual(set((ROOT / "tests").glob(".ardora-test.*")), before)
         self.assertFalse(list(self.directory.glob(".ardora-test.*")))
 
+    def test_collisions_leave_unrelated_cases_in_the_batch(self):
+        files = ("first.test", "plain.test", "first.test", "a-b.test", "last.test")
+        result = self.invoke("--jobs", "2", "--batch-generate", *files)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        calls = (self.directory / "generations").read_text().splitlines()
+        self.assertEqual([Path(p).name for p in calls[0].split()], ["plain.test", "last.test"])
+        self.assertCountEqual(calls[1:], ["first.test", "first.test", "a-b.test"])
+        self.assertEqual(result.stdout.count("(exit 0)"), len(files))
+
     def test_ambiguous_names_and_failed_generation_use_isolated_extraction(self):
         for files, attempts in [(("first.test", "first.test"), 2), (("a-b.test", "a_b.test"), 2),
                                 (("retry.test", "plain.test"), 3)]:

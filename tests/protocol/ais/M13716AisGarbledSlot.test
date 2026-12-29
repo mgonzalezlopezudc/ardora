@@ -1,0 +1,158 @@
+%description:
+M.1371-6 A2-3.1.6. Compare silence, a damaged frame and a decoded
+position at the same frequency. Both bursts use the same path and power.
+Check the strict 16 dB boundary separately from the radio link.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include "AisFrameTags.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using Reception = AisSlotMap::Reception;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    std::vector<double> powers;
+    int rejected = 0;
+    int frequency = 0;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        frequency = par("channelIndex").intValue() ? 162025000 : 161975000;
+        auto ship = getParentModule()->getSubmodule("ship");
+        ship->subscribe("receptionEnded", this);
+        ship->subscribe("frameRejected", this);
+        scheduleAt(SimTime(2), new cMessage("damaged", 1));
+        scheduleAt(SimTime(4), new cMessage("intact", 0));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        auto position = makeShared<AisClassAPositionReport>();
+        position->setMmsi(244001002);
+        position->setLongitude(2700000);
+        position->setLatitude(31200000);
+        auto bits = encodeAisFrame(position)->getBits();
+        if (msg->getKind())
+            bits[80] = !bits[80];
+        auto packet = new Packet(msg->getName(), makeShared<BitsChunk>(bits));
+        aistest::setFrameTags(packet, Hz(frequency));
+        sendDirect(packet, getParentModule()->getSubmodule("source")->gate("transmitIn"));
+        delete msg;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal == registerSignal("receptionEnded")) {
+            const auto packet = check_and_cast<const Packet *>(details);
+            AIS_CHECK(packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(frequency));
+            powers.push_back(packet->getTag<SignalPowerInd>()->getPower().get());
+        }
+        else
+            ObservationProbe::receiveSignal(source, signal, value, details);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, intval_t, cObject *) override
+    {
+        AIS_CHECK(signal == registerSignal("frameRejected") && simTime() > SimTime(2) && simTime() < SimTime(3));
+        ++rejected;
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(powers.size() == 2 && powers[0] == powers[1] && powers[0] > 1e-13);
+        AIS_CHECK(rejected == 1);
+        const auto reports = select("ship", false, 1, 1);
+        AIS_CHECK(reports.size() == 1 && reports.front().time > SimTime(4));
+        AIS_CHECK(reports.front().report->getMmsi() == 244001002);
+        auto mac = check_and_cast<AisMac *>(getParentModule()->getSubmodule("ship")->getSubmodule("mac"));
+        const int channel = par("channelIndex");
+        AIS_CHECK(mac->getSlotReception(frequency, SimTime(0)) == Reception::NONE);
+        AIS_CHECK(mac->getSlotReception(frequency, SimTime(2)) == Reception::GARBLED);
+        AIS_CHECK(mac->getSlotReception(frequency, SimTime(4)) == Reception::DECODED);
+        AIS_CHECK(mac->getSlotReception(channel ? 161975000 : 162025000, SimTime(2)) == Reception::NONE);
+        for (const int seconds : {0, 2, 4}) {
+            const auto start = SimTime(seconds);
+            const auto state = mac->getEquipmentSlotState(channel, start, start + SimTime(25, SIMTIME_MS));
+            AIS_CHECK((state == AisMac::EquipmentSlotState::FREE) == (seconds != 4));
+        }
+
+        // Linear RSSI/background ratio at exactly 16 dB and its two adjacent doubles.
+        AisSlotMap map;
+        const double ratio = 39.810717055349734;
+        map.recordReception(frequency, 1, 1, false, std::nextafter(ratio, 0.0), 1);
+        map.recordReception(frequency, 2, 1, false, ratio, 1);
+        map.recordReception(frequency, 3, 2, false, std::nextafter(ratio, INFINITY), 1);
+        AIS_CHECK(map.getReception(frequency, 1) == Reception::NONE);
+        AIS_CHECK(map.getReception(frequency, 2) == Reception::NONE);
+        AIS_CHECK(map.getReception(frequency, 3) == Reception::GARBLED);
+        AIS_CHECK(map.getReception(frequency, 4) == Reception::GARBLED);
+        map.recordReception(frequency, 3, 1, true, 0, 0);
+        map.recordReception(frequency, 3, 1, false, 100, 1);
+        AIS_CHECK(map.getReception(frequency, 3) == Reception::DECODED);
+        map.shift(10);
+        AIS_CHECK(map.getReception(frequency, 4) == Reception::NONE);
+        AIS_CHECK(map.getReception(frequency, 14) == Reception::GARBLED);
+        map.recordReception(frequency, 2264, 1, true, 0, 0);
+        AIS_CHECK(map.getReception(frequency, 14) == Reception::NONE);
+    }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Slot reception observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int channelIndex;
+}
+
+network SlotReception
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        mobility: StationaryMobility { subjectModule = "^.source"; }
+        source: ScriptedAisRadio {
+            mobilityModule = "^.^.^.mobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        ship: AisVessel { mmsi = 244001001; }
+        observer: Observer;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+ned-path = ../../fixture
+network = SlotReception
+sim-time-limit = 5s
+cmdenv-event-banners = false
+*.observer.channelIndex = ${channel=0,1}
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 2, successful 2

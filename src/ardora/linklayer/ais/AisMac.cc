@@ -7,6 +7,7 @@
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/socket/SocketTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IBackgroundNoise.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IInterference.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/INoise.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IPropagation.h"
@@ -451,12 +452,45 @@ void AisMac::receiveSignal(cComponent *source, simsignal_t signal, cObject *valu
         rescheduleAt(simTime(), sensing);
 }
 
+AisSlotMap::Reception AisMac::getSlotReception(int frequency, simtime_t start) const
+{
+    const auto slot = slotAt(start);
+    return slot <= slotAt(simTime()) - AIS_SLOTS_PER_FRAME ? AisSlotMap::Reception::NONE : slots.getReception(frequency, slot);
+}
+
 void AisMac::receiveFrame(Packet *packet)
 {
     const auto channel = packet->getArrivalGate()->getIndex();
     const auto timing = packet->getTag<SignalTimeInd>();
     const auto physicalBand = packet->findTag<SignalBandInd>();
     auto message = decodeAisFrame(*packet);
+    const auto start = timing->getStartTime();
+    const auto end = timing->getEndTime();
+    const auto first = slotAt(start + aisBitTime(3));
+    int span = 1;
+    while (span <= 5 && !fitsAisSlots(packet->getDataLength(), span, false))
+        ++span;
+    double rssi = 0, background = 0;
+    if (!message) {
+        // SignalPowerInd includes interference. Obtain the background alone
+        // from the same listening band, so a collision cannot raise its own threshold.
+        const auto power = packet->findTag<SignalPowerInd>();
+        const auto radio = receivers[channel];
+        const auto noiseSource = radio->getMedium()->getBackgroundNoise();
+        if (power && noiseSource && end > start) {
+            const auto position = radio->getAntenna()->getMobility()->getCurrentPosition();
+            const std::unique_ptr<const IListening> listening(radio->getReceiver()->createListening(radio, start, end, position, position));
+            const std::unique_ptr<const INoise> noise(noiseSource->computeNoise(listening.get()));
+            if (noise) {
+                rssi = power->getPower().get();
+                background = noise->computeMinPower(start, end).get();
+            }
+        }
+    }
+    const auto receivedHz = physicalBand ? physicalBand->getCenterFrequency().get() : 0;
+    const int frequency = std::isfinite(receivedHz) && receivedHz > 0 ? int(receivedHz) : frequencies[channel];
+    if (span <= 5)
+        slots.recordReception(frequency, first, span, bool(message), rssi, background);
     if (!message) {
         emit(frameRejectedSignal, intval_t(0));
         delete packet;
@@ -469,7 +503,7 @@ void AisMac::receiveFrame(Packet *packet)
     auto report = new Packet("AIS report", message);
     report->addTag<PacketProtocolTag>()->setProtocol(&aisProtocol);
     auto reportBand = report->addTag<SignalBandInd>();
-    if (physicalBand && std::isfinite(physicalBand->getCenterFrequency().get()) && physicalBand->getCenterFrequency().get() > 0 &&
+    if (physicalBand && std::isfinite(receivedHz) && receivedHz > 0 &&
         std::isfinite(physicalBand->getBandwidth().get()) && physicalBand->getBandwidth().get() > 0) {
         reportBand->setCenterFrequency(physicalBand->getCenterFrequency());
         reportBand->setBandwidth(physicalBand->getBandwidth());
@@ -482,10 +516,6 @@ void AisMac::receiveFrame(Packet *packet)
     const bool serviceMessage = id == 6 || id == 7 || id == 8 || id == 10 || id == 11 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21;
     if (serviceMessage && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
-        // Messages 8, 14 and 21 have no allocation field. Count only the span needed by this received burst.
-        int span = 1;
-        while (span <= limit && !fitsAisSlots(packet->getDataLength(), span, false))
-            ++span;
         if (span <= limit) {
             if (!isCarrierSense())
                 slots.reserve(frequencies[channel], slotAt(timing->getStartTime() + aisBitTime(3)), span,

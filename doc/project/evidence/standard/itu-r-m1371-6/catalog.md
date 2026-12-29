@@ -8,6 +8,7 @@
 | M13716-WIRE | A2-3.2.2, A2-3.3.7 and A6-4.3.2 | The data goes on the wire least-significant bit first within each octet, with HDLC FCS, stuffing and NRZI. One long packet has a single framing envelope. |
 | M13716-ENTRY | A2-3.3.3 and A2-3.3.5.2 | An Annex 2 vessel listens for one minute before selecting an entry slot. |
 | M13716-SYNC | A2-3.1.1 and A2-3.1.3 | Eligible sources determine slot phase, frame alignment and the transmitted synchronization state. |
+| M13716-GARBLED | A2-3.1.6 and A6-4.3.1.3 | Classify a slot as garbled when no message is decodable and received power exceeds background noise by more than 16 dB. Only a repeater distinguishes it from a free slot for access. |
 | M13716-ACCESS | A2-3.3.1–7 and A2-4.4.1 | Allocations apply to the transmission channel. Increment and timeout fields describe later slots, and intentional reuse respects the eligibility rules. |
 | M13716-PRIORITY | A2-3.3.4.2.1, Table 14, A2-4.2.3 and Annex 7 Table 44 | Serve waiting broadcasts by priority, retaining submission order for ties. Message 21 has priority 1, Message 14 priority 2 and Message 8 priority 4. Lower numbers take precedence. |
 | M13716-SILENT | A2-3.3.2.4 | A silent station continues to receive VHF data link messages while suppressing all transmissions. |

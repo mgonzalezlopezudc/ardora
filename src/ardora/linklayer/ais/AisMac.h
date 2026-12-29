@@ -430,6 +430,8 @@ class INET_API AisMac : public OperationalBase, public cListener
   public:
     bool hasEquipmentCommitment(simtime_t start, simtime_t end) const;
     bool hasNearbyEquipmentBase(uint32_t mmsi) const;
+    /** Reception observed on a physical frequency in the most recent frame, independent of reservations. */
+    AisSlotMap::Reception getSlotReception(int frequency, simtime_t start) const;
     EquipmentSlotState getEquipmentSlotState(int channel, simtime_t start, simtime_t end) const;
     virtual ~AisMac();
 };

@@ -3,10 +3,34 @@
 #include "ardora/linklayer/ais/AisSlotMap.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
 namespace inet::ais {
+
+void AisSlotMap::recordReception(int frequency, int64_t first, int span, bool decoded, double rssiWatts, double backgroundWatts)
+{
+    // M.1371-6 A2-3.1.6 uses a strict threshold. A missing noise estimate
+    // provides no evidence of a garbled slot.
+    static const double threshold = std::pow(10.0, 16.0 / 10);
+    if (!decoded && !(backgroundWatts > 0 && rssiWatts > backgroundWatts * threshold))
+        return;
+    // Keep one frame of observations even when silent mode stops the access planner.
+    while (!receptions.empty() && receptions.begin()->first.first <= first - AIS_SLOTS_PER_FRAME)
+        receptions.erase(receptions.begin());
+    for (int i = 0; i < span; ++i) {
+        auto& reception = receptions[{first + i, frequency}];
+        if (decoded || reception != Reception::DECODED)
+            reception = decoded ? Reception::DECODED : Reception::GARBLED;
+    }
+}
+
+AisSlotMap::Reception AisSlotMap::getReception(int frequency, int64_t slot) const
+{
+    const auto entry = receptions.find({slot, frequency});
+    return entry == receptions.end() ? Reception::NONE : entry->second;
+}
 
 const AisSlotMap::Allocations *AisSlotMap::find(int frequency, int64_t slot) const
 {
@@ -83,6 +107,10 @@ void AisSlotMap::shift(int64_t offset)
     for (auto& entry : slots)
         shifted.emplace(Key{entry.first.first, entry.first.second + offset}, std::move(entry.second));
     slots.swap(shifted);
+    decltype(receptions) shiftedReceptions;
+    for (const auto& entry : receptions)
+        shiftedReceptions.emplace(std::make_pair(entry.first.first + offset, entry.first.second), entry.second);
+    receptions.swap(shiftedReceptions);
 }
 
 } // namespace inet::ais

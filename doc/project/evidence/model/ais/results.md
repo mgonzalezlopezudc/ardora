@@ -20,6 +20,34 @@ count (28). The [case descriptions](../../../../../tests/protocol/ais/synchroniz
 give the inputs. These checks establish relative clock selection. The
 absolute mobile and shore timing tolerances remain separate questions.
 
+## Garbled slots
+
+The [Class A radio experiment](../../../../../tests/protocol/ais/M13716AisGarbledSlot.test)
+passed on both channels in release and debug. The receiver observed
+the same power for a damaged frame at 2 s and an intact position report
+at 4 s. The transmitter changed one encoded bit in the first frame.
+The slot at 0 s provided the silent control.
+
+| Input | Reception history | Equipment access |
+| --- | --- | --- |
+| Silence | No observation | Free |
+| Strong damaged frame | Garbled | Free |
+| Intact report | Decoded | External allocation present |
+
+The separate slot map checks use the linear power ratio at 16 dB and
+the adjacent floating-point values. Only the higher value produced a
+garbled observation. A decoded message took precedence over a failure
+in either arrival order. The test also checked a two-slot span, clock
+realignment and expiry after one frame.
+
+The MAC records completed receptions by frequency and slot for one
+frame. It compares the received power reported by INET with the scalar
+medium’s background power in that band. This models the configured
+constant noise floor. The experiment excludes time-varying background
+estimation, energy that never reaches the MAC as a frame, and repeater
+access policy. An ordinary station can use a garbled slot if no other
+reservation excludes it.
+
 ## Silent mode and UTC inquiries
 
 All 26 cases across the three new fixtures passed in release and debug

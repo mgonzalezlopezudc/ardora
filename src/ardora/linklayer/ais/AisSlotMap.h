@@ -28,15 +28,24 @@ class AisSlotMap
         bool timeoutZeroTarget = false;
     };
 
+    enum class Reception { NONE, GARBLED, DECODED };
+
     using Allocations = std::vector<Allocation>;
 
   private:
     using Key = std::pair<int, int64_t>;
     std::map<Key, Allocations> slots;
 
+    // Reception history has no effect on access at non-repeater stations.
+    std::map<std::pair<int64_t, int>, Reception> receptions;
+
     void addAllocation(const Key& key, const Allocation& allocation);
 
   public:
+    /** Record a completed reception. Decoding takes precedence over overlapping failures. */
+    void recordReception(int frequency, int64_t first, int span, bool decoded, double rssiWatts, double backgroundWatts);
+    Reception getReception(int frequency, int64_t slot) const;
+
     /** Borrow the allocations at this frequency and slot, or return null if the key is absent. */
     const Allocations *find(int frequency, int64_t slot) const;
     /** Check whether any slot in the requested run has a shore allocation. */
@@ -52,7 +61,7 @@ class AisSlotMap
     void expireBefore(int64_t slot);
     /** Move every reservation by a signed number of slots when realigning the local clock. */
     void shift(int64_t offset);
-    void clear() { slots.clear(); }
+    void clear() { slots.clear(); receptions.clear(); }
 };
 
 } // namespace inet::ais

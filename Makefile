@@ -40,12 +40,15 @@ check-services: all
 check-miot: all
 	python3 tests/maritime/acoustic_services.py --suite miot --mode "$(MODE)"
 
-.PHONY: docs preview-manual publish-docs
+.PHONY: docs preview-manual preview-theme publish-docs
 docs:
 	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py
 
 preview-manual:
 	uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py --preview
+
+preview-theme:
+	uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py --theme
 
 publish-docs:
 	bash doc/publish.sh

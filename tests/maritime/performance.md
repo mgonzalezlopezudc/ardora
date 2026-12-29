@@ -39,7 +39,7 @@ tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --reuse-launcher --
     --keep-going --durations trial.jsonl tests/protocol/vdes/M20922VdesShared*.test
 ```
 
-* `--batch-generate` runs `opp_test gen` once for distinct, identifier-safe names. Repeated names, ambiguous names or a failed extraction use individual generation. Separate categories keep same-named unit and module fixtures apart.
+* `--batch-generate` runs `opp_test gen` once for distinct, identifier-safe names. Only repeated and ambiguous names use individual generation in a mixed selection. If batch extraction fails, each fixture runs its own extraction for diagnostics.
 * `--reuse-probe-rules` copies Makefile rules between single-source probes in the same suite. Complex probes still run `opp_makemake`. Every fixture retains its own object files, library, simulator and working directory.
 * `--reuse-launcher` asks the stock INET launcher for the simulator command once per category. Each fixture starts a new process. A custom `TOOL` or a fixture with a `%env` directive keeps the ordinary launcher.
 * `--limit-ned` omits INET examples, showcases, tutorials and test networks. Unit, module, AIS, JANUS, ranging and VDES fixtures can also skip unused scenario, queueing and radio packages. Standalone activities using the generated test network can skip both model trees. Module fixtures with full INET hosts, visualizers or external scenarios keep the broader selection. Omit the option when diagnosing a missing type. Receiver checks use the normal NED path.

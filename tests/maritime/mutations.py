@@ -46,7 +46,13 @@ SHORT_ACCESS = "linklayer/vdes/ter/VdeTerShortAccess.cc"
 AIS_RESTART = "protocol/ais/M13716AisBinary8Restart"
 TER_RESTART = "protocol/vdes/VdeTerRepeatedRestart"
 TER_MAC = "linklayer/vdes/ter/VdeTerMac.cc"
+DOWNLINK = "linklayer/vdes/sat/VdeSatDownlinkPolicy.cc"
+POLICY = "../showcases/vdes/feedback/FeedbackPolicy"
 EXTENDED_FAULTS = [
+    ("veto-expiry", DOWNLINK, "history.veto->observed > cutoff", "history.veto->observed >= cutoff",
+     POLICY, "Wrong observation-time expiry or forecast"),
+    ("forecast-floor", DOWNLINK, "projectedDb < context.marginDb", "projectedDb <= context.marginDb",
+     POLICY, "Floor equality rejected"),
     ("turn-sampling", "linklayer/ais/AisMacReports.cc", "const auto duration = (end - start).dbl();",
      "const auto duration = it->first >= windowStart ? 1.0 : 0.0;",
      "protocol/ais/M13716AisClassACourseChange", "Expected one final supplemental report during turn recovery"),
@@ -169,7 +175,7 @@ def main():
     selection.add_argument("--fault", action="append", choices=[row[0] for row in FAULTS + EXTENDED_FAULTS],
                            help="run a named fault and its control, repeat to select several")
     selection.add_argument("--extended", action="store_true",
-                           help="also check optical gain, deadlines, AIS visibility, fleet reception, gateway recovery and MAC restarts")
+                           help="also check satellite policies, optical gain, deadlines, AIS visibility, fleet reception, gateway recovery and MAC restarts")
     args = parser.parse_args()
     if os.environ.get("ARDORA_ROOT") != str(ROOT):
         parser.error("Source this checkout's setenv first")

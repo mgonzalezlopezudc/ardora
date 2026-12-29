@@ -85,6 +85,46 @@ the 10 µW threshold. The suite tries 0.32 and 0.34 m⁻¹. At the higher settin
 the receiver loses both optical observations and still receives the acoustic
 one.
 
+## Reproduce native research results
+
+After building the matching libraries, run the policy fixture and nine
+[contact scenarios](../../showcases/contactstudy/README.md) in each mode.
+The fixture checks the instant a weak report expires and the power at
+which the forecast still permits sharing. The contact comparison follows
+one reading through the gateway and compares all nine results with
+[the recorded controls](../../audit/ocean/contactstudy/controls.json).
+
+```bash
+source ./setenv
+work=$(mktemp -d)
+make check-research MODE=release OUTPUT="$work/contacts-release"
+make check-research MODE=debug OUTPUT="$work/contacts-debug"
+make check-feedback-reference MODE=release OUTPUT="$work/feedback"
+```
+
+The last command runs the [satellite study](../../showcases/vdes/feedback/README.md)
+across 12 seeds, three power profiles, four reporting conditions and
+four policies. It replays the event trace and compares the summary before
+checking both the 576 individual trials and the resulting policy frontier
+against the repository. When a comparison fails, find the first differing
+trial before interpreting a change in average delay.
+
+CI runs the policy and contact checks once per build mode whenever it
+builds the simulator. The Monday schedule and the manual `feedback`
+option also run the full satellite comparison in release. They then execute
+`make check-placement MODE=release OUTPUT="$work/feedback"` to [compare
+receiver placement and power](../../audit/coexistence/placement/README.md)
+across another 1,152 passes using that baseline. Look under
+`contacts` and `feedback` in the verification artifacts for the generated
+results. Use a fresh output directory for each baseline.
+
+Full native CI also runs [Observatory XII](../../showcases/observatoryxii/README.md)
+in both modes. Use `make check-observatory-xii MODE=release OUTPUT="$work/xii"`
+to compare each observation and the resulting warning, including failures.
+The [field comparison](../../audit/ocean/heldout/README.md) has a separate
+offline check in `make check-showcases`. Re-extracting observations from
+the measurement archives requires the original datasets.
+
 ## Run native fixtures
 
 See [verification performance](performance.md) for the focused selection, full CI batch, profiling switches and cache comparisons.
@@ -114,7 +154,7 @@ classifies pushes to `main` and pull requests.
 |---|---:|
 | Focused run or manual sources only (simulation skipped for the latter) | 0 |
 | Full native run on a push or pull request, or a manual run with `native` selected | 5 |
-| Monday schedule at 03:37 UTC | 39 |
+| Monday schedule at 03:37 UTC | 43 |
 
 If a check fails, open the `mutations` directory in `verification-release`
 or `verification-debug-1`. Compare the fixture's control log with the log
@@ -132,7 +172,9 @@ python3 tests/maritime/mutations.py --mode debug --output "$work/debug"
 ```
 
 The default campaign injects five faults. Add `--extended` to each command
-to run 39 faults against 18 fixtures. This also covers optical
+to run 43 faults against 21 fixtures. Two satellite faults keep a veto
+active at its expiry time or reject a forecast exactly at the power floor.
+The campaign also covers optical
 attenuation, AIS sensing and fleet reception, VDE acknowledgment timing,
 gateway queue expiry, [capacity recovery](../protocol/maritime/marine-dtn-gateway.md#reusing-queue-and-store-capacity),
 [DTN recovery after crashes](../protocol/maritime/marine-dtn-gateway.md#repeated-crashes-with-an-admission-result-in-flight),

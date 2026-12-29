@@ -16,6 +16,10 @@ on:
         description: Run the 6 to 24 hour maritime simulations in release mode
         type: boolean
         default: false
+      feedback:
+        description: Reproduce 1,728 satellite passes and four threshold controls in release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -132,6 +136,12 @@ jobs:
             !/doc/*
             /doc/project/enforcement/models.py
             !/audit/*
+            /audit/ocean/xii/summary.csv
+            /audit/ocean/xii/packets.csv
+            /audit/ocean/contactstudy/controls.json
+            /audit/coexistence/placement/*.csv
+            /audit/coexistence/uncertainty/trials.csv
+            /audit/coexistence/uncertainty/frontier.csv
             /audit/ocean/iv/window/sites.csv
             /audit/ocean/vii/detectors.csv
             !/plan/
@@ -334,6 +344,28 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           make check-services MODE="$MODE"
+      - name: Check satellite policy and nine native contact scenarios
+        if: matrix.shard != 2
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          make check-research MODE="$MODE" OUTPUT="$RUNNER_TEMP/contacts"
+      - name: Compare Observatory XII packets and warning times
+        if: matrix.shard != 2 && env.FULL_NATIVE == 'true'
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          make check-observatory-xii MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxii"
+      - name: Reproduce satellite feedback trials and policy comparisons
+        if: matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.feedback)
+        working-directory: ardora
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          make check-feedback-reference MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
+          make check-placement MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
       - name: Check underwater experiments and deterministic streams
         if: matrix.shard != 2
         working-directory: ardora
@@ -537,6 +569,9 @@ jobs:
             ${{ runner.temp }}/validation
             ${{ runner.temp }}/native
             ${{ runner.temp }}/resilience
+            ${{ runner.temp }}/contacts
+            ${{ runner.temp }}/observatoryxii
+            ${{ runner.temp }}/feedback
             ${{ runner.temp }}/mutations/*.build
             ${{ runner.temp }}/mutations/*.log
             ${{ runner.temp }}/focused.log

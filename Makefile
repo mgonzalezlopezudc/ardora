@@ -57,9 +57,42 @@ publish-docs:
 check-archive:
 	python3 _scripts/check-reference-archive
 
-.PHONY: check-feedback
+.PHONY: check-feedback check-research check-feedback-reference check-placement check-observatory-xii
 check-feedback:
 	MODE=$(MODE) tests/run-test showcases/vdes/feedback/FeedbackPolicy.test showcases/vdes/feedback/Feedback.test
+
+# These checks use the matched libraries already built for MODE.
+check-research:
+	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
+	MODE=$(MODE) tests/run-test showcases/vdes/feedback/FeedbackPolicy.test
+	python3 showcases/contactstudy/native.py "$(OUTPUT)" --mode "$(MODE)"
+	cmp "$(OUTPUT)/controls.json" audit/ocean/contactstudy/controls.json
+
+check-observatory-xii:
+	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
+	python3 showcases/observatoryxii/run.py "$(OUTPUT)" --mode "$(MODE)"
+	cmp "$(OUTPUT)/packets.csv" audit/ocean/xii/packets.csv
+	cmp "$(OUTPUT)/summary.csv" audit/ocean/xii/summary.csv
+
+check-feedback-reference:
+	@test -n "$(OUTPUT)" && test ! -e "$(OUTPUT)" || { echo "Set OUTPUT to a fresh directory"; exit 1; }
+	MODE=$(MODE) ARDORA_FEEDBACK_OUTPUT="$$(realpath -m -- "$(OUTPUT)")" tests/run-test showcases/vdes/feedback/Feedback.test
+	python3 showcases/vdes/feedback/analyze.py "$(OUTPUT)/trace.events" > "$(OUTPUT)/replay.json"
+	cmp "$(OUTPUT)/summary.json" "$(OUTPUT)/replay.json"
+	cmp "$(OUTPUT)/trials.csv" audit/coexistence/uncertainty/trials.csv
+	cmp "$(OUTPUT)/frontier.csv" audit/coexistence/uncertainty/frontier.csv
+
+# Reuse the full-power baseline from check-feedback-reference.
+check-placement:
+	@test -f "$(OUTPUT)/trace.events" || { echo "Run check-feedback-reference with this OUTPUT first"; exit 1; }
+	@set -e; for arm in half far half_far threshold; do \
+	    python3 showcases/vdes/feedback/placement.py "$$arm" "$(OUTPUT)/$$arm" --mode "$(MODE)"; \
+	done
+	python3 showcases/vdes/feedback/compare_placement.py "$(OUTPUT)/trace.events" "$(OUTPUT)"
+	python3 showcases/vdes/feedback/footprint.py "$(OUTPUT)/trace.events" "$(OUTPUT)/footprint.csv"
+	@set -e; for table in passes choices summary footprint; do \
+	    cmp "$(OUTPUT)/$$table.csv" "audit/coexistence/placement/$$table.csv"; \
+	done
 
 .PHONY: check-project check-models check-manual check-standards check-showcases benchmark-scripts
 check-standards: check-project
@@ -71,6 +104,7 @@ check-project:
 	uv run --with 'markdown-it-py>=3,<5' python doc/project/enforcement/check_project.py
 	uv run --with 'markdown-it-py>=3,<5' python -m unittest discover -s doc/project/enforcement
 	python3 doc/project/enforcement/fixtures.py
+	python3 audit/phase-b/check.py
 	python3 -m unittest discover -s tests/validation
 	python3 -m unittest discover -s tests/maritime -p test_native_runner.py
 	python3 -m unittest discover -s tests/maritime -p test_paired_campaign.py
@@ -86,9 +120,11 @@ SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
 
 check-showcases:
 	python3 -m unittest discover -s audit/ocean/calibration
+	$(SHOWCASE_PYTHON) -m unittest discover -s audit/ocean/heldout
 	python3 -m unittest discover -s showcases/observatoryix
 	python3 -m unittest discover -s showcases/observatoryx
 	python3 -m unittest discover -s showcases/observatoryxi
+	python3 -m unittest discover -s showcases/observatoryxii
 	python3 -m unittest discover -s showcases/acousticsensitivity
 	python3 -m unittest discover -s showcases/contactstudy
 	python3 -m unittest discover -s showcases/vdes/feedback

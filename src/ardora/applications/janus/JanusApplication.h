@@ -26,6 +26,10 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     Ptr<const JanusHeader> repeatAnnouncement;
     simtime_t sendInterval;
     bool environmentalStation = false;
+    bool environmentalRequester = false;
+    bool chatSender = false;
+    bool awaitingResponse = false;
+    simtime_t chatBaselineDuration;
     bool experimentSender = false;
     bool experimentSink = false;
     std::map<uint16_t, simtime_t> reservations; // Exclusive receiver deadlines by experiment transaction ID.
@@ -37,6 +41,8 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     virtual void initialize(int stage) override;
     virtual void handleMessage(cMessage *message) override;
     void enqueueBaseline(const Ptr<const JanusHeader>& header, bool followUp = false);
+    void enqueueChat(const std::string& text);
+    void receiveChat(const Packet& packet);
     void enqueueExperimentFrame(int type, uint64_t data);
     void receiveExperimentFrame(const Packet& packet);
 

@@ -18,6 +18,8 @@ namespace inet::physicallayer {
 class INET_API JanusTransmitter : public TransmitterBase
 {
   protected:
+    int chipMultiplier = 1;
+    const ITransmissionSymbolModel *createSymbols(const Packet *packet) const;
     simtime_t preambleDuration;
     simtime_t dataDuration;
 

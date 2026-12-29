@@ -12,6 +12,7 @@
 #include "ardora/linklayer/janus/JanusBackgroundEstimator.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/queueing/common/PassivePacketSourceRef.h"
 #include "inet/queueing/contract/IActivePacketSink.h"
 #include "inet/power/contract/IEpEnergyStorage.h"
@@ -59,6 +60,11 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     simtime_t startupTime;
     bool decoderRunning = false;
     bool experimentWakeReceiver = false;
+    bool toneWakeDetector = false;
+    int observedWakeTones = 0;
+    simtime_t lastWakeToneEnd;
+    const physicallayer::IRadio *wakeToneSource = nullptr;
+    const physicallayer::IReception *activeWakeTone = nullptr;
     simtime_t awakeSince;
     simtime_t awakeUntil;
     simtime_t previousAwakeTime;
@@ -108,6 +114,7 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     void transmitPendingPacket();
     void handleReceivedPacket(Packet *packet);
     void wakeDecoder(bool spurious);
+    void observeWakeTone(const physicallayer::IReception *reception, bool started);
     void updateDecoderPower();
     bool acceptWhileDutyCycling(const Packet& packet, const JanusHeader& header);
     void discardPacket(Packet *packet, PacketDropReason reason);

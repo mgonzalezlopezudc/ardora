@@ -23,6 +23,9 @@ struct INET_API AcousticPerProfile
     int payloadBits = 0;
     int frameBits = 0;
     bool phasedTiming = false;
+    bool qualifiedFieldProfile = false;
+    double sensitivityDbm = 0;
+    std::string tableSha256;
     simtime_t preambleDuration;
     simtime_t headerDuration;
     simtime_t dataDuration;

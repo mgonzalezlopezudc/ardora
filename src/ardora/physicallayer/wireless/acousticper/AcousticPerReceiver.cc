@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerMedium.h"
+#include "ardora/physicallayer/wireless/acousticimport/ChannelSha256.h"
+#include <fstream>
+#include <iterator>
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
 #include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalSnir.h"
@@ -38,7 +41,20 @@ void AcousticPerReceiver::initialize(int stage)
                 profile->payloadBits != 40 || profile->bitrate != 13600 || profile->statistic != "mean" ||
                 profile->centerFrequencyHz != 11520 || profile->bandwidthHz != 4160))
             throw cRuntimeError("Expected the bpsk-136 whole-frame profile for twoBandBpsk");
-        table = std::make_unique<AcousticPerTable>(resolveResourcePath(par("tableFile")).c_str());
+        auto tablePath = resolveResourcePath(par("tableFile"));
+        if (profile->qualifiedFieldProfile) {
+            auto analog = getSubmodule("analogModel");
+            if (!analog || !analog->hasPar("defaultSensitivity") ||
+                    analog->par("defaultSensitivity").doubleValueInUnit("dBm") != profile->sensitivityDbm)
+                throw cRuntimeError("Qualified JANUS PER sensitivity does not match the receiver");
+            std::ifstream input(tablePath, std::ios::binary);
+            if (!input)
+                throw cRuntimeError("Cannot open qualified JANUS PER table");
+            std::string bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+            if (channelimport::sha256(bytes) != profile->tableSha256)
+                throw cRuntimeError("Qualified JANUS PER table digest mismatch");
+        }
+        table = std::make_unique<AcousticPerTable>(tablePath.c_str());
     }
 }
 
@@ -105,6 +121,8 @@ const IReceptionDecision *AcousticPerReceiver::commitDecision(const IListening *
         }
         else {
             auto value = table->lookup(profile->statistic == "min" ? snir->getMin() : snir->getMean());
+            if (profile->qualifiedFieldProfile && value.second)
+                throw cRuntimeError("Qualified JANUS PER SNIR outside calibrated domain");
             prediction = value.first;
             outOfRangeCount += value.second;
         }

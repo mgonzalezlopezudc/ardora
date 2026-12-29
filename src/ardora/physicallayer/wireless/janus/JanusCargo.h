@@ -3,12 +3,17 @@
 #ifndef __ARDORA_JANUSCARGO_H
 #define __ARDORA_JANUSCARGO_H
 
+#include <memory>
+
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 
 namespace inet::janus {
 
 // The on-air representation carries one tone-bin index per chip.
 extern INET_API const Protocol janusToneProtocol;
+
+/** Construct an addressed Table XXIX frame, including padding and the first sufficient reservation. */
+INET_API std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration);
 
 /** Validate a version 4, unencrypted, 8-bit Generic Text Chat frame (Annex D, 011-02). */
 INET_API Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselineDuration);
@@ -20,6 +25,11 @@ INET_API std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame
  * Reject inconsistent tone pairs or parity. No additional error correction is assumed.
  */
 INET_API std::vector<uint8_t> recoverJanusFrame(const std::vector<uint8_t>& tones);
+
+/** Maximum-likelihood hard-decision decode. Tone 255 denotes an erasure.
+ * Returns an empty vector for invalid input or a non-unique best codeword.
+ */
+INET_API std::vector<uint8_t> correctJanusFrame(const std::vector<uint8_t>& tones);
 
 } // namespace inet::janus
 

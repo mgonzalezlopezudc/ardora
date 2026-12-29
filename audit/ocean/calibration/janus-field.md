@@ -186,8 +186,9 @@ work=$(mktemp -d)
 python3 audit/ocean/calibration/test_check_janus_field.py "$work/control"
 frozen=$(python3 audit/ocean/calibration/check_janus_field.py freeze "$work/control")
 predictor=$(python3 audit/ocean/calibration/check_janus_field.py fit "$work/control" --frozen-sha256 "${frozen%% *}")
-python3 audit/ocean/calibration/check_janus_field.py evaluate "$work/control" \
-    --frozen-sha256 "${frozen%% *}" --predictor-sha256 "${predictor%% *}"
+results=$(python3 audit/ocean/calibration/check_janus_field.py evaluate "$work/control" \
+    --frozen-sha256 "${frozen%% *}" --predictor-sha256 "${predictor%% *}")
+printf '%s\n' "$results"
 diff -u audit/ocean/calibration/janus-field-control.json "$work/control/results.json"
 python3 -m unittest discover -s audit/ocean/calibration -v
 ```
@@ -223,3 +224,29 @@ calibration-only constant predictor. A shifted holdout with missed
 detections substituted in the top bin fails equivalence, and replacing
 independent groups with extra correlated packets fails the feasible
 precision check.
+
+## Export a qualified predictor
+
+After a passing evaluation, `export_janus_profile.py` rechecks the evidence
+files, the frozen inventory, fitted predictor and holdout results against the
+three externally recorded SHA-256 digests. It refuses to export a failed
+holdout or overwrite an existing output directory. To export the synthetic
+control, reuse the three stage outputs from the preceding example.
+
+```sh
+python3 audit/ocean/calibration/export_janus_profile.py "$work/control" "$work/export" \
+    --frozen-sha256 "${frozen%% *}" --predictor-sha256 "${predictor%% *}" \
+    --results-sha256 "${results%% *}"
+```
+
+The resulting `janus-per.profile` and `janus-per.csv` are selected explicitly
+as the JanusPerRadio metadata and table files. Use the profile's `profileId`
+and set the receiver's `analogModel.defaultSensitivity` to the recorded
+`sensitivityDbm`. The receiver verifies the table digest and sensitivity and
+stops if an attempted reception has SNIR outside the fitted midpoint domain.
+The older synthetic table format clamps extrapolated values.
+The profile retains the acquisition kind, population, license and stage digests.
+An export of the control above is **synthetic**, even when it passes the gate.
+The holdout qualification applies to average failure on the observed mix.
+Transfer to other sites, channel distributions or correlated sequences requires
+separate evidence.

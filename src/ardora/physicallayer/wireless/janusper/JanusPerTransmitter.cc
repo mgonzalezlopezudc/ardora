@@ -29,7 +29,7 @@ const ITransmission *JanusPerTransmitter::createBaselineTransmission(const IRadi
         throw cRuntimeError("Transmission band does not match the JANUS PER profile");
     return new AcousticPerTransmission(profile->profileId.c_str(), packet->getDataLength(), radio, packet,
         startTime, startTime + preambleDuration + dataDuration, preambleDuration, SIMTIME_ZERO, dataDuration,
-        position, position, orientation, orientation, nullptr, nullptr, nullptr, nullptr, analog.release());
+        position, position, orientation, orientation, nullptr, nullptr, createSymbols(packet), nullptr, analog.release());
 }
 
 } // namespace inet::physicallayer

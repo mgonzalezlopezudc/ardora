@@ -4,12 +4,14 @@ package ardora.physicallayer.wireless.janus;
 
 import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
 
-// Models baseline packets, wake tones and encoded cargo in the original JANUS band.
+// ANEP-87 A v2 Table III. Explicit centerFrequency and bandwidth override the presets.
 module JanusRadio extends Radio
 {
     parameters:
-        double centerFrequency @unit(Hz) = default(11520Hz); // Center of the supported original JANUS band.
-        double bandwidth @unit(Hz) = default(4160Hz); // Width of the supported original JANUS band.
+        string band @enum("A","B","C","D","E") = default("A");
+        int chipMultiplier = default(1); // Dyadic stretch of preamble and data chips.
+        double centerFrequency @unit(Hz) = default(band == "B" ? 6000Hz : band == "C" ? 9700Hz : band == "D" ? 14080Hz : band == "E" ? 28000Hz : 11520Hz);
+        double bandwidth @unit(Hz) = default(band == "B" ? 2080Hz : band == "C" ? 2600Hz : band == "E" ? 6500Hz : 4160Hz);
         signalAnalogRepresentation = "dimensional";
         initialRadioMode = default("receiver");
         transmitter.typename = default("JanusTransmitter");

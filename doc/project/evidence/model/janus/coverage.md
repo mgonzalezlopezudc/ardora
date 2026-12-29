@@ -9,22 +9,20 @@ The original 17 fixtures passed in both modes. The additional wake-tone fixture 
 | Feature | Check | Evidence boundary |
 | --- | --- | --- |
 | JANUS-F-BASELINE | J4-BASELINE, J4-VERSION | All sixteen baseline flag combinations, three independent wire vectors, corrupted data and CRC, unsupported versions and invalid lengths. |
-| JANUS-F-TIMING | J4-TIMING | Band A preamble and data boundaries. Ordinary baselines carry logical bytes. |
+| JANUS-F-TIMING | J4-TIMING | Table III bands A–E, reference and doubled chip duration, logical bytes and physical symbol order. |
 | JANUS-F-SCHEDULE | J4-SCHEDULE | All 256 entries and modeled occupancy, including the 720 s repeat. |
 | JANUS-F-ACCESS | J4-SENSE, J4-ACCESS | Partial. Estimation, observation and contention branches have tests. Fixed background alone does not demonstrate estimation. |
 | JANUS-F-SHARED-BAND | J4-ACCESS | Guard boundaries under the selected simulation policy. |
 | JANUS-F-EMERGENCY | J4-EMERGENCY | Bypass and cancellation are selected policy evidence. |
-| JANUS-F-WAKE | J4-WAKE | Optional reservation prefix. Measure packet-level radio bursts, without claiming detection or waveform accuracy. |
+| JANUS-F-WAKE | J4-WAKE | Optional reservation prefix and power-gated decoder startup. |
 | JANUS-F-CARGO | J4-CARGO | Opt-in 011-02 chat. Continuous hopping, separate coding, length and reservation limits, and recovered text. |
-| JANUS-F-ENVIRONMENT | J4-ENVIRONMENT | Requests only. No response exchange or modulation claim. |
+| JANUS-F-ENVIRONMENT | J4-ENVIRONMENT | Standard request flags and optional private observation replies over chat. |
 
 ## Physical-layer exclusion F16
 
-The [selected profile](../../protocol/janus/standards.md#physical-layer-profile-boundary) excludes requirements J03, J04 and J07 from waveform conformance. [`JanusPhyProfile.h`](../../../../../src/ardora/physicallayer/wireless/janus/JanusPhyProfile.h) supplies the chip counts. [`JanusTransmitter.cc`](../../../../../src/ardora/physicallayer/wireless/janus/JanusTransmitter.cc) validates a 64-bit version-4 baseline and creates a packet transmission spanning the calculated preamble and data durations. It does not construct an encoded or interleaved bit stream or a sequence of tone frequencies. The [threshold receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusReceiver.ned) uses minimum SNIR. The [PER transmitter](../../../../../src/ardora/physicallayer/wireless/janusper/JanusPerTransmitter.cc) carries the same packet and timing into a whole-signal reception model.
+F16 delimits the earlier packet-level audit. The [current profile](../../protocol/janus/standards.md#physical-layer-profile-boundary) adds an ordered symbol model to each ordinary baseline. The [chip fixture](../../../../../tests/protocol/janus/JanusChipReception.test) compares the 176 slots for a literal eight-byte packet against a fixed vector. Its collision controls distinguish a preamble hit from interference in an adjacent slot and a correctable data erasure. These observations extend the evidence for J03, J04, J07 and J08b at symbol level. The audit counts describe the earlier build.
 
-The retained evidence is the literal baseline and CRC vectors in `JanusBaselineFormat`, the 1.1 s duration and peer reception in `JanusNode_1`, and packet loss and reservation behavior in `JanusPerReception`. The [verification record](results.md) identifies the earlier build and passing runs. These observations establish selected logical and timing behavior and provide no comparison against ANEP-87 §§2.1.3, 2.1.4 and 2.1.6 waveform vectors. A waveform extension would need those comparisons before claiming compliance with the excluded requirements.
-
-The [optional chat profile](../../../../../audit/conformance-current/janus.md#j09-and-the-optional-generic-text-chat-profile) carries tone indices through the radio and reconstructs the original bytes at the peer. Whole-packet reception still determines whether the decoder sees the signal.
+The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusReceiver.cc) uses rectangular frequency slots and hard erasures when enabled. The [cargo fixture](../../../../../tests/protocol/janus/JanusCargoLoss.test) contrasts a valid header followed by lost cargo with a damaged header. A reservation begins at the baseline boundary, although the MAC learns about it at whole-frame delivery. Waveform acquisition, Doppler tracking and modem interoperability remain outside this evidence.
 
 ## Assertion review
 
@@ -42,7 +40,7 @@ The [optional chat profile](../../../../../audit/conformance-current/janus.md#j0
 | [JanusChatCoding_1](../../../../../tests/unit/JanusChatCoding_1.test) | 1 | J4-CARGO | Encoder example, length ranges, hop period, wrong pair, parity and truncation. |
 | [JanusChatCargo](../../../../../tests/protocol/janus/JanusChatCargo.test) | 4 | J4-CARGO | Fixed 256-chip vector at 640 ms, unchanged cargo tones at 800 ms, rejection at 480 ms, disabled controls, peer bytes and time. |
 | [JanusIdleAccess](../../../../../tests/protocol/janus/JanusIdleAccess.test) | 60 | J4-VERSION, J4-ACCESS, J4-SCHEDULE, J4-EMERGENCY | CRC and data corruption, versions 3 and 15, short and long frames, overlapping reservations, repeat controls, guard, contention, energy and FIFO. Runs 52–53 distinguish repeated energy within one slot from two busy slots and check reset after transmission. Runs 54–59 check elections at counts 4–7 and both edges of a busy slot. |
-| [JanusScheduledService](../../../../../tests/protocol/janus/JanusScheduledService.test) | 27 | J4-SCHEDULE, J4-EMERGENCY | Actual radio start, packet bytes, 22 windows, deadline, peer prediction, terminal outcomes, teardown and local rejection. |
+| [JanusScheduledService](../../../../../tests/protocol/janus/JanusScheduledService.test) | 30 | J4-SCHEDULE, J4-EMERGENCY | Actual radio start, packet bytes, 22 windows, deadline, peer prediction, terminal outcomes, teardown and local rejection. |
 | [JanusAdaptiveAccess](../../../../../tests/protocol/janus/JanusAdaptiveAccess.test) | 10 | J4-SENSE | Fixed and adaptive controls, interruption and reservation survival until release. Run 9 interrupts sensing one nanosecond before completion. |
 | [JanusImportedChannel](../../../../../tests/protocol/janus/JanusImportedChannel.test) | 4 | J4-SENSE | Acoustic propagation and observation using imported inputs. |
 | [JanusPerReception](../../../../../tests/protocol/janus/JanusPerReception.test) | 7 | J4-TIMING, J4-SCHEDULE | Synthetic packet loss prevents reservation installation. This short run cannot establish expiry. |
@@ -51,3 +49,10 @@ The [optional chat profile](../../../../../audit/conformance-current/janus.md#j0
 | [JanusInterruptedWake](../../../../../tests/protocol/janus/JanusInterruptedWake.test) | 3 | Private experiment | Interrupt each stage and complete a subsequent exchange after receiver recovery. |
 | [MarineJanusGateway](../../../../../tests/protocol/maritime/MarineJanusGateway.test) | 6 | J4-VERSION, J4-BASELINE | Whole observation bytes, CRC and version rejection, subsequent valid input, event selection, timestamp precision and wired loss. |
 | [JanusEnvironmentalRequest](../../../../../tests/protocol/janus/JanusEnvironmentalRequest.test) | 7 | J4-ENVIRONMENT | Runs 0–2 check transmitted bytes, timing and peer flags. Runs 3–4 distinguish unsupported AIS and WMO1 from the corrupted CRC in run 5. Run 6 varies PHY, sound velocity, time and channel while retaining BATHY. All runs check CRC-correct wrong version, schedule, class and type. |
+| [JanusViterbi_1](../../../../../tests/unit/JanusViterbi_1.test) | 1 | J4-BASELINE, J4-CARGO | Hard errors, erasures, ambiguous paths, wrong hopping pair, missing preamble chip and truncation. |
+| [JanusRepeatApplication_1](../../../../../tests/module/JanusRepeatApplication_1.test) | 1 | J4-SCHEDULE | The application queues a three-frame chain with index 3. The last frame clears its repeat flag. |
+| [JanusChipReception](../../../../../tests/protocol/janus/JanusChipReception.test) | 13 | J4-TIMING, J4-BASELINE | Table III band and timing, fixed 176-slot vector, pulse placement, doubled duration, incompatible chip rate and competing JANUS arrivals offset by zero, one or two chips. |
+| [JanusCargoLoss](../../../../../tests/protocol/janus/JanusCargoLoss.test) | 4 | J4-CARGO, J4-SCHEDULE | Cargo CRC, baseline CRC, collision over the entire cargo and clean control. Only the invalid baseline loses the reservation. |
+| [JanusPhysicalWake](../../../../../tests/protocol/janus/JanusPhysicalWake.test) | 5 | J4-WAKE | Complete precursor, weak tones, absent precursor, missed detection and excessive startup delay. |
+| [JanusApplicationChatEnvironment](../../../../../tests/protocol/janus/JanusApplicationChatEnvironment.test) | 4 | J4-CARGO, J4-ENVIRONMENT | Addressed text and three request selections with private measurement replies at twice the normal chip duration. |
+| [JanusQualifiedPer](../../../../../tests/protocol/janus/JanusQualifiedPer.test) | 1 | Private experiment | Synthetic profile import with separate sensitivity, digest and support-bound rejection controls. |

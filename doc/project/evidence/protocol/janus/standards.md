@@ -4,15 +4,13 @@
 
 **ANEP-87 Edition A Version 2, 27 February 2024, is the sole governing publication.** NATO promulgated it under STANAG 4748. The letter on physical PDF page 3 supersedes Edition A Version 1. Use the [2024 statement catalog](../../standard/anep87-av2/catalog.md) for new claims.
 
-ARDORA implements packet version 4 only, with Band A timing. The Table I notes describe how to interpret other packet versions. ARDORA rejects them before delivery, scheduling or forwarding. See the [edition decision](../../model/janus/edition-comparison.md).
+ARDORA implements packet version 4 only. Band A is the default. The Table I notes describe how to interpret other packet versions. ARDORA rejects them before delivery, scheduling or forwarding. See the [edition decision](../../model/janus/edition-comparison.md).
 
 ## Physical-layer profile boundary
 
-ARDORA selects a packet-level baseline profile for protocol, timing and channel-access studies. The radio carries the 64 logical baseline bits, including the CRC, through a modeled acoustic band. It accounts for 32 preamble chips and 144 encoded data chips in the duration calculation. Reception uses either the configured SNIR threshold or the whole-packet error probability model.
+ANEP-87 Edition A Version 2 §§2.1.3–4 and §§2.1.6–8 (PDF pp. 18–23) determine the convolutional code, interleaver, hopping sequence and fixed preamble. Each baseline transmission carries its logical 64 bits and a symbol model with the 32 preamble slots followed by 144 interleaved data slots. The optional chip receiver compares signal and interference energy in each occupied slot. Its strict preamble check, erasure rule and rejection of equally likely Viterbi paths are model choices.
 
-Waveform generation and decoding are explicitly outside this profile (audit F16). ANEP-87 Edition A Version 2 §2.1.3 requires the rate-1/2 convolutional code with eight initial zero bits, §2.1.4 specifies the interleaver permutation (depth 13 for a baseline), and §2.1.6 specifies the fixed frequency-hop sequence and tone selection. These normative waveform requirements (J03, J04 and J07) are excluded from the simulation conformance claim. The modeled chip counts describe airtime only. The profile neither produces those encoded bits and hops nor recovers information from them on reception.
-
-Acceptance for the selected abstraction compares independent baseline bytes and CRC, modeled RF timing and observable packet delivery. Extending the scope to waveform conformance requires an independent comparison of the encoder output, interleaved bit sequence and chip frequencies on an asymmetric payload, including receiver recovery of the original bits. See the [coverage ledger](../../model/janus/coverage.md#physical-layer-exclusion-f16) for the corresponding implementation and test evidence.
+Section 2.1.11, Table III (PDF p. 25) defines the five frequency presets. Band B carries a recommendation to omit scheduling and cargo. Use plain baselines for this band. Section 2.1.7 permits dyadic extension of the data and preamble chips while preserving wake-tone duration. This model also keeps access windows, backoff slots and guard time at the reference rate. The [ledger](../../model/janus/coverage.md#physical-layer-exclusion-f16) distinguishes this symbol evidence from waveform conformance.
 
 ## Optional Generic Text Chat
 
@@ -47,3 +45,6 @@ with a bad CRC fails before selection. Preserve the raw physical configuration,
 sound velocity, time and channel model, including special codes. Tables
 XXVI–XXVII describe requested settings. Decoding them does not switch
 modems. The examples on D-32 do not define a response codec here.
+
+
+The optional station reply uses the private ARDORA-ENV1 format over 011-02 chat. Each requested quantity contributes one depth and one measurement. It does not encode a WMO report or negotiate the requested modem settings.

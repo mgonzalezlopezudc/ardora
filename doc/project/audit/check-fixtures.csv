@@ -136,8 +136,8 @@ janus,J4-VERSION,tests/protocol/janus/JanusIdleAccess.test,60
 janus,J4-ACCESS,tests/protocol/janus/JanusIdleAccess.test,60
 janus,J4-SCHEDULE,tests/protocol/janus/JanusIdleAccess.test,60
 janus,J4-EMERGENCY,tests/protocol/janus/JanusIdleAccess.test,60
-janus,J4-SCHEDULE,tests/protocol/janus/JanusScheduledService.test,27
-janus,J4-EMERGENCY,tests/protocol/janus/JanusScheduledService.test,27
+janus,J4-SCHEDULE,tests/protocol/janus/JanusScheduledService.test,30
+janus,J4-EMERGENCY,tests/protocol/janus/JanusScheduledService.test,30
 janus,J4-SENSE,tests/protocol/janus/JanusAdaptiveAccess.test,10
 janus,J4-SENSE,tests/protocol/janus/JanusImportedChannel.test,4
 janus,J4-TIMING,tests/protocol/janus/JanusPerReception.test,7
@@ -148,6 +148,17 @@ janus,Private experiment,tests/protocol/janus/JanusInterruptedWake.test,3
 janus,J4-VERSION,tests/protocol/maritime/MarineJanusGateway.test,6
 janus,J4-BASELINE,tests/protocol/maritime/MarineJanusGateway.test,6
 janus,J4-ENVIRONMENT,tests/protocol/janus/JanusEnvironmentalRequest.test,7
+janus,J4-BASELINE,tests/unit/JanusViterbi_1.test,1
+janus,J4-CARGO,tests/unit/JanusViterbi_1.test,1
+janus,J4-SCHEDULE,tests/module/JanusRepeatApplication_1.test,1
+janus,J4-TIMING,tests/protocol/janus/JanusChipReception.test,13
+janus,J4-BASELINE,tests/protocol/janus/JanusChipReception.test,13
+janus,J4-CARGO,tests/protocol/janus/JanusCargoLoss.test,4
+janus,J4-SCHEDULE,tests/protocol/janus/JanusCargoLoss.test,4
+janus,J4-WAKE,tests/protocol/janus/JanusPhysicalWake.test,5
+janus,J4-CARGO,tests/protocol/janus/JanusApplicationChatEnvironment.test,4
+janus,J4-ENVIRONMENT,tests/protocol/janus/JanusApplicationChatEnvironment.test,4
+janus,Private experiment,tests/protocol/janus/JanusQualifiedPer.test,1
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,0–1
 bpv7,BP-C-WIRE,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,21–51

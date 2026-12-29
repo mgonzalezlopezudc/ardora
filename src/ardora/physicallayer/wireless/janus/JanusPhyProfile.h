@@ -14,6 +14,14 @@ inline constexpr int baselineChips = preambleChips + encodedDataChips;
 inline constexpr int observationChips = 16;
 inline constexpr int initialObservationChips = 2 * baselineChips;
 
+// ANEP-87 A v2 §2.1.7. The multiplier does not change sensing or wake tones.
+inline int checkedChipMultiplier(int64_t value)
+{
+    if (value <= 0 || value > INT_MAX || (value & (value - 1)))
+        throw cRuntimeError("JANUS chipMultiplier must be a positive power of two within int range");
+    return static_cast<int>(value);
+}
+
 /**
  * @ingroup maritime_janus
  *

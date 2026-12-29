@@ -1,5 +1,7 @@
 # U1 — Extend the JANUS protocol model
 
+For the implemented features and the remaining evidence limits, see the [current coverage ledger](../../doc/project/evidence/model/janus/coverage.md). The design below describes an earlier baseline. The selected cargo format is now 011-02 Generic Text Chat.
+
 Revision 24 · Approval pending · Base `inet-maritime` at `6e6b1a48fca53759d58172ec5a28666baebd36f4`. Follow [programme execution rules](README.md). Pinned source reviewed. No implementation authorized by this document. Dependencies: none for baseline PHY; coordinate U2 statistical reception profile selection after merging. Proposed paths and tests are not yet present unless marked existing.
 
 **Execution contract:** read `AGENTS.md` and `doc/project/guide/write-an-implementation-plan.md`, `rule/planning.md`, `rule/pull-request.md`, `rule/testing.md`, `rule/architecture.md` under `doc/project/` before implementation. Apply the programme guide. Unresolved gates require a concrete reviewed revision; the plan-writing request does not authorize implementation, baseline replacement or sealed edits; explicit implementation approval of this revision is required. Existing test results are repository records, proposed tests are not executed.

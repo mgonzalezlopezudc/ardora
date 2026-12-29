@@ -2,12 +2,19 @@
 
 #include "ardora/applications/janus/JanusApplication.h"
 
+#include <cmath>
+#include <iomanip>
+#include <sstream>
+
 #include "ardora/applications/janus/JanusEnvironmentalRequest.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/janus/JanusExperiment.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "ardora/linklayer/janus/JanusScheduleReq_m.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "ardora/physicallayer/wireless/janus/JanusPhyProfile.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 namespace inet::janus {
 
@@ -47,6 +54,29 @@ void JanusApplication::initialize(int stage)
         header->setApplicationData(applicationData);
         auto role = par("environmentalRole").stdstringValue();
         environmentalStation = role == "station";
+        environmentalRequester = role == "requester";
+        chatSender = par("sendChat").boolValue();
+        bool responseEnabled = par("environmentalResponseEnabled").boolValue();
+        auto stationId = par("chatStationId").intValue();
+        auto destinationId = par("chatDestinationId").intValue();
+        if (stationId < 0 || stationId > 254 || destinationId < 0 || destinationId > 255)
+            throw cRuntimeError("JANUS chat station or destination ID is out of range");
+        if ((chatSender && (role != "off" || experimentSender || experimentSink || par("announceSingleRepeat").boolValue())) ||
+                (responseEnabled && !environmentalStation))
+            throw cRuntimeError("JANUS chat sender and environmental response roles are incompatible");
+        auto mac = getModuleByPath("^.mac");
+        if (mac && mac->hasPar("enableChatCargo") && mac->par("enableChatCargo").boolValue()) {
+            auto radio = getModuleByPath("^.radio");
+            chatBaselineDuration = janusChipDuration(Hz(radio->par("bandwidth")), baselineChips);
+            if (radio->hasPar("chipMultiplier"))
+                chatBaselineDuration *= checkedChipMultiplier(radio->par("chipMultiplier"));
+        }
+        else if (chatSender || responseEnabled)
+            throw cRuntimeError("JANUS chat transmission requires enableChatCargo in the MAC");
+        if (responseEnabled && (!std::isfinite(par("bathyDepth").doubleValue()) || par("bathyDepth").doubleValue() < 0 ||
+                !std::isfinite(par("bathyTemperature").doubleValue()) || !std::isfinite(par("veloDepth").doubleValue()) ||
+                par("veloDepth").doubleValue() < 0 || !std::isfinite(par("veloSpeed").doubleValue()) || par("veloSpeed").doubleValue() <= 0))
+            throw cRuntimeError("Invalid JANUS environmental measurements");
         if (role != "off") {
             auto radio = getModuleByPath("^.radio");
             if ((!environmentalStation && role != "requester") || experimentSender || experimentSink ||
@@ -71,10 +101,13 @@ void JanusApplication::initialize(int stage)
         if (par("announceSingleRepeat").boolValue()) {
             if (uint64_t(applicationData) >= (1ULL << 26))
                 throw cRuntimeError("A JANUS single-repeat observation must fit in 26 application-data bits");
+            const auto index = par("repeatIntervalIndex").intValue();
+            const auto count = par("repeatCount").intValue();
+            if (index < 0 || index > 127 || count < 1 || count > INT_MAX)
+                throw cRuntimeError("JANUS repeat index must be 0..127 and repeatCount must be positive");
             auto announcement = makeShared<JanusHeader>(*header);
             announcement->setScheduleFlag(true);
-            // Repeat selector and Annex C index 2 occupy the high eight bits.
-            announcement->setApplicationData(singleRepeatEncoding | uint64_t(applicationData));
+            announcement->setApplicationData(((0x80ULL | uint64_t(index)) << 26) | uint64_t(applicationData));
             announcement->setCrc(computeJanusCrc(*announcement));
             announcement->markImmutable();
             repeatAnnouncement = announcement;
@@ -106,12 +139,19 @@ void JanusApplication::handleMessage(cMessage *message)
             if (cargo >= 0)
                 enqueueExperimentFrame(experiment::cargo, id << 16 | uint64_t(cargo));
         }
+        else if (chatSender) {
+            enqueueChat(par("chatText").stdstringValue());
+            scheduleAfter(sendInterval, sendTimer);
+        }
         else if (repeatAnnouncement != nullptr) {
             enqueueBaseline(repeatAnnouncement);
+            for (int i = 1; i < par("repeatCount").intValue(); i++)
+                enqueueBaseline(repeatAnnouncement, true);
             enqueueBaseline(baselineHeader, true);
         }
         else {
             enqueueBaseline(baselineHeader);
+            awaitingResponse = environmentalRequester;
             scheduleAfter(sendInterval, sendTimer);
         }
     }
@@ -120,13 +160,84 @@ void JanusApplication::handleMessage(cMessage *message)
         emit(baselineReceivedSignal, packet);
         if (experimentSink)
             receiveExperimentFrame(*packet);
+        receiveChat(*packet);
         if (environmentalStation) {
-            if (auto request = JanusEnvironmentalRequest::decode(*packet))
+            if (auto request = JanusEnvironmentalRequest::decode(*packet)) {
                 emit(request->supported() ? registerSignal("environmentalSelection") : registerSignal("unsupportedSelection"),
                         static_cast<intval_t>(request->flags));
+                if (request->supported() && par("environmentalResponseEnabled").boolValue()) {
+                    std::ostringstream text;
+                    text << std::setprecision(17) << "ARDORA-ENV1 " << request->flags;
+                    if (request->flags & JanusEnvironmentalRequest::BATHY)
+                        text << " " << par("bathyDepth").doubleValue() << " " << par("bathyTemperature").doubleValue();
+                    if (request->flags & JanusEnvironmentalRequest::VELO)
+                        text << " " << par("veloDepth").doubleValue() << " " << par("veloSpeed").doubleValue();
+                    enqueueChat(text.str());
+                }
+            }
         }
         delete packet;
     }
+}
+
+void JanusApplication::enqueueChat(const std::string& text)
+{
+    auto packet = makeJanusChat(text, par("chatStationId").intValue(), par("chatDestinationId").intValue(),
+        par("mobilityFlag").boolValue(), chatBaselineDuration);
+    packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+    if (!consumer.canPushPacket(packet.get()))
+        throw cRuntimeError("JANUS application requires an accepting packet queue");
+    consumer.pushPacket(packet.release());
+}
+
+void JanusApplication::receiveChat(const Packet& packet)
+{
+    if (chatBaselineDuration == SIMTIME_ZERO || packet.getDataLength() <= B(8))
+        return;
+    auto header = validateJanusChat(packet, chatBaselineDuration);
+    if (!header || packet.hasBitError())
+        return;
+    auto data = header->getApplicationData();
+    int destination = (data >> 3) & 255;
+    if (destination != 255 && destination != par("chatStationId").intValue())
+        return;
+    auto bytes = packet.peekDataAsBytes()->getBytes();
+    std::string text;
+    bool padding = false;
+    for (size_t i = 8; i + 2 < bytes.size(); ++i) {
+        if (bytes[i] == 0) {
+            padding = true;
+            continue;
+        }
+        if (padding || bytes[i] > 127)
+            return;
+        text.push_back(char(bytes[i]));
+    }
+    emit(registerSignal("chatReceived"), text.c_str());
+    if (!environmentalRequester || !awaitingResponse)
+        return;
+    std::istringstream input(text);
+    std::string magic;
+    int flags;
+    double bd = 0, bt = 0, vd = 0, vs = 0;
+    if (!(input >> magic >> flags) || magic != "ARDORA-ENV1" ||
+            flags != int(baselineHeader->getApplicationData() >> 24) || flags == 0 || (flags & ~9) ||
+            ((flags & 8) && (!(input >> bd >> bt) || !std::isfinite(bd) || bd < 0 || !std::isfinite(bt))) ||
+            ((flags & 1) && (!(input >> vd >> vs) || !std::isfinite(vd) || vd < 0 || !std::isfinite(vs) || vs <= 0)))
+        return;
+    input >> std::ws;
+    if (!input.eof())
+        return;
+    awaitingResponse = false;
+    if (flags & 8) {
+        emit(registerSignal("bathyDepthReceived"), bd);
+        emit(registerSignal("bathyTemperatureReceived"), bt);
+    }
+    if (flags & 1) {
+        emit(registerSignal("veloDepthReceived"), vd);
+        emit(registerSignal("veloSpeedReceived"), vs);
+    }
+    emit(registerSignal("environmentalResponse"), static_cast<intval_t>(flags));
 }
 
 void JanusApplication::enqueueExperimentFrame(int type, uint64_t data)

@@ -32,3 +32,25 @@ Use radio departure and arrival events to measure propagation delay. MAC channel
 `SingleRepeat` enables `announceSingleRepeat` on the source application and `singleRepeatService` on its MAC. The application queues one pair. Its observation must fit in the 26 bits left after the announcement's schedule field. The MAC owns the departure time and uses fixed background sensing for this service.
 
 The configured 1 µW is an equivalent reference-distance power. These configurations demonstrate the simulation's timing and interference rules. Prediction of modem range requires a calibrated acoustic model.
+
+## Follow a complete exchange
+
+Run `ardora --release -u Cmdenv -f environmental.ini -c Observations -r 0`
+from this directory. The submerged requester asks the station for both
+measurements. The station returns 12.25 °C at 37.5 m and 1482.75 m/s at
+83.5 m. Check for one `environmentalResponse:count` at node 0. The request
+uses 008-50. The reply uses an ARDORA research format in a Generic Text
+Chat frame. The values are scenario inputs.
+
+Two more configurations in the same file isolate the mechanisms.
+
+* In `ChatWake`, three physical tones wake the decoder at node 1. Its
+  250 ms startup fits in the 400 ms gap. Expect one detection, no sleeping
+  drops and one delivery. A startup longer than 400 ms loses the message.
+* In `RepeatChain`, watch the sender listen again before each 12 s
+  appointment. Node 1 receives three baselines. Only the first two
+  announce a successor.
+
+Both chat examples select the chip receiver. Its hard erasures reflect
+the modeled frequency slots and interference. These experiments do not
+predict field performance.

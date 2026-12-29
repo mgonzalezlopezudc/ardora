@@ -1,0 +1,197 @@
+%description:
+A valid baseline with corrupt 011-02 cargo retains its Annex B reservation,
+whereas a corrupt baseline cannot reserve the channel. Neither is delivered.
+A third case corrupts only cargo through a 500 ms full-band collision.
+A clean fourth case confirms that the same receiver can deliver the text.
+
+%extraargs: -r 0..3 --check-signals=true
+
+%file: fixture.cc
+#include "JanusCheck.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/queueing/contract/IPassivePacketSink.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+
+using namespace inet;
+using namespace inet::janus;
+using namespace inet::physicallayer;
+
+class CargoLossProbe : public cSimpleModule, public cListener
+{
+    int scenario = 0;
+    bool observedDecision = false;
+    bool decisionBusy = false;
+    int deliveries = 0;
+    std::vector<simtime_t> departures;
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto peer = getParentModule()->getSubmodule("peer");
+        peer->getSubmodule("app")->subscribe("baselineReceived", this);
+        peer->getSubmodule("mac")->subscribe("accessBusy", this);
+        peer->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        scheduleAt(SimTime(100, SIMTIME_MS), new cMessage("inject", 1));
+        if (scenario == 2)
+            scheduleAt(SimTime(1.2), new cMessage("cargo interference", 3));
+        scheduleAt(SimTime(2), new cMessage("peer packet", 2));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        int kind = message->getKind();
+        delete message;
+        if (kind == 1) {
+            // Valid 011-02 frame from JanusChatCargo; replace its reservation
+            // index with 31, whose Annex B duration is 7.68 s.
+            std::vector<uint8_t> frame{0x46,11,8,0x7c,0x18,0x8f,0xf8,0,0x4f,0x4b,0xa3,0xbc};
+            std::vector<uint8_t> baseline(frame.begin(), frame.begin() + 8);
+            Packet headerPacket("header", makeShared<BytesChunk>(baseline));
+            auto header = decodeJanusHeader(headerPacket);
+            JANUS_CHECK(header && header->getScheduleFlag());
+            frame[7] = computeJanusCrc(*header);
+            auto clean = encodeJanusTones(frame);
+            // Corrupt a complete coded block while leaving the other block
+            // intact. Re-encoding makes the CRC failure deterministic.
+            if (scenario < 2)
+                frame[scenario == 1 ? 7 : 11] ^= 1;
+            auto tones = encodeJanusTones(frame);
+            JANUS_CHECK(clean.size() == tones.size() && clean.size() == 256);
+            for (size_t i = 0; i < clean.size(); i++)
+                if (scenario == 1 ? i >= 176 : i < 176)
+                    JANUS_CHECK(clean[i] == tones[i]);
+            auto packet = new Packet("corrupted chat tones", makeShared<BytesChunk>(tones));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&janusToneProtocol);
+            send(packet, "injectOut");
+        }
+        else if (kind == 3) {
+            auto packet = new Packet("interference", makeShared<ByteCountChunk>(B(49)));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
+            send(packet, "pulseOut");
+        }
+        else {
+            auto header = makeShared<JanusHeader>();
+            header->setApplicationData(42);
+            header->setCrc(computeJanusCrc(*header));
+            auto packet = new Packet("peer baseline", header);
+            packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+            auto queue = getParentModule()->getSubmodule("peer")->getSubmodule("queue");
+            check_and_cast<queueing::IPassivePacketSink *>(queue)->pushPacket(packet, queue->gate("in"));
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
+    {
+        if (id == transmissionStartedSignal)
+            departures.push_back(simTime());
+        else
+            deliveries++;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, bool value, cObject *) override
+    {
+        if (simTime() == SimTime(4.2)) {
+            observedDecision = true;
+            decisionBusy = value;
+        }
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        JANUS_CHECK(deliveries == (scenario == 3) && observedDecision);
+        JANUS_CHECK(decisionBusy == (scenario != 1));
+        JANUS_CHECK(!departures.empty());
+        if (scenario == 1)
+            JANUS_CHECK(departures.front() == SimTime(4.2));
+        else
+            // Arrival starts at 0.2 s after 100 ms propagation. The baseline
+            // ends at 1.3 s, so the advertised interval expires at 8.98 s.
+            JANUS_CHECK(departures.front() >= SimTime(8.98));
+    }
+};
+
+Define_Module(CargoLossProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
+import inet.mobility.static.StationaryMobility;
+import inet.physicallayer.wireless.generic.GenericRadio;
+
+simple CargoLossProbe
+{
+    parameters:
+        @class(::CargoLossProbe);
+        int scenario;
+    gates:
+        output injectOut;
+        output pulseOut;
+}
+
+network CargoLossFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        peer: JanusNode;
+        position: StationaryMobility;
+        pulse: GenericRadio {
+            parameters:
+                antenna.mobilityModule = "^.^.position";
+        }
+        injector: JanusRadio {
+            parameters:
+                radioMediumModule = "^.radioMedium";
+                antenna.mobilityModule = "^.^.position";
+        }
+        probe: CargoLossProbe;
+    connections allowunconnected:
+        probe.pulseOut --> pulse.upperLayerIn;
+        probe.injectOut --> injector.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = CargoLossFixture
+simtime-resolution = ns
+sim-time-limit = 20s
+seed-set = 0
+*.probe.scenario = ${s=0..3}
+*.peer.radio.receiver.chipDecoding = ${chips=false,false,true,true ! s}
+*.pulse.initialRadioMode = "transmitter"
+*.pulse.signalAnalogRepresentation = "dimensional"
+*.pulse.transmitter.bitrate = 800bps
+*.pulse.transmitter.headerLength = 8b
+*.pulse.transmitter.preambleDuration = 0s
+*.pulse.transmitter.analogModel.centerFrequency = 11520Hz
+*.pulse.transmitter.analogModel.bandwidth = 4160Hz
+*.pulse.transmitter.analogModel.power = 1mW
+*.pulse.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.pulse.receiver.analogModel.defaultBandwidth = 4160Hz
+*.pulse.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mac.enableChatCargo = true
+*.peer.mac.backgroundPower = 1pW
+*.peer.app.startTime = 100s
+*.injector.initialRadioMode = "transmitter"
+*.injector.transmitter.analogModel.power = 1uW
+*.peer.radio.transmitter.analogModel.power = 1uW
+*.peer.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.radio.receiver.snirThreshold = 3dB
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.position.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+**.subjectModule = ""
+**.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 4, successful 4
+
+%not-contains: stderr
+undisposed object:

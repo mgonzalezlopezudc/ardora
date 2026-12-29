@@ -109,8 +109,9 @@ JANUS modelling in ARDORA
 -------------------------
 
 ARDORA uses packet version 4. In ANEP-87 Edition A Version 2, Table I
-gives the packet layout and §2.1 describes the coding. The baseline
-packet model uses these durations without reconstructing the waveform.
+gives the packet layout and §2.1 describes the coding. Each transmission carries
+the ordered frequency slots alongside the logical packet. This lets you
+inspect the code and hopping sequence without generating audio samples.
 
 .. figure:: maritime/janus-scenario.svg
    :width: 100%
@@ -178,6 +179,14 @@ three events separate.
   entire **marker packet** and a separate detection model. A receiver
   can wake correctly yet go back to sleep before the data arrive.
 
+Try ``ChatWake`` in ``examples/janus/environmental.ini``. The receiving MAC
+sets ``experimentWakeReceiver = true`` and ``wakeDetectorMode = "tones"``.
+Each tone must reach ``wakeToneMinPower`` throughout its arrival. When the
+third tone ends, the decoder has 400 ms to start. At the configured 250 ms
+it has 150 ms to spare. Increase ``decoderStartup`` to 500 ms and it misses
+the preamble even after a successful detection. The radio remains available
+to measure energy while the decoder sleeps.
+
 The configured power refers to the path-loss reference distance.
 Predicting a real modem's range requires separate calibration.
 
@@ -231,8 +240,8 @@ faster during idle periods than during busy ones. Plot
 ``backgroundEstimate`` in ``AdaptiveBackground`` to see how it
 settles under steady synthetic noise.
 
-Single-repeat reservations and emergency preemption
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Repeat chains and emergency preemption
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Run ``SingleRepeat`` in ``examples/janus``. The application queues
 a pair with ``announceSingleRepeat``. The sender's
@@ -242,6 +251,13 @@ starts at 11.2 s. A busy channel at the decision or a missing matching
 follow-up costs the sender that one opportunity. An eligible emergency
 packet at the head of the queue can cancel the repeat when the radio
 is available. A packet behind another still waits its turn.
+
+In ``RepeatChain``, ``repeatIntervalIndex = 3`` selects 12 s and
+``repeatCount = 2`` asks for two follow-ups. The middle packet keeps
+the schedule flag set, so the buoy learns about the third packet only
+when it decodes the second. With adaptive sensing the sender builds a
+fresh estimate before each appointment. If the second packet misses its
+slot, the third loses its announcement and the chain ends.
 
 Follow the :doc:`repeat at the buoy </showcases/janus/doc/scheduling>`
 to place the expected interval on the **receiver's** clock. Then
@@ -268,8 +284,39 @@ application. At least one of ``requestBathy`` and ``requestVelo`` must
 be true for a requester. The receiver records other request flags in
 ``unsupportedSelection``. A corrupted baseline never reaches this step.
 
+To receive the measurements, run ``Observations`` from the same file.
+The station sets ``environmentalResponseEnabled = true``, and both MACs
+enable ``enableChatCargo``. The reply carries one temperature and one sound
+speed, each paired with its own depth. The requester records
+``environmentalResponse`` with value 9 after both pairs arrive.
+
+The reply uses ARDORA's **ARDORA-ENV1** text convention inside a class 11,
+application 2 Generic Text Chat frame. It represents individual observations.
+The request supplies no transaction identifier, so use one outstanding
+request per station pair. Set the station's ``chatDestinationId`` to the
+requester's ``chatStationId``. For ordinary conversation, enable ``sendChat``
+on the sending application and set ``chatText`` to 1–478 ASCII characters.
+The application pads the text and chooses the first reservation long
+enough for the coded cargo.
+
 Choose a reception model
 ------------------------
+
+The default threshold receiver tests the entire band. To explore how
+hopping changes the effect of interference, set
+``radio.receiver.chipDecoding = true``. A narrow pulse can erase one
+chip while leaving the next intact. The receiver requires all 32
+preamble chips and uses a Viterbi decoder to find the unique best path
+through each coded block. If only the cargo fails, the MAC retains the
+reservation and withholds the text. It learns the schedule when reception
+ends, counting reserved time from the end of the baseline.
+
+Set ``radio.band`` to ``"A"``, ``"B"``, ``"C"``, ``"D"`` or ``"E"`` at both
+nodes. For example, Band E divides 6500 Hz into 26 slots of 250 Hz each,
+so 176 chips occupy 704 ms. Set ``radio.chipMultiplier = 2`` to double
+that airtime while keeping the original sensing windows and wake tones.
+Allow the medium cache to retain the longest frame. The chat and
+environmental examples use Band A.
 
 To sample packet losses, pair :ned:`JanusPerNode` with
 :ned:`AcousticPerMedium`. Supply a baseline profile and a packet error

@@ -9,9 +9,10 @@ import inet.physicallayer.wireless.common.contract.packetlevel.IReceiver;
 module JanusReceiver extends SnirReceiverBase like IReceiver
 {
     parameters:
+        bool chipDecoding = default(false); // Compare per-chip energy in the active frequency slot and correct erasures.
         double energyDetection @unit(dBm) = default(-87dBm); // Received power threshold for declaring the listening band busy.
         snirThreshold = default(3dB);
         snirThresholdMode = "min";
-        @class(GenericReceiver);
+        @class(JanusReceiver);
         @display("i=ardora/block/acoustic_rx");
 }

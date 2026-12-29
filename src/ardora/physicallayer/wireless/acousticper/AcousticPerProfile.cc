@@ -45,16 +45,35 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
         return result;
     };
     const auto& schema = required("schema");
-    phasedTiming = schema == "acoustic-per-v2";
+    qualifiedFieldProfile = schema == "acoustic-per-v3";
+    phasedTiming = schema == "acoustic-per-v2" || qualifiedFieldProfile;
     if ((!phasedTiming && schema != "acoustic-per-v1") || required("conditioning") != "conditional-on-attempt" ||
-        required("snirUnits") != "dB" || required("window") != "whole" || required("channel") != "stationary-awgn")
+        required("snirUnits") != "dB" || required("window") != "whole" ||
+        required("channel") != (qualifiedFieldProfile ? "observed-mix" : "stationary-awgn"))
         throw cRuntimeError("Unsupported acoustic PER metadata schema, conditioning or SNIR units");
     profileId = required("profileId");
+    if (qualifiedFieldProfile) {
+        std::istringstream parser(required("sensitivityDbm"));
+        if (!(parser >> sensitivityDbm) || !(parser >> std::ws).eof() || !std::isfinite(sensitivityDbm) ||
+            profileId != "janus-v4-band-a-baseline-mean" || required("outOfRange") != "error" ||
+            required("sensitivityConvention") != "minimum-frame-power-dBm" ||
+            required("modulation") != "FH-BFSK" || required("encoding") != "1/2 convolutional, K=9, interleaved" ||
+            (required("kind") != "field" && required("kind") != "synthetic"))
+            throw cRuntimeError("Invalid qualified JANUS PER metadata");
+        tableSha256 = required("tableSha256");
+        for (const char *key : {"tableSha256", "frozenSha256", "predictorSha256", "resultsSha256", "exporterSha256"}) {
+            const auto& hash = required(key);
+            if (hash.size() != 64 || !std::all_of(hash.begin(), hash.end(), [](unsigned char ch) {
+                    return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); }))
+                throw cRuntimeError("Invalid qualified JANUS PER digest '%s'", key);
+        }
+        required("population");
+    }
     // Either end may load a separate file for the same on-air profile ID.
     if (profileId == "bpsk-136" && (required("modulation") != "BPSK" || required("encoding") != "uncoded"))
         throw cRuntimeError("The bpsk-136 calibration requires uncoded BPSK");
     statistic = required("statistic");
-    if (statistic != "min" && statistic != "mean")
+    if ((statistic != "min" && statistic != "mean") || (qualifiedFieldProfile && statistic != "mean"))
         throw cRuntimeError("Unsupported acoustic PER SNIR statistic");
     centerFrequencyHz = number("centerFrequencyHz");
     bandwidthHz = number("bandwidthHz");
@@ -80,6 +99,9 @@ AcousticPerProfile::AcousticPerProfile(const char *fileName)
         if (headerDuration == SIMTIME_ZERO && dataDuration == SIMTIME_ZERO)
             throw cRuntimeError("Simulation time resolution cannot represent the acoustic PER frame");
     }
+    if (qualifiedFieldProfile && (centerFrequencyHz != 11520 || bandwidthHz != 4160 || payloadBits != 64 ||
+            frameBits != 64 || preambleDuration != SimTime(0.2) || headerDuration != SIMTIME_ZERO || dataDuration != SimTime(0.9)))
+        throw cRuntimeError("Qualified JANUS PER metadata does not match the calibrated baseline");
     // Report missing fields before malformed seed or trial counts.
     for (const char *key : {"modulation", "encoding", "sensitivityConvention", "provenance", "license", "toolVersion", "seed", "trials", "uncertainty"})
         required(key);

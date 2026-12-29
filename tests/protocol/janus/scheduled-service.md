@@ -1,5 +1,7 @@
 # JANUS single-repeat sender scheduling
 
+The original 27 scenarios below are supplemented by runs 27–29. Runs 27 and 28 send a three-frame chain using Annex C index 3 (12 s), with fixed and adaptive sensing respectively. Departures occur at 2.2, 14.2 and 26.2 s. Each preamble arrives 0.1 s later and delivery follows after another 1.1 s. Run 29 omits the final follower and checks that the second appointment expires without another transmission. The first follow-up repeats the announcement, so the peer predicts only the next interval. The originally invalid repeat-index case now uses index 0, whose 3 s interval cannot fit the baseline and the 2.2 s preparation period.
+
 U1-C4 · `JanusMac: implement supported sender scheduling service` · [Protocol fixture](JanusScheduledService.test)
 
 Set `singleRepeatService=true` on a `JanusMac` with fixed background sensing and the original JANUS band. Queue a valid 64-bit baseline carrying `JanusScheduleReq` and packet version 4 repeat index 2. Give it a new nonzero ID. Queue a second baseline with the same ID, the follow-up role, the schedule flag cleared, and the same observation fields. The [approved service contract](../../../doc/project/evidence/model/janus/scheduling-design.md) specifies the local metadata, field values and radio timing. The request tag is local to the MAC. The default configuration uses the existing access path.
@@ -47,4 +49,4 @@ MODE=debug tests/run-test tests/protocol/janus/JanusScheduledService.test
 MODE=release tests/run-test tests/protocol/janus/JanusScheduledService.test
 ```
 
-Both modes check all 27 scenarios. Runs 1 and 6 have identical transmission times. The packet data and outcome distinguish successful repetition from emergency cancellation.
+Both modes check all 30 scenarios. Runs 1 and 6 have identical transmission times. The packet data and outcome distinguish successful repetition from emergency cancellation.

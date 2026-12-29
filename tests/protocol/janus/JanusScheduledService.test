@@ -2,7 +2,7 @@
 Exercise the approved single repeat through the production FIFO, MAC, radio
 and acoustic medium, including conditions that consume the appointment.
 
-%extraargs: -r 0..26 --check-signals=true
+%extraargs: -r 0..29 --check-signals=true
 
 %file: fixture.cc
 #include "JanusCheck.h"
@@ -27,9 +27,9 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
     enum Scenario { EARLY, ON_TIME, LATE, EMPTY, ENERGY, EARLY_EMERGENCY, ON_TIME_EMERGENCY, LATE_EMERGENCY,
                     FIFO_EMERGENCY, WRONG_ID, PREP_END, PREP_END_AND_PULL, PEER_BEFORE, PEER_START, PEER_AFTER,
                     INVALID, DEFAULT_OFF, GUARD_EQUAL, GUARD_IN, RECEIVED_RESERVATION, RANGE, TEARDOWN,
-                    JUST_BEFORE, RECEIVER_LOST, DELAYED, LIVE_TEARDOWN, INVALID_VERSION };
+                    JUST_BEFORE, RECEIVER_LOST, DELAYED, LIVE_TEARDOWN, INVALID_VERSION, MULTI, ADAPTIVE, MISSED_CHAIN };
     enum Stimulus { ANNOUNCE, FOLLOW_UP, EMERGENCY, ORDINARY, PEER, INTERFERE, INVALID_REQUESTS,
-                    WRONG_FOLLOW_UP, STOP, PAUSE_RX, RESUME_RX, DESTROY, CHECK_END, BAD_VERSION };
+                    WRONG_FOLLOW_UP, STOP, PAUSE_RX, RESUME_RX, DESTROY, CHECK_END, BAD_VERSION, CHAIN_ANNOUNCE, CHAIN_FOLLOW_UP };
     Scenario scenario;
     cModule *sender = nullptr;
     cModule *peer = nullptr;
@@ -80,8 +80,16 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
         sender->getSubmodule("mac")->subscribe("energyBusy", this);
         peer->getSubmodule("mac")->subscribe("accessBusy", this);
         at(scenario == RANGE ? SimTime::getMaxTime() - SimTime(10) : SIMTIME_ZERO,
-           scenario == INVALID_VERSION ? BAD_VERSION : scenario == INVALID ? INVALID_REQUESTS : ANNOUNCE);
+           scenario == INVALID_VERSION ? BAD_VERSION : scenario == INVALID ? INVALID_REQUESTS :
+           scenario >= MULTI ? CHAIN_ANNOUNCE : ANNOUNCE);
         switch (scenario) {
+            case MULTI:
+            case ADAPTIVE:
+            case MISSED_CHAIN:
+                at(4, CHAIN_FOLLOW_UP);
+                if (scenario != MISSED_CHAIN)
+                    at(5, FOLLOW_UP);
+                break;
             case LIVE_TEARDOWN:
                 at(10, DESTROY);
                 at(12, CHECK_END);
@@ -226,6 +234,13 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
                 break;
             }
             case ANNOUNCE: enqueue(request(0x82), sender); break;
+            case CHAIN_ANNOUNCE: enqueue(request(0x83), sender); break;
+            case CHAIN_FOLLOW_UP: {
+                auto packet = request(0x83);
+                packet->getTagForUpdate<JanusScheduleReq>()->setFollowUp(true);
+                enqueue(packet, sender);
+                break;
+            }
             case FOLLOW_UP: enqueue(request(-1), sender); break;
             case WRONG_FOLLOW_UP: enqueue(request(-1, 2), sender); break;
             case ORDINARY: enqueue(baseline(30), sender); break;
@@ -243,7 +258,7 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
             case INVALID_REQUESTS: {
                 enqueue(request(0x82, 1, true), sender);
                 enqueue(request(84), sender);
-                enqueue(request(0x83), sender);
+                enqueue(request(0x80), sender);
                 auto foreign = request(0x82);
                 foreign->getTagForUpdate<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
                 enqueue(foreign, sender);
@@ -280,14 +295,16 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
         JANUS_CHECK(transmission->getDuration() == SimTime(1.1));
         auto header = decodeJanusHeader(*packet);
         JANUS_CHECK(header && header->getVersion() == 4 && computeJanusCrc(*header) == header->getCrc());
-        if (header->getScheduleFlag())
+        if (header->getScheduleFlag() && scenario < MULTI)
             JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == janus_reference::announcement);
         else if (header->getApplicationData() == 42)
             JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == janus_reference::followUp);
         if (scenario != DEFAULT_OFF)
             JANUS_CHECK(packet->findTag<JanusScheduleReq>() == nullptr);
-        if (header->getScheduleFlag())
-            JANUS_CHECK(header->getApplicationData() == ((0x82ULL << 26) | 42));
+        if (header->getScheduleFlag()) {
+            const uint64_t selector = scenario < MULTI ? 0x82 : 0x83;
+            JANUS_CHECK(header->getApplicationData() == ((selector << 26) | 42));
+        }
         departures.push_back(transmission->getStartTime());
         scheduleFlags.push_back(header->getScheduleFlag());
         applicationData.push_back(header->getApplicationData());
@@ -338,10 +355,20 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
         }
         if (scenario != INVALID && scenario != RANGE) {
             JANUS_CHECK(!departures.empty() && !scheduleFlags.empty() && scheduleFlags.front());
-            JANUS_CHECK(std::count(scheduleFlags.begin(), scheduleFlags.end(), true) == 1);
+            JANUS_CHECK(std::count(scheduleFlags.begin(), scheduleFlags.end(), true) == (scenario >= MULTI ? 2 : 1));
             JANUS_CHECK(!arrivals.empty() && arrivals.front() == departures.front() + SimTime(0.1));
         }
         switch (scenario) {
+            case MULTI:
+            case ADAPTIVE:
+                JANUS_CHECK(departures == std::vector<simtime_t>({SimTime(2.2), SimTime(14.2), SimTime(26.2)}));
+                JANUS_CHECK(outcomes == std::vector<int>({JanusMac::REPEAT_SENT, JanusMac::REPEAT_SENT}));
+                JANUS_CHECK(arrivals == std::vector<simtime_t>({SimTime(2.3), SimTime(14.3), SimTime(26.3)}));
+                break;
+            case MISSED_CHAIN:
+                JANUS_CHECK(departures == std::vector<simtime_t>({SimTime(2.2), SimTime(14.2)}));
+                JANUS_CHECK(outcomes == std::vector<int>({JanusMac::REPEAT_SENT, JanusMac::REPEAT_MISSING}));
+                break;
             case INVALID_VERSION: break;
             case LIVE_TEARDOWN:
                 JANUS_CHECK(finalProbe && pendingMacEvents() == 0 && outcomes.empty());
@@ -510,19 +537,20 @@ network JanusScheduleFixture
 [General]
 network = JanusScheduleFixture
 simtime-resolution = ns
-sim-time-limit = ${limit=24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,9223372036,24,24,24,26,24,24 ! scenario}s
+sim-time-limit = ${limit=24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,9223372036,24,24,24,26,24,24,40,40,40 ! scenario}s
 # The range case jumps directly to the limit. The signal-based oracle needs
 # no interval recorders, which would otherwise process the whole skipped span.
 **.statistic-recording = false
-*.probe.scenario = ${scenario=0..26}
-*.sender.mac.singleRepeatService = ${enabled=true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true ! scenario}
+*.probe.scenario = ${scenario=0..29}
+*.sender.mac.singleRepeatService = ${enabled=true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,true,true,true,true,true,true,true,true,true,true,true,true ! scenario}
+*.sender.mac.backgroundEstimationMode = ${mode="fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","fixed","adaptive","fixed" ! scenario}
 num-rngs = 2
 seed-set = 0
 *.sender.mac.rng-0 = 1
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
 *.radioMedium.backgroundNoise.power = -90dBm
 *.interferer.initialRadioMode = "transmitter"
-*.interferer.transmitter.analogModel.power = ${power=0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,1000000000,1000000000,0.5,0,0,0,0,100,0,0 ! scenario}pW
+*.interferer.transmitter.analogModel.power = ${power=0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,1000000000,1000000000,0.5,0,0,0,0,100,0,0,0,0,0 ! scenario}pW
 *.sender.radio.transmitter.analogModel.power = 1uW
 *.peer.radio.transmitter.analogModel.power = 0.5pW
 **.receiver.analogModel.defaultSensitivity = -96.02059991327963dBm
@@ -535,7 +563,7 @@ seed-set = 0
 **.subjectModule = ""
 
 %contains: stdout
-Run statistics: total 27, successful 27
+Run statistics: total 30, successful 30
 
 %not-contains: stderr
 undisposed object:

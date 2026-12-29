@@ -1,5 +1,7 @@
 # JANUS timing and cargo evidence
 
+The findings below describe the audited build. The [subsequent symbol and receiver checks](../../doc/project/evidence/model/janus/coverage.md#physical-layer-exclusion-f16) add ordinary baseline symbols, optional per-chip reception and decoder wake-up. They leave the historical counts unchanged.
+
 **J08a measures time.** On Band A each chip lasts 6.25 ms. The
 [wake-tone test](../../tests/protocol/janus/JanusWakeTones.test) checks
 the actual start and end of both transmission parts. The 32-chip preamble

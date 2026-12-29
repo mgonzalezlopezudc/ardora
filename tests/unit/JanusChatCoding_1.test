@@ -37,6 +37,8 @@ for (auto v : vectors) {
     bytes[v.size + 7] = v.crc & 255;
     Packet packet("chat", makeShared<BytesChunk>(bytes));
     require(validateJanusChat(packet, SimTime(1.1)) != nullptr, "cargo length");
+    auto generated = makeJanusChat(std::string(v.size - 2, 'A'), 17, 255, false, SimTime(1.1));
+    require(generated->peekDataAsBytes()->getBytes() == bytes, "sender length, reservation and CRC");
     auto tones = encodeJanusTones(bytes);
     require(tones.size() == size_t(176 + 16 * (1 + v.size)), "airtime");
     // Frozen first 32 interleaved bits, derived by explicit tap sums
@@ -58,6 +60,18 @@ for (auto v : vectors) {
     }
     tones.pop_back();
     require(recoverJanusFrame(tones).empty(), "truncation");
+}
+auto padded = makeJanusChat(std::string(31, 'A'), 17, 255, false, SimTime(1.1));
+require(padded->getDataLength() == B(42) && padded->peekDataAsBytes()->getByte(39) == 0, "33 to 34 byte padding");
+for (const auto& text : {std::string(), std::string(479, 'A'), std::string("A\0B", 3), std::string(1, char(128))}) {
+    bool rejected = false;
+    try {
+        makeJanusChat(text, 17, 255, false, SimTime(1.1));
+    }
+    catch (const cRuntimeError&) {
+        rejected = true;
+    }
+    require(rejected, "invalid chat text");
 }
 EV << "JANUS chat sizes and symbols passed\n";
 

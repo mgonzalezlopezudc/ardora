@@ -12,10 +12,12 @@ simple JanusMac extends SimpleModule
         double backgroundPower @unit(W) = default(1pW); // Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.
         string backgroundEstimationMode @enum("fixed","adaptive") = default("fixed"); // Use configured background power or adapt it from successive channel observations.
         bool enableChatCargo = default(false); // Band A, Annex D 011-02 with unencrypted 8-bit text.
-        bool singleRepeatService = default(false); // Initial-band, fixed-sensing baseline service.
+        bool singleRepeatService = default(false); // Baseline repeat service; each frame announces at most one next occurrence.
         bool reservationWakeTones = default(false); // ANEP-87 A v2 §2.1.5 optional three-tone prefix for reservations.
         bool experimentWakeReceiver = default(false); // Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.
-        double wakeProbability = default(1); // Detection probability conditional on receiving a valid private wake marker.
+        string wakeDetectorMode @enum("marker","tones") = default("marker"); // Private marker compatibility, or physical three-tone detector.
+        double wakeToneMinPower @unit(W) = default(0W); // Minimum received power of each complete tone; synthetic detector threshold.
+        double wakeProbability = default(1); // Detection probability conditional on receiving a valid private marker or qualifying three-tone sequence.
         double awakeDuration @unit(s) = default(7s); // Hold the decoder awake for this long from each detection.
         double falseWakeTime @unit(s) = default(-1s); // Inject one spurious detector event. -1 s disables it.
         double detectorPower @unit(W) = default(1mW); // Synthetic total receiver power during decoder sleep.

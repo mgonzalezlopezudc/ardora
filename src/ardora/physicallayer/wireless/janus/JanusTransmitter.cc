@@ -2,6 +2,7 @@
 
 #include "ardora/physicallayer/wireless/janus/JanusTransmitter.h"
 
+#include "ardora/physicallayer/wireless/janus/JanusSymbols.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
@@ -21,9 +22,20 @@ void JanusTransmitter::initialize(int stage)
         Hz bandwidth(par("bandwidth"));
         if (!std::isfinite(bandwidth.get()) || bandwidth <= Hz(0))
             throw cRuntimeError("JANUS transmitter bandwidth must be finite and positive");
-        preambleDuration = janus::janusChipDuration(bandwidth, janus::preambleChips);
-        dataDuration = janus::janusChipDuration(bandwidth, janus::encodedDataChips);
+        if (getParentModule()->hasPar("chipMultiplier"))
+            chipMultiplier = janus::checkedChipMultiplier(getParentModule()->par("chipMultiplier"));
+        preambleDuration = chipMultiplier * janus::janusChipDuration(bandwidth, janus::preambleChips);
+        dataDuration = chipMultiplier * janus::janusChipDuration(bandwidth, janus::encodedDataChips);
     }
+}
+
+const ITransmissionSymbolModel *JanusTransmitter::createSymbols(const Packet *packet) const
+{
+    const auto bytes = packet->peekDataAsBytes();
+    const double rate = janus::preambleChips / preambleDuration.dbl();
+    if (packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusToneProtocol)
+        return new JanusSymbols(bytes->getBytes(), rate);
+    return new JanusSymbols(janus::encodeJanusTones(bytes->getBytes()), rate);
 }
 
 const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const
@@ -50,11 +62,12 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
         if (chips < janus::baselineChips + 64 || chips > janus::baselineChips + 481 * 16 ||
             chips % 16 || packet->getDataLength() != B(chips))
             throw cRuntimeError("Invalid JANUS cargo chip count");
-        const auto data = janus::janusChipDuration(Hz(par("bandwidth")), chips - janus::preambleChips);
-        auto analog = getAnalogModel()->createAnalogModel(preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), W(NaN));
+        const auto data = chipMultiplier * janus::janusChipDuration(Hz(par("bandwidth")), chips - janus::preambleChips);
+        std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
+            preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), W(NaN)));
         return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + data,
             preambleDuration, SIMTIME_ZERO, data, position, position, orientation, orientation,
-            nullptr, nullptr, nullptr, nullptr, analog);
+            nullptr, nullptr, createSymbols(packet), nullptr, analog.release());
     }
     if (packet->getDataLength() != b(64) || protocol == nullptr || protocol->getProtocol() != &janus::janusProtocol)
         throw cRuntimeError("JANUS transmitter requires a tagged 64-bit baseline packet");
@@ -71,7 +84,7 @@ const ITransmission *JanusTransmitter::createBaselineTransmission(const IRadio *
 {
     return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + dataDuration,
         preambleDuration, SIMTIME_ZERO, dataDuration, position, position, orientation, orientation,
-        nullptr, nullptr, nullptr, nullptr, analog.release());
+        nullptr, nullptr, createSymbols(packet), nullptr, analog.release());
 }
 
 } // namespace inet::physicallayer

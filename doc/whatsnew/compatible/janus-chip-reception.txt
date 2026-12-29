@@ -1,0 +1,5 @@
+JANUS adds chip reception, addressed chat and repeat chains
+
+JANUS transmissions now expose their ordered frequency slots. Select band A through E and a power-of-two chipMultiplier on JanusRadio. Set receiver.chipDecoding to true to evaluate interference per slot and recover erasures. The default receiver retains the whole-packet threshold.
+
+Run Observations, ChatWake and RepeatChain in examples/janus/environmental.ini for an environmental research reply over Generic Text Chat, a three-tone decoder wake-up and successive adaptive repeats. A valid baseline now reserves channel time even when its cargo fails.

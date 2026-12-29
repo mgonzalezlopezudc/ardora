@@ -4,6 +4,6 @@
 
 ARDORA supports **JANUS packet version 4 only** under [ANEP-87 Edition A Version 2](../../protocol/janus/standards.md). The [17 fixtures](coverage.md) passed for the logical 64-bit baseline, CRC, Annex B and C timing, Band A access and the selected gateway event. Unsupported versions are rejected before delivery or scheduling. Physical energy may still influence sensing.
 
-The single-repeat policy, FIFO behavior and guard are model choices described in the [sender design](scheduling-design.md). The [adaptive estimator](estimator-design.md) uses synthetic inputs. Fixed sensing alone does not demonstrate background estimation.
+The chained repeat policy, FIFO behavior and guard are model choices described in the [sender design](scheduling-design.md). The [adaptive estimator](estimator-design.md) uses synthetic inputs. Fixed sensing alone does not demonstrate background estimation.
 
-The [verification record](results.md) covers the specified configurations only. Private wake packets use separate baselines. Physical wake tones, continuous cargo, hopping, waveform accuracy, other bands and modem interoperability remain unverified.
+The [verification record](results.md) describes the earlier configurations. The [extended checks](coverage.md#assertion-review) cover physical wake timing, decoder startup, continuous cargo, hopping and the five Table III presets. The detector and chip receiver are simulation models. Field calibration, waveform accuracy and modem interoperability still require independent evidence.

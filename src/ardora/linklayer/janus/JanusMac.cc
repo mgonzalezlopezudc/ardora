@@ -11,6 +11,8 @@
 #include "ardora/linklayer/janus/JanusEmergencyReq_m.h"
 #include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "ardora/physicallayer/wireless/janus/JanusChannelObservation.h"
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
@@ -71,6 +73,8 @@ void JanusMac::initialize(int stage)
         baselineDuration = janusChipDuration(bandwidth, baselineChips);
         if (windowDuration <= SIMTIME_ZERO || 11 * windowDuration != baselineDuration)
             throw cRuntimeError("Simulation time resolution cannot represent the JANUS slot as 11 observation windows");
+        if (module->hasPar("chipMultiplier"))
+            baselineDuration *= checkedChipMultiplier(module->par("chipMultiplier"));
         if (par("reservationWakeTones"))
             wakeTimer = new cMessage("JANUS reservation prefix");
         observationTimer = new cMessage("JANUS channel observation");
@@ -82,6 +86,16 @@ void JanusMac::initialize(int stage)
         if (!experimentWakeReceiver && (*par("decoderBatteryModule").stringValue() || simtime_t(par("decoderStartup")) != SIMTIME_ZERO))
             throw cRuntimeError("Decoder startup and battery require experimentWakeReceiver");
         if (experimentWakeReceiver) {
+            const char *detectorMode = par("wakeDetectorMode");
+            if (strcmp(detectorMode, "marker") == 0)
+                toneWakeDetector = false;
+            else if (strcmp(detectorMode, "tones") == 0)
+                toneWakeDetector = true;
+            else
+                throw cRuntimeError("Unknown JANUS wakeDetectorMode '%s'", detectorMode);
+            double minTonePower = par("wakeToneMinPower");
+            if (!std::isfinite(minTonePower) || minTonePower < 0)
+                throw cRuntimeError("Invalid JANUS wake tone power threshold");
             double probability = par("wakeProbability");
             double detectorPower = par("detectorPower");
             double awakePower = par("awakePower");
@@ -104,19 +118,22 @@ void JanusMac::initialize(int stage)
             }
         }
         if (singleRepeatService) {
-            if (adaptiveBackground || bandwidth != Hz(4160) || Hz(module->par("centerFrequency")) != Hz(11520) ||
-                windowDuration != SimTime(100, SIMTIME_MS) || baselineDuration != SimTime(1100, SIMTIME_MS))
-                throw cRuntimeError("JANUS single-repeat service requires fixed sensing and exact initial-band timing");
             repeatTimer = new cMessage("JANUS single-repeat deadline");
             // See ordinary radio events and the final priority-1 observation first.
             repeatTimer->setSchedulingPriority(2);
             module->subscribe(transmissionStartedSignal, this);
         }
-        if (adaptiveBackground || singleRepeatService)
+        if (adaptiveBackground || singleRepeatService || toneWakeDetector)
             module->subscribe(IRadio::radioModeChangedSignal, this);
     }
-    else if (stage == INITSTAGE_LAST && experimentWakeReceiver)
+    else if (stage == INITSTAGE_LAST && experimentWakeReceiver) {
+        if (toneWakeDetector) {
+            auto mediumModule = check_and_cast<cModule *>(const_cast<IRadioMedium *>(radio->getMedium()));
+            mediumModule->subscribe(IRadioMedium::signalArrivalStartedSignal, this);
+            mediumModule->subscribe(IRadioMedium::signalArrivalEndedSignal, this);
+        }
         emit(decoderPowerSignal, par("detectorPower").doubleValue());
+    }
 }
 
 void JanusMac::handleMessage(cMessage *message)
@@ -196,7 +213,7 @@ bool JanusMac::acceptWhileDutyCycling(const Packet& packet, const JanusHeader& h
 {
     // The marker is a separate baseline. A decoding error is handled by the
     // radio/MAC before this optional detector can classify a valid marker.
-    if (experiment::isWakeMarker(header)) {
+    if (!toneWakeDetector && experiment::isWakeMarker(header)) {
         const double probability = par("wakeProbability");
         if (probability == 1 || (probability > 0 && getRNG(0)->doubleRand() < probability))
             wakeDecoder(false);
@@ -213,6 +230,57 @@ bool JanusMac::acceptWhileDutyCycling(const Packet& packet, const JanusHeader& h
         return true;
     sleepingDrops++;
     return false;
+}
+
+void JanusMac::observeWakeTone(const IReception *reception, bool started)
+{
+    if (reception->getReceiverRadio() != radio)
+        return;
+    if (started) {
+        // INET can report the next arrival before the previous end at the
+        // same tick. Complete that half-open interval exactly once.
+        if (activeWakeTone && activeWakeTone->getEndTime() == reception->getStartTime())
+            observeWakeTone(activeWakeTone, false);
+        const auto analog = dynamic_cast<const DimensionalReceptionAnalogModel *>(reception->getAnalogModel());
+        const auto transmitter = reception->getTransmission()->getTransmitterRadio();
+        const Hz bandwidth(getModuleFromPar<cModule>(par("radioModule"), this)->par("bandwidth"));
+        const Hz center(getModuleFromPar<cModule>(par("radioModule"), this)->par("centerFrequency"));
+        const auto duration = janusChipDuration(bandwidth, 4);
+        if (observedWakeTones && (reception->getStartTime() != lastWakeToneEnd || transmitter != wakeToneSource))
+            observedWakeTones = 0;
+        const auto frequency = center + bandwidth * ((observedWakeTones - 1) / 2.0);
+        if (radio->getRadioMode() == IRadio::RADIO_MODE_RECEIVER && analog &&
+            reception->getDuration() == duration && analog->getCenterFrequency() == frequency &&
+            analog->getBandwidth() == bandwidth / 26.0) {
+            activeWakeTone = reception;
+            wakeToneSource = transmitter;
+        }
+        else {
+            activeWakeTone = nullptr;
+            observedWakeTones = 0;
+        }
+    }
+    else if (activeWakeTone == reception) {
+        activeWakeTone = nullptr;
+        const auto analog = check_and_cast<const DimensionalReceptionAnalogModel *>(reception->getAnalogModel());
+        const double receivedPower = analog->computeMinPower(reception->getStartTime(), reception->getEndTime()).get();
+        if (radio->getRadioMode() != IRadio::RADIO_MODE_RECEIVER || !std::isfinite(receivedPower) || receivedPower <= 0 ||
+            receivedPower < par("wakeToneMinPower").doubleValue()) {
+            observedWakeTones = 0;
+            return;
+        }
+        lastWakeToneEnd = reception->getEndTime();
+        if (++observedWakeTones == 3) {
+            observedWakeTones = 0;
+            const double probability = par("wakeProbability");
+            if (probability == 1 || (probability > 0 && getRNG(0)->doubleRand() < probability))
+                wakeDecoder(false);
+            else {
+                missedMarkers++;
+                emit(experimentWakeSignal, 0L);
+            }
+        }
+    }
 }
 
 queueing::IPassivePacketSource *JanusMac::getProvider(const cGate *gate)
@@ -265,12 +333,13 @@ void JanusMac::acquirePacket()
             if (request->getFollowUp() && isMatchingFollowUp(*packet))
                 break;
             auto header = validateScheduleRequest(*packet);
+            auto schedule = header ? decodeJanusSchedule(*header) : std::nullopt;
             if (header && !request->getFollowUp() && !singleRepeat &&
-                request->getAnnouncementId() > lastAnnouncementId && header->getScheduleFlag() &&
-                (header->getApplicationData() & ~observationMask) == singleRepeatEncoding) {
+                request->getAnnouncementId() > lastAnnouncementId && schedule && schedule->repeat &&
+                schedule->interval >= baselineDuration + initialObservationChips / observationChips * windowDuration) {
                 lastAnnouncementId = request->getAnnouncementId();
                 singleRepeat = SingleRepeat{lastAnnouncementId, header->getApplicationData() & observationMask,
-                    header->getClassUserId(), header->getApplicationType(), *decodeJanusSchedule(*header), SIMTIME_ZERO, std::nullopt};
+                    header->getClassUserId(), header->getApplicationType(), *schedule, SIMTIME_ZERO, std::nullopt};
                 pendingPacket = provider.pullPacket();
                 break;
             }
@@ -312,7 +381,7 @@ void JanusMac::completeObservation()
     simtime_t start = end - windowDuration;
     W power = measureJanusChannelPower(*radio, start, end);
     bool initialReady = false;
-    if (adaptiveBackground && phase == INITIAL_OBSERVATION) {
+    if (adaptiveBackground && (phase == INITIAL_OBSERVATION || repeatObservation)) {
         initialReady = backgroundEstimator.addInitialSample(power.get());
         observedWindows++;
         if (!initialReady) {
@@ -339,7 +408,7 @@ void JanusMac::completeObservation()
 
     if (repeatObservation) {
         finalRepeatWindowBusy = accessBusy;
-        if (++observedWindows < initialObservationChips / observationChips)
+        if (!adaptiveBackground && ++observedWindows < initialObservationChips / observationChips)
             scheduleAfter(windowDuration, observationTimer);
         return;
     }
@@ -394,7 +463,11 @@ bool JanusMac::isMatchingFollowUp(const Packet& packet) const
     if (request == nullptr || !request->getFollowUp() || request->getAnnouncementId() != singleRepeat->id)
         return false;
     auto header = validateScheduleRequest(packet);
-    return header != nullptr && !header->getScheduleFlag() && header->getApplicationData() == singleRepeat->observation &&
+    auto schedule = header ? decodeJanusSchedule(*header) : std::nullopt;
+    bool validSchedule = header && (!header->getScheduleFlag() ||
+        (schedule && schedule->repeat && schedule->index == singleRepeat->schedule.index));
+    return validSchedule && (header->getApplicationData() & observationMask) == singleRepeat->observation &&
+           (header->getScheduleFlag() || header->getApplicationData() == singleRepeat->observation) &&
            header->getClassUserId() == singleRepeat->classUserId && header->getApplicationType() == singleRepeat->applicationType;
 }
 
@@ -441,6 +514,8 @@ void JanusMac::handleRepeatTimer()
             observedWindows = 0;
             finalRepeatWindowBusy = false;
             lastBusyEnd.reset();
+            if (adaptiveBackground)
+                backgroundEstimator.reset();
             scheduleAfter(windowDuration, observationTimer);
             scheduleAt(departure, repeatTimer);
         }
@@ -457,10 +532,24 @@ void JanusMac::handleRepeatTimer()
     else {
         auto packet = provider.canPullPacket();
         if (packet != nullptr && isMatchingFollowUp(*packet)) {
+            const bool announcesNext = decodeJanusHeader(*packet)->getScheduleFlag();
+            if (announcesNext && (baselineDuration > SimTime::getMaxTime() - simTime() ||
+                !singleRepeat->schedule.occupancy(simTime(), simTime() + baselineDuration, baselineDuration))) {
+                finishRepeat(REPEAT_UNAVAILABLE);
+                phase = IDLE;
+                acquirePacket();
+                return;
+            }
             phase = ACQUIRING;
             pendingPacket = provider.pullPacket();
             take(pendingPacket);
-            finishRepeat(REPEAT_SENT);
+            if (announcesNext) {
+                cancelEvent(repeatTimer);
+                singleRepeat->departure.reset();
+                emit(singleRepeatOutcomeSignal, static_cast<intval_t>(REPEAT_SENT));
+            }
+            else
+                finishRepeat(REPEAT_SENT);
             transmitPendingPacket();
             return;
         }
@@ -492,10 +581,10 @@ bool JanusMac::canTransmit() const
 {
     auto duration = needsWakeTones() ? baselineDuration + 3 * (windowDuration / 4) + SimTime(400, SIMTIME_MS) : baselineDuration;
     if (pendingPacket && pendingPacket->getDataLength() > b(64))
-        duration += windowDuration * (pendingPacket->getDataLength().get<B>() - 8 + 1);
+        duration += baselineDuration / 11 * (pendingPacket->getDataLength().get<B>() - 8 + 1);
     if (duration > SimTime::getMaxTime() - simTime())
         throw cRuntimeError("JANUS transmission end exceeds the simulation time range");
-    return (!lastBusyEnd || simTime() - *lastBusyEnd >= baselineDuration) &&
+    return (!lastBusyEnd || simTime() - *lastBusyEnd >= windowDuration * 11) &&
            !overlapsOccupancy(simTime(), simTime() + duration);
 }
 
@@ -503,7 +592,8 @@ void JanusMac::transmitPendingPacket()
 {
     if (singleRepeatService) {
         if (singleRepeat && !singleRepeat->departure) {
-            if (!singleRepeat->schedule.occupancy(simTime(), simTime() + baselineDuration, baselineDuration)) {
+            if (baselineDuration > SimTime::getMaxTime() - simTime() ||
+                !singleRepeat->schedule.occupancy(simTime(), simTime() + baselineDuration, baselineDuration)) {
                 singleRepeat.reset();
                 auto packet = pendingPacket;
                 pendingPacket = nullptr;
@@ -549,7 +639,9 @@ void JanusMac::sendWakePart()
 void JanusMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *)
 {
     Enter_Method("receiveSignal");
-    if (signal == transmissionStartedSignal && phase == TRANSMITTING && singleRepeat && !singleRepeat->departure) {
+    if (toneWakeDetector && (signal == IRadioMedium::signalArrivalStartedSignal || signal == IRadioMedium::signalArrivalEndedSignal))
+        observeWakeTone(check_and_cast<const IReception *>(value), signal == IRadioMedium::signalArrivalStartedSignal);
+    else if (signal == transmissionStartedSignal && phase == TRANSMITTING && singleRepeat && !singleRepeat->departure) {
         auto transmission = check_and_cast<const ITransmission *>(value);
         if (transmission->getStartTime() != singleRepeat->dispatchTime || transmission->getDuration() != baselineDuration)
             throw cRuntimeError("JANUS single-repeat service requires a zero-delay baseline transmission");
@@ -575,6 +667,10 @@ void JanusMac::receiveSignal(cComponent *, simsignal_t signal, intval_t value, c
     Enter_Method("receiveSignal");
     if (signal != IRadio::radioModeChangedSignal)
         return;
+    if (toneWakeDetector && value != IRadio::RADIO_MODE_RECEIVER) {
+        activeWakeTone = nullptr;
+        observedWakeTones = 0;
+    }
     if (phase == REPEAT_OBSERVATION && value != IRadio::RADIO_MODE_RECEIVER) {
         finishRepeat(REPEAT_UNAVAILABLE);
         phase = IDLE;
@@ -599,13 +695,25 @@ void JanusMac::handleReceivedPacket(Packet *packet)
     }
     auto protocol = packet->findTag<PacketProtocolTag>();
     Ptr<const JanusHeader> header;
-    if (protocol && protocol->getProtocol() == &janusToneProtocol && par("enableChatCargo")) {
-        const auto frame = recoverJanusFrame(packet->peekDataAsBytes()->getBytes());
-        if (!frame.empty()) {
-            packet->eraseAll();
-            packet->insertAtBack(makeShared<BytesChunk>(frame));
-            packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusProtocol);
-            header = validateJanusChat(*packet, baselineDuration);
+    bool deliver = true;
+    if (protocol && protocol->getProtocol() == &janusToneProtocol) {
+        // A decoded baseline can reserve time even if its independent cargo
+        // codeword or CRC failed, or this station does not implement chat.
+        const auto tones = packet->peekDataAsBytes()->getBytes();
+        if (tones.size() > baselineChips) {
+            const auto prefix = recoverJanusFrame({tones.begin(), tones.begin() + baselineChips});
+            if (!prefix.empty()) {
+                Packet baseline("JANUS baseline", makeShared<BytesChunk>(prefix));
+                header = decodeJanusHeader(baseline);
+                const auto frame = recoverJanusFrame(tones);
+                deliver = par("enableChatCargo") && !frame.empty();
+                if (deliver) {
+                    packet->eraseAll();
+                    packet->insertAtBack(makeShared<BytesChunk>(frame));
+                    packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusProtocol);
+                    deliver = validateJanusChat(*packet, baselineDuration) != nullptr;
+                }
+            }
         }
     }
     else if (protocol && protocol->getProtocol() == &janusProtocol)
@@ -623,7 +731,10 @@ void JanusMac::handleReceivedPacket(Packet *packet)
         return;
     }
     recordOccupancy(*packet, *header);
-    send(packet, "packetOut");
+    if (deliver)
+        send(packet, "packetOut");
+    else
+        discardPacket(packet, par("enableChatCargo") ? INCORRECTLY_RECEIVED : NO_PROTOCOL_FOUND);
 }
 
 void JanusMac::discardPacket(Packet *packet, PacketDropReason reason)

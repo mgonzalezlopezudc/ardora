@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 import check_janus_field as gate
+import export_janus_profile as exporter
 
 HERE = Path(__file__).resolve().parent
 VALID_BASELINE = "4201020000000011"  # JanusBaselineFormat_1.test fixed baseline bytes.
@@ -137,6 +138,22 @@ class JanusFieldTest(unittest.TestCase):
         self.assertGreater(result["holdout_counts"]["wrong_frame"], 0)
         self.assertGreater(result["holdout_counts"]["bad_crc"], 0)
         self.assertLess(result["holdout_brier"], result["holdout_constant_brier"])
+        results_digest = gate.digest((self.directory / "results.json").read_bytes())
+        output = self.directory.parent / "synthetic-export"
+        exporter.export(self.directory, output, frozen, predictor, results_digest)
+        metadata = dict(line.split("=", 1) for line in (output / "janus-per.profile").read_text().splitlines())
+        table = (output / "janus-per.csv").read_bytes()
+        self.assertEqual(metadata["kind"], "synthetic")
+        self.assertEqual(metadata["sensitivityDbm"], "-90")
+        self.assertEqual(metadata["outOfRange"], "error")
+        self.assertEqual(metadata["tableSha256"], gate.digest(table))
+        predictor_data, _ = gate.read(self.directory / "predictor.json")
+        rows = [line.split(",") for line in table.decode().splitlines()[1:]]
+        self.assertEqual([float(row[0]) for row in rows], predictor_data["knot_db"])
+        self.assertEqual([float(row[1]) for row in rows], predictor_data["per"])
+        with self.assertRaisesRegex(ValueError, "results/holdout mismatch"):
+            exporter.export(self.directory, self.directory.parent / "bad-export", frozen, predictor, "0" * 64)
+        self.assertFalse((self.directory.parent / "bad-export").exists())
         error = self.stage("evaluate", "--frozen-sha256", frozen, "--predictor-sha256", predictor, status=2)
         self.assertIn("results.json already exists", error)
 
@@ -276,6 +293,9 @@ class JanusFieldTest(unittest.TestCase):
         result, _ = gate.read(self.directory / "results.json")
         self.assertFalse(result["equivalent_on_observed_mix"])
         self.assertFalse(result["bins"][2]["within_tolerance"])
+        results_digest = gate.digest((self.directory / "results.json").read_bytes())
+        with self.assertRaisesRegex(ValueError, "holdout equivalence failed"):
+            exporter.export(self.directory, self.directory.parent / "failed-export", frozen, predictor, results_digest)
 
     def test_interpolation_and_domain(self):
         self.assertAlmostEqual(gate.predict(-1, [-2, 0, 2], [0.8, 0.5, 0.1]), 0.65)

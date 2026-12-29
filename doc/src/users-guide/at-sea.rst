@@ -25,21 +25,22 @@ the equipment uses between readings.
 Where can each medium reach?
 ----------------------------
 
-The surface divides two very different paths. Marine very high frequency
-(VHF) radio can connect a vessel or buoy to a coastal station through
-open air. Seawater conducts electricity and attenuates that same radio
-signal rapidly, so the submerged instrument needs another path. This
-observation applies to VHF in seawater. At this distance, sound, light
-and a cable are all candidates for the submerged leg.
+The buoy divides the journey into two links. For the journey to shore
+we can use marine very high frequency (VHF) radio as long as the coast
+station lies within range. The same radio would be a poor choice for
+the submerged instrument. Seawater conducts electricity, so a VHF
+signal loses much of its power over a short distance underwater.
 
 .. _what-happens-above-the-surface:
 
-A **gateway** can bridge the two paths. For example, a buoy receives
-sound through a submerged **transducer**, a device that converts
-pressure waves into electrical signals, then forwards the reading by
-radio through an antenna above the waves. Forwarding introduces its own
-waiting time and energy cost. A radio path to shore also needs suitable
-antennas and coverage, or an available satellite contact.
+Consider how the buoy in :doc:`Chapter 1 <network-at-sea>` passes a
+reading from one link to the other. The instrument drives an acoustic
+**transducer**, which converts an electrical signal into pressure waves
+in the water. The hydrophone beneath the buoy performs the reverse
+conversion. Once the buoy has decoded the reading, it can put the same
+data into a new radio frame for the journey to shore. Each link has
+its own transmission rate and its own rules for when a sender may
+transmit.
 
 .. _three-ways-to-cross-the-water:
 
@@ -66,21 +67,29 @@ antennas and coverage, or an available satellite contact.
      - Above the surface
      - Coverage and channel access
 
-For a fixed instrument, a data cable can run along the mooring line
-to the buoy. Installation and maintenance may be worthwhile if the
-laboratory needs continuous access. A vehicle collecting stored data
-becomes attractive if the laboratory can wait several hours. For a
-one-minute deadline at a site where laying cable is impractical, we
-need to examine the two underwater wireless options more closely.
+If the instrument is attached to the buoy's mooring, a data cable
+can run alongside the line. A permanent connection may justify the
+cost of installation when the laboratory needs continuous access.
+In our example, however, the instrument and buoy are 20 m apart on
+the chart. Suppose we want to retrieve either one for servicing
+without disturbing the other. That gives us a reason to consider a
+wireless link.
 
-At the transmitting end, an acoustic transducer converts an electrical
-signal into a pressure disturbance in the water. At an assumed
-1,500 m/s, sound takes one second to travel 1.5 km. Light can carry a
-fast burst over a nearby path, but suspended particles scatter it and
-movement can turn the receiver out of the beam. A wider beam tolerates
-more pointing error while spreading the transmitted power over a larger
-area. A hybrid system can use sound to arrange a rendezvous and light
-to transfer data. The `Woods Hole hybrid modem demonstration
+The choice between sound and light depends in part on how the buoy
+moves. An acoustic transmitter can send sound in many directions,
+so the buoy can drift some distance and still receive the signal.
+Sound travels slowly, though. At the 1,500 m/s assumed here, each
+1.5 km adds a second of travel time.
+
+An optical transmitter can concentrate its power in a narrow beam
+and send data rapidly to a nearby receiver. Suspended particles
+scatter the light, and a passing wave can tilt the receiver away
+from the beam. Widening the beam makes pointing less critical but
+spreads the same power over a larger area.
+
+The two methods can also complement each other. A hybrid system
+can use sound to arrange a rendezvous and light to transfer data.
+The `Woods Hole hybrid modem demonstration
 <https://www.whoi.edu/press-room/news-release/nereus-optical-modem/>`_
 illustrates this idea at sea.
 
@@ -113,47 +122,74 @@ for reflected paths.
 Will enough signal reach the receiver?
 --------------------------------------
 
-A travel time of 16.7 ms leaves ample time within a minute, provided
-the receiver can decode the signal. As a sound wave travels, two
-processes reduce the power available at the receiver. **Spreading**
-distributes the energy over an expanding wavefront, so a receiver of
-fixed area intercepts a smaller share. **Absorption** converts some
-of the sound energy into heat.
+The travel time tells us when to expect the sound. To decide whether
+the receiver can detect it, we also need the power that reaches the
+receiver. Two processes reduce that power. **Spreading** distributes
+the energy over an expanding wavefront, so a receiver of fixed area
+intercepts a smaller share. **Absorption** converts some of the sound
+energy into heat.
 
-To see how a change of range can prevent reception altogether, consider
-a longer acoustic link, first at 1 km and then at 2 km. We will compare
-the predicted received power with the receiver's **sensitivity**, the
-minimum power at which this model will attempt reception.
+Measuring a loss
+~~~~~~~~~~~~~~~~
 
-Use **decibels** (dB) to compare powers. A tenfold drop in power
-costs 10 dB, so a hundredfold drop costs 20 dB. In general the loss
-is :math:`10\log_{10}(P_{\rm in}/P_{\rm out})`. Successive power
-ratios multiply, so their losses in decibels add. A level in **dBm**
-compares a power to 1 mW. For example, 0.1 mW is −10 dBm. Subtract
-a 20 dB loss and the remaining power is −30 dBm, or 0.001 mW.
+Suppose spreading leaves one tenth of the original power and absorption
+leaves one tenth of what remains. The receiver gets one hundredth of
+the original power. We can express the same calculation in **decibels**
+(dB) by defining the loss between two points as
 
-For an illustrative acoustic link, use the same simplified loss model
-as :doc:`Chapter 14 <acoustic-loss>`. Measure distances from a 1 m reference, choose
-spreading factor 1.5 and assume 12 kHz sound. At 1 km, spreading costs
-:math:`10(1.5)\log_{10}(1000/1) = 45` dB. The model's absorption
-coefficient is about 1.645 dB/km, adding 1.64 dB over the 999 m beyond
-the reference. Total loss is approximately **46.64 dB**.
+.. math::
 
-Suppose the receiver would measure −40 dBm at 1 m. Subtracting
-46.64 dB gives **−86.64 dBm** at 1 km. How much more loss could
-the link tolerate? Subtract the receiver's sensitivity from the
-predicted power to find the **power margin**.
+   A_{\mathrm{dB}} = 10\log_{10}\left(\frac{P_{\mathrm{in}}}{P_{\mathrm{out}}}\right).
 
-* At a sensitivity of −90 dBm the margin is −86.64 − (−90) = **3.36 dB**.
-  The signal can lose another 3.36 dB before it reaches the threshold.
-* At −80 dBm the margin is **−6.64 dB**. This receiver needs a stronger
-  signal than the link supplies even at 1 km.
+Each tenfold reduction costs 10 dB. Because the logarithm turns a
+product into a sum, we can add the two losses to obtain 20 dB.
 
-Doubling the range adds about 4.52 dB of spreading loss and 1.64 dB
-of absorption loss. Together they exceed even the first receiver's
-3.36 dB margin. At 2 km the predicted power is about −92.80 dBm,
-below both thresholds. A receiver waiting twice as long for the sound
-may therefore receive no packet at all.
+To describe a power level we need a reference. A level in **dBm** uses
+1 mW as its reference, so 1 mW corresponds to 0 dBm and 0.1 mW to
+−10 dBm. If we start at −10 dBm and lose 20 dB, we end at −30 dBm,
+or 0.001 mW. The minus sign tells us that the power is below 1 mW.
+
+How much loss can the link tolerate?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Apply the simplified acoustic model from :doc:`Chapter 14 <acoustic-loss>`
+to our 25 m path. Take the power at 1 m as the starting point. For
+this example, assume a spreading factor of 1.5 and a frequency of
+12 kHz, at which the model gives about 1.645 dB of absorption per
+kilometre.
+
+* **Spreading** depends on the ratio of the two distances. It costs
+  :math:`10\times 1.5\times\log_{10}(25/1)\approx 20.97` dB.
+* **Absorption** depends on the extra distance travelled. The 24 m
+  beyond the reference contribute :math:`1.645\times 0.024\approx 0.04` dB.
+
+The combined loss is **21.01 dB**. If the receiver would measure
+−40 dBm at 1 m, it should measure −40 − 21.01 = **−61.01 dBm** at
+25 m. Is that enough?
+
+In this model the receiver attempts reception only when the signal
+meets a minimum power requirement, its **sensitivity**. The difference
+between received power and sensitivity is the **power margin**. For a
+receiver with a sensitivity of −90 dBm the margin is
+−61.01 − (−90) = **28.99 dB**. That is how much additional loss the
+link can tolerate before it reaches the threshold.
+
+Now increase the slant range to 1 km. Spreading costs 45 dB and
+absorption over the 999 m beyond the reference costs about 1.64 dB.
+The received power falls to −40 − 46.64 = **−86.64 dBm**. Compare
+two receivers at that distance.
+
+* The original receiver still has a margin of −86.64 − (−90) =
+  **3.36 dB**. It will attempt reception.
+* A receiver with a sensitivity of −80 dBm has a margin of
+  −86.64 − (−80) = **−6.64 dB**. It needs a signal 10 dB stronger
+  than the original receiver requires, so it will miss this packet.
+
+What happens if we double the range from 1 km to 2 km?
+Spreading adds about 4.52 dB of loss and absorption adds another
+1.64 dB. The extra 6.16 dB exceeds the original receiver's remaining
+margin. At about −92.80 dBm the signal falls below both thresholds.
+Doubling the range has changed whether a packet can arrive at all.
 
 The reference power and spreading factor are illustrative assumptions.
 An acoustic source level expressed relative to a reference pressure
@@ -168,74 +204,99 @@ for the receiver's decision.
 What costs energy and time?
 ---------------------------
 
-A bit rate tells us how quickly the modem sends frame bits, not how
-quickly the application receives a reading. A preamble helps a receiver
-detect and synchronize with the transmission. Headers add bits to the
-application payload. Travel time, waiting and retries can add further
-delay.
+Return to the 25 m link. Even if the signal is strong enough, the
+buoy must receive the whole frame before it can forward the reading.
+The modem first sends a **preamble**, a known signal that helps the
+receiver detect the transmission and synchronize with it. It then
+sends the bits of the frame, including the headers that accompany
+the application data.
 
-In the :doc:`first acoustic experiment <ch-maritime>` a 100 ms preamble
-precedes every data frame. On the 25 m path the preamble alone lasts
-six times as long as sound takes to cross the water. For a fixed number
-of frame bits, a higher bit rate shortens the time spent sending those
-bits. The fixed preamble and the travel time stay the same.
+In the :doc:`first acoustic experiment <ch-maritime>` the preamble
+lasts 100 ms, six times as long as sound takes to cross the water.
+A higher bit rate shortens the time spent sending the frame bits.
+It leaves the fixed preamble and travel time unchanged.
 
-How much energy would the shorter burst save? For a device drawing
-constant power, multiply watts by seconds to obtain joules. Over a
-whole mission we must also include the time spent listening, receiving
-and retrying. If a vehicle moves to establish the link, propulsion
-may cost more than communication. For a fair comparison, specify which
-devices we count, how long we observe them and how many distinct
-readings reach the laboratory.
+A shorter transmission can also save battery energy. To calculate
+the saving, we need to know what the modem does with the time it
+gains. A modem that goes back to listening still draws power. Over
+a long interval between readings, listening can account for most
+of the energy drawn from the battery.
 
 Energy between readings
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Tutorial Step 3 gives us a controlled comparison. Set aside the 25 m
-diagonal for now. Place the sensor and buoy modems at a depth of 5 m,
-facing each other across 10 m of water. Each end has an acoustic modem
-and an optical modem. We will first calculate the energy drawn by the
-sensor's two modems over 18 s. Both stay powered even when only one
-transmits.
+To isolate the cost of listening and transmitting, we need a path
+on which both light and sound can deliver the same readings. For
+this comparison we will use Step 3 of the :doc:`maritime tutorial
+</tutorials/maritime/doc/index>`. You can run it independently of
+Steps 1 and 2, which we will use in the next chapter.
 
-The idle optical receiver draws 0.05 W and the idle acoustic receiver
-draws 0.10 W. If both spent all 18 s listening, they would consume
-(0.05 + 0.10) × 18 = **2.70 J**. During each acoustic transmission,
-10 W replaces the acoustic receiver's idle draw of 0.10 W. Since we
-already counted the idle power for every second, we add only the
-difference for the duration of each burst. Three 0.1768 s bursts give
+The two stations are now 10 m apart. Their modems face each other
+at a depth of 5 m, so the optical beam stays aligned. Each station
+keeps both modems powered throughout the 18 s experiment. First
+consider just the sensor battery.
+
+Start with the energy the sensor would draw if it sent nothing.
+Power in watts multiplied by time in seconds gives energy in joules.
+The optical receiver draws 0.05 W while idle and the acoustic receiver
+draws 0.10 W. Over 18 s, listening alone would cost
+:math:`(0.05 + 0.10)\times 18 = 2.70` J.
+
+Now send a single reading. In this experiment both modems send
+96 bytes, or 768 bits. The two transmissions differ in duration and
+in the power drawn from the battery.
+
+* **Sound.** At 10,000 bit/s the bits take 76.8 ms. With the 100 ms
+  preamble, the acoustic modem draws 10 W for 0.1768 s. Our listening
+  calculation already allowed 0.10 W for that interval, so the extra
+  energy is :math:`(10-0.10)\times 0.1768=1.75032` J.
+* **Light.** At 1,000,000 bit/s the same bits take 0.000768 s. The
+  optical model adds no separate preamble time. The modem draws
+  2.5 W in place of its idle 0.05 W, so the extra energy is
+  :math:`(2.5-0.05)\times 0.000768\approx 0.00188` J.
+
+Compare two ways of delivering three readings. If we send all three
+by sound, we pay the listening cost once and the acoustic increment
+three times. In a hybrid schedule we send the first two by light and
+the third by sound.
 
 .. math::
 
-   E = 2.70 + 3(10 - 0.10)(0.1768) = 7.95096\ \mathrm{J}.
+   \begin{aligned}
+   E_{\mathrm{sound}} &= 2.70 + 3(1.75032) = 7.95096\ \mathrm{J}, \\
+   E_{\mathrm{hybrid}} &\approx 2.70 + 2(0.00188) + 1.75032
+                         \approx 4.454\ \mathrm{J}.
+   \end{aligned}
 
-Now let the sensor send the first two readings by light and the last
-by sound. Each optical burst takes 0.000768 s at 2.5 W. Its extra
-energy above idle is (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. Predict
-the total by adding two of these increments and one acoustic increment
-to the same 2.70 J. Which cost now dominates?
-
-Of the **4.454 J** total, the idle baseline accounts for 2.70 J,
-more than the extra energy of the three transmissions combined.
+Would a more efficient optical transmitter make much difference?
+Even eliminating the extra cost of both optical bursts would save
+less than 0.004 J. The **2.70 J** we allowed for listening now
+accounts for more than half the total.
 
 .. _the-sensor-and-buoy-in-ardora:
 
 Try the choices in ARDORA
 -------------------------
 
-Start a fresh Bash shell at the ARDORA root with a :doc:`release
-build </install>`. Compare three runs of tutorial Step 3.
-In the hybrid run (``Step3``), the source can choose light from 0 to
-6 s. It ranks the available links using configured estimates of
-delivery probability and energy per attempt. It chooses light at 1
-and 4 s. At 7 s only sound is available. The control (``acoustic``)
-moves the optical window beyond the run. The third run (``matched``)
-keeps the hybrid schedule and changes one receiver power setting.
+The sensor chooses a link using estimates of delivery probability
+and energy per attempt. We can check the consequences of that choice
+by measuring the energy drawn from each battery. Compare three runs
+in which the sensor takes readings at 1, 4 and 7 s.
 
-The estimates guide the sensor's choice. To measure the consequences,
-read the simulated time-average power at each battery and multiply by
-18 s. Check the number of distinct readings delivered before comparing
-the energy totals.
+* In ``Step3``, light is available for the first six seconds. The
+  sensor chooses light for the first two readings and uses sound
+  for the third.
+* In ``acoustic``, the optical link becomes available only after the
+  run ends. The sensor sends all three readings by sound while the
+  optical modem continues to draw power.
+* In ``matched``, the sensor follows the original hybrid schedule.
+  We change how much power the optical receiver draws when it senses
+  a busy channel, setting it equal to the idle listening power.
+
+Start a fresh Bash shell at the ARDORA root with a :doc:`release
+build </install>`. The commands below count distinct readings at
+shore and multiply each battery's average power by 18 s to obtain
+the energy in joules.
 
 .. code-block:: bash
 
@@ -271,41 +332,54 @@ the energy totals.
      - 4.45408 J
      - 2.73551 J
 
-**How can the buoy use less than the 2.70 J idle baseline?** The
-baseline assumes both receivers stay idle. Inspect the optical
-receiver's state in ``receptionState:vector`` on ``buoy.wlan[0].radio``.
-Between bursts and after the last optical reception the model reports
-the receiver as busy. INET assigns that state a default power of 5 mW,
-whereas Step 3 assigns the idle state 50 mW. For nearly 17 s the
-receiver therefore draws 45 mW less than our baseline assumes.
-The expected difference is about 0.045 × 17 = **0.765 J**.
+The sensor totals agree with our calculation. The buoy presents a
+puzzle. Its two idle receivers draw the same power as the sensor's,
+so listening for 18 s would cost 2.70 J. **How did the buoy receive
+three readings on just 1.97 J?**
 
-The ``matched`` run tests this explanation by assigning the same power
-to both states. The buoy's energy rises by 2.73551 − 1.97058 =
-**0.76493 J**, almost exactly the predicted difference. The acoustic
-control has no optical bursts, so its optical receiver stays idle.
+Inspect ``receptionState:vector`` on the buoy's optical radio,
+``buoy.wlan[0].radio``. Between the two optical bursts and after the
+second one, the model reports the receiver as busy. INET assigns
+5 mW to this state by default, while the tutorial assigns 50 mW to
+idle listening. For nearly 17 s our calculation therefore counted
+45 mW more than the model drew.
 
-Which savings survive this change? At the buoy the advantage of the
-hybrid schedule falls from 0.8355 J to 0.0706 J. At the sensor it
-remains 3.497 J. The distinction matters if the battery that is hardest
-to replace is the one on the seabed. See :doc:`Step 3
-</tutorials/maritime/doc/index>` for why the time average includes
-more listening time than the last battery sample.
+If this explains the discrepancy, raising the busy power to 50 mW
+should increase the buoy's consumption by about 0.045 × 17 = **0.765 J**.
+The ``matched`` run gives 2.73551 − 1.97058 = **0.76493 J**. In the
+acoustic run the optical receiver stays idle, so the busy power
+setting has no effect.
+
+The distinction matters when deciding which battery to size. At
+the buoy, changing one power setting reduces the apparent saving
+from 0.8355 J to 0.0706 J. At the sensor the hybrid schedule saves
+3.497 J in either case. See :doc:`Step 3 </tutorials/maritime/doc/index>`
+for why the time average includes more listening time than the last
+battery sample.
 
 Check your choice
 -----------------
 
-* **Change the objective.** Divide each sensor energy by the number of
-  readings delivered to shore. The hybrid costs about 1.48 J per reading
-  and the control 2.65 J. Would you make the same choice if a vehicle had to spend
-  an extra 5 J manoeuvring into alignment? The two underwater nodes
-  together saved about 4.33 J with the original settings and 3.57 J with
-  equal busy and idle power. Neither saving covers that extra cost.
-* **Change the path.** Return to the original 25 m diagonal. Can you
-  promise the same savings? The 10 m comparison established delivery
-  with aligned modems in one set of water conditions. Check the receiver
-  angle and the power after attenuation at 25 m before using those
-  numbers for the observatory.
+1. Divide the sensor energy in each run by the number of distinct
+   readings received at shore. Which schedule would you choose to
+   extend the life of the sensor battery?
+2. Suppose a vehicle must spend an additional 5 J manoeuvring into
+   alignment for the two optical bursts. Count the energy of the
+   vehicle, sensor and buoy together. Does the same choice still
+   save energy over those 18 s?
+3. Return to the original 25 m diagonal. What would you need to check
+   before recommending the hybrid schedule there?
+
+**Check your reasoning.** The hybrid schedule costs the sensor about
+1.48 J per delivered reading, compared with 2.65 J for sound alone.
+Adding the buoy's saving to the sensor's gives about 4.33 J over the
+run, or 3.57 J with equal busy and idle power. Neither covers 5 J of
+extra propulsion.
+
+The 10 m experiment kept both modems aligned in one set of water
+conditions. Before relying on light at 25 m, check how much of the
+beam reaches the receiver as the buoy moves and whether that power
+is sufficient after attenuation in the water.
 
 For the original site, sound remains a candidate. We know that the
 leading edge of a pulse can cross the 25 m path in 16.7 ms. To check

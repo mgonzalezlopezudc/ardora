@@ -260,6 +260,12 @@ tutorial or showcase. Sphinx reads the manual once, then reuses unchanged
 pages. The preview links to the NED and C++ references in `out/docs` and
 leaves the publication tree untouched.
 
+When only the manual’s existing stylesheets or JavaScript files change in
+`doc/_static`, run `make preview-theme` and refresh the browser with its cache
+disabled. This updates the preview assets without reading the chapters or
+rewriting HTML. Use `make preview-manual` for changes to page content, HTML
+templates or the list of assets.
+
 Run `make docs` again after changing the API or before publishing. For a
 fresh preview after removing pages or changing theme templates, delete
 `out/preview` and rerun `make preview-manual`.

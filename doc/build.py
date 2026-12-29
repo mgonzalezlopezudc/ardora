@@ -110,6 +110,25 @@ def build_manual(source, check=False, output=OUT):
                     "-d", source.parent / "doctrees", source, output], check=True)
 
 
+def preview_theme():
+    """Refresh only the manual assets already referenced by preview pages."""
+    from jinja2 import StrictUndefined
+    from jinja2.sandbox import SandboxedEnvironment
+
+    html = ROOT / "out/preview/html"
+    if not (html / "index.html").is_file():
+        raise SystemExit("Run make preview-manual first.")
+    source = ROOT / "doc/_static"
+    target = html / "_static"
+    # This template uses only local variables. Fail if it starts relying on
+    # Sphinx context instead of silently substituting empty strings.
+    template = (source / "ardora-book.css.jinja").read_text()
+    css = SandboxedEnvironment(undefined=StrictUndefined).from_string(template).render()
+    write_if_changed(target / "ardora-book.css", css)
+    for name in ("ardora.css", "instruments.css", "ardora-ui.js", "instruments.js"):
+        shutil.copyfile(source / name, target / name)
+
+
 def preview_manual():
     work = ROOT / "out/preview"
     html = work / "html"
@@ -135,6 +154,9 @@ def preview_manual():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--theme"]:
+        preview_theme()
+        sys.exit(0)
     if sys.argv[1:] == ["--preview"]:
         preview_manual()
         sys.exit(0)

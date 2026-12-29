@@ -1,0 +1,9 @@
+scenario,receiver,messages,overlaps,below_3dB,below_6dB,below_9dB
+single,1,864,69,0,0,0
+single,2,864,87,1,39,68
+simultaneous,1,864,69,0,0,69
+simultaneous,2,864,87,39,68,87
+split,1,864,69,0,0,0
+split,2,864,87,1,39,68
+staggered,1,864,162,0,0,0
+staggered,2,864,153,2,68,119

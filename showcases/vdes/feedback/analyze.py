@@ -26,14 +26,14 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def read(path):
+def read(path, count=576):
     trials = defaultdict(lambda: defaultdict(list))
     with open(path) as source:
         for line in source:
             if line.startswith("Feedback "):
                 _, number, event, *values = line.split()
                 trials[int(number)][event].append(tuple(values))
-    require(set(trials) == set(range(576)), "Incomplete holdout")
+    require(set(trials) == set(range(count)), "Incomplete holdout")
     return trials
 
 
@@ -66,7 +66,7 @@ def decision_oracle(history, monitors, policy, now):
     return "forecastClear"
 
 
-def check_feedback(n, trial, monitors, impaired, policy):
+def check_feedback(n, trial, radios, impaired, policy):
     reports = trial["report"]
     observations = {}
     finished = set()
@@ -74,7 +74,7 @@ def check_feedback(n, trial, monitors, impaired, policy):
     for t, radio, event, sample, watts, decoded in reports:
         t, radio, sample, watts = float(t), int(radio), float(sample), float(watts)
         key = (radio, sample)
-        require(0 <= radio < monitors and policy in POLICIES[2:], f"{n}: unexpected monitor")
+        require(radio in radios and policy in POLICIES[2:], f"{n}: unexpected monitor")
         if event == "observed":
             require(t == sample and key not in observations, f"{n}: repeated observation")
             observations[key] = (watts, decoded)
@@ -95,18 +95,18 @@ def check_feedback(n, trial, monitors, impaired, policy):
         history[radio].append((t, sample, watts, decoded))
     require(set(observations) == finished, f"{n}: missing report disposition")
     if policy in POLICIES[2:]:
-        expected = {(int(k), float(end)): float(power) for _, k, _, _, end, _, power in trial["tx"] if int(k) < monitors}
+        expected = {(int(k), float(end)): float(power) for _, k, _, _, end, _, power in trial["tx"] if int(k) in radios}
         require({key: pair[0] for key, pair in observations.items()} == expected, f"{n}: observation coverage or power")
         delivered = {(int(k), float(receipt)) for _, k, _, receipt in trial["rx"]}
         require(all(decoded == str(int(key in delivered)) for key, (_, decoded) in observations.items()),
                 f"{n}: decode differs from application receipt")
     for t, request, stage, reason, share, age, confidence in trial["decision"]:
         t = float(t)
-        latest = [max((s for arrival, s, _, _ in history[k] if arrival <= t), default=None) for k in range(monitors)]
+        latest = [max((s for arrival, s, _, _ in history[k] if arrival <= t), default=None) for k in radios]
         oldest = -1 if None in latest else t - min(latest)
         score = 0 if oldest < 0 else max(0, 1 - oldest / 60)
         require(abs(oldest - float(age)) < 2e-12 and abs(score - float(confidence)) < 1e-6, f"{n}: feedback age")
-        expected_reason = decision_oracle(history, monitors, policy, t)
+        expected_reason = decision_oracle([history[k] for k in radios], len(radios), policy, t)
         expected_share = reason in ("fixed", "strong", "forecastClear")
         require(reason == expected_reason and share == str(int(expected_share)),
                 f"{n}: {stage} at {t} expected {expected_reason}, got {reason}/{share}")
@@ -115,10 +115,12 @@ def check_feedback(n, trial, monitors, impaired, policy):
     return Counter(row[2] for row in reports)
 
 
-def evaluate(n, trial, control):
+def evaluate(n, trial, control, *, satellite_watts=3.125, second_only=False):
     policy = POLICIES[n % 4]
     seed, profile, link = 811 + n // 48, n // 16 % 3, n // 4 % 4
     monitors, impaired = 2 - link // 2, link % 2
+    require(not second_only or monitors == 1, f"{n}: expected a single reporting link")
+    radios = (1,) if second_only else tuple(range(monitors))
     require(trial["start"] == [("0", str(seed), policy, str(monitors), "0.2" if impaired else "0")],
             f"{n}: wrong configuration")
     require(trial["tx"] == control["tx"] and len(trial["tx"]) == 48, f"{n}: unmatched workload")
@@ -132,7 +134,7 @@ def evaluate(n, trial, control):
         distance = hypot(975000, y, 740000 - 300 * t)
         frequency, duration = {25: (161912500, 10046 / 4200), 28: (161837500, 86112 / 36000)}[mode]
         dipole_gain = 1.5 * (1 - (975000 / distance) ** 2)
-        expected = 3.125 * dipole_gain * (299792458 / (4 * pi * frequency * distance)) ** 2
+        expected = satellite_watts * dipole_gain * (299792458 / (4 * pi * frequency * distance)) ** 2
         require(abs(z - (740000 - 300 * t)) < 1 and abs(start - t - distance / 299792458) < 2e-12
                 and isclose(interference, expected, rel_tol=1e-5) and abs(stop - start - duration) < 2e-12,
                 f"{n}: satellite path")
@@ -181,9 +183,9 @@ def evaluate(n, trial, control):
             delays.append(arrival - submitted)
         else:
             delays.append(60)
-    counts = check_feedback(n, trial, monitors, impaired, policy)
+    counts = check_feedback(n, trial, radios, impaired, policy)
     return dict(seed=seed, profile=profile, link=LINKS[link], policy=policy, missing=len(missing),
-                unmonitored=sum(k >= monitors for k, _ in missing), overlaps=len(overlaps), delay_s=fmean(delays),
+                unmonitored=sum(k not in radios for k, _ in missing), overlaps=len(overlaps), delay_s=fmean(delays),
                 interrupted=len(trial["interrupt"]), expired=len(trial["expired"]),
                 shared=sum(r[1] == 0 and r[2] == 28 for r in bursts),
                 lost=counts["lost"], reordered=counts["reordered"], observed=counts["observed"])

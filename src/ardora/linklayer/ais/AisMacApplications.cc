@@ -49,6 +49,8 @@ void AisMac::handleApplicationRequest(AisServiceRequest *request)
             applicationSocket.reset();
             indicate(socketId, operation, AIS_SUCCESS);
         }
+        else if (par("silent").boolValue())
+            indicate(socketId, operation, AIS_NOT_READY, request->getRequestId());
         else if (operation == AIS_BROADCAST || operation == AIS_BROADCAST_SAFETY || operation == AIS_BROADCAST_ATON)
             submitBroadcast(*request);
         else if (operation == AIS_ADDRESSED_BINARY || operation == AIS_ADDRESSED_SAFETY)
@@ -260,7 +262,8 @@ void AisMac::transmitService()
                 emit(carrierBusySignal, intval_t(job.channel));
         }
         if (free && (job.payload->getMessageId() == 3 || job.payload->getMessageId() == 4 ||
-            job.payload->getMessageId() == 5 || job.payload->getMessageId() == 18 || job.payload->getMessageId() == 24)) {
+            job.payload->getMessageId() == 5 || job.payload->getMessageId() == 11 ||
+            job.payload->getMessageId() == 18 || job.payload->getMessageId() == 24)) {
             const auto part = dynamicPtrCast<const AisStaticDataReportB>(job.payload) ? 1 : 0;
             const auto id = job.payload->getMessageId();
             job.payload = reporting->makeReport(id, part, uint32_t(synchronization << 17), id == 3 || isCarrierSense(),
@@ -297,9 +300,14 @@ void AisMac::transmitService()
 
 void AisMac::handleServiceMessage(const Ptr<const AisMessage>& message, int channel, int64_t receiveSlot)
 {
-    if (simTime() < readyTime)
+    if (simTime() < readyTime || par("silent").boolValue())
         return;
     const auto own = reporting->getMmsi();
+    if (const auto inquiry = dynamicPtrCast<const AisUtcInquiry>(message)) {
+        if (inquiry->getDestination() == own && (profile == CLASS_A || profile == CLASS_B_SO))
+            queueService(reporting->makeReport(11, 0, 0, false, false, assigned, lowPower, profile == CLASS_A), channel);
+        return;
+    }
     if (const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message)) {
         if (addressed->getDestination() != own || (isCarrierSense() && message->getMessageId() == 6))
             return;

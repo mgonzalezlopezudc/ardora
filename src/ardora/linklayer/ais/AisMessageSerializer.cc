@@ -10,6 +10,8 @@ namespace inet::ais {
 const Protocol aisProtocol("ais", "Automatic Identification System");
 
 Register_Serializer(AisClassAPositionReport, AisMessageSerializer);
+Register_Serializer(AisUtcInquiry, AisMessageSerializer);
+Register_Serializer(AisUtcResponse, AisMessageSerializer);
 Register_Serializer(AisBaseStationReport, AisMessageSerializer);
 Register_Serializer(AisStaticVoyageReport, AisMessageSerializer);
 Register_Serializer(AisRelayPayload, AisMessageSerializer);
@@ -389,7 +391,21 @@ void readBody(MemoryInputStream& stream, AisClassAPositionReport& message)
     message.setCommunicationState(stream.readNBitsToUint64Be(19));
 }
 
-void writeBody(MemoryOutputStream& stream, const AisBaseStationReport& message)
+void writeBody(MemoryOutputStream& stream, const AisUtcInquiry& message)
+{
+    stream.writeBitRepeatedly(false, 2);
+    writeUnsigned(stream, message.getDestination(), 30);
+    stream.writeBitRepeatedly(false, 2);
+}
+
+void readBody(MemoryInputStream& stream, AisUtcInquiry& message)
+{
+    stream.readNBitsToUint64Be(2);
+    message.setDestination(stream.readNBitsToUint64Be(30));
+    stream.readNBitsToUint64Be(2);
+}
+
+void writeBody(MemoryOutputStream& stream, const AisUtcReport& message)
 {
     writeUnsigned(stream, message.getUtcYear(), 14);
     writeUnsigned(stream, message.getUtcMonth(), 4);
@@ -407,7 +423,7 @@ void writeBody(MemoryOutputStream& stream, const AisBaseStationReport& message)
     writeUnsigned(stream, message.getCommunicationState(), 19);
 }
 
-void readBody(MemoryInputStream& stream, AisBaseStationReport& message)
+void readBody(MemoryInputStream& stream, AisUtcReport& message)
 {
     message.setUtcYear(stream.readNBitsToUint64Be(14));
     message.setUtcMonth(stream.readNBitsToUint64Be(4));
@@ -722,7 +738,9 @@ void AisMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
             stream.writeBit(typed->getBody(i));
         return;
     }
-    if (writeMessage<AisBaseStationReport>(stream, message, 4, 168) ||
+    if (writeMessage<AisUtcInquiry>(stream, message, 10, 72) ||
+        writeMessage<AisUtcResponse>(stream, message, 11, 168) ||
+        writeMessage<AisBaseStationReport>(stream, message, 4, 168) ||
         writeMessage<AisStaticVoyageReport>(stream, message, 5, 424) ||
         writeMessage<AisBinaryAddressed>(stream, message, 6) ||
         writeMessage<AisSafetyBroadcast>(stream, message, 14) ||
@@ -745,6 +763,10 @@ const Ptr<Chunk> AisMessageSerializer::deserializeFields(MemoryInputStream& stre
 {
     if (typeInfo == typeid(AisClassAPositionReport))
         return readMessage<AisClassAPositionReport>(stream, 1, 168);
+    if (typeInfo == typeid(AisUtcInquiry))
+        return readMessage<AisUtcInquiry>(stream, 10, 72);
+    if (typeInfo == typeid(AisUtcResponse))
+        return readMessage<AisUtcResponse>(stream, 11, 168);
     if (typeInfo == typeid(AisBaseStationReport))
         return readMessage<AisBaseStationReport>(stream, 4, 168);
     if (typeInfo == typeid(AisStaticVoyageReport))
@@ -794,6 +816,8 @@ Ptr<const AisMessage> decodeAisPayload(const Packet& packet)
             case 2:
             case 3:
             case 1: return packet.peekAtFront<AisClassAPositionReport>();
+            case 10: return packet.peekAtFront<AisUtcInquiry>();
+            case 11: return packet.peekAtFront<AisUtcResponse>();
             case 4: return packet.peekAtFront<AisBaseStationReport>();
             case 5: return packet.peekAtFront<AisStaticVoyageReport>();
             case 6: return packet.peekAtFront<AisBinaryAddressed>();

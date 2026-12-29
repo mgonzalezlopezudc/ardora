@@ -101,7 +101,8 @@ void AisMac::loadCommands()
         }
         Packet packet("AIS shore command", makeShared<BytesChunk>(bytes));
         auto payload = decodeAisPayload(packet);
-        if (!payload || (payload->getMessageId() != 15 && payload->getMessageId() != 16 && payload->getMessageId() != 22 && payload->getMessageId() != 23) ||
+        if (!payload || (payload->getMessageId() != 10 && payload->getMessageId() != 15 && payload->getMessageId() != 16 &&
+                         payload->getMessageId() != 22 && payload->getMessageId() != 23) ||
             payload->getMmsi() != reporting->getMmsi())
             throw cRuntimeError("Invalid AIS shore command type or sender MMSI");
         if (due >= simTime())

@@ -10,6 +10,8 @@
 | M13716-SYNC | A2-3.1.1 and A2-3.1.3 | Eligible sources determine slot phase, frame alignment and the transmitted synchronization state. |
 | M13716-ACCESS | A2-3.3.1–7 and A2-4.4.1 | Allocations apply to the transmission channel. Increment and timeout fields describe later slots, and intentional reuse respects the eligibility rules. |
 | M13716-PRIORITY | A2-3.3.4.2.1, Table 14, A2-4.2.3 and Annex 7 Table 44 | Serve waiting broadcasts by priority, retaining submission order for ties. Message 21 has priority 1, Message 14 priority 2 and Message 8 priority 4. Lower numbers take precedence. |
+| M13716-SILENT | A2-3.3.2.4 | A silent station continues to receive VHF data link messages while suppressing all transmissions. |
+| M13716-UTC | A7-3.2, A7-3.8, A7-3.9, Tables 42, 49 and 58 | Request UTC and date with a 72-bit Message 10 addressed to the intended station. A responding mobile sends a 168-bit Message 11 with time and position only in response to that inquiry and on its channel. Class B CS does not send Message 11. |
 | M13716-RATE | Annex 1 Tables 1–2 and A2-4.3.1 | Reporting intervals depend on station class, motion, navigation status and, for Class B SO, congestion. |
 | M13716-STATIC | A1-4 and A7-3.22 | Class A static and voyage data use Message 5. Class B static data use a pair of Message 24 parts. |
 | M13716-CS | A6-4.3.1–3 | Class B CS tests available periods for energy using a rolling per-channel baseline and transmits at the 20-bit offset when a candidate is free. |

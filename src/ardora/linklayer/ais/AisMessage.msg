@@ -57,10 +57,16 @@ class AisClassAPositionReport extends AisMessage
     uint32_t communicationState = 0;
 }
 
-class AisBaseStationReport extends AisMessage
+class AisUtcInquiry extends AisMessage
+{
+    chunkLength = b(72);
+    messageId = 10;
+    uint32_t destination = 0;
+}
+
+class AisUtcReport extends AisMessage
 {
     chunkLength = b(168);
-    messageId = 4;
     uint32_t utcYear = 0;
     uint32_t utcMonth = 0;
     uint32_t utcDay = 0;
@@ -74,6 +80,16 @@ class AisBaseStationReport extends AisMessage
     bool satelliteTransmissionControl = false;
     bool raim = false;
     uint32_t communicationState = 0;
+}
+
+class AisBaseStationReport extends AisUtcReport
+{
+    messageId = 4;
+}
+
+class AisUtcResponse extends AisUtcReport
+{
+    messageId = 11;
 }
 
 class AisStaticVoyageReport extends AisMessage

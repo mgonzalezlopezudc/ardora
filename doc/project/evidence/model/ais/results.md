@@ -2,6 +2,55 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [AIS plan](../../../../../plan/done/ais.md), [Coverage](coverage.md)
 
+## Silent mode and UTC inquiries
+
+All 26 cases across the three new fixtures passed in release and debug
+with OMNeT++ 6.5.0 and INET 4.8.0. The existing broadcast priority,
+addressed service, interrogation, payload encoding and VHF framing
+fixtures also passed in both builds.
+
+```sh
+for mode in release debug; do
+    MODE="$mode" tests/run-test --jobs 3 tests/protocol/ais/M13716AisUtc*.test \
+        tests/protocol/ais/M13716AisSilentSocket.test
+done
+```
+
+The [radio test](../../../../../tests/protocol/ais/M13716AisUtcService.test)
+sends a Message 10 from shore to a vessel 1.2 km away. The shore station
+uses the same command interface as for Message 15, with the logical
+payload set to `28004b59103a2ca3a4`. Its source is 1234500 and its
+destination is 244001001. Changing the last octet to `a8` addresses
+244001002 instead. The [payload test](../../../../../tests/protocol/ais/M13716AisUtcPayload.test)
+compares both message types with independently packed octets and rejects
+payloads one octet shorter or longer than the prescribed length.
+
+The 24 cases cross two channels, three vessel profiles and four
+conditions. Each run uses seed 0 and lasts 225 simulated seconds.
+
+| Vessel condition | Observed result on each channel |
+| --- | --- |
+| Addressed and active | Class A and Class B SO each returned one Message 11 on the inquiry channel. Shore decoded the vessel position and the UTC date and time at transmission. Class B CS sent no reply. |
+| Different destination | All three received the inquiry and none replied. |
+| Silent from 80 to 150 s | Each vessel transmitted before and after the interval. Each received the inquiry during silence and sent nothing during that interval. |
+| Silent at startup until 150 s | Each vessel received the inquiry before starting its own transmissions. Neither silence case produced a deferred Message 11. |
+
+Set `mac.silent` to suppress new transmissions. A burst already on air
+finishes. Listening and clock tracking continue, while pending service
+jobs and local transmission plans are discarded. The
+[socket test](../../../../../tests/protocol/ais/M13716AisSilentSocket.test)
+checks a Class A broadcast and an addressed safety request pending when
+silence begins. Both complete with `AIS_INTERRUPTED`. Fresh submissions
+during silence return `AIS_NOT_READY`. When silence ends at 140 s the
+model starts a new 60 s entry interval. The bound socket receives
+`AIS_NOT_READY` for an immediate broadcast and succeeds at 202 s.
+These completion codes and the re-entry interval are local model choices.
+
+The inquiry originates from a configured shore command. The experiment
+covers mobile responses with direct UTC and leaves the limited base
+station exception, mobile initiation, repeated inquiries and operation
+without a UTC source outside its scope.
+
 ## Broadcast priority
 
 The [original probe](../../../audit/direct-requirements/BroadcastOrder.test)

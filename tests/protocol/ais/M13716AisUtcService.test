@@ -1,0 +1,132 @@
+%description:
+M.1371-6 A2-3.3.2.4 and A7-3.2, 3.8 and 3.9. Send a literal UTC
+inquiry from shore and check the response at both ends of the radio link.
+Exercise the destination, channel, station profile and silent mode.
+
+%extraargs: -r 0..23
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        if (par("scenario").intValue() >= 2) {
+            if (par("scenario").intValue() == 2)
+                scheduleAt(SimTime(80), new cMessage("silence", 1));
+            scheduleAt(SimTime(150), new cMessage("resume", 0));
+        }
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        getParentModule()->getSubmodule("ship")->getSubmodule("mac")->par("silent").setBoolValue(event->getKind() == 1);
+        delete event;
+    }
+
+    void verify() const override
+    {
+        const int scenario = par("scenario");
+        const auto polls = select("ship", false, 10, 10);
+        AIS_CHECK(polls.size() == 1);
+        const auto& poll = polls.front();
+        const auto inquiry = dynamicPtrCast<const AisUtcInquiry>(poll.report);
+        AIS_CHECK(inquiry && inquiry->getChunkLength() == b(72));
+        AIS_CHECK(inquiry->getMmsi() == 1234500 && inquiry->getRepeatIndicator() == 0);
+        AIS_CHECK(inquiry->getDestination() == (scenario == 1 ? 244001002 : 244001001));
+        AIS_CHECK(poll.frequency == par("frequency").intValue());
+        AIS_CHECK(poll.frameStart > SimTime(80) && poll.frameStart < SimTime(150));
+        if (scenario >= 2) {
+            bool before = false, after = false;
+            for (const auto& event : select("ship", true, 1, 27)) {
+                if (event.frameStart < SimTime(80))
+                    before = true;
+                else {
+                    AIS_CHECK(event.frameStart >= SimTime(150));
+                    after = true;
+                }
+            }
+            AIS_CHECK(before == (scenario == 2) && after);
+            AIS_CHECK(!select("ship", false, 4, 4).empty());
+        }
+        const bool expected = scenario == 0 && !par("carrierSense").boolValue();
+        const auto sent = select("ship", true, 11, 11);
+        const auto received = select("shore", false, 11, 11);
+        AIS_CHECK(sent.size() == (expected ? 1 : 0) && received.size() == sent.size());
+        if (expected) {
+            AIS_CHECK(sent.front().frameStart > poll.frameEnd && sent.front().frameStart < SimTime(150));
+            AIS_CHECK(sent.front().frequency == poll.frequency && received.front().frequency == poll.frequency);
+            const auto response = dynamicPtrCast<const AisUtcResponse>(received.front().report);
+            AIS_CHECK(response && response->getMmsi() == 244001001 && response->getChunkLength() == b(168));
+            const int seconds = int(sent.front().frameStart.dbl());
+            AIS_CHECK(response->getUtcYear() == 1970 && response->getUtcMonth() == 1 && response->getUtcDay() == 1);
+            AIS_CHECK(response->getUtcHour() == 0 && response->getUtcMinute() == seconds / 60);
+            AIS_CHECK(response->getUtcSecond() == seconds % 60);
+            AIS_CHECK(std::abs(response->getLongitude() - 2700000) < 100);
+            AIS_CHECK(std::abs(response->getLatitude() - 31200000) < 10000);
+        }
+    }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "UTC service probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int scenario;
+        bool carrierSense;
+        int frequency;
+}
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001;  }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 225s
+seed-set = 0
+cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+*.observer.scenario = ${index=0..3 ! payload}
+*.observer.frequency = ${frequency=161975000,162025000 ! channel}
+*.observer.carrierSense = ${cs=false,false,true ! profile}
+*.ship.profile = ${profile="classA","classBSo","classBCs"}
+*.ship.mac.silent = ${index} == 3
+*.shore.mac.shoreCommands = xml("<commands><command time='101s' channel='${channel=A,B}' payload='${payload=28004b59103a2ca3a4,28004b59103a2ca3a8,28004b59103a2ca3a4,28004b59103a2ca3a4}'/></commands>")
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 24, successful 24

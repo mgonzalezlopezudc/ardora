@@ -241,8 +241,41 @@ void AisMac::stop()
     courseSamples.clear();
 }
 
+void AisMac::handleParameterChange(const char *name)
+{
+    if (!initialized() || !isUp() || !name || strcmp(name, "silent") || profile == SCRIPTED)
+        return;
+    if (par("silent").boolValue()) {
+        // Keep listening, including synchronization and the end of any burst already on air.
+        cancelEvent(scheduler);
+        cancelEvent(serviceTimer);
+        for (const auto& job : serviceTransmissions)
+            if (job.requestId && applicationSocket)
+                indicate(*applicationSocket, job.operation, AIS_INTERRUPTED, *job.requestId);
+        serviceTransmissions.clear();
+        while (!applicationRequests.empty())
+            finishBroadcast(AIS_INTERRUPTED);
+        broadcastReservation.reset();
+        ratdma.clear();
+        clearPositionMigration();
+        announcedSlots = {-1, -1};
+        for (auto& allocations : ownSlots)
+            allocations.clear();
+        for (auto& allocations : retiringSlots)
+            allocations.clear();
+    }
+    else if (!scheduler->isScheduled()) {
+        nominalPosition = std::max(readyTime, simTime());
+        entryUntil = nominalPosition + SimTime(60);
+        sentFirstPosition = false;
+        schedulePlan(nominalPosition);
+    }
+}
+
 void AisMac::schedulePlan(simtime_t time)
 {
+    if (par("silent").boolValue())
+        return;
     if (applicationAccess)
         finishBroadcast(AIS_INTERRUPTED);
     ratdma.clear();
@@ -253,6 +286,8 @@ void AisMac::schedulePlan(simtime_t time)
 bool AisMac::tryTransmit(const Ptr<const AisMessage>& payload, int channel, int span, bool exactRfEnd,
     const CommunicationUpdate *update)
 {
+    if (par("silent").boolValue())
+        return false;
     auto frame = encodeAisFrame(payload);
     const auto slot = slotAt(simTime());
     const bool switchingConflict = !isCarrierSense() && profile != SCRIPTED &&
@@ -444,7 +479,7 @@ void AisMac::receiveFrame(Packet *packet)
     report->addTag<SignalTimeInd>()->setStartTime(timing->getStartTime());
     report->getTagForUpdate<SignalTimeInd>()->setEndTime(timing->getEndTime());
     const auto id = message->getMessageId();
-    const bool serviceMessage = id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21;
+    const bool serviceMessage = id == 6 || id == 7 || id == 8 || id == 10 || id == 11 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21;
     if (serviceMessage && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
         // Messages 8, 14 and 21 have no allocation field. Count only the span needed by this received burst.
@@ -502,6 +537,11 @@ void AisMac::observe(const Ptr<const AisMessage>& message, int channel, simtime_
         peer.latitude = report->getLatitude();
         state = report->getCommunicationState();
         itdma = report->getMessageId() == 3;
+    }
+    else if (const auto report = dynamicPtrCast<const AisUtcResponse>(message)) {
+        peer.longitude = report->getLongitude();
+        peer.latitude = report->getLatitude();
+        state = report->getCommunicationState();
     }
     else if (const auto report = dynamicPtrCast<const AisBaseStationReport>(message)) {
         peer.longitude = report->getLongitude();

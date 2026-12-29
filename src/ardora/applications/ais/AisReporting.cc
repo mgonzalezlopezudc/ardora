@@ -126,8 +126,12 @@ Ptr<AisMessage> AisReporting::makeReport(int messageId, int part, uint32_t commu
         report->setLowPower(lowPower);
         message = report;
     }
-    else if (messageId == 4) {
-        auto report = makeShared<AisBaseStationReport>();
+    else if (messageId == 4 || messageId == 11) {
+        Ptr<AisUtcReport> report;
+        if (messageId == 4)
+            report = makeShared<AisBaseStationReport>();
+        else
+            report = makeShared<AisUtcResponse>();
         const auto motion = getMotion();
         report->setLongitude(motion.longitude);
         report->setLatitude(motion.latitude);

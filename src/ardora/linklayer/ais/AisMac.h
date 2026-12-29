@@ -416,6 +416,7 @@ class INET_API AisMac : public OperationalBase, public cListener
   protected:
     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
     virtual void initialize(int stage) override;
+    virtual void handleParameterChange(const char *name) override;
     virtual void handleMessageWhenUp(cMessage *message) override;
     virtual bool isInitializeStage(int stage) const override { return stage == INITSTAGE_LAST; }
     virtual bool isModuleStartStage(int stage) const override;

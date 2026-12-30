@@ -13,6 +13,10 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 sys.path.insert(0,str(ROOT/'showcases/observatoryvi'))
 from check import parse
 
@@ -21,7 +25,8 @@ def sha(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('output',type=Path);p.add_argument('--jobs',type=int,default=2)
+    p.add_argument('output',type=Path)
+    add_jobs(p)
     args=p.parse_args(); out=args.output.resolve(); out.mkdir(parents=True,exist_ok=False)
     build=out/'build'
     subprocess.run([sys.executable,HERE/'instrument.py',build],check=True)

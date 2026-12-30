@@ -19,10 +19,13 @@ class NativeSelectionTest(unittest.TestCase):
     def command(self, *args):
         return subprocess.run(args, cwd=self.root, text=True, capture_output=True, check=True).stdout.strip()
 
-    def commit(self, file):
+    def commit(self, file, *, remove=False):
         path = self.root / file
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
+        if remove:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
         self.command("git", "add", "-A")
         self.command("git", "-c", "user.name=Test", "-c", "user.email=t@example.org",
                      "-c", "commit.gpgsign=false", "commit", "-qm", file)
@@ -56,6 +59,50 @@ class NativeSelectionTest(unittest.TestCase):
             self.commit(file)
             self.assertEqual(self.command(SELECT, before), "focused", file)
 
+    def test_maritime_guides_alone_or_with_the_manual(self):
+        before = self.commit("doc/src/users-guide/a.rst")
+        for guide in ("README", "ais-cadence", "performance", "research"):
+            head = self.commit(f"tests/maritime/{guide}.md")
+            self.assertEqual(self.command(SELECT, before), "manual", guide)
+            self.assertEqual(self.command(SELECT, self.base), "manual")
+            before = head
+        path = self.root / "tests/maritime/performance.md"
+        path.write_text("Updated timings")
+        self.commit("tests/maritime/performance.md")
+        self.assertEqual(self.command(SELECT, before), "manual")
+        self.commit("tests/maritime/performance.md", remove=True)
+        self.assertEqual(self.command(SELECT, "HEAD^"), "manual")
+
+    def test_maritime_guide_exceptions_are_exact(self):
+        for file in ("tests/maritime/new.md", "tests/maritime/data/research.md",
+                     "tests/maritime/performance.md/notes.md", "showcases/acousticfama/README.md"):
+            self.commit(file)
+            self.assertEqual(self.command(SELECT, "HEAD^"), "focused", file)
+        self.commit("tests/maritime/performance.md/input.py")
+        self.assertEqual(self.command(SELECT, "HEAD^"), "full")
+
+    def test_maritime_guide_must_be_a_regular_nonexecutable_file(self):
+        file = "tests/maritime/research.md"
+        path = self.root / file
+        before = self.commit(file)
+        self.command("git", "config", "core.filemode", "true")
+        path.chmod(0o755)
+        self.commit(file)
+        self.assertEqual(self.command(SELECT, before), "focused")
+        path.unlink()
+        path.symlink_to("../../README.md")
+        self.commit(file)
+        self.assertEqual(self.command(SELECT, before), "focused")
+        path.unlink()
+        self.commit(file)
+        self.assertEqual(self.command(SELECT, "HEAD^"), "focused")
+
+    def test_maritime_guide_cannot_hide_a_simulation_change(self):
+        self.commit("tests/maritime/ocean.py")
+        self.commit("tests/maritime/performance.md")
+        self.assertEqual(self.command(SELECT, self.base), "full")
+        self.assertEqual(self.command(SELECT, "HEAD^"), "manual")
+
     def test_shared_files_and_whole_push(self):
         for file in ("src/radio.cc", "tests/protocol/ais/fixture/Peer.ned", "tests/unit/Example.test",
                      "tests/run-test", "tests/maritime/mutations.py", "showcases/site/input.csv", "bin/ardora",
@@ -68,7 +115,7 @@ class NativeSelectionTest(unittest.TestCase):
         self.assertEqual(self.command(SELECT, "HEAD^"), "focused")
 
     def test_removal_even_if_renamed_to_documentation(self):
-        for file in ("doc/src/old.md", "doc/conf.py", "doc/index.rst"):
+        for file in ("doc/src/old.md", "doc/conf.py", "doc/index.rst", "tests/maritime/performance.md"):
             before = self.commit("tests/unit/Old.test")
             (self.root / "tests/unit/Old.test").unlink()
             self.commit(file)

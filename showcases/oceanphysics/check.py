@@ -2,6 +2,7 @@
 """Run measured and synthetic-control multipath/PER scenarios and verify their mean SNIR."""
 import argparse
 import cmath
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import json
@@ -12,6 +13,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 HERE = Path(__file__).resolve().parent
 
 def require(ok, message):
@@ -81,18 +86,24 @@ def control(source, output, sudden):
             f.write(' '.join(vals)+'\n')
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--mode',choices=('release','debug'),required=True); p.add_argument('--output',type=Path,required=True); a=p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--mode', choices=('release', 'debug'), required=True)
+    p.add_argument('--output', type=Path, required=True)
+    add_jobs(p)
+    a = p.parse_args()
     out=a.output.resolve(); out.mkdir(parents=True,exist_ok=True)
     for name,digest in {'red_2.trace':'e99b4f015fffa22f2d230d6904d7d55d4c6813378877e40e19cc649ca9ad9979', 'blue_1.trace':'c5df48ac594bca41465ab7e902c02fc0f3bafa9fd677a331a67c7441cd79ddad'}.items():
         require(hashlib.sha256((HERE/name).read_bytes()).hexdigest()==digest, 'measured excerpt digest mismatch')
-    subprocess.run([sys.executable,str(ROOT/'showcases/acousticmodems/calibration/waveform_fit.py'),str(out/'fit')],cwd=ROOT,check=True,stdout=(out/'fit.json').open('w'))
+    with (out/'fit.json').open('w') as log:
+        subprocess.run([sys.executable,str(ROOT/'showcases/acousticmodems/calibration/waveform_fit.py'),str(out/'fit')],cwd=ROOT,check=True,stdout=log)
     constant=out/'constant.trace'; sudden=out/'sudden.trace'
     control(HERE/'red_2.trace',constant,False); control(HERE/'red_2.trace',sudden,True)
     cases=[('Red','red_2.trace',25000,False),('RedCompensated','red_2.trace',25000,True),('Blue','blue_1.trace',13000,False),('BlueCompensated','blue_1.trace',13000,True),('Constant','constant.trace',25000,False),('ConstantCompensated','constant.trace',25000,True),('SuddenCompensated','sudden.trace',25000,True)]
     with (out/'fit/waveform-per.csv').open() as f:
         table=[(float(row['snir_db']),float(row['per'])) for row in csv.DictReader(f)]
-    results=[]
-    for name, file, frequency, compensated in cases:
+
+    def check_case(case):
+        name, file, frequency, compensated = case
         d=out/name; d.mkdir(exist_ok=True)
         (d/'waveform-per.csv').write_text((out/'fit/waveform-per.csv').read_text())
         (d/'waveform-profile.txt').write_text((out/'fit/waveform-profile.txt').read_text().replace('centerFrequencyHz=11520',f'centerFrequencyHz={frequency}'))
@@ -121,7 +132,16 @@ def main():
         mean=sum(p[0] for p in probabilities)
         variance=sum(p[0]*(1-p[0]) for p in probabilities)
         require(abs(failures-mean) <= 6*math.sqrt(variance)+1, name+' failure count outside six-sigma bound')
-        results.append(dict(config=name,attempts=100,failures=int(scalar(sca,'PER failures')),outside_table=int(scalar(sca,'PER outside table range')),mean_snir=observed, expected_mean_snir=expected))
+        return dict(config=name, attempts=100, failures=int(failures), outside_table=outside,
+                    mean_snir=observed, expected_mean_snir=expected)
+
+    # Keep the report and the negative control in case order, regardless of completion order.
+    if a.jobs == 1:
+        results = [check_case(case) for case in cases]
+    else:
+        with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+            results = list(pool.map(check_case, cases))
+
     # Reject a changed observation and demonstrate that compensation tracks a known
     # constant offset but cannot foresee an abrupt offset change.
     def matched(x,y): return len(x)==len(y) and all(math.isclose(a,b,rel_tol=3e-6) for a,b in zip(x,y))

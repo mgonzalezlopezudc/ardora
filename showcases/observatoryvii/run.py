@@ -11,6 +11,10 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 APP = ROOT/"src/ardora/applications"
 BASE = ROOT/"audit/ocean/vi"
 sys.path.insert(0, str(HERE.parent/"observatoryvi"))
@@ -67,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--full", action="store_true")
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     out = args.out.resolve()

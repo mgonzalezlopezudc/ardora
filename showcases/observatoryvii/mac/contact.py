@@ -7,15 +7,19 @@ import csv
 import json
 from pathlib import Path
 import subprocess
+import sys
 import benchmark
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+from ardora_jobs import add_jobs
+
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--library-dir', type=Path, required=True)
 p.add_argument('--output', type=Path, required=True)
 p.add_argument('--mode', choices=('release', 'debug'), default='release')
-p.add_argument('--jobs', type=int, default=3)
+add_jobs(p)
 a = p.parse_args()
-if a.jobs < 1: p.error('jobs must be positive')
 out = a.output.resolve(); out.mkdir(parents=True, exist_ok=True)
 if any(out.iterdir()): p.error('output directory must be empty')
 benchmark.HORIZON = 900.0

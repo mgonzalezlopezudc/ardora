@@ -6,8 +6,12 @@ import csv
 import json
 from pathlib import Path
 import subprocess
+import sys
 from decisions import check, POINTS, RULES, evaluate, read_evidence
 from reference import HERE, SEEDS, build, read, write, digest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from ardora_jobs import add_jobs
 
 
 def cases(which):
@@ -79,7 +83,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out",type=Path)
     parser.add_argument("--study",choices=("development","annual","short"),default="short")
-    parser.add_argument("--jobs",type=int,default=2)
+    add_jobs(parser)
     parser.add_argument("--debug",action="store_true")
     args = parser.parse_args()
     out = args.out.resolve()

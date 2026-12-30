@@ -47,7 +47,7 @@ jobs:
             case $(_scripts/ci-native-selection "$BASE") in
               manual)
                 echo "manual_only=true" >> "$GITHUB_OUTPUT"
-                echo "Only manual sources changed. Running documentation and Python checks without simulation or its performance report." >> "$GITHUB_STEP_SUMMARY"
+                echo "Only the manual or maritime guides changed. Running documentation, Python and source archive checks without simulation or its performance report." >> "$GITHUB_STEP_SUMMARY"
                 ;;
               focused) FULL_NATIVE=false ;;
               full) FULL_NATIVE=true ;;
@@ -116,7 +116,7 @@ jobs:
   simulation:
     needs: selection
     if: needs.selection.outputs.manual_only != 'true'
-    name: simulation (${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
+    name: simulation (${{ matrix.ocean_only && format('ocean-{0}', matrix.mode) || matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ needs.selection.outputs.full == 'true' && 240 || 120 }}
     strategy:
@@ -124,12 +124,16 @@ jobs:
       matrix:
         include: >-
           ${{ fromJSON(needs.selection.outputs.full == 'true'
-            && '[{"mode":"release"},{"mode":"debug","shard":1},{"mode":"debug","shard":2}]'
+            && '[{"mode":"release"},{"mode":"debug","shard":1},{"mode":"debug","shard":2},{"mode":"release","ocean_only":true},{"mode":"debug","shard":2,"ocean_only":true}]'
             || '[{"mode":"release"},{"mode":"debug"}]') }}
     env:
       FULL_NATIVE: ${{ needs.selection.outputs.full }}
       OMNET_REVISION: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
       MODE: ${{ matrix.mode }}
+      # Services, receivers and framework cache writes run once per mode.
+      PRIMARY: ${{ !matrix.ocean_only && matrix.shard != 2 }}
+      # Ocean workers restore the same build caches as their native counterparts.
+      # Only the native jobs publish caches, durations and verification artifacts.
       SELECTION: ${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }}
       CCACHE_DIR: /home/runner/work/ardora-ccache
       CCACHE_COMPILERCHECK: content
@@ -285,7 +289,7 @@ jobs:
             git -C "$tree" checkout-index --all
           done
       - uses: actions/cache/save@v5
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && steps.apt.outputs.cache-hit != 'true'
+        if: env.PRIMARY == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && steps.apt.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/ardora-apt
           key: ${{ steps.packages.outputs.key }}
@@ -351,26 +355,25 @@ jobs:
           ccache --zero-stats
           CCACHE_STATSLOG="$RUNNER_TEMP/build-compiler.log" \
             python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
-      # Both debug runners need uv, for services on the first and ocean studies on the second.
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: false
       - name: Exercise standalone maritime services
-        if: matrix.shard != 2
+        if: env.PRIMARY == 'true'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           make check-services MODE="$MODE"
       - name: Check satellite policy and nine native contact scenarios
-        if: matrix.shard != 2
+        if: env.PRIMARY == 'true'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           make check-research MODE="$MODE" OUTPUT="$RUNNER_TEMP/contacts"
       - name: Compare Observatory XII, XIII and XIV packets, warning times and resilience
-        if: matrix.shard != 2 && env.FULL_NATIVE == 'true'
+        if: env.PRIMARY == 'true' && env.FULL_NATIVE == 'true'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -379,7 +382,7 @@ jobs:
           make check-observatory-xiii MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxiii"
           make check-observatory-xiv MODE="$MODE" OUTPUT="$RUNNER_TEMP/observatoryxiv"
       - name: Reproduce satellite feedback trials and policy comparisons
-        if: matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.feedback)
+        if: env.PRIMARY == 'true' && matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.feedback)
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -388,17 +391,17 @@ jobs:
           make check-placement MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
           make check-overlap MODE="$MODE" OUTPUT="$RUNNER_TEMP/overlap"
           make check-passes MODE="$MODE" OUTPUT="$RUNNER_TEMP/passes"
-      # Only full debug has shards. Release and focused debug each run the campaign once.
+      # Focused jobs run ocean inline. Full builds use dedicated runners for each mode.
       - name: Check underwater experiments and deterministic streams
-        if: matrix.shard != 1
+        if: matrix.ocean_only || env.FULL_NATIVE != 'true'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
-            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi observatoryvii observatoryviii --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
+            tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi observatoryvii observatoryviii --mode "$MODE" --jobs 4 --output "$RUNNER_TEMP/ocean"
       - uses: actions/upload-artifact@v7
-        if: always() && matrix.shard != 1
+        if: always() && (matrix.ocean_only || env.FULL_NATIVE != 'true')
         with:
           name: ocean-${{ matrix.mode }}
           path: |
@@ -433,21 +436,21 @@ jobs:
             ${{ runner.temp }}/ocean/environment.json
             ${{ runner.temp }}/ocean/ocean/*.log
       - name: Read the tested MIoT revision
-        if: matrix.mode == 'release'
+        if: env.PRIMARY == 'true' && matrix.mode == 'release'
         id: miot
         run: |
           revision=$(cat ardora/integrations/miot/revision)
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
-        if: matrix.mode == 'release'
+        if: env.PRIMARY == 'true' && matrix.mode == 'release'
         with:
           repository: mgonzalezlopezudc/MIoT
           ref: ${{ steps.miot.outputs.revision }}
           path: MIoT
           persist-credentials: false
       - name: Exercise the optional acoustic IoT integration
-        if: matrix.mode == 'release'
+        if: env.PRIMARY == 'true' && matrix.mode == 'release'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -458,7 +461,7 @@ jobs:
           (cd "$MIOT_ROOT" && tests/run-test tests/unit/SenmlCbor_1.test)
           make check-miot MODE="$MODE"
       - name: Validate receivers
-        if: matrix.shard != 2
+        if: env.PRIMARY == 'true'
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -467,7 +470,7 @@ jobs:
       # Only a successful full job publishes the next scheduling hints.
       # Keep debug and release separate because their slowest fixtures differ.
       - name: Restore native fixture durations
-        if: env.FULL_NATIVE == 'true' && github.ref == 'refs/heads/main'
+        if: matrix.ocean_only != true && env.FULL_NATIVE == 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/previous-durations.jsonl
@@ -476,6 +479,7 @@ jobs:
             native-durations-v2-${{ env.SELECTION }}-
             native-durations-v1-${{ matrix.mode }}-
       - name: Run native fixtures
+        if: matrix.ocean_only != true
         working-directory: ardora
         shell: bash
         run: |
@@ -493,7 +497,7 @@ jobs:
             cat "$RUNNER_TEMP"/native/*.jsonl > "$RUNNER_TEMP/durations.jsonl"
             cp "$RUNNER_TEMP/durations.jsonl" "$previous"
           else
-            native=(tests/run-test --jobs 2 --durations "$RUNNER_TEMP/durations.jsonl"
+            native=(tests/run-test --jobs 4 --durations "$RUNNER_TEMP/durations.jsonl"
                     tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
                     tests/protocol/ais/M13716AisGmskInterference.test
                     tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test
@@ -506,7 +510,7 @@ jobs:
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}" 2>&1 | tee "$RUNNER_TEMP/focused.log"
           fi
       - name: Run long maritime simulations
-        if: matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.resilience)
+        if: env.PRIMARY == 'true' && matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.resilience)
         working-directory: ardora
         shell: bash
         run: |
@@ -515,12 +519,13 @@ jobs:
           make check-fleet-load MODE=release OUTPUT="$RUNNER_TEMP/fleet"
           python3 tests/maritime/maritime.py resilience --mode release --jobs 3 --output "$RUNNER_TEMP/resilience"
       - name: Collect native compiler records
-        if: always()
+        if: always() && matrix.ocean_only != true
         run: |
           if compgen -G "$RUNNER_TEMP/probes/*.log" >/dev/null; then
             cat "$RUNNER_TEMP"/probes/*.log > "$RUNNER_TEMP/native-compiler.log"
           fi
       - name: Record compiler cache statistics and comparison inputs
+        if: matrix.ocean_only != true
         working-directory: ardora
         shell: bash
         run: |
@@ -535,7 +540,7 @@ jobs:
           } | sha256sum > "$RUNNER_TEMP/workload.txt"
       - name: Run mutation checks
         # Both debug shards build the same library. Run the campaign once per mode.
-        if: env.FULL_NATIVE == 'true' && matrix.shard != 2
+        if: env.PRIMARY == 'true' && env.FULL_NATIVE == 'true'
         working-directory: ardora
         shell: bash
         env:
@@ -549,24 +554,24 @@ jobs:
           python3 tests/maritime/mutations.py --mode "$MODE" --output "$RUNNER_TEMP/mutations" "${options[@]}"
       - name: Save OMNeT++
         uses: actions/cache/save@v5
-        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.verified.outputs.simulator != 'true'
+        if: env.PRIMARY == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.verified.outputs.simulator != 'true'
         with:
           path: *simulator
           key: ${{ steps.cache.outputs.omnet }}
       - name: Save INET
         uses: actions/cache/save@v5
-        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.verified.outputs.libraries != 'true'
+        if: env.PRIMARY == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.verified.outputs.libraries != 'true'
         with:
           path: *libraries
           key: ${{ steps.cache.outputs.inet }}
       - uses: actions/cache/save@v5
-        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true' && (matrix.mode != 'debug' || steps.verified.outputs.simulator != 'true' || steps.dependencies.outputs.cache-matched-key != '')
+        if: env.PRIMARY == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true' && (matrix.mode != 'debug' || steps.verified.outputs.simulator != 'true' || steps.dependencies.outputs.cache-matched-key != '')
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
       - name: Prepare ARDORA compiler cache for upload
         id: retain
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true')
+        if: matrix.ocean_only != true && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true')
         env:
           EXACT_SNAPSHOT: ${{ steps.probes.outputs.cache-hit }}
         run: |
@@ -587,7 +592,7 @@ jobs:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.probes.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && matrix.ocean_only != true
         with:
           name: verification-${{ env.SELECTION }}
           path: |

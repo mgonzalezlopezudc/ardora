@@ -59,7 +59,7 @@ Use Python 3.11 or later. Invocations that include `native`, including `all`, de
 | `python` | Discovers `test*.py` in the maritime example and showcase directories plus this folder. Runs each folder separately so similarly named modules stay isolated. Requires the OMNeT++ Python dependencies, SciPy and [pyais 3.3.1](../../examples/mobility/maritime/README.md). The optional `sgp4` package enables a [reference epoch check](../../showcases/vdes/constellation/test_generate_leo_pass.py). Live NMEA tests have a separate selector. Review each log for optional dependencies and skipped cases. |
 | `live` | [Live NMEA loopback](../../examples/aisnmea/test_nmea_live.py) requires a debug build with [NetworkEmulationSupport](../../COMPATIBILITY.md#choose-inet-features), local UDP sockets and permission to trace child processes with `strace`. Set `AIS_NMEA_MULTIPART=1` for the additional long case. |
 | `select` | List the extracted unit, module and protocol fixtures without executing them. |
-| `native` | Run the selected fixtures with OMNeT++ `opp_test`. Use `--jobs` to run independent fixtures concurrently. |
+| `native` | Run the selected fixtures with OMNeT++ `opp_test`. Independent files run concurrently under the [worker limit](performance.md#choose-a-worker-limit). |
 | `resilience` | [Long simulations](../resilience/README.md) follow AIS renewal, terrestrial VDE service and gateway recovery for 6 to 24 simulated hours. |
 | `benchmark` | Paired acoustic medium access comparisons at several sensor counts. Requires SciPy and GNU `/usr/bin/time`. |
 | `scale` | AIS vessel fleet and VDE-SAT constellation scaling. Requires GNU `/usr/bin/time`. |
@@ -140,11 +140,22 @@ Use the same shell in the ARDORA root. If `$INET_ROOT/src/libINET_dbg.so` is mis
 
 ```sh
 MODE=debug tests/run-test tests/module/BonnMotionInitialSegment_1.test
-MODE=debug tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
-python3 tests/maritime/maritime.py native --mode debug --jobs 2
+MODE=debug tests/run-test tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
+python3 tests/maritime/maritime.py native --mode debug
 ```
 
-By default the runner executes one file at a time and stops on the first failure. With `--jobs 2` it can build and run two independent files at once. After a failure it stops assigning work and lets active fixtures finish. Each fixture's output appears together in completion order. The suite records the selected files in JSON and writes a log per category. The run numbers and order within a fixture stay unchanged. Choose one worker for fixtures that share external resources.
+One file runs directly. With several files, the runner uses the
+[automatic worker limit](performance.md#choose-a-worker-limit) and prints
+each fixture's output together in completion order. The suite records the
+selection in JSON and writes a log per category. Run numbers and order
+within a fixture stay unchanged.
+
+After a failure the runner stops assigning new files and lets active
+fixtures finish. Use `tests/run-test --jobs 1` before the file list when
+you need strict input order or the fixtures share an external resource.
+`--keep-going` and the maritime runner's `native --batch` deliberately
+continue through failures. Increasing the worker count alone leaves
+those options off.
 
 Each fixture gets its own temporary directory and C++ probe library when needed. A predictable directory name lets `ccache` recognize repeated compilations when the toolchain uses it. If that path is occupied, the runner uses a fresh directory. On exit it removes the generated files, objects and probe library together. Existing build products under `out/` stay untouched.
 
@@ -159,7 +170,7 @@ classifies pushes to `main` and pull requests.
 
 | Selection | Faults per mode |
 |---|---:|
-| Focused run or manual sources only (simulation skipped for the latter) | 0 |
+| Focused run or documentation only (simulation skipped for the latter) | 0 |
 | Full native run on a push or pull request, or a manual run with `native` selected | 5 |
 | Monday schedule at 03:37 UTC | 43 |
 
@@ -260,7 +271,19 @@ On the candidate, use `--baseline "$work/before.json" --output "$work/after.json
 
 ```sh
 python3 tests/maritime/maritime.py benchmark scale --sizes 4 8 16 --pairs 5
+python3 tests/maritime/maritime.py scale --sizes 1 129 255
 ```
+
+Each size in `scale` runs two separate simulations with the same population
+count, first AIS vessels and then satellites. The [orbit generator](../../showcases/vdes/constellation/generate_leo_pass.py)
+assigns satellite IDs from 1 through 255 because the identifier occupies one
+byte and zero denotes no active satellite. This sets the range for the
+combined scale test. The AIS fleet itself can be larger.
+
+The acoustic `benchmark` compares contention between 2 and 128 sensors.
+Its [configuration](omnetpp.ini) reserves random stream 0 and assigns
+streams 1 through 128 to individual sensors. When you select both suites
+or use `all`, the shared size list must fit this narrower range.
 
 The population sizes and seed counts are experiment choices. Each acoustic case uses [SensorFleet](SensorFleet.ned) and [the same traffic settings](omnetpp.ini). A sensor sends ten 48-byte datagrams at 5 s intervals with a random starting phase in [1, 5) s. Each application has a separate random stream. The simulation runs 60 s including a delivery drain. The two configurations alternate order for seeds 0 through `pairs - 1`. Every pair must have exactly the same per-source application departure times and payload sizes.
 

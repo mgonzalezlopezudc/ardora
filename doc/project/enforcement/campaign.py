@@ -12,6 +12,9 @@ import sys
 from check_inventory import HERE, ROOT, records
 from check_standards import table
 
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 PROJECT = HERE.parents[2]
 AUDIT = PROJECT / 'audit'
 CAMPAIGN = AUDIT / 'campaign'
@@ -245,7 +248,7 @@ def main():
     parser.add_argument('--export', type=Path, help='write the current decision register')
     parser.add_argument('--conditional', type=Path, help='group conditional decisions by source and profile selection')
     parser.add_argument('--replay', type=Path, help='run both native modes and store logs and fingerprints here')
-    parser.add_argument('--jobs', type=int, default=2)
+    add_jobs(parser)
     args = parser.parse_args()
     observations = records(CAMPAIGN / 'observations.csv')
     validate(observations)

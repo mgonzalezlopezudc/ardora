@@ -8,6 +8,7 @@ import socket
 import ssl
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -153,7 +154,7 @@ def build_relay(work, mode):
     subprocess.run(["opp_makemake", "-f", "--deep", "--make-so", "-o", "TcpclRelay",
                     f"-I{ROOT / 'src'}", f"-I{os.environ['INET_ROOT']}/src", "-DINET_IMPORT"],
                    cwd=work, check=True)
-    subprocess.run(["make", "-j4", f"MODE={mode}"], cwd=work, check=True)
+    subprocess.run([sys.executable, ROOT / "tests/ardora_jobs.py", "make", f"MODE={mode}"], cwd=work, check=True)
     return [str(ROOT / "bin" / "ardora"), f"--{mode}", "-l", str(work / "TcpclRelay")]
 
 

@@ -13,6 +13,10 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 BASE = ROOT / "audit/ocean/vi"
 sys.path.insert(0, str(HERE.parent))
 import rescore
@@ -59,7 +63,7 @@ def run(seed, out, baseline, hashes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True)

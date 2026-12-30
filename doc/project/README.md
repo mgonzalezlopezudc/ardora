@@ -66,6 +66,18 @@ For simulations, load the [shared installation](../../README.md#build-ardora)
 and build the mode you need in this checkout. Receiver validation defaults
 to release and [native tests](../../README.md#add-a-debug-build) to debug.
 
+After a change, select the smallest set of fixtures or scenarios that
+exercises it. ARDORA runs independent fixtures, receiver checks and
+campaign cases in parallel by default. The [worker policy](../../tests/maritime/performance.md#choose-a-worker-limit)
+starts with the physical cores available to the process and reduces the
+limit when CPU or memory is constrained. Set `ARDORA_JOBS_VERBOSE=1` to see
+which limits apply. A single simulation still uses one worker. Set `ARDORA_JOBS=2` to leave room for other work, or use `--jobs 1`
+on a runner to debug in sequence. For receiver checks use `make validation JOBS=1`.
+Use `make -j4 MODE=debug` for a direct build with four compilation jobs.
+Mutation checks and probes that invoke Make internally inherit Make’s job
+limit or use automatic detection. Set `ARDORA_BUILD_JOBS=2` to override
+that limit independently of the simulation workers.
+
 | Command | Scope |
 |---|---|
 | `make check-project` | Local Markdown links and headings, example paths in current guidance, NED packages, explicit imports and includes with local counterparts, fixture inventory, runner and checker tests |
@@ -84,8 +96,8 @@ time identifies.
 The [verification workflow](../../.github/workflows/verification.yml)
 runs the project, manual, model and showcase checks and receiver comparisons.
 The Python job saves the benchmark report as the `script-benchmarks` artifact.
-When a pull request or push changes only `doc/conf.py`, `doc/index.rst` or
-files under `doc/src/`, `doc/_static/` or `doc/_templates/`, verification
+When a pull request or push changes only the manual or the four
+[maritime test guides](../../tests/maritime/performance.md), verification
 runs the documentation, Python and source archive checks. Use a manual
 dispatch for fresh simulation results and a performance report.
 Other pull requests and pushes to `main` run 15 focused fixtures unless the

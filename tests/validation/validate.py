@@ -8,10 +8,14 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 # Fixed before the standalone runs. See doc/project/evidence/model/acoustic/per-receiver.md.
 PER = {"SyntheticPer01": (0.1, 913, 1089), "SyntheticPer05": (0.5, 4853, 5147),
        "SyntheticPer09": (0.9, 8911, 9087)}
@@ -101,10 +105,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["release", "debug"], default="release")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--jobs", type=int, default=1, help="concurrent receiver configurations")
+    add_jobs(parser)
     args = parser.parse_args()
-    if args.jobs < 1:
-        parser.error("--jobs must be positive")
     output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="ardora-validation-"))
     if args.output:
         output.mkdir(parents=True)
@@ -114,9 +116,10 @@ def main():
     inputs = [HERE / "package.ned", HERE / "wireless/maritimepropagation/omnetpp.ini"]
     inputs += [HERE / "acoustic" / name for name in
                ("omnetpp.ini", "AcousticPerValidation.ned", "profile.txt", "per01.csv", "per05.csv", "per09.csv")]
-    inputs += [HERE / "validate.py", ROOT / "showcases/wireless/maritimepropagation/link-budget.ini",
+    inputs += [HERE / "validate.py", ROOT / "tests/ardora_jobs.py",
+               ROOT / "showcases/wireless/maritimepropagation/link-budget.ini",
                ROOT / "showcases/wireless/maritimepropagation/MaritimePropagation.ned"]
-    evidence = dict(revision=None, changes=None, mode=args.mode,
+    evidence = dict(revision=None, changes=None, mode=args.mode, jobs=args.jobs,
                     libraries={str(p): digest(p) for p in libraries})
     if (ROOT / ".git").exists():
         evidence.update(revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),

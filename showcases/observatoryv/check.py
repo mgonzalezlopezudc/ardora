@@ -13,6 +13,10 @@ from verify import verify
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 HEADERS = ROOT / "src/ardora/applications/observatoryv"
 
 
@@ -21,7 +25,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=["release", "debug"], required=True)
     parser.add_argument("--study", action="store_true")
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True)
@@ -61,7 +65,7 @@ def main():
                 if not i:
                     print(header, file=stream)
                 print(row, file=stream, flush=True)
-        print(f"Simulation wall time {time.monotonic()-start:.2f} s with {args.jobs} workers")
+        print(f"Simulation wall time {time.monotonic()-start:.2f} s (worker limit {args.jobs})")
     verify(out)
 
 

@@ -2,8 +2,13 @@
 """Run seven packet-level access stacks, retaining failures and complete evidence."""
 import argparse, concurrent.futures, csv, hashlib, json, math, os, shlex, shutil, subprocess
 from pathlib import Path
+import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 APP = ROOT/'src/ardora/applications/observatoryviiimac'
 PROFILES = ('Aloha', 'Distance', 'Tone', 'Fama', 'Tdma', 'Rmac', 'Uwan')
 HORIZON = 6000
@@ -43,15 +48,24 @@ def vectors(path, expected_radios):
     acks = [v for k, (mod,name) in ids.items() if name == 'readingDelay:vector' and '.sensor[' in mod for _,v in samples[k]]
     return receipts, acks, joules
 
-def main():
+def prepare_run(argv=None):
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--build', type=Path, default=ROOT); ap.add_argument('--output', type=Path, required=True); ap.add_argument('--mode', choices=('release','debug'), default='release')
-    ap.add_argument('--jobs', type=int, default=2); ap.add_argument('--seeds', type=int, default=1)
+    add_jobs(ap)
+    ap.add_argument('--seeds', type=int, default=1)
     ap.add_argument('--counts', type=int, nargs='+', default=[8,16,32,64]); ap.add_argument('--profiles', nargs='+', choices=PROFILES, default=PROFILES)
-    a=ap.parse_args()
-    if not 1 <= a.jobs <= 5 or a.seeds < 1 or any(n not in (8,16,32,64) for n in a.counts): ap.error('invalid jobs, seeds or sensor count')
-    out=a.output.resolve(); out.mkdir(parents=True,exist_ok=True)
-    if any(out.iterdir()): ap.error('output must be empty')
+    a = ap.parse_args(argv)
+    if a.seeds < 1 or any(n not in (8, 16, 32, 64) for n in a.counts):
+        ap.error('invalid seeds or sensor count')
+    a.output = a.output.resolve()
+    a.output.mkdir(parents=True, exist_ok=True)
+    if any(a.output.iterdir()):
+        ap.error('output must be empty')
+    return a
+
+def main():
+    a = prepare_run()
+    out = a.output
     build=a.build.resolve(); inet=Path(os.environ['INET_ROOT']); omnet=Path(shutil.which('opp_run')).resolve().parent.parent
     suf='_dbg' if a.mode=='debug' else ''; lib=out/('libObviiiMac'+suf+'.so')
     cmd=['c++','-std=c++17','-fPIC','-shared', '-O0' if suf else '-O2', *([] if suf else ['-DNDEBUG']), '-I'+str(ROOT/'src'), '-I'+str(inet/'src'), '-I'+str(omnet/'include'), *map(str, sorted((HERE/'plugin').glob('*.cc'))), '-o',str(lib), '-L'+str(build/'src'),'-lARDORA'+suf,'-L'+str(inet/'src'),'-lINET'+suf]

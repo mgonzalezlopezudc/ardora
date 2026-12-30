@@ -73,7 +73,7 @@ package inet.routing.extras;
 @namespace(inet::inetmanet);
 EOF
 opp_makemake -f --deep --make-so -o OlrsProbe -I"$work" -I"$repo/src" -L"$repo/src" -lINET_dbg >configure.log 2>&1
-make MODE=debug -j4 >build.log 2>&1
+python3 "$repo/tests/ardora_jobs.py" make MODE=debug >build.log 2>&1
 
 printf 'include %s/showcases/underwaterrouting/aodv.ini\n' "$repo" >olsr.ini
 cat >>olsr.ini <<'EOF'

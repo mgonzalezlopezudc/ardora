@@ -50,15 +50,21 @@ control cases intentionally cross the fitted table's lower bound, where the mode
 clamps to the endpoint; their PERs should not be interpreted as extrapolation.
 
 Run from the configured repository root with built release and debug libraries
-and Python containing NumPy (the reported run used NumPy 2.5.5). Both commands write per-case simulator logs,
-scalar and vector files, generated calibration and `results.json` under the
-chosen output directory:
+and Python containing NumPy (the reported run used NumPy 2.5.5). Each command
+fits the waveform once, generates both control traces and runs the seven
+cases with up to two simulators at a time. Omit `--jobs` to use the
+[shared worker limit](../../tests/maritime/performance.md#choose-a-worker-limit)
+or use `--jobs 1` to run them in sequence.
 
 ```sh
 source ./setenv
-python3 showcases/oceanphysics/check.py --mode release --output /tmp/oceanphysics-release
-python3 showcases/oceanphysics/check.py --mode debug --output /tmp/oceanphysics-debug
+python3 showcases/oceanphysics/check.py --mode release --jobs 2 --output /tmp/oceanphysics-release
+python3 showcases/oceanphysics/check.py --mode debug --jobs 2 --output /tmp/oceanphysics-debug
 ```
+
+Each case writes its log, scalar file, vector file and calibration inputs
+to a separate subdirectory. The checker writes `results.json` in the
+original case order after all seven cases and the cross-case controls pass.
 
 To check nine invalid inputs, reuse the generated Red calibration from
 the corresponding build. The [boundary checker](../../tests/validation/check_replay_bounds.py)

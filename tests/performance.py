@@ -33,7 +33,7 @@ def fingerprint(phase, entries, command, exclusions):
         if phase == "build":
             return name in ("Makefile", "setenv", "src/makefrag") or (
                 name.startswith("src/") and name.endswith((".cc", ".cpp", ".h", ".msg", ".icc")))
-        if name in ("Makefile", "setenv", "bin/ardora", ".nedfolders"):
+        if name in ("Makefile", "setenv", "bin/ardora", ".nedfolders", "tests/ardora_jobs.py"):
             return True
         if name.startswith(("examples/", "showcases/", "tutorials/", "src/")):
             return name.endswith((".ned", ".ini", ".xml", ".csv", ".txt", ".trace"))

@@ -11,6 +11,10 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 VII = HERE.parent/"observatoryvii"
 sys.path.insert(0,str(VII))
 import analyze as previous
@@ -116,6 +120,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out",type=Path)
     parser.add_argument("--annual",action="store_true")
-    parser.add_argument("--jobs",type=int,default=2)
+    add_jobs(parser)
     args=parser.parse_args()
     run(args.out.resolve(),args.annual,args.jobs)

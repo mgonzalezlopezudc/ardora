@@ -18,6 +18,10 @@ import arrivals
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 APP = ROOT/"src/ardora/applications"
 REAL = set("initial generated conversion idle service spill radio fallbackJ stored".split())
 
@@ -149,14 +153,14 @@ def study(out, full, jobs, cap, mode):
             print(history[-1], flush=True)
             if stop:
                 break
-    print(f"Simulations and scoring took {time.monotonic()-start:.2f} seconds with {jobs} workers")
+    print(f"Simulations and scoring took {time.monotonic()-start:.2f} seconds (worker limit {jobs})")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=["release", "debug"], required=True)
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     parser.add_argument("--study", action="store_true")
     args = parser.parse_args()
     out = args.output.resolve()

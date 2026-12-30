@@ -8,7 +8,12 @@ from math import dist
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from ardora_jobs import add_jobs
+
 
 CASES = """
     EqualSteps LongWait Receding Superseded MovingPair MovingGuard Departing Rediscover
@@ -335,7 +340,7 @@ def mobile(trials):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["debug", "release"], default="release")
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     storage = parser.add_mutually_exclusive_group()
     storage.add_argument("--output", type=Path, help="create a fresh result directory")
     storage.add_argument("--read", type=Path, help="recheck existing output without launching simulations")

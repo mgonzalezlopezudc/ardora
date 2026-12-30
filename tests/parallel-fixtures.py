@@ -16,6 +16,8 @@ import tempfile
 import threading
 import time
 
+from ardora_jobs import add_jobs
+
 
 def longest_first(files, history):
     # Old measurements are hints. Only the caller selects files and repetitions.
@@ -145,7 +147,7 @@ def fixture_exclusions(suite, source, reduced):
 
 def main():
     parser = argparse.ArgumentParser(prog="tests/run-test", description=__doc__)
-    parser.add_argument("-j", "--jobs", type=int, required=True)
+    add_jobs(parser, short=True)
     parser.add_argument("--keep-going", action="store_true", help="run every fixture even after failures")
     parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
                         help="start unmeasured fixtures first, then the rest from longest to shortest")
@@ -160,8 +162,6 @@ def main():
     output.add_argument("--profile", type=Path, help="write per-fixture JSON lines (Bash 5)")
     parser.add_argument("files", nargs="+", metavar="FILE.test")
     args = parser.parse_args()
-    if args.jobs < 1:
-        parser.error("--jobs must be positive")
     generate = args.batch_generate or args.reuse_vdes_probes
     runner = Path(__file__).with_name("run-test")
     if args.longest_first:
@@ -170,7 +170,7 @@ def main():
     destination = args.profile or args.durations
     batch = generate or args.reuse_probe_rules or args.reuse_launcher
     if not (destination or args.keep_going or batch or args.limit_ned) and (args.jobs == 1 or len(args.files) == 1):
-        os.execv(runner, [runner, *args.files])
+        os.execve(runner, [runner, *args.files], dict(os.environ, ARDORA_JOBS="1"))
 
     if destination and destination.exists():
         parser.error(f"timing output already exists: {destination}")
@@ -197,7 +197,7 @@ def main():
             # Keep each fixture's diagnostics together, even for verbose failures.
             phases = tempfile.NamedTemporaryFile() if args.profile else nullcontext()
             with tempfile.TemporaryFile() as log, phases as timing:
-                env = os.environ.copy()
+                env = dict(os.environ, ARDORA_JOBS="1")
                 suite = Path(path).resolve().parent
                 if timing:
                     env["ARDORA_TIMING"] = timing.name

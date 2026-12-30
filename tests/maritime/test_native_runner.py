@@ -146,7 +146,8 @@ fi
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
 
     def test_serial_work_paths_and_modes(self):
-        result = self.invoke("probe.test", "probe.test", "plain.test")
+        with patch.dict(os.environ, ARDORA_JOBS="1"):
+            result = self.invoke("probe.test", "probe.test", "plain.test")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(result.stdout.count("probe.test .ardora-test.debug.probe debug"), 2)
         self.assertIn("plain.test .ardora-test.debug.plain debug", result.stdout)
@@ -174,6 +175,19 @@ fi
         self.assertTrue((owned / "keep").exists())
         self.assertEqual(list(self.directory.glob(".ardora-test.*")), [owned])
 
+    def test_environment_dispatches_plain_list_and_explicit_serial_wins(self):
+        arrivals = self.directory / "arrivals"
+        arrivals.mkdir()
+        with patch.dict(os.environ, ARDORA_JOBS="2"):
+            result = self.invoke("probe.test", "plain.test")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(result.stdout.count("(exit 0)"), 2)
+            shutil.rmtree(arrivals)
+            result = self.invoke("-j1", "fail.test", "late.test")
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn("late.test", result.stdout)
+            self.assertNotIn("(exit ", result.stdout)
+
     def test_existing_claim_uses_private_directory_without_removing_claim(self):
         claim = self.directory / ".ardora-test.debug.plain.lock"
         claim.write_text("other worker")
@@ -184,14 +198,14 @@ fi
         self.assertEqual(list(self.directory.glob(".ardora-test.*")), [claim])
 
     def test_failure_stops_dispatch_and_keeps_diagnostics(self):
-        for options in ([], ["--jobs", "2"]):
+        for options in (["--jobs", "1"], ["--jobs", "2"]):
             with self.subTest(options=options):
                 result = self.invoke(*options, "fail1.test", "fail2.test", "late.test")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("diagnostic for fail", result.stdout)
                 self.assertIn("comparison failed for fail", result.stdout)
                 self.assertNotIn("late.test", result.stdout)
-                if not options:
+                if options[-1] == "1":
                     self.assertNotIn("fail2.test", result.stdout)
                 self.assertFalse(list(self.directory.glob(".ardora-test.*")))
         self.assertEqual(self.invoke("--jobs", "0", "probe.test").returncode, 2)
@@ -206,6 +220,24 @@ fi
             self.assertEqual(command[5:], sorted(str(p.relative_to(ROOT)) for p in
                                                 (ROOT / "tests" / category).rglob("*.test")))
             self.assertEqual((cwd, log), (ROOT, self.directory / f"{category}.log"))
+
+    def test_one_worker_reaches_nested_schedulers(self):
+        suite = Suite(self.directory, "release", jobs=1)
+        with patch("maritime.run_command") as run, patch("builtins.print"):
+            suite.native(False)
+            suite.coastal()
+            suite.observatoryv()
+            suite.observatoryvi()
+        parallel = {"nativeocean", "observatoryiii", "observatoryv", "observatoryvi"}
+        forwarded = []
+        for call in run.call_args_list:
+            command, cwd, log = call.args
+            if cwd == ROOT or cwd.name in parallel:
+                self.assertEqual(command[command.index("--jobs") + 1], "1")
+                forwarded.append(log.stem)
+            else:
+                self.assertNotIn("--jobs", command)
+        self.assertCountEqual(forwarded, ["unit", "module", "protocol", *parallel])
 
     def test_keep_going_reports_failure_after_all_fixtures(self):
         for jobs in ("1", "2"):
@@ -420,7 +452,7 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
     def run_vdes(self, mode, jobs, *names):
         suite = self.directory / "tests/protocol/vdes"
         suite.mkdir(parents=True, exist_ok=True)
-        for name in ("run-test", "parallel-fixtures.py"):
+        for name in ("run-test", "parallel-fixtures.py", "ardora_jobs.py"):
             shutil.copy(ROOT / "tests" / name, self.directory / "tests")
         (suite / "ExampleTestSupport.h").write_text('#include "Nested.h"\n')
         (suite / "Nested.h").write_text("original\n")

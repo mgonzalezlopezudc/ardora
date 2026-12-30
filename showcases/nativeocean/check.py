@@ -9,9 +9,14 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+
+sys.path.insert(0, str(HERE.parents[1] / "tests"))
+from ardora_jobs import add_jobs
+
 PAIRINGS = ("RmacVapr", "RmacEedbr", "UwanVapr", "UwanEedbr")
 AUCTIONS = ("Auction", "Offline", "LostAward", "TwoClaims", "StaleCompletion", "LateBid")
 INVALID = {
@@ -50,7 +55,7 @@ def execute(case, out, mode):
     print(case, flush=True)
 
 
-def run(out, mode):
+def run(out, mode, jobs):
     out.mkdir(parents=True, exist_ok=False)
     flags = ["-O2", "-DNDEBUG"] if mode == "release" else ["-O0", "-g"]
     with tempfile.TemporaryDirectory() as directory:
@@ -58,7 +63,7 @@ def run(out, mode):
         subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", *flags, "-I",
                         HERE.parents[1] / "src", HERE / "policy_test.cc", "-o", binary], check=True)
         subprocess.run([binary], check=True)
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(lambda case: execute(case, out, mode), CASES))
 
 def radio_energy(folder, horizon):
@@ -263,7 +268,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("release", "debug"), required=True)
     parser.add_argument("--output", type=Path, required=True)
+    add_jobs(parser)
     args = parser.parse_args()
     output = args.output.resolve()
-    run(output, args.mode)
+    run(output, args.mode, args.jobs)
     summarize(output, args.mode)

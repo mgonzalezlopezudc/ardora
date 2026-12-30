@@ -74,9 +74,15 @@ waveform trials and reproduces the saved manifest and installed header byte
 for byte with the versions above.
 
 ```sh
-OPENBLAS_NUM_THREADS=1 python3 tests/protocol/ais/generate_gmsk_reference.py \
-    --jobs 6 --header src/ardora/physicallayer/wireless/ais/AisGmskData.h
+python3 tests/protocol/ais/generate_gmsk_reference.py \
+    --header src/ardora/physicallayer/wireless/ais/AisGmskData.h
 ```
+
+The generator distributes trials according to the [worker policy](../../maritime/performance.md#choose-a-worker-limit).
+On a machine with four available physical cores, the default is four
+processes with one OpenBLAS thread each. The command sets this thread
+limit before loading NumPy unless you already set `OPENBLAS_NUM_THREADS`.
+Use `--jobs 1` to run a single worker.
 
 ## Replay a complete calibration manifest
 

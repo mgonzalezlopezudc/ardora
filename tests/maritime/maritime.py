@@ -21,6 +21,9 @@ from evidence import (validate_campaign, validate_context, validate_workload, va
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 TUTORIAL = ROOT / "tutorials/maritime"
 CAPSTONE = ROOT / "showcases/maritimecapstone"
 CONSTELLATION = ROOT / "showcases/vdes/constellation"
@@ -350,12 +353,14 @@ class Suite:
 
     def observatoryvi(self):
         """Check packet controls, seasonal links, the BPv7 codec and the scarcity model."""
-        run_command([sys.executable, "check.py", "--mode", self.mode, "--output", str(self.output / "observatoryvi")],
+        run_command([sys.executable, "check.py", "--mode", self.mode, "--jobs", str(self.jobs),
+                     "--output", str(self.output / "observatoryvi")],
                     ROOT / "showcases/observatoryvi", self.output / "observatoryvi.log")
 
     def observatoryv(self):
         """Check dynamic collection, fusion, fleet controls and independent scoring."""
-        run_command([sys.executable, "check.py", "--mode", self.mode, "--output", str(self.output / "observatoryv")],
+        run_command([sys.executable, "check.py", "--mode", self.mode, "--jobs", str(self.jobs),
+                     "--output", str(self.output / "observatoryv")],
                     ROOT / "showcases/observatoryv", self.output / "observatoryv.log")
 
     def observatoryiv(self):
@@ -379,7 +384,8 @@ class Suite:
         """Run the specialist studies and observatory controls together."""
         for name, script in [("nativeocean", "check.py"), ("coastalchannel", "check.py"),
                              ("oceannavigation", "check.py"), ("maritimegatewayvde", "check_identity.py")]:
-            run_command([sys.executable, script, "--mode", self.mode, "--output", str(self.output / name)],
+            options = ["--jobs", str(self.jobs)] if name == "nativeocean" else []
+            run_command([sys.executable, script, "--mode", self.mode, *options, "--output", str(self.output / name)],
                         ROOT / "showcases" / name, self.output / (name + ".log"))
         self.observatoryiii()
 
@@ -481,7 +487,7 @@ class Suite:
             require(files, f"No {category} tests found")
             path.write_text(json.dumps({"selected": files}, indent=2))
             if not select_only:
-                options = ["--jobs", str(self.jobs)] if batch or self.jobs > 1 else []
+                options = ["--jobs", str(self.jobs)]
                 if batch:
                     if category == "protocol" and reuse_vdes_probes:
                         options.append("--reuse-vdes-probes")
@@ -711,15 +717,7 @@ def compare_studies(args):
           "cross-vector event order checked for navigation requests and radio transmission starts")
 
 
-def main():
-    if len(sys.argv) > 1 and sys.argv[1] == "compare":
-        parser = argparse.ArgumentParser(description="Compare saved maritime study evidence")
-        parser.add_argument("--kind", choices=("parent", "standalone", "modes"), required=True)
-        parser.add_argument("reference", type=Path)
-        parser.add_argument("candidate", type=Path)
-        compare_studies(parser.parse_args(sys.argv[2:]))
-        return
-    parser = argparse.ArgumentParser(description=__doc__)
+def parse_suites(parser, argv):
     parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", "observatoryiv", "observatoryv", "observatoryvi", "observatoryvii", "observatoryviii", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--reuse-vdes-probes", action="store_true",
@@ -727,23 +725,30 @@ def main():
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
                         help="start each batch with unmeasured fixtures, then the rest from longest to shortest")
-    parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
+    add_jobs(parser)
     parser.add_argument("--mode", choices=["debug", "release"],
                         help="defaults to debug for suites including native tests, otherwise release")
     parser.add_argument("--output", type=Path, help="new directory, defaults to a fresh temporary directory")
-    parser.add_argument("--sizes", type=int, nargs="+", default=[4, 8, 16])
+    parser.add_argument("--sizes", type=int, nargs="+", default=[4, 8, 16],
+                        help="distinct populations (scale 1–255, benchmark or both 2–128)")
     parser.add_argument("--pairs", type=int, default=5)
     parser.add_argument("--precision", type=float, help="stop paired benchmark when simultaneous half-width is at most this fraction")
     parser.add_argument("--minimum-pairs", type=int, default=5)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.precision is not None and (not 0 < args.precision <= 1 or not 2 <= args.minimum_pairs <= args.pairs):
         parser.error("precision must lie in (0,1] and minimum-pairs in [2,pairs]")
-    if len(set(args.sizes)) != len(args.sizes) or min(args.sizes) < 2 or max(args.sizes) > 128 or args.pairs < 2:
-        parser.error("choose distinct population sizes in [2,128] and at least 2 pairs")
+    if args.pairs < 2:
+        parser.error("choose at least 2 pairs")
     if (len(set(args.suites)) != len(args.suites) or ("all" in args.suites and len(args.suites) > 1)
             or set(args.suites) >= {"coastal", "observatoryiii"} or set(args.suites) >= {"native", "select"}):
         parser.error("choose distinct suites, use all alone and select separately from native")
     suites = SUITES if args.suites == ["all"] else args.suites
+    if len(set(args.sizes)) != len(args.sizes):
+        parser.error("choose distinct population sizes")
+    if "benchmark" in suites and any(not 2 <= size <= 128 for size in args.sizes):
+        parser.error("benchmark requires 2–128 sensors per size (128 dedicated random streams)")
+    if "scale" in suites and any(not 1 <= size <= 255 for size in args.sizes):
+        parser.error("scale requires 1–255 vessels and satellites per size (one-byte satellite IDs)")
     if args.batch and "native" not in suites:
         parser.error("--batch requires the native suite")
     if args.reuse_vdes_probes and not args.batch:
@@ -758,6 +763,20 @@ def main():
         args.longest_first = args.longest_first.resolve()
     if args.mode is None:
         args.mode = "debug" if "native" in suites else "release"
+    args.suites = suites
+    return args
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "compare":
+        parser = argparse.ArgumentParser(description="Compare saved maritime study evidence")
+        parser.add_argument("--kind", choices=("parent", "standalone", "modes"), required=True)
+        parser.add_argument("reference", type=Path)
+        parser.add_argument("candidate", type=Path)
+        compare_studies(parser.parse_args(sys.argv[2:]))
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    args = parse_suites(parser, sys.argv[1:])
     if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
         parser.error("run 'source ./setenv' in the ARDORA root")
     if args.output:
@@ -768,15 +787,13 @@ def main():
     library = ROOT / "src" / ("libARDORA_dbg.so" if args.mode == "debug" else "libARDORA.so")
     revision, status = source_state(ROOT)
     metadata = dict(argv=sys.argv, revision=revision, status=status,
-                    library=str(library), mode=args.mode)
+                    library=str(library), mode=args.mode, jobs=args.jobs)
     metadata["sha256"] = digest(library)
     inet_library = Path(os.environ["INET_ROOT"]) / "src" / library.name.replace("ARDORA", "INET")
     metadata.update(inet_library=str(inet_library), inet_sha256=digest(inet_library))
     (output / "environment.json").write_text(json.dumps(metadata, indent=2))
-    if args.jobs < 1:
-        parser.error("jobs must be positive")
     suite = Suite(output, args.mode, args.jobs)
-    for kind in suites:
+    for kind in args.suites:
         if kind in ("native", "select"):
             suite.native(kind == "select", args.batch, args.longest_first, args.shard, args.reuse_vdes_probes)
         elif kind in ("python", "live"):

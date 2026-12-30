@@ -7,11 +7,21 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor
 import json
 import math
+import os
 from pathlib import Path
+import sys
+
+# The process pool already distributes trials. OpenBLAS reads its thread
+# limit when NumPy loads, and workers inherit it from this command.
+if __name__ == "__main__":
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import numpy as np
 from scipy.ndimage import convolve1d
 from scipy.optimize import isotonic_regression
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from ardora_jobs import add_jobs
 
 
 BIT_RATE = 9600
@@ -386,7 +396,8 @@ def valid_counts(row):
 
 def generate(jobs):
     fit_jobs, validation_jobs, scenario_jobs = reference_jobs()
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
+    largest_phase = max(len(fit_jobs), len(validation_jobs), len(scenario_jobs))
+    with ProcessPoolExecutor(max_workers=min(jobs, largest_phase)) as pool:
         fit = list(pool.map(observation, fit_jobs))
         tables = fit_tables(fit)
         print('Finished fitting AWGN reference', flush=True)
@@ -478,7 +489,7 @@ def validate(report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--jobs', type=int, default=1)
+    add_jobs(parser)
     parser.add_argument('--manifest', type=Path, default=Path(__file__).with_name('gmsk-reference.json'))
     parser.add_argument('--header', type=Path, help='Write installed C++ table after validation succeeds')
     parser.add_argument('--reuse', action='store_true', help='Validate a saved reference and regenerate only the header')

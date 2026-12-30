@@ -23,6 +23,8 @@ def timings(run):
     simulations = {}
     for mode in ("debug", "release"):
         names = [mode] if f"simulation ({mode})" in jobs else [f"{mode}-1", f"{mode}-2"]
+        if f"simulation (ocean-{mode})" in jobs:
+            names.append(f"ocean-{mode}")
         for name in names:
             simulations[name] = jobs[f"simulation ({name})"]
     checks = [*simulations.values(), jobs["python"], jobs["documentation"]]
@@ -56,7 +58,7 @@ def timings(run):
                          checkout=duration("Run actions/checkout@"),
                          setup=setup,
                          restores=duration("Restore ", "Run actions/cache/restore@"),
-                         checks=duration("Validate receivers", "Run native fixtures"),
+                         checks=duration("Validate receivers", "Run native fixtures", "Check underwater experiments"),
                          job=seconds(job["startedAt"], job["completedAt"]))
 
 

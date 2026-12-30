@@ -11,8 +11,13 @@ import math
 from pathlib import Path
 import statistics
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
+
+sys.path.insert(0, str(HERE.parents[1] / "tests"))
+from ardora_jobs import add_jobs
+
 POLICIES = ("Periodic", "Adaptive", "Resilient")
 CONTROLS = (*POLICIES, "Healthy", "Blackout", "DeadReckoning", "PeerFix", "Isolated", "LowPower")
 HORIZON = 30 * 86400
@@ -194,7 +199,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("release", "debug"), required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     parser.add_argument("--study", action="store_true")
     args = parser.parse_args()
     out = args.output.resolve()

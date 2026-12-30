@@ -10,7 +10,9 @@ if [[ -n ${ARDORA_TIMING:-} && -z ${EPOCHREALTIME:-} ]]; then
     echo "Profiling requires Bash 5 or later" >&2
     exit 2
 fi
-if [[ ${1:-} == --jobs* || ${1:-} == -j* ]]; then
+# A single fixture never starts another scheduler. The scheduler also sends
+# plain serial lists back here with ARDORA_JOBS=1, including --jobs 1.
+if [[ ${1:-} == -* || ( $# -gt 1 && ${ARDORA_JOBS:-auto} != 1 ) ]]; then
     exec python3 "$root/tests/parallel-fixtures.py" "$@"
 fi
 # Native fixtures rely on OMNeT++ ASSERT, which release builds omit.

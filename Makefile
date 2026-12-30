@@ -1,5 +1,4 @@
 MODE ?= release
-JOBS ?= 1
 INET_ROOT ?= $(abspath ../inet)
 OPTIONS = --deep --make-so -o ARDORA -O out -pARDORA -DINET_IMPORT -I. \
           -I"$(INET_ROOT)/src" -L"$(INET_ROOT)/src" '-lINET$$(D)' \
@@ -186,4 +185,4 @@ benchmark-scripts:
 
 .PHONY: validation
 validation:
-	INET_ROOT="$(INET_ROOT)" python3 tests/validation/validate.py --mode "$(MODE)" --jobs "$(JOBS)" $(if $(OUTPUT),--output "$(OUTPUT)")
+	INET_ROOT="$(INET_ROOT)" python3 tests/validation/validate.py --mode "$(MODE)" $(if $(JOBS),--jobs "$(JOBS)") $(if $(OUTPUT),--output "$(OUTPUT)")

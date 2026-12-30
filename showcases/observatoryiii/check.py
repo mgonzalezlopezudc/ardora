@@ -11,6 +11,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +20,10 @@ from path import run as path_checks
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 DESIGN = json.loads((HERE / "design.json").read_text())
 
 
@@ -286,7 +291,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("release", "debug"), required=True)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--jobs", type=int, default=2)
+    add_jobs(parser)
     parser.add_argument("--study", action="store_true")
     a = parser.parse_args()
     out = a.output.resolve()

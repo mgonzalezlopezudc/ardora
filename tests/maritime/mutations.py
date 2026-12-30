@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -205,7 +206,7 @@ def main():
 
         def build(name):
             with (output / f"{name}.build").open("w") as stream:
-                subprocess.run(["make", "-C", tree / "src", "-j4", f"MODE={mode}"],
+                subprocess.run([sys.executable, ROOT / "tests/ardora_jobs.py", "make", "-C", tree / "src", f"MODE={mode}"],
                                check=True, stdout=stream, stderr=subprocess.STDOUT)
 
         faults = FAULTS + EXTENDED_FAULTS if args.extended else FAULTS

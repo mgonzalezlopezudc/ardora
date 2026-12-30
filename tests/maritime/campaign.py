@@ -5,10 +5,14 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
+import sys
 import time
 from evidence import input_hashes, result_metadata
 from execution import execute, execute_isolated
 from research import ROOT, select_entries, environment, digest
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
 
 
 def run_numbers(output):
@@ -24,19 +28,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--pattern", default=".")
-    parser.add_argument("--jobs", type=int, default=1)
+    add_jobs(parser)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--mode", choices=["debug", "release"], default="release")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--horizon", type=int, help="Override the configured duration in seconds")
     args = parser.parse_args()
     entries = select_entries(args.pattern)
-    if not entries or min(args.timeout, args.jobs) <= 0 or (args.horizon is not None and args.horizon <= 0):
+    if not entries or args.timeout <= 0 or (args.horizon is not None and args.horizon <= 0):
         parser.error("Select configurations and positive limits")
     output = args.output.resolve()
     output.mkdir(parents=True)
     start = time.monotonic()
     provenance = environment(args.mode)
+    provenance["jobs"] = args.jobs
     provenance["inputs"] = input_hashes(ROOT, {str(Path(entry["ini"]).parent) for entry in entries})
     (output / "environment.json").write_text(json.dumps(provenance, indent=2))
     tasks = []
@@ -59,7 +64,7 @@ def main():
         return [({**entry, "run": number}, base, output / f"{index}-{number}") for number in runs], []
 
     enumeration_start = time.monotonic()
-    with ThreadPoolExecutor(args.jobs) as pool:
+    with ThreadPoolExecutor(min(args.jobs, len(entries))) as pool:
         for expanded, errors in pool.map(expand, enumerate(entries)):
             tasks.extend(expanded)
             results.extend(errors)
@@ -81,8 +86,8 @@ def main():
                 outcome["metadata_error"] = str(error)
         return {**entry, **outcome}
 
-    if not args.list:
-        with ThreadPoolExecutor(args.jobs) as pool:
+    if not args.list and tasks:
+        with ThreadPoolExecutor(min(args.jobs, len(tasks))) as pool:
             for result in pool.map(simulate, tasks):
                 results.append(result)
                 with (output / "runs.jsonl").open("a") as stream:

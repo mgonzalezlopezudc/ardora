@@ -127,6 +127,7 @@ class PerformanceTest(unittest.TestCase):
         self.assertEqual(changed("tests/validation/validate.py"), {"validation"})
         self.assertEqual(changed("tests/protocol/fault.test"), {"native"})
         self.assertEqual(changed("tests/parallel-fixtures.py"), {"native"})
+        self.assertEqual(changed("tests/ardora_jobs.py"), {"native", "validation"})
         self.assertEqual(changed("tests/maritime/maritime.py"), {"native"})
         self.assertEqual(changed("tests/protocol/vdes/check-uncoordinated-sharing.py"), {"native"})
         self.assertEqual(changed("tests/validation/acoustic/per01.csv"), {"validation"})
@@ -268,6 +269,22 @@ class PerformanceTest(unittest.TestCase):
             run = dict(attempt=1, conclusion="success", jobs=jobs, createdAt=start, updatedAt=end)
             with redirect_stdout(StringIO()):
                 self.assertEqual(dict(timings(run))["workflow"]["runner_seconds"], 7 * len(names))
+
+    def test_turnaround_waits_for_ocean_jobs(self):
+        timings = runpy.run_path(str(SCRIPT.parents[1] / "_scripts/ci-turnaround"))["timings"]
+        start, end, ocean_end = (f"2026-01-01T10:00:{s}Z" for s in ("00", "07", "12"))
+        names = ["debug-1", "debug-2", "release", "ocean-release"]
+        checks = [f"simulation ({name})" for name in names] + ["python", "documentation"]
+        jobs = [dict(name=name, startedAt=start, completedAt=end, steps=[]) for name in checks]
+        ocean = dict(name="Check underwater experiments and deterministic streams", conclusion="success",
+                     startedAt=end, completedAt=ocean_end)
+        jobs.append(dict(name="simulation (ocean-debug)", startedAt=start, completedAt=ocean_end, steps=[ocean]))
+        jobs.append(dict(name="performance", startedAt=ocean_end, completedAt=ocean_end, steps=[]))
+        with redirect_stdout(StringIO()):
+            rows = dict(timings(dict(attempt=1, conclusion="success", jobs=jobs, createdAt=start, updatedAt=ocean_end)))
+        self.assertEqual(rows["workflow"]["verified"], 12)
+        self.assertEqual(rows["workflow"]["report_wait"], 0)
+        self.assertEqual(rows["ocean-debug"]["checks"], 5)
 
     def test_read_maritime_medians_and_environment(self):
         samples = runpy.run_path(str(SCRIPT))["script_samples"]

@@ -39,7 +39,7 @@ PY
 (
     cd "$work"
     opp_makemake -f --deep -o TcpResidenceProbe -I"$repo/src" -L"$library" "-lINET$suffix"
-    make -j2 MODE="$mode"
+    python3 "$repo/tests/ardora_jobs.py" make MODE="$mode"
 )
 ldd "$work/TcpResidenceProbe$suffix" > "$work/loaded-libraries.txt"
 grep -Fq "$library/libINET$suffix.so" "$work/loaded-libraries.txt"

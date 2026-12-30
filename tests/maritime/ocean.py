@@ -24,7 +24,7 @@ def scenario_hashes(output):
         "showcases/acousticchannels", "examples/acousticchannels", "examples/maritimegateway",
         "showcases/maritimecooperation", "showcases/maritimeiot",
         "showcases/underwateroptical", "examples/underwateroptical",
-        "tests/validation/acoustic", "tests/maritime", "bin/ardora"], cwd=ROOT)
+        "tests/validation/acoustic", "tests/maritime", "tests/ardora_jobs.py", "bin/ardora"], cwd=ROOT)
     extensions = {".cc", ".py", ".ini", ".ned", ".csv", ".xml", ".json", ".trace", ".txt", ".arr", ".env"}
     return {name: digest(ROOT / name) for name in paths.decode().split("\0")
             if (name == "bin/ardora" or Path(name).suffix in extensions)
@@ -55,7 +55,9 @@ def verify_ocean(output, mode, jobs, run_command):
                                                  "--jobs", str(jobs), *flags]),
         ("musync", "oceanaccess", ["musync.py", "--output", str(root / "musync"), *flags]),
         *((name, name, ["check.py", "--output", str(root / name), *flags])
-          for name in ("oceanmac", "rmac", "oceanrouting", "oceanphysics")),
+          for name in ("oceanmac", "rmac", "oceanrouting")),
+        ("oceanphysics", "oceanphysics", ["check.py", "--output", str(root / "oceanphysics"),
+                                         "--jobs", str(jobs), *flags]),
         ("fleet", "observatoryfleet", ["check.py", "--output", str(root / "fleet"), "--jobs", str(jobs), *flags]),
         ("feedback", "acousticchannels", ["check_reception_end.py", mode]),
     ]

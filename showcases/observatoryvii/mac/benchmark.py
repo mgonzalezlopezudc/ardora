@@ -11,9 +11,14 @@ from pathlib import Path
 import shlex
 import shutil
 import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+
+sys.path.insert(0, str(ROOT / "tests"))
+from ardora_jobs import add_jobs
+
 APP = ROOT / 'src/ardora/applications/observatoryviimac'
 PLUGIN = HERE / 'plugin'
 PROFILES = ('Aloha', 'Distance', 'Tone', 'Fama', 'Tdma', 'Rmac', 'Uwan')
@@ -80,13 +85,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--mode', choices=('release', 'debug'), default='release')
-    parser.add_argument('--jobs', type=int, default=3)
+    add_jobs(parser)
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--profiles', nargs='+', choices=PROFILES, default=PROFILES)
     parser.add_argument('--cases', nargs='+', choices=tuple(CASES), default=tuple(CASES))
     args = parser.parse_args()
-    if args.jobs < 1 or args.seeds < 1:
-        parser.error('jobs and seeds must be positive')
+    if args.seeds < 1:
+        parser.error('seeds must be positive')
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):

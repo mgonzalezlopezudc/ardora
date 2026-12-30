@@ -1,13 +1,38 @@
+import argparse
+from contextlib import redirect_stderr
 import csv
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import sys
 
-from maritime import Results, interval
+from maritime import Results, interval, parse_suites
 from evidence import validate_campaign, validate_context, validate_workload, validate_inputs, compare_observations
 from maritime import ROOT, SUITES, STUDIES, load_study_bundle, validate_study_groups
+
+
+class PopulationTest(unittest.TestCase):
+    def parse(self, *args):
+        return parse_suites(argparse.ArgumentParser(), [*args, "--jobs", "1"])
+
+    def test_population_ranges(self):
+        self.assertEqual(self.parse("scale", "--sizes", "1", "129", "255").sizes, [1, 129, 255])
+        for suites in (["benchmark"], ["benchmark", "scale"], ["scale", "benchmark"], ["all"]):
+            with self.subTest(suites=suites):
+                self.assertEqual(self.parse(*suites, "--sizes", "2", "128").sizes, [2, 128])
+                for size in ("1", "129"):
+                    self.rejected([*suites, "--sizes", size], "benchmark requires")
+        for size in ("0", "256"):
+            self.rejected(["scale", "--sizes", size], "scale requires")
+        self.rejected(["scale", "--sizes", "129", "129"], "distinct population sizes")
+
+    def rejected(self, args, reason):
+        with redirect_stderr(StringIO()) as errors, self.assertRaises(SystemExit) as failure:
+            self.parse(*args)
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn(reason, errors.getvalue())
 
 
 class CampaignEvidenceTest(unittest.TestCase):

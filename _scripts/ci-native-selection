@@ -2,21 +2,30 @@
 # Compare the tested merge tree to the PR base, or the whole push to its
 # previous tip. A missing base (including a shallow multi-commit push)
 # cannot establish that the focused fixtures suffice.
-set -eu
+set -euo pipefail
 base=${1:-}
 if [[ -z $base ]] || ! base_tree=$(git rev-parse --verify --quiet "$base^{tree}"); then
     echo full
     exit 0
 fi
 
-# The simulator checkout excludes these manual sources. Check the entire
-# diff, including deletions, before omitting simulation and its report.
-# Git also excludes descendants of a named file, so check for those separately.
+# Some Markdown files supply simulation inputs. Only the four maritime
+# guides below and the manual sources are independent of simulation.
+files=(doc/conf.py doc/index.rst tests/maritime/{README,ais-cadence,performance,research}.md)
+
+# Git path exclusions also match directories. Check both trees so a
+# replacement, deletion or rename cannot hide a directory or executable.
+ordinary_files() {
+    local modes
+    modes=$(git ls-tree --format='%(objectmode)' "$1" -- "${files[@]}" | sort -u) || return 1
+    [[ -z $modes || $modes == 100644 ]]
+}
+
 if git diff --quiet --no-renames "$base" HEAD -- . \
     ':(exclude)doc/src/**' ':(exclude)doc/_static/**' ':(exclude)doc/_templates/**' \
-    ':(exclude)doc/conf.py' ':(exclude)doc/index.rst' &&
-    git diff --quiet --no-renames "$base" HEAD -- 'doc/conf.py/**' 'doc/index.rst/**' &&
-    [[ $base_tree != "$(git rev-parse HEAD^{tree})" ]]; then
+    "${files[@]/#/:(exclude)}" &&
+    [[ $base_tree != "$(git rev-parse HEAD^{tree})" ]] &&
+    ordinary_files "$base" && ordinary_files HEAD; then
     echo manual
 elif git diff --quiet --no-renames "$base" HEAD -- \
     src tests examples showcases tutorials bin setenv Makefile .nedfolders \

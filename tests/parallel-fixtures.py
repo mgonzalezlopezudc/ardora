@@ -25,7 +25,8 @@ def longest_first(files, history):
         seconds = row["elapsed_s"]
         if row["exit"] == 0 and math.isfinite(seconds) and seconds >= 0:
             durations[row["fixture"]] = seconds
-    return sorted(files, key=lambda path: -durations.get(path, 0))
+    # Start new fixtures early so failures surface promptly. A measured zero still comes last.
+    return sorted(files, key=lambda path: -durations.get(path, math.inf))
 
 
 def generate_batch(files, directory):
@@ -104,7 +105,8 @@ def main():
     parser = argparse.ArgumentParser(prog="tests/run-test", description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, required=True)
     parser.add_argument("--keep-going", action="store_true", help="run every fixture even after failures")
-    parser.add_argument("--longest-first", type=Path, help="order selected fixtures by previous JSON lines")
+    parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
+                        help="start unmeasured fixtures first, then the rest from longest to shortest")
     parser.add_argument("--batch-generate", action="store_true", help="extract distinct fixtures together before starting workers")
     parser.add_argument("--reuse-probe-rules", action="store_true", help="reuse make rules for simple probes")
     parser.add_argument("--reuse-launcher", action="store_true", help="resolve INET launch arguments once per batch")

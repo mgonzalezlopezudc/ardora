@@ -33,11 +33,13 @@ tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObse
 python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
 ```
 
-The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order. It retains the selection, logs and timings for each category, continues after fixture failures and rejects missing, duplicate, skipped or failed results. Without `--batch`, the suite keeps its usual fail-fast behavior.
+The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order and retains the selection, logs and timings for each category. When a fixture exits with an error, the console names the fixture and its log while the remaining checks continue. Missing, duplicate, skipped or failed results still fail the batch. Without `--batch`, the suite keeps its usual fail-fast behavior.
 
 Full verification uses two debug runners and one release runner. To reproduce one debug batch locally, append `--shard 1` or `--shard 2` to the `maritime.py native` command. Omitting the option runs every fixture. The first byte of the SHA-256 hash of each repository-relative path assigns odd values to batch 1 and even values to batch 2. Adding a fixture leaves every other assignment unchanged. The performance job checks each build against the tracked fixture list. Missing, duplicate, unexpected or failing results in either build fail the workflow.
 
-Each runner starts the longest fixtures first within each category, using durations from its last successful full job. A cache miss keeps the usual order. New fixtures still run, and removed fixtures stay out of the selection. To reproduce this ordering locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the matching verification artifact.
+When a runner restores timings from a previous successful full job, it starts each category with fixtures that have no usable timing, then runs the measured fixtures from longest to shortest. This brings a new fixture's first result forward, although the whole batch can take longer. The runner matches timings by path, so an edited fixture with the same path keeps its previous timing. A cache miss keeps the usual order.
+
+To reproduce the order locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the artifact for the same mode and shard. Only successful runs with finite, nonnegative durations count. Unmeasured fixtures and fixtures with equal durations retain their relative input order.
 
 For a smaller comparison, pass individual switches after `--jobs`.
 
@@ -50,7 +52,7 @@ tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --reuse-launcher --
 * `--reuse-probe-rules` copies Makefile rules between single-source probes in the same suite. Complex probes still run `opp_makemake`. Every fixture retains its own object files, library, simulator and working directory.
 * `--reuse-launcher` asks the stock INET launcher for the simulator command once per category. Each fixture starts a new process. A custom `TOOL` or a fixture with a `%env` directive keeps the ordinary launcher.
 * `--limit-ned` omits INET examples, showcases, tutorials and test networks. Unit, module, AIS, JANUS, ranging and VDES fixtures can also skip unused scenario, queueing and radio packages. Standalone activities using the generated test network can skip both model trees. Module fixtures with full INET hosts, visualizers or external scenarios keep the broader selection. Omit the option when diagnosing a missing type. Receiver checks use the normal NED path.
-* `--durations` records worker elapsed seconds and exit status in a new JSON lines file. Use `--longest-first trial.jsonl` to schedule previously slow successes first. Only the current command selects fixtures and repetitions.
+* `--durations` records worker elapsed seconds and exit status in a new JSON lines file. Pass `--longest-first trial.jsonl` on a later run to start unmeasured fixtures first. Only the current command selects fixtures and repetitions.
 * Replace `--durations` with `--profile` for generation, probe build, startup and simulation loop times with Bash 5. The wrapper adds overhead. A missing finish marker can be intentional in an error test. Batch generation precedes worker timing, so omit `--batch-generate` to measure individual extraction.
 
 ## Reuse compiled objects across local worktrees

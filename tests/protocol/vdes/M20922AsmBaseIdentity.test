@@ -1,0 +1,197 @@
+%description:
+Exercise ITU-R M.2092-2 Annex 3 §7.10 footnote 8. Two nearby shore
+stations transmit AIS Message 4, with their report order swapped between
+runs. The mobile receives the same ASM Message 7 at the same power in
+both runs. Only the matching MMSI may qualify its FATDMA reservation.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "AsmCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/common/ModuleAccess.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+
+class AsmBaseIdentityProbe : public cSimpleModule, public cListener
+{
+  private:
+    // The shore MMSIs are 002440001 and 002440002.
+    static constexpr uint32_t matching = 2440001;
+    static constexpr uint32_t other = 2440002;
+
+    // Table 33 bits for source 002440001, ASM2, offset 100, span 2,
+    // timeout 1 and increment 0, with Link ID 5 and CRC-32/MPEG-2.
+    const std::vector<uint8_t> message7{
+        0x05, 0x70, 0x00, 0x01, 0x29, 0xda, 0x0a, 0x0c, 0x84, 0x21,
+        0x80, 0x00, 0x00, 0x60, 0x00, 0x00, 0x18, 0x00, 0x00, 0x06,
+        0x00, 0x00, 0x01, 0x80, 0x00, 0x00, 0x60, 0x00, 0x00, 0x18,
+        0x00, 0x00, 0x00, 0x03, 0x57, 0x06, 0x3b
+    };
+
+    VdesSlotClock clock;
+    cMessage *inspect = nullptr;
+    ais::AisMac *aisMac = nullptr;
+    asm_::AsmMac *asmMac = nullptr;
+    bool matchingFirst = false;
+    int checkpoints = 0;
+    int advertisementsSent = 0;
+    int advertisementsReceived = 0;
+    std::vector<uint32_t> reports;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        matchingFirst = par("matchingFirst").boolValue();
+        const auto network = getParentModule();
+        const auto mobile = network->getSubmodule("mobile");
+        aisMac = check_and_cast<ais::AisMac *>(mobile->getSubmodule("aisMac"));
+        asmMac = check_and_cast<asm_::AsmMac *>(mobile->getSubmodule("asmMac"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        mobile->getSubmodule("asmRadio")->getSubmodule("receiver", 0)->subscribe(packetSentToUpperSignal, this);
+        inspect = new cMessage("inspect mobile FATDMA reservation");
+        scheduleAt(clock.atSlot(250), inspect);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == packetSentToUpperSignal) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            ASM_CHECK(packet->peekDataAsBytes()->getBytes() == message7);
+            advertisementsReceived++;
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto medium = check_and_cast<const IRadioMedium *>(source);
+        const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+        const auto node = findContainingNode(radio);
+        const auto packet = tx->getPacket();
+        if (radio->getParentModule()->isName("asmRadio")) {
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(node == getParentModule()->getSubmodule("matchingShore"));
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(300));
+            ASM_CHECK(analog->getPower() == W(12.5) && analog->getCenterFrequency() == Hz(161950000));
+            ASM_CHECK(packet->peekDataAsBytes()->getBytes() == message7);
+            advertisementsSent++;
+        }
+        else if (node->isName("matchingShore") || node->isName("otherShore")) {
+            const auto report = ais::decodeAisFrame(*packet);
+            if (report && report->getMessageId() == 4) {
+                const bool fromMatchingShore = node->isName("matchingShore");
+                ASM_CHECK(report->getMmsi() == (fromMatchingShore ? matching : other));
+                ASM_CHECK(clock.slotAt(tx->getStartTime()) == (fromMatchingShore == matchingFirst ? 100 : 350));
+                reports.push_back(report->getMmsi());
+            }
+        }
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const bool afterAdvertisement = checkpoints >= 1;
+        const bool afterSecondReport = checkpoints == 2;
+        ASM_CHECK(advertisementsSent == int(afterAdvertisement));
+        ASM_CHECK(advertisementsReceived == int(afterAdvertisement));
+        ASM_CHECK(aisMac->hasNearbyEquipmentBase(matching) == (matchingFirst || afterSecondReport));
+        ASM_CHECK(aisMac->hasNearbyEquipmentBase(other) == (!matchingFirst || afterSecondReport));
+
+        // The reservation starts 100 slots after the advertisement and
+        // covers two consecutive slots. Check both edges as well.
+        const bool qualified = afterAdvertisement && (matchingFirst || afterSecondReport);
+        ASM_CHECK(!asmMac->isFatdmaExcluded(399));
+        ASM_CHECK(asmMac->isFatdmaExcluded(400) == qualified);
+        ASM_CHECK(asmMac->isFatdmaExcluded(401) == qualified);
+        ASM_CHECK(!asmMac->isFatdmaExcluded(402));
+
+        if (++checkpoints == 1)
+            scheduleAt(clock.atSlot(325), inspect);
+        else if (checkpoints == 2)
+            scheduleAt(clock.atSlot(375), inspect);
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(checkpoints == 3 && advertisementsSent == 1 && advertisementsReceived == 1);
+        ASM_CHECK(reports == (matchingFirst ? std::vector<uint32_t>{matching, other} : std::vector<uint32_t>{other, matching}));
+        EV << "ASM FATDMA identity observations passed\n";
+    }
+
+  public:
+    ~AsmBaseIdentityProbe() override { cancelAndDelete(inspect); }
+};
+
+Define_Module(AsmBaseIdentityProbe);
+
+} // namespace inet::vdes::test
+
+%file: asmBaseIdentity.ned
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+
+simple AsmBaseIdentityProbe
+{
+    parameters:
+        bool matchingFirst;
+        @class(::inet::vdes::test::AsmBaseIdentityProbe);
+}
+
+network AsmBaseIdentityFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        matchingShore: VdesVessel {
+            mmsi = 2440001;
+            aisProfile = "shore";
+        }
+        otherShore: VdesVessel {
+            mmsi = 2440002;
+            aisProfile = "shore";
+        }
+        mobile: VdesVessel {
+            mmsi = 244001001;
+        }
+        probe: AsmBaseIdentityProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmBaseIdentityFixture
+sim-time-limit = 11s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.matchingFirst = ${matchingFirst=true,false}
+*.matchingShore.aisMac.shoreSlot = ${matchingFirst} ? 100 : 350
+*.otherShore.aisMac.shoreSlot = ${matchingFirst} ? 350 : 100
+*.matchingShore.asmMac.transmitPower = 12.5W
+*.matchingShore.asmMac.fixedSchedule = xml("<schedule><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>")
+**.mobility.initFromDisplayString = false
+*.matchingShore.mobility.initialX = 0m
+*.otherShore.mobility.initialX = 0m
+*.mobile.mobility.initialX = 200m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+
+%contains: stdout
+ASM FATDMA identity observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

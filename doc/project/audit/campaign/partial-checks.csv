@@ -49,14 +49,9 @@ V2E-105,"Determine final-CRC bit order after framing and before modulation using
 V3A-006,"Use the fixed access, RATDMA and MITDMA results as controls. Extend a paired test to each enabled access profile and check exact fractional UTC boundary, reservation overlap and complete burst fit."
 V3A-013,"Add a common RF fixture in which one earlier candidate is affected separately by a decoded AIS reservation, ASM reservation or VDE observation, with otherwise identical equipment state."
 V3A-014,"Repeat the enabled/disabled paired aperture used for ASM2 with AIS and VDE functions, verify identical RF inputs and compare rejected candidates and the departing ASM burst."
-V3A-025,"Place the same designated ASM request immediately before and within a real satellite bulletin reception commitment, then check separate terrestrial and simultaneous windows."
-V3A-050,Expose candidate and rejection counters after each forced decline in a fixed three-decline draw sequence and compare the corresponding RF departure.
-V3T-018,Read the measured numeric load in a moving window with a multi-slot decoded burst straddling each endpoint. Compare occupied-slot percentage independently of quiet-tier effects.
-V3T-019,Drive ordinary traffic above 50 occupied slots on each enabled channel independently and in the same rolling minute. Include a multi-slot burst at the limit.
 V3T-020,"Exercise both channels at 21, 22 and 23 retry slots with concurrent ordinary traffic and unaddressed repetitions. Compare which attempts debit each allowance."
 V3T-021,"Keep the addressed controls and exercise a repeat-enabled broadcast through its applicable repeat procedure. Distinguish relays, first RF and retried RF before claiming coverage."
 V3W-027,Attempt Message 0 origin and reception under a satellite ASM Link ID and compare explicit refusal with otherwise identical terrestrial access.
-V3W-140,Transmit two nearby AIS Message 4 reports under distinct shore identities with the same Message 7 wire and power. Compare learned reservations for the matching and mismatched identity.
 V4A-021,"While a ship uses one valid board, move across a coverage boundary and advertise an independent new physical channel and slot map. Compare the first live RF and old allocation retirement."
 V4A-025,"Exercise every modeled signaling type on controlled simplex, duplex and autonomous maps. Place equivalent RF one slot outside assigned RA, ASC or DSCH intervals as negative controls."
 V4A-035,"For each other supported signed message, inject a valid signature and a deliberately invalid sibling, then compare observable service state and response behavior."

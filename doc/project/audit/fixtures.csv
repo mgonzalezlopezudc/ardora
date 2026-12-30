@@ -360,10 +360,13 @@ tests/protocol/underwaterrouting/RuntimeDbrEstimate.test,0,8,exception+file+diag
 tests/protocol/underwaterrouting/RuntimeVbfEstimate.test,0,1,exception+stdout
 tests/protocol/underwaterrouting/Vbf.test,0,1,exception+file+diagnostic+stdout
 tests/protocol/vdes/AsmMotionProvider.test,0,0,stdout
-tests/protocol/vdes/M20922AsmAccessProbability.test,0,8,exception+stdout
+tests/protocol/vdes/M20922AsmAccessProbability.test,0,10,exception+stdout
 tests/protocol/vdes/M20922AsmAddressedDelivery.test,0,0,stdout
+tests/protocol/vdes/M20922AsmBaseIdentity.test,0,17,exception+stdout
 tests/protocol/vdes/M20922AsmBroadcastDelivery.test,0,0,stdout
+tests/protocol/vdes/M20922AsmBulletinProtection.test,0,1,exception+postrun+stdout
 tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,0,0,stdout
+tests/protocol/vdes/M20922AsmChannelAllowance.test,0,15,exception+stdout
 tests/protocol/vdes/M20922AsmChannelSelection.test,0,0,stdout
 tests/protocol/vdes/M20922AsmDeliveryRatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmDesignatedAccess.test,0,0,postrun+stdout
@@ -372,6 +375,7 @@ tests/protocol/vdes/M20922AsmFrameEncoding.test,0,15,exception+stdout
 tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0,0,stdout
 tests/protocol/vdes/M20922AsmIntervalCodes.test,0,12,exception+postrun+stdout
 tests/protocol/vdes/M20922AsmLiveRatdma.test,0,0,stdout
+tests/protocol/vdes/M20922AsmLoadPercentage.test,0,4,exception+stdout
 tests/protocol/vdes/M20922AsmLoadWindow.test,0,0,stdout
 tests/protocol/vdes/M20922AsmMitdmaChain.test,0,0,stdout
 tests/protocol/vdes/M20922AsmMitdmaEncoding.test,0,4,exception+stdout

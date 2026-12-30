@@ -1,0 +1,217 @@
+%description:
+Exercise the mobile ordinary-transmission allowance in ITU-R M.2092-2
+Annex 3 §5.3. On each channel in isolation, follow 48 or 49 one-slot
+broadcasts with a two-slot Message 6 and another one-slot broadcast.
+With both channels enabled on one station, queue 110 broadcasts and
+observe both frequencies within a rolling minute that exceeds 50 slots
+in aggregate.
+
+%extraargs: -r 0..4
+
+%file: test.cc
+#include <algorithm>
+#include <array>
+#include <deque>
+
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class FixtureAsmMac : public AsmMac
+{
+  protected:
+    // Take the first admitted RATDMA candidate so the allowance is observable.
+    double drawAccessProbability() override { return 0; }
+};
+
+Define_Module(FixtureAsmMac);
+
+class AsmAccessProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr int senderId = 244001001;
+    static constexpr int applicationBase = 0x3700;
+    static constexpr int minuteSlots = 2250;
+    static constexpr int allowance = 50;
+
+    AsmEndpoint endpoint;
+    cMessage *action = nullptr;
+    cModule *transmitter = nullptr;
+    int variant = 0;
+    int prefixLength = 0;
+    std::vector<uint64_t> requests;
+    std::vector<int64_t> departureSlots;
+    std::array<std::deque<int64_t>, 2> used;
+    std::array<size_t, 2> peak{};
+    size_t combinedPeak = 0;
+    const std::vector<uint8_t> geographicPayload = std::vector<uint8_t>(64, 0xa5);
+
+    static simtime_t atSlot(int64_t slot)
+    {
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    bool dualChannel() const { return variant == 4; }
+
+  protected:
+    using cListener::finish;
+
+    void initialize() override
+    {
+        variant = par("accessPattern").intValue();
+        prefixLength = dualChannel() ? 110 : 48 + variant % 2;
+        transmitter = getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort")
+            ->getSubmodule("transmitter");
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        endpoint.socket.setOutputGate(gate("appOut", 0));
+        endpoint.socket.setCallback(&endpoint);
+        endpoint.socket.bind();
+        action = new cMessage("submit ordinary ASM traffic");
+        scheduleAt(SimTime(1), action);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != action) {
+            endpoint.socket.processMessage(message);
+            return;
+        }
+
+        for (int i = 0; i < prefixLength; ++i)
+            requests.push_back(endpoint.socket.broadcast(applicationBase + i, {0xa5}));
+        if (!dualChannel()) {
+            AsmGeographicArea area;
+            area.west = 2640;
+            area.east = 2700;
+            area.south = 31140;
+            area.north = 31260;
+            requests.push_back(endpoint.socket.sendGeographic(area, applicationBase + prefixLength, geographicPayload));
+            requests.push_back(endpoint.socket.broadcast(applicationBase + prefixLength + 1, {0xa5}));
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(object);
+        if (dynamic_cast<const cModule *>(tx->getTransmitterRadio()) != transmitter)
+            return;
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto frequency = analog->getCenterFrequency();
+        ASM_CHECK(frequency == Hz(161950000) || frequency == Hz(162000000));
+        const int channel = frequency == Hz(161950000) ? 0 : 1;
+        const int index = departureSlots.size();
+        ASM_CHECK(index < int(requests.size()) && channel == (dualChannel() ? index % 2 : variant / 2));
+
+        const auto start = tx->getStartTime();
+        const auto end = tx->getEndTime();
+        const auto scale = SimTime::getScale();
+        const int64_t first = (start.raw() * 75 + scale) / (2 * scale);
+        const bool geographic = !dualChannel() && index == prefixLength;
+        const int span = geographic ? 2 : 1;
+        ASM_CHECK(start == atSlot(first) && end > atSlot(first + span - 1) && end <= atSlot(first + span));
+
+        const auto packet = tx->getPacket();
+        ASM_CHECK(packet && packet->peekDataAsBytes()->getByte(0) == span);
+        if (geographic) {
+            const auto frame = dynamicPtrCast<const AsmGeographicMessage>(decodeAsmDeliveryFrame(*packet));
+            ASM_CHECK(frame && frame->getSourceId() == senderId);
+            verifyPayload(*frame, applicationBase + index, geographicPayload);
+        }
+        else {
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getMessageId() == 2 && frame->getSourceId() == senderId);
+            verifyPayload(*frame, applicationBase + index, {0xa5});
+        }
+
+        // Include each occupied slot. At slot s the window is [s - 2249, s].
+        for (auto occupied = first; occupied < first + span; ++occupied) {
+            for (auto& history : used) {
+                while (!history.empty() && history.front() <= occupied - minuteSlots)
+                    history.pop_front();
+            }
+            used[channel].push_back(occupied);
+            ASM_CHECK(used[channel].size() <= allowance);
+            peak[channel] = std::max(peak[channel], used[channel].size());
+            combinedPeak = std::max(combinedPeak, used[0].size() + used[1].size());
+        }
+        departureSlots.push_back(first);
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(requests.size() == size_t(dualChannel() ? 110 : prefixLength + 2));
+        ASM_CHECK(departureSlots.size() == requests.size() && endpoint.outcomes.size() == requests.size());
+        for (size_t i = 0; i < requests.size(); ++i)
+            ASM_CHECK(endpoint.outcomes[i] == std::make_pair(requests[i], ASM_SUCCESS));
+
+        if (dualChannel()) {
+            ASM_CHECK(peak[0] > 0 && peak[1] > 0 && combinedPeak > allowance);
+            EV_INFO << "ASM1 and ASM2 rolling minute peaks " << peak[0] << " and " << peak[1]
+                    << ", combined peak " << combinedPeak << " slots\n";
+        }
+        else {
+            const auto firstExpiry = departureSlots.front() + minuteSlots;
+            const auto geographic = departureSlots[prefixLength];
+            const auto followUp = departureSlots.back();
+            ASM_CHECK(peak[variant / 2] == allowance && peak[1 - variant / 2] == 0);
+            ASM_CHECK(departureSlots[prefixLength - 1] < firstExpiry && followUp >= firstExpiry);
+            if (prefixLength == 48)
+                ASM_CHECK(geographic + 1 < firstExpiry && followUp == firstExpiry);
+            else {
+                // The first slot can use the one remaining place just before
+                // expiry; the second slot then uses the newly released place.
+                ASM_CHECK(geographic + 1 == firstExpiry);
+            }
+
+            EV_INFO << "ASM" << variant / 2 + 1 << " " << prefixLength
+                    << "-slot prefix: oldest slot expires at " << firstExpiry << ", Message 6 starts at "
+                    << geographic << ", follow-up starts at " << followUp << "\n";
+        }
+        EV_INFO << "ASM ordinary channel allowance observations passed\n";
+    }
+
+  public:
+    ~AsmAccessProbe() override { cancelAndDelete(action); }
+};
+
+Define_Module(AsmAccessProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmAccessFixture
+ned-path = ../../fixture
+sim-time-limit = 190s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "channelAllowance"
+*.probe.accessPattern = ${variant=0..4}
+*.station[0].mac.asm1Enabled = ${variant} < 2 || ${variant} == 4
+*.station[0].mac.asm2Enabled = ${variant} >= 2
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+*.station[1].mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+*.radioMedium.backgroundNoise.power = -118.94dBm
+
+%contains: stdout
+ASM ordinary channel allowance observations passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

@@ -278,6 +278,7 @@ class INET_API AsmMac : public OperationalBase, public cListener
     void scheduleAck();
     Ptr<BytesChunk> makeAcknowledgment(const Address& target, uint16_t mask) const;
     void completeTransmission();
+    double channelLoadPercentAt(int channel, int64_t lastSlot) const;
     void applyQuietTime(int channel, simtime_t end, int slots);
     void recordArrival(const physicallayer::IReception& reception);
     void ageSlots(int channel, int64_t newest);
@@ -297,6 +298,9 @@ class INET_API AsmMac : public OperationalBase, public cListener
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override;
     virtual void receiveSignal(cComponent *source, simsignal_t signal, intval_t value, cObject *details) override;
 
+    /** RATDMA counters for the current selection interval, before the next draw. */
+    size_t getRemainingCandidateCount() const { return candidates.size(); }
+    unsigned getDeclinedAttemptCount() const { return declined; }
     virtual double drawAccessProbability();
     virtual bool isCandidateFree(int channel, int64_t slot) const;
 
@@ -304,6 +308,8 @@ class INET_API AsmMac : public OperationalBase, public cListener
     enum class EquipmentSlotState { FREE, AVAILABLE, UNAVAILABLE };
 
     virtual ~AsmMac();
+    /** Percentage of detected slots in the minute ending with the current slot (ASM1 = 0, ASM2 = 1). */
+    double getChannelLoadPercent(int channel) const { return channelLoadPercentAt(channel, clock.slotAt(simTime())); }
     bool heardPeer(uint32_t peer, int channel) const;
     bool isFatdmaExcluded(int64_t slot) const;
     bool isMitdmaExcluded(int64_t slot) const;

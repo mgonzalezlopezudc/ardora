@@ -508,14 +508,22 @@ void AsmMac::completeTransmission()
     scheduleFixed(clock.slotAt(quietUntil));
 }
 
+double AsmMac::channelLoadPercentAt(int channel, int64_t lastSlot) const
+{
+    // At arrival start we record the whole burst, including any future slots.
+    // A read between arrivals must also exclude history that has aged out.
+    const auto& slots = observedSlots.at(channel);
+    const auto first = slots.lower_bound(lastSlot - WINDOW_SLOTS + 1);
+    return 100.0 * std::distance(first, slots.upper_bound(lastSlot)) / WINDOW_SLOTS;
+}
+
 void AsmMac::applyQuietTime(int channel, simtime_t end, int slotsUsed)
 {
     const auto slot = clock.slotAt(end);
     ageSlots(channel, slot);
-    const auto& slots = observedSlots[channel];
-    const auto load = std::distance(slots.begin(), slots.upper_bound(slot)) * 100;
+    const auto load = channelLoadPercentAt(channel, slot);
     // M.2092-2 Table 21. Exact bounds 10% and 30% share multiplier two.
-    const auto multiplier = load < 10 * WINDOW_SLOTS ? 1 : load <= 30 * WINDOW_SLOTS ? 2 : 3;
+    const auto multiplier = load < 10 ? 1 : load <= 30 ? 2 : 3;
     quietUntil = std::max(quietUntil, end + SimTime(multiplier * slotsUsed));
 }
 

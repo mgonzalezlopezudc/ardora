@@ -73,6 +73,10 @@ class ProbabilityAsmMac : public AsmMac
     {
         const auto trial = Trial::fromRun(par("trial").intValue());
         const int attempt = draws++;
+        // Every preceding draw was inhibited. No competing station changes
+        // the candidate set between the decline and this observation.
+        ASM_CHECK(getRemainingCandidateCount() == size_t(trial.candidateCount - attempt));
+        ASM_CHECK(getDeclinedAttemptCount() == unsigned(attempt));
         ASM_CHECK(attempt <= trial.acceptedAttempt());
         ASM_CHECK(simTime() == VdesSlotClock().atSlot(firstSlot + attempt));
         if (attempt < trial.declinesBeforeBoundary)

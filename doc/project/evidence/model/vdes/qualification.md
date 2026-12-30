@@ -53,6 +53,58 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## ASM access and load
+
+Four new fixtures and the extended [access probability sweep](../../../../../tests/protocol/vdes/M20922AsmAccessProbability.test)
+verify five mandatory decisions in debug and release. The [coverage table](coverage.md)
+lists the run selections. The tests distinguish the time a station spends
+listening to other transmitters from the allowance it consumes when it sends.
+
+### Which slots can a station use?
+
+A designated ASM opportunity can conflict with reception even when the
+two services use different frequencies. In `M20922AsmBulletinProtection`,
+the satellite begins its bulletin 2 ms before the UTC minute. A one-slot
+ASM1 burst starting in slot 2248 finishes in time, while the same burst
+starting in 2249 would overlap the bulletin. The ship defers the latter
+to its next designated slot, 110. Without either bulletin service, it
+can use slot 0. With terrestrial reception, satellite reception or both
+enabled, the ship skips slot 0, adopts the enabled bulletins and sends
+in slot 110. This comparison uses satellite pair A and the terrestrial
+lower leg (V3A-025, A3-4.5.3, A4-4.8.1 and A5-3.5.1, pp. 43, 75 and 126).
+
+A reservation also depends on who announced it. In `M20922AsmBaseIdentity`,
+two shore stations at 200 m send AIS Message 4 in slots 100 and 350.
+Swapping their order leaves the ASM Message 7 bytes, transmit power and
+slot 300 unchanged. At slot 325 the mobile excludes slots 400 and 401
+only if the first AIS report identifies the shore station that sent
+Message 7. After both reports arrive the exclusion applies in either
+order. The probe observes reservation state at a fixed distance
+(V3W-140, A3-7.10 footnote 8 and Table 33, pp. 63–64).
+
+### Channel occupancy and the transmission allowance
+
+Under A3-5.3 (p. 51), a receiver counts detected slots separately on each
+channel. `M20922AsmLoadPercentage` sends a one-slot opening block in slot
+30 and a three-slot continuation in slots 50–52. The receiver decodes
+both blocks. As the continuation arrives, the measured count rises from
+one to four in steps of one. At slot 2280 the first slot has left the
+2,250-slot window. The count then falls from three to zero over slots
+2300–2302. Each of 13 samples compares the percentage with the expected
+slot count divided by 2,250 and multiplied by 100. The other channel
+remains at zero, and the second run exchanges their roles (V3T-018).
+
+The mobile transmitter has a separate limit of 50 ordinary slots per
+channel in a rolling minute (V3T-019). In `M20922AsmChannelAllowance`,
+48 occupied slots leave room for both slots of Message 6. The next
+broadcast waits until slot 4500. With 49 occupied slots, Message 6 can
+start at 4499 because its second slot coincides with the oldest slot
+leaving the window. The test reaches the limit on each channel separately.
+With both enabled, one station completes 110 requests and reaches 58
+slots in a single minute, 29 on each channel. This rules out a shared
+50-slot cap in this run. Simultaneous saturation of both channels was
+not exercised.
+
 ## Timing and signaling
 
 Five fixtures extend the [coverage table](coverage.md) with six mandatory
@@ -279,9 +331,12 @@ set and draws, then checks the draw times, transmitted frame and result.
 V3A-060 and V3A-067 are verified for the fractional formulas. Table 19
 (p. 47) gives a maximum starting value of 12 even though 100 / 8 is 12.5.
 Its minimum increment of 1 also exceeds the formula's first increment
-with 235 candidates. V3A-061 retains the interpretation question. V3A-050
-remains partial because the draw sequence alone cannot establish both
-internal counter values after each decline.
+with 235 candidates. V3A-061 retains the interpretation question. For V3A-050,
+the probe reads the remaining candidate count and the attempt count
+before each draw. With eight candidates and three successive declines,
+it observes (8, 0), (7, 1), (6, 2) and (5, 3). No other station removes
+candidates between draws, so each transition isolates one decline
+(A3-4.5.7.4, p. 45).
 
 ### When the shore renews a lane
 

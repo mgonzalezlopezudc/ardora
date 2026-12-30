@@ -1,0 +1,141 @@
+%description:
+M.2092-2 A3-5.3. Measure the percentage of occupied slots as a three-slot
+burst enters and leaves a moving one-minute window on each ASM channel.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class FixtureAsmMac : public AsmMac {};
+Define_Module(FixtureAsmMac);
+
+class AsmAccessProbe : public cSimpleModule, public cListener
+{
+    AsmMac *mac = nullptr;
+    cMessage *action = nullptr;
+    int channel = 0;
+    int decoded = 0;
+    size_t index = 0;
+    // The opening block occupies 30 and the continuation occupies 50–52.
+    // Count each slot once, including the slot in which we sample.
+    static constexpr int slots[] = {29, 30, 49, 50, 51, 52, 53, 2279, 2280, 2299, 2300, 2301, 2302};
+    static constexpr int counts[] = {0, 1, 1, 2, 3, 4, 4, 4, 3, 3, 2, 1, 0};
+
+    static simtime_t start(int slot)
+    {
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    void transmit(bool continuation)
+    {
+        auto msg = makeShared<AsmMitdmaMessage>();
+        msg->setSessionId(1);
+        msg->setSourceId(244001004);
+        msg->setBlockCounter(continuation ? 1 : 2);
+        msg->setBlockId(continuation ? 1 : 0);
+        msg->setApplicationBitsArraySize(continuation ? 1280 : 256);
+        if (!continuation) {
+            AsmMitdmaReservation next;
+            next.increment = 20;
+            next.slots = 3;
+            msg->setReservations(0, next);
+        }
+        auto packet = new Packet("Load probe", encodeAsmMitdmaFrame(continuation ? 3 : 1, msg));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(channel == 0 ? 161950000 : 162000000));
+        band->setBandwidth(Hz(16000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "scriptedOut");
+    }
+
+  protected:
+    using cListener::finish;
+
+    void initialize() override
+    {
+        channel = par("accessPattern").intValue();
+        auto station = getParentModule()->getSubmodule("station", 0);
+        mac = check_and_cast<AsmMac *>(station->getSubmodule("mac"));
+        station->getSubmodule("radioPort")->subscribe("packetSentToUpper", this);
+        action = new cMessage("Sample ASM channel occupancy");
+        scheduleAt(start(slots[0]), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const int slot = slots[index];
+        if ((slot == 30 || slot == 50) && simTime() == start(slot)) {
+            transmit(slot == 50);
+            // Allow propagation but sample before the first occupied slot ends.
+            scheduleAt(simTime() + SimTime(1, SIMTIME_MS), action);
+            return;
+        }
+        const double measured = mac->getChannelLoadPercent(channel);
+        if (std::abs(measured - counts[index] / 22.5) > 1e-12)
+            throw cRuntimeError("ASM%d at slot %d measured %.12g percent, expected %d of 2250 slots",
+                channel + 1, slot, measured, counts[index]);
+        ASM_CHECK(mac->getChannelLoadPercent(1 - channel) == 0);
+        if (++index < std::size(slots))
+            scheduleAt(start(slots[index]), action);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto packet = check_and_cast<const Packet *>(value);
+        const auto frame = decodeAsmMitdmaFrame(*packet);
+        ASM_CHECK(!packet->hasBitError() && frame && frame->getSourceId() == 244001004 &&
+            frame->getBlockId() == decoded && frame->getBlockCounter() == 2 - decoded);
+        ++decoded;
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(index == std::size(slots) && decoded == 2);
+        EV << "ASM rolling load verified\n";
+    }
+
+  public:
+    ~AsmAccessProbe() override { cancelAndDelete(action); }
+};
+Define_Module(AsmAccessProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmAccessFixture
+ned-path = ../../fixture
+sim-time-limit = 66s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "loadPercentage"
+*.probe.accessPattern = ${pattern=0..1}
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+*.station[1].mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+*.radioMedium.backgroundNoise.power = -118.94dBm
+
+%contains: stdout
+ASM rolling load verified
+
+%contains: stdout
+Run statistics: total 2, successful 2

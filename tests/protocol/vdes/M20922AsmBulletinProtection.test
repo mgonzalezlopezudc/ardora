@@ -1,0 +1,227 @@
+%description:
+M.2092-2 A3-4.5.3 (V3A-025). Submit the same designated ASM broadcast
+across six cases: a clear slot, the last slot that fits before VDE-SAT
+bulletin reception, an ASM burst that would cross the start of the satellite
+window, and a slot within the satellite, terrestrial or simultaneous windows.
+In protected cases, require transmission at the later designated slot and
+successful reassembly of each enabled bulletin at the ship.
+
+%extraargs: -r 0..5
+%postrun-command: python3 check.py
+
+%file: check.py
+import re
+from pathlib import Path
+
+runs = re.split(r"^Scenario: \$case=(\d+),", Path("test.out").read_text(), flags=re.M)
+if runs[1::2] != list("012345"):
+    raise ValueError("Missing or repeated bulletin protection case")
+for case, output in enumerate(runs[2::2]):
+    requests = re.findall(r"^Submitted ASM request (\d+)$", output, re.M)
+    outcomes = re.findall(r"^ASM request (\d+) completed with result (\d+)$", output, re.M)
+    if requests != ["1"] or outcomes != [("1", "0")]:
+        raise ValueError(f"Case {case}: requests {requests}, outcomes {outcomes}")
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
+#include "ardora/linklayer/vdes/sat/VdeSatMac.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using units::values::Hz;
+
+class AsmBulletinProtectionProbe : public cSimpleModule, public cListener
+{
+    const IRadioMedium *medium = nullptr;
+    cModule *ship = nullptr;
+    cModule *asmPort = nullptr;
+    cModule *satPort = nullptr;
+    cModule *terPort = nullptr;
+    simtime_t expectedAsmStart;
+    int asmBursts = 0;
+    int satFragments = 0;
+    int terFragments = 0;
+
+    static simtime_t slotTime(int offset)
+    {
+        // UTC clock starts one second into the minute. Convert the slot offset
+        // from the next UTC minute using the 1 ps resolution of this fixture.
+        const auto ticks = std::llround(offset * 2.0 * SimTime::getScale() / 75);
+        return SimTime(59) + SimTime::fromRaw(ticks);
+    }
+
+    static void require(bool condition, const char *description)
+    {
+        if (!condition)
+            throw cRuntimeError("%s", description);
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        const auto network = getParentModule();
+        ship = network->getSubmodule("ship");
+        asmPort = ship->getSubmodule("asmRadio");
+        if (const auto satellite = network->getSubmodule("satellite"))
+            satPort = satellite->getSubmodule("satRadio");
+        if (const auto shore = network->getSubmodule("shore"))
+            terPort = shore->getSubmodule("terRadio");
+        const int scenario = network->par("scenario");
+        expectedAsmStart = slotTime(scenario == 0 ? 0 : scenario == 1 ? -2 : 110);
+        auto radioMedium = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = check_and_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+        const auto port = radio->getParentModule();
+        const auto packet = tx->getPacket();
+        if (port == asmPort) {
+            const auto frame = asm_::decodeAsmFrame(*packet);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            require(asmBursts == 0 && frame && frame->getMessageId() == 2 && frame->getSourceId() == 244001001,
+                "Unexpected ship ASM frame");
+            verifyPayload(*frame, 0x1234, {0x5a});
+            require(tx->getStartTime() == expectedAsmStart && tx->getDuration() == SimTime(248) / 9600 &&
+                analog->getCenterFrequency() == Hz(161950000), "Ship ASM burst missed its expected designated opportunity");
+            ++asmBursts;
+        }
+        else if (port == satPort) {
+            const auto frame = sat::decodeVdeSatFrame(32, *packet);
+            require(satFragments < 6 && frame && frame->getMessageType() == satFragments + 1 &&
+                tx->getStartTime() == slotTime(15 * satFragments) - SimTime(2, SIMTIME_MS),
+                "Satellite did not send the expected bulletin fragment");
+            ++satFragments;
+        }
+        else if (port == terPort) {
+            const auto frame = ter::decodeVdeTerFrame(*packet);
+            const int offsets[] = {0, 6, 12, 90};
+            require(terFragments < 4 && frame && frame->getSourceId() == 244000001 &&
+                frame->getMessageType() == (terFragments == 0 ? 20 : terFragments == 3 ? 22 : 21) &&
+                tx->getStartTime() == slotTime(offsets[terFragments]),
+                "Shore station did not send the expected bulletin fragment");
+            ++terFragments;
+        }
+    }
+
+    void finish() override
+    {
+        require(asmBursts == 1, "Missing ship ASM burst");
+        if (satPort) {
+            const auto mac = check_and_cast<sat::VdeSatMac *>(ship->getSubmodule("satMac"));
+            const auto board = mac->getActiveBoard();
+            require(satFragments == 6 && board && board->value.start->getSatelliteId() == 1 &&
+                board->value.start->getVersion() == 17, "Ship did not adopt the transmitted satellite bulletin");
+        }
+        if (terPort) {
+            const auto mac = check_and_cast<ter::VdeTerMac *>(ship->getSubmodule("terMac"));
+            const auto board = mac->getActiveBoard();
+            require(terFragments == 4 && board && std::get<0>(board->identity) == 244000001 &&
+                board->received > slotTime(90), "Ship did not adopt the transmitted terrestrial bulletin");
+        }
+        EV << "ASM bulletin protection observations passed\n";
+    }
+};
+
+Define_Module(AsmBulletinProtectionProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple AsmBulletinProtectionProbe
+{
+    @class(::inet::vdes::test::AsmBulletinProtectionProbe);
+}
+
+network AsmBulletinProtectionFixture
+{
+    parameters:
+        int scenario;
+        bool satelliteBulletin = scenario == 1 || scenario == 2 || scenario == 3 || scenario == 5;
+        bool terrestrialBulletin = scenario == 4 || scenario == 5;
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684801;
+            aisProfile = "scripted";
+            enableSat = parent.satelliteBulletin;
+            enableTer = parent.terrestrialBulletin;
+            hasAsmApp = true;
+            asmApp.typename = "AsmTrafficApp";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        satellite: VdesSatellite if satelliteBulletin {
+            utcEpochSeconds = 946684801;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        shore: VdesShoreStation if terrestrialBulletin {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684801;
+            enableTer = true;
+            mobility.initialX = 6378137m;
+            mobility.initialY = 100m;
+            mobility.initialZ = 0m;
+        }
+        probe: AsmBulletinProtectionProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AsmBulletinProtectionFixture
+sim-time-limit = 64s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.scenario = ${case=0..5}
+*.ship.asmApp.sendTime = 58.9s
+*.ship.asmApp.applicationId = 4660
+*.ship.asmApp.applicationData = "Z"
+*.ship.asmApp.requireDesignatedAccess = true
+# Link ID 1 occupies 248/9600 s. The last slot before the UTC minute
+# overlaps the 2 ms satellite lead, while the preceding slot fits.
+*.ship.asmMac.fixedSchedule = \
+    xml("<schedule><block channel='1' slot='${primary=0,2248,2249,0,0,0 ! case}'/><block channel='1' slot='110'/></schedule>")
+*.satellite.satMac.bulletins = xml("<bulletins><board version='17' start='60' lifetime='10' advertiseAt='0'/></bulletins>")
+*.shore.aisMac.shoreSlot = 15
+*.shore.terMac.bulletinLeg = "lower"
+*.shore.terMac.bulletinFrameOffset = 0
+*.shore.terMac.bulletinIntervalFrames = 25
+*.shore.terMac.bulletinFirstPosition = 0
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+ASM bulletin protection observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

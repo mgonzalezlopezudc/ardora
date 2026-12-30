@@ -6,6 +6,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 
+from campaign import TLS_CASES
 from check_standards import EVIDENCE, LOOKUP, ROOT, check_index, lookup_clauses, pins, table
 
 
@@ -140,11 +141,16 @@ class StandardsTest(unittest.TestCase):
         return statement_links, fixture_links
 
     def fixture_runs(self, ledger, fixture):
-        link = re.fullmatch(r"\[([^]]+)\]\(([^)]+\.test)\)", fixture)
+        link = re.fullmatch(r"\[([^]]+)\]\(([^)]+\.(?:test|py))\)", fixture)
         self.assertIsNotNone(link, fixture)
         path = (ledger.parent / link[2]).resolve()
         self.assertEqual(link[1], path.stem)
-        return path.relative_to(ROOT).as_posix(), self.run_range(path.read_text(), path.name)
+        relative = path.relative_to(ROOT).as_posix()
+        if path.suffix == ".py":
+            self.assertIn(relative, TLS_CASES)
+            self.assertTrue(path.is_file())
+            return relative, range(len(TLS_CASES[relative]))
+        return relative, self.run_range(path.read_text(), path.name)
 
     def run_range(self, source, name):
         # Independent dimensions multiply the run count. Parallel

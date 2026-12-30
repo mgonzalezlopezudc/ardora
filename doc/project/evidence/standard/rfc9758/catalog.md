@@ -6,4 +6,4 @@
 
 | ID | Source | Checkable statement |
 | --- | --- | --- |
-| RFC9758-IPN | §§3–6 | Decode packed and three-field IPN endpoint identifiers to allocator, node and service values. Compare those values, accounting for special addresses. Wire preservation is an additional relay policy. |
+| RFC9758-IPN | §§3–6 | Encode IPN as URI code 2 with a packed two-item or a three-item array of unsigned integers. Decode both representations to allocator, node and service values and compare those values, accounting for special addresses. Wire preservation is an additional relay policy. |

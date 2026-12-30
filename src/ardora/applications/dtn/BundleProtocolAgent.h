@@ -129,7 +129,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     bool deleteOnNoTimelyContact = false;
     uint64_t deliveryReportLifetimeMs = 0;
     size_t deliveryReportsGenerated = 0;
-    size_t statusRecordsReceived = 0; // A single administrative record may carry several assertions.
+    size_t administrativeBundlesDelivered = 0; // Includes bundles whose record was ignored.
     size_t deliveryReportsReceived = 0;
     size_t deliveryReportsRefused = 0;
     size_t receptionReportsGenerated = 0;
@@ -206,7 +206,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
                               std::optional<BundleFragmentExtent> fragmentExtent = std::nullopt,
                               std::optional<BundleStatusReason> reason = std::nullopt);
     void handleStatusAssertion(const BundleDecodeResult& decoded, const BundleStatusReport& report, uint64_t nowMs);
-    void receiveStatusReport(const BundleIdentity& identity, uint64_t nowMs);
+    void receiveAdministrativeRecord(const BundleIdentity& identity, uint64_t nowMs);
     void sendDelivery(const BundleIdentity& identity, const std::string& destination,
                       const uint8_t *adu, size_t length, int gateIndex);
 

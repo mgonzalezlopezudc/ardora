@@ -26,10 +26,15 @@ class DeliveryFixtureMac : public AsmMac
     int foreignAcks = 0;
     bool firstAckDropped = false;
     bool firstRetryDropped = false;
+    int accessDraws = 0;
+    int lostAcknowledgments = 0;
     std::pair<simtime_t, simtime_t> blockedAccess;
 
   protected:
-    virtual double drawAccessProbability() override { return 0; }
+    virtual double drawAccessProbability() override
+    {
+        return par("drop").stdstringValue() == "declineFirstAccess" && accessDraws++ == 0 ? 99 : 0;
+    }
 
     virtual bool isCandidateFree(int channel, int64_t slot) const override
     {
@@ -56,6 +61,10 @@ class DeliveryFixtureMac : public AsmMac
             }
             else if (scenario == "scheduledAck")
                 drop = true;
+            else if (scenario == "individualExhaustion") {
+                drop = true;
+                ++lostAcknowledgments;
+            }
         }
         else if (const auto frame = decodeAsmMitdmaFrame(*packet)) {
             const auto block = frame->getBlockId();
@@ -90,6 +99,7 @@ class DeliveryFixtureMac : public AsmMac
   public:
     int getLateBlocks() const { return lateBlocks; }
     int getForeignAcks() const { return foreignAcks; }
+    int getLostAcknowledgments() const { return lostAcknowledgments; }
     void blockAccess(simtime_t first, simtime_t end) { blockedAccess = {first, end}; }
 };
 
@@ -167,6 +177,112 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             reply->getSessionId() != session || reply->getNackMask() != mask ||
             ack.frequency != data.frequency || ack.start < data.end)
             throw cRuntimeError("Wrong ASM acknowledgment for session %d at %s", int(session), ack.start.str().c_str());
+    }
+
+    void verifyRatdmaDelivery() const
+    {
+        const bool individual = variant < 8;
+        const bool geographic = variant >= 8 && variant < 12;
+        const bool chain = variant >= 12;
+        const int openingSlot = 2250 + (variant & 1);
+        const bool upper = individual ? variant & 4 : variant & 2;
+        const auto expectedFrequency = Hz(upper ? 162000000 : 161950000);
+        const auto slotTime = [](int64_t slot) {
+            return SimTime::fromRaw((60 * slot * SimTime::getScale() + 1125) / 2250);
+        };
+        const auto& outcome = endpoints[0].outcomes;
+        ASM_CHECK((outcome == std::vector<std::pair<uint64_t, AsmServiceResult>>{{1, ASM_SUCCESS}}));
+        ASM_CHECK((stationDepartures == std::array<unsigned, 4>{chain ? 2u : 1u, individual ? 1u : 0u, 0, 0}));
+        ASM_CHECK(addressedBursts.size() == (chain ? 2u : 0u));
+        ASM_CHECK(acknowledgments.size() == (individual ? 1u : 0u));
+        ASM_CHECK(otherBursts.size() == (chain ? 0u : 1u));
+        const auto& first = chain ? addressedBursts.front() : otherBursts.front();
+        ASM_CHECK(first.start == slotTime(openingSlot) && first.frequency == expectedFrequency);
+        const auto& deliveries = endpoints[1].deliveries;
+        ASM_CHECK(deliveries.size() == 1);
+        if (individual) {
+            const auto sent = dynamicPtrCast<const AsmIndividualMessage>(first.delivery);
+            const auto received = dynamicPtrCast<const AsmIndividualMessage>(deliveries.front());
+            ASM_CHECK(sent && received && sent->getSourceId() == sender && sent->getDestinationId() == receiver);
+            ASM_CHECK(received->getSourceId() == sender && received->getDestinationId() == receiver &&
+                received->getSessionId() == sent->getSessionId());
+            verifyPayload(*sent, 0x5bc0, {0xaa, 0x55});
+            verifyPayload(*received, 0x5bc0, {0xaa, 0x55});
+            const auto& ack = acknowledgments.front();
+            verifyAck(ack, first, 0);
+            // At 100 m the one-slot data burst is decoded before the next
+            // slot starts. The forced receiver decline skips that opportunity.
+            ASM_CHECK(ack.start == slotTime(openingSlot + 1 + ((variant & 2) != 0)));
+        }
+        else if (geographic) {
+            const auto sent = dynamicPtrCast<const AsmGeographicMessage>(first.delivery);
+            const auto received = dynamicPtrCast<const AsmGeographicMessage>(deliveries.front());
+            ASM_CHECK(sent && received && sent->getSourceId() == sender && received->getSourceId() == sender &&
+                received->getSessionId() == sent->getSessionId());
+            ASM_CHECK(sent->getArea().west == 2640 && sent->getArea().east == 2760 &&
+                sent->getArea().south == 31140 && sent->getArea().north == 31260);
+            verifyPayload(*sent, 0x2700, {0xa5});
+            verifyPayload(*received, 0x2700, {0xa5});
+        }
+        else {
+            const auto& last = addressedBursts.back();
+            const auto received = dynamicPtrCast<const AsmScheduledBroadcastData>(deliveries.front());
+            ASM_CHECK(received && first.scheduled->getMessageId() == 1 && first.scheduled->getSourceId() == sender &&
+                first.scheduled->getBlockId() == 0 && last.scheduled->getBlockId() == 1 &&
+                last.scheduled->getSessionId() == first.scheduled->getSessionId() &&
+                last.scheduled->getSourceId() == sender && last.frequency == expectedFrequency);
+            ASM_CHECK(first.end - first.start == SimTime(248) / 9600 &&
+                last.start == slotTime(openingSlot + first.scheduled->getReservations(0).increment));
+            verifyPayload(*received, 0x1082, payload);
+        }
+    }
+
+    void verifyIndividualExhaustion() const
+    {
+        const bool loss = variant % 2 == 1;
+        const size_t attempts = loss ? 4 : 1;
+        const auto expectedFrequency = Hz(variant < 2 ? 161950000 : 162000000);
+        const auto& outcome = endpoints[0].outcomes;
+        ASM_CHECK((outcome == std::vector<std::pair<uint64_t, AsmServiceResult>>{{1, loss ? ASM_NO_ACK : ASM_SUCCESS}}));
+        ASM_CHECK(otherBursts.size() == attempts && acknowledgments.size() == attempts && addressedBursts.empty());
+        ASM_CHECK(senderMac()->getLostAcknowledgments() == (loss ? 4 : 0));
+        ASM_CHECK(otherBursts.front().slot == 2250);
+        const auto original = otherBursts.front().delivery;
+        for (size_t i = 0; i < attempts; ++i) {
+            const auto& sent = otherBursts[i];
+            const auto data = dynamicPtrCast<const AsmIndividualMessage>(sent.delivery);
+            ASM_CHECK(data && data->getSourceId() == sender && data->getDestinationId() == receiver &&
+                data->getSessionId() == original->getSessionId() && data->getRetransmit() == (i != 0));
+            ASM_CHECK(sent.frequency == expectedFrequency && sent.end - sent.start == SimTime(248) / 9600);
+            if (i)
+                ASM_CHECK(sent.start >= otherBursts[i - 1].end + SimTime(16));
+            verifyPayload(*data, 0x5bc0, {0xaa, 0x55});
+            verifyAck(acknowledgments[i], sent, 0);
+        }
+    }
+
+    void verifyStandaloneQuiet() const
+    {
+        const auto& outcome = endpoints[0].outcomes;
+        ASM_CHECK((outcome == std::vector<std::pair<uint64_t, AsmServiceResult>>{{1, ASM_SUCCESS}, {2, ASM_SUCCESS}}));
+        ASM_CHECK(otherBursts.size() == 2 && acknowledgments.empty() && addressedBursts.empty());
+        const auto& first = otherBursts[0];
+        const auto& second = otherBursts[1];
+        const int slots = 1 + (variant - 4) % 3;
+        const auto frequency = Hz(variant < 7 ? 161950000 : 162000000);
+        ASM_CHECK(first.slot == 2250 && first.end - first.start == SimTime(256 * slots - 8) / 9600);
+        ASM_CHECK(first.frequency == frequency && second.frequency == frequency);
+        const auto deadline = first.end + SimTime(slots);
+        const auto minuteTicks = 60 * SimTime::getScale();
+        const auto nextSlot = (deadline.raw() * 2250 + minuteTicks - 1) / minuteTicks;
+        ASM_CHECK(second.start == SimTime::fromRaw((nextSlot * minuteTicks + 1125) / 2250));
+        ASM_CHECK(endpoints[1].deliveries.size() == 2);
+        for (size_t i = 0; i < 2; ++i) {
+            const auto data = dynamicPtrCast<const AsmGeographicMessage>(endpoints[1].deliveries[i]);
+            ASM_CHECK(data && data->getSourceId() == sender &&
+                data->getSessionId() == otherBursts[i].delivery->getSessionId());
+            verifyPayload(*data, i == 0 ? 0x2700 : 0x2701, i == 0 ? payload : std::vector<uint8_t>{0xa5});
+        }
     }
 
     // One Message 5 closes each observed chain, even if the fixture drops
@@ -360,6 +476,33 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             area.north = variant == 5 ? 31200 : 31260;
             socket.sendGeographic(area, 0x2700, {0xa5});
         }
+        else if (scenario == "ratdmaDelivery") {
+            if (variant < 8)
+                socket.sendAddressed(receiver, 0x5bc0, {0xaa, 0x55});
+            else if (variant < 12) {
+                AsmGeographicArea area;
+                area.west = 2640;
+                area.east = 2760;
+                area.south = 31140;
+                area.north = 31260;
+                socket.sendGeographic(area, 0x2700, {0xa5});
+            }
+            else
+                socket.scheduledBroadcast(0x1082, payload, 0, SIMTIME_ZERO, (variant & 2) != 0);
+        }
+        else if (scenario == "standaloneQuiet") {
+            constexpr int sizes[] = {1, 40, 120};
+            payload.resize(sizes[(variant - 4) % 3]);
+            AsmGeographicArea area;
+            area.west = 2640;
+            area.east = 2760;
+            area.south = 31140;
+            area.north = 31260;
+            socket.sendGeographic(area, 0x2700, payload);
+            socket.sendGeographic(area, 0x2701, {0xa5});
+        }
+        else if (scenario == "individualExhaustion")
+            socket.sendAddressed(receiver, 0x5bc0, {0xaa, 0x55});
         else if (scenario == "repeat")
             socket.scheduledBroadcast(0x1082, payload, 0, SIMTIME_ZERO, false, false, true);
         else {
@@ -373,7 +516,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     {
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
-        if (scenario == "geographic" || scenario == "individual" || scenario == "repeat") {
+        if (scenario == "geographic" || scenario == "individual" || scenario == "repeat" || scenario == "ratdmaDelivery") {
             const auto medium = check_and_cast<const IRadioMedium *>(source);
             const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
             const auto node = findContainingNode(radio);
@@ -402,6 +545,8 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             }
         }
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (scenario == "ratdmaDelivery")
+            ASM_CHECK(analog->getPower() == W(par("lowPower").boolValue() ? 1 : 12.5));
         if (scenario == "mixed" && packet->isName("ASM broadcast")) {
             const auto frame = decodeAsmFrame(*packet);
             ASM_CHECK(frame && frame->getSourceId() == sender && analog->getCenterFrequency() == Hz(161950000));
@@ -448,6 +593,19 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     {
         const auto& deliveries = endpoints[1].deliveries;
         const auto& outcomes = endpoints[0].outcomes;
+        if (scenario == "ratdmaDelivery") {
+            verifyRatdmaDelivery();
+            EV << "ASM delivery observations passed\n";
+            return;
+        }
+        if (scenario == "individualExhaustion" || scenario == "standaloneQuiet") {
+            if (scenario == "individualExhaustion")
+                verifyIndividualExhaustion();
+            else
+                verifyStandaloneQuiet();
+            EV << "ASM delivery observations passed\n";
+            return;
+        }
         if (scenario == "geographic") {
             ASM_CHECK((stationDepartures == std::array<unsigned, 4>{1, 0, 0, 0}));
             ASM_CHECK(otherBursts.size() == 1 && acknowledgments.empty());

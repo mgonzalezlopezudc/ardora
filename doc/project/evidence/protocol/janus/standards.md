@@ -4,7 +4,7 @@
 
 **ANEP-87 Edition A Version 2, 27 February 2024, is the sole governing publication.** NATO promulgated it under STANAG 4748. The letter on physical PDF page 3 supersedes Edition A Version 1. Use the [2024 statement catalog](../../standard/anep87-av2/catalog.md) for new claims.
 
-ARDORA implements packet version 4 only. Band A is the default. The Table I notes describe how to interpret other packet versions. ARDORA rejects them before delivery, scheduling or forwarding. See the [edition decision](../../model/janus/edition-comparison.md).
+ARDORA transmits version 4 and defaults to Band A. The default receiver rejects other versions. With `mac.acceptLegacy`, the MAC also accepts a CRC-valid version 3 baseline and interprets its schedule using Annex E. This option covers neither legacy cargo nor version 3 transmission. See the [edition decision](../../model/janus/edition-comparison.md).
 
 ## Physical-layer profile boundary
 
@@ -48,3 +48,33 @@ modems. The examples on D-32 do not define a response codec here.
 
 
 The optional station reply uses the private ARDORA-ENV1 format over 011-02 chat. Each requested quantity contributes one depth and one measurement. It does not encode a WMO report or negotiate the requested modem settings.
+
+## Annex D applications
+
+The [dedicated endpoints](../../../../../examples/janus/README.md#annex-d-exchanges)
+use the [shared codec](../../../../../src/ardora/linklayer/janus/JanusAnnexD.cc)
+for 25 class/type pairs. Each layout applies to a version 4 baseline.
+Cargo has its own CRC and must fit the announced reservation. A listener
+can inspect decoded integers through `annexFieldsReceived` and the complete
+logical packet through `annexReceived`.
+
+| Class and types | Implemented behavior and limits |
+| --- | --- |
+| 000-01 through 08 | Position, atmosphere, combined and other emergency reports use the emergency queue request. A responding sensor links 07 to 06 by CRC. For traps the heading and pseudo-XML identify 08, while the table repeats 06. ARDORA uses 08. |
+| 002-08 | One to eight contacts, with absolute coordinates in the API and differences on the wire after the first. Each representable position emits an AIS Class A report on `underwaterAisPosition`. Forwarding to a VHF transmitter requires a separate application. |
+| 008-50 | All ten fields at bits 23–32 and the requested physical settings are exposed. The dedicated peer makes no modem change or WMO reply. The earlier station mode retains its BATHY and VELO selection. |
+| 011-01 through 04 | SMS length follows the reservation. SMS supports 8-bit ASCII, 7-bit ASCII, six-bit text with zero reserved for padding, and UTF-8. Generic and acknowledged text support ASCII. The peer can acknowledge one addressed message. No sliding window, retransmission or cumulative delivery history is maintained. |
+| 012-00 through 03, 50 through 54 | SALSA selects the lowest common physical and network identifiers with one responding neighbour. A busy reply and address mask trigger selection of the lowest free address. Types 50 and 52 can elicit 51, and a mark can elicit a snap. Type 54 carries five CCITT-2 characters and the switch flag. The 51 layout follows Table XXXIX's eight-bit request CRC and reserved padding where the pseudo-XML differs. |
+| 013-00 | A reservation without cargo occupies the channel under the ordinary reservation policy. The receiver exposes frequency, reduction and threshold codes. It does not adjust transmitter power selectively. |
+| 017-00 | Transport of the 27-bit ciphertext, five-bit IV and two-bit epoch. The codebook and TUBcipher are external. |
+
+For encrypted chat, supply the already protected body, including protected
+controls and padding, as `annexOpaqueHex`. For externally coded clear 011-04
+text, supply just the padded encoded text and set the control fields separately.
+The codec adds the cargo CRC. It cannot verify the meaning of opaque data.
+
+The Tx/Rx bit reflects `mac.transmitOnly`. A transmit-only station still
+senses channel energy but ignores incoming deliveries and schedules.
+The forwarding flag advertises capability. It does not install a forwarding
+rule. The [passband checks](../../../../../audit/janus/README.md#band-a-passband-checks)
+exercise an offline receiver separately from the simulator.

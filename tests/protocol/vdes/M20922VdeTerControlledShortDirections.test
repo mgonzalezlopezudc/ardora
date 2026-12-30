@@ -1,6 +1,8 @@
 %description:
 Check a shore addressed burst, its ship RAC reply, ship-to-ship short exchange, shore broadcast, and independent SI-relative reply windows.
 
+%extraargs: -r 0..1
+
 %file: test.cc
 #include "VdeTerSessionTestSupport.h"
 
@@ -28,3 +30,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

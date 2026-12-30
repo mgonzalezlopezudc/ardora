@@ -203,6 +203,12 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
     plan.retiring = retiring;
     plan.due = due;
     plan.offset = isCarrierSense() ? std::min(plan.message == 18 ? positionInterval / 6 : SimTime(5), SimTime(5)) : SIMTIME_ZERO;
+    // For Class A rate assignments the nominal time is the centre of
+    // the selection interval (M.1371-6 Table 16). Exact slot grants
+    // and previously selected reservations have their own wake-up.
+    if (profile == CLASS_A && assigned && assignedSlotIncrement == 0 && plan.message == 1 &&
+        !plan.retirement && plan.positionSlot < 0 && positionInterval <= SimTime(30))
+        plan.offset = positionInterval / 10;
     return plan;
 }
 
@@ -356,6 +362,31 @@ void AisMac::scheduleReport()
         pendingSlot = announcedSlots[pendingChannel];
         announcedSlots[pendingChannel] = -1;
     }
+    else if (pendingMessage == 1 && profile == CLASS_A && offset > SIMTIME_ZERO) {
+        // Keep the half-slot phase of a 37.5-slot increment. Round only
+        // the edges inward to find all whole slot starts within the SI.
+        const auto lower = due - offset;
+        const auto lowerSlot = slotAt(lower);
+        const auto start = std::max(currentSlot + 1, lowerSlot + (atSlot(lowerSlot) < lower));
+        const auto end = slotAt(due + offset);
+        auto& allocations = ownSlots[pendingChannel];
+        allocations.erase(allocations.begin(), allocations.lower_bound(start));
+        // Honour a reservation in this interval before drawing a new slot.
+        const auto reserved = allocations.begin();
+        if (reserved != allocations.end() && reserved->first <= end &&
+            !slots.hasShoreReservation(frequencies[pendingChannel], reserved->first, 1))
+            pendingSlot = reserved->first;
+        else
+            pendingSlot = selectSlot(SelectionPurpose::CURRENT_REPORT, pendingChannel, start, end, 1);
+        pendingNominalSlot = sentFirstPosition ? slotAt(due) : pendingSlot;
+        if (pendingSlot < 0) {
+            // Quiet periods can leave several complete intervals behind us.
+            const auto missed = std::max<int64_t>(0, (now - due).raw() / positionInterval.raw());
+            nominalPosition = due + positionInterval * (missed + 1);
+            schedulePlan(now);
+            return;
+        }
+    }
     else if ((pendingMessage == 5 || pendingMessage == 24) && pendingPart == 0 &&
         announcedStaticSlot >= currentSlot + 1 && announcedStaticChannel == pendingChannel) {
         pendingSlot = announcedStaticSlot;
@@ -468,7 +499,11 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
         now >= entryUntil && positionInterval <= SimTime(30) && !positionMigrationRequested &&
         !positionMigration && !useMigratedReservations && !pendingRetirement &&
         ownSlots[pendingChannel].count(pendingSlot) == 0 && nominalPosition + positionInterval > now;
-    const auto nextPosition = (isCarrierSense() || acquiring) ? nominalPosition + positionInterval : now + positionInterval - aisBitTime(AIS_BITS_PER_SLOT);
+    auto nextPosition = (isCarrierSense() || acquiring) ? nominalPosition + positionInterval : now + positionInterval - aisBitTime(AIS_BITS_PER_SLOT);
+    // A selected slot may be early or late. Advance the nominal grid,
+    // anchoring it on the first departure instead of adding each jitter.
+    if (id == 1 && profile == CLASS_A && assigned && assignedSlotIncrement == 0 && positionInterval <= SimTime(30))
+        nextPosition = (sentFirstPosition && nominalPosition + positionInterval > now ? nominalPosition : now) + positionInterval;
     const auto nextSupplemental = id == 1 && changingCourse && positionInterval >= SimTime(6) && positionInterval < SimTime(180) ?
         std::optional<simtime_t>(now + positionInterval / 3) : std::nullopt;
     int64_t reservedSlot = -1;
@@ -500,7 +535,12 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
             nominalStatic >= now && nominalStatic < now + positionInterval && pendingChannel == staticChannel) {
             const auto first = std::max(pendingSlot + 2, slotAt(nominalStatic));
             const auto span = id == 1 ? 2 : 1;
-            const auto staticSlot = selectSlot(SelectionPurpose::STATIC_ANNOUNCEMENT, pendingChannel, first, first + 149, span);
+            // A static report must finish before the next position report,
+            // leaving one slot to change channel. This also applies to the
+            // two-slot Message 5 when Class A re-enters after assignment.
+            const auto last = std::min(first + 149, slotAt(nextPosition) - span - 1);
+            const auto staticSlot = first <= last ?
+                selectSlot(SelectionPurpose::STATIC_ANNOUNCEMENT, pendingChannel, first, last, span) : -1;
             if (staticSlot != -1) {
                 communicationUpdate.announcedStatic = staticSlot;
                 communicationState = (uint32_t(synchronization) << 17) |

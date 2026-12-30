@@ -1,6 +1,8 @@
 %description:
 Exercise short on the production terrestrial VDES access and packet-level radio paths.
 
+%extraargs: -r 0..1
+
 %file: test.cc
 #include "VdeTerAutonomousTestSupport.h"
 
@@ -29,3 +31,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER autonomous observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

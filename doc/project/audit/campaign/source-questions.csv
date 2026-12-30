@@ -1,0 +1,31 @@
+decision,next_check
+I2N-052,Obtain a rule for the one-report-per-minute band and compare ITDMA and SOTDMA at 60 seconds with 30 seconds as the control.
+AIS4-078,Separate total binary field capacity from the Message 6 application limit using byte counts for both message types.
+A6-149,Inject a Message 20 reservation from a base just inside and outside 120 nautical miles. Compare candidate exclusion and response eligibility separately.
+A6-165,Locate the three budgeted detection bits on the timing diagram relative to the longer carrier-sense observation interval.
+A6-197,Confirm which scheduled sensing steps apply after an unscheduled request and independently check the 25-second start limit.
+A7L-098,Find the missing table note and establish whether a zero increment implies a single reservation or frame recurrence.
+A7L-285,Obtain a consistent list of geometry types that require companion messages before testing portrayal.
+A7L-290,Identify whether the same-frame recommendation applies to polygon vertices or boundary lines.
+A8-054,Compare a restart at 54 seconds and 60 seconds against both rolling and UTC-minute burst counts.
+JD-048,Require an explicit field encoding and length before defining an interoperable application payload.
+JD-051,Resolve the conflict between the heading and Table XX before assigning either application number.
+JD-078,Compare independently supplied request captures with both flag layouts and check the first field after the optional AIS position bit.
+JD-118,Resolve the neighbour and checksum fields with an independently decoded example including the exact payload length.
+J2-114,Choose a scaling factor greater than one and compare both subtraction orders against the published capacity table.
+TC5-048,Seek clarification of the two sender obligations before treating either clearing or copying unfamiliar flags as universally conformant.
+V2E-040,Identify the satellite bursts that omit the link identifier and compare their lengths with the alternative 16-symbol prefix.
+V2M-018,Compare the uplink prefix for Link IDs 21 through 24 with the general satellite omission rule.
+V2M-047,Use channel quality inputs around half-integer values to distinguish rounding from truncation and specify clipping separately.
+V3A-061,Reconcile the candidate minimum and the printed probability bound before choosing the initial draw threshold.
+V3L-050,Specify inclusion at each mask breakpoint and compare the two one-sided limits with the plotted boundary.
+V3W-024,Check whether a fixed grant can override message-specific random access for each affected ASM message.
+V4A-053,Verify which physical leg carries the return acknowledgment during a duplex transfer.
+V4W-133,Check the short addressed return channel with and without a shore allocation and record the role controlling the acknowledgment.
+V5A-075,Determine whether exact slot starts or uniform twenty-second spacing govern all three announcements across a minute boundary.
+V5R-019,Use an explicit UTC transmit epoch and compare the near and far absolute arrival times with the differential delay.
+V5R-067,Resolve the one-based column calculation using an independently supplied interleaving example at the upper index.
+V5R-098,Check both starting parities and compare the resulting syncword patterns at successive burst positions.
+V5S-018,Insert an empty allocated burst and track fragment and burst counts separately at the feedback deadline.
+V5W-032,Verify code 1224 against the applicable channel plan and both default frequency tables before programming the satellite uplink.
+V5W-047,Determine whether intermediate values between successive five-slot defaults are legal.

@@ -1,6 +1,8 @@
 %description:
 Check that actual AIS RF blocks a competing ASM claim and releases the interval afterwards.
 
+%extraargs: -r 0..2
+
 %file: test.cc
 #include "EquipmentTestSupport.h"
 
@@ -32,3 +34,6 @@ seed-set = 0
 
 %contains: stdout
 VDES equipment observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

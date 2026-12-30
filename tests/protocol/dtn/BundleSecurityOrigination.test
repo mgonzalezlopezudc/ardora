@@ -1,0 +1,265 @@
+%description:
+Submit one ADU to a real BPA and capture its protected wire at the destination
+UDP adapter. Compare the complete bundle against independently calculated
+RFC 9171/9172/9173 vectors for each configured context. Repeat with the wrong
+destination key and require refusal after the identical wire reaches the CLA.
+
+%file: probe.cc
+#include "../TestBytes.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+namespace SecurityOrigination {
+
+// Primary creation [2000, 0], lifetime 40000 ms, ADU 0xaa, scope 7.
+// The HMAC-SHA-384 key is octets 0x00..0x2f. For target zero the
+// input is scope, BIB header and primary block. For target one it is
+// scope, primary block, payload header, BIB header and CBOR 0x41aa.
+// AES-128-GCM uses octets 0x00..0x0f, IV 010203040000000000000000,
+// plaintext 0xaa and scope, primary block, payload header, BCB header
+// as associated data. CRC-32C covers the checked block with its CRC
+// value zeroed. These vectors use the RFC 9173 §§3.7 and 4.7 inputs
+// and are computed with Python hmac and cryptography, independent of ARDORA.
+const char *wireVectors[] = {
+    // integrity
+    "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000"
+    "199c40440130cbce860b020002584d810101018201692f2f73656e736f722f82820106820307"
+    "8181820158303fe51e38690254bb857b4adc00bebf7ed3ed793c2b22a17cbdb3d7b564e12f04"
+    "18eaef64c8eebebe4552a737a3958cd944830d9867860101000241aa446c831d64ff",
+    // primaryAndPayloadIntegrity
+    "9f8807040082016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000"
+    "199c40860b020002588382000101018201692f2f73656e736f722f8282010682030782818201"
+    "58307e4bbaab810f2274880ecf347fab954df49eac069df137b6fb553a5ab4c7bb588bfe4f39"
+    "013b654860b2f1c878baa1d18182015830e49600e9cc65fc2ab2e36fd32bd5b8adc011d0f6df"
+    "01c0a311922b3ccb4217885d5849403c4f39c7d6d960b955cb192f44260e62a8850101000041"
+    "aaff",
+    // confidentiality
+    "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000"
+    "199c40440130cbce860c020102583b810102018201692f2f73656e736f722f8382014c010203"
+    "0400000000000000008202018204078181820150e77655929f98abf6ed6c3666e5f064c0446d"
+    "a8c81b85010100004197ff",
+};
+
+class Producer : public cSimpleModule
+{
+    int accepted = 0;
+
+    void initialize() override
+    {
+        auto request = new BundleRequest("originate protected bundle");
+        request->setRequestId(17);
+        request->setProducerId("probe");
+        request->setDestination("dtn://sink/app");
+        request->setLifetimeMs(40000);
+        request->setAduArraySize(1);
+        request->setAdu(0, 0xaa);
+        sendDelayed(request, SimTime(1), "requestOut");
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        const std::unique_ptr<cMessage> owner(msg);
+        const auto result = check_and_cast<BundleRequestResult *>(msg);
+        if (++accepted != 1 || result->getOutcome() != BUNDLE_ACCEPTED ||
+            result->getRequestId() != 17 || std::string(result->getSource()) != "dtn://sensor/" ||
+            result->getCreationMs() != 2000 || result->getSequence() != 0)
+            throw cRuntimeError("Wrong result or subject identity for outbound protected request");
+    }
+
+    void finish() override
+    {
+        if (accepted != 1)
+            throw cRuntimeError("Missing acceptance of outbound protected request");
+    }
+};
+
+Define_Module(Producer);
+
+class Receiver : public cSimpleModule, public cListener
+{
+    std::vector<uint8_t> expectedWire;
+    int registrations = 0;
+    int packets = 0;
+    int deliveries = 0;
+
+    void initialize() override
+    {
+        expectedWire = fromHex(wireVectors[par("contextCase").intValue()]);
+        getParentModule()->getSubmodule("cla")->subscribe("bundleReceived", this);
+        auto registration = new BundleRegistration("register protected destination");
+        registration->setEndpoint("dtn://sink/app");
+        registration->setActive(true);
+        sendDelayed(registration, SimTime(100, SIMTIME_MS), "registrationOut");
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    {
+        const auto packet = check_and_cast<Packet *>(object);
+        if (++packets != 1 || packet->peekDataAsBytes()->getBytes() != expectedWire)
+            throw cRuntimeError("Received protected wire differs from the independent vector");
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        const std::unique_ptr<cMessage> owner(msg);
+        if (auto result = dynamic_cast<const BundleRegistrationResult *>(msg)) {
+            if (++registrations != 1 || !result->getAccepted())
+                throw cRuntimeError("Wrong protected destination registration result");
+            return;
+        }
+        const auto delivery = check_and_cast<BundleDelivery *>(msg);
+        if (++deliveries != 1 || packets != 1 || std::string(delivery->getSource()) != "dtn://sensor/" ||
+            std::string(delivery->getDestination()) != "dtn://sink/app" ||
+            delivery->getCreationMs() != 2000 || delivery->getSequence() != 0 ||
+            delivery->getAduArraySize() != 1 || delivery->getAdu(0) != 0xaa)
+            throw cRuntimeError("Wrong or repeated application delivery after security processing");
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        if (registrations != 1 || packets != 1 || deliveries != int(par("matchingKey").boolValue()))
+            throw cRuntimeError("Protected destination saw %d registrations, %d wire packets and %d deliveries",
+                                registrations, packets, deliveries);
+    }
+};
+
+Define_Module(Receiver);
+
+} // namespace SecurityOrigination
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import inet.node.inet.StandardHost;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.security.BundleSecurity;
+
+simple SecurityOriginationProducer
+{
+    parameters:
+        @class(::SecurityOrigination::Producer);
+    gates:
+        output requestOut;
+        input resultIn;
+}
+
+simple SecurityOriginationReceiver
+{
+    parameters:
+        int contextCase;
+        bool matchingKey;
+        @class(::SecurityOrigination::Receiver);
+    gates:
+        output registrationOut;
+        input deliveryIn;
+}
+
+module SecurityOriginationSource like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://sensor/";
+            epochOffsetMs = 1000;
+            producerIds = "probe";
+            udpClaModule = "^.cla";
+            securityModule = "^.security";
+        }
+        security: BundleSecurity {
+            localNode = "dtn://sensor/";
+            peerNode = "dtn://sink/";
+            noncePrefix = 16909060; // 0x01020304
+        }
+        cla: BundleUdpCla {
+            agentModule = "^.agent";
+            localPort = 9010;
+            peers = "sink 9020 300";
+            routes = "dtn://sink/app 0";
+            contacts = "0 0.5 1.5";
+        }
+        producer: SecurityOriginationProducer;
+    connections allowunconnected:
+        socketIn --> cla.socketIn;
+        cla.socketOut --> socketOut;
+        cla.bundleOut --> agent.bundleIn;
+        producer.requestOut --> agent.producerIn++;
+        agent.producerOut++ --> producer.resultIn;
+}
+
+module SecurityOriginationSink like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://sink/";
+            epochOffsetMs = 1000;
+            localServiceEids = "dtn://sink/app";
+            udpClaModule = "^.cla";
+            securityModule = "^.security";
+        }
+        security: BundleSecurity {
+            localNode = "dtn://sink/";
+            peerNode = "dtn://sensor/";
+            noncePrefix = 16909061; // 0x01020305
+        }
+        cla: BundleUdpCla {
+            agentModule = "^.agent";
+            localPort = 9020;
+            peers = "sensor 9010 300";
+            routes = "";
+            contacts = "";
+        }
+        receiver: SecurityOriginationReceiver;
+    connections allowunconnected:
+        socketIn --> cla.socketIn;
+        cla.socketOut --> socketOut;
+        cla.bundleOut --> agent.bundleIn;
+        receiver.registrationOut --> agent.registrationIn++;
+        agent.consumerOut++ --> receiver.deliveryIn;
+}
+
+network SecurityOriginationFixture
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        sensor: StandardHost;
+        sink: StandardHost;
+    connections:
+        sensor.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> sink.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SecurityOriginationFixture
+sim-time-limit = 2s
+simtime-resolution = ns
+output-scalar-file = "case-${runnumber}.sca"
+**.numApps = 1
+*.sensor.app[0].typename = "SecurityOriginationSource"
+*.sink.app[0].typename = "SecurityOriginationSink"
+*.sink.app[0].receiver.contextCase = ${context=0..2}
+*.sink.app[0].receiver.matchingKey = ${matching=true,false}
+**.security.mode = ${context} == 0 ? "integrity" : ${context} == 1 ? "primaryAndPayloadIntegrity" : "confidentiality"
+*.sensor.app[0].security.keyHex = ${context} == 2 ? "000102030405060708090a0b0c0d0e0f" : "000102030405060708090a0b0c0d0e0f" + "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f"
+*.sink.app[0].security.keyHex = (${matching} ? "00" : "ff") + "0102030405060708090a0b0c0d0e0f" + (${context} == 2 ? "" : "101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f")
+
+%extraargs: -r 0..5
+%contains: stdout
+Run statistics: total 6, successful 6
+%contains: case-1.sca
+scalar SecurityOriginationFixture.sink.app[0].agent refused 1
+%contains: case-3.sca
+scalar SecurityOriginationFixture.sink.app[0].agent refused 1
+%contains: case-5.sca
+scalar SecurityOriginationFixture.sink.app[0].agent refused 1

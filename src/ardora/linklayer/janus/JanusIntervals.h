@@ -54,6 +54,9 @@ struct JanusSchedule
  */
 INET_API std::optional<JanusSchedule> decodeJanusSchedule(const JanusHeader& header);
 
+// Receive-side version policy. Transmitters still originate version 4.
+INET_API std::optional<JanusSchedule> decodeReceivedJanusSchedule(const JanusHeader& header, bool acceptLegacy);
+
 } // namespace inet::janus
 
 #endif

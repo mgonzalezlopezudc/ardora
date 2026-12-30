@@ -1,0 +1,116 @@
+%description:
+Follow a shore command across frame rollover and exercise Table 14 at full capacity.
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    simsignal_t candidate;
+    bool checked = false;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        candidate = registerSignal("candidateSetEvaluated");
+        getParentModule()->getSubmodule("shore")->getSubmodule("mac")->subscribe(candidate, this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != candidate) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto snapshot = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+        if (snapshot->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS)
+            return;
+        // The command arrives at slot 2200 of the third frame.
+        AIS_CHECK(!checked && snapshot->first == 6701 && snapshot->last == 6850);
+        AIS_CHECK(snapshot->priorities.count(6850) && !snapshot->priorities.count(6851));
+        for (const auto& entry : snapshot->priorities)
+            AIS_CHECK(entry.first >= 6701 && entry.first <= 6850);
+        checked = true;
+    }
+
+    void verify() const override
+    {
+        const auto sent = select("shore", true, 16, 16);
+        AIS_CHECK(checked && sent.size() == 1);
+        const auto slot = std::llround(sent.front().time.dbl() * 37.5);
+        AIS_CHECK(slot >= 6701 && slot <= 6850);
+
+        // Independently exercise every rejection even if fixed traffic occupies
+        // part of the simulated interval. With no losses, p grows linearly.
+        AisRatdmaState cycle;
+        std::vector<int64_t> slots;
+        for (int i = 6701; i <= 6850; ++i)
+            slots.push_back(i);
+        cycle.start(slots, 6850);
+        for (unsigned rejected = 0; rejected < 150; ++rejected) {
+            AIS_CHECK(cycle.getCandidates().size() == 150 - rejected);
+            AIS_CHECK(cycle.getCandidates().front() == 6701 + rejected);
+            AIS_CHECK(std::abs(cycle.getProbability() - (rejected + 1) / 150.0) < 1e-12);
+            AIS_CHECK(cycle.getDeficit() == 0);
+            if (rejected < 149)
+                cycle.rejectFirst();
+        }
+        cycle.start({1, 2, 3, 4, 5}, 150);
+        AIS_CHECK(cycle.getProbability() == 0.2);
+        cycle.rejectFirst();
+        cycle.start({1, 2, 3, 4}, 150);
+        AIS_CHECK(cycle.getProbability() == 0.25);
+        cycle.remove(4);
+        AIS_CHECK(cycle.getDeficit() == 1);
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 185s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.shore.mac.shoreCommands = xml("<commands><command time='178.666666666667s' channel='A' payload='40004b59103a2ca3a41e0000'/></commands>")
+
+%contains: stdout
+AIS protocol observations passed

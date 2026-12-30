@@ -11,6 +11,23 @@ simple JanusApplication extends SimpleModule
         int classUserId = default(1); // Eight-bit JANUS class user identifier.
         int applicationType = default(0); // Six-bit application code within the selected class.
         int applicationData = default(0); // Unsigned 34-bit baseline application field before any scheduled repeat encoding.
+        string annexRole @enum("off","sender","peer") = default("off"); // Dedicated Annex D endpoint. Sender submits once.
+        string annexFields = default(""); // Space-separated field=integer pairs in wire units.
+        string annexOpaqueHex = default(""); // Externally encoded chat body before the CRC.
+        int annexReservation = default(-1); // Automatic for cargo, explicit Annex B index for 013-00.
+        bool annexForwarding = default(false); // Advertised forwarding capability.
+        bool annexRespond = default(false); // Enable automatic responses on a peer.
+        string annexReplyFields = default(""); // Local response values, including SALSA address and masks.
+        @signal[annexReceived](type=inet::Packet);
+        @signal[underwaterAisPosition](type=inet::Packet); // Projected Class A fields for a valid underwater contact.
+        @statistic[underwaterAisPosition](source=underwaterAisPosition; record=count);
+        @signal[annexFieldsReceived](type=string);
+        @signal[annexAcknowledged](type=long); // 1 ACK, 0 NACK for the pending message.
+        @signal[annexJoined](type=long); // Selected SALSA address.
+        @signal[requestedPhyReceived](type=long); // Table XXVI raw modem selector.
+        @statistic[annexReceived](record=count);
+        @statistic[annexAcknowledged](record=vector);
+        @statistic[annexJoined](record=vector);
         string environmentalRole @enum("off","requester","station") = default("off"); // Band A, v4 008-50. Requester replaces the three generic baseline fields. Station responds only when environmentalResponseEnabled is set.
         bool requestBathy = default(false); // Select bathythermal observations (bit 29).
         bool requestVelo = default(false); // Select sound velocity profile (bit 32).
@@ -27,6 +44,19 @@ simple JanusApplication extends SimpleModule
         double bathyTemperature = default(0); // Configured temperature observation in degrees Celsius.
         double veloDepth @unit(m) = default(0m); // Depth of the configured sound-speed observation.
         double veloSpeed @unit(mps) = default(1500mps); // Configured sound-speed observation.
+        // Private one-message stop-and-wait experiment. Configure the same route
+        // and transaction ID at all participants, with distinct chatStationId values.
+        bool reliableChat = default(false);
+        int reliableSource = default(0);
+        int reliableDestination = default(1);
+        int reliableRelay = default(-1); // -1 selects direct delivery.
+        int reliableId = default(0); // 16-bit transaction ID.
+        int reliableRetries = default(2); // Additional submissions after timeout.
+        double reliableTimeout @unit(s) = default(60s); // From application submission, including channel access.
+        @signal[reliableAttempt](type=long); // One-based submission count.
+        @signal[reliableResult](type=long); // 1 acknowledged, 0 exhausted.
+        @statistic[reliableAttempt](record=count,vector);
+        @statistic[reliableResult](record=vector);
         bool sendChat = default(false); // Send 011-02 unencrypted 8-bit ASCII text at each send interval.
         string chatText = default("");
         int chatStationId = default(0); // Sender identifier, 0..254.

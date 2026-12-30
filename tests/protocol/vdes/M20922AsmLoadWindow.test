@@ -1,7 +1,7 @@
 %description:
 Move a detected burst across the 2250-slot load-history boundary and change its channel independently.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..11
 
 %file: test.cc
 #include "AsmAccessTestSupport.h"
@@ -15,8 +15,10 @@ sim-time-limit = 125s
 seed-set = 0
 cmdenv-event-banners = false
 *.probe.scenario = "quietWindow"
-*.probe.accessPattern = ${pattern=0..7}
-*.probe.loadSlots = ${pattern} == 6 ? 222 : ${pattern} == 7 ? 223 : 224
+*.probe.accessPattern = ${pattern=0..11}
+# Cases 8–11 send three broadcasts on ASM1, ASM2, ASM1. Load ASM1
+# in the first pair and ASM2 in the second pair, just below and at 10%.
+*.probe.loadSlots = ${count=224,224,224,224,224,224,222,223,224,225,224,225 ! pattern}
 *.station[0].mac.asm2Enabled = true
 *.station[0].scenario = "quietWindow"
 **.mobility.initFromDisplayString = false
@@ -34,4 +36,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 8, successful 8
+Run statistics: total 12, successful 12

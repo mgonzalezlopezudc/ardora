@@ -1,0 +1,14 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+R9758-001,6.1,13,ipn encoding,mandatory,Bundle protocol agent,Encoding ipn scheme-specific part,Use two or three elements.,Updates BP4-071.,RFC 9171 section 4.2.5.1.2,protocol
+R9758-002,6.1,13,ipn encoding,mandatory,Bundle protocol agent,Each element,Use a single CBOR unsigned integer.,,,protocol
+R9758-003,6.1.1,13,two elements,definition,Bundle protocol agent,Two elements,Encode fully qualified node number then service.,,,protocol
+R9758-004,6.1.1,13,two elements,mandatory,Bundle protocol agent,Packed first element,Use low 32 bits for node number.,,,protocol
+R9758-005,6.1.1,13,two elements,mandatory,Bundle protocol agent,Packed first element,Use high 32 bits for allocator.,,,protocol
+R9758-006,6.1.2,14,three elements,definition,Bundle protocol agent,Three elements,"Encode allocator, node and service in order.",,,protocol
+R9758-007,6.1.2,14,three elements,recommended,Bundle protocol agent,General encoding,Prefer three elements unless addressing interoperability issues.,Default allocator has specific advice.,7.1,protocol
+R9758-008,6.1.2,14,three elements,recommended,Bundle protocol agent,Default allocator,Prefer compact two-element representation.,,,protocol
+R9758-009,6.2,15,decoding example,definition,Bundle protocol agent,Extracting low-order bits,Extract the low 32 bits for the node number.,Follow the explicit field widths in section 6.1.1. ARDORA uses a mask of (2^32) - 1 despite the example placing the subtraction inside the exponent.,6.1.1,protocol
+R9758-010,6.3,15,CDDL,mandatory,Bundle protocol agent,Serializing ipn,Follow endpoint schema using URI code 2.,,,protocol
+R9758-011,6.3,15,CDDL,definition,Bundle protocol agent,Three elements,Constrain allocator and node individually below 2^32.,,,protocol
+R9758-012,6.4,15,matching,mandatory,Bundle protocol agent,Comparing ipn endpoints,Match decoded components.,,,protocol
+R9758-013,6.4,15,matching,mandatory,Bundle protocol agent,Different representations of same endpoint,Treat as equivalent for endpoint operations.,,,protocol

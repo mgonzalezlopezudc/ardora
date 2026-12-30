@@ -107,8 +107,11 @@ AisReporting::Motion AisReporting::getMotion() const
                 result.heading = bearing(forward);
         }
     }
-    if (!velocity.isNil())
-        result.speedKnots = velocity.length() * 3600 / 1852;
+    if (!velocity.isNil()) {
+        // Multiplying by 3600 first can move exactly 2 knots into the faster Class B SO band.
+        constexpr double metresPerSecondPerKnot = 1852.0 / 3600;
+        result.speedKnots = velocity.length() / metresPerSecondPerKnot;
+    }
     return result;
 }
 

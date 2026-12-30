@@ -1,0 +1,104 @@
+%description:
+ANEP-87 A v2 Tables XXXI and XXXIII. A scripted second sender returns
+the same reply with the positive or negative coding indicator. A negative
+reply for another request must reach the station without settling this one.
+
+%extraargs: -r 0..5
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+using namespace inet;
+
+class ReplyObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario = 0;
+    int received = 0;
+    int results = 0;
+
+    void initialize() override {
+        scenario = par("scenario");
+        getParentModule()->subscribe("annexReceived", this);
+        getParentModule()->subscribe("annexAcknowledged", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override {
+        auto packet = check_and_cast<const Packet *>(value);
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        JANUS_CHECK(received < 2 && bytes.size() >= 11);
+        const bool reply = received == 1;
+        JANUS_CHECK(source->getParentModule()->isName(reply ? "origin" : "peer"));
+        JANUS_CHECK(bytes[1] == 11 && (bytes[2] >> 2) == 3 + scenario / 3);
+        if (reply) {
+            // ACK, no attached text, five-bit ID, then one or nine coding bits.
+            const int control = scenario % 3 == 2 ? 0x8c : 0x8e;
+            const int negative = scenario % 3 != 0;
+            JANUS_CHECK(bytes[8] == (scenario < 3 ? control + negative : control));
+            if (scenario >= 3)
+                JANUS_CHECK(bytes[9] == negative);
+        }
+        else
+            JANUS_CHECK(bytes[8] == 0x4e);
+        ++received;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, intval_t value, cObject *) override {
+        JANUS_CHECK(source->getParentModule()->isName("origin") && received == 2);
+        JANUS_CHECK(scenario % 3 != 2 && value == (scenario % 3 == 0));
+        ++results;
+    }
+
+    void finish() override {
+        JANUS_CHECK(received == 2 && results == int(scenario % 3 != 2));
+    }
+};
+Define_Module(ReplyObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple ReplyObserver { parameters: int scenario; @class(::ReplyObserver); }
+network Exchange {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        origin: JanusNode;
+        peer: JanusNode;
+        observer: ReplyObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = Exchange
+simtime-resolution = ns
+sim-time-limit = 50s
+*.observer.scenario = ${s=0..5}
+**.app.annexRole = "sender"
+*.origin.app.chatStationId = 17
+*.origin.app.chatDestinationId = 9
+*.peer.app.chatStationId = 9
+*.peer.app.chatDestinationId = 17
+*.peer.app.startTime = 15s
+**.app.classUserId = 11
+**.app.applicationType = ${s} < 3 ? 3 : 4
+*.origin.app.chatText = "OK"
+*.origin.app.annexFields = "ackInfo=1 id=7"
+*.peer.app.annexFields = ${s} % 3 == 0 ? "ack=1 id=7" : (${s} % 3 == 1 ? "ack=1 id=7 coding=1" : "ack=1 id=6 coding=1")
+**.mac.enableAnnexD = true
+**.radio.receiver.chipDecoding = true
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 6, successful 6
+%not-contains: stderr
+undisposed object:

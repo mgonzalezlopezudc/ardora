@@ -1,0 +1,109 @@
+%description:
+Give a shore station and a mobile the same reservation configuration. Decode
+the base's fixed reports and the next advertised blocks across successive frames.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    void verify() const override
+    {
+        AIS_CHECK(!select("ship", true, 1, 3).empty());
+        AIS_CHECK(select("ship", true, 20, 20).empty());
+        std::set<int64_t> reports;
+        for (const auto& event : select("ship", false, 4, 4)) {
+            const auto report = dynamicPtrCast<const AisBaseStationReport>(event.report);
+            AIS_CHECK(report && report->getMmsi() == 1234500 && report->getChunkLength() == b(168));
+            const auto slot = std::llround(event.frameStart.dbl() * 37.5);
+            AIS_CHECK(slot % 375 == 30);
+            const auto state = report->getCommunicationState();
+            if ((state >> 14 & 7) == 2) {
+                AIS_CHECK((state & 16383) == slot % 2250);
+                reports.insert(slot);
+            }
+        }
+        AIS_CHECK(reports.count(4530) && reports.count(6780));
+
+        const int increment = par("twice").boolValue() ? 1125 : 0;
+        std::set<int64_t> targets[2];
+        for (const auto& event : select("ship", false, 20, 20)) {
+            const auto message = dynamicPtrCast<const AisDataLinkManagement>(event.report);
+            AIS_CHECK(message && message->getMmsi() == 1234500);
+            AIS_CHECK(message->getChunkLength() == b(136) && message->getReservationsArraySize() == 3);
+            const auto slot = std::llround(event.frameStart.dbl() * 37.5);
+            const int channel = event.frequency == 161975000 ? 0 : 1;
+            AIS_CHECK(slot % 125 == 34 + channel * 2);
+            const auto& block = message->getReservations(2);
+            AIS_CHECK(block.slotCount == (channel ? 1 : 5));
+            AIS_CHECK(block.increment == (channel ? 0 : increment));
+            const auto target = slot + block.offset;
+            const int period = channel || !increment ? 2250 : 1125;
+            AIS_CHECK(block.offset > 0 && block.offset <= period);
+            AIS_CHECK(target % period == (channel ? 2249 : 0));
+            targets[channel].insert(target);
+        }
+        AIS_CHECK(targets[0].count(4500) && targets[0].count(6750));
+        AIS_CHECK(bool(targets[0].count(5625)) == bool(increment));
+        AIS_CHECK(targets[1].count(4499) && targets[1].count(6749));
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        bool twice;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 195s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+*.shore.mac.shoreSlot = 30
+*.observer.twice = ${twice=false,true}
+**.mac.shoreReservations = ${twice} ? xml("<reservations><block channel='A' slot='0' count='5' increment='1125' lifetime='2'/><block channel='B' slot='2249' count='1' increment='0' lifetime='2'/></reservations>") : xml("<reservations><block channel='A' slot='0' count='5' increment='0' lifetime='2'/><block channel='B' slot='2249' count='1' increment='0' lifetime='2'/></reservations>")
+
+%contains: stdout
+AIS protocol observations passed

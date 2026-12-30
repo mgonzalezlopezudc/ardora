@@ -1,6 +1,8 @@
 %description:
 Time quiet after the last block and count every occupied slot in a rolling minute, including a multi-slot chain.
 
+%extraargs: -r 0..3
+
 %file: test.cc
 #include "AsmMitdmaTestSupport.h"
 
@@ -28,3 +30,6 @@ seed-set = 0
 
 %contains: stdout
 ASM MITDMA observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

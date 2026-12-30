@@ -1,0 +1,40 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+TC7-001,7,45,heading,informative,TCPCL entity,Security considerations,Threats grouped by exposure.,,,context
+TC7-002,7.1,45,node information,informative,TCPCL entity,Passive observation,Check exposure of node information.,,,context
+TC7-003,7.2,45,bundle information,informative,TCPCL entity,Protecting bundle content,Distinguish link confidentiality from end-to-end protection.,,RFC 9172,context
+TC7-004,7.3,46,version,informative,TCPCL entity,Older versions,Evaluate transport security before accepting.,,,context
+TC7-005,7.4,46,stripping,informative,TCPCL entity,Policy permits non-TLS,Unauthenticated negotiation can lose transport protection.,,4.3,context
+TC7-006,7.5,46,configuration,informative,TCPCL entity,Choosing TLS policy,Check negotiated suite against requirements.,,BCP 195,context
+TC7-007,7.6,46,trust,informative,TCPCL entity,Peer certificate,Distinguish presentation from trusted identification.,,,context
+TC7-008,7.7,47,validation,informative,TCPCL entity,Certificate validation,Consider connectivity dependencies of revocation checks.,,,context
+TC7-009,7.8,47,limits,informative,TCPCL entity,Long sessions,Account for TLS key usage limits.,,,context
+TC7-010,7.9,47,node identity,informative,TCPCL entity,Trusting node identity,Check authority's ability to validate the claimed node.,,,context
+TC7-011,7.10,48,resource exhaustion,informative,TCPCL entity,Unresponsive peers,Consider resource limits and session timers.,,,context
+TC7-012,7.11,48,TLS support,mandatory,TCPCL entity,Implementing TCPCL,Provide TLS capability.,Explicit mandatory-to-implement statement in prose.,,protocol
+TC7-013,7.11,48,TLS support,permitted,TCPCL entity,Individual session,Allow local policy to disable TLS.,Enabling and requiring are recommended separately.,"4.2, 4.3",protocol
+TC7-014,7.12,49,alternatives,informative,TCPCL entity,Alternative security environments,Review assumptions of certificate-based profile.,,,context
+TC7-015,7.12.1,49,authentication,informative,TCPCL entity,TLS without peer authentication,Account for limits of unauthenticated protection.,,,context
+TC7-016,7.12.2,49,non-certificate TLS,informative,TCPCL entity,PKI unavailable,Consider alternatives subject to local policy.,,,context
+TC7-017,7.13,49,ID generation,definition,TCPCL entity,Generating transfer IDs,Preserve uniqueness per sender and session.,Default sequence applies absent another mechanism.,5.2.1,protocol
+TC7-018,8,49,scope,informative,Registry maintainer,IANA actions,Use registration policies per registry.,,RFC 8126,context
+TC7-019,8.1,50,Table 10,definition,Registry maintainer,TCP service,Register TCP port 4556.,,4.1,protocol
+TC7-020,8.2,50,version,definition,Registry maintainer,Protocol version,Identify TCPCL version 4.,,,protocol
+TC7-021,8.3,51,Table 12,definition,Registry maintainer,Session extension,"Reserve 0, apply Expert Review to 1–32767 and allow private or experimental 32768–65535.",,,protocol
+TC7-022,8.3,50,Table 12,definition,Registry maintainer,New session extension,"Specify value encoding, multiplicity, ordering and semantics of absence.",,,protocol
+TC7-023,8.4,51,Table 13,definition,Registry maintainer,Transfer extension,"Reserve 0, assign 1 for length, use Expert Review through 32767 and private or experimental use above.",,,protocol
+TC7-024,8.4,51,Table 13,definition,Registry maintainer,New transfer extension,"Specify value encoding, multiplicity, ordering and semantics of absence.",,,protocol
+TC7-025,8.5,52,Table 14,definition,Registry maintainer,Message types,"Reserve 0, use RFC Required for 1–239 and private or experimental 240–255.",,4.5,protocol
+TC7-026,8.6,53,Table 15,definition,Registry maintainer,Transfer refusal,Use Specification Required for 0–239 and private or experimental 240–255.,,5.2.4,protocol
+TC7-027,8.7,54,Table 16,definition,Registry maintainer,Termination,Use Specification Required for 0–239 and private or experimental 240–255.,,6.1,protocol
+TC7-028,8.8,54,Table 17,definition,Registry maintainer,Message rejection,"Reserve 0, use Specification Required for 1–239 and private or experimental 240–255.",,5.1.2,protocol
+TC7-029,8.9,55,Table 18,definition,Registry maintainer,PKIX module,Assign arc 103 to TCPCLv4 module.,,,protocol
+TC7-030,8.10,55,otherName,definition,Registry maintainer,Other name form,Assign arc 11 to BundleEID.,,,protocol
+TC7-031,8.11,55,extended usage,definition,Registry maintainer,Key purpose,Assign arc 35 to bundleSecurity.,,,protocol
+TC7-032,9,55,bibliography,informative,Specification reader,References,Separate binding sources from background.,,,context
+TC7-033,9.1,55,normative,definition,Specification reader,Tracing dependencies,Use the normative bibliography.,See normative.csv.,,protocol
+TC7-034,9.2,57,informative,informative,Specification reader,Background,Informative references.,,,context
+TC7-035,A,58,changes,informative,Specification reader,Comparing versions,Read changes against RFC 7242.,,,context
+TC7-036,B,59,ASN.1,definition,Specification reader,Certificate processing,Cross-check PKIX module definitions.,,"4.4.2.1, 8.9",protocol
+TC7-037,C,61,Figure 28,informative,Specification reader,Encoding example,Illustrates BundleEID otherName.,,,context
+TC7-038,acknowledgments,61,credits,informative,Specification reader,Provenance,Credits only.,,,context
+TC7-039,authors-addresses,61,contacts,informative,Specification reader,Provenance,Contact details only.,,,context

@@ -1,0 +1,148 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+JD-001,D,41,overview,recommended,JANUS application,Selecting application band,Choose suitable band within transmitter capabilities.,,,protocol
+JD-002,D.000,42,class,definition,JANUS application,Emergency application,Use class zero.,,,protocol
+JD-003,D.000.01,42,Table IV,mandatory,JANUS application,Position report,Set schedule and reserve at least cargo duration.,,B,protocol
+JD-004,D.000.01,42,Table IV,definition,JANUS application,Address fields,Clear bit 31 and use 8-bit source 0–254 and destination 0–255 with 255 broadcast.,,,protocol
+JD-005,D.000.01,42,Table IV,definition,JANUS application,Cargo size,Encode 14 bytes in bits 48–56.,,,protocol
+JD-006,D.000.01,43,Table V,definition,JANUS application,Nationality,Use two five-bit letters with A=1 and Z=26 or all ones for unknown.,,ISO 3166,protocol
+JD-007,D.000.01,43,Table V,definition,JANUS application,Coordinates,"Use signed 24-bit latitude and 25-bit longitude in 90/8388607 degree steps, north and east positive.",,,protocol
+JD-008,D.000.01,43,Table V,definition,JANUS application,Depth,Use 13 bits in metres with 8191 sentinel.,,,protocol
+JD-009,D.000.01,43,Table V,definition,JANUS application,Speed,Use nine bits at 0.1 knot steps with 511 unavailable.,,,protocol
+JD-010,D.000.01,43,Table V,definition,JANUS application,Heading,Use nine bits at 0.705 degree steps with 511 unavailable.,,,protocol
+JD-011,D.000.01,44,Table V,definition,JANUS application,Cargo ending,Pad six zero bits before CRC16 with polynomial x^16+x^15+x^2+1.,,,protocol
+JD-012,D.000.02,45,Table VI,mandatory,JANUS application,Status report,Set schedule and reserve sufficient time for cargo.,,B,protocol
+JD-013,D.000.02,45,Table VI,definition,JANUS application,Address fields,Use sender 0–254 and destination 0–255 with 255 broadcast.,,,protocol
+JD-014,D.000.02,45,Table VI,definition,JANUS application,Cargo size,Encode 10 bytes.,,,protocol
+JD-015,D.000.02,46,Table VII,definition,JANUS application,Nationality,Use two five-bit country letters with unknown all ones.,,ISO 3166,protocol
+JD-016,D.000.02,46,Table VII,definition,JANUS application,Oxygen,Use six bits in tenths of a percent with 17 percent offset.,,,protocol
+JD-017,D.000.02,46,Table VII,definition,JANUS application,Carbon dioxide and hydrogen,Use six bits each in tenths of a percent.,,,protocol
+JD-018,D.000.02,46,Table VII,definition,JANUS application,Carbon monoxide,Use eight bits in ppm with 255 unavailable.,,,protocol
+JD-019,D.000.02,46,Table VII,definition,JANUS application,Pressure,Use ten bits in tenths of a bar with 0.9 bar offset and 1023 unavailable.,,,protocol
+JD-020,D.000.02,47,Table VII,definition,JANUS application,Temperature and survivors,Use six bits for degrees Celsius and eight for people.,,,protocol
+JD-021,D.000.02,47,Table VII,definition,JANUS application,Cargo ending,Insert four zero bits before CRC16.,,,protocol
+JD-022,D.000.03,48,Table VIII,mandatory,JANUS application,Combined report,Set schedule and reserve enough time.,,B,protocol
+JD-023,D.000.03,48,Table VIII,definition,JANUS application,Address and length,"Use sender 0–254, destination 0–255 and cargo size 20 bytes.",,,protocol
+JD-024,D.000.03,49,Table IX,definition,JANUS application,Cargo start,Encode nationality and position fields through heading as in position report.,,D.000.01,protocol
+JD-025,D.000.03,49,Table IX,definition,JANUS application,Oxygen,Start status fields at bit 91.,,,protocol
+JD-026,D.000.03,50,Table IX,definition,JANUS application,Remaining environment data,"Follow oxygen with CO2, CO, hydrogen, pressure and temperature in status format.",,D.000.02,protocol
+JD-027,D.000.03,51,Table IX,definition,JANUS application,End,Encode survivors at 133–140 then four zero bits and CRC16.,,,protocol
+JD-028,D.000.04,52,Table X,mandatory,JANUS application,When and where report,Reserve full cargo time.,,B,protocol
+JD-029,D.000.04,52,Table X,definition,JANUS application,Bits 31–56,"Use six oxygen, six CO2, eight CO and six hydrogen bits.",Oxygen starts at 16 percent here.,,protocol
+JD-030,D.000.04,53,Tables XI and XII,definition,JANUS application,Cargo time,"Pack month, day, hour and minute in 4, 5, 5 and 6 bits.",,,protocol
+JD-031,D.000.04,53,Tables XI and XII,definition,JANUS application,Position,Use 24 and 25 bits for latitude and longitude followed by eight-bit depth in five-metre steps.,,,protocol
+JD-032,D.000.04,53,Tables XI and XII,definition,JANUS application,Cargo end,Use Table XII vehicle type in three bits then CRC16.,,,protocol
+JD-033,D.000.05,55,Table XIII,mandatory,JANUS application,How report,Reserve full cargo time.,,B,protocol
+JD-034,D.000.05,55,Table XIII,definition,JANUS application,Baseline gas fields,Use same four gas fields as when and where.,,D.000.04,protocol
+JD-035,D.000.05,56,Table XIV,definition,JANUS application,Cargo start,Encode nationality then survivor and condition fields before orientation.,,,protocol
+JD-036,D.000.05,56,Table XIV,definition,JANUS application,Temperature,Use Celsius through 62 and 63 for unavailable.,,,protocol
+JD-037,D.000.05,56,Table XIV,definition,JANUS application,Pressure,Use 760 mbar offset with one mbar resolution through 1270 mbar and 511 unavailable.,,,protocol
+JD-038,D.000.05,56,Table XIV,definition,JANUS application,Battery,Select three-bit threshold code with seven unavailable.,,,protocol
+JD-039,D.000.05,56,Table XIV,definition,JANUS application,Fire,Set bit 53 for fire.,,,protocol
+JD-040,D.000.05,56,Table XIV,definition,JANUS application,Oxygen remaining,Use two-bit duration category with three unavailable.,,,protocol
+JD-041,D.000.05,57,Tables XIV and XV,definition,JANUS application,CO2 scrubbing,Use two bits at 56–57 for remaining duration.,,,protocol
+JD-042,D.000.05,57,Tables XIV and XV,definition,JANUS application,Damage,Encode two type and severity pairs at 58–69.,,Tables XV and XVI,protocol
+JD-043,D.000.05,57,Tables XIV and XV,definition,JANUS application,Vehicle,Use three-bit detail code then CRC16.,,Table XVII,protocol
+JD-044,D.000.05,58,Table XVI,definition,JANUS application,Severity,Interpret each severity conditional on damage type.,,,protocol
+JD-045,D.000.05,59,Table XVII,definition,JANUS application,Detail,Interpret subtype according to vehicle category.,,,protocol
+JD-046,D.000.06,60,Table XVIII,definition,JANUS application,Unmanned request,"Clear schedule and use last name nibble, eight-bit request ID and two-bit error index.",,,protocol
+JD-047,D.000.06,60,Table XVIII,definition,JANUS application,Object fields,Use ten bits for sensor reference and ten for password field.,,,protocol
+JD-048,D.000.06,60,Table XVIII,unresolved,JANUS application,Password encoding,Field semantics left open in table.,,,protocol
+JD-049,D.000.07,62,Table XIX,definition,JANUS application,Unmanned response,"Clear schedule and use name nibble, two-bit error index and two ten-bit values.",,,protocol
+JD-050,D.000.07,62,Table XIX,definition,JANUS application,Linking request,Include request CRC at 49–56.,,D.000.06,protocol
+JD-051,D.000.08,63,Table XX,unresolved,JANUS application,Trap type,Resolve application number before implementation.,Table field gives 6 while heading and pseudo-XML give 8.,,protocol
+JD-052,D.000.08,63,Table XX,definition,JANUS application,Unscheduled trap,"Encode name nibble, six-bit device and two seven-bit trap identifiers.",,,protocol
+JD-053,D.000.08,63,Table XX,definition,JANUS application,Last fields,Use two-bit time indicator then request CRC.,,,protocol
+JD-054,D.002,64,class,definition,JANUS application,Underwater AIS,Select class 2.,,,protocol
+JD-055,D.002.08,64,Table XXI,mandatory,JANUS application,Contacts present,Enable scheduling and reserve time for cargo.,,B,protocol
+JD-056,D.002.08,64,Table XXI,definition,JANUS application,Sender,Encode station in nine bits.,,,protocol
+JD-057,D.002.08,64,Table XXI,definition,JANUS application,First contact,Encode platform in four bits with 15 unavailable.,,,protocol
+JD-058,D.002.08,65,Table XXI,definition,JANUS application,First depth,Encode ten bits with 1023 unavailable and floor within each range.,,,protocol
+JD-059,D.002.08,65,Table XXI,definition,JANUS application,Depth scaling,"At 0,700,1000,3000,6000 metres switch to steps of 1,10,20,25,75 metres respectively.",Table reaches 11400 m.,,protocol
+JD-060,D.002.08,66,Table XXI,definition,JANUS application,Additional contacts,Encode zero through seven extras in bits 54–56.,,,protocol
+JD-061,D.002.08,67,Table XXII,definition,JANUS application,First identifier,Encode nine-digit MMSI in 30 bits.,,,protocol
+JD-062,D.002.08,67,Table XXII,definition,JANUS application,First position,Encode signed latitude and longitude in 24 and 25 bits.,,,protocol
+JD-063,D.002.08,67,Table XXII,definition,JANUS application,Speed,"Decode 0–199 in tenths, 200–249 from 20 by one and 250–253 from 70 by five knots.",,,protocol
+JD-064,D.002.08,67,Table XXII,definition,JANUS application,Speed special codes,Use 254 for at least 86 knots and 255 for unavailable.,,,protocol
+JD-065,D.002.08,68,Table XXII,definition,JANUS application,Heading,Use nine bits at 0.705 degree resolution with 511 unavailable.,,,protocol
+JD-066,D.002.08,69,Table XXII,definition,JANUS application,Navigation status,Use four bits after heading.,,,protocol
+JD-067,D.002.08,70,Tables XXII–XXIV,definition,JANUS application,Extra coordinates,Use signed 16-bit offsets from first contact at 90/8388607 degree resolution.,,,protocol
+JD-068,D.002.08,70,Tables XXII–XXIV,definition,JANUS application,Extra contact,"Allocate 97 bits as 30 ID, 4 type, two 16-bit coordinates, 10 depth, 8 speed, 9 heading and 4 status.",,,protocol
+JD-069,D.002.08,70,Tables XXII–XXIV,definition,JANUS application,Cargo ending,Zero-pad 100 plus 97 per extra contact to a byte boundary before final CRC16.,,,protocol
+JD-070,D.002.08,70,Tables XXII–XXIV,definition,JANUS application,One through four contacts,"Use 15, 27, 39 or 51 bytes respectively.",,,protocol
+JD-071,D.002.08,71,Table XXIV,definition,JANUS application,Five through eight contacts,"Use 63, 76, 88 or 100 bytes respectively.",,,protocol
+JD-072,D.008,72,class,definition,JANUS application,Wind generator,Use class 8.,,,protocol
+JD-073,D.008.50,73,Table XXV,definition,JANUS application,Report selection,Use flags 23–32 including AIS position request at bit 26.,,,protocol
+JD-074,D.008.50,73,Table XXV,definition,JANUS application,Configuration,Use four-bit modulation and coding selector.,,Table XXVI,protocol
+JD-075,D.008.50,73,Table XXV,definition,JANUS application,Sound velocity,Use eight-bit value with 255 indicating at least 1548 m/s.,,,protocol
+JD-076,D.008.50,73,Table XXV,definition,JANUS application,Time,Use ten bits with 1023 empty.,,,protocol
+JD-077,D.008.50,74,Table XXVII,definition,JANUS application,Channel,Use two bits for stationarity and scattering combination.,,,protocol
+JD-078,D.008.50,74,Table XXVII,unresolved,JANUS application,Request layout,Pseudo-XML appears to omit AIS position flag from Table XXV.,,,protocol
+JD-079,D.011,75,class,definition,JANUS application,Text,Use class 11.,,,protocol
+JD-080,D.011.01,75,baseline,mandatory,JANUS application,SMS,Enable schedule and clear repeat flag.,,,protocol
+JD-081,D.011.01,76,Table XXVIII,definition,JANUS application,Length,Derive cargo capacity from reservation and modulation.,,,protocol
+JD-082,D.011.01,76,Table XXVIII,definition,JANUS application,Identifiers,Use sender 0–254 and receiver 0–255 with 255 broadcast.,,,protocol
+JD-083,D.011.01,76,Table XXVIII,definition,JANUS application,Encoding,Allocate two bits each to coding and encryption with last five unused.,,,protocol
+JD-084,D.011.01,76,Table XXVIII,definition,JANUS application,Integrity,Pad before last two bytes containing CRC16.,,,protocol
+JD-085,D.011.02,78,Table XXIX,mandatory,JANUS application,Generic chat,Enable scheduling and reserve sufficient cargo time.,,,protocol
+JD-086,D.011.02,79,Table XXIX,definition,JANUS application,Length field 31–37,"For five-bit x use x+1, 32+2(x+1), 96+4(x+1) or 224+8(x+1) bytes by two-bit granularity.",,,protocol
+JD-087,D.011.02,79,Table XXIX,definition,JANUS application,Addressing,Use sender 0–254 and destination 0–255 with 255 broadcast.,,,protocol
+JD-088,D.011.02,79,Table XXIX,definition,JANUS application,Encoding,Use one coding and two encryption bits.,,,protocol
+JD-089,D.011.02,79,Table XXIX,definition,JANUS application,Cargo,Place any encryption metadata before text then padding and final CRC16.,,,protocol
+JD-090,D.011.03,81,Table XXX,mandatory,JANUS application,Acknowledged chat,Enable scheduling and cover cargo duration.,,,protocol
+JD-091,D.011.03,82,Table XXX,definition,JANUS application,Baseline,Use generic length and addresses followed by three encryption bits.,,D.011.02,protocol
+JD-092,D.011.03,83,Table XXXI,definition,JANUS application,Following N metadata bits,Use packet type zero for data or one for acknowledgement.,,,protocol
+JD-093,D.011.03,83,Table XXXI,definition,JANUS application,Data,Use next bit to request acknowledgement.,,,protocol
+JD-094,D.011.03,83,Table XXXI,definition,JANUS application,Acknowledgement,Use next bit to distinguish specific from cumulative acknowledgement.,,,protocol
+JD-095,D.011.03,83,Table XXXI,definition,JANUS application,Message identifier,Use five bits and avoid multiple outstanding messages with same source and ID.,,,protocol
+JD-096,D.011.03,83,Table XXXI,mandatory,JANUS application,Successful acknowledgement,Clear coding bit.,,,protocol
+JD-097,D.011.03,83,Table XXXI,mandatory,JANUS application,Acknowledgement with coding bit set,Interpret as negative acknowledgement.,,,protocol
+JD-098,D.011.03,84,Table XXXI,definition,JANUS application,Piggybacked text,Allow no further acknowledgement request.,,,protocol
+JD-099,D.011.03,84,Table XXXI,definition,JANUS application,Cargo ending,Pad before CRC16.,,,protocol
+JD-100,D.011.04,85,Table XXXII,mandatory,JANUS application,Compressed chat,Enable scheduling and cover cargo duration.,,,protocol
+JD-101,D.011.04,86,Table XXXII,definition,JANUS application,Baseline,"Use length, sender, destination and encryption fields of acknowledged chat.",,D.011.03,protocol
+JD-102,D.011.04,87,Table XXXIII,definition,JANUS application,After metadata,"Use packet type, acknowledgement info and five-bit message ID followed by nine coding bits.",,,protocol
+JD-103,D.011.04,87,Table XXXIII,mandatory,JANUS application,Valid acknowledgement,Clear indicated coding bit.,,,protocol
+JD-104,D.011.04,87,Table XXXIII,mandatory,JANUS application,Acknowledgement indicating error,Treat as negative acknowledgement.,,,protocol
+JD-105,D.011.04,88,Table XXXIII,definition,JANUS application,Text,Start at N+17 with padding before CRC16.,,,protocol
+JD-106,D.012,90,class,definition,JANUS application,First contact,Use class 12.,,,protocol
+JD-107,D.012.00,90,Table XXXIV,definition,JANUS application,SALSA request,Use six-bit fixed address then five-bit proposed dynamic address.,,,protocol
+JD-108,D.012.00,90,Table XXXIV,definition,JANUS application,Capabilities,Advertise 15 physical and eight network options as masks.,,,protocol
+JD-109,D.012.01,92,Table XXXV,definition,JANUS application,Response,Supply fixed and dynamic addresses then request CRC.,,,protocol
+JD-110,D.012.01,92,Table XXXV,definition,JANUS application,Selections,Choose physical index 0–14 and network index 0–7.,,,protocol
+JD-111,D.012.01,92,Table XXXV,definition,JANUS application,Tail,Signal proposed address busy at bit 49 then seven zeros.,,,protocol
+JD-112,D.012.02,93,Table XXXVI,definition,JANUS application,Neighbour information,Use 32-bit occupied-address mask then two zero bits.,,,protocol
+JD-113,D.012.03,94,Table XXXVII,definition,JANUS application,Joining,Send fixed and selected dynamic addresses then physical and network indices.,,,protocol
+JD-114,D.012.03,94,Table XXXVII,definition,JANUS application,Reserved,Clear bits 41–56.,,,protocol
+JD-115,D.012.50,95,Table XXXVIII,definition,JANUS application,Announcement,Send name nibble and 16 known-neighbour bits.,,,protocol
+JD-116,D.012.50,95,Table XXXVIII,definition,JANUS application,Capabilities,"Supply two physical options, network configuration, channel model and water-column flag.",,,protocol
+JD-117,D.012.51,96,Table XXXIX,definition,JANUS application,Translation offer,Supply name nibble and replied message CRC then capabilities leaving final eight unused.,,,protocol
+JD-118,D.012.51,96,Table XXXIX,unresolved,JANUS application,CRC link,Table specifies eight CRC bits while pseudo-XML includes sixteen neighbour bits.,,,protocol
+JD-119,D.012.52,97,Table XL,definition,JANUS application,Gateway request,Provide name nibble and prior CRC then two four-bit friend references.,,,protocol
+JD-120,D.012.52,97,Table XL,definition,JANUS application,Remaining fields,"Supply physical options, network configuration, channel model and water-column flag.",,,protocol
+JD-121,D.012.53,99,Table XLI,definition,JANUS application,Negotiating,"Send name nibble, prior CRC and mark or response indicator.",,,protocol
+JD-122,D.012.53,99,Table XLI,definition,JANUS application,Processing time,Use 11 bits in 50 ms steps.,,,protocol
+JD-123,D.012.53,99,Table XLI,definition,JANUS application,Tail,"Supply four-bit watchword then network, channel and water-column fields.",,,protocol
+JD-124,D.012.54,101,Table XLII,definition,JANUS application,Starting encrypted exchange,Link by prior CRC then encode five five-bit CCITT-2 characters and a mode switch.,,,protocol
+JD-125,D.013,102,class,definition,JANUS application,Command and control,Use class 13.,,,protocol
+JD-126,D.013.0,102,Table XLIII,definition,JANUS application,Emission control,Encode reservation followed by whole-band flag and two six-bit band parameters in 500 Hz steps.,,,protocol
+JD-127,D.013.0,102,Table XLIII,definition,JANUS application,Reduction,Use eight bits for 0–255 dB.,,,protocol
+JD-128,D.013.0,102,Table XLIII,definition,JANUS application,Threshold,Use three bits in 2 dB increments.,,,protocol
+JD-129,D.013.0,103,field overview,definition,JANUS application,Tail,Encode single-request and own-activity indications.,,,protocol
+JD-130,D.017,104,class,definition,JANUS application,Venilia,Use class 17.,,,protocol
+JD-131,D.017.00,104,Table XLIV,definition,JANUS application,Prearranged message,Use 27-bit encrypted field then five-bit initialization vector.,,,protocol
+JD-132,D.017.00,104,Table XLIV,definition,JANUS application,Epoch,Send two least significant bits of current transmitter epoch.,,,protocol
+JD-133,D.000.01,42,Table IV,recommended,Emergency sender,Selecting position reservation,Use code 8 at 160 Hz slot width or 13 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-134,D.000.02,45,Table VI,recommended,Emergency sender,Selecting status reservation,Use code 5 at 160 Hz slot width or 9 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-135,D.000.03,48,Table VIII,recommended,Emergency sender,Selecting combined reservation,Use code 12 at 160 Hz slot width or 18 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-136,D.000.04,52,Table X,recommended,Emergency sender,Selecting when and where reservation,Use code 7 at 160 Hz slot width or 11 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-137,D.000.05,55,Table XIII,recommended,Emergency sender,Selecting how reservation,Use code 6 at 160 Hz slot width or 10 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-138,D.002.08,64,Table XXI,recommended,Underwater AIS sender,One contact,Use code 8 at 160 Hz slot width or 14 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-139,D.002.08,64,Table XXI,recommended,Underwater AIS sender,Two contacts,Use code 16 at 160 Hz slot width or 21 at 100 Hz.,Check actual cargo time.,B,protocol
+JD-140,D.011.01,76,Table XXVIII,recommended,Chat sender,Coding,Apply coding only to information bytes.,Exclude padding and CRC.,,protocol
+JD-141,D.011.01,76,Table XXVIII,recommended,Chat sender,Encrypting,Include padding and exclude CRC.,,,protocol
+JD-142,D.011.02,79,Table XXIX,recommended,Chat sender,Coding,Apply coding only to text.,,,protocol
+JD-143,D.011.02,79,Table XXIX,recommended,Chat sender,Encrypting,Include padding and exclude CRC.,,,protocol
+JD-144,D.011.03,82,Table XXX,recommended,Chat sender,Encrypting,Include padding and control bits but exclude CRC.,,,protocol
+JD-145,D.011.03,83,Table XXXI,recommended,Chat sender,Coding,Apply coding only to text.,,,protocol
+JD-146,D.011.04,86,Table XXXII,recommended,Chat sender,Encrypting,Include padding and control bits but exclude CRC.,,,protocol
+JD-147,D.011.04,87,Table XXXIII,recommended,Chat sender,Coding,Apply coding only to text.,,,protocol

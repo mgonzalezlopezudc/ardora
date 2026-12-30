@@ -78,6 +78,13 @@ jobs:
           prune-cache: false
           save-cache: ${{ github.event_name == 'push' }}
       - run: make check-project check-manual
+      - name: Export standards decisions and scoped observations
+        run: python3 doc/project/enforcement/campaign.py --export "$RUNNER_TEMP/ardora-decisions.csv"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ardora-decisions
+          path: ${{ runner.temp }}/ardora-decisions.csv
+          if-no-files-found: error
 
   python:
     runs-on: ubuntu-24.04

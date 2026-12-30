@@ -1,0 +1,213 @@
+%description:
+M.1371-6 A2-3.1.2, A2-3.1.4 and Figure 8. Place base reports on either
+side of UTC minute boundaries. Recover the uncoded HDLC body directly
+from transmitted GMSK samples for both base and Class B CS reports
+(A6-4.2.1.4–5).
+
+%extraargs: -r 0..3
+
+%includes:
+#include "AisCheck.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "AisTestSupport.h"
+#include "ardora/physicallayer/wireless/ais/AisTransmitter.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::physicallayer;
+
+class Observer : public aistest::ObservationProbe
+{
+    cModule *base = nullptr;
+    int boundaries = 0;
+    int positions = 0;
+    int unstuffed = 0;
+    std::vector<simtime_t> fourStuffed;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        for (const char *name : {"shore", "ship"}) {
+            auto radio = getParentModule()->getSubmodule(name)->getSubmodule("radio")->getSubmodule("transmitter");
+            radio->subscribe("transmissionStarted", this);
+            if (strcmp(name, "shore") == 0)
+                base = radio;
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *value, cObject *details) override
+    {
+        if (id != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, id, value, details);
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto samples = dynamic_cast<const AisGmskSamples *>(tx->getSampleModel());
+        AIS_CHECK(samples && samples->getDataSampleRate() == 9600 * 16);
+        const auto& iq = samples->getEnvelope();
+        const auto levels = tx->getPacket()->peekDataAsBits()->getBits();
+        AIS_CHECK(levels.size() >= 48 && iq.size() == levels.size() * 16);
+        AIS_CHECK(tx->getStartTime() == simTime());
+        AIS_CHECK(tx->getDataStartTime() == simTime() + SimTime((source == base ? 8.0 : 3.0) / 9600));
+        AIS_CHECK(tx->getEndTime() == tx->getDataEndTime());
+        AIS_CHECK(tx->getEndTime() == tx->getDataStartTime() + SimTime(levels.size() / 9600.0));
+
+        // Mid-symbol phase slope gives the NRZI level. The model starts
+        // low, so the first transition represents a zero.
+        bool previous = false;
+        std::string bits;
+        for (size_t i = 0; i < levels.size(); ++i) {
+            const size_t j = 16 * i + 8;
+            const bool high = std::arg(iq[j + 1] * std::conj(iq[j])) > 0;
+            AIS_CHECK(high == levels[i]);
+            bits += high == previous ? '1' : '0';
+            previous = high;
+        }
+        AIS_CHECK(bits.substr(0, 32) == "01010101010101010101010101111110");
+        AIS_CHECK(bits.substr(bits.size() - 8) == "01111110");
+
+        // Check the good HDLC residue over data and both FCS octets.
+        unsigned residue = 0xffff;
+        std::vector<uint8_t> bytes;
+        int ones = 0, count = 0;
+        for (size_t i = 32; i < bits.size() - 8; ++i) {
+            const bool bit = bits[i] == '1';
+            if (ones == 5) {
+                AIS_CHECK(!bit);
+                ones = 0;
+                continue;
+            }
+            ones = bit ? ones + 1 : 0;
+            if (count % 8 == 0)
+                bytes.push_back(0);
+            bytes.back() |= bit << (count++ % 8);
+            residue = (residue >> 1) ^ (((residue ^ bit) & 1) ? 0x8408 : 0);
+        }
+        AIS_CHECK(ones < 5 && residue == 0xf0b8 && count % 8 == 0 && bytes.size() >= 7);
+        const unsigned mmsi = ((bytes[1] << 24) | (bytes[2] << 16) | (bytes[3] << 8) | bytes[4]) >> 2;
+        const bool longPath = par("slotIndex").intValue() == 1;
+        AIS_CHECK(mmsi == (source == base ? (longPath ? 4194303 : 1234500) : 244001001));
+        // Compare the entire destuffed payload with the source report
+        // before any framing or channel coding.
+        AIS_CHECK(!observations.empty());
+        const auto& sent = observations.back();
+        AIS_CHECK(sent.transmit && sent.time == simTime());
+        Packet report("Submitted", sent.report);
+        bytes.resize(bytes.size() - 2);
+        AIS_CHECK(bytes == report.peekDataAsBytes()->getBytes());
+        if (source != base) {
+            if ((bytes[0] >> 2) == 18) {
+                // Include the carrier-sense delay in the single-period budget.
+                AIS_CHECK(tx->getEndTime() - simTime() <= SimTime((256.0 - 20) / 9600));
+                AIS_CHECK(count == 168 + 16);
+                ++positions;
+            }
+            return;
+        }
+        if ((bytes[0] >> 2) != 4)
+            return;
+        AIS_CHECK(count == 168 + 16);
+        const auto utc = simTime() + SimTime(7, SIMTIME_MS);
+        const auto slot = std::llround(utc.dbl() * 2250 / 60);
+        AIS_CHECK(std::abs((utc - SimTime(slot * 60.0 / 2250)).raw()) <= 1);
+        const int expected = par("slotIndex").intValue();
+        if (slot >= 2248 && slot % 2250 == expected) {
+            AIS_CHECK(slot == 2250 * (boundaries + 1) + (expected > 1 ? expected - 2250 : expected));
+            ++boundaries;
+        }
+        const auto next = SimTime((slot + 1) * 60.0 / 2250) - SimTime(7, SIMTIME_MS);
+        const auto spare = (next - tx->getEndTime()).dbl() * 9600;
+        const int stuffed = int(levels.size()) - (24 + 8 + 168 + 16 + 8);
+        AIS_CHECK(stuffed >= 0 && std::abs(spare + stuffed - 24) < 1e-6);
+        if (stuffed == 4)
+            fourStuffed.push_back(simTime());
+        if (!stuffed)
+            ++unstuffed;
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(boundaries == 2);
+        AIS_CHECK(positions > 0);
+        const bool longPath = par("slotIndex").intValue() == 1;
+        AIS_CHECK(longPath || unstuffed > 0);
+        int delayed = 0;
+        int deliveries = 0;
+        for (const auto& event : select("ship", false, 4, 4)) {
+            const auto sent = std::find_if(observations.begin(), observations.end(), [&](const auto& e) {
+                return e.transmit && e.station == "shore" && e.report->getMessageId() == 4 &&
+                    e.time < event.time && event.time - e.time < SimTime(27, SIMTIME_MS);
+            });
+            AIS_CHECK(sent != observations.end());
+            Packet before("Submitted", sent->report);
+            Packet after("Delivered", event.report);
+            AIS_CHECK(before.peekDataAsBytes()->getBytes() == after.peekDataAsBytes()->getBytes());
+            if (longPath && std::find(fourStuffed.begin(), fourStuffed.end(), sent->time) != fourStuffed.end()) {
+                AIS_CHECK(std::abs((event.frameStart - sent->time).dbl() * 9600 - 14) < 1e-6);
+                AIS_CHECK(std::abs((event.frameEnd - sent->time).dbl() * 9600 - 250) < 1e-6);
+                ++delayed;
+            }
+            ++deliveries;
+        }
+        AIS_CHECK(deliveries >= 2 && (!longPath || delayed > 0));
+        const auto receivedPositions = select("shore", false, 18, 18);
+        AIS_CHECK(!receivedPositions.empty() && receivedPositions.front().report->getMmsi() == 244001001);
+    }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Slot envelope observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int slotIndex;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation;
+        ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 125s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.observer.slotIndex = ${slot=2248,2249,0,1}
+# The last case uses a run of ones in the MMSI and a free-space
+# delay of 14 bit times at 299792458 m/s.
+*.shore.mmsi = ${slot} == 1 ? 4194303 : 1234500
+*.ship.mobility.initialY = ${slot} == 1 ? 437197.33458333334m : 1200m
+*.shore.mac.shoreSlot = ${slot}
+*.shore.mac.directUtc = true
+*.shore.utcEpoch = 7ms
+**.radio.transmitter.transmitter.samplesPerBit = 16
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 4, successful 4

@@ -1,0 +1,5 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+R9713-001,2,3,registry update,mandatory,Administrative element,Determining applicable record types,Use entries identifying version 7 in the administrative record types registry.,Updates BP6-002.,RFC 9171 section 6.1,protocol
+R9713-002,2,3,registry update,mandatory,Administrative element,Malformed administrative application data unit,Ignore record.,,,protocol
+R9713-003,2,3,registry update,mandatory,Administrative element,Cannot process record type,Ignore record.,,,protocol
+R9713-004,2,3,registry update,definition,Administrative element,Ignoring record,Preserve delivery and processing of the enveloping bundle including status reports.,,,protocol

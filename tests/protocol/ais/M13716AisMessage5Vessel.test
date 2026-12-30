@@ -1,0 +1,64 @@
+%description:
+M.1371-6 Tables 50 and 51 and Figure 38. Compare Message 5 vessel codes,
+prepacked dimensions and both DTE states against independent wire images.
+
+%includes:
+#include "AisCheck.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+%activity:
+// The application supplies a packed dimension word. The four octets below
+// start at bit 240 and include the first two (zero) fixing-device bits.
+const struct {
+    uint8_t shipType;
+    unsigned bow, stern, port, starboard;
+    uint8_t octets[4];
+} vectors[] = {
+    { 1,   1,   2,  3,  4, {0x00, 0x80, 0x83, 0x10}}, // Research vessel
+    {21,   0,  90,  0, 12, {0x00, 0x16, 0x80, 0x30}}, // WIG X, reference unavailable
+    {30,   0,   0,  0,  0, {0x00, 0x00, 0x00, 0x00}}, // Fishing, dimensions unknown
+    {41, 510, 511, 62, 63, {0xff, 0x7f, 0xfe, 0xfc}}, // High-speed craft X
+    {56, 511, 510, 63, 62, {0xff, 0xff, 0xbf, 0xf8}}, // Local assignments
+    {57, 511, 510, 63, 62, {0xff, 0xff, 0xbf, 0xf8}},
+    {60,   1,   2,  3,  4, {0x00, 0x80, 0x83, 0x10}}, // Passenger
+    {75,   1,   2,  3,  4, {0x00, 0x80, 0x83, 0x10}}, // Bulk carrier
+    {85,   1,   2,  3,  4, {0x00, 0x80, 0x83, 0x10}}, // Tanker
+    {86,  18,  12,  4,  6, {0x09, 0x03, 0x04, 0x18}}, // Tug-only length control
+    {86, 108,  12,  4,  6, {0x36, 0x03, 0x04, 0x18}}, // Barge ahead
+    {86,  18,  12,  4, 18, {0x09, 0x03, 0x04, 0x48}}, // Barge alongside
+    {99,   1,   2,  3,  4, {0x00, 0x80, 0x83, 0x10}}, // Other
+};
+for (const auto& v : vectors) {
+    for (bool unavailable : {false, true}) {
+        std::vector<uint8_t> expected(53);
+        expected[0] = 0x14;
+        expected[29] = v.shipType;
+        std::copy_n(v.octets, 4, expected.begin() + 30);
+        expected[52] = unavailable ? 0x02 : 0x00;
+        auto report = makeShared<AisStaticVoyageReport>();
+        report->setAisVersion(0);
+        report->setEstimatedTimeOfArrival(0);
+        report->setShipType(v.shipType);
+        report->setDimensions(v.bow << 21 | v.stern << 12 | v.port << 6 | v.starboard);
+        report->setDteUnavailable(unavailable);
+        Packet typed("Message 5", report);
+        AIS_CHECK(typed.peekDataAsBytes()->getBytes() == expected);
+
+        Packet wire("reference Message 5", makeShared<BytesChunk>(expected));
+        const auto decoded = dynamicPtrCast<const AisStaticVoyageReport>(decodeAisPayload(wire));
+        AIS_CHECK(decoded && decoded->getShipType() == v.shipType);
+        AIS_CHECK(decoded->getDteUnavailable() == unavailable);
+        const auto dimensions = decoded->getDimensions();
+        AIS_CHECK((dimensions >> 21) == v.bow && ((dimensions >> 12) & 511) == v.stern);
+        AIS_CHECK(((dimensions >> 6) & 63) == v.port && (dimensions & 63) == v.starboard);
+    }
+}
+EV << "Message 5 vessel vectors verified\n";
+
+%contains: stdout
+Message 5 vessel vectors verified

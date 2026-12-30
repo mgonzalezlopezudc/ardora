@@ -322,10 +322,12 @@ void BundleTcpCla::receiveContact(const std::vector<uint8_t>& bytes)
     if (!active)
         sendContact();
     if (bytes[4] != CONTACT[4]) {
-        if (active)
-            fail();
-        else
+        if (!active)
             terminate(2); // Version mismatch.
+        else if (bytes[4] < CONTACT[4])
+            closeSession(false); // RFC 9174 §§4.1 and 4.3 require TCP FIN for a lower version.
+        else
+            fail();
         return;
     }
     if (tls) {

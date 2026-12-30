@@ -6,4 +6,9 @@
 
 | ID | Source | Checkable statement |
 | --- | --- | --- |
-| RFC9172-BLOCKS | §§3–4 | Interpret security targets and context identifiers before applying the selected security service. A block integrity block and a block confidentiality block provide distinct services. |
+| RFC9172-BLOCKS | §§3–4 | Identify each target by an existing, unique bundle block number. Include at least one target and emit one result entry per target in the same order. Encode the context identifier as an unsigned CBOR integer. A Block Integrity Block (BIB) cannot target a BPSec security block and uses authentication or error detection. A Block Confidentiality Block (BCB) targeting the payload sets the replication-in-every-fragment flag. Apply the specified canonicalization before computing or verifying results. |
+
+The [origination checks](../../model/dtn/origination.md#security-blocks-at-origination)
+compare emitted bytes and destination outcomes for the configured
+whole-bundle profiles. The producer selects from fixed target lists for the
+primary and payload blocks.

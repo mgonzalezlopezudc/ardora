@@ -1,0 +1,144 @@
+%description:
+Exercise the shared-footprint guard near the 45 degree discontinuity
+in ITU-R M.2092-2 A1-2.1. Hold the physical path fixed. Compare
+the announced Link ID with the band, power and payload on the air.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class LowerFootprintProbe : public cSimpleModule, public cListener
+{
+    VdeSatSocketProbe *sender = nullptr;
+    VdeSatSocketProbe *recipient = nullptr;
+    int expectedMode = 0;
+    int allocations = 0;
+    int fragments = 0;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        auto network = getParentModule();
+        sender = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
+        recipient = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("ship")->getSubmodule("satApp"));
+        expectedMode = par("trial").intValue() % 2 == 0 ? 25 : 28;
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(SimTime(100), new cMessage("submit downlink"));
+    }
+
+    void handleMessage(cMessage *timer) override
+    {
+        delete timer;
+        sender->submitSegment(244001001, 500, 7);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        if (packet->getTag<PacketProtocolTag>()->getProtocol() != &vdeSatProtocol)
+            return;
+        if (packet->getDataLength() == B(39)) {
+            const auto grant = dynamicPtrCast<const VdeSatAllocation>(decodeVdeSatFrame(32, *packet));
+            if (grant && grant->getShips(0) == 244001001) {
+                requireBulletin(grant->getLinkIds(0) == expectedMode, "Wrong footprint-dependent grant");
+                ++allocations;
+            }
+        }
+        if (packet->getDataLength() == B(2640) || packet->getDataLength() == B(597)) {
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const int mode = packet->getDataLength() == B(2640) ? 28 : 25;
+            const auto data = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(mode, *packet));
+            requireBulletin(allocations > 0 && mode == expectedMode && data && data->getMessageType() == 30,
+                "Unexpected data transmission or missing grant");
+            requireBulletin(band->getPower() == W(2.5) && band->getCenterFrequency() == Hz(mode == 28 ? 161837500 : 161912500) &&
+                band->getBandwidth() == Hz(mode == 28 ? 100000 : 50000), "Unexpected satellite band or power");
+            ++fragments;
+        }
+    }
+
+    void finish() override
+    {
+        requireBulletin(fragments == 1 && recipient->segments.size() == 1 && sender->results.size() == 1,
+            "Missing or duplicate satellite outcome");
+        const auto& [id, status, time] = sender->results.front();
+        requireBulletin(id == 1 && status == VDE_SUCCESS && time > recipient->segmentReceiptTime, "Wrong completion");
+        const auto& [source, target, bytes] = recipient->segments.front();
+        requireBulletin(source == 1 && target == 244001001 && bytes.size() == 500, "Wrong satellite delivery");
+        for (size_t i = 0; i < bytes.size(); ++i)
+            requireBulletin(bytes[i] == (i + 7) % 251, "Damaged satellite payload");
+    }
+};
+
+Define_Module(LowerFootprintProbe);
+
+} // namespace inet::vdes::test
+
+%file: LowerFootprint.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple LowerFootprintProbe
+{
+    int trial;
+    @class(::inet::vdes::test::LowerFootprintProbe);
+}
+
+network LowerFootprint
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableSharing = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            aisProfile = "scripted";
+            enableSat = true;
+            enableSatSharing = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+        }
+        probe: LowerFootprintProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LowerFootprint
+ned-path = ../../fixture
+sim-time-limit = 160s
+cmdenv-event-banners = false
+**.cmdenv-log-level = warn
+seed-set = 0
+*.probe.trial = ${case=0..7}
+**.mobility.initFromDisplayString = false
+*.ship.mobility.initialX = 6378137m
+*.ship.mobility.initialY = 0m
+*.ship.mobility.initialZ = 0m
+*.satellite.mobility.initialX = 6378137m + 1200000m * sin(54.4 * 0.017453292519943295)
+*.satellite.mobility.initialY = 0m
+*.satellite.mobility.initialZ = 1200000m * cos(54.4 * 0.017453292519943295)
+# The mask at 43.5 degrees is -142.04 dBW/m² per 4 kHz.
+# Just below 45 degrees the footprint includes the stricter 45 degree limit.
+# Adjacent metre pairs bracket each independently calculated crossing.
+*.satellite.satMac.minimumElevation = ${43.5deg,43.5deg,44.9999deg,44.9999deg,45deg,45deg,45.0001deg,45.0001deg ! case}
+*.satellite.satMac.minimumSlantRange = ${1181235m,1181236m,1146199m,1146200m,1146197m,1146198m,1146188m,1146189m ! case}
+*.satellite.satMac.transmitPower = 2.5W
+*.satellite.satMac.preferSharedDownlink = true
+*.satellite.satMac.requireSharedDownlinkPowerLimit = true
+*.satellite.satMac.sharedDownlinkPowerLimit = 2.5W
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+
+%contains: stdout
+Run statistics: total 8, successful 8

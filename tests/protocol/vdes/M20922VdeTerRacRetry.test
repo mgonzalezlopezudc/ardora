@@ -3,6 +3,8 @@ Exhaust four RAC intervals or recover after an authorized MAC control message ex
 Force the final candidate of the extended interval, beyond the original
 interval, and check its RF departure and the received payload.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "VdeTerShortTestSupport.h"
 #include "omnetpp/cmersennetwister.h"

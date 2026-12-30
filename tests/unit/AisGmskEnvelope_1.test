@@ -1,0 +1,47 @@
+%description:
+M.1371-6 Annex 2, Table 3 and sections 2.3.1–2. Estimate the modulation
+index and Gaussian bandwidth from the transmitted complex envelope.
+
+%includes:
+#include "../protocol/ais/AisCheck.h"
+#include "ardora/physicallayer/wireless/ais/AisTransmitter.h"
+
+%global:
+using namespace inet;
+using namespace inet::physicallayer;
+
+%activity:
+for (int rate : {16, 20, 64}) {
+    for (bool high : {false, true}) {
+        // A single level transition isolates the Gaussian step response.
+        std::vector<bool> levels(16, !high);
+        std::fill(levels.begin() + 8, levels.end(), high);
+        AisGmskSamples samples(levels, rate, W(1));
+        const auto& z = samples.getEnvelope();
+        AIS_CHECK(z.size() == levels.size() * rate);
+        for (const auto& value : z)
+            AIS_CHECK(std::abs(std::norm(value) - 1) < 1e-12);
+        const auto increment = [&](int i) { return std::arg(z[i + 1] * std::conj(z[i])); };
+        // Full-bit phase advance in the two plateaus is ±pi times h.
+        const double sign = high ? 1 : -1;
+        AIS_CHECK(std::abs(increment(4 * rate) * rate / M_PI + sign * 0.5) < 1e-10);
+        AIS_CHECK(std::abs(increment(12 * rate) * rate / M_PI - sign * 0.5) < 1e-10);
+
+        // Differences of the instantaneous frequencies recover the impulse
+        // response. The half-bit to peak ratio cancels its normalization.
+        const auto slope = [&](int i) { return sign * (increment(i) - increment(i - 1)); };
+        const int center = 8 * rate;
+        const double peak = slope(center);
+        AIS_CHECK(peak > 0);
+        for (int offset : {-rate / 2, rate / 2}) {
+            const double ratio = slope(center + offset) / peak;
+            AIS_CHECK(ratio > 0 && ratio < 1);
+            const double bt = std::sqrt(-2 * std::log(2.0) * std::log(ratio)) / M_PI;
+            AIS_CHECK(std::abs(bt - 0.4) < 1e-9);
+        }
+    }
+}
+EV << "Six GMSK envelope comparisons passed\n";
+
+%contains: stdout
+Six GMSK envelope comparisons passed

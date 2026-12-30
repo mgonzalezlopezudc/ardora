@@ -1,5 +1,7 @@
 # JANUS timing and cargo evidence
 
+The [follow-up qualification at ea273063](../janus/README.md) reviews 29 fixtures, compares the symbol codecs in both directions and measures three receivers on matched inputs. It records the framing adaptations needed for the public version 3 toolkit.
+
 The findings below describe the audited build. The [subsequent symbol and receiver checks](../../doc/project/evidence/model/janus/coverage.md#physical-layer-exclusion-f16) add ordinary baseline symbols, optional per-chip reception and decoder wake-up. They leave the historical counts unchanged.
 
 **J08a measures time.** On Band A each chip lasts 6.25 ms. The
@@ -9,8 +11,8 @@ ends at 200 ms, when the 144-chip data part starts. Data ends at 1.1 s.
 Those boundaries also hold without the optional wake-up prefix.
 
 **J08b concerns symbol values.** Exchanging two unequal encoded bits would
-leave all three times unchanged. Ordinary baseline packets carry logical
-bytes and provide no evidence for that comparison.
+leave all three times unchanged. In that earlier build, ordinary baseline packets carried logical
+bytes and provided no evidence for that comparison.
 
 ## J09 and the optional Generic Text Chat profile
 

@@ -67,6 +67,7 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(event.time >= SimTime(60));
         for (const auto& event : positions) {
             const auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report);
+            AIS_CHECK(report && report->getUtcSecond() <= 60);
             AIS_CHECK(report && report->getCarrierSense() && report->getItdma() &&
                 report->getCommunicationState() == 0x60006);
         }

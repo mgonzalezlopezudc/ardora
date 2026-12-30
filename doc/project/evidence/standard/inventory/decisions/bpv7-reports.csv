@@ -1,0 +1,55 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+BP6-001,6,32,heading,informative,Administrative element,Administrative record processing,Groups encoding and generation rules.,,"6.1, 6.2",context
+BP6-002,6.1,32,types,definition,Administrative element,Bundle status report,Use administrative type 1.,Consult RFC 9713 section 2 for registry eligibility.,IANA Bundle Administrative Record Types,protocol
+BP6-003,6.1,33,record,mandatory,Administrative element,Encoding a record,Use two-element CBOR array.,,,protocol
+BP6-004,6.1,33,record,mandatory,Administrative element,First element,Encode record type as unsigned integer.,,,protocol
+BP6-005,6.1,33,record,mandatory,Administrative element,Second element,Use type-specific CBOR content.,,,protocol
+BP6-006,6.1.1,33,status report,definition,Administrative element,Sending report,Address the subject's report-to endpoint.,,,protocol
+BP6-007,6.1.1,33,status report,mandatory,Administrative element,Report for fragment,Use six-element CBOR array.,,,protocol
+BP6-008,6.1.1,33,status report,mandatory,Administrative element,Report for whole bundle,Use four-element CBOR array.,,,protocol
+BP6-009,6.1.1,33,status report,mandatory,Administrative element,Element 1,Encode status information as CBOR array with four or more items.,,,protocol
+BP6-010,6.1.1,33,status report,definition,Administrative element,First four status items,"Order by reception, forwarding, delivery and deletion.",Lowercase shall.,,protocol
+BP6-011,6.1.1,33,status report,mandatory,Administrative element,Each status item,Use CBOR array.,,,protocol
+BP6-012,6.1.1,33,status report,mandatory,Administrative element,True assertion and status time requested,Use two items.,,,protocol
+BP6-013,6.1.1,33,status report,mandatory,Administrative element,False assertion or no time requested,Use one item.,,,protocol
+BP6-014,6.1.1,33,status report,mandatory,Administrative element,First item,Encode assertion as CBOR Boolean.,,,protocol
+BP6-015,6.1.1,33,status report,mandatory,Administrative element,Second item present,Encode local assertion time as DTN time.,,4.2.6,protocol
+BP6-016,6.1.1,34,report elements,mandatory,Administrative element,Element 2,Encode registered reason as unsigned integer.,Initial table permits extension.,9.5,protocol
+BP6-017,6.1.1,34,report elements,mandatory,Administrative element,Element 3,Identify subject source node.,Text specifically cites the dtn scheme subsection.,4.2.5.1.1,protocol
+BP6-018,6.1.1,34,report elements,mandatory,Administrative element,Element 4,Use subject creation timestamp.,,4.2.7,protocol
+BP6-019,6.1.1,34,report elements,mandatory,Administrative element,Element 5,Include exactly when subject contains fragment offset and encode that offset as unsigned integer.,,,protocol
+BP6-020,6.1.1,34,Table 1,definition,Administrative element,Reason 0,No extra information.,,,protocol
+BP6-021,6.1.1,34,Table 1,definition,Administrative element,Reason 1,Lifetime exceeded.,,,protocol
+BP6-022,6.1.1,34,Table 1,definition,Administrative element,Reason 2,Forwarded over a one-way link.,,,protocol
+BP6-023,6.1.1,34,Table 1,definition,Administrative element,Reason 3,Transmission cancellation.,,,protocol
+BP6-024,6.1.1,34,Table 1,definition,Administrative element,Reason 4,Storage exhausted.,,,protocol
+BP6-025,6.1.1,34,Table 1,definition,Administrative element,Reason 5,Destination endpoint unavailable.,,,protocol
+BP6-026,6.1.1,34,Table 1,definition,Administrative element,Reason 6,No known route.,,,protocol
+BP6-027,6.1.1,34,Table 1,definition,Administrative element,Reason 7,No timely next-hop contact.,,,protocol
+BP6-028,6.1.1,34,Table 1,definition,Administrative element,Reason 8,Unintelligible block.,,,protocol
+BP6-029,6.1.1,34,Table 1,definition,Administrative element,Reason 9,Hop limit exceeded.,,,protocol
+BP6-030,6.1.1,34,Table 1,definition,Administrative element,Reason 10,Traffic pared.,,,protocol
+BP6-031,6.1.1,34,Table 1,definition,Administrative element,Reason 11,Unsupported block.,,,protocol
+BP6-032,6.1.1,34,Table 1,definition,Administrative element,Reasons 12 through 16,Use the five security reasons assigned by RFC 9172 section 11.2.,Table 1 jumps from 11 to 17.,"9.5, RFC 9172",protocol
+BP6-033,6.1.1,34,Table 1,definition,Administrative element,Reasons 17 through 254,Initially unassigned.,,,protocol
+BP6-034,6.1.1,34,Table 1,definition,Administrative element,Reason 255,Reserved.,,,protocol
+BP6-035,6.1.1,35,report elements,mandatory,Administrative element,Element 6,Include exactly when subject contains fragment offset and encode subject payload length as unsigned integer.,,,protocol
+BP6-036,6.1.1,35,report elements,permitted,Administrative element,Choosing forwarding parameters for report,Reflect parameters of subject bundle at discretion.,,,protocol
+BP6-037,6.2,35,step 1,definition,Administrative element,Directed to generate a record,Construct the record.,,,protocol
+BP6-038,6.2,35,step 1,mandatory,Administrative element,Record references fragment,Include fragment offset.,,,protocol
+BP6-039,6.2,35,step 1,mandatory,Administrative element,Record references fragment,Include fragment length.,,,protocol
+BP6-040,6.2,35,step 2,mandatory,Administrative element,Record constructed,Request transmission from bundle agent with record as payload.,,,protocol
+BP6-041,7,35,heading,informative,Convergence layer adapter,Identifying convergence services,Groups adapter responsibilities.,,,context
+BP6-042,7.1,35,scope,definition,Convergence layer adapter,Selecting underlying protocol,Require minimum adapter service set.,,7.2,protocol
+BP6-043,7.2,35,services,definition,Convergence layer adapter,Reachable peer,Send a bundle to the peer.,,,protocol
+BP6-044,7.2,35,services,definition,Convergence layer adapter,Sending concludes,Notify bundle agent of disposition.,,,protocol
+BP6-045,7.2,35,services,definition,Convergence layer adapter,Inbound bundle,Deliver to bundle agent.,,,protocol
+BP6-046,7.2,36,congestion,mandatory,Convergence layer adapter,Operating a convergence protocol,Provide rate limiting or congestion control.,,,protocol
+BP6-047,8,36,BP security,mandatory,Bundle protocol agent,BP-layer security needed,Use BPSec for those services.,Distinct from application and convergence security.,RFC 9172,protocol
+BP6-048,8,36,BP security,mandatory,Bundle protocol agent,"Sourcing, verifying cryptographically or accepting bundles",Implement BPSec support.,Per-bundle use optional.,RFC 9172,protocol
+BP6-049,8,36,BP security,permitted,Bundle protocol agent,Individual bundle,Choose whether to use BPSec subject to security requirements.,,RFC 9172,protocol
+BP6-050,8,36,BP security,recommended,Bundle protocol agent,Available authenticated convergence protocol,Use for adjacent-node authenticity.,,,protocol
+BP6-051,8,36,BP security,recommended,Bundle protocol agent,Available confidential convergence protocol,Use for adjacent-node confidentiality.,,,protocol
+BP6-052,8,36,peer names,definition,Convergence layer adapter,Seeking peer authentication or confidentiality,Supply expected peer names to the protocol.,Lowercase must. Selection method unspecified.,,protocol
+BP6-053,8,37,routing,definition,Bundle protocol agent,Routing,Keep primary block in cleartext.,,,protocol
+BP6-054,8,37,routing,informative,Bundle protocol agent,Excessive reports or retained fragments,Consider local lifetime overrides as a mitigation.,,5.5,context

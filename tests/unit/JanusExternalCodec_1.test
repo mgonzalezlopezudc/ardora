@@ -1,0 +1,38 @@
+%description:
+Full v4 codewords from the adapted JANUS reference codec and independent
+Band A software model. Include a cargo crossing four hopping periods.
+
+%includes:
+#include "JanusExternalVectors.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+int count = 0;
+for (const auto& reference : janus_vectors::vectors) {
+    std::string hex = reference.hex;
+    std::vector<uint8_t> bytes, bins;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        bytes.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+    for (char ch : std::string(reference.bins))
+        bins.push_back(ch - 'A');
+    JANUS_CHECK(encodeJanusTones(bytes) == bins);
+    JANUS_CHECK(recoverJanusFrame(bins) == bytes && correctJanusFrame(bins) == bytes);
+    if (bytes.size() > 8) {
+        Packet received("external chat", makeShared<BytesChunk>(bytes));
+        JANUS_CHECK(validateJanusChat(received, SimTime(1.1)));
+        auto generated = makeJanusChat(std::string(bytes.begin() + 8, bytes.end() - 2), 17, 255, false, SimTime(1.1));
+        JANUS_CHECK(generated->peekDataAsBytes()->getBytes() == bytes);
+        bins[217] ^= 1;
+        JANUS_CHECK(recoverJanusFrame(bins).empty() && correctJanusFrame(bins) == bytes);
+    }
+    ++count;
+}
+JANUS_CHECK(count == 6);
+EV << "JANUS complete external codewords verified\n";
+
+%contains: stdout
+JANUS complete external codewords verified

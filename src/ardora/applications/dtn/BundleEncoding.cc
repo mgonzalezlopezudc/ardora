@@ -251,6 +251,8 @@ std::vector<uint8_t> primaryIntegrityInput(const std::vector<uint8_t>& wire, siz
     return input;
 }
 
+enum class DecodeMode { STANDARD, ENVELOPE, OPTIONAL_PAYLOAD_CRC, PROTECTED_WAYPOINT };
+
 /**
  * @ingroup maritime_dtn
  *
@@ -541,8 +543,8 @@ class BundleReader
         wire(wire), discard(discard) {}
 
     BundleDecodeResult decode(uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
-                              std::vector<uint8_t> *plaintext = nullptr, bool waypoint = false,
-                              bool allowWaypointHopCount = false, bool optionalPayloadCrc = false)
+                              std::vector<uint8_t> *plaintext = nullptr, DecodeMode mode = DecodeMode::STANDARD,
+                              bool allowWaypointHopCount = false)
     {
         BundleDecodeResult result;
         if (readByte() != INDEFINITE_ARRAY)
@@ -553,6 +555,7 @@ class BundleReader
             throw BundleDecodeStatus::MALFORMED;
         const auto flags = result.rawPrimaryFlags = readHead(0);
         const auto primaryCrcType = readHead(0);
+        const bool waypoint = mode == DecodeMode::PROTECTED_WAYPOINT;
         const bool protectedInput = security || waypoint;
         const bool encrypt = security && security->encryptsPayload();
         const bool protectPrimary = waypoint || (security && security->protectsPrimary());
@@ -718,7 +721,7 @@ class BundleReader
                 unvalidated = true;
             }
             try {
-                const bool optionalCrc = encrypt || protectPrimary || (plainWholeData && optionalPayloadCrc);
+                const bool optionalCrc = encrypt || protectPrimary || (plainWholeData && mode == DecodeMode::OPTIONAL_PAYLOAD_CRC);
                 finishBlock(count, 5, crcType, blockStart, optionalCrc && type == 1, (type == 1 && plainWholeData) || opaque);
             }
             catch (BundleDecodeStatus error) {
@@ -793,7 +796,8 @@ class BundleReader
                 plaintext->assign(begin, begin + result.payloadLength);
             }
         }
-        if (administrative) {
+        // RFC 9713 §2 defers ADU interpretation to the destination administrative element.
+        if (administrative && mode != DecodeMode::ENVELOPE) {
             const auto start = wire.begin() + result.payloadOffset;
             const std::vector<uint8_t> payload(start, start + result.payloadLength);
             result.statusReport = BundleReader(payload).readStatusReport();
@@ -1105,8 +1109,6 @@ std::optional<std::vector<uint8_t>> BundleEncoding::advanceForwardingExtensions(
     return updated;
 }
 
-enum class DecodeMode { STANDARD, OPTIONAL_PAYLOAD_CRC, PROTECTED_WAYPOINT };
-
 static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
                                      std::vector<std::pair<size_t, size_t>> *discard = nullptr, DecodeMode mode = DecodeMode::STANDARD)
 {
@@ -1115,9 +1117,7 @@ static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t 
         result.status = BundleDecodeStatus::OVERSIZE;
     else {
         try {
-            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr,
-                                                       mode == DecodeMode::PROTECTED_WAYPOINT, false,
-                                                       mode == DecodeMode::OPTIONAL_PAYLOAD_CRC);
+            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr, mode);
         }
         catch (BundleDecodeStatus error) {
             result.status = error;
@@ -1136,10 +1136,15 @@ BundleDecodeResult BundleEncoding::decodeWithOptionalPayloadCrc(const std::vecto
     return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, false, nullptr, DecodeMode::OPTIONAL_PAYLOAD_CRC);
 }
 
+BundleDecodeResult BundleEncoding::decodeEnvelope(const std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)
+{
+    return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, nullptr, DecodeMode::ENVELOPE);
+}
+
 BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)
 {
     std::vector<std::pair<size_t, size_t>> discard;
-    auto result = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, &discard);
+    auto result = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, &discard, DecodeMode::ENVELOPE);
     // A bad CRC anywhere or a delete flag takes precedence over every removal.
     if (result.status != BundleDecodeStatus::ACCEPTED || discard.empty())
         return result;
@@ -1153,7 +1158,7 @@ BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, ui
         wire[write++] = wire[read++];
     wire.resize(write);
     // Refresh canonical block ranges and the next free block number after compaction.
-    auto updated = decode(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments);
+    auto updated = decodeEnvelope(wire, nowMs, supportFragments);
     updated.unsupportedBlockReportRequests = result.unsupportedBlockReportRequests;
     return updated;
 }
@@ -1176,7 +1181,7 @@ std::optional<std::vector<uint8_t>> BundleEncoding::openProtected(const std::vec
         return std::nullopt;
     try {
         std::vector<uint8_t> payload;
-        const auto decoded = BundleReader(wire).decode(nowMs, false, &security, &payload, false, allowWaypointHopCount);
+        const auto decoded = BundleReader(wire).decode(nowMs, false, &security, &payload, DecodeMode::STANDARD, allowWaypointHopCount);
         return encode(decoded.primary, payload);
     }
     catch (BundleDecodeStatus) {

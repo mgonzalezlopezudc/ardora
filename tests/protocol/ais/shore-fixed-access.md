@@ -35,6 +35,13 @@ The valid five-slot case transmits at 2259. The [configuration check](../../modu
 also verifies that a shore node rejects a configured six-slot block during
 initialization with the reservation count diagnostic.
 
+For locally configured blocks, Table 15 caps the increment at 1125 slots,
+half a frame. The [fixed access test](M13716AisFatdmaAccess.test) verifies
+that an increment of 1125 repeats the allocation halfway through the frame,
+while zero leaves one opportunity. The [upper-bound test](../../module/AisShoreReservationInvalid_2.test)
+requires the station to reject 1126 before scheduling. Message 20 still
+carries an eleven-bit increment on the wire.
+
 ## Base identity and timeout
 
 M.1371-6 A2-3.3.4.3.1 and A7-3.18 link the Message 20 reservation to

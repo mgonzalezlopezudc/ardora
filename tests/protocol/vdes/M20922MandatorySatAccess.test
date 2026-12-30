@@ -1,0 +1,33 @@
+%description:
+Check Table 72 access classes 1 and 2, then the rolling 15-minute quota.
+Offer both short data and a resource request under each access class.
+For the quota, compare a queued fourth request with one submitted later.
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = ${case} < 2 ? 136s : 1021s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = ${case} < 2 ? "allocationClass" : "quota"
+*.probe.variant = ${case=0..3} < 2 ? ${case} + 1 : ${case} - 2
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='" + string(${case} < 2 ? ${case} + 1 : 0) + "' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+*.satellite.satMac.bulletins = xml("<bulletins><board version='1' start='0' lifetime='40' advertiseAt='0'/></bulletins>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..3
+%contains: stdout
+Satellite segment passed
+%contains: stdout
+Satellite access passed
+%contains: stdout
+Run statistics: total 4, successful 4

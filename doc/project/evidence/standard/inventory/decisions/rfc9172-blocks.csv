@@ -1,0 +1,11 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+R9172-006,3.4,11,target identification,mandatory,Security block producer,Referencing a target,Identify it by its bundle block number.,,RFC 9171 section 4.1,protocol
+R9172-007,3.6,12,Security Targets,mandatory,Security block producer,Building the target array,Include at least one target.,,,protocol
+R9172-008,3.6,12,Security Targets,mandatory,Security block producer,Each target,Reference an existing block in this bundle.,,,protocol
+R9172-009,3.6,12,Security Targets,mandatory,Security block producer,Within one array,Exclude duplicate target numbers.,,,protocol
+R9172-010,3.6,12,Security Targets,definition,Security block processor,Associating results,Match target order with result order.,,,protocol
+R9172-011,3.6,12,Security Context Id,mandatory,Security block producer,Identifying the context applied to the targets,Encode the identifier as an unsigned CBOR integer.,,11.3,protocol
+R9172-012,3.7,14,integrity targets,mandatory,Block integrity producer,Selecting a target,Exclude both block integrity and confidentiality blocks defined here.,,,protocol
+R9172-013,3.7,14,integrity service,mandatory,Block integrity producer,Choosing a context,Use authentication or error detection.,,,protocol
+R9172-014,3.8,15,confidentiality replication,mandatory,Block confidentiality producer,Target list includes payload,Set replication in every fragment.,,RFC 9171 section 5.8,protocol
+R9172-015,4,19,canonical forms,definition,Security block processor,Preparing inputs,Use a consistent canonical representation across processing nodes.,,,protocol

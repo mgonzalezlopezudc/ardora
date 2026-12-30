@@ -7,6 +7,7 @@
 #include <openssl/ssl.h>
 #include <openssl/x509v3.h>
 
+#include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/tcpcl/BundleTcpTls.h"
 
 namespace inet::dtn {
@@ -46,7 +47,13 @@ bool matchesNode(X509 *certificate, std::string_view node)
         if (ASN1_TYPE_get(value) != V_ASN1_IA5STRING)
             continue;
         const auto text = value->value.ia5string;
-        if (std::string_view(reinterpret_cast<const char *>(ASN1_STRING_get0_data(text)), ASN1_STRING_length(text)) == node)
+        if (ASN1_STRING_length(text) == 0)
+            continue;
+        // RFC 9174 §4.4.1. Compare the complete identity using the same
+        // scheme normalization as SESS_INIT, including IPN allocator zero.
+        const std::string uri(reinterpret_cast<const char *>(ASN1_STRING_get0_data(text)), ASN1_STRING_length(text));
+        const auto identity = BundleEncoding::normalizeEndpoint(uri, true);
+        if (identity && *identity == node)
             return true;
     }
     return false;

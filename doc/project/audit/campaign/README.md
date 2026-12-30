@@ -1,0 +1,206 @@
+# ARDORA standards conformance campaign
+
+**Use each result within its stated profile.** A passing AIS test can show
+that a particular vessel broadcasts at the expected time. It says little
+about another station class, a different access method or the performance
+of a physical radio. Start with the [observations](observations.csv) to
+find the decision, scenario and comparison behind each verdict.
+
+The [standards inventory](../../evidence/standard/inventory/README.md)
+contains 4,662 draft decisions. All 290 from the
+[original assessment](../direct-requirements/assessment.csv) have now
+been reconciled. The catalog links 280. The other ten cover two BPv7
+clock assumptions, aircraft and repeater roles, a carriage definition,
+a notation convention and an optional presentation interface.
+The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
+check for each of the last 128 entries. Follow the statement ID into
+the catalog to distinguish proposed checks from measured behavior.
+
+The [observation ledger](observations.csv) covers 806 decisions across
+155 native fixtures and two TLS drivers. Of these decisions, 611 have a verified observation within the stated
+scope and 195 have partial evidence. Other decisions may have evidence in
+earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
+now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
+Eight entries fall outside the station profiles.
+
+## Mandatory decisions
+
+Of the 746 mandatory decisions, **407 have verified observations** and
+131 have partial evidence. Another 118 fall outside the current profiles.
+The [remaining checks](mandatory-checks.csv) describe the 89 conditional
+decisions and the one pending review. Each appears in the exported
+register under `next_check`.
+
+The pending decision, BP5-006, asks whether the deployment has assessed
+the traffic risk of enabling status reports. The [BPv7 tests](../../evidence/model/dtn/origination.md)
+show what happens when reports are disabled or enabled. Establishing
+acceptable risk also requires the deployment's traffic assumptions and
+authorization decision.
+
+Of the 29 decisions left pending by the initial catalog review, 15 gained
+verified evidence and two gained partial evidence. Eight concern
+[AIS satellite control](../../evidence/model/ais/behavior.md) or an
+[ASM repeater](../../evidence/model/vdes/mandatory.md). Three depend on
+[TCPCL policies](../../evidence/model/dtn/mandatory.md#tcpclv4) that
+would allow omitted or unexpected identifiers or reject a keepalive
+interval. The fixed peer profile cannot exercise those conditions.
+
+### Earlier review cohorts
+
+The first review covered 296 mandatory decisions awaiting a profile.
+The tables below preserve the results at the end of each review.
+Use the register for current verdicts.
+
+| Profile | Previously conditional | Verified | Partial | Outside | Still conditional |
+|---|---:|---:|---:|---:|---:|
+| [AIS](../../evidence/model/ais/behavior.md) | 13 | 6 | 3 | 4 | 0 |
+| [JANUS](../../evidence/model/janus/campaign.md) | 6 | 6 | 0 | 0 | 0 |
+| [BPv7 and RFC 9758](../../evidence/model/dtn/mandatory.md) | 69 | 47 | 12 | 0 | 10 |
+| [TCPCLv4](../../evidence/model/dtn/mandatory.md#tcpclv4) | 76 | 48 | 1 | 0 | 27 |
+| [VDES](../../evidence/model/vdes/mandatory.md) | 132 | 33 | 29 | 0 | 70 |
+| **Total** | **296** | **140** | **45** | **4** | **107** |
+
+The paired replay covered 48 fixtures supporting these observations and
+18 regression fixtures, or 1,084 runs per build mode. The same replay
+also checked two AIS transaction definitions and completed the missing
+control for I1-011. The table counts only the original mandatory subset.
+
+The following review began with 235 mandatory decisions that already
+had catalog links. A link identifies the relevant rule. To record a
+verdict, the fixture also had to exercise its trigger and check an
+observable result.
+
+| Profile | Reviewed | Verified | Partial | Pending |
+|---|---:|---:|---:|---:|
+| [AIS](../../evidence/model/ais/behavior.md) | 22 | 15 | 6 | 1 |
+| [JANUS](../../evidence/model/janus/campaign.md) | 17 | 16 | 1 | 0 |
+| [BPv7, RFC 9758 and RFC 9172](../../evidence/model/dtn/mandatory.md) | 68 | 42 | 17 | 9 |
+| [TCPCLv4](../../evidence/model/dtn/mandatory.md#paired-tls-evidence) | 27 | 16 | 3 | 8 |
+| [VDES](../../evidence/model/vdes/mandatory.md) | 101 | 50 | 40 | 11 |
+| **Total** | **235** | **139** | **67** | **29** |
+
+The 68 supporting fixtures passed in release and debug, with 1,532
+selected runs per mode. Sixteen additional regression fixtures passed.
+The subsequent replay includes eight paired TLS cases and twelve
+independent peer cases per mode. The [TCPCL qualification report](../../evidence/model/dtn/tcpclv4-qualification.md)
+explains the certificate and session checks.
+
+## Decisions requiring interpretation
+
+The [source questions](source-questions.csv) list a specific comparison
+or clarification for each of the 30 open cases. For example, RFC 9174
+requires reserved bits to be sent as zero and also requires an exact echo
+of received segment flags. An ordinary transfer with no unknown flags
+cannot distinguish those instructions. Keep TC5-048 open for that input.
+
+Ten other questions now have explicit ARDORA interpretations. The
+qualification field keeps the original discrepancy. These choices do
+not represent published corrections to the standards.
+
+| Decision | Basis used by the profile |
+|---|---|
+| I2C-064, I2O-043 | Follow the explicit replenishment inequality in A2-3.3.4.2.1 and count each slot recurrence once as shown in Figure 15. |
+| A6-181, A7E-346 | Use Table 40 for the carrier-sense timing markers and Table 42 for permission to originate Message 12. |
+| A7L-227, A7L-283 | Use byte-aligned Message 26 capacities and preserve the reserved orientation range in Table 84. |
+| J2-034, J2-053 | Compare the printed data example after the flush output and use the zero-based tone pairs in Table II. |
+| V4A-018, V4A-173 | Follow the explicit monitoring channel assignments and the mobile Message 92 access requirement in A4-4.22. The shore return path remains a separate question. |
+
+The review of 798 previously undecided profile entries moved five to
+the GMSK catalog, classified 462 as conditional and 329 as outside scope,
+and left two external-reference decisions open. Conditions select the
+role or configuration to test. Exclusions should be reconsidered when
+the supported equipment or service changes.
+
+## Implementation and verification plan
+
+Each phase has a reproducible result and a boundary for the next review.
+The model reports give the commands, scenarios, expected observations
+and limitations. Results were collected in successive development builds
+using OMNeT++ 6.5.0 and INET 4.8.0. Read the
+[release assessment](../conformance-v0.1.0/README.md) separately when
+evaluating that published version.
+
+| Phase | Result | Next acceptance check |
+|---|---|---|
+| 1. Consolidate AIS corrections | [Priority, silence, UTC, synchronization and garbled slots](../../evidence/model/ais/results.md) have separate regression cases. | Keep these cases passing as further access modes are enabled. |
+| 2. Absolute timing | [AIS measurements](../../evidence/model/ais/campaign.md) compare radio events against a shifted UTC grid with 104 µs mobile and 52 µs base limits. | Vary the vessel’s own UTC availability independently of the shore source. |
+| 3. Channel access | Entry selection, countdowns and replacement offsets are checked at the radio and peer. | Exercise random-access probability boundaries and collisions with outstanding allocations on both channels. |
+| 4. Reporting and messages | The AIS report lists Messages 1–27. Speed tests cover Class A, Class B SO and Class B CS. | Separate transmission from reception for each role. Cross polling, assigned operation and silence with queued reports. |
+| 5. Packet radio | Tests cover stuffed payload limits, failed checksums, power commands, channel changes and sampled GMSK modulation. | Check the remaining packet timing and switching combinations. Keep waveform, antenna and equipment tests separate. |
+| 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
+| 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 57 conditional entries and test adaptive background estimation with changing noise. |
+| 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 30 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,511 conditional entries by configuration. |
+| 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
+
+## Read a decision
+
+For example, find I2D-024 in the exported register. A connection to
+M13716-SYNC leads to the synchronization procedure. The measured case
+withdraws a shore clock and restores it while the onboard UTC configuration
+stays fixed. This is partial evidence for clock loss. A test that disabled
+the onboard source itself would distinguish an additional failure mode.
+
+A row marked `verified` records the comparison in its scope. A `partial`
+row identifies limited evidence or an observed shortfall. A `failed`
+row records a violated expectation. The `related_checks` column lists
+procedures associated with the feature, while `observations` identifies
+the specific procedure, fixture, runs and scope used for a verdict. A
+decision without a campaign observation retains its applicability or
+review status. Historical evidence remains available in separate columns.
+Several decisions may share a test and one decision may have several
+observations. These totals cannot measure overall compliance.
+
+## Reproduce and maintain the register
+
+Run the following from the repository root. The first two commands use
+public files alone. The third requires the [local archive](../../evidence/standard/archive.md).
+
+```bash
+make check-project
+python3 doc/project/enforcement/campaign.py --export decisions.csv --conditional profiles.csv
+make check-standards
+```
+
+Use `profiles.csv` to select the next configuration. Its 115 rows group
+the 1,511 conditional decisions by source and applicability rationale,
+starting with the groups containing the most mandatory decisions. The
+89 mandatory entries apply only when their conditions hold. For example,
+the first group contains 48 mandatory VDES decisions among 117 entries. Look up each ID in `decisions.csv` to match station role,
+channel and session before selecting stimuli. A shared rationale can span
+several configurations, so a single run may cover only part of a group.
+
+The TLS drivers use OpenSSL and `uv` with the Python `cryptography`
+package. The runner allows 60 seconds for the simulator to load and
+open the independent peer connection. This allowance ends before the
+first contact exchange. With both modes built and the simulation
+environment active, choose a
+new output directory. The [campaign runner](../../enforcement/campaign.py)
+executes each distinct fixture once per mode, including all 432 V55 runs.
+It checks the reported fixture set and writes separate logs and CSV files
+with SHA-256 digests of the test files and loaded project library. Keep the
+revision and local diff alongside these files to identify included helpers
+and configuration. A successful replay records fixture outcomes. Review
+the assertions and any measured losses before changing a decision.
+
+```bash
+python3 doc/project/enforcement/campaign.py --replay /tmp/ardora-native-results --jobs 2
+```
+
+When adding a result, update the source link and applicability queue
+together, then trace the statement through its feature, procedure and
+[fixture selection](../check-fixtures.csv). Record the measurement in the
+model report and add the decision IDs and scope to the observations table.
+Use the ledger selection in the selection column and name any narrower
+cases in the scope. For a sweep, specify the run range in `%extraargs`
+and check the expected run count. Remove a mandatory decision from
+[remaining checks](mandatory-checks.csv) when its first observation
+is recorded. Refresh generated tables as described in the inventory.
+
+
+The [input manifest](inputs.sha256) identifies fixture versions and
+locally included test headers, TLS drivers and their supporting files. Public checks detect a changed assertion
+even when the fixture name and selected runs remain unchanged. After
+rerunning affected tests and reviewing their scope, refresh it with
+`python3 doc/project/enforcement/campaign.py --fingerprints > doc/project/audit/campaign/inputs.sha256`.
+This manifest tracks the tests. The native logs identify the build.

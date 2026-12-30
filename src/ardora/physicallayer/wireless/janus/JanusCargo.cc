@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "ardora/physicallayer/wireless/janus/JanusPhyProfile.h"
 
@@ -11,77 +12,16 @@ namespace inet::janus {
 
 const Protocol janusToneProtocol("janusTones", "JANUS frequency slots");
 
-static int chatLength(int exponent, int count)
-{
-    constexpr int bases[] = {0, 32, 96, 224};
-    return bases[exponent] + ((count + 1) << exponent);
-}
-
-// Table XXIX specifies the polynomial. This profile uses a zero initial
-// register, MSB first, with the high byte transmitted first.
-static uint16_t chatCrc(const uint8_t *data, size_t length)
-{
-    uint16_t crc = 0;
-    for (size_t i = 0; i < length; ++i) {
-        crc ^= uint16_t(data[i]) << 8;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc << 1) ^ ((crc & 0x8000) ? 0x8005 : 0);
-    }
-    return crc;
-}
-
 std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration)
 {
-    // Table XXIX length includes the CRC. Zero padding fills representable lengths.
-    for (unsigned char c : text)
-        if (c == 0 || c > 127)
-            throw cRuntimeError("JANUS chat requires nonzero 8-bit ASCII characters");
-    if (text.empty() || text.size() > 478 || station == 255)
-        throw cRuntimeError("JANUS chat requires 1 to 478 characters and a station ID below 255");
-    const int needed = text.size() + 2;
-    int exponent = -1, count = 0, size = 0;
-    for (int e = 0; e < 4 && exponent < 0; ++e)
-        for (int x = 0; x < 32; ++x) {
-            int candidate = chatLength(e, x);
-            if (candidate >= 3 && candidate >= needed) {
-                exponent = e;
-                count = x;
-                size = candidate;
-                break;
-            }
-        }
-    if (exponent < 0)
-        throw cRuntimeError("JANUS chat text exceeds the 478-byte cargo limit");
-    auto header = makeShared<JanusHeader>();
-    header->setMobilityFlag(mobile);
-    header->setScheduleFlag(true);
-    header->setClassUserId(11);
-    header->setApplicationType(2);
-    // Select the first representable Annex B interval covering the coded
-    // cargo. A longer chip duration leaves the reservation table unchanged.
-    const auto duration = baselineDuration / 11 * (size + 1);
-    int reservation = 0;
-    for (; reservation < 128; ++reservation) {
-        header->setApplicationData(uint64_t(reservation) << 26);
-        auto schedule = decodeJanusSchedule(*header);
-        if (schedule && schedule->interval >= duration)
-            break;
-    }
-    if (reservation == 128)
-        throw cRuntimeError("JANUS chat cargo cannot fit a reservation");
-    uint64_t data = (uint64_t(reservation) << 26) | (uint64_t(exponent) << 24) |
-            (uint64_t(count) << 19) | (uint64_t(station) << 11) |
-            (uint64_t(destination) << 3);
-    header->setApplicationData(data);
-    header->setCrc(computeJanusCrc(*header));
-    std::vector<uint8_t> cargo(text.begin(), text.end());
-    cargo.resize(size - 2, 0);
-    auto crc = chatCrc(cargo.data(), cargo.size());
-    cargo.push_back(crc >> 8);
-    cargo.push_back(crc & 255);
-    auto packet = std::make_unique<Packet>("JANUS Generic Text Chat");
-    packet->insertAtBack(header);
-    packet->insertAtBack(makeShared<BytesChunk>(cargo));
+    JanusAnnexMessage message;
+    message.user = 11;
+    message.type = 2;
+    message.mobile = mobile;
+    message.text = text;
+    message.fields = {{"sender", station}, {"destination", destination}};
+    auto packet = encodeAnnexD(message, baselineDuration);
+    packet->setName("JANUS Generic Text Chat");
     return packet;
 }
 
@@ -105,11 +45,11 @@ Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselin
         return nullptr;
     // ANEP-87 A v2, Table XXIX. The length includes the two CRC bytes.
     const int exponent = (data >> 24) & 3;
-    const int size = chatLength(exponent, (data >> 19) & 31);
+    const int size = janusChatLength(exponent, (data >> 19) & 31);
     if (packet.getDataLength() != B(8 + size) || schedule->interval < baselineDuration / 11 * (size + 1))
         return nullptr;
     const auto bytes = packet.peekDataAsBytes();
-    const auto crc = chatCrc(bytes->getBytes().data() + 8, size - 2);
+    const auto crc = janusCargoCrc(bytes->getBytes().data() + 8, size - 2);
     return bytes->getByte(6 + size) == (crc >> 8) && bytes->getByte(7 + size) == (crc & 255) ? header : nullptr;
 }
 

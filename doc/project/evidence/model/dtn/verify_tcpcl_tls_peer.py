@@ -120,6 +120,9 @@ def exchange(connection, inet_active, wrong_session):
     connection.unwrap().close()
 
 
+REJECTED_IDENTITIES = ("wrong-certificate", "non-node-uri")
+
+
 def run_wire_peer(connection, context, inet_active, control):
     connection.settimeout(5)
     peer_contact = b"dtn!\x04\x00" if control == "no-tls" else CONTACT
@@ -135,13 +138,13 @@ def run_wire_peer(connection, context, inet_active, control):
         return
     try:
         with context.wrap_socket(connection, server_side=inet_active) as secured:
-            if control == "wrong-certificate":
+            if control in REJECTED_IDENTITIES:
                 # The TLS 1.3 client may return from its handshake before the server alerts.
                 assert secured.recv(1) == b"", "Unverified peer received TCPCL data"
             else:
                 exchange(secured, inet_active, control == "wrong-session")
     except ssl.SSLError as error:
-        if control != "wrong-certificate" or "ALERT" not in (error.reason or ""):
+        if control not in REJECTED_IDENTITIES or "ALERT" not in (error.reason or ""):
             raise
 
 
@@ -167,7 +170,9 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
-    certificate = "wrong" if control == "wrong-certificate" else ("sink" if inet_active else "source")
+    peer = "sink" if inet_active else "source"
+    certificate = {"wrong-certificate": "wrong", "non-node-uri": "web",
+                   "normalized-ipn": peer + "-explicit"}.get(control, peer)
     local_certificate = "source" if inet_active else "sink"
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if inet_active else ssl.PROTOCOL_TLS_CLIENT)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -211,12 +216,12 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                 process.kill()
                 process.wait()
     scalars = read_scalars(directory / "result.sca")
-    succeeded = control == "matched"
+    succeeded = control in ("matched", "normalized-ipn")
     if not succeeded and scalars.get(("InteropFixture.relay.app[0]", "peerClosed")) != 1:
         raise RuntimeError(f"{directory.name} missing simulated TCP peer closure")
     assert scalars[CLA, "failed"] == (not succeeded), directory.name
     assert scalars[CLA, "started"] == scalars[CLA, "terminated"] == succeeded, directory.name
-    assert scalars[CLA, "tlsHandshakes"] == (control in ("matched", "wrong-session")), directory.name
+    assert scalars[CLA, "tlsHandshakes"] == (succeeded or control == "wrong-session"), directory.name
     assert scalars[CLA, "acknowledged"] == (inet_active and succeeded), directory.name
     assert scalars[CLA, "received"] == scalars[ENDPOINT, "delivered"] == (not inet_active and succeeded), directory.name
     print(f"{directory.name}: passed", flush=True)
@@ -239,8 +244,12 @@ def main():
         issue("source", "ipn:10.0", work)
         issue("sink", "ipn:11.0", work)
         issue("wrong", "ipn:12.0", work)
+        issue("web", "https://example.org/", work)
+        # RFC 9758 identifies the same default allocator in both forms.
+        issue("source-explicit", "IPN:0.10.0", work)
+        issue("sink-explicit", "IPN:0.11.0", work)
         for inet_active in (True, False):
-            for control in ("matched", "wrong-certificate", "wrong-session", "no-tls"):
+            for control in ("matched", "wrong-certificate", "wrong-session", "no-tls", "non-node-uri", "normalized-ipn"):
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:

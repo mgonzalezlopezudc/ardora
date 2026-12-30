@@ -1,6 +1,7 @@
 %description:
 Check Hop Count and unsupported block deletion reports over independent UDP contacts.
 Cases 31–33 send one combined record with both assertions enabled, or either one disabled.
+RFC 9713 §2 preserves envelope delivery even when the record is ignored.
 Cases 29 and 30 corrupt the payload and primary CRC respectively. Only the former has a validated report destination.
 Cases 25–27 damage a count of 23 below limit 24 with the deletion request clear,
 reporting disabled or both enabled. Case 28 forwards the identical intact block.
@@ -528,14 +529,20 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
 %contains: case-31.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
 %contains: case-31.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent administrativeBundlesDelivered 1
+%contains: case-31.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsReceived 1
 %contains: case-31.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsReceived 1
 %contains: case-32.sca
-scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
+%contains: case-32.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent administrativeBundlesDelivered 1
 %contains: case-32.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsReceived 0
 %contains: case-33.sca
-scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
+%contains: case-33.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent administrativeBundlesDelivered 1
 %contains: case-33.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsReceived 0

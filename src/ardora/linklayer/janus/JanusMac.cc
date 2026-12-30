@@ -6,6 +6,7 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "ardora/linklayer/janus/JanusExperiment.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "ardora/linklayer/janus/JanusEmergencyReq_m.h"
@@ -319,10 +320,14 @@ void JanusMac::acquirePacket()
         auto request = packet->findTag<JanusScheduleReq>();
         if (!singleRepeatService || !request) {
             auto header = decodeJanusHeader(*packet);
-            if (!header && par("enableChatCargo") && !packet->hasBitError()) {
+            if (!header && (par("enableChatCargo") || par("enableAnnexD")) && !packet->hasBitError()) {
                 auto protocol = packet->findTag<PacketProtocolTag>();
-                if (protocol && protocol->getProtocol() == &janusProtocol)
-                    header = validateJanusChat(*packet, baselineDuration);
+                if (protocol && protocol->getProtocol() == &janusProtocol) {
+                    if (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration))
+                        header = packet->peekAtFront<JanusHeader>(b(64));
+                    else if (par("enableChatCargo"))
+                        header = validateJanusChat(*packet, baselineDuration);
+                }
             }
             if (header && header->getVersion() == janusPacketVersion) {
                 pendingPacket = provider.pullPacket();
@@ -689,6 +694,10 @@ void JanusMac::receiveSignal(cComponent *, simsignal_t signal, intval_t value, c
 
 void JanusMac::handleReceivedPacket(Packet *packet)
 {
+    if (par("transmitOnly")) {
+        delete packet;
+        return;
+    }
     if (packet->hasBitError()) {
         discardPacket(packet, INCORRECTLY_RECEIVED);
         return;
@@ -706,12 +715,13 @@ void JanusMac::handleReceivedPacket(Packet *packet)
                 Packet baseline("JANUS baseline", makeShared<BytesChunk>(prefix));
                 header = decodeJanusHeader(baseline);
                 const auto frame = recoverJanusFrame(tones);
-                deliver = par("enableChatCargo") && !frame.empty();
+                deliver = (par("enableChatCargo") || par("enableAnnexD")) && !frame.empty();
                 if (deliver) {
                     packet->eraseAll();
                     packet->insertAtBack(makeShared<BytesChunk>(frame));
                     packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusProtocol);
-                    deliver = validateJanusChat(*packet, baselineDuration) != nullptr;
+                    deliver = (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration).has_value()) ||
+                            (par("enableChatCargo") && validateJanusChat(*packet, baselineDuration) != nullptr);
                 }
             }
         }
@@ -722,7 +732,9 @@ void JanusMac::handleReceivedPacket(Packet *packet)
         discardPacket(packet, NO_PROTOCOL_FOUND);
         return;
     }
-    if (header == nullptr || header->getVersion() != janusPacketVersion || computeJanusCrc(*header) != header->getCrc()) {
+    const bool legacy = header && header->getVersion() == 3 && par("acceptLegacy") &&
+            packet->getDataLength() == b(64);
+    if (!header || (!legacy && header->getVersion() != janusPacketVersion) || computeJanusCrc(*header) != header->getCrc()) {
         discardPacket(packet, INCORRECTLY_RECEIVED);
         return;
     }
@@ -734,7 +746,7 @@ void JanusMac::handleReceivedPacket(Packet *packet)
     if (deliver)
         send(packet, "packetOut");
     else
-        discardPacket(packet, par("enableChatCargo") ? INCORRECTLY_RECEIVED : NO_PROTOCOL_FOUND);
+        discardPacket(packet, (par("enableChatCargo") || par("enableAnnexD")) ? INCORRECTLY_RECEIVED : NO_PROTOCOL_FOUND);
 }
 
 void JanusMac::discardPacket(Packet *packet, PacketDropReason reason)
@@ -762,7 +774,7 @@ void JanusMac::removeExpiredOccupancy()
 
 void JanusMac::recordOccupancy(const Packet& packet, const JanusHeader& header)
 {
-    auto schedule = decodeJanusSchedule(header);
+    auto schedule = decodeReceivedJanusSchedule(header, par("acceptLegacy"));
     if (!schedule || (schedule->repeat && schedule->interval < baselineDuration))
         return;
     auto timing = packet.findTag<SignalTimeInd>();

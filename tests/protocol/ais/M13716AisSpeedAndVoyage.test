@@ -1,0 +1,193 @@
+%description:
+Exercise the normal speed bands at exact and adjacent tenths of a knot and
+verify repeated six-minute Class A static and voyage reports at a passive peer.
+
+%extraargs: -r 0..26
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    bool observedLongPosition = false;
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *value, cObject *details) override
+    {
+        ObservationProbe::receiveSignal(source, id, value, details);
+        const auto& event = observations.back();
+        if (event.transmit || event.station != "shore" || event.report->getMessageId() != 18)
+            return;
+        const auto report = CHK(dynamicPtrCast<const AisClassBPositionReport>(event.report));
+        if (report->getCarrierSense())
+            return;
+        // Count on-air bits independently of the payload encoder. After the
+        // eight-bit ramp, a direct UTC sender has room for up to 230 bits.
+        const auto bits = std::llround((event.frameEnd - event.frameStart).dbl() * 9600) - 8;
+        if (bits <= 228)
+            return;
+        AIS_CHECK(bits <= 230 && (report->getCommunicationState() >> 17) == 0);
+        const auto mac = check_and_cast<AisMac *>(source->getParentModule()->getSubmodule("mac"));
+        using Reception = AisSlotMap::Reception;
+        AIS_CHECK(mac->getSlotReception(event.frequency, event.frameStart) == Reception::DECODED);
+        AIS_CHECK(mac->getSlotReception(event.frequency, event.frameStart + SimTime(27, SIMTIME_MS)) == Reception::NONE);
+        observedLongPosition = true;
+    }
+
+    void verify() const override
+    {
+        const auto speed = par("tenths").intValue();
+        const auto profile = getParentModule()->getSubmodule("ship")->par("profile").stdstringValue();
+        const bool classA = profile == "classA";
+        const bool cs = profile == "classBCs";
+        if (profile == "classBSo" && speed == 141)
+            AIS_CHECK(observedLongPosition);
+        const auto interval = par(classA ? "intervalA" : cs ? "intervalCs" : "intervalSo").doubleValue();
+        const auto positions = select("shore", false, classA ? 1 : 18, classA ? 1 : 18);
+        AIS_CHECK(select("ship", true, classA ? 18 : 1, classA ? 18 : 3).empty());
+        // Allow network entry to settle before comparing adjacent nominal intervals.
+        const auto start = SimTime(240);
+        // The CS selection window spans a third of the interval up to 10 s.
+        // SO endpoints can each move by 10%, plus rounding to a slot.
+        const auto tolerance = cs ? std::min(interval / 3, 10.0) + 0.06 : interval * 0.2 + 0.027;
+        auto previous = start;
+        int count = 0;
+        for (const auto& event : positions) {
+            if (event.frameStart < start)
+                continue;
+            AIS_CHECK(event.report->getChunkLength() == b(168));
+            if (classA)
+                AIS_CHECK(CHK(dynamicPtrCast<const AisClassAPositionReport>(event.report))->getSpeedOverGround() == speed);
+            else {
+                const auto report = CHK(dynamicPtrCast<const AisClassBPositionReport>(event.report));
+                AIS_CHECK(report->getSpeedOverGround() == speed && report->getCarrierSense() == cs && !report->getAssigned());
+                if (cs)
+                    AIS_CHECK(report->getItdma() && report->getCommunicationState() == 0x60006);
+            }
+            const auto gap = (event.frameStart - previous).dbl();
+            if (gap > interval + tolerance || (count && gap < interval - tolerance))
+                throw cRuntimeError("Expected %g s at %.1f knots, observed %g s at %s", interval, speed / 10.0, gap, event.frameStart.str().c_str());
+            previous = event.frameStart;
+            ++count;
+        }
+        AIS_CHECK(count >= 4 && (simTime() - previous).dbl() <= interval + tolerance);
+
+        if (profile == "classBSo" && speed == 231) {
+            // Match each announcement to the received Message 24A. One
+            // intervening slot is needed to change channels.
+            const auto staticData = select("shore", false, 24, 24);
+            int announcements = 0;
+            for (size_t i = 1; i < positions.size(); ++i) {
+                const auto& position = positions[i - 1];
+                const auto report = CHK(dynamicPtrCast<const AisClassBPositionReport>(position.report));
+                const auto state = report->getCommunicationState();
+                if (position.frameStart < start || !report->getItdma() || (state & 15) != 0)
+                    continue;
+                const auto slot = std::llround(position.frameStart.dbl() * 37.5);
+                const auto target = slot + ((state >> 4) & 8191);
+                AIS_CHECK(target > slot && positions[i].frequency != position.frequency);
+                AIS_CHECK(std::llround(positions[i].frameStart.dbl() * 37.5) >= target + 2);
+                AIS_CHECK(std::any_of(staticData.begin(), staticData.end(), [&](const auto& data) {
+                    return data.frequency == position.frequency && std::llround(data.frameStart.dbl() * 37.5) == target &&
+                        dynamicPtrCast<const AisStaticDataReportA>(data.report);
+                }));
+                ++announcements;
+            }
+            AIS_CHECK(announcements > 0);
+        }
+
+        const auto sent = select("ship", true, 5, 5);
+        const auto received = select("shore", false, 5, 5);
+        AIS_CHECK(sent.size() == (classA ? 3 : 0) && sent.size() == received.size());
+        auto last = SIMTIME_ZERO;
+        for (size_t i = 0; i < sent.size(); ++i) {
+            const auto gap = sent[i].time - last;
+            if (gap < SimTime(360) || gap > SimTime(365))
+                throw cRuntimeError("Message 5 gap %s at %s", gap.str().c_str(), sent[i].time.str().c_str());
+            last = sent[i].time;
+            AIS_CHECK(received[i].time > last && received[i].time < last + SimTime(60, SIMTIME_MS));
+            const auto report = CHK(dynamicPtrCast<const AisStaticVoyageReport>(received[i].report));
+            AIS_CHECK(report->getMmsi() == 244001001 && report->getChunkLength() == b(424));
+            AIS_CHECK(std::string(report->getVesselName()) == "NORTH STAR");
+            AIS_CHECK(std::string(report->getDestination()) == "ROTTERDAM");
+        }
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Speed and voyage observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int tenths;
+        double intervalA @unit(s);
+        double intervalSo @unit(s);
+        double intervalCs @unit(s);
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 1120s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+*.shore.mac.silent = true
+*.ship.profile = "${profile=classA,classBSo,classBCs}"
+*.ship.reporting.navigationStatus = 0
+*.ship.reporting.vesselName = "NORTH STAR"
+*.ship.reporting.destination = "ROTTERDAM"
+*.ship.mobility.typename = "LinearMobility"
+*.ship.mobility.initialMovementHeading = 0deg
+*.ship.mobility.constraintAreaMinX = -20000m
+*.ship.mobility.constraintAreaMaxX = 20000m
+*.ship.mobility.constraintAreaMinY = -20000m
+*.ship.mobility.constraintAreaMaxY = 20000m
+*.ship.mobility.constraintAreaMinZ = 0m
+*.ship.mobility.constraintAreaMaxZ = 0m
+*.observer.tenths = ${sog=19,20,21,139,140,141,229,230,231}
+*.ship.mobility.speed = ${sog} * 1852mps / 36000
+*.observer.intervalA = ${a=10s,10s,10s,10s,10s,6s,6s,6s,2s ! sog}
+*.observer.intervalSo = ${so=180s,180s,30s,30s,30s,15s,15s,15s,5s ! sog}
+*.observer.intervalCs = ${cs=180s,180s,30s,30s,30s,15s,15s,15s,15s ! sog}
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 27, successful 27

@@ -1,0 +1,38 @@
+%description:
+M.1371-6 Table 75. A shore station cannot originate a Message 23 with
+a reserved reporting interval. The four payloads differ only at bits 146–149.
+
+%extraargs: -r 0..3
+
+%file: test.ned
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+network ReservedGroupInterval
+{
+    submodules:
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ReservedGroupInterval
+sim-time-limit = 1s
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+cmdenv-stop-batch-on-error = false
+*.shore.mac.shoreCommands = xml("<commands><command time='0s' channel='A' payload='${command=5c004b591002aa8f3fc05371e708000000007000,5c004b591002aa8f3fc05371e708000000007400,5c004b591002aa8f3fc05371e708000000007800,5c004b591002aa8f3fc05371e708000000007c00}'/></commands>")
+
+%exitcode: 1
+%postrun-command: grep '<!>' test.out test.err > interval-error.out || true
+%contains: interval-error.out
+Reserved AIS Message 23 reporting interval 12
+%contains: interval-error.out
+Reserved AIS Message 23 reporting interval 13
+%contains: interval-error.out
+Reserved AIS Message 23 reporting interval 14
+%contains: interval-error.out
+Reserved AIS Message 23 reporting interval 15

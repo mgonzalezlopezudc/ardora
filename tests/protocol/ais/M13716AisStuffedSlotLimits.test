@@ -1,0 +1,174 @@
+%description:
+M.1371-6 A2-3.2.2.8 and A2-3.2.2.11. At a fixed application length,
+one extra stuffed bit moves a Message 8 beyond its advertised block.
+Confirm the alternate FATDMA start or refusal at the five-slot limit.
+
+%extraargs: -r 0..9
+
+%includes:
+#include "AisCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class LimitApp : public cSimpleModule, public AisSocket::Callback, public cListener
+{
+    AisSocket socket;
+    std::vector<uint8_t> data;
+    uint64_t request = 0;
+    int encodedBits = 0;
+    int transmissions = 0;
+    int deliveries = 0;
+    bool overflow = false;
+    bool extra = false;
+    bool sender = false;
+    bool completed = false;
+
+    void initialize() override
+    {
+        const int slots = par("slots");
+        extra = par("extra");
+        sender = getParentModule()->isName("shore");
+        overflow = extra && slots == 5;
+        // Independent Message 8 vectors. With header 203b9aca040001,
+        // append the reflected CRC-16 low octet first and insert a zero
+        // after every five consecutive ones. Only the last octet varies.
+        const int sizes[] = {14, 46, 78, 110, 119};
+        const uint8_t last[][2] = {{6, 191}, {1, 62}, {0, 62}, {1, 62}, {0, 1}};
+        data.resize(sizes[slots - 1], 0);
+        std::fill_n(data.begin(), slots == 5 ? 118 : 2, 255);
+        data.back() = last[slots - 1][extra];
+        encodedBits = 256 * slots - 8 - 14 - 6 + int(extra);
+        auto payload = makeShared<AisBinaryBroadcast>();
+        payload->setMmsi(250000001);
+        payload->setFi(1);
+        payload->setChunkLength(b(56 + 8 * data.size()));
+        payload->setApplicationDataArraySize(data.size());
+        for (size_t i = 0; i < data.size(); ++i)
+            payload->setApplicationData(i, data[i]);
+        AIS_CHECK(encodeAisFrame(payload)->getChunkLength() == b(encodedBits));
+        if (sender)
+            getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.bind();
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        if (sender)
+            scheduleAt(SimTime(132), new cMessage("submit"));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg->isSelfMessage()) {
+            delete msg;
+            request = socket.broadcast(0, 1, data);
+        }
+        else
+            socket.processMessage(msg);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto message = decodeAisFrame(*tx->getPacket());
+        AIS_CHECK(message);
+        if (message->getMessageId() != 8)
+            return;
+        ++transmissions;
+        AIS_CHECK(!overflow && tx->getPacket()->getDataLength() == b(encodedBits));
+        AIS_CHECK(tx->getStartTime() == SimTime((extra ? 5048 : 5032) * 60.0 / 2250));
+        AIS_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(8.0 / 9600) + SimTime(encodedBits / 9600.0));
+    }
+
+    void socketClosed() override { throw cRuntimeError("Unexpected close"); }
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(sender && !completed && id == request);
+        AIS_CHECK(result == (overflow ? AIS_FRAME_TOO_LONG : AIS_SUCCESS));
+        completed = true;
+    }
+
+    void broadcastReceived(const AisBinaryBroadcast& message, int frequency) override
+    {
+        AIS_CHECK(!sender && !overflow && frequency == 161975000);
+        AIS_CHECK(message.getMmsi() == 250000001 && message.getApplicationDataArraySize() == data.size());
+        for (size_t i = 0; i < data.size(); ++i)
+            AIS_CHECK(message.getApplicationData(i) == data[i]);
+        ++deliveries;
+    }
+
+    using cListener::finish;
+
+    void finish() override
+    {
+        AIS_CHECK(completed == sender);
+        AIS_CHECK(transmissions == int(sender && !overflow));
+        AIS_CHECK(deliveries == int(!sender && !overflow));
+        EV << "Stuffed slot limit verified\n";
+    }
+};
+Define_Module(LimitApp);
+
+%activity:
+EV << "Stuffing limit probe compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple LimitApp like IApp
+{
+    parameters:
+        int slots;
+        bool extra;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network LimitTest
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 250000001; hasApp = true; }
+        vessel: AisVessel { mmsi = 250000002; hasApp = true; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LimitTest
+sim-time-limit = 138s
+seed-set = 1
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialY = 0m
+*.vessel.mobility.initialY = 500m
+*.vessel.reporting.navigationStatus = 5
+**.app.typename = "LimitApp"
+**.app.slots = ${n=1..5}
+**.app.extra = ${more=false,true}
+*.shore.mac.preferReservedBroadcastAccess = true
+*.shore.mac.shoreReservations = xml("<reservations><block channel='A' slot='32' count='${n}' increment='125' lifetime='7'/><block channel='A' slot='48' count='5' increment='125' lifetime='7'/></reservations>")
+
+%contains: stdout
+Stuffed slot limit verified
+%contains: stdout
+Run statistics: total 10, successful 10

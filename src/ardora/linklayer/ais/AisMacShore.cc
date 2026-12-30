@@ -72,7 +72,9 @@ void AisMac::loadShoreReservations()
         block.offset = read("slot", 0, AIS_SLOTS_PER_FRAME - 1);
         block.slotCount = read("count", 1, 5);
         block.timeoutMinutes = read("lifetime", 1, 7);
-        block.increment = read("increment", 0, 2047);
+        // M.1371-6 Table 15 limits local FATDMA scheduling to half a frame,
+        // even though the Message 20 increment occupies eleven bits.
+        block.increment = read("increment", 0, AIS_SLOTS_PER_FRAME / 2);
         if (block.increment != 0 && block.increment < block.slotCount)
             throw cRuntimeError("AIS reservation block repeats before it ends");
         shoreReservations[channel].push_back(block);
@@ -105,6 +107,11 @@ void AisMac::loadCommands()
                          payload->getMessageId() != 22 && payload->getMessageId() != 23) ||
             payload->getMmsi() != reporting->getMmsi())
             throw cRuntimeError("Invalid AIS shore command type or sender MMSI");
+        // M.1371-6 Table 75 reserves codes 12–15. Keep the wire decoder
+        // permissive so a receiver can ignore an unsupported assignment.
+        if (const auto group = dynamicPtrCast<const AisGroupAssignment>(payload))
+            if (group->getReportingInterval() > 11)
+                throw cRuntimeError("Reserved AIS Message 23 reporting interval %u", group->getReportingInterval());
         if (due >= simTime())
             commands.push_back({due, channel, payload});
     }
@@ -260,6 +267,10 @@ namespace {
 // 25 kHz simplex designators from RR Appendix 18 and M.1084-5 Annex 4.
 int channelFrequency(int channel)
 {
+    // M.1371-6 A2-4.1.1 reserves these simplex frequencies for Message 27.
+    // Neither leg of a regional pair can carry ordinary AIS traffic there.
+    if (channel == 75 || channel == 76 || channel == 1075 || channel == 1076)
+        return 0;
     if (channel == 2087)
         return NOMINAL_CHANNEL_A;
     if (channel == 2088)

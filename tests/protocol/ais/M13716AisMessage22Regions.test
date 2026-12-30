@@ -52,8 +52,8 @@ class Observer : public GmskObservationProbe
 {
     static constexpr int WEST_BAND = 156625000;
     static constexpr int EAST_BAND = 156675000;
-    static constexpr int ADDRESSED_BAND = 156775000;
-    static constexpr int EXTRA_BAND = 156825000;
+    static constexpr int ADDRESSED_BAND = 156525000;
+    static constexpr int EXTRA_BAND = 156575000;
     static constexpr int REPLACEMENT_BAND = 156875000;
     cMessage *timer = nullptr;
     int step = 0;
@@ -108,7 +108,7 @@ class Observer : public GmskObservationProbe
         auto report = makeShared<ais::AisAddressedChannelManagement>();
         report->setMmsi(1234500);
         report->setDestination1(244005000);
-        report->setChannelA(1075);
+        report->setChannelA(1070);
         report->setChannelB(14);
         sendFrame("shore", ais::encodeAisFrame(report), listeningFrequency(0));
     }
@@ -118,7 +118,7 @@ class Observer : public GmskObservationProbe
         const int current = step++;
         if (current >= 9 && current <= 15) {
             const int west = 2715 + (current - 9) * 10;
-            sendRegion(west, west + 5, 1076);
+            sendRegion(west, west + 5, 1071);
         }
         else {
             constexpr int SECOND = 156700000;
@@ -139,7 +139,7 @@ class Observer : public GmskObservationProbe
                     break;
                 case 4:
                     expectBands(EAST_BAND, SECOND);
-                    sendRegion(2695, 2705, 1076, 15);
+                    sendRegion(2695, 2705, 1071, 15);
                     break;
                 case 5:
                     expectBands(EAST_BAND, SECOND);

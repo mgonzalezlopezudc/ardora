@@ -1,0 +1,153 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+TC4-001,1,4,introduction,informative,TCPCL entity,Scope,Use TCP convergence layer version 4 for BP.,,,context
+TC4-002,1.1,5,scope,informative,TCPCL entity,Interpreting requirements,Separate TCPCL from underlying TCP and BP.,,"RFC 793, RFC 1122, RFC 9171",context
+TC4-003,2,6,conventions,definition,TCPCL entity,Requirement level,Recognize uppercase BCP 14 keywords only.,,"RFC 2119, RFC 8174",protocol
+TC4-004,2.1,6,definitions,mandatory,TCPCL entity,Sending integers,Use network byte order.,,,protocol
+TC4-005,2.1,6,definitions,permitted,TCPCL entity,Active initiation,Open any number of sessions.,,,protocol
+TC4-006,2.1,6,definitions,permitted,TCPCL entity,Passive listeners,Support zero or more listeners.,,,protocol
+TC4-007,2.1,6,definitions,permitted,TCPCL entity,Passive initiation,Accept any number of sessions via listeners.,,,protocol
+TC4-008,3,9,heading,informative,TCPCL entity,Protocol description,"Groups service, state and policy definitions.",,,context
+TC4-009,3.1,9,services,definition,TCPCL entity,Offering convergence service,Provide bundle transfer between peer nodes.,,RFC 9171 section 7,protocol
+TC4-010,3.2,11,session,definition,TCPCL entity,Changing transfer parameters,Establish a new session.,,4.7,protocol
+TC4-011,3.2,12,bidirectional operation,permitted,TCPCL entity,Concurrent transfers,Interleave acknowledgements with data segments.,,,protocol
+TC4-012,3.3,12,Figure 4,definition,TCPCL entity,Live state,At least one transfer stream is transmitting or receiving.,,,protocol
+TC4-013,3.3,12,Figure 4,definition,TCPCL entity,Idle state,Neither stream is transferring.,,,protocol
+TC4-014,3.3,12,Figure 4,definition,TCPCL entity,Ending state,Admit no new transfers.,,6.1,protocol
+TC4-015,3.3,13,Figures 5–6,definition,TCPCL entity,Initiating contact,Distinguish active transmission from passive waiting before processing contact.,,4.1,protocol
+TC4-016,3.3,14,Figures 7–8,definition,TCPCL entity,Initializing session,Exchange local parameters and evaluate negotiated parameters before establishment.,,"4.6, 4.7",protocol
+TC4-017,3.3,15,Figures 9–11,definition,TCPCL entity,Operating transfer streams,Track sending and receiving separately.,,5.2,protocol
+TC4-018,3.3,16,Figures 12–14,definition,TCPCL entity,Ending a session,Distinguish original request from reply.,,6.1,protocol
+TC4-019,3.4,16,CA policies,informative,TCPCL entity,Selecting policy,Consider the certification authority's ability to validate bundle identities.,,,context
+TC4-020,3.5,17,keeping sessions,informative,TCPCL entity,Selecting session lifetime,Consider idle resource costs and expected traffic.,,,context
+TC4-021,3.6,18,segmentation,informative,TCPCL entity,Choosing segment length,Consider overhead and responsiveness to control traffic.,Observe negotiated peer limits.,,context
+TC4-022,3.7,20,Figure 15,informative,TCPCL entity,Example,Illustrates message ordering on a single connection.,,,context
+TC4-023,4,20,establishment,mandatory,TCPCL entity,Before transmitting bundles,Establish a session.,,,protocol
+TC4-024,4.1,21,TCP connection,mandatory,TCPCL entity,Opening a session,First establish TCP with intended peer.,,,protocol
+TC4-025,4.1,21,TCP connection,definition,TCPCL entity,Registered destination,Use port 4556 by convention.,,8.1,protocol
+TC4-026,4.1,21,TCP connection,permitted,TCPCL entity,Configured alternative,Use other destination port.,,,protocol
+TC4-027,4.1,21,TCP connection,permitted,TCPCL entity,Opening TCP,Select any source port.,,,protocol
+TC4-028,4.1,21,TCP connection,permitted,TCPCL entity,Connection failure,Attempt reconnection.,,,protocol
+TC4-029,4.1,21,TCP connection,mandatory,TCPCL entity,Retrying,Avoid overwhelming target.,,,protocol
+TC4-030,4.1,21,TCP connection,mandatory,TCPCL entity,Retrying,Wait a delay from last attempt.,,,protocol
+TC4-031,4.1,21,TCP connection,recommended,TCPCL entity,Repeated failures,Increase delay with binary exponential backoff.,,,protocol
+TC4-032,4.1,21,TCP connection,recommended,TCPCL entity,Capping backoff,Limit to 60 seconds before notifying bundle agent of failure.,,,protocol
+TC4-033,4.1,21,TCP connection,mandatory,TCPCL entity,No contact header within local timeout after connection,Close TCP.,,,protocol
+TC4-034,4.1,21,TCP connection,recommended,TCPCL entity,Setting header timeout,Choose at most 60 seconds.,,,protocol
+TC4-035,4.1,21,TCP connection,mandatory,TCPCL entity,Closing TCP,Use FIN and exclude RST.,,,protocol
+TC4-036,4.1,21,contact,mandatory,Active entity,TCP established,Immediately send contact header.,,,protocol
+TC4-037,4.1,21,contact,mandatory,Passive entity,TCP established,Wait for active header.,,,protocol
+TC4-038,4.1,21,contact,mandatory,Passive entity,Receiving active header,Send own header.,,,protocol
+TC4-039,4.2,22,contact,mandatory,TCPCL entity,Configured for TLS 1.3 or compatible successor,Assert CAN_TLS.,,RFC 8446,protocol
+TC4-040,4.2,22,contact,recommended,TCPCL entity,Configuring any session,Enable TLS even when authentication is unavailable.,,,protocol
+TC4-041,4.2,22,contact,permitted,TCPCL entity,Peer header received,Refuse with SESS_TERM and appropriate reason.,,,protocol
+TC4-042,4.2,22,contact,definition,TCPCL entity,Figure 16 magic,Start with hexadecimal octets 64 74 6E 21.,,,protocol
+TC4-043,4.2,22,contact,definition,TCPCL entity,Version,Follow magic with one octet equal to 4.,,,protocol
+TC4-044,4.2,22,contact,definition,TCPCL entity,Table 1 flags,Use one octet with mask 0x01 for CAN_TLS.,,,protocol
+TC4-045,4.2,22,contact,mandatory,TCPCL entity,Sending,Clear reserved flags.,,,protocol
+TC4-046,4.2,22,contact,mandatory,TCPCL entity,Receiving,Ignore reserved flags.,,,protocol
+TC4-047,4.3,23,validation,mandatory,TCPCL entity,Missing or invalid magic,Terminate connection.,,,protocol
+TC4-048,4.3,23,validation,definition,TCPCL entity,Successful negotiation,Require identical contact versions.,,,protocol
+TC4-049,4.3,23,validation,definition,TCPCL entity,Computing Enable TLS,Take logical AND of CAN_TLS values and evaluate local policy.,,,protocol
+TC4-050,4.3,23,validation,recommended,TCPCL entity,Security policy,Require TLS for all sessions.,,,protocol
+TC4-051,4.3,23,validation,mandatory,TCPCL entity,Unacceptable negotiated TLS state,Terminate with Contact Failure.,,,protocol
+TC4-052,4.3,23,version,mandatory,Active entity,First attempt to peer,Advertise highest supported version.,,,protocol
+TC4-053,4.3,23,version,mandatory,Active entity,Received lower version than sent,Close TCP.,,,protocol
+TC4-054,4.3,23,version,permitted,Active entity,Version mismatch termination,Try older versions in descending order.,,,protocol
+TC4-055,4.3,23,version,permitted,Passive entity,Repeated or single undecodable peer header,Temporarily deny new connections from that address.,,,protocol
+TC4-056,4.3,23,version,mandatory,Passive entity,Unsupported version,Send own header then terminate immediately for Version mismatch.,,,protocol
+TC4-057,4.3,23,version,permitted,Passive entity,Supported older version,Adapt to that version or terminate for Version mismatch.,,,protocol
+TC4-058,4.4,24,TLS lifetime,mandatory,TCPCL entity,TLS established,Bind lifetime to TCP connection.,,,protocol
+TC4-059,4.4,24,TLS lifetime,recommended,TCPCL entity,Original terminator ending TLS,Use closure alert before ending TLS after TCPCL termination.,,RFC 8446,protocol
+TC4-060,4.4,24,TLS lifetime,permitted,TCPCL entity,Later attempt to same passive peer,Resume TLS session.,,,protocol
+TC4-061,4.4.1,24,identities,mandatory,TCPCL entity,BundleEID otherName containing a URI that is not a node ID,Ignore that entry.,,,protocol
+TC4-062,4.4.1,25,matching,mandatory,TCPCL entity,Comparing NODE-ID,Use URI comparison and BP scheme normalization unless scheme overrides.,,"RFC 3986, RFC 9171",protocol
+TC4-063,4.4.2,25,profile,mandatory,TCPCL entity,End certificate,Follow PKIX profile including applicable updates.,,RFC 5280,protocol
+TC4-064,4.4.2,25,profile,recommended,TCPCL entity,Supplying certificate,Send full chain unless unnecessary by policy.,,,protocol
+TC4-065,4.4.2,25,profile,recommended,TCPCL entity,Sending chain,Omit root.,,,protocol
+TC4-066,4.4.2,25,profile,mandatory,TCPCL entity,Version 1 or 2 end certificate,Reject.,,,protocol
+TC4-067,4.4.2,25,profile,mandatory,TCPCL entity,Empty Subject or missing Common Name,Allow these forms subject to other validation.,,,protocol
+TC4-068,4.4.2,25,profile,recommended,TCPCL entity,End or CA certificate,Include subject and authority key identifiers.,,,protocol
+TC4-069,4.4.2,25,profile,recommended,TCPCL entity,Receiving certificate,Avoid reliance on either key identifier.,,,protocol
+TC4-070,4.4.2,25,profile,mandatory,TCPCL entity,Unless prohibited by CA policy,Include NODE-ID authenticating peer node.,,,protocol
+TC4-071,4.4.2,25,profile,recommended,TCPCL entity,Stable DNS names,Include DNS-ID authenticating those names.,,,protocol
+TC4-072,4.4.2,25,profile,permitted,TCPCL entity,Stable network addresses,Include IPADDR-ID for those addresses.,,,protocol
+TC4-073,4.4.2,25,profile,recommended,TCPCL entity,BPSec certificate and CA policy allows,Include Extended Key Usage.,Text names BPSec here.,RFC 9172,protocol
+TC4-074,4.4.2,25,profile,recommended,TCPCL entity,Extended Key Usage present,Include id-kp-bundleSecurity.,,4.4.2.1,protocol
+TC4-075,4.4.2,25,profile,permitted,TCPCL entity,TCPCL interoperability,Include both clientAuth and serverAuth purposes.,,,protocol
+TC4-076,4.4.2,26,profile,recommended,TCPCL entity,CA policy allows,Include key usage extension.,,RFC 5280,protocol
+TC4-077,4.4.2,26,profile,recommended,TCPCL entity,CA policy allows,Include OCSP URI in authority information access.,,RFC 5280,protocol
+TC4-078,4.4.2.1,26,BundleEID,mandatory,TCPCL entity,Encoding BundleEID,Use IA5String URI with registered BP scheme.,,IANA-BUNDLE,protocol
+TC4-079,4.4.3,26,handshake,mandatory,TCPCL entity,TLS negotiated,Begin handshake before any other TCPCL messages.,,RFC 8446,protocol
+TC4-080,4.4.3,26,handshake,mandatory,TCPCL entity,Selecting parameters,Follow BCP 195 including applicable updates.,,RFC 7525,protocol
+TC4-081,4.4.3,26,handshake,recommended,TCPCL entity,DNS used to connect,Include server_name extension in ClientHello.,,RFC 6066,protocol
+TC4-082,4.4.3,26,handshake,mandatory,TCPCL entity,server_name present,Use resolved passive DNS name as HostName.,,,protocol
+TC4-083,4.4.3,27,handshake,mandatory,Passive entity,Handshake,Supply certificate meeting profile.,,4.4.2,protocol
+TC4-084,4.4.3,27,handshake,permitted,Passive entity,SNI supplied,Select server certificate authenticating that name.,,,protocol
+TC4-085,4.4.3,27,handshake,mandatory,Passive entity,Handshake,Request client certificate.,,,protocol
+TC4-086,4.4.3,27,handshake,mandatory,Active entity,Handshake,Supply client chain with conforming end certificate.,,4.4.2,protocol
+TC4-087,4.4.3,27,handshake,mandatory,Active entity,TLS established,Send SESS_INIT.,,,protocol
+TC4-088,4.4.3,27,failure,mandatory,TCPCL entity,TLS negotiation fails,Both sides close TCP.,,,protocol
+TC4-089,4.4.4,27,authentication,definition,TCPCL entity,Evaluating trust,"Check path, usage and identities subject to policy.",,,protocol
+TC4-090,4.4.4.1,27,validation,mandatory,TCPCL entity,Peer certificate received,Validate path to a trusted CA.,,RFC 5280,protocol
+TC4-091,4.4.4.1,27,validation,mandatory,TCPCL entity,OCSP enabled,Check every certificate advertising OCSP.,,RFC 6960,protocol
+TC4-092,4.4.4.1,27,validation,mandatory,TCPCL entity,Validation or policy failure,Fail handshake.,,,protocol
+TC4-093,4.4.4.1,28,validation,mandatory,TCPCL entity,Peer key usage or extended usage present,Apply security policy to both applicable fields.,,"RFC 5280, 4.4.2",protocol
+TC4-094,4.4.4.2,28,network identity,mandatory,TCPCL entity,Policy requires network authentication,Validate identifiers together during or immediately after handshake.,,RFC 6125,protocol
+TC4-095,4.4.4.2,28,network identity,mandatory,TCPCL entity,DNS used by active peer,Use resolved name as reference DNS-ID.,,,protocol
+TC4-096,4.4.4.2,28,network identity,mandatory,TCPCL entity,Checking peer address,Use other TCP endpoint as reference IPADDR-ID.,,,protocol
+TC4-097,4.4.4.2,28,network identity,mandatory,TCPCL entity,Network authentication failed or required identity absent,Terminate with Contact Failure.,,,protocol
+TC4-098,4.4.4.3,28,node identity,mandatory,TCPCL entity,Policy requires node authentication,Validate NODE-ID against peer SESS_INIT immediately before negotiation.,,RFC 6125,protocol
+TC4-099,4.4.4.3,28,node identity,mandatory,TCPCL entity,Node authentication failed or required identity absent,Terminate with Contact Failure.,,,protocol
+TC4-100,4.4.5,28,recommended policy,recommended,TCPCL entity,Handshake policy,Enable OCSP checks.,,,protocol
+TC4-101,4.4.5,28,recommended policy,recommended,TCPCL entity,Extended usage present,Require bundleSecurity purpose.,,,protocol
+TC4-102,4.4.5,28,recommended policy,recommended,TCPCL entity,Peer identity,Require validated node ID and ignore network identifiers.,Assumes authority checks node control.,,protocol
+TC4-103,4.4.6,29,Figure 17,informative,TCPCL entity,Example,Illustrates TLS initiation.,,,context
+TC4-104,4.5,29,Figure 18,definition,TCPCL entity,After contact and any TLS handshake,Start messages with one type octet.,,,protocol
+TC4-105,4.5,30,message types,definition,TCPCL entity,Data messages,"Assign 1 to segment, 2 to acknowledgement and 3 to refusal.",,,protocol
+TC4-106,4.5,30,message types,definition,TCPCL entity,Control messages,"Assign 4 to keepalive, 5 to termination, 6 to rejection and 7 to initialization.",,,protocol
+TC4-107,4.6,30,initialization,definition,TCPCL entity,Before establishment,Exchange parameters in SESS_INIT.,,,protocol
+TC4-108,4.6,31,Figure 19,definition,TCPCL entity,Keepalive,Use unsigned 16-bit seconds.,,,protocol
+TC4-109,4.6,31,Figure 19,definition,TCPCL entity,Receive limits,Encode segment then transfer maximum receive unit as unsigned 64-bit values.,,,protocol
+TC4-110,4.6,31,Figure 19,mandatory,TCPCL entity,Sending segment,Limit data size to peer Segment MRU.,,,protocol
+TC4-111,4.6,31,Figure 19,mandatory,TCPCL entity,Sending bundle,Limit total size to peer Transfer MRU.,,,protocol
+TC4-112,4.6,31,Figure 19,permitted,TCPCL entity,Different receive capacities,Use asymmetric segment and transfer limits.,,,protocol
+TC4-113,4.6,31,Figure 19,definition,TCPCL entity,Node ID length,Encode octet count as unsigned 16-bit value.,,,protocol
+TC4-114,4.6,31,Figure 19,mandatory,TCPCL entity,Node ID absent,Use zero length.,,,protocol
+TC4-115,4.6,31,Figure 19,mandatory,TCPCL entity,Nonzero length,Use UTF-8 sender node ID.,,,protocol
+TC4-116,4.6,31,Figure 19,mandatory,TCPCL entity,Node ID present,Use URI with registered BP scheme.,,"RFC 3986, IANA-BUNDLE",protocol
+TC4-117,4.6,31,Figure 19,definition,TCPCL entity,Extension list,Prefix with 32-bit total octet length.,,,protocol
+TC4-118,4.6,32,extensions and identities,definition,TCPCL entity,List processing,Honor type-specific ordering and multiplicity for the session.,,,protocol
+TC4-119,4.6,32,extensions and identities,definition,TCPCL entity,List size disagreement,Treat initialization reception as failed.,,,protocol
+TC4-120,4.6,32,extensions and identities,recommended,TCPCL entity,Unauthenticated node ID,Avoid discovery or routing based on it.,,,protocol
+TC4-121,4.6,32,extensions and identities,permitted,TCPCL entity,Active peer receives unexpected ID,Accept session if allowed.,,,protocol
+TC4-122,4.6,32,extensions and identities,mandatory,TCPCL entity,Accepted unexpected ID,Associate session with received ID.,,,protocol
+TC4-123,4.7,32,parameters,mandatory,TCPCL entity,Either peer receive limit unacceptable to local entity,Terminate with Contact Failure.,,,protocol
+TC4-124,4.7,32,parameters,definition,TCPCL entity,Negotiating keepalive,Use smaller proposed interval with zero disabling keepalive.,,,protocol
+TC4-125,4.7,32,parameters,mandatory,TCPCL entity,Unacceptable interval,Terminate with Contact Failure.,,,protocol
+TC4-126,4.7,32,parameters,mandatory,TCPCL entity,Changing negotiated parameters,Terminate and establish a new session.,,,protocol
+TC4-127,4.8,33,Figure 20,mandatory,TCPCL entity,Session extension,"Use flags, type, length and value layout.",,,protocol
+TC4-128,4.8,33,Figure 20,definition,TCPCL entity,Extension fields,"Use one flag octet, 16-bit type and 16-bit value length in octets with mask 1 for criticality.",,,protocol
+TC4-129,4.8,33,Figure 20,mandatory,TCPCL entity,Sending,Zero reserved flag bits.,,,protocol
+TC4-130,4.8,33,Figure 20,mandatory,TCPCL entity,Receiving,Ignore reserved flag bits.,,,protocol
+TC4-131,4.8,33,Figure 20,mandatory,TCPCL entity,Unknown critical item,Terminate with Contact Failure.,,,protocol
+TC4-132,4.8,33,Figure 20,mandatory,TCPCL entity,Unknown noncritical item,Skip and ignore.,,,protocol
+TC4-133,1,5,Figure 1,informative,TCPCL entity,Layering,Place TCPCL between BP and TCP.,,,context
+TC4-134,2.1,8,Figure 2,definition,TCPCL entity,Peer roles,Distinguish active and passive session initiation.,,,protocol
+TC4-135,2.1,8,Figure 3,definition,TCPCL entity,Transfer directions,Maintain two opposing streams within one session.,,,protocol
+TC4-136,3.1,9,Attempt Session,definition,TCPCL entity,Bundle agent requests connection,Support preemptive establishment with parameters per attempt.,,,protocol
+TC4-137,3.1,9,Terminate Session,definition,TCPCL entity,Bundle agent requests termination,Support ending a specific established session.,,,protocol
+TC4-138,3.1,9,Session State Changed,definition,TCPCL entity,Top-level state changes,Notify bundle agent of state.,Connecting applies only to active entity.,,protocol
+TC4-139,3.1,9,Established,definition,TCPCL entity,Session established,"Report peer ID, its authentication status and negotiated parameters.",,4.7,protocol
+TC4-140,3.1,9,Terminal states,definition,TCPCL entity,Session ends,Distinguish normal termination from failure.,,,protocol
+TC4-141,3.1,10,Session Idle Changed,definition,TCPCL entity,Established session,Indicate live when either stream starts and idle when both stop.,,,protocol
+TC4-142,3.1,10,Begin Transmission,definition,Bundle agent,Transmission request,Select an established session and provide any queueing.,,,protocol
+TC4-143,3.1,10,Transmission Success,definition,TCPCL entity,Full outbound transfer,Signal success to bundle agent.,,,protocol
+TC4-144,3.1,10,Transmission Intermediate Progress,definition,TCPCL entity,Outbound progress,Indicate progress per segment.,,,protocol
+TC4-145,3.1,10,Transmission Failure,definition,TCPCL entity,Rejection or early session end,Indicate send failure.,No TCPCL transfer timeout.,,protocol
+TC4-146,3.1,10,Reception Initialized,definition,TCPCL entity,Inbound START,Signal reception initialization.,,,protocol
+TC4-147,3.1,10,Interrupt Reception,definition,TCPCL entity,Reception initialized and incomplete,Allow bundle agent to interrupt individual transfer.,,,protocol
+TC4-148,3.1,10,Reception Success,definition,TCPCL entity,Full inbound transfer,Signal reception success.,,,protocol
+TC4-149,3.1,10,Reception Intermediate Progress,definition,TCPCL entity,Inbound progress,Indicate progress per segment.,,,protocol
+TC4-150,3.1,10,Reception Failure,definition,TCPCL entity,Local rejection or early session end,Indicate receive failure.,,,protocol
+TC4-151,4.5,30,Table 2,mandatory,Transfer sender,XFER_REFUSE received,Stop the affected transfer subject to finishing an in-progress segment.,,5.2.4,protocol
+TC4-152,4.8,33,Item Value,recommended,Session extension author,Defining values,Avoid long extension data because transfers wait for it.,,,protocol

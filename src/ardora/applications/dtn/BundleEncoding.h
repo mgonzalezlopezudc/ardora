@@ -226,7 +226,10 @@ class INET_API BundleEncoding
                                      size_t maxBytes = MAX_BUNDLE_BYTES, bool supportFragments = false);
     /// Permit a five-field payload on plain whole data only. The primary CRC is still required.
     static BundleDecodeResult decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs);
+    /// Inspect a retained bundle for routing without interpreting its administrative ADU.
+    static BundleDecodeResult decodeEnvelope(const std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
     /// Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image.
+    /// Administrative ADUs stay opaque here. Use decode() at the destination to interpret them.
     static BundleDecodeResult decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
     /// Checks the bounded BIB and Hop Count shape without verifying either integrity result.
     static BundleDecodeResult decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs);

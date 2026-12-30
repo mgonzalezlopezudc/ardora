@@ -1,0 +1,91 @@
+decision,next_check
+BP4-052,"Audit each supported scheme entry against the IANA registry and follow the linked specification to its parsing, interpretation and CBOR encoding provisions."
+BP5-006,Trace the decision to enable each type of status report to a documented acceptable-risk determination. Drive a burst under constrained reverse-contact capacity and check any configured authorization and rate limit separately.
+BP5-012,"At the outbound request transition, assert that the new identity briefly has Dispatch pending before any forwarding or local delivery decision."
+BP5-017,"Activate local delivery on a node also eligible as a forwarding target, then observe disavowal for this one subject without changing the node’s membership for a second bundle."
+BP5-018,After a local delivery attempt offer both the same node and a reachable peer as forwarding targets. Require that only the peer can receive the subject.
+BP5-020,Inspect retention for the same identity at the start of forwarding. Assert Forward pending is added even while waiting for the selected contact.
+BP5-021,"Inspect retention immediately before dispatch and after forwarding begins, requiring Dispatch pending to disappear while Forward pending remains."
+BP5-047,"Keep destination membership under the relevant registration condition, make forwarding finally fail, and assert removal of Forward pending without releasing still-applicable delivery state."
+BP5-055,Observe the incoming subject by identity at the BPA reception gate and check Dispatch pending from initial admission until the reception procedure completes or deletes it.
+BP5-098,"Cancel a retained originating bundle before its open contact, assert deletion with reason 3 and no transmission, and contrast a cancellation request after the bundle is released."
+TC4-066,"Present otherwise valid v1 and v2 end certificates to each TLS role, using conforming v3 as a positive control. Require handshake failure before any SESS_INIT."
+TC4-067,"Present certificates with empty Subject and critical identifying SAN, and with nonempty Subject lacking Common Name. Require successful authenticated sessions with otherwise valid chains and node identities."
+TC4-114,"Configure a source without an advertised node ID when the profile permits it, and require SESS_INIT to encode exactly zero length with the extension length immediately afterwards."
+TC4-122,"Configure acceptance of an authenticated or otherwise permitted unexpected ID, then verify recorded session identity and a subsequent route/peer lookup use the advertised ID rather than the configured expectation."
+TC4-125,Use a configured acceptable interval policy and offer unacceptable values near its boundary. Require Contact Failure and no session traffic while keeping MRUs and identity valid.
+TC4-127,"Enable a production session extension with a nonzero value length and compare emitted flags, type, length and body against a literal SESS_INIT vector."
+TC4-129,"Emit a supported production session extension with criticality active and inspect the whole flags octet, requiring only the critical bit and no reserved bits."
+TC5-024,"Seed the transfer allocator at the final uint64 ID. Complete that transfer and offer another, then require Resource Exhaustion SESS_TERM and no reuse or wraparound."
+TC5-094,"Break TCP while separate inbound and outbound transfers are incomplete. Observe per-transfer BPA failure indication with direction and identity, and contrast normal completion."
+TC5-103,"Force transport termination while an outbound message remains partially submitted, and assert that no SESS_TERM is inserted into its unfinished byte stream."
+TC5-104,Force termination with a partially submitted message and observe independent TCP closure at the peer despite absence of a decodable SESS_TERM.
+V2E-021,"Capture the transmitter power envelope on a sample grid finer than the ramp, and measure the crossing interval between −50 dBc and −1.5 dBc against approximately 417 µs."
+V2E-030,Drive an isolated one in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 11 pair at the correct symbol phase.
+V2E-031,"Drive an isolated zero in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 00 pair, with a one-bit control."
+V2E-033,Capture the modulation symbols of bursts with and without a Link ID field. Locate the end of training from its reference sequence and check that the first Link ID symbol immediately follows it in the applicable formats.
+V2E-034,Feed an independently encoded Link ID bit sequence containing all four dibits and compare complex symbols and differential phase transitions against π/4-QPSK.
+V2E-036,"Compare the unmasked 32-bit Reed–Muller codeword for all 64 six-bit Link IDs against Table 2 multiplication, including zero and all single-bit vectors."
+V2E-037,"Use two distinct Reed–Muller codewords, including the zero word, and compare the XOR between their unmasked and emitted bit streams with the specified 32-bit mask in wire order."
+V2E-039,Capture satellite bursts on two distinct Link IDs and decode the training-to-data boundary at symbol level to check that no Link ID field is inserted. Use a TX waveform with an expected Link ID field as a positive control.
+V2E-043,Expose the FEC input for representative short and long blocks and compare the ordering entering the interleaved encoder with the separately computed mode-specific permutation.
+V2E-044,"Capture FEC output before mapping for known payloads on a terrestrial and a satellite mode and compare the protected information, parity and termination bits with independent encoder vectors."
+V2E-045,Capture encoded payload bits before scrambling and demap the emitted payload symbols. Compare their difference with the specified packet scrambler sequence.
+V2E-046,"Drive all symbol labels in each supported modulation family and compare the demapped transmitted constellation sequence, including differential transitions where applicable."
+V2E-049,Send repeating and alternating user data and compare the transmitted bit sequence and resulting power spectrum with a separately scrambled reference and a known unscrambled control.
+V2E-050,"Capture the burst-tail envelope with enough time resolution to measure the full-power to −50 dBc transition, including 417 µs as the upper boundary."
+V2E-053,"Compare equivalent terrestrial and satellite modes against a separate DVB-SH turbo encoder, observing systematic and both parity branches before puncturing."
+V2E-054,Feed a non-palindromic information block and log both constituent encoder inputs each clock. Compare the first to u and the second to the independently permuted u′.
+V2E-056,"Capture the turbo input for non-palindromic payload bytes, padding and a known CRC, then compare the complete input bit sequence with the Annex 2 MSB-first construction."
+V2E-059,"Trace the first k constituent encoder clocks and verify the information input bit, switch position and state transition for every clock."
+V2E-060,"After a block that leaves both constituent encoders in nonzero states, compare all six termination clocks with a reference, including feedback selection and terminal zero states."
+V2E-061,"Use a block producing unequal constituent parity symbols, then capture the branch outputs before tail puncturing. Compare active branch 1 for the first three clocks and active branch 2 for the last three."
+V2E-062,Capture the pre-pattern systematic and parity tail output vector for a block with distinguishable branch values and compare the X-first unprimed then primed ordering.
+V2E-065,"For each non-continuation Table 4 row, derive k1 × k2 and compare selected q primes and data and tail pattern IDs through encoder vectors, including the qualification for Link IDs 8–10."
+V2E-066,"For every continuation row using constituent sub-blocks, compare encoder vectors that detect selection of the overall block length in place of its factorized constituent length. Include the Link ID 34 tail exception."
+V2E-068,Measure coded burst length and the final symbol boundary for Link ID 34 and a comparable tail-bearing mode. Check that the independent Link ID 34 data vector ends without emitted termination bits.
+V2E-070,"Compute π(s) with independent one-based arithmetic for all positions in representative factorizations. Use tagged input positions to compare the encoder's full permutation, including first and last positions."
+V2E-071,Choose a Table 4 permutation that differs from its inverse. Use a basis-vector sweep to show source π(s) appears at output s for every position.
+V2E-072,Feed identifiable systematic and parity streams spanning repeated data-pattern periods and compare every retained encoder symbol with the selected data puncturing pattern.
+V2E-073,"Compare the entire post-puncturing six-clock tail stream for representative Tail IDs, including repetition and omitted symbols at rate and ID boundaries."
+V2E-076,Select a data puncturing pattern with more than one printed row and check the emitted stream at its row boundary and period restart using unequal consecutive encoder symbols.
+V2E-077,Compare an encoder vector with distinct symbols adjacent to a zero table entry. Verify the associated encoder symbol is absent in the output.
+V2E-078,Compare an encoder vector across adjacent zero and nonzero table entries. Verify the symbol corresponding to a one occurs exactly once in its expected position.
+V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
+V2E-080,Exercise Tail ID 0 and compare each of the six output groups against three systematic copies and one of each parity from the active branch.
+V2E-081,"Exercise Tail ID 1 and compare separate output groups for clocks 1, 2 and 6 versus clocks 3–5, including both parity bits each clock."
+V2E-082,"Contrast plain Tail ID 2 with a lettered variant, comparing two systematic copies and each active parity on every clock only for the plain ID."
+V2E-083,"For a code rate outside the three worked cases, build an independent expected tail vector from Table 6 and the referenced ETSI rules. Compare pattern index, ordering, omission and repeat counts."
+V2E-086,"Use a multiline tail pattern and nonidentical encoder outputs to check the first-to-last entry order, including the transition between printed rows."
+V2E-092,Capture a genuinely multisegment datagram before FEC and compare all fragments against a reference CRC over the complete datagram. Check that only the final segment carries that datagram check sequence.
+V2E-098,Derive independent CRC-16 vectors from the exact ETSI EN 301 545 Part 2 procedure referenced in A2-1.2.5. Compare complete emitted Link ID 20 checksums across asymmetric payloads and validate the edition and bit-order details beyond the existing polynomial checks.
+V2E-107,Expose the scrambler input and output and recover the sequence from an all-zero payload. Compare its initial register and first full polynomial cycle with Figure 9.
+V2E-108,Send two packets back to back with different first payload lengths. Compare the second packet's initial scrambled sequence against a fresh reference state to detect carryover.
+V2E-109,"Use asymmetric data and a known mask, reconstruct scrambled output from symbols and distinguish MSB-first from LSB-first for multiple bytes."
+V2M-006,"Fit the impulse response of a Table 7 supported mode against the table's root-raised-cosine roll-off using sampled symbols, with a neighboring roll-off as a rejection control."
+V2M-012,"Measure the pulse response and occupied spectrum for a Table 8 waveform at its stated symbol rate, and compare the pulse shape against the table-specific roll-off."
+V2M-021,Measure sampled pulses on Table 9 Link IDs 20 and 21 and compare the recovered root-raised-cosine roll-off with the applicable table row.
+V2M-025,Capture Link ID 20 complex samples before filtering and correlate synchronization and payload chips independently with the referenced spreading sequence. Use a code and chip-offset mismatch as controls.
+V2M-029,"Measure the complex pulse response for a Table 10 satellite downlink at known bandwidth and symbol rate, then compare with an independent root-raised-cosine reference."
+V2M-034,Capture samples of a Table 11 waveform and compare the fitted pulse response with that table's prescribed root-raised-cosine roll-off.
+V3L-008,"Generate a sampled ASM burst with a fixed asymmetric bit sequence, demodulate it independently and compare successive differential π/4-QPSK phases and symbol decisions. Packet-level timing provides no sample-level oracle."
+V3L-025,"Use the 25 kHz channel grid from Table 15 and the Appendix 18 channel designators as an independent setup oracle. At both parameter settings, verify attainable center frequencies and whether off-grid or invalid channel assignments are rejected. The current two assigned centers are 50 kHz apart and do not resolve grid spacing by themselves."
+V3L-066,"For each enabled coded mode, submit a fixed bit pattern and compare the emitted FEC, interleaved bits and tail against independent Annex 2 vectors, including a single-bit perturbation that produces a known difference."
+V3L-069,"In a scrambling-only Link ID, compare emitted bits for two distinct input patterns against a separately initialized Annex 2 scrambler. Repeat after a new burst to detect an erroneous carried seed."
+V3L-130,"In a mode where FEC termination bits are unused, export the complete physical block and compare the five terrestrial termination symbols or the equivalent ten bits to zero, separate from CRC and padding."
+V3L-139,"Enable modulation during the transmitter ramp, capture samples and check that the synchronization correlator uses exactly the 27 post-ramp training symbols. Compare against an unmodulated-ramp control."
+V3W-011,"Export the physical packet after CRC in a no-termination mode. Compare its unused termination field to zero independently of logical padding, and confirm the applicable terrestrial or satellite field width."
+V4A-181,"Interleave two segmented transfers with distinct original payloads between the same endpoints. Decode segment headers, check distinct sequential IDs including wrap, and verify independent reassembly."
+V4A-183,Use different asymmetric source and destination MMSIs. Capture the segment bytes and independently verify the signature against the two prepended identities while confirming neither identity consumes bytes inside the segment.
+V4A-193,Decode explicit segment header types 2 and 3 adjacent to known unsigned and signed types. Check that the reserved encoding is never originated and cannot be accepted as either defined type.
+V4A-198,"Produce signed segments with and without Valid Until. Decode the exact 512-bit signature field, verify the specified concatenation with an independent implementation, and mutate each field covered by the signature."
+V4W-046,Model two shore stations that negotiate adjacent service boundaries. Check the transmitted geographic descriptors and verify a moving vessel receives matching exclusive service on each side. The overlap fixture starts from configured maps.
+V4W-047,"Give two independent shore stations competing bulletin and data opportunities. Check that their coordination changes the transmitted LC 0 schedule and subsequent resource assignments, with joint RF occupancy compared at the overlap."
+V4W-123,Originate real Message 90 with a simplified terrestrial terminal and an ordinary terminal as control. Compare the four capability octets with Table 39 and require bit 4 only for the simplified role.
+V5W-066,Capture an actual ship Message 20 and compare its full RF interval with independently derived RAC positions and guard limits under both default and changed SBB layouts. Existing addressed-session tests count requests and check the subsequent grant.
+V5W-075,"Send a payload of exactly one byte over the start-fragment capacity and another at the start-plus-end limit. Compare packet types 30 and 32, their ordinal fields and delivered payload, with adjacent start-only and continuation controls."
+V5W-095,Trigger both active-session replacement and cancellation in the satellite MAC while a ship still has original data queued. Decode field 5 in emitted Message 13 and check zero in both cases against a nonzero continuation control.
+V5W-102,Force a new Link ID while some uplink fragments are acknowledged and others remain missing. Compare all 200 mask bits and verify the exact retransmitted data under the new grant while previously acknowledged fragments stay absent.
+V5W-104,Capture an actual Type 34 with occupied and empty entries. Compare each four-byte empty Ship Station ID with zero while checking nonzero IDs and NACK flags at neighboring positions.
+V5W-113,"Queue acknowledged variable-length short content that needs the alternate RAC Link ID. Compare production packets with and without satellite advertisement, verifying Type 37 only on the enabled Link ID and correct fallback or refusal in the disabled case."
+V5W-115,Queue unacknowledged variable-length short content under matched boards differing only in the advertised alternate RAC Link ID. Check Type 38 appears only when enabled and produces no acknowledgment.

@@ -1,0 +1,28 @@
+%description:
+Reject a configured 1126-slot AIS FATDMA increment during initialization.
+
+%file: test.ned
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+network InvalidShoreReservation
+{
+    submodules:
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = InvalidShoreReservation
+sim-time-limit = 1s
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mac.shoreReservations = xml("<reservations><block channel='A' slot='0' count='1' increment='1126' lifetime='1'/></reservations>")
+
+%exitcode: 1
+%postrun-command: grep '<!>' test.out test.err > reservation-error.out || true
+%contains: reservation-error.out
+Invalid AIS reservation block attribute 'increment'

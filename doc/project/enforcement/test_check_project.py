@@ -41,6 +41,7 @@ class ProjectChecks(unittest.TestCase):
         suite = self.root / "tests/protocol/ais"
         probe = suite / ".ardora-test.debug.Ship/Ship/test.cc"
         probe.parent.mkdir(parents=True)
+        (suite / ".ardora-test.debug.probe.Ship.h").mkdir()
         probe.write_text('#include "inet/node/Ship.h"')
         self.assertEqual(list(problems(self.root)), [])
         (suite / "Ship.test").write_text(probe.read_text())

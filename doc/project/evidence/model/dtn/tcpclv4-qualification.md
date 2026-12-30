@@ -16,7 +16,7 @@ separate from both.
 
 | Qualification | Scope still to implement or prove |
 |---|---|
-| [RFC 9174 §§4.2–4.8, 5 and 6](https://www.rfc-editor.org/rfc/rfc9174.html) | Contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and TLS where negotiated. An early refusal stops subsequent segments after any partially written segment finishes. Exercise partial and coalesced callbacks through INET TCP before claiming a convergence-layer implementation. |
+| [RFC 9174 §§4–7](https://www.rfc-editor.org/rfc/rfc9174.html) | The [production campaign](mandatory.md#tcpclv4) exercises contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and mutual TLS. Remaining boundaries include BPA failure indications on transport loss, parameter changes across sessions and certificate-profile controls. |
 | [RFC 9171 §§4.2.7, 4.4.2, 5 and 6](https://www.rfc-editor.org/rfc/rfc9171.html) | Bounded profiles cover [Bundle Age](../../protocol/bpv7/standards.md#bundle-age-profile), [fragmentation and reassembly](../../protocol/bpv7/fragment-reassembly.md), and [delivery reports](../../protocol/bpv7/delivery-status-reports.md). Wider forwarding and retention constraints and other administrative records remain open. |
 | [RFC 9758 §§5 and 6](https://www.rfc-editor.org/rfc/rfc9758.html) | Native [routable IPN endpoint support](../../protocol/bpv7/standards.md#ipn-endpoint-profile) covers two wire forms and normalized addressing. |
 | [RFC 9172](https://www.rfc-editor.org/rfc/rfc9172.html) and [RFC 9173](https://www.rfc-editor.org/rfc/rfc9173.html) | Treat security blocks, context processing and their interaction with bundle forwarding and CRC in a separate series. |
@@ -42,8 +42,8 @@ the corresponding flags, the same ID and cumulative lengths 20 and 59.
 The [framing probe](verify_tcpcl_framing.py) matched both ACK byte vectors
 and reassembled the frames at all 100 two-chunk splits, including a single
 coalesced callback, and for byte-at-a-time input. This is a byte-stream
-oracle for the fixed fixture. Native TCPCLv4 setup and reference-peer
-interoperation remain open.
+oracle for the fixed fixture. The production session and independent peer
+results below exercise the same framing assumptions through a full connection.
 
 An independent message-body check passed with [NASA JPL Bespoke BPv7
 0.5.0](https://github.com/nasa-jpl/bespokebpv7/tree/361a9b17dfbc6f07304601346ff202071ec791af)
@@ -76,14 +76,14 @@ write, 36 B acknowledgments and termination vectors over INET TCP.
 The automatic read case receives the transfer write as one callback.
 The explicit read case limits callbacks to seven bytes and reconstructs
 both segments. Both cases passed in debug and release. This qualifies
-socket behavior for a future convergence-layer session owner.
+socket behavior for the production convergence-layer session owner.
 
 The native fixture uses `Tcpclv4StreamFramer` to locate contact and
 message boundaries before comparing the independent wire vectors.
 The framer handles incomplete and coalesced callbacks, and refuses
 oversized segment and extension lengths as soon as their length
-fields are available. Negotiation, cumulative transfer state, lifecycle,
-and integration with the bundle agent remain session-owner work.
+fields are available. The production convergence layer builds negotiation,
+cumulative transfer state and bundle-agent integration on those boundaries.
 
 ## Pinned HDTN peer
 
@@ -150,7 +150,10 @@ enabled, the smaller advertised interval sets the send timer and
 twice that interval sets the receive idle timeout. Zero from either
 peer disables both. The native fixture checks both negotiations and
 idle termination on a long-delay link. The existing absolute session
-timeout still bounds the session. This opt-in profile uses cleartext.
+timeout still bounds the session. The cleartext cases also verify FIN
+after a lower-version response, refusal of live parameter changes,
+refusal ordering for pipelined transfers and a late bundle queued during
+termination.
 An active session sends one whole bundle by default. A configured
 higher transfer limit lets it send additional retained bundles to
 the same peer in order, with a new Transfer ID for each attempt.
@@ -173,17 +176,20 @@ bidirectional transfer scheduling remain outside the verified profile.
 
 ## Native mutually authenticated TLS
 
-Enable the optional feature with `opp_featuretool enable BundleTcpclTls`
-and rebuild INET before running the native TLS driver. The feature lets
-both configured peers require
-TLS 1.3. The contact header advertises TLS before the upgrade. A peer
+Build ARDORA with TLS support and matching INET and OMNeT++ libraries
+before running the native TLS driver. The ARDORA build enables TLS and
+links OpenSSL. Both peers can require TLS 1.3, which they advertise in
+the contact header before the upgrade. A peer
 that declines TLS cannot reach SESS_INIT or transfer a bundle.
 Apply `requireTls = true` together with the CA, certificate chain and
 private key paths on each convergence layer. The passive role requests a
 certificate and verifies it just as the active role verifies the passive
 certificate. The PKIX chain and role are checked by OpenSSL. The
-`id-on-bundleEID` subject alternative name must match the configured peer
-node and the ensuing SESS_INIT must advertise that same node.
+`id-on-bundleEID` subject alternative name must contain a supported BP
+node ID. Its normalized form must match the configured peer node, and
+the ensuing SESS_INIT must advertise that same node. For example,
+`IPN:0.11.0` and `ipn:11.0` identify the same node under the default
+allocator.
 If EKU is present, this policy also requires `id-kp-bundleSecurity`.
 The session uses INET TCP for encrypted records and leaves certificate
 time validation and random generation to OpenSSL on the host. This
@@ -217,19 +223,23 @@ The bridge does not interpret contact headers, TLS records, or bundles.
 The Python peer validates the CA chain during the handshake and reads the
 certificate's BundleEID SAN independently from the TCPCL node ID.
 
-Eight cases passed in debug and release. In each role INET transfers one
-bundle over mutual TLS 1.3, verifies cumulative acknowledgments for three segments,
-and exchanges SESS_TERM and TLS closure alerts. Each role rejects a
-certificate from the trusted CA for a different BP node, and separately
-terminates with Contact Failure when a peer with a valid certificate
-advertises a different SESS_INIT node. When the peer declines TLS, the
-driver checks that the first message after contact is SESS_TERM with
-Contact Failure (hex `05 00 04`) in both roles. The driver checks the production
-session counters and the actual bytes delivered to the native consumer.
+The campaign runs six cases in each role, for 12 per build mode. The
+matched certificate case and the case with an equivalent explicit-allocator
+IPN identity each complete a three-segment transfer over mutual TLS
+1.3, followed by SESS_TERM and TLS closure alerts. Both roles reject a
+trusted certificate for another BP node and a certificate whose sole
+BundleEID entry is an HTTPS URI. The latter case leaves open how a leaf
+with both a valid node ID and an invalid entry is handled. Both roles
+also terminate with Contact Failure when the trusted peer advertises a
+different SESS_INIT node ID. When the peer declines TLS, the first
+message after contact is plaintext SESS_TERM Contact Failure
+(`05 00 04`). The driver checks production session counters, transport
+closure in each negative case, and the delivered application bytes in the
+passive positive cases.
 [RFC 9174 §§4.4.3–4.4.4 and 6.1](https://www.rfc-editor.org/rfc/rfc9174.html#section-4.4.3).
 
 Run the driver on a Linux host with Python `cryptography`, the OpenSSL
-command-line tool, and a built INET library with `BundleTcpclTls` enabled.
+command-line tool, and compatible ARDORA and INET libraries.
 It generates temporary test credentials and builds the loopback fixture
 for the selected build mode.
 

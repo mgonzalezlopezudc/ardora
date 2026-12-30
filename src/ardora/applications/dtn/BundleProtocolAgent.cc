@@ -197,7 +197,7 @@ std::optional<BundleProtocolAgent::ScheduledSnapshot> BundleProtocolAgent::getSc
     const auto entry = store->entries.find(identity);
     if (entry == store->entries.end() || !entry->second.wire || entry->second.expiryMs <= getCurrentDtnTime())
         return std::nullopt;
-    const auto decoded = BundleEncoding::decode(*entry->second.wire, getCurrentDtnTime());
+    const auto decoded = BundleEncoding::decodeEnvelope(*entry->second.wire, getCurrentDtnTime());
     if (!BundleContactRouting::eligible(decoded, record->second.ageBlock || record->second.hopCountBlock ||
                                                 record->second.previousNodeRewrite))
         return std::nullopt;
@@ -227,11 +227,7 @@ bool BundleProtocolAgent::acceptsDestination(const BundleDecodeResult& decoded) 
 {
     const auto& primary = decoded.primary;
     if (primary.administrative && BundleEncoding::isSameNode(primary.destination, sourceEid))
-        return primary.destination == sourceEid && decoded.statusReport &&
-               reportEnabled(decoded.statusReport->assertion) &&
-               std::all_of(decoded.statusReport->earlierAssertions.begin(), decoded.statusReport->earlierAssertions.end(),
-                           [this](const auto& entry) { return reportEnabled(entry.first); }) &&
-               BundleEncoding::isSameNode(decoded.statusReport->subjectSource, sourceEid);
+        return primary.destination == sourceEid;
     return !isUnknownLocalService(primary.destination);
 }
 
@@ -860,9 +856,9 @@ BundleStore::Admission BundleProtocolAgent::storeIncomingBundle(std::vector<uint
     else if (result.outcome == BundleStore::Admission::CONFLICT)
         ++conflicts;
     else if (result.acceptedIdentity) {
-        if (decoded.statusReport && decoded.primary.destination == sourceEid) {
+        if (decoded.primary.administrative && decoded.primary.destination == sourceEid) {
             ++accepted;
-            receiveStatusReport(*result.acceptedIdentity, nowMs);
+            receiveAdministrativeRecord(*result.acceptedIdentity, nowMs);
         }
         else {
             if (!decoded.fragment && enableReceptionReports && decoded.primary.requestReceptionReport)
@@ -1256,21 +1252,28 @@ void BundleProtocolAgent::generateStatusReport(const BundlePrimaryBlock& subject
     ++selectCounter(receptionReportsGenerated, forwardingReportsGenerated, deliveryReportsGenerated, deletionReportsGenerated);
     if (primary.destination == sourceEid) {
         ++accepted;
-        receiveStatusReport(*result.acceptedIdentity, nowMs);
+        receiveAdministrativeRecord(*result.acceptedIdentity, nowMs);
     }
     else
         handleAccepted(*result.acceptedIdentity, primary.destination, nowMs, std::nullopt, 0,
                        SIMTIME_ZERO, std::nullopt, std::nullopt, true);
 }
 
-void BundleProtocolAgent::receiveStatusReport(const BundleIdentity& identity, uint64_t nowMs)
+void BundleProtocolAgent::receiveAdministrativeRecord(const BundleIdentity& identity, uint64_t nowMs)
 {
     peakStoredBytes = std::max(peakStoredBytes, store->getByteCount());
     const auto wire = store->release(identity, nowMs);
     if (!wire)
-        throw cRuntimeError("Status report missing after admission");
+        throw cRuntimeError("Administrative bundle missing after admission");
+    ++administrativeBundlesDelivered;
+    // RFC 9713 §2. The envelope was delivered, including duplicate handling.
+    // Only a supported local record can now trigger status indications.
     const auto decoded = BundleEncoding::decode(*wire, nowMs);
-    ++statusRecordsReceived;
+    if (!decoded.statusReport || !reportEnabled(decoded.statusReport->assertion) ||
+        !BundleEncoding::isSameNode(decoded.statusReport->subjectSource, sourceEid) ||
+        !std::all_of(decoded.statusReport->earlierAssertions.begin(), decoded.statusReport->earlierAssertions.end(),
+                     [this](const auto& entry) { return reportEnabled(entry.first); }))
+        return;
     auto report = decoded.statusReport.value();
     report.earlierAssertions.clear();
     for (const auto& [kind, time] : decoded.statusReport->earlierAssertions) {
@@ -1520,7 +1523,8 @@ void BundleProtocolAgent::finish()
         recordScalar("deletionReportsReceived", deletionReportsReceived);
         recordScalar("deletionReportsRefused", deletionReportsRefused);
     }
-    ASSERT(accepted + reassembledDelivered == delivered + statusRecordsReceived +
+    recordScalar("administrativeBundlesDelivered", administrativeBundlesDelivered);
+    ASSERT(accepted + reassembledDelivered == delivered + administrativeBundlesDelivered +
            expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + stoppedDiscards + store->getRecordCount());
 }
 

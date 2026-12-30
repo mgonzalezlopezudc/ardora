@@ -1,0 +1,210 @@
+%description:
+Compare the two Message 16 assignment forms in ITU-R M.1371-6 Table 16
+and exercise the minimum Message 16 reporting rate. Examine decoded
+radio bursts to distinguish a 37.5-slot nominal grid from exact 45-slot
+assignments and confirm their communication state.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "AisFrameTags.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    static constexpr int64_t commandSlot = 3188;
+    static constexpr int firstBand = 161975000;
+    static constexpr int secondBand = 162025000;
+    cMessage *command = nullptr;
+
+    struct Burst {
+        int64_t slot;
+        int band;
+        Ptr<const AisClassAPositionReport> report;
+    };
+    std::vector<Burst> bursts;
+
+    static int64_t slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    int variant() const { return par("variant").intValue(); }
+    int offset() const { return variant() == 0 ? 600 : variant() == 1 ? 90 : 20; }
+    int increment() const { return variant() == 1 ? 6 : 0; }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        auto ship = getParentModule()->getSubmodule("ship");
+        ship->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        command = new cMessage("Message 16 assignment");
+        scheduleAt(aisBitTime(commandSlot * 256), command);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+        if (report && report->getMessageId() == 2)
+            bursts.push_back({slotAt(tx->getStartTime()), int(analog->getCenterFrequency().get()), report});
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == command);
+        auto assignment = makeShared<AisAssignment>();
+        assignment->setMmsi(1234500);
+        assignment->setChunkLength(b(96));
+        assignment->setAssignmentsArraySize(1);
+        AisAssignedSlots entry;
+        entry.destination = 244001001;
+        entry.offset = offset();
+        entry.increment = increment();
+        assignment->setAssignments(0, entry);
+        auto packet = new Packet("Nominal increment assignment", encodeAisFrame(assignment));
+        aistest::setFrameTags(packet, Hz(firstBand));
+        sendDirect(packet, getParentModule()->getSubmodule("shore")->gate("transmitIn"));
+    }
+
+    void verify() const override
+    {
+        const auto received = select("ship", false, 16, 16);
+        AIS_CHECK(received.size() == 1 && received[0].frequency == firstBand && slotAt(received[0].frameStart) == commandSlot);
+        const auto assignment = dynamicPtrCast<const AisAssignment>(received[0].report);
+        AIS_CHECK(assignment && assignment->getMmsi() == 1234500 && assignment->getAssignmentsArraySize() == 1);
+        const auto entry = assignment->getAssignments(0);
+        AIS_CHECK(entry.destination == 244001001 && entry.offset == offset() && entry.increment == increment());
+
+        std::vector<int64_t> slots;
+        std::vector<int> bands;
+        const auto firstExact = commandSlot + offset();
+        int slotSubmessages = 0;
+        for (const auto& [slot, band, report] : bursts) {
+            AIS_CHECK(report->getMmsi() == 244001001);
+            const auto state = report->getCommunicationState();
+            const auto timeout = (state >> 14) & 7;
+            // A final report in an obsolete lease carries zero state.
+            if (variant() == 1 && (slot < firstExact || slot >= firstExact + 2250 || (state & 0x1FFFF) == 0))
+                continue;
+            if (variant() != 1 && (slot < 3750 || slot >= 7125))
+                continue;
+            if (timeout != 0 && timeout % 2 == 0) {
+                AIS_CHECK((state & 0x3FFF) == slot % 2250);
+                ++slotSubmessages;
+            }
+            if (variant() == 1)
+                AIS_CHECK(timeout >= 3);
+            slots.push_back(slot);
+            bands.push_back(band);
+        }
+        AIS_CHECK(slots.size() >= 2);
+        for (size_t i = 1; i < bands.size(); ++i)
+            AIS_CHECK(bands[i] == (bands[i - 1] == firstBand ? secondBand : firstBand));
+        if (variant() == 1) {
+            AIS_CHECK(slots.size() == 50 && bands.front() == firstBand);
+            for (size_t i = 0; i < slots.size(); ++i)
+                AIS_CHECK(slots[i] == firstExact + 45 * i);
+        }
+        else {
+            const auto minuteCount = std::count_if(slots.begin(), slots.end(), [](const auto slot) {
+                return slot >= 4500 && slot < 6750;
+            });
+            if (variant() == 0) {
+                AIS_CHECK(slotSubmessages > 0 && slots.size() > 60);
+                // In doubled-slot units the unknown grid origin must lie
+                // within 7.5 units of each residual. A larger spread than
+                // 15 makes a common 37.5-slot grid impossible.
+                int64_t minimum = 2 * slots.front(), maximum = minimum;
+                for (size_t i = 1; i < slots.size(); ++i) {
+                    const auto residual = 2 * slots[i] - 75 * int64_t(i);
+                    minimum = std::min(minimum, residual);
+                    maximum = std::max(maximum, residual);
+                }
+                if (maximum - minimum > 15)
+                    throw cRuntimeError("Assigned position reports miss the 37.5-slot nominal grid: residual spread %lld exceeds 15 half-slots",
+                        (long long)(maximum - minimum));
+                // Random choice near either frame boundary may move one
+                // report between adjacent frames even on the correct grid.
+                AIS_CHECK(minuteCount >= 59 && minuteCount <= 61);
+            }
+            else {
+                AIS_CHECK(minuteCount == 2);
+                for (size_t i = 1; i < slots.size(); ++i)
+                    AIS_CHECK(std::abs(slots[i] - slots[i - 1] - 1125) <= 225);
+            }
+        }
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(command); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Nominal assignment observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int variant;
+}
+
+network NominalAssignmentNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        emitterMobility: StationaryMobility;
+        shore: ScriptedAisRadio {
+            mobilityModule = "^.^.^.emitterMobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        observer: Observer;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+ned-path = ../../fixture
+network = NominalAssignmentNetwork
+sim-time-limit = 190s
+seed-set = 0
+cmdenv-event-banners = false
+*.observer.variant = ${variant=0..2}
+*.ship.reporting.navigationStatus = ${variant} == 2 ? 1 : 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 500m
+**.mobility.initialZ = 0m
+*.emitterMobility.initFromDisplayString = false
+*.emitterMobility.subjectModule = ""
+*.emitterMobility.initialX = 0m
+*.emitterMobility.initialY = 0m
+*.emitterMobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

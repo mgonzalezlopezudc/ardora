@@ -1,0 +1,73 @@
+%description:
+Exchange complete hard-decision codewords with an external codec.
+
+%includes:
+#include <fstream>
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+if (!getenv("JANUS_INPUT") || !getenv("JANUS_OUTPUT"))
+    throw cRuntimeError("Run Codec.test through interop.py");
+std::ifstream input(getenv("JANUS_INPUT"));
+std::ofstream output(getenv("JANUS_OUTPUT"));
+std::string hex, prefix, tail;
+int count = 0;
+while (input >> hex >> prefix >> tail) {
+    std::vector<uint8_t> bytes;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        bytes.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+    auto bins = [](std::string value) {
+        for (auto& ch : value)
+            ch -= 'A';
+        return std::vector<uint8_t>(value.begin(), value.end());
+    };
+    auto received = correctJanusFrame(bins(prefix));
+    if (received != bytes || recoverJanusFrame(bins(prefix)) != bytes ||
+        correctJanusFrame(bins(tail)) == bytes)
+        throw cRuntimeError("Reference framing mismatch for %s", hex.c_str());
+    Packet packet("reference", makeShared<BytesChunk>(received));
+    if (bytes.size() > 8) {
+        std::string text(bytes.begin() + 8, bytes.end() - 2);
+        auto chat = makeJanusChat(text, 17, 255, false, SimTime(1.1));
+        if (!validateJanusChat(packet, SimTime(1.1)) || chat->peekDataAsBytes()->getBytes() != bytes)
+            throw cRuntimeError("Chat mismatch");
+        bytes = chat->peekDataAsBytes()->getBytes();
+        auto damaged = bytes;
+        damaged.back() ^= 1;
+        Packet bad("bad", makeShared<BytesChunk>(damaged));
+        if (validateJanusChat(bad, SimTime(1.1)))
+            throw cRuntimeError("Bad chat CRC accepted");
+    }
+    else {
+        auto header = decodeJanusHeader(packet);
+        if (!header || computeJanusCrc(*header) != header->getCrc())
+            throw cRuntimeError("Invalid baseline");
+        Packet encoded("encoded", header);
+        bytes = encoded.peekDataAsBytes()->getBytes();
+    }
+    auto tones = encodeJanusTones(bytes);
+    for (auto bin : tones)
+        output << char('A' + bin);
+    output << '\n';
+    for (size_t i : {size_t(0), size_t(32), tones.size() - 1}) {
+        auto wrong = bins(prefix);
+        wrong[i] ^= 1;
+        if (!recoverJanusFrame(wrong).empty() ||
+            (i == 0 ? !correctJanusFrame(wrong).empty() : correctJanusFrame(wrong) != bytes))
+            throw cRuntimeError("Unexpected substitution outcome");
+    }
+    auto wrong = bins(prefix);
+    wrong[37] = (wrong[37] + 2) % 26;
+    if (!correctJanusFrame(wrong).empty())
+        throw cRuntimeError("Off-pair hop accepted");
+    ++count;
+}
+if (!count || !output.flush())
+    throw cRuntimeError("Missing codec exchange");
+EV << "Codec exchange complete\n";
+
+%contains: stdout
+Codec exchange complete

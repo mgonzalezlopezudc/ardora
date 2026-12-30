@@ -1,0 +1,144 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+V3L-001,A3,34,Annex heading and contents start,informative,Reader,Navigating Annex 3,Introduces the technical specification for ASM channels in the maritime VHF band.,,recommends 3,context
+V3L-002,A3-1,36,Paragraph 1,informative,Reader,Identifying annex scope,Describes ASM-specific protocols and implementation by OSI layer and directs readers to the common provisions.,,A2,context
+V3L-003,A3-1,36,Paragraph 2,recommended,ASM station,Accessing the data link,Use synchronized TDMA.,,"A2-1.3.1, A3-4.2",protocol
+V3L-004,A3-1,36,"Paragraph 3, sentence 1",informative,ASM station,Identifying specified access methods,"Introduces random access (RATDMA), multiple incremental (MITDMA) and fixed access (FATDMA) methods.",,A3-4.5,protocol
+V3L-005,A3-1,36,"Paragraph 3, sentence 2",permitted,ASM station,Selecting an optional access method,May implement slot carrier-sense TDMA.,,,protocol
+V3L-006,A3-1,36,"Paragraph 3, sentence 3",recommended,ASM station,Implementing optional slot carrier-sense TDMA,Follow the referenced AIS carrier-sense behavior.,,ITU-R M.1371-5 Annex 7,protocol
+V3L-007,A3-2,36,Single paragraph,informative,Reader,Looking up common OSI layer characteristics,Refers the general OSI layer description to the common annex.,,A2,context
+V3L-008,A3-2.1,36,Single paragraph,mandatory,ASM physical layer,Producing the transmitter waveform,Convert the digital packet to a π/4-QPSK signal.,,"A3-3.3, A2 Table 7",radio
+V3L-009,A3-2.2,36,Single paragraph,definition,ASM link layer,Structuring the layer,"Divides link processing into link management, data link services and media access control.",,A3-2.2.1 to A3-2.2.3,protocol
+V3L-010,A3-2.2.1,36,First dash item,definition,ASM link management entity,Preparing a message for transmission,Assembles the ASM message bits.,,,protocol
+V3L-011,A3-2.2.1,36,Second dash item,definition,ASM link management entity,Preparing a transmission packet,Groups message bits into 8-bit bytes for packet assembly.,,,protocol
+V3L-012,A3-2.2.2,36,First dash item,definition,ASM data link service,Preparing a transmission packet,Computes the cyclic redundancy check (CRC) over the ASM message bits.,,A2-1.2.5,protocol
+V3L-013,A3-2.2.2,36,Second dash item,definition,ASM data link service,After calculating the CRC,Appends the CRC to the ASM message to finish the packet contents.,,A2-1.2.5,protocol
+V3L-014,A3-2.2.2,36,Third dash item,definition,ASM data link service,Preparing a transmission packet,Completes assembly of the full transmission packet.,,A3-4.4.3,protocol
+V3L-015,A3-2.2.3,36,Single paragraph,definition,ASM media access control,Granting transfer access to the VHF data link,Uses TDMA with a shared time reference.,,"A3-4.1, A3-4.2",protocol
+V3L-016,A3-2.3,36,"Single paragraph, priorities",definition,ASM network layer,Handling messages,Manages assignments of message priority.,,A3-5.2,protocol
+V3L-017,A3-2.3,36,"Single paragraph, channel allocation",definition,ASM network layer,Handling transmission packets,Distributes packets across channels.,,A3-5.1,protocol
+V3L-018,A3-2.3,36,"Single paragraph, congestion",definition,ASM network layer,Managing congestion on the data link,Handles congestion resolution.,,A3-5.3,protocol
+V3L-019,A3-2.4,36,"Single paragraph, packetization",definition,ASM transport layer,Passing data to the link,Converts data into correctly sized transmission packets.,,A3-6,protocol
+V3L-020,A3-2.4,36,"Single paragraph, sequencing",definition,ASM transport layer,Passing packets to the link,Sequences data packets.,,A3-6,protocol
+V3L-021,A3-3,37,Section heading,informative,Reader,Navigating ASM physical layer provisions,Groups physical layer specifications.,,A3-3.1 to A3-3.9,context
+V3L-022,A3-3.1,37,Section heading,informative,Reader,Looking up physical layer parameters,"Groups general parameters, transmit media and multichannel operation.",,A3-3.1.1 to A3-3.1.3,context
+V3L-023,A3-3.1.1,37,"Paragraph 1, physical layer role",definition,ASM physical layer,Transmitting from the originating station,Transfers the outgoing bit stream onto the data link.,,Tables 15–17,protocol
+V3L-024,A3-3.1.1,37,Paragraph 2,definition,ASM transceiver,Using low and high parameter settings,Defines each parameter's low and high settings independently of the other parameters.,,Table 15,equipment
+V3L-025,A3-3.1.1,37,"Table 15, channel spacing",mandatory,ASM transmitter,Selecting channel spacing,Use a 25 kHz channel spacing at both settings.,Apply the Radio Regulations channel coding and applicable footnotes.,"Radio Regulations Appendix 18, ITU-R M.1084 Annex 4",radio
+V3L-026,A3-3.1.1,37,"Table 15, ASM 1",mandatory,ASM transmitter,Tuning to ASM 1,Use 161.950 MHz at both settings.,,"A1-2.3 Figure 2, ITU-R M.1084 Annex 4",radio
+V3L-027,A3-3.1.1,37,"Table 15, ASM 2",mandatory,ASM transmitter,Tuning to ASM 2,Use 162.000 MHz at both settings.,,"A1-2.3 Figure 2, ITU-R M.1084 Annex 4",radio
+V3L-028,A3-3.1.1,37,"Table 15, average transmit output power",definition,ASM transmitter,Interpreting the nominal output settings,"Defines low output at 1 W and high output at 12.5 W, both as average power.",,A3-3.9,radio
+V3L-029,A3-3.1.1,37,Table 15 footnote (1),informative,ASM radio designer,Interpreting channel spacing or ASM channel designations,Points to the referenced channel guidance for spacing and the two ASM assignments.,,ITU-R M.1084 Annex 4,radio
+V3L-030,A3-3.1.2,37,"Single paragraph, sentence 1",definition,ASM transmitter,Sending data,Places transmissions in the VHF maritime mobile band.,,A1-2.3,radio
+V3L-031,A3-3.1.2,37,"Single paragraph, sentence 2",recommended,ASM transmitter,Choosing data channels,"Use ASM 1, ASM 2 or both.",,"Table 15, A3-3.1.3",radio
+V3L-032,A3-3.1.3,37,"Paragraph 1, receive capability",recommended,ASM station,Equipping for ASM channel operation,Support simultaneous reception on two channels.,,,equipment
+V3L-033,A3-3.1.3,37,"Paragraph 1, transmit capability",recommended,ASM station,Equipping for ASM channel operation,Support transmission on two independent channels.,,,equipment
+V3L-034,A3-3.1.3,37,"Paragraph 1, receive processes",recommended,ASM station,Receiving simultaneously on independent frequencies,Use a separate TDMA receive process for each channel.,,,protocol
+V3L-035,A3-3.1.3,37,"Paragraph 1, transmitter implementation",permitted,ASM station,Providing transmission on one or two independent frequencies,May use one TDMA transmitter.,,,equipment
+V3L-036,A3-3.1.3,37,Paragraph 2,recommended,ASM transmitter,Choosing channels across ASM transmissions,Alternate between the ASM channels.,Keep linked MITDMA transmissions on one channel.,"A3-3.1.3 paragraph 3, A3-5.1",protocol
+V3L-037,A3-3.1.3,37,Paragraph 3,recommended,ASM transmitter,Sending linked MITDMA transmissions,Keep the linked transmissions on the same channel.,,A3-5.1,protocol
+V3L-038,A3-3.2,37,"Single paragraph, sentence 1",recommended,ASM transceiver,Meeting its performance specification,"Meet the stated characteristics, including the minimum transmitter requirements and slotted mask.",,"Tables 16–17, Figure 15",radio
+V3L-039,A3-3.2,37,"Single paragraph, sentence 2",definition,ASM mask test operator,Measuring the modulation mask,Use 300 Hz resolution bandwidth.,,"Table 16, Figure 15",radio
+V3L-040,A3-3.2,38,"Table 16, carrier power error",mandatory,ASM transmitter,Measuring carrier power,Keep carrier power error within ±1.5 dB.,,A3-3.9,radio
+V3L-041,A3-3.2,38,"Table 16, normal carrier frequency error",mandatory,ASM transmitter,Operating under normal conditions,Keep carrier frequency error within 1.5 ppm.,,,radio
+V3L-042,A3-3.2,38,"Table 16, extreme carrier frequency error",mandatory,ASM transmitter,Operating under extreme conditions,Keep carrier frequency error within 3.0 ppm.,,,radio
+V3L-043,A3-3.2,38,"Table 16, mask at offsets below ±8 kHz",mandatory,ASM transmitter,Absolute carrier offset below 8 kHz,Meet the 0 dBc in-band portion of the slotted mask.,,"Figure 15, footnote 7",radio
+V3L-044,A3-3.2,38,"Table 16, mask between ±8 and ±16 kHz",mandatory,ASM transmitter,Absolute carrier offset strictly between 8 and 16 kHz,"Stay below the line from −25 dBc at 8 kHz to −60 dBc at 16 kHz, on either side of the carrier.",,"Figure 15, footnote 7",radio
+V3L-045,A3-3.2,38,"Table 16, mask between ±16 and ±25 kHz",mandatory,ASM transmitter,Absolute carrier offset strictly between 16 and 25 kHz,"Stay below the line from −60 dBc at 16 kHz to −70 dBc at 25 kHz, on either side of the carrier.",,"Figure 15, footnote 7",radio
+V3L-046,A3-3.2,38,"Table 16, mask between ±25 and ±62.5 kHz",mandatory,ASM transmitter,Absolute carrier offset strictly between 25 and 62.5 kHz,Meet the −70 dBc out-of-band portion of the slotted mask.,,"Figure 15, footnote 7",radio
+V3L-047,A3-3.2,38,"Table 16, spurious emissions lower band",mandatory,ASM transmitter,Measuring from 9 kHz to 1 GHz,Meet the −36 dBm spurious-emission limit.,,Table 16,radio
+V3L-048,A3-3.2,38,"Table 16, spurious emissions upper band",mandatory,ASM transmitter,Measuring from 1 GHz to 4 GHz,Meet the −30 dBm spurious-emission limit.,,Table 16,radio
+V3L-049,A3-3.2,38,"Figure 15, plotted mask",informative,ASM mask test operator,Interpreting the spectral envelope,"Plots the symmetric envelope around the carrier, with a central flat region, a step at ±8 kHz, sloping limits to ±25 kHz and a flat outer region.",,Table 16,radio
+V3L-050,A3-3.2,38,"Table 16 and Figure 15, mask boundaries",unresolved,ASM mask test operator,"Measuring exactly at 8, 16, 25 or 62.5 kHz absolute offset","The table uses strict comparisons at all offsets, while the figure traces the breakpoints and a vertical transition at 8 kHz.",No unique boundary rule is made explicit by the table.,,radio
+V3L-051,A3-3.2,38,Numbered footnote 7,definition,ASM mask test operator,Referencing measurements in dBc,"Use the nominal average transmit power as 0 dBc, 12.5 W in high-power mode or 1 W in low-power mode.",,"Table 15, A3-3.9",radio
+V3L-052,A3-3.2,39,"Table 17, sensitivity",mandatory,ASM receiver,Testing without FEC at −107 dBm input,Meet the 20% packet error rate (PER) criterion.,,,radio
+V3L-053,A3-3.2,39,"Table 17, high input level −77 dBm",mandatory,ASM receiver,Testing without FEC at −77 dBm input,Meet the 1% PER criterion.,,,radio
+V3L-054,A3-3.2,39,"Table 17, high input level −7 dBm",mandatory,ASM receiver,Testing without FEC at −7 dBm input,Meet the 1% PER criterion.,,,radio
+V3L-055,A3-3.2,39,"Table 17, adjacent channel selectivity",mandatory,ASM receiver,Testing adjacent channel selectivity without FEC,Meet the 20% PER criterion at 70 dB.,,,radio
+V3L-056,A3-3.2,39,"Table 17, spurious response rejection",mandatory,ASM receiver,Testing spurious response rejection without FEC,Meet the 20% PER criterion at 70 dB.,,,radio
+V3L-057,A3-3.2,39,"Table 17, intermodulation response rejection",mandatory,ASM receiver,Testing intermodulation response rejection without FEC,Meet the 20% PER criterion at 71 dB.,,,radio
+V3L-058,A3-3.2,39,"Table 17, spurious emissions lower band",mandatory,ASM receiver,Measuring from 9 kHz to 1 GHz,Meet the −57 dBm spurious-emission limit.,,,radio
+V3L-059,A3-3.2,39,"Table 17, spurious emissions upper band",mandatory,ASM receiver,Measuring from 1 GHz to 4 GHz,Meet the −47 dBm spurious-emission limit.,,,radio
+V3L-060,A3-3.2,39,"Table 17, blocking",mandatory,ASM receiver,Testing blocking without FEC,Meet the 20% PER criterion at 86 dB.,,,radio
+V3L-061,A3-3.3,39,Paragraph 1,definition,ASM physical layer,Selecting the base modulation,Use the modulation identified by the Link ID.,,A2 Table 7,radio
+V3L-062,A3-3.3,39,Paragraph 2,definition,ASM physical layer,Mapping bits to modulation symbols,Uses the common bit mapping.,,A2,radio
+V3L-063,A3-3.4,39,Single paragraph,recommended,ASM transmitter,Using π/4-QPSK,Transmit at 19.2 kbit/s within ±10 ppm.,,,radio
+V3L-064,A3-3.5,39,Single paragraph,definition,ASM physical layer,Applying the generic frame structure,Uses the common frame definition.,,A2,protocol
+V3L-065,A3-3.6,39,Single paragraph,definition,ASM signal processing,Interpreting signal information,Selects the modulation and coding associated with the Link ID.,,A2 Table 7,radio
+V3L-066,A3-3.7,39,"Single paragraph, FEC",mandatory,ASM physical layer,Using forward error correction (FEC),Apply the common FEC procedures.,,A2-1.2.4,protocol
+V3L-067,A3-3.7,39,"Single paragraph, interleaving",definition,ASM physical layer,Using a signalled FEC scheme,Uses the interleaver defined by the indicated scheme.,,"A2-1.2.4, A3-3.6",protocol
+V3L-068,A3-3.7,39,"Single paragraph, scrambling with FEC",definition,ASM physical layer,Using a signalled FEC scheme,Uses the bit scrambling specified by the indicated scheme.,,"A2, A3-3.6",protocol
+V3L-069,A3-3.7,39,"Single paragraph, scrambling without FEC",mandatory,ASM physical layer,Sending with no FEC,Implement the common bit scrambler.,,A2,protocol
+V3L-070,A3-3.8,39,"Paragraph 1, switching time",recommended,ASM transceiver,Switching between transmit and receive,Complete the transition within the applicable transmit ramp interval.,,A2-1.2.3.1,radio
+V3L-071,A3-3.8,39,"Paragraph 1, adjacent-slot reception",recommended,ASM transceiver,Receiving immediately before or after its own transmission,Support message reception in the directly adjacent slot on either side.,,,radio
+V3L-072,A3-3.8,39,Paragraph 2,recommended,ASM transceiver,Switching channels,Prevent transmission during the channel switch.,,,radio
+V3L-073,A3-3.9,39,Opening paragraph,definition,ASM link management entity,Selecting transmitter power,Determines the power level.,,,protocol
+V3L-074,A3-3.9,40,"Continuation, paragraph 1, available settings",recommended,ASM transmitter,Supporting applications that require a power choice,Provide low and high nominal power settings.,,Table 15,equipment
+V3L-075,A3-3.9,40,"Continuation, paragraph 1, default",recommended,ASM transmitter,Selecting its default operating power,Use the high nominal setting.,,Table 15,radio
+V3L-076,A3-3.9,40,"Continuation, paragraph 2, nominal levels",recommended,ASM transmitter,Selecting low or high power,Use 1 W average as low power and 12.5 W average as high power.,,Table 15,radio
+V3L-077,A3-3.9,40,"Continuation, paragraph 2, tolerance",recommended,ASM transmitter,Operating at either nominal level,Keep average power within ±1.5 dB of nominal.,,Table 16,radio
+V3L-078,A3-4,40,"Single paragraph, function",definition,ASM link layer,Preparing data for transfer,Packages data for error detection and correction.,,,protocol
+V3L-079,A3-4,40,"Single paragraph, sublayers",definition,ASM link layer,Organizing link functions,Separates the link layer into three sublayers.,,"A3-4.1, A3-4.4, A3-4.5",protocol
+V3L-080,A3-4.1,40,Single paragraph,definition,ASM medium access control,Granting access to the VHF data link,Uses TDMA with a common time reference.,,A3-4.2,protocol
+V3L-081,A3-4.2,40,Single paragraph,definition,ASM station,Synchronizing TDMA,Uses the common synchronization algorithm.,,A2-1.3.1,protocol
+V3L-082,A3-4.3,40,"Single paragraph, slot and frame definitions",definition,ASM station,Dividing time on the data link,Uses the common slot and frame definitions.,,A2,protocol
+V3L-083,A3-4.3,40,"Single paragraph, default access",definition,ASM station,Obtaining normal data-link access,Grants access at the beginning of a slot by default.,,A3-4.3.5,protocol
+V3L-084,A3-4.3,40,"Single paragraph, UTC minute",definition,ASM station,Synchronizing frames to UTC,Aligns frame boundaries with UTC minute boundaries.,,A2-1.3.2,protocol
+V3L-085,A3-4.3,40,"Single paragraph, AIS fallback",permitted,ASM station,UTC is unavailable,May obtain frame synchronization from AIS.,,A2-1.3.3,protocol
+V3L-086,A3-4.3.1,40,Single paragraph,definition,ASM station,Synchronizing both slot phase and frame numbering,Uses synchronization information from UTC or AIS.,,A2-1.3.1 to A2-1.3.3,protocol
+V3L-087,A3-4.3.2,40,Single paragraph,definition,ASM station,Synchronizing slot phase,Align slot boundaries stably enough to avoid overlap and message corruption at the boundaries.,,,protocol
+V3L-088,A3-4.3.3,40,Single paragraph,definition,ASM station,Synchronizing the frame,Determines the current slot number within that frame.,,,protocol
+V3L-089,A3-4.3.4,40,"Single paragraph, slot indices",definition,ASM station,Identifying the slot,Numbers slots 0 through 2249.,,,protocol
+V3L-090,A3-4.3.4,40,"Single paragraph, first slot",recommended,ASM station,Marking the beginning of a frame,Start with slot 0.,,,protocol
+V3L-091,A3-4.3.5,40,Paragraph 1,recommended,ASM transmitter,Beginning its allocated transmission,Turn on RF power at the slot start.,,A2-1.2.2,radio
+V3L-092,A3-4.3.5,40,"Paragraph 2, power off",recommended,ASM transmitter,After the final packet bit leaves the transmitter,Turn off the transmitter.,,A2-1.2.2,radio
+V3L-093,A3-4.3.5,40,"Paragraph 2, slot bounds",recommended,ASM transmitter,Finishing its transmission,Turn off within the slots allocated to its own transmission.,,A2-1.2.2,radio
+V3L-094,A3-4.3.5,40,"Paragraph 2, last sentence",definition,ASM station,Accessing the slot,Applies the common slot access procedure.,,A2-1.2.2,protocol
+V3L-095,A3-4.3.6,40,Opening paragraph,definition,ASM or VDE station,Classifying a slot,"Assigns a slot state: Unavailable, Allocated or Free.",,,protocol
+V3L-096,A3-4.3.6,41,Unavailable item (1),recommended,ASM or VDE station,Own station internally allocates the slot for transmission on any channel,Mark the corresponding slot unavailable on every VDE and ASM channel.,,,protocol
+V3L-097,A3-4.3.6,41,Unavailable item (2.1),recommended,ASM or VDE station colocated with AIS,An AIS station externally allocates the same AIS slot using SOTDMA with timeout 0,Mark the corresponding slot unavailable on every VDE and ASM channel.,,A3-4.3.6 footnote (*),protocol
+V3L-098,A3-4.3.6,41,Unavailable item (2.2),recommended,ASM or VDE station colocated with AIS,The same AIS slot is externally allocated by FATDMA to an AIS station within 120 NM,Mark the corresponding slot unavailable on every VDE and ASM channel.,,A3-4.3.6 footnote (*),protocol
+V3L-099,A3-4.3.6,41,Unavailable item (3),recommended,ASM or VDE station,Any channel allocates the slot for a message addressed to own station,Mark the corresponding slot unavailable on every VDE and ASM channel.,,,protocol
+V3L-100,A3-4.3.6,41,Unavailable item (4),recommended,ASM or VDE station,The slot is allocated to own station for VDE reception,Mark the corresponding slot unavailable on every VDE and ASM channel.,,,protocol
+V3L-101,A3-4.3.6,41,Unavailable item (5),recommended,ASM or VDE station,The slot is reserved for terrestrial or satellite VDE bulletin board reception,Mark the corresponding slot unavailable on every VDE and ASM channel.,,"A4, A5",protocol
+V3L-102,A3-4.3.6,41,Unavailable footnote (*),definition,ASM or VDE station,Evaluating external allocation of the same slot on an AIS channel,Limits the preceding AIS unavailability conditions to stations colocated with AIS.,,Unavailable item (2),protocol
+V3L-103,A3-4.3.6,41,Allocated paragraph,definition,ASM or VDE station,An available slot on the channel is externally allocated by an ASM or VDE station,Classify the slot as Allocated on that channel.,Check Unavailable first.,,protocol
+V3L-104,A3-4.3.6,41,Free paragraph,definition,ASM or VDE station,The slot is neither Unavailable nor Allocated on the channel,Classify the slot as Free on that channel.,,,protocol
+V3L-105,A3-4.3.6,41,Note after Free paragraph,definition,ASM or VDE station,Interpreting AIS allocation state,Treat AIS slots as allocated when they satisfy the referenced AIS criteria for available slots.,The cited edition is unspecified. The unusual pairing of labels is explicit in the note.,"ITU-R M.1371, Intentional slot reuse by the own station",protocol
+V3L-106,A3-4.4,41,"Single paragraph, activation and release",definition,ASM data link service,Providing link lifecycle functions,Provides link activation and release.,,A3-4.4.1,protocol
+V3L-107,A3-4.4,41,"Single paragraph, data transfer",definition,ASM data link service,Supporting transfer,Provides data transfer.,,"A3-4.4.2, A3-4.4.3",protocol
+V3L-108,A3-4.4,41,"Single paragraph, error handling",definition,ASM data link service,Protecting packet integrity,"Provides error detection, correction and control.",,"A3-4.4.4, A3-4.4.5",protocol
+V3L-109,A3-4.4.1,41,"Single paragraph, sentence 1",definition,ASM data link service,Following medium access control decisions,"Listens to, activates or releases the data link.",,A3-4.1,protocol
+V3L-110,A3-4.4.1,41,"Single paragraph, sentence 2",recommended,ASM station,The slot is Free or externally Allocated,Enter receive mode and listen for other data-link users.,,A3-4.3.6,protocol
+V3L-111,A3-4.4.2,41,Single paragraph,recommended,ASM data link service,Transferring data,Use the bit-oriented protocol specified by this recommendation.,,A3-4.4.3,protocol
+V3L-112,A3-4.4.3,41,Paragraph 1,definition,ASM data link service,Packaging data for transfer,Uses the common transmission packet structure.,,A2 Figures 4 and 5,protocol
+V3L-113,A3-4.4.3,41,"Paragraph 2, transmission order",recommended,ASM transmitter,Sending the generic packet,Transmit in the figures' left-to-right order.,,A2 Figures 4 and 5,protocol
+V3L-114,A3-4.4.3,41,"Paragraph 2, training sequence",definition,VDES receiver,Receiving the packet,Uses the training sequence for receiver synchronization.,,Table 18,radio
+V3L-115,A3-4.4.3.1,41,Paragraph 1,definition,ASM data link service,Constructing the packet,Uses the packet symbol structure in Table 18.,,Table 18,protocol
+V3L-116,A3-4.4.3.1,41,Paragraph 2,definition,ASM station,Identifying the ASM channel configuration,Uses the Link ID configuration table.,,Table 21,protocol
+V3L-117,A3-4.4.3.1,42,"Table 18, ramp-up row",definition,ASM transmitter,Starting a π/4-QPSK packet,Allocates 4 symbols to ramp-up.,,A3-4.4.3.2,radio
+V3L-118,A3-4.4.3.1,42,"Table 18, training sequence row",definition,ASM receiver,Synchronizing to a π/4-QPSK packet,Uses a 27-symbol training sequence.,,,radio
+V3L-119,A3-4.4.3.1,42,"Table 18, Link ID row, length",definition,ASM data link service,Constructing a π/4-QPSK packet,Allocates 16 symbols to the Link ID.,,Table 21,protocol
+V3L-120,A3-4.4.3.1,42,"Table 18, Link ID row, code",definition,ASM receiver,Decoding the Link ID,"Uses a (32,6) biorthogonal code.",,"A2, Table 21",protocol
+V3L-121,A3-4.4.3.1,42,"Table 18, Link ID row, configuration",definition,ASM receiver,Identifying the packet configuration,Reads the ASM channel configuration and occupied slot count from the Link ID.,,Table 21,protocol
+V3L-122,A3-4.4.3.1,42,"Table 18, data row, one slot",definition,ASM data link service,Constructing a one-slot terrestrial packet,Allocates 176 symbols to data.,The Link ID coding rate sets the symbol and information-bit counts.,Table 21,protocol
+V3L-123,A3-4.4.3.1,42,"Table 18, data row, two slots",definition,ASM data link service,Constructing a two-slot terrestrial packet,Allocates 432 symbols to data.,The Link ID coding rate sets the symbol and information-bit counts.,Table 21,protocol
+V3L-124,A3-4.4.3.1,42,"Table 18, data row, three slots",definition,ASM data link service,Constructing a three-slot terrestrial packet,Allocates 688 symbols to data.,The Link ID coding rate sets the symbol and information-bit counts.,Table 21,protocol
+V3L-125,A3-4.4.3.1,42,"Table 18, data row, SAT",definition,ASM data link service,Constructing the satellite form,Accounts for 618.5 symbols in the data field.,Combine fractional field contributions before interpreting the on-air symbol total.,Table 18 note,protocol
+V3L-126,A3-4.4.3.1,42,"Table 18, CRC row, length",definition,ASM data link service,Adding the CRC field,Allocates 16 symbols to the CRC.,,A2-1.2.5,protocol
+V3L-127,A3-4.4.3.1,42,"Table 18, CRC row, protected portion",definition,ASM data link service,Computing the CRC,Covers the data field alone.,,A2-1.2.5,protocol
+V3L-128,A3-4.4.3.1,42,"Table 18, FEC termination bits row, TER",definition,ASM data link service,Constructing the terrestrial form,Allocates 5 symbols to FEC termination.,,,protocol
+V3L-129,A3-4.4.3.1,42,"Table 18, FEC termination bits row, SAT",definition,ASM data link service,Constructing the satellite form,Accounts for 5.5 symbols in FEC termination.,Combine fractional field contributions before interpreting the on-air symbol total.,Table 18 note,protocol
+V3L-130,A3-4.4.3.1,42,"Table 18, FEC termination bits row, unused field",mandatory,ASM data link service,The FEC termination bits are unused,Set the termination bits to zero.,,,protocol
+V3L-131,A3-4.4.3.1,42,"Table 18, ramp-down row",definition,ASM transmitter,Ending a π/4-QPSK packet,Allocates 4 symbols to ramp-down.,The table associates this interval with propagation delay and jitter.,,radio
+V3L-132,A3-4.4.3.1,42,"Table 18, guard time row, TER",definition,ASM transmitter,Constructing the terrestrial form,Uses an 8-symbol guard interval for propagation delay and jitter.,,,radio
+V3L-133,A3-4.4.3.1,42,"Table 18, guard time row, SAT",definition,ASM transmitter,Constructing the satellite form,Uses a 77-symbol guard interval for propagation delay and jitter.,,,radio
+V3L-134,A3-4.4.3.1,42,"Table 18, total row, one slot",definition,ASM physical layer,Constructing a one-slot packet,The packet structure totals 256 symbols.,,,radio
+V3L-135,A3-4.4.3.1,42,"Table 18, total row, two slots",definition,ASM physical layer,Constructing a two-slot packet,The packet structure totals 512 symbols.,,,radio
+V3L-136,A3-4.4.3.1,42,"Table 18, total row, three slots",definition,ASM physical layer,Constructing a three-slot packet,The packet structure totals 768 symbols.,,,radio
+V3L-137,A3-4.4.3.1,42,Note below Table 18,definition,ASM physical layer,"Adding data, CRC and FEC termination contributions",These fields together occupy a whole number of symbols.,,,radio
+V3L-138,A3-4.4.3.2,42,"Single paragraph, ramp-up modulation",permitted,ASM transmitter,During the ramp-up period,May apply modulation.,,,radio
+V3L-139,A3-4.4.3.2,42,"Single paragraph, training sequence exclusion",mandatory,ASM transmitter,Applying modulation during ramp-up,Exclude ramp-up modulation from the training sequence.,,Table 18,radio
+V3L-140,A3-4.4.3.3,42,"Paragraph 1, contiguous slot permission",permitted,ASM station,Sending a continuous long packet,May occupy at most three consecutive slots as determined by Link ID.,,Table 21,protocol
+V3L-141,A3-4.4.3.3,42,"Paragraph 1, overhead",definition,ASM station,Sending a continuous long packet,"Needs ramp-up, training, CRC and guard time only once for the single packet.",,Table 18,protocol
+V3L-142,A3-4.4.4,42,Single paragraph,definition,ASM data link service,Detecting packet errors,Applies the common CRC polynomial.,,A2-1.2.5,protocol
+V3L-143,A3-4.4.5,42,Single paragraph,recommended,ASM data link service,Applying forward error correction,Follow the common FEC procedure and select the scheme associated with the Link ID.,,"A2-1.2.4, Table 21",protocol

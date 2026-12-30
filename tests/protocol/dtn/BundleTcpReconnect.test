@@ -327,12 +327,16 @@ scalar ReconnectFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)
 scalar ReconnectFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
 %contains-regex: case-1.sca
 scalar ReconnectFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
+%contains-regex: case-1.sca
+scalar ReconnectFixture\.sensor\.app\[0\]\.agent administrativeBundlesDelivered 0(?=\s|$)
 %contains-regex: case-2.sca
 scalar ReconnectFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
 %contains-regex: case-2.sca
 scalar ReconnectFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
 %contains-regex: case-2.sca
 scalar ReconnectFixture\.sensor\.app\[0\]\.agent forwardingReportsGenerated 1(?=\s|$)
+%contains-regex: case-2.sca
+scalar ReconnectFixture\.sensor\.app\[0\]\.agent administrativeBundlesDelivered 1(?=\s|$)
 %contains-regex: case-3.sca
 scalar ReconnectFixture\.probe activeOpens 1(?=\s|$)
 %contains-regex: case-3.sca

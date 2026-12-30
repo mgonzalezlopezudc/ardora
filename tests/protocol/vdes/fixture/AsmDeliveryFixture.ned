@@ -24,6 +24,7 @@ simple AsmDeliveryProbe
     parameters:
         string scenario;
         int variant = default(0);
+        bool lowPower = default(false);
         int expectedRetrySlot = default(-1);
         @class(::inet::vdes::test::AsmDeliveryProbe);
     gates:

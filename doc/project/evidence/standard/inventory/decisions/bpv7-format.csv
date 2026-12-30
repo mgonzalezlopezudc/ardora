@@ -1,0 +1,119 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+BP4-001,4,12,heading,informative,Bundle protocol agent,Bundle encoding,Groups structural and block requirements.,,,context
+BP4-002,4.1,12,structure,mandatory,Bundle protocol agent,Encoding bundles,Use CBOR.,,RFC 8949,protocol
+BP4-003,4.1,12,structure,mandatory,Bundle protocol agent,All encoded block fields,Apply core deterministic encoding rules.,Indefinite lengths are allowed unless further restricted.,RFC 8949,protocol
+BP4-004,4.1,12,structure,mandatory,Bundle protocol agent,Bundle envelope,Use an indefinite CBOR array of at least two blocks.,,,protocol
+BP4-005,4.1,12,structure,mandatory,Bundle protocol agent,Primary block,Place exactly one at the beginning.,,,protocol
+BP4-006,4.1,12,structure,mandatory,Bundle protocol agent,Remaining blocks,Encode each as a canonical block.,,4.3.2,protocol
+BP4-007,4.1,12,structure,mandatory,Bundle protocol agent,Payload,Place exactly one payload block last.,,,protocol
+BP4-008,4.1,12,structure,mandatory,Bundle protocol agent,Following payload,Terminate the array with break.,,,protocol
+BP4-009,4.1,12,structure,definition,Bundle protocol agent,Numbering,Give each block a unique number independent of order.,,,protocol
+BP4-010,4.1,12,structure,definition,Bundle protocol agent,Primary block,Assign zero implicitly.,,,protocol
+BP4-011,4.1,12,structure,definition,Bundle protocol agent,Non-primary blocks,Include an explicit number.,,,protocol
+BP4-012,4.1,12,structure,definition,Bundle protocol agent,Payload,Assign number one.,,,protocol
+BP4-013,4.1,12,structure,permitted,Bundle protocol agent,Nonconformant bytes,Discard input.,,,protocol
+BP4-014,4.1,12,structure,permitted,Bundle protocol agent,Nonconformant bytes,Alternatively normalize to conformant structure before processing.,Transformation unspecified.,,protocol
+BP4-015,4.2,13,heading,informative,Bundle protocol agent,Building blocks,Groups common data representations.,,,context
+BP4-016,4.2.1,13,type,mandatory,Bundle protocol agent,CRC type,Represent as unsigned CBOR integer.,,,protocol
+BP4-017,4.2.1,13,type,definition,Bundle protocol agent,Allowed codes,"Limit to 0 for absent, 1 for X-25 CRC-16 or 2 for Castagnoli CRC32C.",,"ITU-T X.25, RFC 4960",protocol
+BP4-018,4.2.2,13,representation,mandatory,Bundle protocol agent,CRC presence,Omit exactly when type is zero.,,,protocol
+BP4-019,4.2.2,13,representation,mandatory,Bundle protocol agent,Type 1,Encode two bytes in a CBOR byte string.,,,protocol
+BP4-020,4.2.2,13,representation,mandatory,Bundle protocol agent,Type 2,Encode four bytes in a CBOR byte string.,,,protocol
+BP4-021,4.2.2,13,representation,mandatory,Bundle protocol agent,CRC present,Use unsigned network byte order.,,,protocol
+BP4-022,4.2.3,13,bundle flags,mandatory,Bundle protocol agent,Administrative record,Clear all status report requests.,,,protocol
+BP4-023,4.2.3,14,bundle flags,mandatory,Bundle protocol agent,Anonymous source,Set fragmentation prohibition.,,,protocol
+BP4-024,4.2.3,14,bundle flags,mandatory,Bundle protocol agent,Anonymous source,Clear all status report requests.,,,protocol
+BP4-025,4.2.3,14,bundle flags,mandatory,Bundle protocol agent,Unknown bundle flags,Ignore.,,,protocol
+BP4-026,4.2.3,14,bundle flags,mandatory,Bundle protocol agent,Encoding bundle flags,Use unsigned CBOR bit field numbered from least significant bit.,,,protocol
+BP4-027,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 0,Mark fragment.,,,protocol
+BP4-028,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 1,Mark administrative record.,,,protocol
+BP4-029,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 2,Prohibit fragmentation.,,,protocol
+BP4-030,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 5,Request application acknowledgement.,,,protocol
+BP4-031,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 6,Request status times.,,,protocol
+BP4-032,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 14,Request reception report.,,,protocol
+BP4-033,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 16,Request forwarding report.,,,protocol
+BP4-034,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 17,Request delivery report.,,,protocol
+BP4-035,4.2.3,14,bundle flags,definition,Bundle protocol agent,Bit 18,Request deletion report.,,,protocol
+BP4-036,4.2.3,14,bundle flags,definition,Bundle protocol agent,"Bits 3–4, 7–13 and 15",Reserved.,,,protocol
+BP4-037,4.2.3,15,bundle flags,definition,Bundle protocol agent,Bits 19–20,Reserved.,,,protocol
+BP4-038,4.2.3,15,bundle flags,definition,Bundle protocol agent,Bits 21–63,Unassigned.,,,protocol
+BP4-039,4.2.4,15,block flags,mandatory,Bundle protocol agent,Unknown block flags,Ignore.,,,protocol
+BP4-040,4.2.4,15,block flags,mandatory,Bundle protocol agent,Encoding canonical block flags,Use unsigned CBOR bit field numbered from least significant bit.,,,protocol
+BP4-041,4.2.4,15,block flags,definition,Bundle protocol agent,Bit 0,Replicate across all fragments.,,,protocol
+BP4-042,4.2.4,15,block flags,definition,Bundle protocol agent,Bit 1,Request report if unprocessable.,,,protocol
+BP4-043,4.2.4,15,block flags,definition,Bundle protocol agent,Bit 2,Delete bundle if unprocessable.,,,protocol
+BP4-044,4.2.4,15,block flags,definition,Bundle protocol agent,Bit 4,Discard block if unprocessable.,,,protocol
+BP4-045,4.2.4,15,block flags,definition,Bundle protocol agent,"Bits 3, 5 and 6",Reserved.,,,protocol
+BP4-046,4.2.4,15,block flags,definition,Bundle protocol agent,Bits 7–63,Unassigned.,,,protocol
+BP4-047,4.2.4,15,block flags,mandatory,Bundle protocol agent,Administrative record,Clear bit 1 in every canonical block.,,,protocol
+BP4-048,4.2.4,15,block flags,mandatory,Bundle protocol agent,Null source,Clear bit 1 in every canonical block.,,,protocol
+BP4-049,4.2.5,15,heading,informative,Bundle protocol agent,Identifiers,Groups node and endpoint identification.,,,context
+BP4-050,4.2.5.1,15,syntax,definition,Bundle protocol agent,Endpoint identifier,Use URI with scheme and scheme-specific part.,,RFC 3986,protocol
+BP4-051,4.2.5.1,16,registry,definition,Bundle protocol agent,New scheme,Register the scheme and its assigned numeric identifier.,,"9.6, RFC 7595",protocol
+BP4-052,4.2.5.1,16,registry,mandatory,Bundle protocol agent,Each registry entry,"Reference a specification defining parsing, interpretation and CBOR encoding.",,,protocol
+BP4-053,4.2.5.1,16,registry,mandatory,Bundle protocol agent,Endpoint identifier,Encode two-element CBOR array.,,,protocol
+BP4-054,4.2.5.1,16,registry,mandatory,Bundle protocol agent,First item,Use registered unsigned scheme code.,,,protocol
+BP4-055,4.2.5.1,16,registry,mandatory,Bundle protocol agent,Second item,Apply scheme-specific CBOR representation.,,,protocol
+BP4-056,4.2.5.1.1,16,syntax,definition,Bundle protocol agent,Parsing dtn addresses,Use ABNF.,,RFC 5234,protocol
+BP4-057,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,Hierarchical address,"After dtn:// use registered name, slash and zero or more visible characters.",,"RFC 3986, RFC 5234",protocol
+BP4-058,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,dtn:none,Identify the empty endpoint.,,,protocol
+BP4-059,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,Demultiplexer starts with tilde,Identify a non-singleton endpoint.,,,protocol
+BP4-060,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,Nonempty demultiplexer starts with another character,Identify a singleton.,,,protocol
+BP4-061,4.2.5.1.1,17,dtn,permitted,Bundle protocol agent,Empty demultiplexer,Use as administrative endpoint and node ID.,,,protocol
+BP4-062,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,Nonempty demultiplexer,Exclude administrative endpoint use.,,,protocol
+BP4-063,4.2.5.1.1,17,dtn,mandatory,Bundle protocol agent,Null endpoint on wire,Represent scheme-specific part by unsigned zero.,,,protocol
+BP4-064,4.2.5.1.1,17,dtn,mandatory,Bundle protocol agent,Other dtn endpoint on wire,Represent scheme-specific part by CBOR text.,,,protocol
+BP4-065,4.2.5.1.1,17,dtn,definition,Bundle protocol agent,Other uses,Use US-ASCII.,,,protocol
+BP4-066,4.2.5.1.1,18,security,informative,Bundle protocol agent,Using a dtn address,Verify authenticity and validity before use.,Lowercase guidance.,,context
+BP4-067,4.2.5.1.2,18,ipn syntax,definition,Bundle protocol agent,Parsing ipn addresses,After ipn: use nonempty decimal node and service numbers separated by a period.,Baseline grammar only.,RFC 5234,protocol
+BP4-068,4.2.5.1.2,18,ipn syntax,definition,Bundle protocol agent,ipn endpoint,Treat as singleton.,,,protocol
+BP4-069,4.2.5.1.2,19,ipn encoding,permitted,Bundle protocol agent,Service zero,Use as administrative endpoint and node ID.,,,protocol
+BP4-070,4.2.5.1.2,19,ipn encoding,definition,Bundle protocol agent,Nonzero service,Exclude administrative endpoint use.,,,protocol
+BP4-071,4.2.5.1.2,19,ipn encoding,mandatory,Bundle protocol agent,Scheme-specific part on wire,Encode two-element CBOR array.,Baseline before the RFC 9758 update.,RFC 9758 section 6.1,protocol
+BP4-072,4.2.5.1.2,19,ipn encoding,mandatory,Bundle protocol agent,First item,Use unsigned node number.,,,protocol
+BP4-073,4.2.5.1.2,19,ipn encoding,mandatory,Bundle protocol agent,Second item,Use unsigned service number.,,,protocol
+BP4-074,4.2.5.1.2,19,ipn encoding,definition,Bundle protocol agent,Other uses,Use US-ASCII.,,,protocol
+BP4-075,4.2.5.1.2,19,ipn encoding,informative,Bundle protocol agent,Using an ipn address,Verify authenticity and validity before use.,Lowercase guidance.,,context
+BP4-076,4.2.5.2,20,node identification,definition,Bundle protocol agent,Node membership,Maintain permanent registration at the singleton administrative endpoint.,,,protocol
+BP4-077,4.2.5.2,20,node identification,mandatory,Bundle protocol agent,Administrative endpoint identifier,Identify its node uniquely.,,,protocol
+BP4-078,4.2.5.2,20,node identification,permitted,Bundle protocol agent,Singleton endpoint,Use its identifier as a node ID for its sole member.,,,protocol
+BP4-079,4.2.6,20,time,definition,Bundle protocol agent,Time scale,Count milliseconds since 2000-01-01 UTC midnight ignoring leap seconds.,,,protocol
+BP4-080,4.2.6,20,time,mandatory,Bundle protocol agent,Wire representation,Use unsigned CBOR integer.,Values can exceed 32 bits.,,protocol
+BP4-081,4.2.6,20,time,definition,Bundle protocol agent,Time zero,Indicate unknown time.,,,protocol
+BP4-082,4.2.7,20,timestamp,mandatory,Bundle protocol agent,Timestamp,Use two-item CBOR array.,,,protocol
+BP4-083,4.2.7,20,timestamp,mandatory,Bundle protocol agent,First item,Encode transmission request reception time as unsigned DTN time.,,,protocol
+BP4-084,4.2.7,20,timestamp,mandatory,Bundle protocol agent,Second item,Use the source's monotonically increasing counter at request reception as unsigned integer.,,,protocol
+BP4-085,4.2.7,20,timestamp,permitted,Bundle protocol agent,Time advances by a millisecond,Reset counter to zero.,,,protocol
+BP4-086,4.2.7,20,timestamp,recommended,Bundle protocol agent,Clock inaccurate,Set creation time to zero.,Lowercase recommendation.,,protocol
+BP4-087,4.2.7,20,timestamp,recommended,Bundle protocol agent,Clock inaccurate,Never reset sequence counter.,Lowercase recommendation.,,protocol
+BP4-088,4.2.8,20,data,mandatory,Bundle protocol agent,Non-primary block,Use CBOR encoding defined for that type.,,,protocol
+BP4-089,4.3,21,introduction,informative,Bundle protocol agent,Supplementary specifications,Check for additional block obligations.,,RFC 9172,context
+BP4-090,4.3.1,21,primary,mandatory,Bundle protocol agent,Primary block,Use CBOR array of eight fields plus two for fragments and one if CRC present.,,,protocol
+BP4-091,4.3.1,21,primary,mandatory,Bundle protocol agent,Created block,Keep all encoded field values immutable.,,,protocol
+BP4-092,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 1,Encode protocol version 7 as unsigned integer.,,,protocol
+BP4-093,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 2,Encode bundle flags.,,4.2.3,protocol
+BP4-094,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 3 without primary-targeting integrity block,Use nonzero CRC type.,,,protocol
+BP4-095,4.3.1,21,primary,permitted,Bundle protocol agent,Field 3 with primary-targeting integrity block,Use zero CRC type.,,RFC 9172,protocol
+BP4-096,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 4,Encode destination endpoint.,,,protocol
+BP4-097,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 5,Identify source or use null endpoint for anonymity.,,,protocol
+BP4-098,4.3.1,21,primary,mandatory,Bundle protocol agent,Field 6,Identify endpoint for reports.,,,protocol
+BP4-099,4.3.1,22,primary,mandatory,Bundle protocol agent,Field 7,Encode creation timestamp.,,4.2.7,protocol
+BP4-100,4.3.1,22,primary,mandatory,Bundle protocol agent,Field 8,Encode lifetime in milliseconds as unsigned integer.,,,protocol
+BP4-101,4.3.1,22,primary,recommended,Bundle protocol agent,Age exceeds lifetime,Delete the bundle.,See also mandatory expiration procedure.,5.5,protocol
+BP4-102,4.3.1,22,primary,permitted,Bundle protocol agent,Retention risks local operation or threatens network performance,Temporarily shorten effective lifetime.,,,protocol
+BP4-103,4.3.1,22,primary,mandatory,Bundle protocol agent,Override active,Preserve original field.,,,protocol
+BP4-104,4.3.1,22,primary,mandatory,Bundle protocol agent,Override active,Apply override during residence at this node.,,,protocol
+BP4-105,4.3.1,22,primary,mandatory,Bundle protocol agent,Fragment only,Include offset from original payload start as unsigned integer after lifetime.,,,protocol
+BP4-106,4.3.1,22,primary,mandatory,Bundle protocol agent,Fragment only,Follow offset with unsigned original application data unit length.,,,protocol
+BP4-107,4.3.1,22,primary,mandatory,Bundle protocol agent,No primary-targeting integrity block,Include primary CRC.,,,protocol
+BP4-108,4.3.1,22,primary,permitted,Bundle protocol agent,Integrity block targets primary,Include or omit primary CRC according to type.,,RFC 9172,protocol
+BP4-109,4.3.1,22,primary,mandatory,Bundle protocol agent,Primary CRC included,Use indicated algorithm and length on all primary block bytes including breaks with CRC bytes zeroed.,,,protocol
+BP4-110,4.3.2,22,canonical,mandatory,Bundle protocol agent,Canonical block,Use CBOR array of five items plus one if CRC present.,,,protocol
+BP4-111,4.3.2,23,canonical,mandatory,Bundle protocol agent,Field 1,Encode unsigned type with 1 for payload.,192–255 available for experimental or private use.,9.1,protocol
+BP4-112,4.3.2,23,canonical,mandatory,Bundle protocol agent,Field 2,Encode block number as unsigned integer.,,4.1,protocol
+BP4-113,4.3.2,23,canonical,mandatory,Bundle protocol agent,Field 3,Encode block flags.,,4.2.4,protocol
+BP4-114,4.3.2,23,canonical,mandatory,Bundle protocol agent,Field 4,Encode CRC type.,,4.2.1,protocol
+BP4-115,4.3.2,23,canonical,mandatory,Bundle protocol agent,Field 5,Encode block-specific data in one definite-length byte string.,,,protocol
+BP4-116,4.3.2,23,canonical,mandatory,Bundle protocol agent,Payload data,Carry complete application data unit or contiguous part in definite-length byte string.,,,protocol
+BP4-117,4.3.2,23,canonical,mandatory,Bundle protocol agent,Nonzero CRC type only,Append matching CRC computed over whole block including breaks with CRC bytes zeroed.,,,protocol
+BP4-118,4.3.1,22,lifetime,recommended,Bundle protocol agent,Source lacks accurate clock,Use Bundle Age block to obtain age.,Lowercase recommendation.,4.4.2,protocol

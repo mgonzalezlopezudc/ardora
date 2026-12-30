@@ -31,6 +31,13 @@ older INET scenario.
 
 ## Find the evidence
 
+Use the [standards inventory](evidence/standard/inventory/README.md) to
+trace a source rule through the selected statements, protocol features,
+checks and model results. The [conformance campaign](audit/campaign/README.md)
+tracks current observations, remaining work and how to reproduce the checks.
+The [v0.1.0 conformance assessment](audit/conformance-v0.1.0/README.md)
+records the findings for that release.
+
 [Standards archive checks](evidence/standard/archive.md) list the source pins, sample lookups and unresolved AIS references.
 
 [Claim coverage](evidence/claim-coverage.md) connects selected requirements to

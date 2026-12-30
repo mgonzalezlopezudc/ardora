@@ -1,5 +1,8 @@
 # ARDORA conformance verification
 
+For subsequent changes and evidence by source decision, see the
+[conformance campaign](../../doc/project/audit/campaign/README.md). The counts below refer to the original review.
+
 **The 405-file audit found 170 of 178 requirements covered within scope.**
 One has partial evidence, six are outside the selected profile and one
 needs licensed source text. The [native replays](fixture-refresh.md#local-verification)

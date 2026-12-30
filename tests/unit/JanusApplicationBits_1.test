@@ -1,0 +1,89 @@
+%description:
+ANEP-87 A v2 §§2.1.1–4, 2.1.6 and 2.1.8. Walk one bit through all
+34 application positions, keeping the other header fields constant.
+Derive every transmitted bin from polynomial division, tap delays and
+the published generator columns. Exercise the receiver flush boundary.
+
+%includes:
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%global:
+using namespace inet;
+using namespace inet::janus;
+
+static std::vector<uint8_t> referenceBins(const std::vector<uint8_t>& bytes)
+{
+    std::vector<int> input(8, 0), encoded;
+    for (auto byte : bytes)
+        for (int bit = 7; bit >= 0; --bit)
+            input.push_back((byte >> bit) & 1);
+    for (int i = 0; i < 72; ++i) {
+        const auto tap = [&](int delay) { return i < delay ? 0 : input[i - delay]; };
+        encoded.push_back(tap(8) ^ tap(7) ^ tap(5) ^ tap(3) ^ tap(2) ^ tap(1) ^ tap(0));
+        encoded.push_back(tap(8) ^ tap(4) ^ tap(3) ^ tap(2) ^ tap(0));
+    }
+    std::vector<uint8_t> bins;
+    for (int row = 0; bins.size() < 176; ++row) {
+        int x = 2, y = 4;
+        for (int j = 0; j < 12 && bins.size() < 176; ++j) {
+            const int i = bins.size();
+            const int pair = ((1 + row / 13) * x + (row % 13) * y) % 13;
+            const int bit = i < 32 ? (0xaec7cd20u >> (31 - i)) & 1 : encoded[(i - 32) * 13 % 144];
+            bins.push_back(2 * pair + bit);
+            x = x * 2 % 13;
+            y = y * 4 % 13;
+        }
+    }
+    return bins;
+}
+
+%activity:
+// Section 2.1.3 gives a coding example, not a complete version 4 header.
+// Undo the interleaver (13 * 133 = 1 mod 144) before comparing the prefix.
+const auto example = encodeJanusTones({0x02, 0x10, 0, 0, 0, 0, 0, 0});
+JANUS_CHECK(example.size() == 176);
+uint32_t prefix = 0;
+for (int i = 0; i < 32; ++i)
+    prefix = (prefix << 1) | (example[32 + (i * 133) % 144] & 1);
+JANUS_CHECK((prefix >> 16) == 0);
+JANUS_CHECK((prefix & 0xffff) == 0x000e);
+// The two zero pair indices in the published 32-chip example select
+// the bottom pair in Table II, while index 12 selects the top pair.
+JANUS_CHECK(example[17] / 2 == 0 && example[28] / 2 == 0);
+JANUS_CHECK(example[5] / 2 == 12);
+
+for (int bit = -1; bit < 34; ++bit) {
+    const uint64_t data = bit < 0 ? 0 : uint64_t(1) << bit;
+    const uint64_t word = 0x4201000000000000ULL | (data << 8);
+    auto remainder = word;
+    for (int exponent = 63; exponent >= 8; --exponent)
+        if ((remainder >> exponent) & 1)
+            remainder ^= 0x107ULL << (exponent - 8);
+    std::vector<uint8_t> bytes;
+    for (int shift = 56; shift >= 0; shift -= 8)
+        bytes.push_back((word | remainder) >> shift);
+    auto header = makeShared<JanusHeader>();
+    header->setClassUserId(1);
+    header->setApplicationData(data);
+    JANUS_CHECK(computeJanusCrc(*header) == remainder);
+    header->setCrc(remainder);
+    Packet packet("walking application bit", header);
+    JANUS_CHECK(packet.peekDataAsBytes()->getBytes() == bytes);
+    const auto bins = referenceBins(bytes);
+    JANUS_CHECK(encodeJanusTones(bytes) == bins);
+    JANUS_CHECK(recoverJanusFrame(bins) == bytes);
+    auto damaged = bins;
+    // The first sixteen coded positions carry the eight zero inputs.
+    for (int i = 0; i < 144; ++i)
+        if ((i * 13) % 144 < 16)
+            damaged[32 + i] ^= 1;
+    JANUS_CHECK(recoverJanusFrame(damaged).empty());
+    JANUS_CHECK(correctJanusFrame(damaged) == bytes);
+}
+EV << "All application positions and flush outputs verified\n";
+
+%contains: stdout
+All application positions and flush outputs verified

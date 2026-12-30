@@ -60,7 +60,7 @@ def problems(root):
         for path in sorted(folder.rglob("*")):
             # The native runner creates and removes generated probes while
             # this scan may be reading the original fixtures alongside them.
-            if folder == root / "tests" and any(part.startswith(".ardora-test.") for part in path.relative_to(folder).parts[:-1]):
+            if folder == root / "tests" and any(part.startswith(".ardora-test.") for part in path.relative_to(folder).parts):
                 continue
             if path.suffix not in (".cc", ".h", ".test") or path.stem.endswith("_m") or "vendor" in path.parts:
                 continue

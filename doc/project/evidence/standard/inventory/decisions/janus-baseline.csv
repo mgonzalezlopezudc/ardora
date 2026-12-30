@@ -1,0 +1,125 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+J2-001,1,13,heading,informative,JANUS station,Scope,Introduces underwater interoperability.,,,context
+J2-002,1.1,13,background,informative,JANUS station,Equipment context,Different communications systems may use different physical coding.,,,context
+J2-003,1.2,13,requirement,informative,JANUS station,Interoperating,Exchange basic messages across systems.,,,context
+J2-004,1.3,14,proposal,definition,JANUS station,Baseline,Encode 64 bits including a 34-bit application block.,,,protocol
+J2-005,1.3,14,proposal,permitted,JANUS station,Additional data,Append cargo.,,2.1.10,protocol
+J2-006,2,15,heading,informative,JANUS station,Technical rules,Groups coding and channel access.,,,context
+J2-007,2.1,15,physical coding,definition,JANUS station,Modulating,Use frequency-hopped binary frequency shift keying.,,,radio
+J2-008,2.1,15,physical coding,definition,JANUS station,Sending one symbol,Select one of two tones for its assigned pair.,,,radio
+J2-009,2.1,15,physical coding,recommended,JANUS station,Band B,Omit cargo.,,2.1.11,radio
+J2-010,2.1,15,physical coding,recommended,JANUS station,Band B,Disable scheduling.,,2.1.11,radio
+J2-011,2.1,16,Figure I,definition,JANUS station,Baseline processing,Apply CRC before convolutional coding and interleaving.,,,radio
+J2-012,2.1.1,16,packet,definition,JANUS station,Selecting application,Allow 64 application types within a class.,,,protocol
+J2-013,2.1.1,17,Table I,definition,JANUS station,Bits 1–4,Encode version 4 as 0100 for this edition.,,,protocol
+J2-014,2.1.1,17,Table I,definition,JANUS station,Bit 5,Use zero for static and one for mobile.,,,protocol
+J2-015,2.1.1,17,Table I,definition,JANUS station,Bit 6,Use one for scheduled mode.,,,protocol
+J2-016,2.1.1,17,Table I,definition,JANUS station,Bit 7 clear,Indicate transmit-only with at least in-band energy detection.,,,protocol
+J2-017,2.1.1,17,Table I,definition,JANUS station,Bit 7 set,Indicate ability to detect and decode.,,,protocol
+J2-018,2.1.1,17,Table I,definition,JANUS station,Bit 8,Assert for forwarding capability.,,,protocol
+J2-019,2.1.1,17,Table I,definition,JANUS station,Bits 9–16,Encode user class.,,A,protocol
+J2-020,2.1.1,17,Table I,definition,JANUS station,Bits 17–22,Encode application type.,,D,protocol
+J2-021,2.1.1,17,Table I,definition,JANUS station,Bits 23–56,Carry application block.,,,protocol
+J2-022,2.1.1,17,Table I,definition,JANUS station,Scheduled,Use bit 23 clear for reservation and set for repetition.,,,protocol
+J2-023,2.1.1,17,Table I,definition,JANUS station,Scheduled,Encode interval in bits 24–30.,,,protocol
+J2-024,2.1.1,17,Table I,definition,JANUS station,Bits 57–64,Append CRC.,,2.1.2,protocol
+J2-025,2.1.1,17,notes 1 and 2,mandatory,JANUS station,Version 3,Use legacy interval rules.,,E,protocol
+J2-026,2.1.1,17,notes 1 and 2,mandatory,JANUS station,Version 4 or higher,Use current interval rules.,,"B, C",protocol
+J2-027,2.1.2,17,CRC,definition,JANUS station,Baseline,Compute CRC-8 over first 56 bits with polynomial x^8+x^2+x+1 and zero initial state.,,,protocol
+J2-028,2.1.3,18,encoder,definition,JANUS station,Convolutional coding,Use rate 1/2 and constraint length 9.,,TIA/EIA/IS-95 (1993),protocol
+J2-029,2.1.3,18,encoder,definition,JANUS station,First generator,"Use terms with exponents 8, 7, 5, 3, 2, 1 and 0.",,,protocol
+J2-030,2.1.3,18,encoder,definition,JANUS station,Second generator,"Use terms with exponents 8, 4, 3, 2 and 0.",,,protocol
+J2-031,2.1.3,18,encoder,definition,JANUS station,Before encoding,Prepend eight zeros for flushing.,,,protocol
+J2-032,2.1.3,18,encoder,definition,JANUS station,Receiver,Discard flush contribution.,,,protocol
+J2-033,2.1.3,18,encoder,definition,JANUS station,Baseline encoded output,Produce 144 bits.,,,protocol
+J2-034,2.1.3,18,encoder,definition,JANUS station,Paragraph 3 test vector,Compare the example with the first 16 coded data bits after the 16 zero flush outputs.,ARDORA interpretation. Compare the example with the first 16 coded data bits after the 16 zero flush outputs. Keep the full 144-bit block on the link. Source ambiguity. Reconcile printed first two output bytes with inclusion of prepended zeros.,,protocol
+J2-035,2.1.4,18,interleaver,definition,JANUS station,Length L,Choose smallest prime D with D squared greater than L and D not dividing L.,,,protocol
+J2-036,2.1.4,18,interleaver,definition,JANUS station,Zero-based output i,Read input at i times D modulo L.,,,protocol
+J2-037,2.1.4,18,interleaver,definition,JANUS station,Baseline,Use L=144 and D=13.,,,protocol
+J2-038,2.1.4,18,interleaver,definition,JANUS station,Cargo,Interleave separately using its own encoded length.,,,protocol
+J2-039,2.1.5,19,precursor,permitted,JANUS station,Wake-up needed,Precede preamble with three tones.,,,radio
+J2-040,2.1.5,19,precursor,definition,JANUS station,Tones used,"Send lower edge, centre then upper edge without pauses.",,,radio
+J2-041,2.1.5,19,precursor,definition,JANUS station,Each tone,Use four baseline chip durations.,,,radio
+J2-042,2.1.5,19,precursor,recommended,JANUS station,Tone end,Finish 0.4 seconds before preamble.,,,radio
+J2-043,2.1.5,19,precursor,recommended,JANUS station,All transmitters,Provide wake-up support.,,,radio
+J2-044,2.1.5,19,precursor,recommended,JANUS station,Reservation present,Use wake-up tones.,,,radio
+J2-045,2.1.6,20,hopping,definition,JANUS station,Generator,"Use Q=13, K=3 and primitive element 2.",,,radio
+J2-046,2.1.6,20,hopping,definition,JANUS station,Initial column,"Start at (1,2,4).",,,radio
+J2-047,2.1.6,20,hopping,definition,JANUS station,Next eleven columns,Multiply previous column elementwise by initial column modulo 13.,,,radio
+J2-048,2.1.6,21,paragraphs 4–7,definition,JANUS station,Row index i from 0 through 155,"Use (0, floor(i/13)+1, i mod 13).",,,radio
+J2-049,2.1.6,21,paragraphs 4–7,definition,JANUS station,Each row,Multiply by generator modulo 13 for twelve successive indices.,,,radio
+J2-050,2.1.6,21,paragraphs 4–7,definition,JANUS station,Preamble,Use first 32 hop indices.,,,radio
+J2-051,2.1.6,21,paragraphs 4–7,definition,JANUS station,Through payload and cargo,Continue hopping without restarting.,,,radio
+J2-052,2.1.6,21,paragraphs 4–7,recommended,JANUS station,After 1872 symbols,Repeat pattern.,,,radio
+J2-053,2.1.6,21,paragraphs 4–7,definition,JANUS station,Pair numbering,Number the 13 pairs from 0 through 12 as in Table II and the generated preamble.,ARDORA interpretation. Number the 13 pairs from 0 through 12 as in Table II and the generated preamble. The remainder modulo 13 can be zero. Source ambiguity. Paragraph 2 describes 1 through Q while generated example includes zero.,2.1.6 p20,radio
+J2-054,2.1.6,22,Table II,definition,JANUS station,Band A example,Map symbols zero and one to lower and higher slot respectively within each ascending pair.,,,radio
+J2-055,2.1.7,22,scaling,definition,JANUS station,Dividing band,Provide thirteen pairs of equal frequency slots.,,,radio
+J2-056,2.1.7,22,scaling,definition,JANUS station,Slot width FSw,Divide bandwidth in Hz by 26.,,,radio
+J2-057,2.1.7,22,scaling,definition,JANUS station,Baseline chip duration Cd,Use reciprocal of FSw in seconds.,,,radio
+J2-058,2.1.7,23,paragraph 3,permitted,JANUS station,Robustness option,Scale chip duration and Tukey window by a power of two starting at one.,,,radio
+J2-059,2.1.7,23,paragraph 3,definition,JANUS station,Scaling enabled,Apply to preamble and all following data.,,,radio
+J2-060,2.1.7,23,paragraph 3,definition,JANUS station,Scaling enabled,Leave wake-up tones unchanged.,,,radio
+J2-061,2.1.8,23,preamble,definition,JANUS station,Start,Send fixed 31-symbol sequence with appended zero on first 32 hops.,,,radio
+J2-062,2.1.8,23,preamble,definition,JANUS station,Timing,Leave no gap between preamble chips.,,,radio
+J2-063,2.1.8,23,preamble,definition,JANUS station,Transition,Start modulated data immediately after preamble.,,,radio
+J2-064,2.1.9,23,window,recommended,JANUS station,Chip envelope,Approximate square shape.,,,radio
+J2-065,2.1.9,23,window,permitted,JANUS station,Taper,Apply Tukey window to first and final 2.5 percent.,,,radio
+J2-066,2.1.9,24,coefficient,recommended,JANUS station,Taper selected,Use alpha 0.05.,,,radio
+J2-067,2.1.10,24,cargo,permitted,JANUS station,Application data exceeds baseline,Append cargo immediately after baseline.,,,protocol
+J2-068,2.1.10,24,cargo,definition,JANUS station,Appending cargo,Continue hop sequence without interruption.,,,protocol
+J2-069,2.1.10,24,cargo,definition,JANUS station,Encoding cargo,Use baseline coding and interleaving rules unless published application specifies otherwise.,,,protocol
+J2-070,2.1.10,24,cargo,definition,JANUS station,All cargo,Keep cargo and baseline coding and interleaving separate.,,,protocol
+J2-071,2.1.10,24,cargo,mandatory,JANUS station,Cargo planned,"Reserve sufficient time in preceding baseline with bit 6 set, bit 23 clear and bits 24–30 encoding duration.",Use Annex E for version 3.,"B, E",protocol
+J2-072,2.1.10,24,cargo,permitted,JANUS station,Emergency reservation without cargo,Set reservation code 127 with bit 6 set and bit 23 clear.,,STANAG 1475,protocol
+J2-073,2.1.10,25,Figure III,informative,JANUS station,Diagram,Timing illustration is schematic.,,,context
+J2-074,2.1.11,25,Table III,definition,JANUS station,Band A,"Use centre 11520 Hz, width 4160 Hz and slot 160 Hz.",,,radio
+J2-075,2.1.11,25,Table III,definition,JANUS station,Band B,"Use centre 6000 Hz, width 2080 Hz and slot 80 Hz.",,,radio
+J2-076,2.1.11,25,Table III,definition,JANUS station,Band C,"Use centre 9700 Hz, width 2600 Hz and slot 100 Hz.",,,radio
+J2-077,2.1.11,25,Table III,definition,JANUS station,Band D,"Use centre 14080 Hz, width 4160 Hz and slot 160 Hz.",,,radio
+J2-078,2.1.11,25,Table III,definition,JANUS station,Band E,"Use centre 28000 Hz, width 6500 Hz and slot 250 Hz.",,,radio
+J2-079,2.1.11,25,Table III,informative,JANUS station,Selecting bands,Support for all five is not assumed.,,,context
+J2-080,2.1.11,26,paragraph 3,informative,JANUS station,Band A,Earliest possible obsolescence is 2030.,,,context
+J2-081,2.2,26,access,definition,JANUS station,Default access,Use globally aware energy sensing with binary exponential backoff.,,,protocol
+J2-082,2.2,26,access,definition,JANUS station,MAC timing,Scale windows and backoff with baseline chip duration.,,,protocol
+J2-083,2.2,26,access,definition,JANUS station,Decoded reservation,Mark corresponding interval busy.,,,protocol
+J2-084,2.2,26,access,definition,JANUS station,Decoded scheduled repeat,Mark corresponding slot busy.,,,protocol
+J2-085,2.2,26,access,permitted,JANUS station,Emergency,Transmit at any time.,,,protocol
+J2-086,2.2.1,26,sensing,mandatory,JANUS station,Before regular transmission,Estimate in-band background acoustic power.,,,protocol
+J2-087,2.2.1,26,sensing,mandatory,JANUS station,Immediately before planned transmission,Sense full JANUS band for at least 352 Cd.,,,protocol
+J2-088,2.2.1,27,paragraphs 3–5,permitted,JANUS station,Estimating background,Use a longer sampling interval.,Preferred when feasible.,,protocol
+J2-089,2.2.1,27,paragraphs 3–5,permitted,JANUS station,Estimator,Use nonlinear estimation.,,,protocol
+J2-090,2.2.1,27,paragraphs 3–5,recommended,JANUS station,Tracking noise,Update faster in silence than while busy.,,,protocol
+J2-091,2.2.1,27,paragraphs 3–5,definition,JANUS station,16 Cd power window,Classify busy when more than 3 dB above background.,Equality does not meet threshold.,,protocol
+J2-092,2.2.1,27,paragraphs 3–5,mandatory,JANUS station,Regular attempt,Estimate background then check busy state.,,,protocol
+J2-093,2.2.1,27,paragraphs 3–5,permitted,JANUS station,Idle,Transmit immediately subject to applicable guard.,,2.2.3,protocol
+J2-094,2.2.1,27,paragraphs 3–5,mandatory,JANUS station,Busy,Back off before retry.,,2.2.2,protocol
+J2-095,2.2.2,27,paragraph 2,definition,JANUS station,Initial busy condition,Continue sampling 16 Cd windows until clear.,,,protocol
+J2-096,2.2.2,27,paragraph 2,definition,JANUS station,Starting backoff,Initialize counter C to 1.,,,protocol
+J2-097,2.2.2,27,paragraph 2,definition,JANUS station,Backoff slot,Use 176 Cd.,,,protocol
+J2-098,2.2.2,27,paragraph 2,definition,JANUS station,C from 1 to 3,Transmit in eligible slot with probability 1/(1+2^(C-2)).,,,protocol
+J2-099,2.2.2,27,paragraph 2,definition,JANUS station,C from 4 to 7,Use probability 1/5.,,,protocol
+J2-100,2.2.2,27,paragraph 2,recommended,JANUS station,Telephone band overlap,Avoid first slot after a busy slot.,,2.2.3,protocol
+J2-101,2.2.2,28,paragraphs 3–4,definition,JANUS station,Transmission deferred,Monitor subsequent slot in 16 baseline chip windows.,,,protocol
+J2-102,2.2.2,28,paragraphs 3–4,definition,JANUS station,Any busy window in slot,Increment C once for that slot up to eight.,,,protocol
+J2-103,2.2.2,28,paragraphs 3–4,definition,JANUS station,Electing transmission,Reset C to one.,,,protocol
+J2-104,2.2.2,28,paragraphs 3–4,definition,JANUS station,C reaches eight,Drop packet attempt.,,,protocol
+J2-105,2.2.3,28,guard,recommended,JANUS station,Telephone coexistence,Wait at least 176 Cd since last busy condition before transmission.,,STANAG 1475,protocol
+J2-106,3,29,references,informative,JANUS station,Dependencies,"Check coding, hopping and MAC references.",,,context
+J2-107,A,31,classes,definition,JANUS station,User identifier,"Apply class assignments including emergency 0, underwater AIS 2 and text 11.",,,protocol
+J2-108,A,32,continuation,definition,JANUS station,Country codes,Use assigned class table and distinguish open values.,,,protocol
+J2-109,A,33,continuation,definition,JANUS station,Class 255,JANUS special.,,,protocol
+J2-110,B,35,reservation,mandatory,JANUS station,Version at least 4 with reservation,Use bits 24–26 for exponent e and 27–30 for mantissa m.,,,protocol
+J2-111,B,35,reservation,definition,JANUS station,Reservation seconds,Compute ((m+16)*2^e-14)*4/25.,,,protocol
+J2-112,B,35,reservation,definition,JANUS station,Cargo limit with multiplier delta,Use bracketed (reservation seconds times FSw divided by twice delta) minus 8 bits.,Check integer interpretation against printed table.,,protocol
+J2-113,B,35,reservation,recommended,JANUS station,Scaling capacity table,Divide tabulated bit count by delta.,,,protocol
+J2-114,B,35,reservation,unresolved,JANUS station,Scaling with delta greater than one,Reconcile scaling table output and subtracting eight after scaling symbol capacity.,These orders can differ.,,protocol
+J2-115,C,39,repetition,mandatory,JANUS station,Version at least 4 with repetition,Use bits 24–25 for exponent e and 26–30 for mantissa m.,,,protocol
+J2-116,C,39,repetition,definition,JANUS station,Repetition seconds,Compute 3*(m+1)*60^e.,,,protocol
+J2-117,E,107,legacy version 3,definition,JANUS station,Reservation seconds,"At indices 0,60,84,103,127 use 0.0033211,1,10,60,600 respectively.",,,protocol
+J2-118,E,107,legacy version 3,definition,JANUS station,Other reservation indices,Multiply predecessor by 1.1.,,,protocol
+J2-119,E,107,legacy version 3,definition,JANUS station,Repetition seconds,"At indices 0,21,35,46,71,91,127 use 0.033211,1,10,60,3600,86400,31557600 respectively.",,,protocol
+J2-120,E,107,legacy version 3,definition,JANUS station,Other repetition indices,Multiply predecessor by 1.176769793407883.,,,protocol
+J2-121,2.1.10,24,Figure II,definition,JANUS station,Packet structure,Follow 32 preamble chips immediately with 144 baseline symbols and optional cargo.,,,radio
+J2-122,B,37,footnote 4,informative,JANUS station,Reserving silence,Silence can itself serve as cargo during emission control.,,D.013.0,protocol
+J2-123,C,39,code 10,definition,JANUS station,Comparing repetition units,Use the code 10 repeat interval of 33 seconds.,Use the formula and seconds column. The printed 0.004 days disagrees with 33/86400 days.,,protocol
+J2-124,C,40,code 127,definition,JANUS station,Maximum repetition interval,Use the code 127 repeat interval of 240 days.,The formula and table agree. The introduction on page 39 describes nearly a year.,,protocol

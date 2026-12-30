@@ -1,0 +1,129 @@
+decision,statement,scope,next_check
+I1-008,M13716-MODES,Autonomous ship broadcasts,Start a Class A vessel without commands and verify two peers receive its recurring position and static broadcasts.
+I1-009,M13716-POLL,Stations supporting interrogation,Address a Message 15 to the vessel and then another identity. Only the matching poll should elicit the requested report on the incoming channel.
+I1-011,M13716-ADDRESSED,Requested safety transmission,Request an addressed safety text and decode its destination and text in Message 12. Omit the request in a control run.
+I1-012,M13716-MODES,Simulated continuity under way and at anchor,Transition from cruising to anchored and back without restarting. Observe continued reception and periodic reports at each applicable interval.
+I1-014,M13716-SYNC,Synchronized vessel access,Shift the reference clock and verify transmit times follow the new slot phase after synchronization.
+I1-015,M13716-MODES,Class A operating modes,"Compare autonomous cadence, assigned slots, a matching poll reply and silent reception without transmissions under the same traffic."
+I1-019,M13716-MODES,"Class A access only, excluding IMO carriage qualification",Decode the recurring SOTDMA timeout in Class A reports and verify same-channel slot reuse while it counts down.
+I1-020,outside,Class B equipment definition permits differences from IMO carriage requirements.,Revisit if equipment qualification enters scope. Check SO and CS access separately.
+I1-021,M13716-MODES,Class B SO access,Observe a continuing SOTDMA reservation in Message 18 and match its next use on the same channel.
+I1-022,M13716-CS,Class B CS access,Compare a clear candidate with one occupied above threshold. Verify transmission at the sensing offset only for the clear candidate.
+I1-063,M13716-STATIC,Class A information update intervals,Amend static and voyage data separately between six-minute deadlines. Verify each triggers an updated Message 5 while position reports retain their cadence.
+A7E-152,M13716-PAYLOAD,Georeferenced vessel position,Start at an independently surveyed WGS 84 point and compare decoded latitude and longitude against the reference within field resolution.
+A7E-155,outside,Decimal notation is an editorial convention.,Use decimal constants unless the source specifies another base when deriving test vectors.
+A7E-191,M13716-UTC,Base reports and UTC replies,"Set a known date, time and position and decode all three from Messages 4 and 11 across midnight."
+A7E-192,M13716-UTC,Periodic base transmissions,Observe consecutive scheduled base reports without a request and verify type 4 on each.
+A7E-193,M13716-CONTROL,Range qualification for Messages 20 and 23,Move the same base’s Message 4 position just inside and outside 120 NM. Compare reservation and group assignment effects with all other selectors matching.
+A7E-218,outside,Existing search and rescue aircraft transmitters are outside the vessel profile.,"If modeled, check the permitted Message 5 aircraft report independently of ship transmissions."
+A7E-219,outside,Future search and rescue aircraft transmitters are outside the vessel profile.,"If modeled, accept either Message 5 or Message 24A for the aircraft static report."
+A7E-240,M13716-DTE,Message 5 terminal availability,Inject otherwise identical reports with flag zero and one. Verify only zero indicates minimum keyboard and display capability to the application.
+A7E-241,outside,The optional external presentation interface for setting the flag is outside the profile.,"If selected, toggle availability through that interface and verify the next transmitted Message 5 bit."
+A7E-242,M13716-DTE,Receiving application notification,Deliver both flag values to the same application and verify the reported availability changes without altering link scheduling.
+A7E-243,M13716-VESSEL,Configured ship codes 01–29,Decode reports for research vessel 01 and category X wing-in-ground craft 21. Keep reserved code 25 unassigned in the reference table.
+A7E-244,M13716-VESSEL,Configured ship codes 30–59,Compare fishing 30 and high-speed craft category X 41. Distinguish local assignments 56 and 57 from reserved 47.
+A7E-245,M13716-VESSEL,Configured ship codes 60–85,"Compare passenger 60, bulk carrier 75 and non-hazardous tanker 85 against independent eight-bit vectors."
+A7E-246,M13716-VESSEL,Configured ship codes 86–99,Check combined tug and tank barge 86 and other vessel 99 against the wire field. Leave 96 reserved.
+A7E-247,M13716-VESSEL,Code 86 combined dimensions,Supply offsets measured to the outer ends of the combined unit and compare decoded length against the combination and a shorter tug-only control.
+A7E-249,M13716-VESSEL,Asymmetric reference point,"Use distinct bow, stern, port and starboard distances and recover all four independently from the report."
+A7E-250,M13716-VESSEL,Packed longitudinal distances,"Supply reference vectors for 510, 511 and 512 metres in each direction and verify bits 29–21 and 20–12 carry 510, 511 and 511 respectively."
+A7E-251,M13716-VESSEL,Packed transverse distances,"Supply reference vectors for 62, 63 and 64 metres on each side and verify bits 11–6 and 5–0 carry 62, 63 and 63 respectively."
+A7E-252,M13716-VESSEL,Bow direction relative to heading,Rotate an asymmetric vessel with its reference fixed on deck. Confirm field A remains the forward distance along heading.
+A7E-253,M13716-VESSEL,Known size with no reference,"For a 90 m by 12 m vessel without reference coordinates, verify the packed offsets decode to 0, 90, 0 and 12."
+A7E-254,M13716-VESSEL,Unknown size and reference,Leave both unknown and verify all 30 bits are zero against a known-size control.
+A7E-255,M13716-VESSEL,Dimension field order,"Decode unequal offsets 1, 2, 3 and 4 and verify the 30-bit value equals 1 × 2²¹ + 2 × 2¹² + 3 × 2⁶ + 4."
+A7E-256,M13716-VESSEL,Configured tow envelope,"Compare a tug alone, pushing ahead and alongside. Check packed offsets against the combined length or beam for each arrangement."
+A7L-059,M13716-PAYLOAD,Message 18 positioning integrity,Compare default and active RAIM vectors and verify the flag changes from zero to one independently of position accuracy.
+A7L-060,M13716-PAYLOAD,Class B SO Message 18 state,Decode selector zero with a SOTDMA timeout and selector one with an ITDMA increment. Compare both predicted reservations with subsequent transmissions.
+I2C-001,M13716-MODES,Link management across layers,Trace a scheduled report through framing and access to radio start and compare its allocated slot.
+I2C-002,M13716-MODES,Application and mode select access,Compare periodic and unannounced traffic against the permitted methods for each message ID and role.
+I2C-003,M13716-MODES,Autonomous repetitive reports,Decode successive Class A position reports after entry and verify recurring SOTDMA state.
+I2C-004,M13716-MODES,Alternative access permitted,Trigger a temporary rate increase and check any inserted ITDMA reports leave the original cadence intact.
+I2C-005,M13716-MODES,Parallel access on one link,Queue a random broadcast beside a fixed allocation and check both obey the same slot boundaries.
+I2C-023,M13716-MODES,Ordinary station modes,"Boot without commands and verify autonomous reporting before exercising assignment, polling and silence."
+I2C-025,outside,Simplex repeater mode support requires a repeater role absent from the model.,"If added, exercise autonomous and assigned operation and exclude polling."
+I2C-027,M13716-MODES,Autonomous scheduling conflict,Inject a conflicting peer allocation before selection and verify automatic resolution with free alternatives.
+I2C-038,M13716-MODES,Simultaneous schemes on one channel,Offer overlapping random and scheduled work and verify both progress without a double booking.
+I2C-053,M13716-RATDMA,Unannounced access including entry,Contrast initial access and an isolated unscheduled broadcast with an already announced transmission.
+I2C-054,M13716-RATDMA,Probability rule excludes network entry,Use a high draw to defer an ordinary candidate and verify entry follows its own selection procedure.
+I2C-057,M13716-RATDMA,Candidate draws,Script distinct draws at consecutive candidates and verify the comparison uses fresh values in 0–100.
+I2C-058,M13716-RATDMA,Inclusive transmission threshold,"With four candidates compare draws just below, equal to and above 25 percent and accept the first two."
+I2C-059,M13716-RATDMA,Probability rejection,Reject at 25 percent then accept a 50 percent draw at the second of four candidates.
+I2C-060,M13716-RATDMA,Four-second selection interval,Place eligible starts at offsets 150 and 151 and exclude the latter.
+I2C-061,M13716-RATDMA,Rejection accounting,Reject the first of four and verify three remain with one rejection and no replenishment.
+I2C-062,M13716-RATDMA,Peer allocation during selection,Announce a surviving candidate from a peer and distinguish its removal from a probability rejection.
+I2C-063,M13716-RATDMA,Replenishment threshold,After a rejection remove one survivor and restore the total to four using an eligible slot before the original deadline.
+I2C-066,M13716-RATDMA,Initial and remaining count,With known positions compare four and 150 eligible slots then reject down to three without restarting.
+I2C-067,M13716-RATDMA,Frame-relative selection end,Open the interval at index 2200 and verify the last slot is index 100 of the next frame.
+I2C-069,M13716-RATDMA,Starting probability,Compare starts with four and five candidates and expect 25 and 20 percent respectively.
+I2C-071,M13716-RATDMA,New message reset,After a raised threshold queue a new four-candidate message and verify a fresh draw against 25 percent.
+I2C-072,M13716-RATDMA,Attempt counter,"Start with 150 candidates and force 149 rejections, checking the count starts at zero and rises once per rejection."
+I2C-073,M13716-RATDMA,Table 14 lists increments of 1–25 despite fractional results with large sets.,After a rejection compare the 25-point increment for four initial slots with 100/150 points for 150 and record the range discrepancy.
+I2C-074,M13716-FATDMA,Reservation originator,Compare base and mobile configuration and allow only the base to originate fixed blocks.
+I2C-075,M13716-FATDMA,Repetitive fixed traffic,Observe a base report recur at its configured fixed opportunity across frames.
+I2C-087,M13716-FATDMA,Frame-relative start,Configure single-slot starts at zero and 2249 and check the same index in successive frames.
+I2C-088,M13716-FATDMA,Block recurrence,Compare zero increment with 1125 from slot zero and expect one versus two opportunities per frame.
+I2C-089,M13716-FATDMA,Block width,Compare widths one and five and check the first slot beyond each block remains available.
+I2C-092,M13716-NOMINAL,Equal-rate starting slots,With six reports per minute verify the first nominal B slot follows the A announcement by 375 slots.
+I2C-093,M13716-NOMINAL,Single-channel centers,Starting at index 100 with six reports per minute verify centers 100 through 1975 in steps of 375.
+I2C-096,M13716-NOMINAL,Ordinary reporting rate,"Compare intervals 30, 10 and 2 seconds and expect 2, 6 and 30 reports per minute."
+I2C-098,M13716-NOMINAL,Selected transmission slot,Occupy the nominal center and verify the chosen index stays within the window and matches the actual departure.
+I2C-101,M13716-NOMINAL,Assigned minimum increments,Compare rate assignment at 60 per minute with slot increment 45 using SOTDMA state and distinguish 37.5 from 45 slots.
+I2C-102,M13716-NOMINAL,Low-rate allocation,Compare one and two reports per minute and require ITDMA allocations below two.
+I2C-103,M13716-NOMINAL,Table 16 note (3) points to safety text. Table 65 independently establishes the Message 16 minimum.,Compare a request for 20 reports per ten minutes to the observed two per minute and retain the citation question.
+I2C-104,M13716-NOMINAL,Table 44 Message 2 note (9) identifies the Message 16 rate assignment.,Use offset 600 with increment zero and compare consecutive alternating departures to a 37.5-slot grid.
+I2O-003,M13716-NOMINAL,Equal-rate B alignment only,"Change the A anchor and check the new offset at the next B transmission, with unequal rates as a control."
+I2O-004,M13716-NOMINAL,Entry and rate-change alignment,Displace an actual report from its nominal center and verify a rate change anchors on the center without repeated realignment.
+I2O-006,M13716-ENTRY,Power-on observation,Send vessel and base reports during the first minute and verify no early entry and use of their assignments.
+I2O-007,M13716-ENTRY,Participant directory during startup,"Update one vessel position and add a second identity, then check both distinct entries and the latest position."
+I2O-008,M13716-ENTRY,Startup frame map,Occupy one slot on A during monitoring and compare first selection against an idle B channel.
+I2O-031,M13716-ENTRY,Nonzero first-frame increment,Follow two nonzero Message 3 increments on one channel and verify each points to the next actual transmission.
+I2O-032,M13716-CYCLE,Continuous phase exit conditions,"Contrast uninterrupted reports with shutdown, assignment and a rate change and observe each transition."
+I2O-034,M13716-CYCLE,Approach to selected slot,Leave earlier slots free and verify the scheduled report waits for its selected slot.
+I2O-037,M13716-CYCLE,Replacement on timeout zero,"Offer several eligible slots and vary the random stream, checking each replacement lies in the same nominal window."
+I2O-039,M13716-CYCLE,Random replacement timeout,Force both ends of the random choice and verify initial timeouts of three and seven before countdown.
+I2O-040,M13716-CYCLE,Positive timeout scheduling offset,Inspect the planner for zero replacement offset and verify recurrence without treating other state subfields as offsets.
+I2O-044,M13716-CYCLE,Post-transmission wait,Observe two selected slots separated by idle opportunities and exclude extra scheduled reports in between.
+I2O-047,M13716-CYCLE,Temporary rate increase,Increase the rate for one frame and verify interleaved ITDMA reports stop while the SOTDMA schedule survives.
+I2O-049,M13716-CYCLE,Expiring rate-change anchor,Trigger a persistent change at timeout zero and verify timeout one or a set keep flag.
+I2O-051,M13716-CYCLE,Return to nominal start,Track a full migration and verify normal operation resumes on revisiting the anchor without another allocation pass.
+I2O-058,M13716-CYCLE,Successive migration windows,Supply retained and missing slots in consecutive windows and follow each announcement to its selected transmission.
+I2O-106,M13716-ACCESS-FORMAT,Message-specific RATDMA layout,Compare an entry Message 3 with an unscheduled Message 8 and verify only the former carries communication state.
+I2O-107,M13716-ACCESS-FORMAT,"RATDMA entry permission, with repetition dependent on a repeater role.",Decode state on entry and compare an ordinary unscheduled broadcast without state.
+I2O-108,M13716-ACCESS-FORMAT,Initial RATDMA communication state,"Decode the ITDMA increment, slot count and keep flag and compare with the next entry transmission and allocation."
+I2O-109,outside,Rewriting repeated RATDMA messages requires a repeater role absent from the model.,"If added, move the retransmission and verify its state follows the new allocation."
+I2O-110,M13716-ACCESS-FORMAT,Message-specific fixed layout,Decode fixed Messages 4 and 20 independently and compare their type-specific field boundaries.
+I2O-111,M13716-ACCESS-FORMAT,Optional FATDMA communication state,Compare a fixed base report carrying state with a fixed reservation announcement lacking it.
+I2O-112,outside,A2-4.6.2.1 requires a simplex repeater rewriting a received communication state. The AIS profile lacks that role.,Separate originated reports from repeats and check that any repeated state reflects the new slots.
+I2D-001,M13716-WIRE,Three link sublayers and error detection,Trace an allocated report through framing and peer delivery. Flip a data bit with unchanged FCS and require rejection.
+I2D-002,M13716-SYNC,Shared TDMA time reference,Start peers at different times with common UTC and compare both grids to the same external minute.
+I2D-021,M13716-SYNC,One-minute frame,"Count 2,250 slot periods between successive UTC minute boundaries on each channel."
+I2D-022,M13716-RADIO,Default Annex 2 access,"Compare the first RF event with the granted slot start, distinguishing it from training onset."
+I2D-023,M13716-SYNC,UTC available,Offset UTC from simulation time and require the frame boundary to move with the UTC minute.
+I2D-052,M13716-SYNC,Slot index range,"Read the last two and first two indices across a minute and require 2248, 2249, 0, 1."
+I2D-053,M13716-SYNC,Frame origin,Grant the first slot and require index zero at the frame boundary.
+I2D-060,M13716-ACCESS,Known peer distance,Compare otherwise identical reservations at 120 NM and just beyond. Only the latter should count as free by distance.
+I2D-063,M13716-ACCESS,Own allocation,Schedule an own report and verify transmission in its reserved slot. Compare with a protected peer allocation.
+I2D-067,M13716-ACCESS,Activation and release,Start and finish a scheduled burst. Verify link release by receiving a valid peer burst in the following slot.
+I2D-068,M13716-WIRE,Data transfer,Send two distinct valid frames through the link and compare peer payloads byte for byte.
+I2D-070,M13716-ACCESS,MAC control of the link,Move a grant by one slot and require activation and release to follow the new allocation.
+I2D-071,M13716-ACCESS,Free or externally allocated slot,Inject a valid peer report into each slot type and verify reception without own transmission.
+I2D-072,M13716-ACCESS,Available slot left unused,Make a slot eligible for reuse but select another. Require peer reception in the unselected slot.
+I2D-077,M13716-WIRE,Training recognition only,Compare both alternating phases and broken training with intact flags. Measure acquisition under clock drift separately.
+I2D-078,M13716-RADIO,Default timing envelope,Compare the complete default slot including unused guard time to 256 bit periods.
+I2D-090,M13716-RADIO,Typical buffer allocation,Use a fixed report with four stuffed bits and check 20 remaining bit times for delay and jitter. Test binary and safety traffic separately.
+I2D-093,M13716-RADIO,Propagation allowance,"After four stuffed bits, apply 14 bit times of path delay and check that six bit times remain before the next slot."
+I2D-098,M13716-RADIO,Default packet prefix,"Capture an unstuffed default burst and verify 8 ramp, 24 training, 8 flag and 168 payload bit times in order."
+I2D-099,M13716-RADIO,Default packet tail,Count 16 FCS and 8 end-flag bits then 24 idle bit times to the next slot for an unstuffed report.
+I2D-100,M13716-RADIO,Modulation cutoff only,End a burst at the slot edge and verify no later symbols. A decaying carrier requires a separate RF trace.
+I2D-101,M13716-RADIO,RF start and training onset,Check RF at slot start and training eight bit times later. Verify stabilization at 1 ms separately with waveform evidence.
+I2D-102,M13716-RADIO,Flag and phase markers,"Locate flag and data at bit offsets 32 and 40. If flag fallback is selected after UTC loss, shift its arrival and check phase."
+I2D-103,M13716-RADIO,Last modulated bit,Require modulation to end at bit time 232 for an unstuffed default frame. Compare a shorter payload and a stuffed frame.
+I2D-104,M13716-RADIO,Modeled transmission end and next slot,Check modeled power-off by T3 plus 1 ms and the next slot at 256 bit times. Verify actual decay separately.
+I2P-064,M13716-RADIO,Table 6 boundary TG,"Compare consecutive slot starts to 256/9600 s, allowing for simulation tick rounding."
+I2P-082,M13716-RADIO,Modeled bit rate,"Divide captured encoded bits by airtime excluding ramp and require 9,600 bit/s within 50 ppm. Oscillator stability needs equipment evidence."
+I2P-089,M13716-ACCESS,Link occupancy and data detection,Trace link-layer decisions for equal-power valid and corrupt frames above the garbled threshold. Only valid data may reach the peer service.
+A6-084,M13716-WIRE,Class B CS preamble position,Capture a CS Message 18 after ramp-up and count 24 training bits before the first flag.
+A6-085,M13716-WIRE,Class B CS starting phase,Observe the encoder input to NRZI and require twelve 01 pairs. Received levels alone lack the preceding reference.
+A6-086,M13716-WIRE,Class B CS NRZI,Compare raw levels for a known mixed bit sequence and require transitions on zeros and unchanged levels on ones.
+A6-087,M13716-WIRE,Class B CS coding exclusions,Compare every transmitted level and length against an independently framed Message 18 with only stuffing and NRZI applied.

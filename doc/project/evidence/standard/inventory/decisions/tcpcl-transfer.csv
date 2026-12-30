@@ -1,0 +1,111 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+TC5-001,5,34,heading,informative,TCPCL entity,Established session,Groups status and transfer procedures.,,,context
+TC5-002,5.1,34,heading,informative,TCPCL entity,Session maintenance,Distinguish upkeep from rejection.,,,context
+TC5-003,5.1.1,34,KEEPALIVE,definition,TCPCL entity,Zero negotiated interval,Disable keepalives.,,,protocol
+TC5-004,5.1.1,34,KEEPALIVE,recommended,TCPCL entity,Shared network and keepalive enabled,Choose at least 30 seconds.,,,protocol
+TC5-005,5.1.1,34,KEEPALIVE,recommended,TCPCL entity,Keepalive enabled,Choose at most 600 seconds.,,,protocol
+TC5-006,5.1.1,34,KEEPALIVE,recommended,TCPCL entity,Choosing interval,Allow time for TCP retransmissions.,,,protocol
+TC5-007,5.1.1,34,KEEPALIVE,definition,TCPCL entity,KEEPALIVE encoding,Send only type octet.,,,protocol
+TC5-008,5.1.1,34,KEEPALIVE,mandatory,TCPCL entity,Enabled interval passes without any outbound message,Send KEEPALIVE on either side independently.,,,protocol
+TC5-009,5.1.1,34,KEEPALIVE,mandatory,TCPCL entity,No inbound message of any type for local timeout,Send SESS_TERM for Idle timeout.,,6.1,protocol
+TC5-010,5.1.1,34,KEEPALIVE,recommended,TCPCL entity,Configurable silence timeout,Choose at least twice negotiated interval.,,,protocol
+TC5-011,5.1.1,34,KEEPALIVE,recommended,TCPCL entity,Fixed silence timeout,Use exactly twice negotiated interval.,,,protocol
+TC5-012,5.1.2,34,unknown message,mandatory,TCPCL entity,Unknown type,Send MSG_REJECT for Message Type Unknown.,,,protocol
+TC5-013,5.1.2,35,Figure 21,mandatory,TCPCL entity,Unknown type after rejection,Close TCP.,,,protocol
+TC5-014,5.1.2,35,Figure 21,mandatory,TCPCL entity,Known but incompatible with negotiated parameters,Reject for Message Unsupported.,,,protocol
+TC5-015,5.1.2,35,Figure 21,mandatory,TCPCL entity,Inappropriate for current state,Reject for Message Unexpected.,Includes acknowledgement with unknown ID.,,protocol
+TC5-016,5.1.2,35,Figure 21,definition,TCPCL entity,Rejection message,Include reason octet then offending type octet.,,,protocol
+TC5-017,5.1.2,35,Figure 21,definition,TCPCL entity,Reason codes,"Use 1 for unknown type, 2 for unsupported and 3 for unexpected.",,,protocol
+TC5-018,5.2,35,transfer,definition,TCPCL entity,Sending bundle,Transfer in one or more data segments.,,,protocol
+TC5-019,5.2,36,segmentation,mandatory,TCPCL entity,Each segment,Stay within peer Segment MRU.,,,protocol
+TC5-020,5.2,36,segmentation,mandatory,TCPCL entity,Each segment,Carry data from at most one bundle.,,,protocol
+TC5-021,5.2,36,segmentation,mandatory,TCPCL entity,Each transfer stream,Send a bundle's segments consecutively without mixing bundles.,,,protocol
+TC5-022,5.2.1,36,transfer ID,definition,TCPCL entity,Bundle agent invokes transmission,Use one transfer and correlate acknowledgements by sender's ID.,,,protocol
+TC5-023,5.2.1,36,transfer ID,mandatory,TCPCL entity,Allocating ID,Maintain uniqueness per sender per session.,,,protocol
+TC5-024,5.2.1,36,transfer ID,mandatory,TCPCL entity,64-bit ID space exhausted,Terminate for Resource Exhaustion.,,,protocol
+TC5-025,5.2.1,36,transfer ID,recommended,TCPCL entity,Bidirectional transfers,Assume no relationship between opposing ID streams.,,,protocol
+TC5-026,5.2.1,36,transfer ID,mandatory,TCPCL entity,No alternative ID mechanism,Start at zero independently.,,,protocol
+TC5-027,5.2.1,36,transfer ID,mandatory,TCPCL entity,No alternative ID mechanism,Increment by one per subsequent transfer.,,,protocol
+TC5-028,5.2.2,36,transmission,definition,TCPCL entity,Segment,Convey part or all of one bundle.,,,protocol
+TC5-029,5.2.2,37,Figure 22,definition,TCPCL entity,Segment fields,Encode flag octet then 64-bit transfer ID.,,,protocol
+TC5-030,5.2.2,37,Figure 22,mandatory,TCPCL entity,Sending flags,Clear reserved bits.,,,protocol
+TC5-031,5.2.2,37,Figure 22,mandatory,TCPCL entity,Receiving flags,Ignore reserved bits.,,,protocol
+TC5-032,5.2.2,37,Figure 22,mandatory,TCPCL entity,START clear,Omit extension list and its length.,,,protocol
+TC5-033,5.2.2,37,Figure 22,definition,TCPCL entity,START set,Include 32-bit extension byte length and list specific to this transfer.,,,protocol
+TC5-034,5.2.2,37,Figure 22,definition,TCPCL entity,Extension list,Apply order and multiplicity per type.,,,protocol
+TC5-035,5.2.2,37,Figure 22,definition,TCPCL entity,Extension length inconsistent,Treat reception as failed.,,,protocol
+TC5-036,5.2.2,37,Figure 22,definition,TCPCL entity,Data,Prefix bytes with unsigned 64-bit octet count.,,,protocol
+TC5-037,5.2.2,37,Figure 22,definition,TCPCL entity,Flag masks,Use 1 for END and 2 for START.,,,protocol
+TC5-038,5.2.2,38,boundaries,mandatory,TCPCL entity,First segment,Set START.,,,protocol
+TC5-039,5.2.2,38,boundaries,mandatory,TCPCL entity,Final segment,Set END.,,,protocol
+TC5-040,5.2.2,38,boundaries,mandatory,TCPCL entity,Only segment,Set both flags.,,,protocol
+TC5-041,5.2.2,38,boundaries,mandatory,TCPCL entity,Started bundle,Send sequential portions until END.,Refusal can abort transmission.,5.2.4,protocol
+TC5-042,5.2.2,38,boundaries,permitted,TCPCL entity,Concurrent same-direction transfers,Use multiple sessions.,,,protocol
+TC5-043,5.2.3,38,Figure 23 and Table 5,definition,TCPCL entity,Acknowledgement,Send flags octet followed by unsigned 64-bit transfer ID and cumulative length.,,,protocol
+TC5-044,5.2.3,38,Figure 23,mandatory,TCPCL entity,Sending acknowledgement,Zero reserved flag bits.,Check flag echo rule on next page.,,protocol
+TC5-045,5.2.3,38,Figure 23,mandatory,TCPCL entity,Receiving acknowledgement,Ignore reserved flag bits.,,,protocol
+TC5-046,5.2.3,39,processing,mandatory,TCPCL entity,Each received segment fully processed,Send XFER_ACK.,Check refusal path.,5.2.4,protocol
+TC5-047,5.2.3,39,processing,mandatory,TCPCL entity,Acknowledgement flags,Copy segment flags including unrecognized bits.,,,protocol
+TC5-048,5.2.3,39,processing,unresolved,TCPCL entity,Unknown set bit in received segment,Reconcile exact echo with clearing reserved bits.,Rules can give opposite values.,5.2.3 p38,protocol
+TC5-049,5.2.3,39,processing,definition,TCPCL entity,Acknowledged length,Sum received segment data lengths in this transfer so far.,,,protocol
+TC5-050,5.2.3,39,processing,recommended,TCPCL entity,Sending multiple segments,Pipeline without waiting for acknowledgements.,,,protocol
+TC5-051,5.2.4,39,refusal,permitted,TCPCL entity,Declining transfer,Send XFER_REFUSE as early as receipt of any segment.,,,protocol
+TC5-052,5.2.4,39,refusal,mandatory,TCPCL entity,Issuing refusal,Identify refused transfer by ID.,,,protocol
+TC5-053,5.2.4,39,refusal,mandatory,TCPCL entity,Receiving refusal,Match to correct bundle via ID.,,,protocol
+TC5-054,5.2.4,39,refusal,recommended,Bundle protocol agent,Reason cannot be decoded,Treat as Unknown.,,,protocol
+TC5-055,5.2.4,40,Figure 24 and Table 6,definition,TCPCL entity,Refusal format,Send one reason octet then 64-bit ID.,,,protocol
+TC5-056,5.2.4,40,Figure 24 and Table 6,definition,TCPCL entity,Code 0,Unknown reason.,,,protocol
+TC5-057,5.2.4,40,Figure 24 and Table 6,permitted,TCPCL entity,Code 1 receiver already holds complete bundle,Consider bundle fully received.,,,protocol
+TC5-058,5.2.4,40,Figure 24 and Table 6,recommended,TCPCL entity,Code 2 receiver resources exhausted,Apply reactive fragmentation before retry.,,,protocol
+TC5-059,5.2.4,40,Figure 24 and Table 6,definition,TCPCL entity,Code 3 Retransmit,Indicate need to resend entire bundle.,,,protocol
+TC5-060,5.2.4,40,Figure 24 and Table 6,recommended,TCPCL entity,Code 4 bundle or extension data unacceptable,Avoid retry with identical bundle and extensions.,,,protocol
+TC5-061,5.2.4,40,Figure 24 and Table 6,definition,TCPCL entity,Code 5,Signal extension failure.,,,protocol
+TC5-062,5.2.4,40,Figure 24 and Table 6,permitted,TCPCL entity,Code 6 receiver terminating session,Retry later on another session.,,,protocol
+TC5-063,5.2.4,40,Figure 24 and Table 6,mandatory,TCPCL entity,Before refusing,Fully acknowledge or refuse each earlier transfer.,,,protocol
+TC5-064,5.2.4,40,Figure 24 and Table 6,permitted,TCPCL entity,Partially received segment,Refuse before receipt completes.,,,protocol
+TC5-065,5.2.4,40,Figure 24 and Table 6,mandatory,TCPCL entity,Refused while sending a segment,Finish current segment.,,,protocol
+TC5-066,5.2.4,40,Figure 24 and Table 6,mandatory,TCPCL entity,Refused transfer,Start no further segments of it.,,,protocol
+TC5-067,5.2.4,41,crossed messages,mandatory,TCPCL entity,Subsequent segment of refused transfer arrives,Repeat refusal.,,,protocol
+TC5-068,5.2.5,41,Figure 25,mandatory,TCPCL entity,Transfer extension,Encode in common TLV layout.,,,protocol
+TC5-069,5.2.5,41,Figure 25,definition,TCPCL entity,Fields,Use flag octet then 16-bit type and 16-bit value length followed by value.,,,protocol
+TC5-070,5.2.5,41,Figure 25,mandatory,TCPCL entity,Sending,Clear reserved flags.,,,protocol
+TC5-071,5.2.5,41,Figure 25,mandatory,TCPCL entity,Receiving,Ignore reserved flags.,,,protocol
+TC5-072,5.2.5,41,Figure 25,mandatory,TCPCL entity,Unknown critical item,Refuse transfer for Extension Failure.,,,protocol
+TC5-073,5.2.5,41,Figure 25,mandatory,TCPCL entity,Unknown noncritical item,Skip and ignore.,,,protocol
+TC5-074,5.2.5,42,flags,definition,TCPCL entity,Mask 1,Mark critical extension.,,,protocol
+TC5-075,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,Transfer length extension,Include at most once.,,,protocol
+TC5-076,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,No length extension,Infer no length constraint from absence.,,,protocol
+TC5-077,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,Type assignment,Use code 1.,,8.4,protocol
+TC5-078,5.2.5.1,42,Figure 26,recommended,TCPCL entity,Single segment,Omit transfer length extension.,,,protocol
+TC5-079,5.2.5.1,42,Figure 26,definition,TCPCL entity,Length field,Encode total data length as unsigned 64-bit value.,,,protocol
+TC5-080,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,Extension received,Treat declared total as authoritative.,,,protocol
+TC5-081,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,Actual size mismatch,Mark data invalid.,,,protocol
+TC5-082,5.2.5.1,42,Figure 26,mandatory,TCPCL entity,Actual size mismatch,Refuse for Not Acceptable.,,,protocol
+TC5-083,6,42,termination,informative,TCPCL entity,Session ending,Distinguish protocol termination and underlying TCP close.,,,context
+TC5-084,6.1,43,termination,mandatory,TCPCL entity,Initiating termination,Send SESS_TERM on message boundary with REPLY clear.,,,protocol
+TC5-085,6.1,43,termination,mandatory,TCPCL entity,Receiving original termination,Acknowledge by SESS_TERM.,,,protocol
+TC5-086,6.1,43,termination,mandatory,TCPCL entity,Reply,Copy contents except assert REPLY.,,,protocol
+TC5-087,6.1,43,termination,permitted,TCPCL entity,Session ending,Finish existing transfers in either direction.,,,protocol
+TC5-088,6.1,43,termination,mandatory,TCPCL entity,Session ending,Start no outgoing transfer.,,,protocol
+TC5-089,6.1,43,termination,mandatory,TCPCL entity,Session ending,Accept no new incoming transfer.,,,protocol
+TC5-090,6.1,43,termination,mandatory,TCPCL entity,New incoming transfer while ending,Refuse for Session Terminating.,,,protocol
+TC5-091,6.1,43,termination,permitted,TCPCL entity,After sending termination,Close immediately for unclean termination.,,,protocol
+TC5-092,6.1,43,termination,recommended,TCPCL entity,Unclean termination,Acknowledge received segments before closing.,,,protocol
+TC5-093,6.1,43,termination,permitted,TCPCL entity,TCP half-close delay,Ignore delay.,,,protocol
+TC5-094,6.1,43,termination,mandatory,TCPCL entity,Connection closes mid-transfer,Indicate failure to bundle agent in affected direction.,,3.1,protocol
+TC5-095,6.1,43,termination,recommended,TCPCL entity,Undecodable termination reason,Treat as Unknown.,,,protocol
+TC5-096,6.1,44,Figure 27 and Table 9,definition,TCPCL entity,Message,Use flag octet with REPLY mask 1 then reason octet.,,,protocol
+TC5-097,6.1,44,Figure 27 and Table 9,mandatory,TCPCL entity,Sending,Zero reserved bits.,,,protocol
+TC5-098,6.1,44,Figure 27 and Table 9,mandatory,TCPCL entity,Receiving,Ignore reserved bits.,,,protocol
+TC5-099,6.1,44,Figure 27 and Table 9,definition,TCPCL entity,Reason codes,"Use 0 unknown, 1 idle, 2 version mismatch, 3 busy, 4 contact failure or 5 resource exhaustion.",,,protocol
+TC5-100,6.1,45,ordering,mandatory,TCPCL entity,Before sending SESS_TERM,Send contact header.,,,protocol
+TC5-101,6.1,45,ordering,permitted,TCPCL entity,Before receiving peer header,Close TCP.,,4.1,protocol
+TC5-102,6.1,45,ordering,mandatory,TCPCL entity,Header reception fails,Close without termination message.,,,protocol
+TC5-103,6.1,45,ordering,mandatory,TCPCL entity,Termination mid-message,Omit termination message.,,,protocol
+TC5-104,6.1,45,ordering,mandatory,TCPCL entity,Termination mid-message,Close TCP connection.,,,protocol
+TC5-105,6.2,45,idle,permitted,TCPCL entity,Configured interval passes without inbound non-keepalive message,Send SESS_TERM for Idle timeout.,Distinct from mandatory receive silence timeout.,5.1.1,protocol
+TC5-106,5.2.3,39,example,informative,Transfer receiver,Successive segments of 100 then 200 then 500 then 1000 bytes,Acknowledge cumulative lengths of 100 then 300 then 800 then 1800 bytes.,,,context
+TC5-107,5.2.4,39,refusal indication,definition,TCPCL entity,Transfer refused,Report refusal to bundle agent.,TCPCL prescribes no reason-specific reaction of its own.,3.1,protocol
+TC5-108,5.2.4,39,transfer limit,definition,Transfer receiver,Transfer fits advertised limit,Refusal remains possible after resource or content checks.,,,protocol
+TC5-109,5.2.4,41,aborted transfer,definition,Transfer receiver,Transfer aborted without END,Recognize next transfer by START with a distinct ID.,,5.2.1,protocol
+TC5-110,5.2.5,41,Item Value,recommended,Transfer extension author,Defining values,Avoid long extension data that delays starting the associated transfer.,,,protocol

@@ -2,9 +2,71 @@
 
 > **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS coverage](coverage.md)
 
+## Annex D exchanges and optional legacy reception
+
+On the working tree based on `ea273063` with INET `d32fbda99f` and
+OMNeT++ 6.5.0, the [suite below](#chip-reception-observation-replies-and-repeat-chains)
+passed **38 fixtures in each of debug and release**. These comprise 34
+JANUS and gateway fixtures and four acoustic packet error fixtures.
+The three additions exercise 25 application layouts in one unit run,
+13 application exchanges and four reservation scenarios. The unit test
+and exchange fixture were selected again after tightening rejection of
+empty externally coded 011-04 text.
+
+Run `python3 -B audit/janus/annex_vectors.py` from the repository root
+to recalculate the eleven literal frames using field concatenation and
+polynomial division. The other layouts rely on round trips and selected
+field and size checks. These comparisons cannot independently establish
+every bit position.
+
+All seven [Annex D examples](../../../../../examples/janus/annex.ini)
+ran in release mode. At 150 m, AcknowledgedChat recorded a positive ACK
+at 7.8 s. FirstContact recorded address 1 at 10.1 s after a conflict on
+address 7, with two packets received at each endpoint. Each remaining
+example delivered one packet to the peer. See the [application limits](../../protocol/janus/standards.md#annex-d-applications)
+and [offline waveform trials](../../../../../audit/janus/README.md#band-a-passband-checks)
+before using these results for interoperability claims.
+
+## Reservation expiry, complete codewords and acknowledged delivery
+
+On the working tree based on `ea273063`, all 31 JANUS and gateway
+fixtures passed in both debug and release with INET `d32fbda99f` and
+OMNeT++ 6.5.0. To repeat this selection, use the command below without
+the additional AcousticPer fixtures.
+
+The [cargo loss probe](../../../../../tests/protocol/janus/JanusCargoLoss.test)
+checked 50 consecutive decisions on each valid-baseline path. The
+reservation ends at 8.98 s, inside the window ending at 9.0 s. That window
+was busy and the one ending at 9.1 s was clear. This bounds expiry at
+the observation cadence. The probe also matched the reply to its queued
+packet and the clean delivery to its bytes and text.
+
+The [wake probe](../../../../../tests/protocol/janus/JanusPhysicalWake.test)
+observed detection at 2.375 s and a complete announcement at 3.875 s.
+A 500 ms startup delayed readiness to 2.875 s, after the preamble
+had begun. Following sleep, a lone tone, reversed suffix and 1 ns
+interruption caused no detection. A subsequent intact sequence woke
+the decoder at 14.175 s.
+
+The [codec exchange](../../../../../audit/janus/README.md#independent-bit-and-symbol-exchange)
+matched all six complete vectors. A coordinated permutation of later
+cargo bits escaped the prefix test and failed both the new native test
+and the external exchange. The clean software modem assumes known
+chip timing. Direct third-party v4 modem interoperability remains open.
+
+The [private relay experiment](../../../../../examples/janus/README.md#follow-an-acknowledgment-through-a-relay)
+recorded one successful acknowledgment at 22.6 s in release run 0.
+With a mismatched transaction ID it recorded two attempts and failure
+at 80 s. The [six-run fixture](../../../../../tests/protocol/janus/JanusReliableChat.test)
+also verified the complete route and text, one delivery after a lost
+acknowledgment, successful arrival at the 11.3 s direct deadline and
+failure when the deadline was 1 ns earlier. An invalid relay was
+rejected separately. These outcomes use fixed routes and application
+timeouts chosen for this experiment.
+
 ## Chip reception, observation replies and repeat chains
 
-On the working tree based on ARDORA `9aad1438`, INET `d32fbda99f` and OMNeT++ 6.5.0, **33 fixtures passed in each of debug and release**. The selection consists of 29 JANUS and gateway fixtures and four acoustic packet error regression fixtures. The counts refer to files. Several files run multiple scenarios, including expected failures. Reproduce the selection from the repository root in Bash after building each mode.
+On the working tree based on ARDORA `9aad1438`, INET `d32fbda99f` and OMNeT++ 6.5.0, **33 fixtures passed in each of debug and release**. The selection consists of 29 JANUS and gateway fixtures and four acoustic packet error regression fixtures. The counts refer to files. Several files run multiple scenarios, including expected failures. The following command selects the current suite, including subsequent additions. Run it from the repository root in Bash after building each mode.
 
 ```bash
 source setenv

@@ -1,0 +1,29 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+BP4E-001,4.4,23,opening,definition,Bundle protocol agent,Classifying blocks,Treat blocks other than primary and payload as extensions.,,,protocol
+BP4E-002,4.4,23,opening,mandatory,Bundle protocol agent,Implementing BPv7,"Recognize Previous Node, Bundle Age and Hop Count blocks.",Generation need not be supported.,,protocol
+BP4E-003,4.4,23,opening,mandatory,Bundle protocol agent,Recognized standard extensions,Parse all three types.,,,protocol
+BP4E-004,4.4,23,opening,mandatory,Bundle protocol agent,Parsed standard extensions,Act on all three types according to their respective rules.,,,protocol
+BP4E-005,4.4,23,opening,definition,Bundle protocol agent,Extension cannot be processed,Use block control flags to select behavior.,,5.6,protocol
+BP4E-006,4.4,23,opening,permitted,Bundle protocol agent,Handling any bundle,Insert or remove extensions subject to applicable BP and extension rules.,Removal can disable intended processing or prevent verification of a protected target.,RFC 9172,protocol
+BP4E-007,4.4.1,24,Previous Node,definition,Bundle protocol agent,Block type 6,Identify the node that forwarded this bundle here.,,,protocol
+BP4E-008,4.4.1,24,Previous Node,mandatory,Bundle protocol agent,Encoding that identifier,Use the node ID representation.,,4.2.5.2,protocol
+BP4E-009,4.4.1,24,Previous Node,mandatory,Bundle protocol agent,Local source,Omit Previous Node.,,,protocol
+BP4E-010,4.4.1,24,Previous Node,recommended,Bundle protocol agent,Remote source,Include one Previous Node.,,,protocol
+BP4E-011,4.4.1,24,Previous Node,mandatory,Bundle protocol agent,Remote source,Exclude duplicates.,,,protocol
+BP4E-012,4.4.2,24,Bundle Age,definition,Bundle protocol agent,Block type 7,Count milliseconds from creation through last forwarding including known residence and propagation intervals.,Calculation method unspecified.,5.4,protocol
+BP4E-013,4.4.2,24,Bundle Age,mandatory,Bundle protocol agent,Encoding age,Use a CBOR unsigned integer.,,,protocol
+BP4E-014,4.4.2,24,Bundle Age,mandatory,Bundle protocol agent,Zero creation time,Include exactly one Bundle Age.,,,protocol
+BP4E-015,4.4.2,24,Bundle Age,permitted,Bundle protocol agent,Nonzero creation time,Optionally include Bundle Age.,,,protocol
+BP4E-016,4.4.2,24,Bundle Age,mandatory,Bundle protocol agent,All bundles,Exclude duplicate Bundle Age blocks.,,,protocol
+BP4E-017,4.4.3,24,Hop Count,definition,Bundle protocol agent,Block type 10,Track limit and count with one hop per inter-node forwarding.,,,protocol
+BP4E-018,4.4.3,24,Hop Count,mandatory,Bundle protocol agent,Setting limit,Use inclusive range 1 to 255.,Selection policy unspecified.,,protocol
+BP4E-019,4.4.3,24,Hop Count,recommended,Bundle protocol agent,After block creation,Leave limit unchanged.,,,protocol
+BP4E-020,4.4.3,24,Hop Count,recommended,Bundle protocol agent,Creating the block,Start count at zero.,,,protocol
+BP4E-021,4.4.3,24,Hop Count,recommended,Bundle protocol agent,Each hop,Increment count by one.,,,protocol
+BP4E-022,4.4.3,24,Hop Count,recommended,Bundle protocol agent,Count strictly exceeds limit,Delete citing Hop limit exceeded.,Equality does not trigger this rule.,"5.10, 6.1.1 Table 1",protocol
+BP4E-023,4.4.3,25,representation,mandatory,Bundle protocol agent,Encoding Hop Count,Use two-element CBOR array.,,,protocol
+BP4E-024,4.4.3,25,representation,mandatory,Bundle protocol agent,First item,Encode limit as unsigned integer.,,,protocol
+BP4E-025,4.4.3,25,representation,mandatory,Bundle protocol agent,Second item,Encode count as unsigned integer.,,,protocol
+BP4E-026,4.4.3,25,representation,permitted,Bundle protocol agent,Constructing bundle,Optionally include Hop Count.,,,protocol
+BP4E-027,4.4.3,25,representation,mandatory,Bundle protocol agent,All bundles,Exclude duplicate Hop Count blocks.,,,protocol
+BP4E-028,4.4,23,additional types,definition,Extension specification author,Defining a block type,"Specify whether recognition, parsing, processing and generation are required.",Lowercase must.,,protocol

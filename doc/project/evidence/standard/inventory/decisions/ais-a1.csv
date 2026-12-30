@@ -1,0 +1,104 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+I1-001,recommendations,7,"Item 1, operational characteristics",recommended,AIS designer,Designing AIS equipment and system behavior,Follow the operational characteristics in Annex 1.,,A1,context
+I1-002,recommendations,7,"Item 1, technical characteristics",recommended,AIS designer,Designing AIS equipment and system behavior,Follow the technical characteristics across the named annexes.,,"A2, A3, A5, A6, A7 and A8",context
+I1-003,recommendations,7,Item 2,recommended,AIS application designer,Using AIS application-specific messages defined in Annex 2,Comply with the application-specific characteristics in Annex 4.,,"A2, A4",protocol
+I1-004,recommendations,7,Item 3 and footnote 1,recommended,AIS application designer,Selecting application identifiers,Account for the international identifier branch specified in Annex 4 and maintained by IMO.,,"A4, IMO SN.1/Circ.289",protocol
+I1-005,recommendations,7,Item 4,recommended,AIS designer,Designing AIS,Account for the technical guidelines published by IALA.,,IALA guidelines,equipment
+I1-006,A1,8,Annex heading,informative,Reader,Navigating Annex 1,Introduces AIS operational characteristics for TDMA in the maritime mobile VHF band.,,recommendations item 1,context
+I1-007,A1-1,8,Section heading,informative,Reader,Looking up system-wide operations,Groups general AIS operational capabilities.,,A1-1.1 to A1-1.6,context
+I1-008,A1-1.1,8,Only paragraph,recommended,AIS station,Reporting ship data,Automatically broadcast dynamic ship data and certain other information to all stations using self-organized access.,,"A1-4, A2-3.3.5",protocol
+I1-009,A1-1.2,8,Only paragraph,recommended,AIS station,Supporting interrogation,Receive and process specified interrogation calls.,,A2-3.3.2.3,protocol
+I1-010,A1-1.2,8,Note,informative,AIS device,Receiving an interrogation call,Identifies that some devices lack an interrogation response capability.,,,equipment
+I1-011,A1-1.3,8,Only paragraph,recommended,AIS station,Receiving a request for additional safety information,Support transmission of the requested safety information.,,,protocol
+I1-012,A1-1.4,8,Only paragraph,recommended,Installed AIS,While under way or anchored,Support continuous operation.,,,equipment
+I1-013,A1-1.4,8,Note,informative,Activation-dependent AIS device,Starting operation,Identifies that some devices operate only after activation.,,,equipment
+I1-014,A1-1.5,8,Only paragraph,recommended,AIS station,Accessing the VHF data link,Use synchronized TDMA.,,A2-3.1.1,protocol
+I1-015,A1-1.6,8,Only paragraph,recommended,AIS station,Selecting an operating mode,"Support silent, autonomous, assigned and polled modes.",,A2-3.3.2,protocol
+I1-016,A1-2,8,Section heading,informative,Reader,Looking up AIS equipment classes,Groups controlling and non-controlling AIS equipment.,,"A1-2.1, A1-2.2",context
+I1-017,A1-2.1,8,Section heading,informative,Reader,Finding non-controlling stations,"Groups shipborne, navigation aid, aircraft, repeater and locating devices and other listed stations.",,,equipment
+I1-018,A1-2.1.1,8,Section heading,informative,Reader,Finding shipborne station classes,Groups Class A and Class B shipborne equipment.,,"A1-2.1.1.1, A1-2.1.1.2",equipment
+I1-019,A1-2.1.1.1,8,Only paragraph,definition,Class A shipborne mobile station,Identifying the equipment profile,Uses the Annex 2 SOTDMA scheme and meets the relevant IMO AIS carriage requirements.,,"A2, IMO AIS carriage requirements",equipment
+I1-020,A1-2.1.1.2,8,Opening paragraph,definition,Class B shipborne mobile station,Identifying the equipment profile,Provides a shipborne AIS profile whose capabilities may fall outside the full IMO carriage requirements.,,,equipment
+I1-021,A1-2.1.1.2,8,First dash item,definition,Class B SO shipborne mobile station,Selecting its access method,Uses the Annex 2 SOTDMA scheme.,,A2,protocol
+I1-022,A1-2.1.1.2,8,Second dash item,definition,Class B CS shipborne mobile station,Selecting its access method,Uses the Annex 6 carrier-sense TDMA scheme.,,A6,protocol
+I1-023,A1-2.1.2,8,Section heading,informative,Reader,Finding AIS aids-to-navigation equipment,Lists AIS aids to navigation as non-controlling equipment.,,,equipment
+I1-024,A1-2.1.2.1,8,Section heading,informative,Reader,Finding mobile aids to navigation,Lists mobile aids to navigation as a subtype.,,,equipment
+I1-025,A1-2.1.3,8,Paragraph 1,recommended,Maritime AIS aircraft station,Providing an operating-mode control,Allow switching to silent mode.,,,equipment
+I1-026,A1-2.1.3,8,"Paragraph 2, position report",recommended,Maritime AIS aircraft station,Configured to transmit,Send position report Message 9.,,,protocol
+I1-027,A1-2.1.3,8,"Paragraph 2, static reports",recommended,Maritime AIS aircraft station,Configured to transmit,Send Messages 24A and 24B.,,,protocol
+I1-028,A1-2.1.4,8,Section heading,informative,Reader,Finding repeater equipment,Lists AIS repeaters as non-controlling stations.,,A2-4.6,equipment
+I1-029,A1-2.1.5,8,Section heading,informative,Reader,Finding AIS locating devices,"Groups search and rescue transmitters, man-overboard devices and emergency beacons.",,,equipment
+I1-030,A1-2.1.5.1,8,Opening paragraph,recommended,AIS search and rescue transmitter (AIS-SART),Transmitting on AIS,Send Messages 1 and 14 as the defined bursts.,,A8,protocol
+I1-031,A1-2.1.5.1,9,"Continuation, opening sentence",recommended,AIS-SART,Sending Messages 1 and 14,Follow the locating-device message characteristics.,,A7,protocol
+I1-032,A1-2.1.5.1,9,"Continuation, active status",recommended,AIS-SART,Active,Use the SART ACTIVE status in Message 14.,,A7,protocol
+I1-033,A1-2.1.5.1,9,"Continuation, test status",recommended,AIS-SART,Under test,Use the SART TEST status in Message 14.,,A7,protocol
+I1-034,A1-2.1.5.1,9,"Continuation, deactivated status",recommended,AIS-SART,Manually deactivated,Use the SART OFF status in Message 14.,,A7,protocol
+I1-035,A1-2.1.5.1,9,Suffix definition and note,definition,AIS-SART,Using a 12-character free-form maritime identity,Append the manufacturer ID suffix and serial number prefix to the status in Message 14.,,ITU-R M.585,protocol
+I1-036,A1-2.1.5.2,9,Opening paragraph,recommended,Man-overboard (MOB) device,Integrating the Annex 8 burst technique,Send Messages 1 and 14 according to the locating-device characteristics.,,"A7, A8",protocol
+I1-037,A1-2.1.5.2,9,Active status,recommended,MOB device,Active with AIS burst capability,Use the MOB ACTIVE status in Message 14.,,A7,protocol
+I1-038,A1-2.1.5.2,9,Test status,recommended,MOB device,Under test with AIS burst capability,Use the MOB TEST status in Message 14.,,A7,protocol
+I1-039,A1-2.1.5.2,9,Deactivated status,recommended,MOB device,Manually deactivated with AIS burst capability,Use the MOB OFF status in Message 14.,,A7,protocol
+I1-040,A1-2.1.5.2,9,Cancelled status,recommended,MOB device,Its optional cancel function was activated,Use the MOB CANCEL status in Message 14.,,A7,protocol
+I1-041,A1-2.1.5.2,9,Suffix definition and first note,definition,MOB device,Using a 12-character free-form maritime identity,Append the manufacturer ID suffix and serial number prefix to the status in Message 14.,,ITU-R M.585,protocol
+I1-042,A1-2.1.5.2,9,"Second note, availability",permitted,MOB equipment designer,Providing cancellation,May implement a cancellation function.,,,equipment
+I1-043,A1-2.1.5.2,9,"Second note, cancel sequence",informative,MOB user and device,A distress event has ended,The user cancels alerting via digital selective calling. AIS communicates the resulting status.,,,equipment
+I1-044,A1-2.1.5.2,9,Numbered footnote 2,definition,MOB device,Identifying the device type,Defines the device as M.2135 AMRD Group A using digital selective calling for alerting and AIS for locating.,,ITU-R M.2135,equipment
+I1-045,A1-2.1.5.3,9,"Opening paragraph, equipment profile",definition,AIS-equipped emergency position-indicating radio beacon (EPIRB-AIS),Combining AIS locating with satellite alerting,Integrates the AIS burst technique within a 406 MHz emergency beacon.,,A8,equipment
+I1-046,A1-2.1.5.3,9,"Opening paragraph, AIS reports",recommended,EPIRB-AIS,Sending Messages 1 and 14,Follow the locating-device message characteristics.,,A7,protocol
+I1-047,A1-2.1.5.3,9,Active status,recommended,EPIRB-AIS,Active,Use the EPIRB ACTIVE status in Message 14.,,A7,protocol
+I1-048,A1-2.1.5.3,9,Test status,recommended,EPIRB-AIS,Under test,Use the EPIRB TEST status in Message 14.,,A7,protocol
+I1-049,A1-2.1.5.3,9,Deactivated status,recommended,EPIRB-AIS,Manually deactivated,Use the EPIRB OFF status in Message 14.,,A7,protocol
+I1-050,A1-2.1.5.3,9,Cancelled status,recommended,EPIRB-AIS,Its optional cancel function was activated,Use the EPIRB CANCEL status in Message 14.,,A7,protocol
+I1-051,A1-2.1.5.3,9,Suffix definition and first note,definition,EPIRB-AIS,Using a 12-character free-form maritime identity,Append the manufacturer ID suffix and serial number prefix to the status in Message 14.,,ITU-R M.585,protocol
+I1-052,A1-2.1.5.3,9,"Second note, availability",permitted,EPIRB-AIS equipment designer,Providing cancellation,May implement a cancellation function.,,,equipment
+I1-053,A1-2.1.5.3,9,"Second note, cancel sequence",informative,EPIRB user and equipment,A distress event has ended,The user cancels alerting through the beacon subsystem. AIS communicates the resulting status.,,,equipment
+I1-054,A1-2.1.5.3,10,"Continuation, beacon ID transmission",recommended,EPIRB-AIS,Broadcasting an active status,Alternate the Cospas-Sarsat beacon 15- or 23-hex-digit ID with the EPIRB ACTIVE status in Message 14 on AIS 1 and AIS 2.,,"A1-5, numbered footnote 3",protocol
+I1-055,A1-2.1.5.3,10,Numbered footnote 3,definition,Second-generation EPIRB-AIS,Interpreting the beacon identity,The 15-hex-digit identity is a truncation of the 23-hex-digit identity.,,,protocol
+I1-056,A1-2.1.5.4,10,Only paragraph,recommended,AIS minimum keyboard/display and associated equipment,Receiving AIS locating-device transmissions in test mode,Present the AIS symbol and messages only on user request.,,,equipment
+I1-057,A1-2.1.6,10,Only paragraph,informative,Reader,Finding AMRD Group B requirements,Refers AIS-based AMRD Group B characteristics to the dedicated recommendation.,,ITU-R M.2135,equipment
+I1-058,A1-2.2,10,Section heading,informative,Reader,Finding controlling AIS stations,Groups equipment controlling the AIS VHF data link.,,A1-2.2.1,equipment
+I1-059,A1-2.2.1,10,Section heading,informative,Reader,Finding the base-station profile,Lists the base station under controlling equipment.,,A2-4.5,equipment
+I1-060,A1-3,10,"Only paragraph, appropriate identity",recommended,AIS station,Identifying itself,Use the appropriate maritime identity assigned under the referenced provisions.,,"Radio Regulations Article 19, ITU-R M.585",protocol
+I1-061,A1-3,10,"Only paragraph, identity limitation",definition,AIS station,Interpreting identity scheme applicability,Excludes M.1080 identities because AIS cannot carry their tenth digit.,,ITU-R M.1080,protocol
+I1-062,A1-3,10,"Only paragraph, absent MMSI",recommended,AIS station,No appropriate maritime mobile service identity (MMSI) available,Refrain from transmitting.,,ITU-R M.585,protocol
+I1-063,A1-4,10,Opening paragraphs,recommended,Shipborne AIS station,Scheduling information reports,"Schedule static, dynamic and voyage information individually because their validity periods differ.",,Tables 1–2,protocol
+I1-064,A1-4,10,"Schedule, static information",recommended,Shipborne AIS station,Providing static information,"Transmit every six minutes, on request or after a data change.",,,protocol
+I1-065,A1-4,10,"Schedule, dynamic information",recommended,Shipborne AIS station,Providing dynamic information,Use the applicable Class A or other-station reporting interval.,,Tables 1–2,protocol
+I1-066,A1-4,10,"Schedule, AIS satellite broadcast",recommended,Shipborne AIS station,Sending the satellite AIS broadcast message,Report every three minutes.,,A3,protocol
+I1-067,A1-4,10,"Schedule, voyage information",recommended,Shipborne AIS station,Providing voyage information,"Transmit every six minutes, on request or after a data change.",,,protocol
+I1-068,A1-4,11,"Table 1, anchored or moored low speed",recommended,Class A shipborne station,"At anchor or moored at up to 3 knots, including the applicable no-speed default",Report every three minutes.,The special movement test in the next row overrides ordinary low-speed anchoring behavior.,Table 1 notes (1)–(3),protocol
+I1-069,A1-4,11,"Table 1, anchored or moored movement",recommended,Class A shipborne station,"Anchored or moored above 3 knots, or anchored with 0.2 < SOG ≤ 3 knots, −10° ≤ ΔCOG ≤ 10° and 90° < absolute COG–heading difference < 270° within the stated observation window",Report every ten seconds.,,Table 1 notes (1) and (3),protocol
+I1-070,A1-4,11,"Table 1, underway lower speed",recommended,Class A shipborne station,"In the 0–14 knot band, or the applicable no-speed default",Report every ten seconds under the ordinary course condition.,,Table 1 notes (1)–(2),protocol
+I1-071,A1-4,11,"Table 1, underway lower speed changing course",recommended,Class A shipborne station,In the 0–14 knot band and changing course,Report every 3⅓ seconds.,,Table 1 note (1),protocol
+I1-072,A1-4,11,"Table 1, underway middle speed",recommended,Class A shipborne station,In the specified 14–23 knot band,Report every six seconds under the ordinary course condition.,,Table 1 note (1),protocol
+I1-073,A1-4,11,"Table 1, underway middle speed changing course",recommended,Class A shipborne station,In the specified 14–23 knot band and changing course,Report every two seconds.,,,protocol
+I1-074,A1-4,11,"Table 1, underway highest speed",recommended,Class A shipborne station,Speed exceeds 23 knots,Report every two seconds.,,,protocol
+I1-075,A1-4,11,Table 1 note (1),recommended,Class A shipborne station,Determining that it is the timing semaphore,Shorten the reporting interval to two seconds.,,"A2-3.1.1.4, A2-3.1.3.3.2",protocol
+I1-076,A1-4,11,Table 1 note (2),definition,Class A shipborne station,Speed is unavailable,Select the default interval using navigational status.,,A2-4.3.1.3,protocol
+I1-077,A1-4,11,Table 1 note (3),recommended,Class A shipborne station,Applying the anchored-movement test,Average SOG and absolute course-over-ground/heading difference over ten seconds.,,,protocol
+I1-078,A1-4,11,Table 1 note (4),definition,Reader,Converting Table 1 speed units,"A nautical mile is 1852 m and a knot is one nautical mile per hour. This yields 5556, 25928 and 42596 m/h at 3, 14 and 23 knots.",,,context
+I1-079,A1-4,11,NOTE 1 below Table 1,recommended,Class A shipborne station,The autonomous interval is shorter than the assigned interval,Use the autonomous interval.,,A2-3.3.6,protocol
+I1-080,A1-4,11,"Table 2, Class B SO low speed",recommended,Class B SO shipborne station,Speed does not exceed 2 knots or the speed-loss default applies,Report every three minutes in either reporting regime.,,Table 2 note (5),protocol
+I1-081,A1-4,11,"Table 2, Class B SO lower underway band",recommended,Class B SO shipborne station,In the specified 2–14 knot speed band,Report every 30 seconds in either reporting regime.,,,protocol
+I1-082,A1-4,11,"Table 2, Class B SO middle underway band",recommended,Class B SO shipborne station,In the specified 14–23 knot band under the ordinary course condition,Report every 15 seconds normally or 30 seconds under the modified reporting regime.,,Table 2 note (3),protocol
+I1-083,A1-4,11,"Table 2, Class B SO middle band changing course",recommended,Class B SO shipborne station,In the specified 14–23 knot band and changing course,Report every five seconds normally or 15 seconds under the modified reporting regime.,,Table 2 note (3),protocol
+I1-084,A1-4,11,"Table 2, Class B SO highest speed",recommended,Class B SO shipborne station,Speed exceeds 23 knots,Report every five seconds normally or 15 seconds under the modified reporting regime.,,Table 2 note (3),protocol
+I1-085,A1-4,11,"Table 2, Class B CS low speed",recommended,Class B CS shipborne station,Speed does not exceed 2 knots or the speed-loss default applies,Report every three minutes.,,Table 2 note (5),protocol
+I1-086,A1-4,11,"Table 2, Class B CS underway",recommended,Class B CS shipborne station,Speed exceeds 2 knots,Report every 30 seconds normally. The modified interval is 15 seconds when speed exceeds 14 knots.,,Table 2 note (4),protocol
+I1-087,A1-4,11,"Table 2, aircraft",recommended,Maritime AIS aircraft station,Reporting dynamic data,Use a normal interval of ten seconds and a modified interval of two seconds.,,Table 2 note (2),protocol
+I1-088,A1-4,11,"Table 2, aids to navigation",recommended,AIS aid to navigation,Reporting dynamic data,Use a nominal interval of three minutes.,,Table 2 note (6),protocol
+I1-089,A1-4,11,"Table 2, moving aids to navigation",recommended,Mobile AIS aid to navigation,Moving faster than 2 knots,Report every 30 seconds.,,,protocol
+I1-090,A1-4,11,"Table 2, base station",recommended,AIS base station,Reporting dynamic data,Use a nominal interval of ten seconds and a modified interval of 3⅓ seconds.,,Table 2 note (1),protocol
+I1-091,A1-4,12,Table 2 note (1),recommended,AIS base station,Detecting one or more stations synchronizing to it,Reduce the interval to 3⅓ seconds.,,A2-3.1.3.3.1,protocol
+I1-092,A1-4,12,Table 2 note (2),recommended,Maritime AIS aircraft station,"Changing course, speed or altitude",Reduce the interval to two seconds.,,,protocol
+I1-093,A1-4,12,"Table 2 note (3), congestion entry",mandatory,Class B SO shipborne station,Each of the last four consecutive frames has less than 50% Free slots,Enter the modified reporting regime only under this condition.,,,protocol
+I1-094,A1-4,12,"Table 2 note (3), congestion exit",mandatory,Class B SO shipborne station,Already using the modified reporting interval,Wait until all of the last four consecutive frames individually have at least 65% Free slots before returning to normal reporting.,,,protocol
+I1-095,A1-4,12,Table 2 note (4),definition,Class B CS shipborne station,Determining whether the shorter underway interval applies,Applies the 15-second interval above 14 knots.,,,protocol
+I1-096,A1-4,12,Table 2 note (5),recommended,Class B SO or CS shipborne station,Speed information is lost during ordinary operation,Revert to the default reporting interval.,,,protocol
+I1-097,A1-4,12,Table 2 note (6),permitted,AIS aid to navigation,"The aid is deficient, for example off position or in signal outage",May use a shorter reporting interval.,,,protocol
+I1-098,A1-4,12,Table 2 note (7),definition,Reader,Converting Table 2 speed units,"A nautical mile is 1852 m and a knot is one nautical mile per hour. This yields 3704, 25928 and 42596 m/h at 2, 14 and 23 knots.",,,context
+I1-099,A1-5,12,Opening paragraph,recommended,AIS equipment designer,Designing station radio operation,Use 25 kHz channels in the designated maritime VHF mobile band.,,Radio Regulations Appendix 18,radio
+I1-100,A1-5,12,"Channel allocation, AIS 1",definition,AIS station,Selecting AIS 1,Uses 161.975 MHz.,,Radio Regulations Appendix 18,radio
+I1-101,A1-5,12,"Channel allocation, AIS 2",definition,AIS station,Selecting AIS 2,Uses 162.025 MHz.,,Radio Regulations Appendix 18,radio
+I1-102,A1-5,12,"Channel allocation, channel 75",definition,AIS station,Using channel 75 for satellite uplink,Uses 156.775 MHz.,,"A3, Radio Regulations Appendix 18",radio
+I1-103,A1-5,12,"Channel allocation, channel 76",definition,AIS station,Using channel 76 for satellite uplink,Uses 156.825 MHz.,,"A3, Radio Regulations Appendix 18",radio

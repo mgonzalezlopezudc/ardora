@@ -8,6 +8,13 @@ The check submits all sample clauses to `lookup check-clauses` in one batch. If 
 
 ## Evidence links
 
+The [requirements inventory](inventory/README.md) indexes the five primary
+standards and shows how a source decision relates to a selected catalog
+statement. Use the [catalog links](inventory/catalog-links.csv) to trace
+individual decisions, [catalog coverage](inventory/catalog-coverage.csv)
+to find related checks and [mapping gaps](inventory/mapping-gaps.csv)
+to locate decisions that still lack an association.
+
 The [statement and feature inventory](../../audit/statement-features.csv) records the reviewed catalog assignments. The [check and fixture inventory](../../audit/check-fixtures.csv) records each selected fixture path and run selection, including checks marked open. A fixture can support several checks. Count its runs once per fixture and selection when reporting execution totals.
 
 When changing coverage, verify the affected clause and fixture assertions, then update the corresponding inventory rows alongside the Markdown. The inventories preserve the reviewed associations across edits. Regenerating them automatically from the edited ledgers would hide accidental omissions.

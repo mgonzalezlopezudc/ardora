@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | VDES-F-PRIORITY | M20922-PRIORITY | Co-located transmitters |
 | VDES-F-SHIP | MSC593-PRIORITY | Shipborne service order |
-| VDES-F-FRAME | M20922-CRC, M20922-ASM-BROADCAST | ASM Message 2 |
+| VDES-F-FRAME | M20922-CRC, M20922-ASM-BROADCAST | ASM framing, source identifiers, integrity and padding |
 | VDES-F-TIMING | M20922-ASM-MODES, M20922-ASM-TIME | Burst occupancy |
 | VDES-F-ACCESS | M20922-ASM-ACCESS | Random and announced access |
 | VDES-F-LOAD | M20922-ASM-LOAD | Quiet time |
 | VDES-F-ADDRESS | M20922-ASM-ADDRESS | Individual and scheduled sessions |
-| VDES-F-TER | M20922-TER, M20922-TER-PHY | Terrestrial data |
-| VDES-F-SAT | M20922-SAT | Satellite access, data and acknowledgments |
-| VDES-F-SHARING | M20922-SHARING | Terrestrial and satellite overlap |
+| VDES-F-TER | M20922-TER, M20922-TER-PHY, M20922-CQI | Terrestrial access, bulletin admission, packet timing and adaptive data transfer |
+| VDES-F-SAT | M20922-SAT | Satellite access, frame encoding, sessions and acknowledgments |
+| VDES-F-SHARING | M20922-SHARING, M20922-FLUX | Terrestrial and satellite overlap |

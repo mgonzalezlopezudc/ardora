@@ -1,0 +1,191 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+V4W-001,A4,69,Annex heading and contents start,informative,Reader,Navigating Annex 4,Introduces terrestrial VDE characteristics and link procedures in the maritime mobile band.,,recommends 4,context
+V4W-002,A4-1,71,Paragraph 1,informative,Reader,Identifying annex scope,Describes terrestrial-specific protocols by OSI layer and refers common functions to Annex 2.,,A2,context
+V4W-003,A4-1,71,"Paragraph 2, spectrum",definition,VDE-TER station,Transmitting data,Uses the maritime VHF spectrum designated for terrestrial VDE.,,A1-2.3,radio
+V4W-004,A4-1,71,"Paragraph 2, channel widths",permitted,VDE-TER station,Channelizing the designated spectrum,"May use channel widths of 25, 50 or 100 kHz.",Table 47 reserves the 50 kHz terrestrial bulletin-board code for future use.,"A1-2.3, Table 47",radio
+V4W-005,A4-1,71,Paragraph 3,recommended,VDE-TER station,Accessing the medium,Use synchronized TDMA.,,"A2-1.3, A4-4.1",protocol
+V4W-006,A4-2,71,Only paragraph,informative,Reader,Looking up OSI layers,Refers the general OSI layer descriptions to the common annex.,,A2,context
+V4W-007,A4-3,71,Section heading,informative,Reader,Navigating terrestrial radio provisions,Groups physical-layer definitions and requirements.,,A4-3.1 to A4-3.9,context
+V4W-008,A4-3.1,71,Only paragraph,informative,VDE-TER station,Estimating communication range,Gives a typical terrestrial range of 20–50 nautical miles.,,,environment
+V4W-009,A4-3.2,71,Only paragraph,definition,Mobile VDE-TER transmitter,Setting transmitter parameters,Uses the common settings for mobile stations.,,A2,radio
+V4W-010,A4-3.3,71,Only paragraph,definition,VDE-TER station,Selecting an antenna,Uses the common antenna provisions.,,A2,equipment
+V4W-011,A4-3.4,71,Section heading,informative,Reader,Looking up modulation,Groups the waveform and bit-mapping references.,,"A4-3.4.1, A4-3.4.2",context
+V4W-012,A4-3.4.1,71,Only paragraph,definition,VDE-TER physical layer,Selecting a waveform,Uses the common waveform definitions.,,A2,radio
+V4W-013,A4-3.4.2,71,Only paragraph,definition,VDE-TER physical layer,Mapping bits to symbols,Uses the common bit mappings.,,A2,radio
+V4W-014,A4-3.5,71,Paragraph 1,definition,VDE-TER physical layer,Selecting operating rates,Uses adaptive coding and modulation to improve spectral efficiency and throughput.,,A4-4.7,radio
+V4W-015,A4-3.5,71,"Table 34, sensitivity requirements",mandatory,VDE-TER receiver,Testing at the listed Link IDs,"Meet the 1% packet-error-rate criterion at −111 dBm for ID 11, −108 dBm for 13/14, −105 dBm for 16/17 and −102 dBm for 19.",,,radio
+V4W-016,A4-3.6,72,Only paragraph,definition,VDE-TER transmitter,Controlling symbol timing accuracy,Uses the common symbol timing provision.,,A2,radio
+V4W-017,A4-3.7,72,Only paragraph,definition,VDE-TER transmitter,Controlling timing jitter,Uses the common transmitter jitter provision.,,A2,radio
+V4W-018,A4-3.8,72,Only paragraph,definition,VDE-TER transmitter,Controlling slot transmission timing at its output,Uses the common output timing provision.,,A2,radio
+V4W-019,A4-3.9,72,Only paragraph,definition,VDE-TER physical layer,Structuring a radio frame,Uses the common frame definition.,,A2,protocol
+V4W-020,A4-4,72,Section heading,informative,Reader,Navigating terrestrial link provisions,Introduces the terrestrial data-link procedures.,,,context
+V4W-021,A4-4.1,72,Only paragraph,definition,VDE-TER station,Organizing slots,Interleaves TDMA channel slots in time.,,Figure 23,protocol
+V4W-022,A4-4.1,72,Figure 23 and reading note,informative,Reader,Reading the TDMA hierarchy,"A column groups six global slots, each row selects one TDMA channel, and each set of 15 columns shows one frame. Time advances down a column before moving right.",,A4-4.1.1 to A4-4.1.4,context
+V4W-023,A4-4.1.1,72,"Only paragraph, structure and duration",definition,VDE-TER station,Counting hexslots,"Groups six slots indexed 0–5 in a 160 ms hexslot, with each slot stated as 26.7 ms.",,,protocol
+V4W-024,A4-4.1.1,72,"Only paragraph, count increment",recommended,VDE-TER station,Completing a group of six slots,Increment the hexslot number after each group.,,,protocol
+V4W-025,A4-4.1.2,72,Only paragraph,definition,VDE-TER station,Identifying TDMA channels,"Maps the six offsets in a hexslot to six channels, with every sixth global slot on the same TDMA channel.",,Figure 23,protocol
+V4W-026,A4-4.1.3,72,"Paragraph 1, frame period",definition,VDE-TER station,Using default frame structure,Groups 15 hexslots into one frame of a TDMA channel.,,Figure 23,protocol
+V4W-027,A4-4.1.3,72,"Paragraph 1, frame indices",definition,VDE-TER station,Counting frames,Numbers TDMA frames 0 through 24.,,,protocol
+V4W-028,A4-4.1.3,72,"Paragraph 2, frame configuration",definition,Shore station,Considering a change to frame duration,Reserves configuration of a different number of hexslots per frame for future use.,,Table 43,protocol
+V4W-029,A4-4.1.4,73,Only paragraph,definition,VDE-TER station,Numbering slots within a default 15-slot frame,Cycles the TDMA channel slot index from 0 to 14.,,,protocol
+V4W-030,A4-4.2,73,Section heading,informative,Reader,Looking up terrestrial link terms,"Groups channel, service and transfer definitions.",,A4-4.2.1 to A4-4.2.7,context
+V4W-031,A4-4.2.1,73,"Only paragraph, slot grouping",definition,VDE-TER station,Defining a logical channel,Assigns a function to consecutive slots within a TDMA channel.,,A4-4.12,protocol
+V4W-032,A4-4.2.1,73,"Only paragraph, repeat",permitted,VDE-TER station,Defining a logical channel,May repeat the logical channel within its TDMA channel.,,A4-4.12,protocol
+V4W-033,A4-4.2.2,73,Only paragraph,definition,VDE-TER station,Defining a physical channel,Identifies the channel by frequency and bandwidth.,,Table 47,radio
+V4W-034,A4-4.2.3,73,Only paragraph,definition,VDE-TER station,Mapping a physical channel's slots,Associates one slotmap with each physical channel and maps logical channels for one frame.,,A4-4.12,protocol
+V4W-035,A4-4.2.4,73,Only paragraph,definition,Control station,Defining the station's service area configuration,Sends a bulletin board identifying physical channels and their slotmaps.,,A4-4.13,protocol
+V4W-036,A4-4.2.5,73,Only paragraph,definition,VDE-TER station,Using short data transfer,Carries a short message's payload in a single slot.,,"A4-4.9.5, A4-4.9.6",protocol
+V4W-037,A4-4.2.6,73,"Only paragraph, session bounds",definition,VDE-TER station,Tracking a data session,Starts at the first fragment and ends with the fragment that indicates session termination.,,A4-4.17,protocol
+V4W-038,A4-4.2.6,73,"Only paragraph, spanning frames",permitted,VDE-TER station,Maintaining a data session,May span more than one TDMA frame.,,A4-4.17,protocol
+V4W-039,A4-4.2.7,73,"Only paragraph, fragmentation",permitted,VDE-TER station,Transferring session data,May split the data into fragments sent in separate slots.,,A4-4.17,protocol
+V4W-040,A4-4.2.7,73,"Only paragraph, fragment types",definition,VDE-TER station,Classifying a data fragment,"Uses start, continuation and end fragment message forms.",,A4-4.17,protocol
+V4W-041,A4-4.3,73,"Paragraph 1, bulletin board broadcast",permitted,Control station,Broadcasting its service area,May send its bulletin board on logical channel 0.,,A4-4.13,protocol
+V4W-042,A4-4.3,73,"Paragraph 1, area applicability",definition,Vessel station,Evaluating a received terrestrial bulletin board,Applies the contents only inside the advertised control station service area.,,Table 44,protocol
+V4W-043,A4-4.3,73,Paragraph 2,recommended,Vessels,Conducting an intership data session within a control area,Route session transmissions through the control station.,,,protocol
+V4W-044,A4-4.3,73,"Paragraph 3, direct mode",permitted,Vessels,Outside the control station service area,May communicate directly.,,,protocol
+V4W-045,A4-4.3,73,"Paragraph 3, direct range",permitted,Vessel station,Assessing range during direct operation,May use received AIS to find whether the peer ship is within range.,,,protocol
+V4W-046,A4-4.3,73,"Paragraph 4, area coordination",mandatory,Control stations,Establishing adjoining coverage,Coordinate to establish mutually exclusive service areas.,,Table 44,protocol
+V4W-047,A4-4.3,73,"Paragraph 4, channel coordination",mandatory,Control stations,Sharing logical channels,"Coordinate logical channel use, particularly bulletin-board broadcast timing on logical channel 0.",,,protocol
+V4W-048,A4-4.3,73,Paragraph 5,recommended,Vessel station,Detecting it is outside all controlling station service areas,Switch to the default bulletin board unless instructed otherwise.,,A4-4.14,protocol
+V4W-049,A4-4.4,74,Paragraph 1,definition,Control station,Processing a ship's session request,Reserves a logical channel for the requesting ship for a specified time.,,,protocol
+V4W-050,A4-4.4,74,Paragraph 2,permitted,Vessel station,Sending a ship-originated short data message,May use a random access channel without a separate resource assignment.,,,protocol
+V4W-051,A4-4.4,74,"Paragraph 3, request spacing",permitted,Network control,Heavy network load,May spread resource requests across time.,,A4-4.9.1,protocol
+V4W-052,A4-4.4,74,"Paragraph 3, message limits",permitted,Network control,Heavy network load,May adjust the maximum permitted number of ship-originated short data messages.,,A4-4.9.1,protocol
+V4W-053,A4-4.4,74,"Paragraph 3, priority",permitted,Network control,Heavy network load,May restrict traffic to high priorities.,,,protocol
+V4W-054,A4-4.5,74,Paragraph 1,definition,Message format,Interpreting endianness,Endianness is the byte order of a binary number.,,,protocol
+V4W-055,A4-4.5,74,Paragraph 2,definition,VDE-TER data link,Selecting message byte order,Uses the AIS byte-order convention.,Dependency is cited as printed in the recommendation.,ITU-R M.1371-5 Annex 1 §3.3.7,protocol
+V4W-056,A4-4.5,74,"Paragraph 3, table order",recommended,VDE-TER message encoder,Constructing a message,Follow each message table from top to bottom and group the bits into 8-bit bytes.,,,protocol
+V4W-057,A4-4.5,74,"Paragraph 3, word encoding",definition,VDE-TER message encoder,Packing a multibyte word,Places the most significant byte first.,,,protocol
+V4W-058,A4-4.6,74,"Paragraph 1, slot bound",mandatory,VDE-TER transmitter,Sending a VDE packet,Fit each packet into one slot.,,,protocol
+V4W-059,A4-4.6,74,"Paragraph 1, packet bit count",mandatory,VDE-TER transmitter,Sending a VDE packet,Use the fixed transmitted bit count for the selected Link ID.,,A2,protocol
+V4W-060,A4-4.6,74,"Paragraph 1, packet contents",mandatory,VDE-TER packet encoder,Assembling a packet,"Include one or more VDE messages, zero padding and a CRC.",,"A4-4.9.13, A4-4.10",protocol
+V4W-061,A4-4.6,74,Figure 24 and caption,informative,Reader,Reading the packet layout,Shows both single and multiple messages followed by padding and CRC-32 within one slot.,The diagram omits the preamble and FEC tail bits.,,protocol
+V4W-062,A4-4.6,74,"Note after Figure 24, padding",definition,VDE-TER packet encoder,Applying padding,Frames padding as a separate message.,,A4-4.9.13,protocol
+V4W-063,A4-4.6,74,"Note after Figure 24, CRC position",definition,VDE-TER packet encoder,Closing the packet,Places the CRC at the end.,,A4-4.10,protocol
+V4W-064,A4-4.7,74,"Opening paragraph, channel variation",informative,Control station,Assessing link quality,Notes that signal and interference conditions vary over time and location.,,,environment
+V4W-065,A4-4.7,74,"Opening paragraph, CQI and Link ID",permitted,Control station,Adapting a ship's link,May use reported CQI and its own received-signal measurements to request a Link ID change aimed at maximizing throughput.,,A4-4.9.3,protocol
+V4W-066,A4-4.7,74,"Opening paragraph, channel stability",mandatory,Control station,Responding to changing propagation or interference,Keep the physical channel fixed during dynamic adaptation.,,,radio
+V4W-067,A4-4.7,74,"Opening paragraph, bandwidth limit",definition,VDE-TER station,Selecting an alternative Link ID,Limits the available Link IDs to those for the current physical channel bandwidth.,,A4-4.9.3,radio
+V4W-068,A4-4.7,75,"Continuation, paragraph 1",mandatory,VDE-TER sender,Changing Link ID during a transfer,Re-fragment the data payload.,,,protocol
+V4W-069,A4-4.7,75,"Continuation, paragraph 2",recommended,VDE-TER sender,Re-fragmenting after a Link ID change,Begin with the first fragment that was not transmitted successfully.,The original split was computed for the Link ID of the transfer.,,protocol
+V4W-070,A4-4.7,75,"Continuation, paragraph 3",permitted,Resource-allocating ship,Direct ship-to-ship communication outside a control area,May control the Link ID.,,A4-4.3,protocol
+V4W-071,A4-4.7,75,"Continuation, paragraphs 3–4, specification boundary",informative,VDE-TER designer,Implementing link adaptation,The rate-selection and adaptation algorithm is left unspecified.,,,protocol
+V4W-072,A4-4.8,75,Section heading,informative,Reader,Looking up slot functions,Groups channel functions and default terrestrial slotmaps.,,A4-4.8.1 to A4-4.8.7,context
+V4W-073,A4-4.8.1,75,"Only paragraph, reservation",definition,VDE-TER station,Using BBSC slots,Reserves these slots for bulletin-board transmissions.,,,protocol
+V4W-074,A4-4.8.1,75,"Only paragraph, Link ID",mandatory,VDE-TER station,Transmitting in the BBSC,Use Link ID 11 for every transaction.,,,protocol
+V4W-075,A4-4.8.2,75,Only paragraph,definition,Mobile station,Using RAC slots,"Reserves these slots for requests, allocations and short data messages originating at a mobile station.",,,protocol
+V4W-076,A4-4.8.3,75,Only paragraph,definition,Control station,Using ASC slots,"Reserves these slots for control-station requests, assignments or ad hoc one-slot data.",,,protocol
+V4W-077,A4-4.8.4,75,"Only paragraph, reservation",definition,VDE-TER station,Using DC slots,Reserves these slots for data messages.,,,protocol
+V4W-078,A4-4.8.4,75,"Only paragraph, Link ID",definition,VDE-TER station,Configuring the DC,Takes the Link ID from resource allocation message 4.,,A4-4.9.2,protocol
+V4W-079,A4-4.8.4,75,"Only paragraph, Link ID change",permitted,VDE-TER station,Updating the DC Link ID,May change it using ACK/NACK message 13.,,A4-4.9.3,protocol
+V4W-080,A4-4.8.5,75,"Only paragraph, reservation",definition,VDE-TER station,Using DSCH slots,"Reserves these slots for acknowledgement, assignment and release for the DC of the same TDMA channel.",,,protocol
+V4W-081,A4-4.8.5,75,"Only paragraph, Link ID",definition,VDE-TER station,Configuring the DSCH,Takes the Link ID from resource allocation message 4.,,A4-4.9.2,protocol
+V4W-082,A4-4.8.5,75,"Only paragraph, Link ID change",permitted,VDE-TER station,Updating the DSCH Link ID,May change it using ACK/NACK message 13.,,A4-4.9.3,protocol
+V4W-083,A4-4.8.6,75,Only paragraph,definition,VDE-TER station,Interpreting RC slots,Reserves ranging for future radionavigation applications.,,Table 41 note,protocol
+V4W-084,A4-4.8.7,76,"Figure 25, TDMA 0",definition,VDE-TER station,Using the default lower-leg slotmap,Uses BBSC for the first 3 hexslots of each TDMA frame on channel 0 and RAC for its remaining 12.,,A4-4.14,protocol
+V4W-085,A4-4.8.7,76,"Figure 26, TDMA 0",definition,VDE-TER station,Using the default upper-leg slotmap,"Uses BBSC for the first 3 hexslots of each TDMA frame on channel 0, then alternates RAC and ASC, starting with RAC.",,A4-4.14,protocol
+V4W-086,A4-4.8.7,76,"Figures 25 and 26, TDMA 1–5",definition,VDE-TER station,Using either default leg slotmap,Uses DC for each channel's first 14 slots in the frame and DSCH for its last slot.,,A4-4.14,protocol
+V4W-087,A4-4.9,77,"Table 35, message registry",informative,Reader,Finding terrestrial message formats,"Maps type codes to the control, assignment, acknowledgement, bulletin-board, session fragment, padding and short-data formats defined in the following clauses.",,A4-4.9.1 to A4-4.9.13,protocol
+V4W-088,A4-4.9.1,78,"Table 36, fields 1–3",definition,VDE-TER MAC message encoder,Encoding a media access control message,"Uses type 0, total length fixed to 12 bytes and the transmitting station's identifier.",,A1-2.4,protocol
+V4W-089,A4-4.9.1,78,"Table 36, field 4",mandatory,VDE-TER MAC message encoder,Encoding priority,Set the reserved priority field to 0.,,,protocol
+V4W-090,A4-4.9.1,78,"Table 36, field 5",definition,VDE-TER MAC message encoder,Encoding a selection interval,"Represents the interval in hexslots, within 0–511, with 0 selecting the default bulletin-board interval.",,,protocol
+V4W-091,A4-4.9.1,78,"Table 36, field 6",definition,VDE-TER MAC message encoder,Limiting short data activity,Uses a limit of 0–127 transmissions on RAC per frame.,,,protocol
+V4W-092,A4-4.9.1,78,"Table 36, field 7",definition,VDE-TER MAC message encoder,Reporting service status,"Defines 0 as normal, 10 as busy, 20 as temporarily out of service and 30 as scheduled out of service.",,,protocol
+V4W-093,A4-4.9.1,78,"Table 36 note, temporary override",recommended,Mobile station,Receiving a MAC message with a nonzero selection interval,Use the MAC selection interval instead of the bulletin-board value for a duration chosen randomly between 4 and 8 minutes.,,,protocol
+V4W-094,A4-4.9.1,78,"Table 36 note, override expiry",recommended,Mobile station,The MAC override expires,Restore the bulletin-board selection interval.,,,protocol
+V4W-095,A4-4.9.1,78,"Table 36 note, zero interval",definition,Mobile station,Receiving a MAC message with selection interval 0,Use the bulletin-board interval.,,,protocol
+V4W-096,A4-4.9.2,79,"Table 37, fields 1–4",definition,VDE-TER assignment encoder,Encoding a resource allocation,"Uses type 4, a variable total byte length and identifiers for the assigning and assigned stations.",,A1-2.4,protocol
+V4W-097,A4-4.9.2,79,"Table 37, field 4, broadcast",mandatory,Shore station,Encoding a broadcast assignment,Set the destination identifier to 0.,,,protocol
+V4W-098,A4-4.9.2,79,"Table 37, field 5",definition,VDE-TER station,Interpreting transmit allocation,Applies the assigned transmit LC to data slots only. Code 255 means no transmit resource.,,,protocol
+V4W-099,A4-4.9.2,79,"Table 37, field 6",definition,VDE-TER station,Interpreting receive allocation,Applies the assigned receive LC to data-signalling slots only. Code 255 means no receive resource.,,,protocol
+V4W-100,A4-4.9.2,79,"Table 37, field 7",recommended,Assigned station,Using a resource allocation,"Use its Link ID for messages 74, 75, 76 and 13 in the TDMA channel.",,,protocol
+V4W-101,A4-4.9.2,79,"Table 37, field 8 and footnote (3)",mandatory,VDE-TER assignment encoder,Scheduling resource availability,"Delay use until a TDMA frame boundary at least one frame ahead. Encoded delay is 1–255 frames, default 1.",The delay supports handoff of the resource between ships.,Table 37 footnote (3),protocol
+V4W-102,A4-4.9.2,79,"Table 37, fields 9–10 and footnote (4)",definition,VDE-TER assignment encoder,Encoding session ID and CQI,Uses 0 for the reserved session ID and includes the received channel-quality indicator.,,A2-1.2.8,protocol
+V4W-103,A4-4.9.2,79,"Table 37 footnote (1), response to 90",mandatory,Assigning station,Responding to resource request message 90,Send the allocation on the signalling channel.,,,protocol
+V4W-104,A4-4.9.2,79,"Table 37 footnote (1), response to 76",mandatory,Assigning station,Responding to end fragment message 76,Send the allocation in the assigned TDMA channel.,,,protocol
+V4W-105,A4-4.9.2,79,"Table 37 footnote (1), ACK co-packing",recommended,Assigning station,Sending allocation in the assigned TDMA channel,Pack the allocation in the same VDE packet as ACK message 13.,,A4-4.17,protocol
+V4W-106,A4-4.9.2,79,"Table 37 footnote (2), matching TDMA channels",recommended,Assigning station,Assigning transmit and receive LCs,Use the same TDMA channel number for both LCs.,,,protocol
+V4W-107,A4-4.9.2,79,"Table 37 footnote (2), physical channels",permitted,Assigning station,Assigning transmit and receive LCs,May use the same physical channel for simplex or different physical channels for duplex.,,A1-2.2,protocol
+V4W-108,A4-4.9.3,80,"Table 38, fields 1–5 and footnote (1)",definition,VDE-TER acknowledgement encoder,Encoding an ACK/NACK message,"Uses type 13, total byte length, source and destination identifiers and 0 for the reserved session ID.",,A1-2.4,protocol
+V4W-109,A4-4.9.3,80,"Table 38, fields 6–8, negative acknowledgement",recommended,Acknowledging station,A packet was not received,Set its corresponding mask bit to 1.,,,protocol
+V4W-110,A4-4.9.3,80,"Table 38, fields 6–8, fragment indexing",definition,Acknowledging station,Mapping a fragment to its mask position,"Maps start to the least significant bit, then continuation fragments in order and end to the final fragment position.",Missing end in a 10-fragment group sets 0x0200.,,protocol
+V4W-111,A4-4.9.3,80,"Table 38, fields 6–8, frame history",definition,Acknowledging station,Encoding feedback for up to three TDMA frames,"Uses 16-bit masks 2, 1 and 0 for the latest, previous and third-most-recent frames, respectively.",,,protocol
+V4W-112,A4-4.9.3,80,"Table 38, field 9",definition,Acknowledging station,Reporting radio quality,Carries received CQI averaged over the last TDMA frame received.,,A2-1.2.8,protocol
+V4W-113,A4-4.9.3,80,"Table 38, field 10, codes",definition,Acknowledging station,Encoding adaptive coding or delivery feedback,"Uses 0 to retain the Link ID, 1 to raise its rate, 2 to lower it and 3 for end delivery notification.",,,protocol
+V4W-114,A4-4.9.3,80,"Table 38, field 10, adaptation condition",mandatory,VDE-TER station,Changing the Link ID in response to ACK/NACK,Allow the change only after all fragments have been received and the acknowledgement mask is 0.,,,protocol
+V4W-115,A4-4.9.3,80,"Table 38, field 10, bandwidth",recommended,VDE-TER station,Changing the Link ID,Keep the channel bandwidth unchanged.,,A4-4.7,radio
+V4W-116,A4-4.9.3,80,"Table 38, field 11",definition,Acknowledging station,Encoding transmitter power feedback,Uses 0 to maintain power. Codes 1 and 2 reserve increase and decrease for future use.,,,radio
+V4W-117,A4-4.9.3,80,"Table 38 notes, data sessions",mandatory,Acknowledging station,Returning session ACK/NACK,Send it in a data-signalling slot on the receive LC identified by the resource allocation.,,A4-4.9.2,protocol
+V4W-118,A4-4.9.3,80,"Table 38 notes, short addressed messages",mandatory,Acknowledging station,Returning ACK/NACK for short addressed data,Send the ACK/NACK on RAC as stated by the generic note.,Table 40 gives RAC for ship and ASC for shore; see the unresolved channel entry under A4-4.9.5.,A4-4.9.5 Table 40 notes,protocol
+V4W-119,A4-4.9.4,81,"Table 39, fields 1–6",definition,Requesting or announcing station,Encoding request or announcement,"Uses type 90, total packet size in bytes and four identifiers covering the original endpoints and current-hop nodes.",,A1-2.4,protocol
+V4W-120,A4-4.9.4,81,"Table 39, fields 5–6, broadcast",mandatory,Shore station,Sending a broadcast request or announcement,Set both destination identifiers to 0.,,,protocol
+V4W-121,A4-4.9.4,81,"Table 39, field 7",mandatory,Requesting or announcing station,Encoding priority,Set the reserved priority field to 0.,,,protocol
+V4W-122,A4-4.9.4,81,"Table 39, field 8 bits 0–3",definition,Requesting or announcing station,Advertising the implemented version,"Uses values 0, 1 and 2 for M.2092 revisions 0, 1 and 2, with 3–15 reserved.",,,protocol
+V4W-123,A4-4.9.4,81,"Table 39, field 8 bit 4",mandatory,Simplified VDES station,Advertising its terminal capabilities,Set bit 4 to 1.,,A1-2.7,protocol
+V4W-124,A4-4.9.4,81,"Table 39, field 8 bits 5–31",recommended,Requesting or announcing station,Encoding reserved capability bits,Set bits 5–31 to 0.,,,protocol
+V4W-125,A4-4.9.4,81,"Table 39 note, access channels",mandatory,Requesting station,Sending a resource request,Use RAC from a ship and ASC from shore.,,,protocol
+V4W-126,A4-4.9.4,81,"Table 39 note, endpoint identifiers",definition,Requesting or announcing station,Interpreting the four identifiers,Distinguishes end-to-end source/destination from the immediate peer pair and reserves multi-hop forwarding for future use.,,A1-2.4,protocol
+V4W-127,A4-4.9.5,82,"Table 40, fields 1–4 and 7, footnote (1)",definition,Short data sender,Encoding acknowledged short data,"Uses type 92, variable total byte length, transmitting station identifier, reserved zero session ID and variable payload.",,A1-2.4,protocol
+V4W-128,A4-4.9.5,82,"Table 40, field 5",mandatory,Short data sender,Addressing type 92,Use a nonzero destination MMSI.,,,protocol
+V4W-129,A4-4.9.5,82,"Table 40, field 6, repeat counter",definition,Short data sender,Sending and retransmitting type 92,"Starts the counter at 0 and increments it for each retransmission, supporting recovery from a lost ACK.",,,protocol
+V4W-130,A4-4.9.5,82,"Table 40, field 6, no ACK code",definition,Short data sender,Encoding retransmission field value 255,Indicates that no ACK is requested.,,,protocol
+V4W-131,A4-4.9.5,82,"Table 40 notes, data channel",recommended,Short data sender,Sending type 92,Use RAC when transmitting from ship and ASC when transmitting from shore.,,,protocol
+V4W-132,A4-4.9.5,82,"Table 40 notes, ACK channel",recommended,Short data receiver,Acknowledging type 92,Use RAC for a ship's ACK and ASC for a shore station's ACK.,,Table 38 notes,protocol
+V4W-133,A4-4.9.5,82,Table 40 notes versus Table 38 notes,unresolved,Shore station,Acknowledging addressed short data,"Table 40 names ASC for a shore ACK, while the general Table 38 note names RAC for short addressed ACK/NACK without a role distinction.",,,protocol
+V4W-134,A4-4.9.6,82,"Table 41, fields 1–6 and footnote (1)",definition,Short data sender,Encoding unacknowledged short data,"Uses type 93, variable total byte length, source and destination identifiers, reserved zero session ID and variable payload.",,A1-2.4,protocol
+V4W-135,A4-4.9.6,82,"Table 41, field 5, broadcast",mandatory,Short data sender,Broadcasting unacknowledged short data,Set the destination identifier to 0.,,,protocol
+V4W-136,A4-4.9.6,82,"Table 41 notes, ranging",permitted,VDE-TER station,Supporting potential future radionavigation uses,May use type 93 on the ranging channel with Link IDs 35–38.,,A4-4.8.6,radio
+V4W-137,A4-4.9.7,83,"Table 42, fields 1–4 and 8",definition,Control station,Encoding a bulletin-board start fragment,"Uses type 20, variable total byte length, transmitting station and control station identifiers, then bulletin-board payload.",,"A1-2.4, Table 43",protocol
+V4W-138,A4-4.9.7,83,"Table 42, field 5",definition,Control station,Advertising TBB structure version,"Uses values 0, 1 and 2 for M.2092 revisions 0, 1 and 2, with 3–255 reserved.",,,protocol
+V4W-139,A4-4.9.7,83,"Table 42, field 6",definition,Ship terminal,Handling bulletin-board versions,Stores all valid received versions and their configuration.,,,protocol
+V4W-140,A4-4.9.7,83,"Table 42, field 7",recommended,Control station,Encoding the number of TBB fragments,Use a value from 1 to 6.,The range is marked TBC in the table.,,protocol
+V4W-141,A4-4.9.7,83,"Table 43, field 1",definition,Control station,Encoding the version start time,Represents UTC seconds elapsed since 2000-01-01 00:00:00 UTC.,,,protocol
+V4W-142,A4-4.9.7,83,"Table 43, field 2",definition,Control station,Encoding validity,Represents the lifetime in one-minute frames up to 45 days.,,,protocol
+V4W-143,A4-4.9.7,83,"Table 43, field 3, permitted values",permitted,Control station,Encoding TDMA frame length,"May encode 3, 5 or 15 hexslots, with 15 the default.",Frame-length configuration remains reserved for future use.,A4-4.1.3,protocol
+V4W-144,A4-4.9.7,83,"Table 43, field 3, minimum support",mandatory,VDE-TER station,Implementing support for terrestrial bulletin-board frame size,Support the default size of 15 hexslots.,The table requires no other size.,A4-4.1.3,protocol
+V4W-145,A4-4.9.7,83,"Table 43, field 4",definition,Control station,Providing channel definitions,Includes variable-length physical channel entries.,,Table 47,protocol
+V4W-146,A4-4.9.7,84,"Table 43 continuation, field 5",mandatory,Control station,"Encoding supported modulation, coding and protocol versions",Set this field to 0.,The accompanying text sketches possible future version negotiation.,,protocol
+V4W-147,A4-4.9.7,84,"Table 43 continuation, field 6",definition,Control station,Encoding its service region,Includes a nine-byte position and priority structure.,,Table 44,protocol
+V4W-148,A4-4.9.7,84,"Table 43 continuation, fields 7–8",definition,Control station,Encoding authenticated bulletin-board data,Includes a six-byte certificate fingerprint followed by a 64-byte authentication and integrity sequence.,,A4-4.15,protocol
+V4W-149,A4-4.9.7,84,"Table 44, coordinate fields",definition,Control station,Encoding service-area bounds,"Encodes northeast and southwest corners in tenths of arcminutes with east/north positive and west/south negative. Longitude uses 18 bits within ±180°, latitude 17 bits within ±90°.",,,protocol
+V4W-150,A4-4.9.7,84,"Table 44, priority field",definition,Control station,Encoding service-area priority,"Uses two bits, with 0 very high by default, then 1 high, 2 medium and 3 low.",,,protocol
+V4W-151,A4-4.9.8,85,"Table 45, continuation format",definition,Control station,Encoding a bulletin-board continuation fragment,"Uses type 21, variable total byte length, transmitting station and control station identifiers, bulletin-board version, fragment number and variable bulletin-board payload.",,"A1-2.4, Table 43",protocol
+V4W-152,A4-4.9.8,85,"Table 45, bulletin-board version handling",definition,Ship terminal,Handling the bulletin-board continuation,Stores all valid bulletin-board versions and their configuration.,,,protocol
+V4W-153,A4-4.9.9,85,"Table 46, end format",definition,Control station,Encoding a bulletin-board end fragment,"Uses type 22, variable total byte length, transmitting station and control station identifiers, bulletin-board version, fragment number and variable bulletin-board payload.",,Table 43,protocol
+V4W-154,A4-4.9.9,85,"Table 46, field 3 cross-reference",informative,Reader,Looking up the transmitting station identifier,"The table points to A4-1-2.4, which is not an indexed clause. The equivalent fields in Tables 42 and 45 point to A1-2.4.",ARDORA follows A1-2.4 by comparison with Tables 42 and 45.,"A4-1-2.4 as printed, A1-2.4",protocol
+V4W-155,A4-4.9.9,85,"Table 46, bulletin-board version handling",definition,Ship terminal,Handling the bulletin-board end,Stores all valid bulletin-board versions and their configuration.,,,protocol
+V4W-156,A4-4.9.9,86,"Table 47, record count and numbering",definition,Control station,Defining physical channels for a service area,Uses an 8-bit physical channel count and 8-bit channel numbers.,,,protocol
+V4W-157,A4-4.9.9,86,"Table 47, center frequency fields",definition,Control station,Encoding a physical channel's center frequency,"Uses a 12-bit M.1084 channel number, with defaults 1284 at 157.2375 MHz and 2284 at 161.8375 MHz.",The bandwidth comes from a distinct field.,ITU-R M.1084,radio
+V4W-158,A4-4.9.9,86,"Table 47, reserved field",definition,Control station,Encoding a physical channel definition,Leaves one bit reserved for future use.,,,protocol
+V4W-159,A4-4.9.9,86,"Table 47, bandwidth fields",definition,Control station,Encoding physical channel bandwidth,Uses code 0 for 25 kHz and 2 for default 100 kHz. Code 1 represents 50 kHz reserved for future use.,,,radio
+V4W-160,A4-4.9.9,86,"Table 47, transmission flag",definition,Mobile station,Interpreting a physical channel's one-bit transmit flag,May transmit with value 1 and is prohibited from transmitting on that channel with value 0.,,,protocol
+V4W-161,A4-4.9.9,86,"Table 47, random access interval",definition,Control station,Encoding the physical channel's access interval,"Uses a 9-bit number of hexslots, with 0 selecting the default.",,,protocol
+V4W-162,A4-4.9.9,86,"Table 47, short message limit",definition,Control station,Encoding the physical channel's access limit,Uses a 7-bit maximum number of RAC short data transmissions in a frame.,,,protocol
+V4W-163,A4-4.9.9,86,"Table 47, logical channel entries",definition,Control station,Describing logical channels of a physical channel,Includes a variable-length logical channel definition on each physical channel record.,,Table 48,protocol
+V4W-164,A4-4.9.9,87,"Table 48, per-TDMA-channel counts",definition,Control station,Encoding an advertised slotmap,Includes one six-bit logical-channel count for each TDMA channel 0–5.,,A4-4.13,protocol
+V4W-165,A4-4.9.9,87,"Table 48, logical channel function",definition,Control station,Assigning a logical channel function,"Uses a three-bit code 0–5 for bulletin board, random access, announcement signalling, data, data signalling and ranging respectively.",,A4-4.8,protocol
+V4W-166,A4-4.9.9,87,"Table 48, repeat flag",definition,Control station,Encoding a logical channel,Sets repeat flag 0 for a nonrepeating LC and 1 for an LC that repeats within its TDMA channel.,,,protocol
+V4W-167,A4-4.9.9,87,"Table 48, duration field",definition,Control station,Encoding a logical channel,Uses an eight-bit duration expressed in slots per TDMA frame.,,,protocol
+V4W-168,A4-4.9.9,87,"Table 48, padding and explanation note",definition,Control station,Byte-aligning a logical channel definition,Appends four zero bits if the number of LC definition pairs is even and none if it is odd.,,A4-4.13,protocol
+V4W-169,A4-4.9.10,88,"Table 49, start format and footnote (1)",definition,VDE-TER sender,Encoding session start,"Uses type 74, variable total byte length, current-hop source and destination IDs, reserved zero session ID, fragment counts and numbering, continue-use indicator and variable payload.",,A1-2.4,protocol
+V4W-170,A4-4.9.10,88,"Table 49, field 5, broadcast",mandatory,VDE-TER sender,Broadcasting a start fragment,Set the destination identifier to 0.,,,protocol
+V4W-171,A4-4.9.10,88,"Table 49, field 6",recommended,VDE-TER sender,Reporting fragment count within this frame,Use a count from 1 to 14.,,,protocol
+V4W-172,A4-4.9.10,88,"Table 49, field 7",recommended,VDE-TER sender,Numbering fragment payloads,"Start the sequence at 0, increment per additional fragment and wrap after 255.",,,protocol
+V4W-173,A4-4.9.10,88,"Table 49, field 8",definition,VDE-TER sender,Encoding continue-use status,Uses 0 to end the session and 1 to retain resource usage.,,,protocol
+V4W-174,A4-4.9.10,88,"Table 49 notes, assigned channel",recommended,VDE-TER sender,Sending a start fragment,Use the assigned TDMA channel derived from the allocated logical channel.,,,protocol
+V4W-175,A4-4.9.10,88,"Table 49 notes, first payload",mandatory,VDE-TER sender,Sending the first payload fragment,Use the start-fragment message to carry it.,,,protocol
+V4W-176,A4-4.9.11,89,"Table 50, continuation format and footnote (1)",definition,VDE-TER sender,Encoding a continuation fragment,"Uses type 75, variable total byte length, station identifiers, reserved zero session ID, frame and payload fragment numbering and variable payload.",,A1-2.4,protocol
+V4W-177,A4-4.9.11,89,"Table 50, field 5, broadcast",mandatory,VDE-TER sender,Broadcasting a continuation fragment,Set the destination identifier to 0.,,,protocol
+V4W-178,A4-4.9.11,89,"Table 50, field 6",recommended,VDE-TER sender,Reporting fragment count within this frame,Use a count from 1 to 14.,,,protocol
+V4W-179,A4-4.9.11,89,"Table 50, field 7",recommended,VDE-TER sender,Numbering this continuation fragment within its frame,Use a value from 2 to 13.,,,protocol
+V4W-180,A4-4.9.11,89,"Table 50, field 8",recommended,VDE-TER sender,Numbering fragment payloads,"Start the sequence at 0, increment with further fragments and wrap after 255.",,,protocol
+V4W-181,A4-4.9.11,89,"Table 50 note, assigned channel",recommended,VDE-TER sender,Sending a continuation fragment,Use the data channel derived from the allocated logical channel.,,,protocol
+V4W-182,A4-4.9.12,90,"Table 51, end format and footnote (1)",definition,VDE-TER sender,Encoding an end fragment,"Uses type 76, variable total byte length, station identifiers, reserved zero session ID, fragment count and number, continue-use indicator and variable payload.",,A1-2.4,protocol
+V4W-183,A4-4.9.12,90,"Table 51, field 5, broadcast",mandatory,VDE-TER sender,Broadcasting an end fragment,Set the destination identifier to 0.,,,protocol
+V4W-184,A4-4.9.12,90,"Table 51, field 6",recommended,VDE-TER sender,Reporting fragment count within this frame,Use a count from 1 to 14.,,,protocol
+V4W-185,A4-4.9.12,90,"Table 51, field 7",recommended,VDE-TER sender,Numbering fragment payloads,"Start the sequence at 0, increment with further fragments and wrap after 255.",,,protocol
+V4W-186,A4-4.9.12,90,"Table 51, field 8",definition,VDE-TER sender,Encoding continue-use status,Uses 0 to end the session and 1 to retain resource usage.,,,protocol
+V4W-187,A4-4.9.12,90,"Table 51 note, assigned channel",recommended,VDE-TER sender,Sending an end fragment,Use the data channel derived from the allocated logical channel.,,,protocol
+V4W-188,A4-4.9.12,90,"Table 51 note, last payload",mandatory,VDE-TER sender,Sending the last of multiple fragments,Send an end fragment to signal the end of logical-channel use.,,,protocol
+V4W-189,A4-4.9.12,90,"Table 51 note, single fragment",mandatory,VDE-TER sender,Sending only one fragment,Send a start fragment as the sole fragment.,,A4-4.9.10,protocol
+V4W-190,A4-4.9.13,90,"Table 42, Padding single byte",definition,VDE-TER packet encoder,Encoding the standalone padding message,Uses a single byte with type value 81.,The printed table number also labels the start-fragment table. Use the caption to distinguish them.,A4-4.6,protocol

@@ -1,0 +1,42 @@
+%description:
+Check Figure 53 through bulletin encoding and map expansion. Pairs C through F
+leave the first two logical channels unused. Pairs A and B provide controls.
+
+%includes:
+#include "ardora/linklayer/vdes/sat/VdeSatBulletin.h"
+#include "ardora/linklayer/vdes/sat/VdeSatSlotMap.h"
+
+%activity:
+using namespace inet::vdes::sat;
+using Function = VdeSatSlotFunction;
+auto start = inet::makeShared<VdeSatSbbStart>();
+start->setTotalBytes(VdeSatBulletin::WIRE_BYTES);
+const auto bulletin = VdeSatBulletin::makeDefault(start);
+
+const auto received = VdeSatBulletin::decode(bulletin.encode());
+if (!received)
+    throw cRuntimeError("Could not decode the bulletin with all six default pairs");
+
+for (size_t pair = 0; pair < received->pairs.size(); ++pair) {
+    const auto schedule = VdeSatSlotMap::expand(received->pairs[pair]);
+    if (!schedule)
+        throw cRuntimeError("Could not expand default pair %zu", pair);
+    for (int slot = 0; slot < 2250; ++slot) {
+        const auto actual = schedule->at(slot);
+        const bool bulletinSlot = slot < 90;
+        const bool allocationSlot = (slot >= 90 && slot < 180) ||
+            (slot >= 810 && slot < 900) || (slot >= 1530 && slot < 1620);
+        if (bulletinSlot || allocationSlot) {
+            const auto occupied = bulletinSlot ? Function::BBSC : Function::ASC;
+            const auto expected = pair < 2 ? occupied : Function::EMPTY;
+            if (actual.logicalChannel != (bulletinSlot ? 0 : 1) || actual.function != expected)
+                throw cRuntimeError("Pair %zu did not reserve the expected function at slot %d", pair, slot);
+        }
+        else if (actual.logicalChannel == 0 || actual.logicalChannel == 1)
+            throw cRuntimeError("Pair %zu extended a protected logical channel to slot %d", pair, slot);
+    }
+}
+EV << "Default satellite pair map checks passed\n";
+
+%contains: stdout
+Default satellite pair map checks passed

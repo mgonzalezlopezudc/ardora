@@ -1,0 +1,204 @@
+%description:
+Hold the physical path fixed while changing a mobile's reported distance.
+Eight unavailable reservations isolate slot 2251. Refresh the same or a
+different MMSI and compare the startup candidate set with actual RF use.
+Require peer reception in the slot immediately after the potential departure.
+
+%extraargs: -r 0..5
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "AisFrameTags.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::physicallayer;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int scenario = 0;
+    int sent = 0;
+    int decisions = 0;
+    int starts = 0;
+    int followupIndex() const { return scenario >= 3 ? 14 : 13; }
+
+    // Along a meridian, 1.997 and 2.000 degrees correspond to about
+    // 119.90 and 120.08 nautical miles on the model sphere.
+    int latitude(int i) const
+    {
+        if (i == 0 && scenario == 0)
+            return 91 * 600000;
+        const bool far = i == 0 ? scenario == 2 || scenario == 4 : scenario != 4;
+        return 31200000 + (far ? 1200000 : 1198200);
+    }
+
+    uint32_t identity(int i) const
+    {
+        if (i >= 9 && i < 13)
+            return 250000020 + (i - 9) % 2;
+        if (i == followupIndex())
+            return 250000101;
+        if (i == 13)
+            return scenario == 5 ? 250000100 : 250000001;
+        return 250000001 + i;
+    }
+
+    // After the nine entry reservations, advertise and use two earlier
+    // slots during the listen-only minute. Only the first peer has a fix.
+    int startSlot(int i) const
+    {
+        if (i == followupIndex())
+            return 2252;
+        return i < 11 ? 2100 + 3 * i : 2175 + 3 * (i - 11);
+    }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        scenario = par("scenario");
+        auto ship = getParentModule()->getSubmodule("ship");
+        ship->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+        ship->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        timer = new cMessage("ITDMA announcement");
+        scheduleAt(SimTime(56), timer);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        auto report = makeShared<AisClassAPositionReport>();
+        report->setMessageId(3);
+        report->setMmsi(identity(sent));
+        if (sent == 0 || sent == 9 || sent == 11 || (sent == 13 && scenario >= 3)) {
+            report->setLongitude(2700000);
+            report->setLatitude(sent == 9 || sent == 11 ? 31210000 : latitude(sent));
+        }
+        if (sent == 9 || sent == 10)
+            report->setCommunicationState(48 << 4);
+        if (sent < 9)
+            report->setCommunicationState((151 - 2 * sent) << 4);
+        auto packet = new Packet("position", encodeAisFrame(report));
+        aistest::setFrameTags(packet, Hz(161975000), W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("peer")->getSubmodule("radio")->gate("transmitIn"));
+        if (++sent <= followupIndex())
+            scheduleAt(SimTime(startSlot(sent) * 2 / 75.), timer);
+    }
+
+    using ObservationProbe::receiveSignal;
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            auto choice = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            if (choice->purpose != AisMac::SelectionPurpose::CURRENT_REPORT)
+                return;
+            AIS_CHECK(choice->frequency == 161975000 && choice->first == 2251 && choice->last == 2259);
+            AIS_CHECK(choice->span == 1);
+            std::map<int64_t, int> expected;
+            if (scenario)
+                expected.emplace(2251, scenario == 2 || scenario == 3 ? 0 : 2);
+            AIS_CHECK(choice->priorities == expected);
+            AIS_CHECK(scenario ? choice->selectedSlot == 2251 : !choice->selectedSlot);
+            ++decisions;
+        }
+        else if (signal == registerSignal("transmissionStarted")) {
+            const auto tx = check_and_cast<const ITransmission *>(value);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto frame = decodeAisFrame(*tx->getPacket());
+            AIS_CHECK(frame && frame->getMmsi() == 244001001u && frame->getMessageId() == 3);
+            AIS_CHECK(analog->getCenterFrequency() == Hz(161975000));
+            AIS_CHECK(tx->getStartTime() == SimTime(2251 * 2 / 75.));
+            ++starts;
+        }
+        else
+            ObservationProbe::receiveSignal(source, signal, value, details);
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(sent == followupIndex() + 1);
+        int i = 0;
+        for (const auto& event : select("ship", false, 3, 3)) {
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+            AIS_CHECK(report && event.frequency == 161975000 && report->getMmsi() == identity(i));
+            AIS_CHECK(std::abs((event.frameStart - SimTime(startSlot(i) * 2 / 75.)).dbl()) < 1e-6);
+            const int increment = i < 9 ? 151 - 2 * i : i < 11 ? 48 : 0;
+            AIS_CHECK(report->getCommunicationState() == unsigned(increment << 4));
+            if (i == 9 || i == 11)
+                AIS_CHECK(report->getLatitude() == 31210000);
+            if (i == 0 || (i == 13 && scenario >= 3))
+                AIS_CHECK(report->getLatitude() == latitude(i) && report->getLongitude() == 2700000);
+            ++i;
+        }
+        AIS_CHECK(i == sent && decisions == 1 && starts == (scenario ? 1 : 0));
+        int received = 0;
+        for (const auto& event : select("shore", false, 1, 3))
+            if (event.time >= SimTime(60) && event.report->getMmsi() != 250000101) {
+                AIS_CHECK(event.report->getMmsi() == 244001001 && event.frequency == 161975000);
+                ++received;
+            }
+        AIS_CHECK(received == starts);
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisStationBase;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int scenario;
+}
+
+network ReservationRange
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        peer: AisTestEmitter;
+        ship: AisVessel { mmsi = 244001001; }
+        shore: AisStationBase { mmsi = 1234500; mac.profile = "scripted"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ReservationRange
+ned-path = ../../fixture
+sim-time-limit = 60.26s
+cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = 0
+*.observer.scenario = ${case=0..5}
+*.ship.reporting.navigationStatus = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.peer.mobility.initialX = 10m
+*.shore.mobility.initialX = 1000m
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

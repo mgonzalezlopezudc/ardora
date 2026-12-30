@@ -1,0 +1,131 @@
+%description:
+Observe the slot selection windows and radio starts for Class A reporting
+on one channel after a Message 23 group assignment. Change only the
+mode field to compare channel A and channel B against the same
+Table 16 nominal grid.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include "AisEntryTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::EntryProbe
+{
+    std::map<int64_t, std::pair<int64_t, int64_t>> windows;
+
+    static int64_t slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    void initialize() override
+    {
+        EntryProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("candidateSetEvaluated"))
+            return EntryProbe::receiveSignal(source, signal, value, details);
+        const auto choice = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+        if (choice->purpose == AisMac::SelectionPurpose::CURRENT_REPORT && choice->selectedSlot)
+            windows[*choice->selectedSlot] = {choice->first, choice->last};
+    }
+
+    void verify() const override
+    {
+        const auto commands = select("ship", false, 23, 23);
+        const int mode = par("mode").intValue();
+        AIS_CHECK(commands.size() == 1 && commands.front().time < SimTime(60));
+        const auto group = dynamicPtrCast<const AisGroupAssignment>(commands.front().report);
+        AIS_CHECK(group && group->getMmsi() == 1234500 && group->getMode() == mode && group->getReportingInterval() == 7);
+        const auto base = select("ship", false, 4, 4);
+        AIS_CHECK(std::any_of(base.begin(), base.end(), [&](const auto& event) {
+            return event.report->getMmsi() == group->getMmsi() && event.time < commands.front().time;
+        }));
+        const auto band = mode == 1 ? 161975000 : 162025000;
+        std::vector<int64_t> slots;
+        for (const auto& [time, frame] : shipFrames) {
+            AIS_CHECK(time >= SimTime(60) && frame->getMmsi() == 244001001);
+            if (frame->getMessageId() < 1 || frame->getMessageId() > 3)
+                continue;
+            AIS_CHECK(frame->getMessageId() == 2 && shipFrequencies.at(time) == band);
+            const auto slot = slotAt(time);
+            auto it = windows.find(slot);
+            AIS_CHECK(it != windows.end());
+            const auto [first, last] = it->second;
+            AIS_CHECK(slot >= first && slot <= last);
+            slots.push_back(slot);
+        }
+        AIS_CHECK(slots.size() == 6);
+
+        // Table 16 measures the single-channel grid from the first used
+        // slot. Subsequent complete windows include the whole slots
+        // within 37.5 slots on either side of each nominal centre.
+        const auto nominalStart = slots.front();
+        for (size_t i = 1; i < slots.size(); ++i) {
+            const auto centre = nominalStart + int64_t(i) * 375;
+            const auto [first, last] = windows.at(slots[i]);
+            if (first != centre - 37 || last != centre + 37)
+                throw cRuntimeError("Single-channel selection %zu: window %lld..%lld does not match nominal centre %lld",
+                    i, (long long)first, (long long)last, (long long)centre);
+        }
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Single-channel nominal observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int mode;
+}
+
+network NominalSingleChannelNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = NominalSingleChannelNetwork
+sim-time-limit = 120s
+seed-set = 0
+cmdenv-event-banners = false
+*.ship.reporting.navigationStatus = 0
+*.observer.mode = ${mode=1,2}
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialY = 500m
+# Message 23 for Class A inside the region with a 10 s reporting interval.
+*.shore.mac.shoreCommands = ${commands=xml("<commands><command time='45s' channel='A' payload='5c004b591002bc0f42405141e6b8400000005c00'/></commands>"),\
+    xml("<commands><command time='45s' channel='A' payload='5c004b591002bc0f42405141e6b8400000009c00'/></commands>") ! mode}
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

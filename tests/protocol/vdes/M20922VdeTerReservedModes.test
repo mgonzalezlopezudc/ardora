@@ -1,0 +1,30 @@
+%description:
+Table 8 reserves Link IDs 35 through 38 for future radionavigation.
+Check rejection at the communication mode lookup, with operational
+terrestrial modes as positive controls before and after each rejection.
+
+%includes:
+#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
+
+%activity:
+using namespace inet::physicallayer;
+for (int id = 35; id <= 38; ++id) {
+    if (getVdesPhyMode(11).linkId != 11)
+        throw cRuntimeError("Missing bulletin mode");
+    bool rejected = false;
+    try {
+        getVdesPhyMode(id);
+    }
+    catch (const cRuntimeError& error) {
+        const auto expected = "Unsupported VDES Link ID " + std::to_string(id);
+        if (std::string(error.what()).find(expected) == std::string::npos)
+            throw;
+        rejected = true;
+    }
+    if (!rejected || getVdesPhyMode(17).linkId != 17 || getVdesPhyMode(19).linkId != 19)
+        throw cRuntimeError("Unexpected terrestrial mode selection around Link ID %d", id);
+}
+EV << "All four reserved modes rejected\n";
+
+%contains: stdout
+All four reserved modes rejected

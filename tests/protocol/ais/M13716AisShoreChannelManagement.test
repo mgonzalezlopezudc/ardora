@@ -1,7 +1,7 @@
 %description:
 Check Message 22 range and addressing using observed base positions, stored regional settings and both ship channels.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..9
 
 %includes:
 #include "AisCheck.h"
@@ -27,9 +27,10 @@ class Observer : public inet::aistest::ObservationProbe
         const auto base = select("ship", false, 4, 4);
         const auto& command = commands.back();
         AIS_CHECK(command.report->getMmsi() == 1234500);
-        if (variant < 3) {
+        if (variant < 3 || variant >= 6) {
             const auto region = dynamicPtrCast<const AisRegionalChannelManagement>(command.report);
-            AIS_CHECK(region && region->getChannelA() == 1072 && region->getChannelB() == 1074);
+            AIS_CHECK(region && region->getChannelA() == (variant == 6 ? 75 : variant == 8 ? 1075 : 1072) &&
+                region->getChannelB() == (variant == 7 ? 76 : variant == 9 ? 1076 : 1074));
             AIS_CHECK(region->getNorthEastLatitude() == 31350 && region->getSouthWestLatitude() == 31050 &&
                 region->getNorthEastLongitude() == 2800 && region->getSouthWestLongitude() == 2540);
             // The configured base transmits a position every ten seconds.
@@ -39,7 +40,7 @@ class Observer : public inet::aistest::ObservationProbe
                 const auto position = dynamicPtrCast<const AisBaseStationReport>(event.report);
                 if (position && position->getMmsi() == command.report->getMmsi() &&
                     event.time <= command.time && command.time - event.time <= SimTime(10)) {
-                    AIS_CHECK(std::abs(position->getLatitude() - latitude[variant]) <= 1);
+                    AIS_CHECK(std::abs(position->getLatitude() - latitude[variant < 3 ? variant : 0]) <= 1);
                     paired = true;
                 }
             }
@@ -106,13 +107,14 @@ output-scalar-file = "case-${runnumber}.sca"
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 cmdenv-stop-batch-on-error = false
-*.observer.variant = ${variant=0..5}
+*.observer.variant = ${variant=0..9}
 **.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
 **.mobility.initialAltitude = 0m
 **.mobility.initialLongitude = 4.5deg
 *.ship.mobility.initialLatitude = 52.01deg
-*.shore.mobility.initialLatitude = ${latitude=52deg,50.05deg,49.95deg,52deg,52deg,52deg ! variant}
+*.shore.mobility.initialLatitude = ${latitude=52deg,50.05deg,49.95deg,52deg,52deg,52deg,52deg,52deg,52deg,52deg ! variant}
 
+# Cases 6–9 place a Message 27 frequency on one leg of a geographic pair.
 # Table 73. Both geographic controls keep the vessel inside the region.
 # Addressed cases use the target MMSI and bit 139, with and without a stored region.
 *.shore.mac.shoreCommands = ${commands=xml("<commands><command time='130s' channel='A' payload='58004b59104304320815e07a76027b0f2940000000'/></commands>"),\
@@ -120,9 +122,13 @@ cmdenv-stop-batch-on-error = false
     xml("<commands><command time='130s' channel='A' payload='58004b59104304320815e07a76027b0f2940000000'/></commands>"),\
     xml("<commands><command time='100s' channel='A' payload='58004b59108278280815e07a76027b0f2940000000'/><command time='130s' channel='A' payload='58004b591043043209d1651d200000000010000000'/></commands>"),\
     xml("<commands><command time='100s' channel='A' payload='58004b59108278280815e07a76027b0f2940000000'/><command time='130s' channel='A' payload='58004b591043043209d1651d400000000010000000'/></commands>"),\
-    xml("<commands><command time='130s' channel='A' payload='58004b591043043209d1651d200000000010000000'/></commands>") ! variant}
+    xml("<commands><command time='130s' channel='A' payload='58004b591043043209d1651d200000000010000000'/></commands>"),\
+    xml("<commands><command time='130s' channel='A' payload='58004b591004b4320815e07a76027b0f2940000000'/></commands>"),\
+    xml("<commands><command time='130s' channel='A' payload='58004b591043004c0815e07a76027b0f2940000000'/></commands>"),\
+    xml("<commands><command time='130s' channel='A' payload='58004b59104334320815e07a76027b0f2940000000'/></commands>"),\
+    xml("<commands><command time='130s' channel='A' payload='58004b59104304340815e07a76027b0f2940000000'/></commands>") ! variant}
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 10, successful 10
 %contains: stdout
 AIS protocol observations passed

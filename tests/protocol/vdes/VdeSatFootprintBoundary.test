@@ -1,0 +1,99 @@
+%description:
+VDE-SAT pair selection under the local conservative footprint policy for
+M.2092-2 A1-2.1 and A6-4. Keep both radio paths fixed. Vary only the declared
+lower bounds on range and elevation or the operator's shared power ceiling.
+
+%extraargs: -r 0..7
+%postrun-command: python3 compare.py
+
+%file: compare.py
+from collections import defaultdict
+
+# The shared probe verifies the actual power and on-air Link ID for each
+# expected policy. Correlate deliveries with reception at the terrestrial peer.
+events = defaultdict(lambda: defaultdict(list))
+with open("test.out") as log:
+    for line in log:
+        if line.startswith("V55 "):
+            _, trial, kind, key, *values = line.split()
+            events[int(trial)][kind].append((int(key), *map(float, values)))
+
+# Profile 1, with distinct trace identifiers for the eight matched cases.
+trials = [79, 82, 97, 100, 115, 118, 133, 136]
+if set(events) != set(trials):
+    raise ValueError("Incomplete footprint matrix")
+for case, trial in enumerate(trials):
+    row = events[trial]
+    if row["tx"] != events[79]["tx"] or [item[0] for item in row["tx"]] != list(range(1, 25)):
+        raise ValueError(f"{case}: terrestrial transmission or arrival changed")
+    if row["rx"] != [(key, end) for key, slot, begin, end in row["tx"]]:
+        raise ValueError(f"{case}: missing, duplicate or mistimed terrestrial delivery")
+    if [key for key, time in row["segment"]] != [0, 1, 2] or not row["sat"]:
+        raise ValueError(f"{case}: missing satellite transfer")
+    for kind in ("sat", "segment"):
+        if row[kind] != events[trials[case % 2]][kind]:
+            raise ValueError(f"{case}: changed {kind} timing within a pair")
+    # Seed 702 puts one packet in flight at the burst start and one wholly inside.
+    overlaps = [(i, begin < first) for i, slot, begin, end in row["tx"]
+                for _, _, first, stop in row["sat"] if begin < stop and first < end]
+    if (1, True) not in overlaps or (6, False) not in overlaps:
+        raise ValueError(f"{case}: missing both orders of arrival")
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+%inifile: omnetpp.ini
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 300s
+cmdenv-event-banners = false
+**.param-recording = false
+**.statistic-recording = false
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+*.probe.scenario = "uncoordinated"
+# Policy 7 expects exclusive pair A at 12.5 W, policy 1 shared pair C at 12.5 W.
+# These trace labels set the probe expectations only. The RNG stays fixed.
+*.probe.variant = 72 + 9 * ${case=0..7} + (${case} % 2 == 0 ? 7 : 1)
+num-rngs = 2
+seed-set = 0
+seed-1-mt = 702
+*.extra[0].terMac.rng-0 = 1
+*.shoreCount = 0
+*.sharing = true
+*.terrestrial = true
+*.extraVessels = 2
+*.extra[*].enableTer = true
+*.extra[*].hasTerApp = true
+*.extra[*].terApp.typename = "VdeSatSocketProbe"
+*.extra[*].terMac.duplex = false
+*.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[0].mobility.initialY = 10m
+*.extra[1].mobility.initialY = 1010m
+*.extra[1].mobility.initialElevation = 90deg
+*.extra[1].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.extra[1].terRadio.receiver[3].antenna.length = 0.927m
+*.extra[0].terRadio.sensitivity = -85dBm
+*.extra[1].terRadio.sensitivity = -109dBm
+*.extra[0].terMac.transmitPower = 0.000016W
+*.altitude = 1200000m * sin(80 * 0.017453292519943295)
+*.satellite.mobility.initialZ = 1200000m * cos(80 * 0.017453292519943295)
+# Solving for range using the peak 4 kHz of Link 28 at a vertical dipole
+# gives 1129407.72 m at 55 degrees and 575715.22 m at 65 degrees.
+# At 723 km, the step at 60 degrees changes the outcome.
+*.satellite.satMac.minimumSlantRange = ${1129407m,1129408m,723000m,723000m,575715m,575716m,575716m,575716m ! case}
+*.satellite.satMac.minimumElevation = ${55deg,55deg,59.9999deg,60deg,65deg,65deg,65deg,65deg ! case}
+*.satellite.satMac.transmitPower = 12.5W
+*.satellite.satMac.preferSharedDownlink = true
+*.satellite.satMac.requireSharedDownlinkPowerLimit = true
+*.satellite.satMac.sharedDownlinkPowerLimit = ${case} == 6 ? 12.499999W : ${case} == 7 ? 12.500001W : 12.5W
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 8, successful 8

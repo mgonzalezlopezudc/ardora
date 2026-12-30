@@ -208,12 +208,20 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 throw cRuntimeError("Invalid ITDMA keep target from slot %lld on %d Hz", (long long)slot, frequency);
         }
         const bool complete = cadence == 10 ? newSlots.size() + retained.size() == 6 :
+            cadence == 15 ? targets.size() == 2 && newSlots.size() + retained.size() == 4 :
             targets.size() == (lowRate ? 0u : 2u) && newSlots.size() == (lowRate ? 0u : 3u);
         if (!complete)
             throw cRuntimeError("Unexpected number of new ITDMA allocations");
-        // A2-3.3.5.5.1 uses the old nominal slot. Old NI is 75 slots.
+        // A2-3.3.5.5.1 uses the old nominal slot. A Class B SO ship can
+        // retain an opposite-channel slot when it falls inside the new SI.
         // Try every origin consistent with the observed start and ±10% SI.
-        if (cadence == 10) {
+        if (cadence == 10 || cadence == 15) {
+            const int reportsPerFrame = cadence == 10 ? 6 : 4;
+            const int oldMargin = cadence == 10 ? 7 : 18;
+            const int margin = 2250 / (10 * reportsPerFrame);
+            const auto displacement = [reportsPerFrame](int phase) {
+                return std::llround(phase * 2250.0 / reportsPerFrame);
+            };
             // The first transmission may precede the earliest reservation
             // inferred from the previous frame (seed 0). In that case the
             // first ITDMA keep itself establishes the anchor.
@@ -223,14 +231,14 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 [](const Slot& a, const Slot& b) { return a.second < b.second; });
             AIS_CHECK(anchor.second <= prior.front().second);
             bool feasible = false;
-            for (int delta = -7; delta <= 7 && !feasible; ++delta) {
+            for (int delta = -oldMargin; delta <= oldMargin && !feasible; ++delta) {
                 std::set<Slot> expected;
                 if (priorReservations.count(anchor))
                     expected.insert(anchor);
-                for (int i = 1; i < 6; ++i) {
-                    const auto nominal = anchor.second + delta + 375 * i;
+                for (int i = 1; i < reportsPerFrame; ++i) {
+                    const auto nominal = anchor.second + delta + displacement(i);
                     for (const auto& key : prior)
-                        if ((key.first == anchor.first) == (i % 2 == 0) && std::abs(key.second - nominal) <= 37)
+                        if ((key.first == anchor.first) == (i % 2 == 0) && std::abs(key.second - nominal) <= margin)
                             expected.insert(key);
                 }
                 if (expected != retained)
@@ -240,12 +248,12 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 std::set<int> phases;
                 for (const auto& key : schedule) {
                     const auto distance = key.second - anchor.second - delta;
-                    const int phase = std::llround(distance / 375.0);
-                    if (std::abs(distance - phase * 375) <= 37 &&
+                    const int phase = std::llround(distance * reportsPerFrame / 2250.0);
+                    if (std::abs(distance - displacement(phase)) <= margin &&
                         (key.first == anchor.first) == (phase % 2 == 0))
-                        phases.insert(phase % 6);
+                        phases.insert(phase % reportsPerFrame);
                 }
-                feasible = phases.size() == 6;
+                feasible = int(phases.size()) == reportsPerFrame;
             }
             if (!feasible || retained.empty())
                 throw cRuntimeError("Retained allocations inconsistent with old nominal slot");

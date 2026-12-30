@@ -1,0 +1,108 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+I2P-001,A2,12,Annex heading,informative,Reader,Navigating Annex 2,Introduces AIS technical characteristics for TDMA in the maritime mobile band.,,recommendations item 1,context
+I2P-002,A2-1,12,Only paragraph,informative,Reader,Locating AIS access methods,"Covers SOTDMA, RATDMA, ITDMA and FATDMA and refers carrier-sense TDMA to Annex 6.",,"A2-3.3.4, A6",context
+I2P-003,A2-1.1,12,Paragraph 1,informative,AIS station designer,Assigning layer responsibilities,"Covers OSI layers 1–4, from physical through transport.",,,context
+I2P-004,A2-1.1,13,Figure 1,informative,AIS station designer,Reading the station layer model,"Shows separate receive and link/physical processing paths for channels A and B, a transmitter shared by both channels and a common network layer and higher layers.",,A2-2.1.4,context
+I2P-005,A2-1.2,13,Section heading,informative,Reader,Looking up transmit processing responsibilities,Groups responsibilities from transport-layer packet preparation through waveform generation.,,A2-1.2.1 to A2-1.2.4,context
+I2P-006,A2-1.2.1,13,"Only paragraph, packet conversion",definition,AIS transport layer,Passing data to the link for transmission,Converts data into correctly sized transmission packets.,,A2-5,protocol
+I2P-007,A2-1.2.1,13,"Only paragraph, packet sequence",definition,AIS transport layer,Preparing transmission packets,Sequences data packets.,,A2-5,protocol
+I2P-008,A2-1.2.2,13,"Only paragraph, priority",definition,AIS network layer,Handling outgoing messages,Manages message priorities.,,A2-4.2.3,protocol
+I2P-009,A2-1.2.2,13,"Only paragraph, channel selection",definition,AIS network layer,Handling outgoing transmission packets,Distributes packets between channels.,,A2-4.2,protocol
+I2P-010,A2-1.2.2,13,"Only paragraph, congestion",definition,AIS network layer,Responding to link loading,Manages data-link congestion.,,A2-4.4,protocol
+I2P-011,A2-1.2.3,13,Only paragraph,definition,AIS link layer,Organizing outgoing transfer,Defines packetization for error detection and correction and separates the work across three sublayers.,,A2-1.2.3.1 to A2-1.2.3.3,protocol
+I2P-012,A2-1.2.3.1,13,Paragraph 1,definition,AIS link management entity,Preparing an outgoing message,Assembles message bits.,,A7,protocol
+I2P-013,A2-1.2.3.1,13,Paragraph 2,definition,AIS link management entity,Preparing a packet for assembly,Orders message bits into groups of eight.,,A2-3.3.7,protocol
+I2P-014,A2-1.2.3.2,13,Paragraph 1,definition,AIS data link service,Preparing message contents,Computes the frame check sequence (FCS) from the AIS message bits.,,A2-3.2.2.6,protocol
+I2P-015,A2-1.2.3.2,13,Paragraph 2,definition,AIS data link service,After computing the FCS,Appends the FCS to the AIS message to complete the packet contents.,,A2-3.2.2.2,protocol
+I2P-016,A2-1.2.3.2,13,Paragraph 3,definition,AIS data link service,Preparing packet contents for the link,Applies bit stuffing to the message and check sequence.,,A2-3.2.2.1,protocol
+I2P-017,A2-1.2.3.2,13,Paragraph 4,definition,AIS data link service,After preparing the contents,Assembles the complete transmission packet.,,A2-3.2.2.2,protocol
+I2P-018,A2-1.2.3.3,14,Only paragraph,definition,AIS media access control,Granting access to transmit,Uses TDMA with a common time reference.,,A2-3.1,protocol
+I2P-019,A2-1.2.4,14,Paragraph 1,definition,AIS physical layer,Transmitting data,Transfers the sender's bit stream onto the data link.,,,radio
+I2P-020,A2-1.2.4,14,Paragraph 2,definition,AIS physical layer,Encoding an assembled transmission packet,Uses non-return-to-zero inverted (NRZI) encoding.,,"A2-2.3.1.1, A2-2.6",radio
+I2P-021,A2-1.2.4,14,Paragraph 3,definition,AIS physical layer,Converting the NRZI stream for RF transmission,Produces the analog GMSK modulation signal.,,A2-2.3.1.1,radio
+I2P-022,A2-2,14,Section heading,informative,Reader,Navigating physical layer provisions,Groups radio parameters and transmit/receive specifications.,,,context
+I2P-023,A2-2.1,14,Section heading,informative,Reader,Looking up physical-layer parameters,"Groups general values, constants and channel-use provisions.",,,context
+I2P-024,A2-2.1.1,14,Paragraph 1,informative,Reader,Finding physical performance requirements,Identifies the physical-layer transfer function and points to the performance tables.,,Tables 3–7,context
+I2P-025,A2-2.1.1,14,Paragraph 2,definition,AIS transceiver,Using the low and high parameter settings,Defines each parameter's low and high settings independently of the other parameters.,,"Table 3, A2-2.12.2",equipment
+I2P-026,A2-2.1.1,14,"Table 3, PH.CHS",definition,AIS radio,Tuning the station,Uses 25 kHz channel spacing with the applicable channel encoding and footnotes.,,Radio Regulations Appendix 18,radio
+I2P-027,A2-2.1.1,14,"Table 3, PH.AIS1 and PH.AIS2",definition,AIS radio,Interpreting the standard channels,Uses 161.975 MHz for AIS 1 and 162.025 MHz for AIS 2.,,"A1-5, A2-2.3.3",radio
+I2P-028,A2-2.1.1,14,"Table 3, PH.BR",definition,AIS radio,Encoding over-air bits,Uses a nominal rate of 9600 bit/s.,,A2-2.4,radio
+I2P-029,A2-2.1.1,14,"Table 3, PH.TS",definition,AIS radio,Generating the training sequence,Allocates 24 bits.,,A2-2.5,radio
+I2P-030,A2-2.1.1,14,"Table 3, PH.TXBT and PH.RXBT",definition,AIS radio,Selecting the nominal modulator and demodulator bandwidth–time products,Uses about 0.4 for transmit and 0.5 for receive.,,"A2-2.3.1.2, A2-2.3.1.3",radio
+I2P-031,A2-2.1.1,14,"Table 3, PH.MI",definition,AIS radio,Selecting the modulation index,Uses a nominal index of about 0.5.,,A2-2.3.2,radio
+I2P-032,A2-2.1.1,14,"Table 3, PH.TXP and footnotes (1)–(2)",definition,AIS transmitter,Selecting nominal output power,"Uses 1 W low and 12.5 W high, with high power of 5 W for Class B SO.",,A2-2.12.2,radio
+I2P-033,A2-2.1.2,15,"Table 4, PH.DE and PH.MOD",definition,AIS physical layer,Preparing the transmitted waveform,Uses NRZI data encoding and GMSK/FM modulation.,,"A2-2.3, A2-2.6",radio
+I2P-034,A2-2.1.2,15,"Table 4, PH.FEC, PH.IL and PH.BS",definition,AIS physical layer,Preparing the transmitted bit stream,"Omits forward error correction, interleaving and bit scrambling.",,A2-2.7 to A2-2.9,radio
+I2P-035,A2-2.1.3,15,"Only paragraph, frequency band",definition,AIS transmitter,Selecting a spectrum allocation,Operates in the VHF maritime mobile band.,,A1-5,radio
+I2P-036,A2-2.1.3,15,"Only paragraph, standard transmission channels",recommended,AIS transmitter,Transmitting in standard operation,Use AIS 1 and AIS 2.,,"A1-5, A2-4.1",radio
+I2P-037,A2-2.1.3,15,"Only paragraph, satellite transmission channels",recommended,AIS transmitter,Sending AIS satellite broadcast messages,Use channels 75 and 76.,,"A1-5, A3",radio
+I2P-038,A2-2.1.4,15,"Paragraph 1, ship receive capability",recommended,Shipborne AIS,Equipping for multichannel operation,Support simultaneous reception on two channels.,,A2-4.1,equipment
+I2P-039,A2-2.1.4,15,"Paragraph 1, ship transmit capability",recommended,Shipborne AIS,Equipping for multichannel operation,Support transmission on four independent channels.,,A2-4.1,equipment
+I2P-040,A2-2.1.4,15,"Paragraph 1, receive processing",recommended,Shipborne AIS,Receiving simultaneously on independent frequencies,Use a separate TDMA receive process for each channel.,,,protocol
+I2P-041,A2-2.1.4,15,"Paragraph 1, transmitter arrangement",recommended,Shipborne AIS,Transmitting on four supported frequencies,Use a single TDMA transmitter and alternate transmissions across frequencies as applicable.,,,equipment
+I2P-042,A2-2.1.4,15,Paragraph 2,definition,Shore AIS station,Transmitting and receiving,Uses AIS 1 and AIS 2.,,,radio
+I2P-043,A2-2.1.4,15,"Paragraph 3, locating device transmission",mandatory,"AIS-SART, AIS-MOB or EPIRB-AIS",Transmitting,Use only AIS 1 and AIS 2.,,A1-2.1.5,radio
+I2P-044,A2-2.1.4,15,"Paragraph 3, locating device reception",definition,"AIS-SART, AIS-MOB or EPIRB-AIS",Identifying device hardware,These device profiles have no AIS receiver.,,,equipment
+I2P-045,A2-2.2,15,Opening paragraph,recommended,AIS transceiver,Meeting its performance specification,Meet the stated transceiver characteristics.,,Tables 5–7,radio
+I2P-046,A2-2.2,15,"Table 5, carrier power error",mandatory,AIS transmitter,Measuring carrier power,Keep error within ±1.5 dB.,,,radio
+I2P-047,A2-2.2,15,"Table 5, carrier frequency error",mandatory,AIS transmitter,Measuring carrier frequency,Keep error within ±500 Hz.,,A2-2.3.3,radio
+I2P-048,A2-2.2,15,"Table 5, slotted mask below 10 kHz",mandatory,AIS transmitter,Absolute carrier offset below 10 kHz,Meet the 0 dBc in-band limit.,,,radio
+I2P-049,A2-2.2,15,"Table 5, slotted mask 10–25 kHz",mandatory,AIS transmitter,Absolute carrier offset strictly between 10 and 25 kHz,Stay below the line from −25 dBc at 10 kHz to −70 dBc at 25 kHz on both sides of the carrier.,,,radio
+I2P-050,A2-2.2,15,"Table 5, slotted mask 25–62.5 kHz",mandatory,AIS transmitter,Absolute carrier offset strictly between 25 and 62.5 kHz,Meet the −70 dBc outer limit.,,,radio
+I2P-051,A2-2.2,16,"Table 5 continuation, bits 0–1",mandatory,AIS transmitter,Checking modulation accuracy normally or under extremes,Use frequency deviation below 3400 Hz for bits 0 and 1 of the test sequence.,,,radio
+I2P-052,A2-2.2,16,"Table 5 continuation, bits 2–3",mandatory,AIS transmitter,Checking modulation accuracy normally or under extremes,Use 2400 Hz within ±480 Hz for bits 2 and 3.,,,radio
+I2P-053,A2-2.2,16,"Table 5 continuation, bits 4–31",mandatory,AIS transmitter,Checking modulation accuracy over bits 4–31,Use 2400 Hz within ±240 Hz normally or ±480 Hz under extremes.,,,radio
+I2P-054,A2-2.2,16,"Table 5 continuation, bits 32–199, alternating pattern",mandatory,AIS transmitter,Checking bits 32–199 with pattern 0101,Use 1740 Hz within ±175 Hz normally or ±350 Hz under extremes.,,,radio
+I2P-055,A2-2.2,16,"Table 5 continuation, bits 32–199, four-bit groups",mandatory,AIS transmitter,Checking bits 32–199 with pattern 00001111,Use 2400 Hz within ±240 Hz normally or ±480 Hz under extremes.,,,radio
+I2P-056,A2-2.2,16,"Table 5 continuation, output envelope",mandatory,AIS transmitter,Measuring power over a slot,Keep output within the prescribed time-domain mask.,,"Table 6, Figure 2",radio
+I2P-057,A2-2.2,16,"Table 5 continuation, lower spurious emissions band",mandatory,AIS transmitter,Measuring emissions from 9 kHz to 1 GHz,Meet the −36 dBm limit.,,,radio
+I2P-058,A2-2.2,16,"Table 5 continuation, upper spurious emissions band",mandatory,AIS transmitter,Measuring emissions from 1 to 4 GHz,Meet the −30 dBm limit.,,,radio
+I2P-059,A2-2.2,16,"Table 5 continuation, base intermodulation",mandatory,AIS base station transmitter,Measuring intermodulation attenuation,Provide at least 40 dB attenuation.,,,radio
+I2P-060,A2-2.2,16,"Table 6, T0 and TA",recommended,AIS transmitter,Beginning a transmit slot,"Keep power at or below −50 dB relative to steady state before slot start, crossing that threshold within 0–6 bits from the start.",,Figure 2,radio
+I2P-061,A2-2.2,16,"Table 6, TB1",recommended,AIS transmitter,"At bit 6, 0.625 ms",Keep power within −3 to +1.5 dB of steady state.,,Figure 2,radio
+I2P-062,A2-2.2,16,"Table 6, TB2 to TE",recommended,AIS transmitter,From the start of training at bit 8 (0.833 ms) to TE at bit 233 (24.271 ms),Keep power within −1 to +1.5 dB of steady state.,The TE example includes one stuffing bit.,Figure 2,radio
+I2P-063,A2-2.2,16,"Table 6, TF",recommended,AIS transmitter,By bit 241 (25.104 ms) in the one-stuffing-bit example,Reduce power to 50 dB below steady state and stay below that level.,,Figure 2,radio
+I2P-064,A2-2.2,16,"Table 6, TG",definition,AIS transmitter,Reaching bit 256 at 26.667 ms,Reaches the start of the next slot.,,Figure 2,radio
+I2P-065,A2-2.2,16,"Table 7, sensitivity",mandatory,AIS receiver subject to Table 7,Testing at −107 dBm input,Meet the 20% packet error rate (PER) criterion.,,Table 7 footnote (1),radio
+I2P-066,A2-2.2,16,"Table 7, high input levels",mandatory,AIS receiver subject to Table 7,Testing at −77 dBm and −7 dBm input,Meet the 1% PER criterion at both test points.,,Table 7 footnote (1),radio
+I2P-067,A2-2.2,16,"Table 7, adjacent and co-channel selectivity",mandatory,AIS receiver subject to Table 7,Testing selectivity,Meet the 20% PER criterion at 70 dB for adjacent-channel and 10 dB for co-channel selectivity.,,Table 7 footnote (1),radio
+I2P-068,A2-2.2,16,"Table 7, spurious response rejection",mandatory,AIS receiver subject to Table 7,Testing spurious response rejection,Meet the 20% PER criterion at 70 dB.,,Table 7 footnote (1),radio
+I2P-069,A2-2.2,17,"Table 7 continuation, intermodulation",mandatory,AIS receiver subject to Table 7,Testing intermodulation response rejection,Meet the 20% PER criterion at 74 dB.,,Table 7 footnote (1),radio
+I2P-070,A2-2.2,17,"Table 7 continuation, spurious emissions",mandatory,AIS receiver subject to Table 7,Testing spurious emissions,Meet −57 dBm from 9 kHz to 1 GHz and −47 dBm from 1 to 4 GHz.,,Table 7 footnote (1),radio
+I2P-071,A2-2.2,17,"Table 7 continuation, blocking",mandatory,AIS receiver subject to Table 7,Testing blocking,Meet the 20% PER criterion at 86 dB.,,Table 7 footnote (1),radio
+I2P-072,A2-2.2,17,Table 7 footnote (1),definition,Class B SO AIS receiver,Selecting receiver performance criteria,Uses Table 36 instead of the general receiver table.,,Table 36,radio
+I2P-073,A2-2.2,17,Antenna installation note,recommended,Ship AIS installer,Separating the AIS VHF antenna from other antennas,"Align it vertically with the primary VHF radiotelephone antenna with at least 2 m separation. Where on the same level as other antennas, allow at least 5 m separation.",,COMSAR.1/Circ.32/Rev.3 §5.2.8,equipment
+I2P-074,A2-2.3,17,Only paragraph,definition,AIS physical layer,Choosing a modulation architecture,Uses Gaussian-filtered minimum shift keying followed by frequency modulation.,,,radio
+I2P-075,A2-2.3.1,17,Section heading,informative,Reader,Looking up GMSK characteristics,Groups the coding order and modulation/demodulation bandwidth–time limits.,,,context
+I2P-076,A2-2.3.1.1,17,Only paragraph,recommended,AIS physical layer,Processing an NRZI-encoded bit stream,Apply GMSK coding before frequency modulation.,,A2-2.6,radio
+I2P-077,A2-2.3.1.2,17,Only paragraph,recommended,AIS transmitter,Selecting the GMSK modulator bandwidth–time product,Use at most 0.4 nominal.,,,radio
+I2P-078,A2-2.3.1.3,17,Only paragraph,recommended,AIS receiver,Designing the GMSK demodulator bandwidth–time product,Use at most 0.5 nominal.,,,radio
+I2P-079,A2-2.3.2,17,"Only paragraph, RF modulation",recommended,AIS transmitter,Generating RF from GMSK-coded data,Use the coded data to frequency-modulate the VHF transmitter.,,,radio
+I2P-080,A2-2.3.2,17,"Only paragraph, modulation index",recommended,AIS transmitter,Setting RF modulation deviation,Use a modulation index of 0.5.,,,radio
+I2P-081,A2-2.3.3,17,Only paragraph,recommended,AIS transceiver,Maintaining carrier frequency,Provide stability within ±500 Hz or better.,,,radio
+I2P-082,A2-2.4,17,Only paragraph,recommended,AIS transmitter,Sending data over the link,Use 9600 bit/s with ±50 ppm tolerance.,,,radio
+I2P-083,A2-2.5,17,"Only paragraph, training pattern",recommended,AIS transmitter,Beginning data transmission,Send one 24-bit preamble segment of alternating zeros and ones for demodulator synchronization.,,A2-3.2.2.3,radio
+I2P-084,A2-2.5,17,"Only paragraph, initial bit",permitted,AIS transmitter,Generating the preamble,May start with 1 or 0 because the stream uses NRZI.,,,radio
+I2P-085,A2-2.6,17,Only paragraph,definition,AIS physical layer,Encoding bits as NRZI,Changes waveform level on each zero.,,,radio
+I2P-086,A2-2.7,17,Only paragraph,definition,AIS physical layer,Protecting the over-air stream,Omits forward error correction.,,,radio
+I2P-087,A2-2.8,18,Only paragraph,definition,AIS physical layer,Preparing the over-air stream,Omits interleaving.,,,radio
+I2P-088,A2-2.9,18,Only paragraph,definition,AIS physical layer,Preparing the over-air stream,Omits bit scrambling.,,,radio
+I2P-089,A2-2.10,18,Only paragraph,definition,AIS link layer,Detecting data and determining link occupancy,Controls both functions.,,A2-3,protocol
+I2P-090,A2-2.11,18,Only paragraph,recommended,AIS transmitter,"Controlling transmitter attack, settling and decay",Follow the time-domain envelope.,,"Table 6, Figure 2",radio
+I2P-091,A2-2.11,18,Figure 2,informative,Reader,Reading the output envelope over the packet,"Aligns the training start with settled power, maintains that envelope through the end flag and shows the release before the next slot.",,Table 6,radio
+I2P-092,A2-2.11.1,18,Paragraph 1,recommended,AIS transceiver,Switching operating channels,Complete the channel change in less than 25 ms.,,Figure 8,radio
+I2P-093,A2-2.11.1,18,"Paragraph 2, transceiver transition",recommended,AIS transceiver,Switching between transmitting and receiving,Complete the transition within the applicable transmitter attack or release time.,,Table 6,radio
+I2P-094,A2-2.11.1,18,"Paragraph 2, adjacent reception",recommended,AIS transceiver,Receiving immediately before or after its own transmission,Support reception in either adjacent slot.,,,radio
+I2P-095,A2-2.11.1,18,Paragraph 3,recommended,AIS transceiver,Switching channels,Prevent transmission during the channel switch.,,,radio
+I2P-096,A2-2.11.1,18,Paragraph 4,permitted,AIS transceiver,Asked to transmit on the other AIS channel in an adjacent slot,May lack this adjacent-channel transmission capability.,,,equipment
+I2P-097,A2-2.12,18,Only paragraph,definition,AIS link management entity,Selecting transmitter power,Determines the transmit power level.,,,protocol
+I2P-098,A2-2.12.1,19,"Only paragraph, two settings",recommended,AIS transmitter,Providing operating power levels,Provide nominal high and low settings.,,A2-2.12.2,equipment
+I2P-099,A2-2.12.1,19,"Only paragraph, default",recommended,AIS transmitter,Operating with the default power,Use the high nominal setting.,,,radio
+I2P-100,A2-2.12.1,19,"Only paragraph, changing power",recommended,AIS station or base station,Changing the power setting,Change it manually or by a base station's Message 22.,,A2-4.1.4,protocol
+I2P-101,A2-2.12.1,19,"Only paragraph, indication",recommended,AIS station,Displaying transmitter configuration,Indicate power setting on the minimum keyboard and display.,,,equipment
+I2P-102,A2-2.12.2,19,"Only paragraph, nominal levels",recommended,AIS transmitter,Selecting low and high output levels,"Use 1 W and 12.5 W respectively, with 5 W high for Class B SO.",,Table 3,radio
+I2P-103,A2-2.12.2,19,"Only paragraph, power tolerance",recommended,AIS transmitter,Operating at a nominal power,Keep error within ±1.5 dB.,,Table 5,radio
+I2P-104,A2-2.13,19,Section heading,informative,Reader,Looking up transmitter shutdown,Introduces the overlong-transmission shutdown safeguard.,,,context
+I2P-105,A2-2.13.1,19,"Only paragraph, cutoff and indication",recommended,AIS transmitter hardware,A transmission continues beyond two seconds,Automatically shut down the transmitter and indicate the shutdown.,,,equipment
+I2P-106,A2-2.13.1,19,"Only paragraph, control independence",recommended,AIS equipment designer,Implementing the automatic shutdown,Use a cutoff independent of software control.,,,equipment
+I2P-107,A2-2.14,19,Only paragraph,recommended,AIS station,Operating with an open or shorted antenna terminal,Withstand either antenna fault without damage.,,,equipment

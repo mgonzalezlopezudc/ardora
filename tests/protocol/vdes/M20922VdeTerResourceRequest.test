@@ -1,6 +1,8 @@
 %description:
 Check Message 90 and Message 4 through the two MACs with three activation delays and a competing assignment.
 
+%extraargs: -r 0..3
+
 %file: test.cc
 #include "VdeTerAllocationTestSupport.h"
 

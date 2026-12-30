@@ -1,0 +1,135 @@
+# BPv7 origination, endpoint matching and report defaults
+
+> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [BPv7 profile](../../protocol/bpv7/standards.md), [observation ledger](../../../audit/campaign/observations.csv)
+
+The bundle protocol agent (BPA) emitted the expected security blocks
+for all three configured whole-bundle protection modes. The receiving
+agent delivered the application data with the matching key and refused the
+same protected bytes with a different key. Separate checks verified IPN
+endpoint matching across packed and separate component encodings, and
+showed that all four modeled status report types are disabled by default.
+
+## Security blocks at origination
+
+At 1 s the producer requests delivery of one byte, `aa` in hexadecimal.
+The source agent identifies the new bundle by its source endpoint and
+creation timestamp `[2000, 0]`, where 2000 is DTN milliseconds and 0 is
+the sequence number. The destination UDP adapter captures the bundle
+before passing it to the receiving BPA. The fixture compares the complete
+datagram with an independent vector and then checks the result at the
+application gate. A different first key byte is the only change at the
+receiving agent in the negative run for each mode.
+[BundleSecurityOrigination.test](../../../../../tests/protocol/dtn/BundleSecurityOrigination.test)
+
+| Runs | Wire security block | Result compared against the independent vector |
+| --- | --- | --- |
+| 0–1 | Block Integrity Block (BIB), context 1, target `[1]` | HMAC-SHA-384 over the payload with scope 7. Both primary and payload carry CRC-32C. |
+| 2–3 | BIB, context 1, targets `[0, 1]` | Two distinct HMAC-SHA-384 results in target order. The primary has eight fields and CRC type zero. |
+| 4–5 | Block Confidentiality Block (BCB), context 2, target `[1]` | AES-128-GCM ciphertext and authentication tag with scope 7. The primary carries CRC-32C, the ciphertext payload has CRC type zero, and the BCB sets the replication-in-every-fragment flag. |
+
+In BPSec, a target is identified by its block number. The primary block
+has implicit number zero, the payload has number one, and the security
+block in each of these bundles has number two. The two-target BIB makes
+the correspondence between targets and results observable. Its first
+HMAC covers the primary, while the second HMAC covers the payload under
+its context's canonical input rules. Reversing those results or using
+the security block's own number would change the wire vector. The
+vectors also check that the target list is nonempty, its numbers are
+distinct and present, and the context identifier is an unsigned CBOR
+integer. Together these observations address R9172-006 through
+R9172-015 for the configured modes.
+[RFC 9172 §§3–4](../../standard/rfc9172/catalog.md),
+[RFC 9173 §§3.7 and 4.7](https://www.rfc-editor.org/rfc/rfc9173.html#section-3.7)
+
+The producer uses one preconfigured peer and fixed whole-bundle targets.
+The flags in the BCB establish the required wire representation for a
+payload target. Fragment forwarding and reassembly of protected bundles,
+extension target selection and security policy across different peers
+remain outside these runs.
+
+## Matching endpoint identities
+
+The endpoint probe offers each independent wire image to all three
+receiving agents through the same admission interface a convergence
+adapter uses. The agents have administrative identifiers `ipn:100.0`,
+`ipn:1.100.0` and `ipn:1.101.0`. The first pair differs by allocator
+and the second by node number. Each addressed agent interprets the two
+forms of its administrative record, reporting the correct subjects. The
+other two agents retain each envelope for forwarding and return its
+original bytes when asked to prepare it for transmission.
+[BundleIpnEndpointMatching.test](../../../../../tests/protocol/dtn/BundleIpnEndpointMatching.test)
+
+The first agent also has service `ipn:0.100.1` configured. Registering
+as `ipn:100.1` activates that service. It receives the exact application
+byte from both the packed and separate component encodings. Changing
+only the service number to 2 causes local refusal. These cases address
+R9758-012 and R9758-013 at endpoint selection and local delivery.
+BP4-077 has partial evidence from the three distinct, administratively
+assigned identities. Assignment remains a deployment responsibility
+and the fixture does not test duplicate configuration.
+[RFC 9171 §4.2.5.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5.2),
+[RFC 9758 §6.4](../../standard/rfc9758/catalog.md)
+
+The reference requirement in BP4-052 applies to scheme registry
+entries. The IANA registry gives code 1 to `dtn` and code 2 to `ipn`,
+both with RFC 9171 as the BP utilization reference. RFC 9171
+§4.2.5.1.1 defines parsing, interpretation and encoding for `dtn`.
+RFC 9758 §§5–6 update those rules for `ipn`. This is a registry and
+specification check.
+[IANA Bundle Protocol URI Scheme Types](https://www.iana.org/assignments/bundle/bundle.xhtml#bundle-protocol-uri-scheme-types),
+[RFC 9171 §§4.2.5.1 and 9.6](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5.1),
+[RFC 9758 §§5–6](https://www.rfc-editor.org/rfc/rfc9758.html#section-5)
+
+## Status report policy
+
+The default configuration suppresses reception, delivery and deletion
+reports while the corresponding actions still take place. The relay
+admits three subjects under both policies. The enabled run admits three
+additional administrative records, one per requested report. In the
+TCPCL comparison, runs 1 and 2 both observe a transfer acknowledgment
+and the exact destination delivery. With default settings the source
+BPA delivers zero bundles to its administrative endpoint. Explicit
+enablement results in one administrative delivery and the corresponding
+forwarding indication after the full acknowledgment. Together these
+cases cover BP5-005 across the four modeled report types.
+[BundleReportDefaults.test](../../../../../tests/protocol/dtn/BundleReportDefaults.test),
+[BundleTcpReconnect.test](../../../../../tests/protocol/dtn/BundleTcpReconnect.test)
+
+BP5-006 remains pending. RFC 9171 permits enablement only after the risk
+of excessive traffic has been deemed acceptable and leaves the assessment
+mechanism to the deployment. ARDORA provides separate flags to enable
+each report type. The probes exercise the flags and their effects on the
+simulated traffic. Evidence for the separate risk determination would
+require a deployment policy tied to the configured report types, expected
+request volume and reverse-contact capacity.
+[RFC 9171 §5.1](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.1)
+
+## Open processing requirements
+
+| Decisions | Implementation boundary |
+| --- | --- |
+| BP5-012, BP5-020, BP5-021, BP5-055 | Outbound creation and incoming admission retain bytes without setting the named Dispatch pending constraint. Forward pending tracks an active TCP transfer and clears with transfer progress. A retained bundle can wait for a contact before that constraint is set. |
+| BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
+| BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
+| BP5-058, BP5-060 | A malformed canonical block is refused, but the explicit reason-8 branch requires a CRC mismatch and a trustworthy primary. The refusal alone establishes neither a reason-8 deletion for a structurally malformed block with a valid primary nor that each intervening reception step is skipped. |
+| BP5-069, BP5-092, BP5-093 | The local reassembly map retains fragment material and releases it after completion or expiry. The individual fragment records do not carry the named Reassembly pending constraint. |
+
+## Reproduce the paired run
+
+From the repository root with OMNeT++ 6.5.0 and INET 4.8.0 built in
+both modes, run the four selected fixtures. The batch completed 17
+runs per mode.
+
+```bash
+export OMNETPP_ROOT="$HOME/omnetpp-6.5.0"
+export INET_ROOT="$HOME/workspace/inet-4.8.0-osg"
+
+for mode in release debug; do
+    MODE="$mode" .agents/skills/ardora-simulation/scripts/with-ardora \
+        tests/run-test --jobs 2 \
+        tests/protocol/dtn/BundleSecurityOrigination.test \
+        tests/protocol/dtn/BundleIpnEndpointMatching.test \
+        tests/protocol/dtn/BundleReportDefaults.test \
+        tests/protocol/dtn/BundleTcpReconnect.test || exit
+done
+```

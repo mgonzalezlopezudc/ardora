@@ -1,0 +1,165 @@
+%description:
+Exercise ANEP-87 Annex D through application, queue, access, chip receiver
+and peer, including acknowledged chat, busy-address recovery and EMCON.
+
+%extraargs: -r 0..12 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::janus;
+using namespace inet::physicallayer;
+
+class ExchangeObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, received = 0, texts = 0, acks = 0, joins = 0, selections = 0;
+    int requestCrc = -1, contacts = 0;
+    std::vector<int> sequence;
+    std::vector<std::vector<uint8_t>> sent;
+    std::vector<simtime_t> arrivals;
+
+    void initialize() override {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        for (auto signal : {"annexReceived", "underwaterAisPosition", "chatReceived", "annexAcknowledged", "annexJoined", "environmentalSelection"})
+            network->subscribe(signal, this);
+        network->subscribe(transmissionStartedSignal, this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *value, cObject *) override {
+        bool origin = source->getParentModule()->isName("origin");
+        if (id == registerSignal("underwaterAisPosition")) {
+            auto report = check_and_cast<const Packet *>(value)->peekAtFront<ais::AisClassAPositionReport>();
+            JANUS_CHECK(report->getMmsi() == (contacts ? 214567890 : 211234567));
+            JANUS_CHECK(report->getLatitude() == (contacts ? -257 : -238));
+            ++contacts;
+            return;
+        }
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            auto bytes = tx->getPacket()->peekDataAsBytes()->getBytes();
+            if (bytes.size() > 8)
+                bytes = recoverJanusFrame(bytes);
+            JANUS_CHECK(bytes.size() >= 8);
+            int type = bytes[2] >> 2;
+            if (sent.empty()) {
+                requestCrc = bytes[7];
+                JANUS_CHECK(origin && tx->getStartTime() == (scenario == 3 || scenario == 4 ? SIMTIME_ZERO : SimTime(2.2)));
+                JANUS_CHECK(bool(bytes[0] & 2) == (scenario != 12));
+                JANUS_CHECK(bool(bytes[0] & 1) == (scenario == 11));
+            }
+            else
+                JANUS_CHECK(origin == (bytes[1] == 12 && type == 3));
+            sequence.push_back(bytes[1] * 100 + type);
+            sent.push_back(bytes);
+            arrivals.push_back(tx->getEndTime() + SimTime(100, SIMTIME_MS));
+            return;
+        }
+        auto packet = check_and_cast<const Packet *>(value);
+        JANUS_CHECK(received < int(sent.size()) && simTime() == arrivals[received]);
+        JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == sent[received]);
+        auto message = decodeAnnexD(*packet, SimTime(1.1));
+        JANUS_CHECK(message);
+        auto& f = message->fields;
+        if (f.count("requestCrc") && origin)
+            JANUS_CHECK(f.at("requestCrc") == requestCrc);
+        if (message->user == 11) {
+            JANUS_CHECK(f.at("id") == 7 && f.at("ack") == origin && f.at("ackInfo") == !origin);
+            JANUS_CHECK(f.at("sender") == (origin ? 9 : 17) && f.at("destination") == (origin ? 17 : 9));
+        }
+        if (message->user == 12 && message->type == 3)
+            JANUS_CHECK(f.at("dynamic") == (scenario == 6 ? 1 : 7) && f.at("phy") == 2 && f.at("network") == 1);
+        if (scenario == 2)
+            JANUS_CHECK(f.at("latitude2") == -40 && f.at("mmsi2") == 214567890);
+        if (scenario == 9)
+            JANUS_CHECK(f.at("ciphertext") == 1234567 && f.at("epoch") == 3);
+        ++received;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, const char *text, cObject *) override {
+        JANUS_CHECK(source->getParentModule()->isName("peer") && std::string(text) == "OK");
+        ++texts;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, intval_t value, cObject *) override {
+        if (id == registerSignal("annexAcknowledged")) {
+            JANUS_CHECK(value == 1);
+            ++acks;
+        }
+        else if (id == registerSignal("annexJoined")) {
+            JANUS_CHECK(value == (scenario == 6 ? 1 : 7));
+            ++joins;
+        }
+        else {
+            JANUS_CHECK(value == 511);
+            ++selections;
+        }
+    }
+
+    void finish() override {
+        const std::vector<int> expected[] = {{1103,1103},{1104,1104},{208},{1},{6,7},
+            {1200,1201,1203},{1200,1201,1202,1203},{1250,1251},{850},{1700},{1300},{1253,1253},{1103,1103}};
+        JANUS_CHECK(sequence == expected[scenario]);
+        JANUS_CHECK(contacts == (scenario == 2 ? 2 : 0));
+        JANUS_CHECK(received == int(sent.size()) - (scenario == 12));
+        JANUS_CHECK(texts == (scenario <= 1 || scenario == 12) && acks == (scenario <= 1));
+        JANUS_CHECK(joins == (scenario == 5 || scenario == 6) && selections == (scenario == 8));
+    }
+};
+Define_Module(ExchangeObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple ExchangeObserver { parameters: int scenario; @class(::ExchangeObserver); }
+network Exchange {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        origin: JanusNode;
+        peer: JanusNode;
+        observer: ExchangeObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = Exchange
+simtime-resolution = ns
+sim-time-limit = 50s
+*.observer.scenario = ${s=0..12}
+*.origin.app.annexRole = "sender"
+*.peer.app.annexRole = "peer"
+*.peer.app.annexRespond = true
+*.origin.app.chatStationId = 17
+*.origin.app.chatDestinationId = 9
+*.peer.app.chatStationId = 9
+*.origin.app.classUserId = ${cls=11,11,2,0,0,12,12,12,8,17,13,12,11 ! s}
+*.origin.app.applicationType = ${kind=3,4,8,1,6,0,0,50,50,0,0,53,3 ! s}
+*.origin.app.chatText = ${text="OK","OK","","","","","","","","","","","OK" ! s}
+*.origin.app.annexFields = ${f="ackInfo=1 id=7 coding=1","ackInfo=1 id=7 coding=1","extra=1 mmsi1=211234567 mmsi2=214567890 latitude1=-37 latitude2=-40","nationality=1023 latitude=-321","sensor=8 request=3","fixed=2 dynamic=7 phyMask=12 netMask=6","fixed=2 dynamic=7 phyMask=12 netMask=6","name=7 neighbours=3","distance=1 hazard=1 ais=1 wmo1=1 wmo2=1 bathy=1 wave=1 forecast=1 velo=1 phy=13","ciphertext=1234567 epoch=3 iv=17","complete=1 reduction=100 threshold=2","name=2 watchword=4","ackInfo=1 id=7 coding=1" ! s}
+*.origin.app.annexReservation = ${r=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,31,-1,-1 ! s}
+*.peer.app.annexReplyFields = ${reply="","","","","name=1 value1=32","fixed=5 dynamic=0 phyMask=5 netMask=10","fixed=5 dynamic=0 occupied=128 phyMask=5 netMask=10","name=3 gateway=1","","","","name=5 delay=2","" ! s}
+*.origin.app.annexForwarding = ${forward=false,false,false,false,false,false,false,false,false,false,false,true,false ! s}
+*.origin.mac.transmitOnly = ${tx=false,false,false,false,false,false,false,false,false,false,false,false,true ! s}
+**.mac.enableAnnexD = true
+**.radio.receiver.chipDecoding = true
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 13, successful 13
+%not-contains: stderr
+undisposed object:

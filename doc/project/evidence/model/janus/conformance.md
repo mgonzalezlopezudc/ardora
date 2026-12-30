@@ -2,7 +2,7 @@
 
 > **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [Coverage](coverage.md), [Verification results](results.md)
 
-ARDORA supports **JANUS packet version 4 only** under [ANEP-87 Edition A Version 2](../../protocol/janus/standards.md). The [17 fixtures](coverage.md) passed for the logical 64-bit baseline, CRC, Annex B and C timing, Band A access and the selected gateway event. Unsupported versions are rejected before delivery or scheduling. Physical energy may still influence sensing.
+ARDORA transmits **JANUS packet version 4** and optionally receives version 3 baselines under [ANEP-87 Edition A Version 2](../../protocol/janus/standards.md). The original [17 fixtures](coverage.md) passed for the logical 64-bit baseline, CRC, Annex B and C timing, Band A access and the selected gateway event. Unsupported versions are rejected before delivery or scheduling. Physical energy may still influence sensing.
 
 The chained repeat policy, FIFO behavior and guard are model choices described in the [sender design](scheduling-design.md). The [adaptive estimator](estimator-design.md) uses synthetic inputs. Fixed sensing alone does not demonstrate background estimation.
 

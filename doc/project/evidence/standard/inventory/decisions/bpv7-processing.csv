@@ -1,0 +1,102 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+BP5-001,5,25,scope,definition,Bundle protocol agent,Applying processing procedures,Apply sections 5 and 6 to bundle agents and application administrative elements.,Procedures are nonexclusive and can be augmented or superseded by supplements.,"6, RFC 9172",protocol
+BP5-002,5.1,25,generation,definition,Bundle protocol agent,Transmitting a bundle,Act on an application agent transmission request.,,,protocol
+BP5-003,5.1,25,generation,definition,Bundle protocol agent,Administrative record generation required,Cause transmission of a new bundle carrying that record.,Internal mechanism is flexible.,6,protocol
+BP5-004,5.1,25,generation,permitted,Bundle protocol agent,Enabled reporting and a requested report,Decide whether to generate the report.,Check each event-specific recommendation separately.,,protocol
+BP5-005,5.1,25,generation,mandatory,Bundle protocol agent,Default configuration,Disable status report generation.,,,protocol
+BP5-006,5.1,25,generation,mandatory,Bundle protocol agent,Enabling status reports,Require acceptable risk of excessive network traffic.,The assessment mechanism is unspecified.,,protocol
+BP5-007,5.1,25,generation,definition,Bundle protocol agent,Reception report,Set the received assertion.,,6.1.1,protocol
+BP5-008,5.1,25,generation,definition,Bundle protocol agent,Forwarding report,Set the forwarded assertion.,,6.1.1,protocol
+BP5-009,5.1,25,generation,definition,Bundle protocol agent,Delivery report,Set the delivered assertion.,,6.1.1,protocol
+BP5-010,5.1,26,terminology,definition,Bundle protocol agent,Deletion report,Set the deleted assertion.,,6.1.1,protocol
+BP5-011,5.2,26,step 1,mandatory,Bundle protocol agent,Transmission request,Create an outbound bundle matching the request.,,,protocol
+BP5-012,5.2,26,step 1,mandatory,Bundle protocol agent,Creating outbound bundle,Attach Dispatch pending.,,,protocol
+BP5-013,5.2,26,step 1,mandatory,Bundle protocol agent,Assigning source,Use null for anonymous transmission or a singleton endpoint identifying this node alone.,,,protocol
+BP5-014,5.2,26,step 2,definition,Bundle protocol agent,Outbound bundle created,Start forwarding at step 1.,,5.4,protocol
+BP5-015,5.3,26,step 1,definition,Bundle protocol agent,Entering dispatch,Require completion of reception step 4.,,5.6,protocol
+BP5-016,5.3,26,step 1,mandatory,Bundle protocol agent,Member of destination endpoint,Perform local delivery.,,5.7,protocol
+BP5-017,5.3,26,step 1,mandatory,Bundle protocol agent,Subsequent processing here after local delivery procedure,Disavow membership for this bundle.,,,protocol
+BP5-018,5.3,26,step 1,mandatory,Bundle protocol agent,Forwarding after local delivery procedure,Exclude this node from forwarding targets.,,5.4,protocol
+BP5-019,5.3,26,step 2,definition,Bundle protocol agent,Dispatch after membership handling,Begin forwarding at step 1.,,5.4,protocol
+BP5-020,5.4,26,step 1,mandatory,Bundle protocol agent,Begin forwarding,Add Forward pending.,,,protocol
+BP5-021,5.4,26,step 1,mandatory,Bundle protocol agent,Begin forwarding,Remove Dispatch pending.,,,protocol
+BP5-022,5.4,26,step 2,mandatory,Bundle protocol agent,Assessing forwarding,Determine whether a registered reason contraindicates forwarding.,,"9.5, Table 1",protocol
+BP5-023,5.4,26,step 2,permitted,Bundle protocol agent,Choosing next hops,Select reachable destinations directly or intermediaries.,Routing algorithm unspecified.,CCSDS 734.3-B-1,protocol
+BP5-024,5.4,27,step 2,definition,Bundle protocol agent,Indirect forwarding with no selectable intermediate,Treat forwarding as contraindicated.,,,protocol
+BP5-025,5.4,27,step 2,mandatory,Bundle protocol agent,Next hops selected,Select suitable convergence layer adapters for those nodes.,Selection policy unspecified.,,protocol
+BP5-026,5.4,27,step 2,mandatory,Bundle protocol agent,Some bundles require Internet forwarding,Implement the TCP convergence layer.,Individual transfers may use another adapter.,RFC 9174,protocol
+BP5-027,5.4,27,step 2,definition,Bundle protocol agent,No appropriate adapter selectable,Treat forwarding as contraindicated.,,,protocol
+BP5-028,5.4,27,step 3,mandatory,Bundle protocol agent,Forwarding contraindicated,Invoke the contraindication procedure.,,5.4.1,protocol
+BP5-029,5.4,27,step 3,definition,Bundle protocol agent,Forwarding contraindicated,Skip subsequent forwarding steps for now.,,,protocol
+BP5-030,5.4,27,step 4,mandatory,Bundle protocol agent,For each selected node,Invoke the selected adapters to send the bundle.,Invocation and transmission times are implementation choices.,,protocol
+BP5-031,5.4,27,step 4,mandatory,Bundle protocol agent,Previous Node block present,Remove it before forwarding.,,4.4.1,protocol
+BP5-032,5.4,27,step 4,mandatory,Bundle protocol agent,Configured to attach Previous Node,Insert a block identifying the forwarding node before forwarding.,,4.4.1,protocol
+BP5-033,5.4,27,step 4,mandatory,Bundle protocol agent,Bundle Age block present,At the last possible moment before conveyance add elapsed time since reception.,Use creation time for a locally sourced bundle.,4.4.2,protocol
+BP5-034,5.4,27,step 5,definition,Bundle protocol agent,Evaluating completion,Wait for all selected adapters to conclude sending.,Success criteria are implementation specific.,,protocol
+BP5-035,5.4,27,step 5,permitted,Bundle protocol agent,Unsuccessful completion,Retry from step 4.,,,protocol
+BP5-036,5.4,27,step 5,definition,Bundle protocol agent,Configuring minimum retries,Allow a minimum of zero and expose the parameter to peers as required by the operating environment.,Lowercase must.,,protocol
+BP5-037,5.4,28,step 5,recommended,Bundle protocol agent,Successful completion or failure without retry and forwarding reporting enabled and requested,Generate a forwarding report to the report-to endpoint.,,5.1,protocol
+BP5-038,5.4,28,step 5,mandatory,Bundle protocol agent,Generating that forwarding report,Use No additional information.,,9.5,protocol
+BP5-039,5.4,28,step 5,recommended,Bundle protocol agent,Final completion with extension-mandated reports,Generate all such reports with extension-specific reasons.,,,protocol
+BP5-040,5.4,28,step 5,mandatory,Bundle protocol agent,Success or failure without retry,Remove Forward pending.,,,protocol
+BP5-041,5.4.1,28,step 1,mandatory,Bundle protocol agent,Forwarding contraindicated,Decide whether to declare failure.,,,protocol
+BP5-042,5.4.1,28,step 2,mandatory,Bundle protocol agent,Failure declared,Perform forwarding failure procedure.,,5.4.2,protocol
+BP5-043,5.4.1,28,step 2,definition,Bundle protocol agent,Failure withheld and contraindication ceases,Resume at forwarding step 4.,,5.4,protocol
+BP5-044,5.4.2,28,step 1,permitted,Bundle protocol agent,Failure declared and previous sender identified,Return the bundle to that sender.,,4.4.1,protocol
+BP5-045,5.4.2,28,step 1,mandatory,Bundle protocol agent,Returning the bundle,Perform forwarding steps 4 and 5.,,5.4,protocol
+BP5-046,5.4.2,28,step 1,mandatory,Bundle protocol agent,Returning the bundle,Select only the sending node.,,,protocol
+BP5-047,5.4.2,28,step 2,mandatory,Bundle protocol agent,Still a destination member,Remove Forward pending.,Check prior disavowal.,5.3,protocol
+BP5-048,5.4.2,28,step 2,mandatory,Bundle protocol agent,Not a destination member,Delete citing the contraindication reason.,,5.10,protocol
+BP5-049,5.5,28,expiration,definition,Bundle protocol agent,Comparing age against effective lifetime,Expire only when age exceeds lifetime.,Equality does not expire. A local override can change lifetime.,,protocol
+BP5-050,5.5,28,expiration,permitted,Bundle protocol agent,Nonzero creation time and known accurate clock,Calculate age as now minus creation time.,,,protocol
+BP5-051,5.5,28,expiration,mandatory,Bundle protocol agent,Creation time zero or clock accuracy uncertain,Obtain age from the Bundle Age block.,,4.4.2,protocol
+BP5-052,5.5,28,expiration,permitted,Bundle protocol agent,During processing,Allow expiration at any stage.,,,protocol
+BP5-053,5.5,29,deletion reasons,mandatory,Bundle protocol agent,Primary lifetime applies and is exceeded,Delete for Lifetime expired.,,5.10,protocol
+BP5-054,5.5,29,deletion reasons,mandatory,Bundle protocol agent,Local override applies and is exceeded,Delete for Traffic pared.,,5.10,protocol
+BP5-055,5.6,29,step 1,mandatory,Bundle protocol agent,Bundle received from another node,Add Dispatch pending.,,,protocol
+BP5-056,5.6,29,step 2,recommended,Bundle protocol agent,Reception reporting enabled and requested,Send a reception report to report-to with No additional information.,Before block validation.,5.1,protocol
+BP5-057,5.6,29,step 3,recommended,Bundle protocol agent,Each block carrying a CRC,Compute that block's CRC.,,,protocol
+BP5-058,5.6,29,step 3,mandatory,Bundle protocol agent,Any malformed block including invalid CBOR,Delete for Block unintelligible.,,"5.10, RFC 8949",protocol
+BP5-059,5.6,29,step 3,mandatory,Bundle protocol agent,Any computed CRC mismatch,Delete for Block unintelligible.,,5.10,protocol
+BP5-060,5.6,29,step 3,mandatory,Bundle protocol agent,Either validation failure,Skip remaining reception steps.,,,protocol
+BP5-061,5.6,29,step 4,recommended,Bundle protocol agent,Each unprocessable extension requesting a report with reporting enabled,Send reception report to report-to for Block unsupported.,,5.1,protocol
+BP5-062,5.6,29,step 4,mandatory,Bundle protocol agent,Unprocessable extension requests bundle deletion,Delete for Block unsupported.,Takes precedence over block discard.,5.10,protocol
+BP5-063,5.6,29,step 4,mandatory,Bundle protocol agent,Bundle deleted for unsupported block,Stop reception processing.,,,protocol
+BP5-064,5.6,29,step 4,mandatory,Bundle protocol agent,Unsupported block requests discard without bundle deletion,Remove the block.,,,protocol
+BP5-065,5.6,29,step 4,definition,Bundle protocol agent,Unsupported block requests neither discard nor deletion,Keep it and continue to next unsupported block or step 5.,,,protocol
+BP5-066,5.6,29,step 5,definition,Bundle protocol agent,Reception completed,Dispatch at step 1.,,5.3,protocol
+BP5-067,5.7,30,step 1,mandatory,Bundle protocol agent,Received fragment for local delivery,Run application data unit reassembly.,,5.9,protocol
+BP5-068,5.7,30,step 1,definition,Bundle protocol agent,Reassembly complete,Continue at step 2 using the bundle carrying the reconstructed payload.,May be an earlier fragment.,,protocol
+BP5-069,5.7,30,step 1,mandatory,Bundle protocol agent,Reassembly incomplete,Attach Reassembly pending.,,,protocol
+BP5-070,5.7,30,step 1,mandatory,Bundle protocol agent,Reassembly incomplete,Skip remaining delivery steps.,,,protocol
+BP5-071,5.7,30,step 2,permitted,Bundle protocol agent,Configuring registration,Associate an additional deferral procedure.,,,protocol
+BP5-072,5.7,30,step 2,mandatory,Bundle protocol agent,Active registration,Deliver automatically as soon as next due under local scheduling policy.,,,protocol
+BP5-073,5.7,30,step 2,mandatory,Bundle protocol agent,Passive registration or failed delivery,Apply the matching registration's failure action.,,,protocol
+BP5-074,5.7,30,step 2,mandatory,Bundle protocol agent,Selecting delivery failure action,Choose deferral or abandonment for this registration.,,3.1,protocol
+BP5-075,5.7,30,step 2,definition,Bundle protocol agent,Deferring delivery,Wait until earliest received among currently deliverable bundles under this registration and either polled or active.,,,protocol
+BP5-076,5.7,30,step 2,definition,Bundle protocol agent,Deferring with additional procedure configured,Perform that procedure as well.,,,protocol
+BP5-077,5.7,30,step 3,recommended,Bundle protocol agent,Delivered with delivery reporting enabled and requested,Promptly generate delivery report to report-to.,Delivery to the agent does not establish payload processing.,5.1,protocol
+BP5-078,5.8,31,split,definition,Bundle protocol agent,Fragmenting,Replace parent by two bundles retaining source and creation timestamp.,,,protocol
+BP5-079,5.8,31,split,mandatory,Bundle protocol agent,Splitting M payload bytes at N,Use first N and remaining M minus N bytes respectively.,Require 0 < N < M.,,protocol
+BP5-080,5.8,31,split,definition,Bundle protocol agent,Fragmenting a fragment,Maintain one level of fragmentation.,,,protocol
+BP5-081,5.8,31,split,permitted,Bundle protocol agent,Fragmentation prohibition flag clear,Fragment at discretion at any time.,,4.2.3,protocol
+BP5-082,5.8,31,constraints,mandatory,Bundle protocol agent,Per fragmentation event,Concatenation of child payloads must exactly reproduce parent payload.,Different events can yield overlapping ranges.,,protocol
+BP5-083,5.8,31,constraints,mandatory,Bundle protocol agent,Each child primary block,Set fragment flag.,,,protocol
+BP5-084,5.8,31,constraints,mandatory,Bundle protocol agent,Each child primary block,Supply fragment offset.,,,protocol
+BP5-085,5.8,31,constraints,mandatory,Bundle protocol agent,Each child primary block,Supply total application data unit length.,,,protocol
+BP5-086,5.8,31,constraints,mandatory,Bundle protocol agent,Parent primary CRC present,Recompute primary CRC for each child.,,,protocol
+BP5-087,5.8,31,constraints,mandatory,Bundle protocol agent,Whole parent or offset-zero parent,Copy every extension into the offset-zero child.,,,protocol
+BP5-088,5.8,31,constraints,mandatory,Bundle protocol agent,Extension marked for replication,Copy into every fragment.,,,protocol
+BP5-089,5.8,31,constraints,definition,Bundle protocol agent,Additional extension replication rules,Consult the extension type specification.,,,protocol
+BP5-090,5.9,31,material extents,definition,Bundle protocol agent,Received fragment,Count only continuous ranges not already contributed by earlier fragments sharing source and creation timestamp.,Earlier bytes win on overlap.,,protocol
+BP5-091,5.9,32,completion,definition,Bundle protocol agent,Testing for completion,Assemble extents by offset and length for that source and timestamp and require continuous coverage of the full declared length.,,,protocol
+BP5-092,5.9,32,completion,mandatory,Bundle protocol agent,Complete coverage,Replace the payload of the fragment contributing byte zero with the complete application data unit.,,5.7,protocol
+BP5-093,5.9,32,completion,mandatory,Bundle protocol agent,Complete coverage,Remove Reassembly pending from every other fragment with matching source and creation timestamp.,,,protocol
+BP5-094,5.9,32,completion,permitted,Bundle protocol agent,Intermediate node,Reassemble en route.,,,protocol
+BP5-095,5.10,32,step 1,recommended,Bundle protocol agent,Deletion reporting enabled and requested,Generate deletion report to report-to citing the reason.,,5.1,protocol
+BP5-096,5.10,32,step 2,mandatory,Bundle protocol agent,Deleting bundle,Remove all retention constraints.,,,protocol
+BP5-097,5.11,32,discard,permitted,Bundle protocol agent,No retention constraints remain,Discard the bundle and release its persistent storage.,,,protocol
+BP5-098,5.12,32,cancellation,mandatory,Bundle protocol agent,Cancellation requested and originating bundle still retained,Delete for Transmission canceled.,,5.10,protocol
+BP5-099,5.1,25,report load,informative,Bundle protocol agent,Assessing reporting risk,One bundle can generate 1+2(N−1) reports on a path of N nodes counting both endpoints.,Illustrative traffic estimate.,,context
+BP5-100,5.8,30,rationale,informative,Bundle protocol agent,Intermittent contacts,Fragments may fit when no contact can carry the whole bundle.,,,context
+BP5-101,5.8,31,traffic,informative,Bundle protocol agent,Combining fragmentation with replication and routing,Consider the resulting traffic pattern.,,,context

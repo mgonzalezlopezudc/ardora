@@ -4,7 +4,7 @@ the radio. Class B CS acknowledges Message 12 at the VHF link (M.1371-6 A7-3.5)
 and delivers only the single-slot text to its application. Match each
 acknowledgement to the decoded request on air by source, destination, sequence and channel (A2-5.3.1 and A7-3.5, Table 54).
 
-%extraargs: -r 0..5
+%extraargs: -r 0..6
 
 %includes:
 #include "AisCheck.h"
@@ -43,7 +43,7 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
         timer = new cMessage("bind");
         sequence = variant % 2 ? 3 : 0;
         // With seed 0, the peer's most recent position report selects the request channel.
-        scheduleAt(SimTime(variant == 3 ? 140 : variant == 5 ? 300 : 130), timer);
+        scheduleAt(SimTime(variant == 3 ? 140 : variant >= 5 ? 300 : 130), timer);
         if (sender) {
             shipTransmitter = getParentModule()->getSubmodule("radio")->getSubmodule("transmitter");
             shipTransmitter->subscribe("transmissionStarted", this);
@@ -78,6 +78,8 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
                 rejected = std::string(error.what()).find("Embedded NUL") != std::string::npos;
             }
             AIS_CHECK(rejected);
+            if (variant == 6)
+                return; // Same as case 5, with the valid request omitted.
             requestId = socket.addressedSafety(244001002, sequence, std::string(variant == 4 ? 20 : 10, 'A'));
             AIS_CHECK(requestId == 1);
         }
@@ -97,6 +99,7 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
     void addressedReceived(const AisAddressedMessage& message, int) override
     {
         AIS_CHECK(!sender && variant >= 2 && message.getMmsi() == 244001001 && message.getDestination() == 244001002);
+        AIS_CHECK(message.getSequence() == sequence);
         if (variant < 4) {
             const auto& binary = dynamic_cast<const AisBinaryAddressed&>(message);
             AIS_CHECK(binary.getApplicationDataArraySize() == (variant == 2 ? 50 : 40));
@@ -124,6 +127,7 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
         AIS_CHECK(message);
         const auto id = message->getMessageId();
         if (id == 6 || id == 12 || id == 14) {
+            AIS_CHECK(variant < 6);
             static const int bits[] = {105, 112, 544, 464, 248, 192};
             AIS_CHECK(source == shipTransmitter && id == (variant < 2 ? 14 : variant < 4 ? 6 : 12));
             AIS_CHECK(frame->getDataLength() == b(bits[variant]));
@@ -151,10 +155,10 @@ class Probe : public cSimpleModule, public AisSocket::Callback, public cListener
 
     void finish() override
     {
-        AIS_CHECK(bound && completions == int(sender));
-        AIS_CHECK(transmissions == int(sender));
-        AIS_CHECK(acknowledgements == int(sender && variant >= 2));
-        AIS_CHECK(deliveries == int(!sender && variant != 4));
+        AIS_CHECK(bound && completions == int(sender && variant != 6));
+        AIS_CHECK(transmissions == int(sender && variant != 6));
+        AIS_CHECK(acknowledgements == int(sender && variant >= 2 && variant != 6));
+        AIS_CHECK(deliveries == int(!sender && variant != 4 && variant != 6));
     }
 
   public:
@@ -209,7 +213,7 @@ cmdenv-event-banners = false
 *.ship.profile = "classA"
 *.peer.profile = ${case} >= 4 ? "classBCs" : "classA"
 **.app.typename = "Probe"
-**.app.variant = ${case=0..5}
+**.app.variant = ${case=0..6}
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 7, successful 7

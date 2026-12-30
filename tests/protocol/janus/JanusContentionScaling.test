@@ -1,0 +1,130 @@
+%description:
+ANEP-87 A v2 §2.2.2. Deliver a busy final observation followed by an
+idle window, then interfere once in every contention slot. Count decisions
+and require a congestion drop in window 90 at two different chip rates.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "JanusCheck.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/Simsignals_m.h"
+#include "inet/common/packet/chunk/BitCountChunk.h"
+
+%global:
+using namespace inet;
+
+class ScalingProbe : public cSimpleModule, public cListener
+{
+    simtime_t window;
+    int decisions = 0, drops = 0, departures = 0;
+    void initialize() override
+    {
+        auto node = getParentModule()->getSubmodule("local");
+        auto mac = node->getSubmodule("mac");
+        mac->subscribe("accessBusy", this);
+        mac->subscribe(packetDroppedSignal, this);
+        node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        window = SimTime(par("slow").boolValue() ? 200 : 100, SIMTIME_MS);
+        // Keep the 16 ms energy pulse strictly inside each chosen window.
+        for (int index : {22, 24, 35, 46, 57, 68, 79, 90})
+            scheduleAt(window * (index - 1) + SimTime(10, SIMTIME_MS), new cMessage("pulse"));
+    }
+    void handleMessage(cMessage *msg) override
+    {
+        delete msg;
+        auto pulse = new Packet("energy", makeShared<BitCountChunk>(b(4)));
+        pulse->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
+        send(pulse, "out");
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override
+    {
+        ++decisions;
+        JANUS_CHECK(signal == registerSignal("accessBusy") && simTime() == window * decisions);
+        JANUS_CHECK(value == (decisions == 22 || (decisions >= 24 && (decisions - 24) % 11 == 0)));
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *details) override
+    {
+        if (signal == transmissionStartedSignal)
+            ++departures;
+        else if (signal == packetDroppedSignal && check_and_cast<PacketDropDetails *>(details)->getReason() == CONGESTION) {
+            JANUS_CHECK(simTime() == window * 90);
+            ++drops;
+        }
+    }
+    using cListener::finish;
+    void finish() override
+    {
+        JANUS_CHECK(decisions == 90 && drops == 1 && departures == 0);
+        EV << "Contention limit reached on schedule\n";
+    }
+};
+Define_Module(ScalingProbe);
+
+%activity:
+EV << "Scaling probe compiled\n";
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import inet.physicallayer.wireless.generic.GenericRadio;
+
+simple ScalingProbe
+{
+    parameters:
+        bool slow;
+    gates:
+        output out;
+}
+
+network ScalingNetwork
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        local: JanusNode;
+        sourcePosition: StationaryMobility;
+        interferer: GenericRadio {
+            antenna.mobilityModule = "^.^.sourcePosition";
+        }
+        probe: ScalingProbe;
+    connections allowunconnected:
+        probe.out --> interferer.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ScalingNetwork
+simtime-resolution = ns
+sim-time-limit = 19s
+*.probe.slow = ${s=false,true}
+*.local.radio.band = ${s} ? "B" : "A"
+*.local.radio.receiver.analogModel.defaultSensitivity = -96dBm
+*.local.radio.receiver.snirThreshold = -6dB
+*.local.radio.transmitter.analogModel.power = 100pW
+*.local.app.startTime = 0s
+*.local.app.sendInterval = 30s
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 2.2s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+*.local.mac.backgroundPower = ${s} ? 0.5pW : 1pW
+**.initFromDisplayString = false
+**.subjectModule = ""
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+*.interferer.initialRadioMode = "transmitter"
+*.interferer.signalAnalogRepresentation = "dimensional"
+*.interferer.transmitter.bitrate = 6250bps
+*.interferer.transmitter.analogModel.centerFrequency = ${s} ? 6000Hz : 11520Hz
+*.interferer.transmitter.analogModel.bandwidth = ${s} ? 2080Hz : 4160Hz
+*.interferer.transmitter.analogModel.power = 100pW
+*.interferer.receiver.analogModel.defaultSensitivity = -90dBm
+*.interferer.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.interferer.receiver.analogModel.defaultBandwidth = 4160Hz
+
+%contains: stdout
+Contention limit reached on schedule
+%contains: stdout
+Run statistics: total 2, successful 2

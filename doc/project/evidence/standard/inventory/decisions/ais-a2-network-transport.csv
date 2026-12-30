@@ -1,0 +1,169 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+I2N-001,A2-4,52,"Purpose list, connections",recommended,AIS network layer,Managing channel use,Establish and maintain channel connections.,,A2-4.1,protocol
+I2N-002,A2-4,52,"Purpose list, priorities",recommended,AIS network layer,Handling messages,Manage message priority.,,A2-4.2.3,protocol
+I2N-003,A2-4,52,"Purpose list, distribution",recommended,AIS network layer,Managing transmit packets,Distribute the packets across channels.,,A2-4.2,protocol
+I2N-004,A2-4,52,"Purpose list, congestion",recommended,AIS network layer,Managing a loaded data link,Resolve data-link congestion.,,A2-4.4,protocol
+I2N-005,A2-4.1,53,Only paragraph,informative,Reader,Looking up multi-channel operations,"Introduces default and regional settings, channel switching policy and command priorities.",,A2-2.1.4,context
+I2N-006,A2-4.1.1,53,"Frequency list, AIS 1 and AIS 2",definition,AIS station,Selecting worldwide standard channels,Designates AIS 1 at 161.975 MHz and AIS 2 at 162.025 MHz.,,Radio Regulations Appendix 18,radio
+I2N-007,A2-4.1.1,53,"Frequency list, channels 75 and 76",mandatory,AIS station,Transmitting on channel 75 at 156.775 MHz or 76 at 156.825 MHz,Restrict transmissions to Message 27.,,"Radio Regulations Appendix 18, A3",radio
+I2N-008,A2-4.1.2,53,"Paragraph 1, ship multi-channel capability",recommended,Shipborne AIS station,Operating with default channels,Receive AIS 1 and AIS 2 simultaneously and support four transmit channels.,,A2-2.1.4,radio
+I2N-009,A2-4.1.2,53,"Paragraph 1, channel independence",definition,AIS station,Accessing its two parallel ordinary channels,Runs access independently on each channel.,,,protocol
+I2N-010,A2-4.1.2,53,"Paragraph 2, periodic terrestrial traffic",recommended,AIS station,"Sending periodic repeated messages, including first link access",Alternate individual transmissions between AIS 1 and AIS 2 regardless of frame boundaries.,,,protocol
+I2N-011,A2-4.1.2,53,"Paragraph 2, long-range broadcast",recommended,AIS station supporting long-range broadcast,Sending periodic Message 27,Alternate individual transmissions between channels 75 and 76.,,A3-3.2,protocol
+I2N-012,A2-4.1.2,53,"Paragraph 3, announced transmission",recommended,AIS station,Sending a transmission after its own slot allocation announcement,Use the channel on which the initial message occurred.,,,protocol
+I2N-013,A2-4.1.2,53,"Paragraph 3, replies and acknowledgements",recommended,AIS station,Replying to interrogation or request or sending an acknowledgement,Use the channel on which it received the initiating message.,,,protocol
+I2N-014,A2-4.1.2,53,Paragraph 4,recommended,AIS station,Sending an addressed message to a known station,Use the channel on which the destination was last heard.,,"A2-4.2.1, Figure 22",protocol
+I2N-015,A2-4.1.2,53,Paragraph 5,recommended,AIS station,Sending another nonperiodic message,Alternate individual messages between AIS 1 and AIS 2 regardless of their type.,,,protocol
+I2N-016,A2-4.1.2,53,Paragraph 6 and list,permitted,AIS base station,"Increasing capacity, distributing load or mitigating RF interference",May alternate transmissions between AIS 1 and AIS 2.,,,protocol
+I2N-017,A2-4.1.3,53,Paragraph 1,recommended,Authority or regional-setting encoder,Defining a regional operating area,"Use a Mercator rectangle in WGS 84, northeast corner first and southwest corner second, with each coordinate rounded to tenths of a minute.",,,protocol
+I2N-018,A2-4.1.3,53,"Paragraph 2, in-area power",recommended,AIS station,The applicable regional boundaries include its position,Set operating power immediately to the commanded value.,,,radio
+I2N-019,A2-4.1.3,53,"Paragraph 2 and list, outside area",recommended,AIS station,Its position is outside regional boundaries,"Use default power, frequency channels and transmit/receive mode.",,"A2-2.12, A2-4.1.1, A2-4.1.2",radio
+I2N-020,A2-4.1.3,54,Continuation paragraph,recommended,Authority,Establishing a regional operating area,Ensure the whole area is covered by Message 22 transmissions from at least one base station.,,,radio
+I2N-021,A2-4.1.4,54,"Paragraph 1, manual command scope",recommended,AIS station,Entering power control manually,Include the geographic area along with the intended power setting.,,,equipment
+I2N-022,A2-4.1.4,54,"Paragraph 1, override",recommended,AIS station,Applying manually entered power control,Permit applicable Message 22 or presentation-interface commands to override it under the priority rules.,,A2-4.1.6,protocol
+I2N-023,A2-4.1.4,54,"Paragraph 2, preview and edits",recommended,AIS station,A user requests manual input of a regional setting,Present the current or default settings and allow edits to some or all of them.,,,equipment
+I2N-024,A2-4.1.4,54,"Paragraph 2, area validation",recommended,AIS station,Receiving manual regional settings,Require an area and check it against the region rules.,,A2-4.1.3,equipment
+I2N-025,A2-4.1.4,54,"Paragraph 2, second confirmation",recommended,AIS station,An acceptable manual settings set has been entered,Require a second user confirmation before storing and potentially applying it immediately.,,,equipment
+I2N-026,A2-4.1.5,54,Paragraph 1,recommended,Mobile AIS station,Powering on outside stored regions,Resume on default settings.,,,protocol
+I2N-027,A2-4.1.5,54,Paragraph 2,recommended,Mobile AIS station,Powering on with its position inside a stored region,Resume with that region's stored operating settings.,,,protocol
+I2N-028,A2-4.1.6,54,Opening paragraph,recommended,Mobile AIS station,Applying channel-management commands,Allow the newest applicable command to override earlier ones subject to the following regional rules.,,,protocol
+I2N-029,A2-4.1.6,54,"Paragraph 2, distance and age removal",recommended,Mobile AIS station,Checking stored regional settings,"Continuously check for a nearest regional boundary more than 500 nautical miles away or settings older than 24 hours, erasing entries that meet either condition.",,Numbered footnote 6,protocol
+I2N-030,A2-4.1.6,54,Numbered footnote 6,definition,Reader,Converting the stored-region distance threshold,"One nautical mile is 1852 m, so 500 nautical miles equals 926000 m.",,,context
+I2N-031,A2-4.1.6,54,"Paragraph 3, atomic settings",recommended,Mobile AIS station,A regional parameter changes,Treat it as a new complete settings set.,,,protocol
+I2N-032,A2-4.1.6,54,"Paragraph 4, invalid regions",recommended,Mobile AIS station,Receiving a setting with a nonconforming regional area,Ignore the new setting.,,A2-4.1.3,protocol
+I2N-033,A2-4.1.6,54,"Paragraph 5, ship command conflict",recommended,Mobile AIS station,A presentation-interface setting overlaps or matches a stored base-station setting received via Message 22 within the last two hours,Reject the ship-originated setting.,,,protocol
+I2N-034,A2-4.1.6,54,"Paragraph 6, addressed command acceptance",recommended,Mobile AIS station,Receiving a Message 22 addressed to itself,Accept it only while operating within a stored region.,,,protocol
+I2N-035,A2-4.1.6,55,"Paragraph 6 continuation, addressed command area",recommended,Mobile AIS station,Accepting an addressed Message 22,Combine the received parameters with the current stored region.,,,protocol
+I2N-036,A2-4.1.6,55,"Paragraph 7, overlaps or matches",recommended,Mobile AIS station,A new accepted regional setting overlaps or matches older areas,Erase the older overlapping or matching settings.,,,protocol
+I2N-037,A2-4.1.6,55,"Paragraph 7, adjoining areas",recommended,Mobile AIS station,A new accepted region merely adjoins an older region along a boundary,Retain the older setting.,,,protocol
+I2N-038,A2-4.1.6,55,"Paragraph 8, memory placement",recommended,Mobile AIS station,Storing a new accepted region with free memory,Store it in one of eight regional-setting locations.,,,protocol
+I2N-039,A2-4.1.6,55,"Paragraph 8, full memory",recommended,Mobile AIS station,All regional memory locations are occupied,"Replace the most distant existing region. If own position is unavailable, measure from the position in the received management command.",,,protocol
+I2N-040,A2-4.1.6,55,"Paragraph 9, clearing limits",recommended,Mobile AIS station,Receiving a manual or presentation-interface clear operation,Allow clearing only by the defined rules. Manual or presentation-interface input must provide a new regional setting to cause clearing.,,,equipment
+I2N-041,A2-4.2,55,Section heading,informative,Reader,Looking up packet distribution,"Groups directory, routing and service priority roles.",,,context
+I2N-042,A2-4.2.1,55,Only paragraphs,definition,AIS station,Using the internal user directory,"Supports slot selection, synchronization and choosing the destination's channel for addressed messages.",,"A2-4.1.2, Figure 22",protocol
+I2N-043,A2-4.2.2,55,First dash item,recommended,AIS network layer,Handling position reports,Send them to the presentation interface.,,,protocol
+I2N-044,A2-4.2.2,55,Second dash item,recommended,AIS network layer,Handling its own position,Report it to the presentation interface and transmit it over the VHF data link.,,,protocol
+I2N-045,A2-4.2.2,55,Third dash item,definition,AIS network layer,Queuing a message,Assigns a priority.,,A2-4.2.3,protocol
+I2N-046,A2-4.2.2,55,Fourth dash item,definition,AIS network layer,Receiving GNSS corrections,Outputs them to the presentation interface.,,,protocol
+I2N-047,A2-4.2.3,55,"Only paragraph, priority range",definition,AIS network layer,Queuing receive or transmit traffic,"Uses four priority levels, from 1 highest to 4 lowest, and services higher priorities first.",,Table 44,protocol
+I2N-048,A2-4.2.3,55,"Only paragraph, ties",definition,AIS network layer,Servicing equal-priority messages,"Uses first-in, first-out ordering.",,,protocol
+I2N-049,A2-4.3,55,"Paragraph 1, authority and calculation",recommended,AIS network layer,Choosing a report rate,Derive Rr from the applicable reporting interval autonomously or following assignments by Message 16 or 23.,,"Tables 1–2 and 16, A7-3.3.14, A7-3.21",protocol
+I2N-050,A2-4.3,55,"Paragraphs 2–3, default",recommended,Mobile AIS station,Accessing the data link for the first time,Use the rate corresponding to the default reporting interval.,,"Tables 1–2, A2-3.3.5.2",protocol
+I2N-051,A2-4.3,55,"Paragraph 3, access scheme threshold",recommended,Mobile AIS station,Scheduling periodic reports,Use ITDMA below one report per frame and otherwise use SOTDMA as stated here.,,,protocol
+I2N-052,A2-4.3,55,Paragraph 3 versus Table 16 footnote (2),unresolved,Mobile AIS station,Scheduling at least one but fewer than two reports per minute,"This clause selects SOTDMA at one report per frame or above, while Table 16 footnote (2) selects ITDMA below two reports per minute.",,"Table 16 footnote (2), A2-3.3.4.1",protocol
+I2N-053,A2-4.3.1,56,Only paragraph,definition,Class A and Class B SO shipborne stations,Applying autonomous reporting changes,"Limits the following course, speed and status provisions to those station types.",,,protocol
+I2N-054,A2-4.3.1.1,56,"Only paragraph, reference speed",recommended,AIS station,Determining its speed for autonomous reporting,Use speed over ground (SOG).,,,protocol
+I2N-055,A2-4.3.1.1,56,"Only paragraph, increased speed",recommended,AIS station,New SOG warrants a larger Rr than current,Increase the reporting rate with the autonomous scheduling procedure.,,"Tables 1–2, A2-3.3.5",protocol
+I2N-056,A2-4.3.1.1,56,"Only paragraph, decreased speed",recommended,AIS station,New SOG warrants a lower Rr for three minutes,Reduce the reporting rate once that condition has persisted.,,Tables 1–2,protocol
+I2N-057,A2-4.3.1.1,56,"Only paragraph, missing speed",recommended,AIS station,Losing speed information during normal operation,Revert to default reporting unless an assigned command supplies a new schedule.,,,protocol
+I2N-058,A2-4.3.1.2,56,"Paragraph 1, reporting regime",recommended,Class A or Class B SO station,Changing course,Apply the applicable shorter interval under the subsequent change-of-course rules.,,"Table 1 as cited, Table 2 for Class B SO intervals",protocol
+I2N-059,A2-4.3.1.2,56,"Paragraph 2, heading calculation",recommended,Class A or Class B SO station,Detecting a change of course,Compare current heading against the mean heading over the last 30 seconds.,,,protocol
+I2N-060,A2-4.3.1.2,56,"Paragraph 2, COG fallback",permitted,Class A or Class B SO station,Heading is unavailable and SOG exceeds two knots,May substitute course over ground for heading.,,,protocol
+I2N-061,A2-4.3.1.2,56,"Paragraph 2, low speed without heading",recommended,Class A or Class B SO station,Heading is unavailable and SOG is below two knots,Do not change Rr based on course.,,,protocol
+I2N-062,A2-4.3.1.2,56,"Paragraph 3, change threshold",recommended,Class A or Class B SO station,The heading difference exceeds five degrees,Apply a higher Rr with ITDMA supplementing its SOTDMA transmissions.,,Table 1 as cited,protocol
+I2N-063,A2-4.3.1.2,56,"Paragraph 3, deadline",recommended,Class A or Class B SO station,The heading difference exceeds five degrees,Begin shorter-interval reporting within the next 150 slots using a scheduled SOTDMA slot or an ITDMA slot.,,"A2-3.3.4.2.1, A2-3.3.5.5",protocol
+I2N-064,A2-4.3.1.2,56,Paragraph 4,recommended,Class A or Class B SO station,Already in the increased reporting state,Maintain it until the heading difference remains below five degrees for more than 20 seconds.,,,protocol
+I2N-065,A2-4.3.1.2,56,Paragraph 5,recommended,Class A or Class B SO station,Heading is unavailable and SOG below two knots during normal operation,Revert to the default interval unless an assigned command orders another schedule.,,,protocol
+I2N-066,A2-4.3.1.2,56,"Paragraph 6 and list, assigned behavior",recommended,AIS station in assigned mode,Course change requires a shorter interval than assigned,Keep the assigned Message 2 schedule and insert two Message 3 reports between consecutive basic reports.,,"A2-3.3.6, numbered footnote 7",protocol
+I2N-067,A2-4.3.1.2,56,Numbered footnote 7,informative,Reader,Interpreting the extra assigned-mode reports,Explains that the inserted reports may temporarily produce a shorter interval than the speed/course requirement.,,,protocol
+I2N-068,A2-4.3.1.3,56,Opening paragraph and footnote 8,definition,AIS station,Determining applicability of navigational-status reporting,"Uses SOG and applies this rule at up to three knots, equivalent to 5556 m/h.",,Messages 1–3,protocol
+I2N-069,A2-4.3.1.3,57,Opening paragraph continuation,recommended,AIS station,At anchor or moored at or below three knots,Use Message 3 with a three-minute reporting interval.,,A1-4 Table 1,protocol
+I2N-070,A2-4.3.1.3,57,"Paragraph 2, status input",recommended,AIS station,Selecting navigational status,Take the setting from the user through the appropriate interface.,,,equipment
+I2N-071,A2-4.3.1.3,57,"Paragraph 2, holding the report rate",recommended,AIS station,Currently on the status-based low-speed schedule,Continue until the navigational status changes or SOG exceeds three knots.,,,protocol
+I2N-072,A2-4.3.1.3,57,Paragraph 3,recommended,Class A AIS station,At anchor and dragging anchor with speed below three knots,Change to a ten-second interval automatically under the detailed Table 1 conditions.,,A1-4 Table 1,protocol
+I2N-073,A2-4.3.2,57,"Only paragraph, assignment authority",permitted,Competent authority,Assigning a mobile station's report rate,May send Message 16 from a base station.,,,protocol
+I2N-074,A2-4.3.2,57,"Only paragraph, other mobile stations",recommended,Assigned mobile station other than Class A,An assigned rate is in effect,Let it override other rate-change criteria.,,,protocol
+I2N-075,A2-4.3.2,57,"Only paragraph, Class A precedence",recommended,Class A station,Autonomous mode would require a higher rate than Message 16,Use the autonomous rate.,,A2-3.3.6,protocol
+I2N-076,A2-4.4,57,Only paragraph,recommended,AIS station,Congestion leaves no Free slots for transmission,Use an applicable congestion resolution method.,,"A2-4.4.1, A2-4.4.2",protocol
+I2N-077,A2-4.4.1,57,"Paragraph 1, own position",recommended,AIS station,Considering intentional slot reuse,Apply the following reuse process only when own position is available.,,,protocol
+I2N-078,A2-4.4.1,57,"Paragraph 2, candidate set",recommended,AIS station,Finding fewer than four candidates in the SI,Add available reservations under the reuse rules to reach four when possible.,,A2-3.3.1.2,protocol
+I2N-079,A2-4.4.1,57,"Paragraph 2, missing peer position",mandatory,AIS station,A reserving station reports no position,Exclude that station's slots from intentional reuse.,,,protocol
+I2N-080,A2-4.4.1,57,"Paragraph 2, distance preference",recommended,AIS station,Choosing an eligible reservation for reuse,Select from the most distant stations within the SI.,,,protocol
+I2N-081,A2-4.4.1,57,"Paragraph 2, base station restriction",recommended,AIS station,Considering a slot allocated or used by a base station,Exclude it unless that base is over 120 nautical miles away.,,,protocol
+I2N-082,A2-4.4.1,57,"Paragraph 2, one-frame exclusion",recommended,AIS station,A distant station was already selected for reuse,Exclude that station from further intentional reuse for one frame.,,,protocol
+I2N-083,A2-4.4.1,57,"Paragraph 3, stopping condition",definition,AIS station,Running the priority rules,"Stops when the candidate set reaches four or all rules are exhausted, so fewer than four may remain.",,Figure 21,protocol
+I2N-084,A2-4.4.1,57,Rule 1,recommended,AIS station,Applying the first intentional reuse priority,Prefer selection-channel Free slots that are Available on the other channel.,,,protocol
+I2N-085,A2-4.4.1,57,Rule 2,recommended,AIS station,Applying the second intentional reuse priority,Next consider selection-channel Available slots that are Free on the other channel.,,,protocol
+I2N-086,A2-4.4.1,57,Rule 3,recommended,AIS station,Applying the third intentional reuse priority,Next consider slots Available on both channels.,,,protocol
+I2N-087,A2-4.4.1,57,Rule 4,recommended,AIS station,Applying the fourth intentional reuse priority,Next consider selection-channel Free slots that are Unavailable on the other channel.,,,protocol
+I2N-088,A2-4.4.1,57,Rule 5,recommended,AIS station,Applying the fifth intentional reuse priority,Finally consider selection-channel Available slots that are Unavailable on the other channel.,,,protocol
+I2N-089,A2-4.4.1,57,Rule footnote (1),definition,AIS station,Classifying an external allocation for reuse,Uses Available for a slot eligible for intentional reuse.,,,protocol
+I2N-090,A2-4.4.1,58,Rule footnote (2),definition,AIS station,Classifying an external allocation for reuse,Uses Unavailable for a slot ineligible for intentional reuse.,,,protocol
+I2N-091,A2-4.4.1,58,Figure 20 and accompanying status legend,informative,Reader,Interpreting the worked dual-channel reuse example,"Distinguishes ordinarily Free from timed-out reservations, most-distant reusable mobile assignments from other external assignments and prohibited uses from internal reservations.",,,protocol
+I2N-092,A2-4.4.1,58,Figure 20 and example priority list,informative,Reader,Interpreting the worked reuse decision,"The illustrated candidate order is 1, 2, 5, 6, 3, 4, 7 and 8. Excludes 9 and 11 for own adjacency, 10 for opposite-channel use and 12 for a nearby base reservation on the selected channel.",,Figure 9,protocol
+I2N-093,A2-4.4.1,59,Figure 21,informative,Reader,Following the congestion reuse flow,"Applies Rules 1–5 in order until the candidate set has four slots or no rule remains, then returns to general candidate selection.",,A2-3.3.1.2,protocol
+I2N-094,A2-4.4.2,59,"Only paragraph, rate assignment",permitted,AIS base station,Resolving congestion for non-Class A mobile stations,May assign reporting rates.,,,protocol
+I2N-095,A2-4.4.2,59,"Only paragraph, Class A reassignment",permitted,AIS base station,Resolving congestion for Class A stations,May use slot assignments to redirect them to FATDMA reservations.,,,protocol
+I2N-096,A2-4.5,59,First dash item,definition,AIS base station,Providing synchronization to stations without direct timing,Sends Message 4 at the default reporting interval.,,A2-3.1.3.3.1,protocol
+I2N-097,A2-4.5,59,Second dash item,definition,AIS base station,Providing transmission slot assignments,Supports assigned slot operation.,,"A2-3.3.6.2, A2-4.4.2",protocol
+I2N-098,A2-4.5,59,Third dash item,definition,AIS base station,Providing mobile station rate assignments,Supports assignment of Rr.,,"A2-3.3.6.1, A2-4.3.2",protocol
+I2N-099,A2-4.5,59,"Fourth dash item, transmissions",definition,AIS base station,Managing channel configurations,Sends channel management messages.,,,protocol
+I2N-100,A2-4.5,59,"Fourth dash item, response exclusion",definition,AIS base station,Receiving Message 22,Does not send a response.,,,protocol
+I2N-101,A2-4.5,59,Fifth dash item,permitted,AIS base station,Choosing to provide GNSS corrections,May send Message 17 over the link.,,,protocol
+I2N-102,A2-4.6,60,"Paragraph 1, coverage choice",recommended,Competent authority,Extending coverage,Consider one or more AIS repeaters.,,,equipment
+I2N-103,A2-4.6,60,"Paragraph 1, base integration",permitted,AIS base station,Providing a repeater function,May integrate repeater functionality.,,,equipment
+I2N-104,A2-4.6,60,Paragraph 2,recommended,Competent authority,Planning a repeater,Analyze required coverage and user traffic load using applicable engineering standards.,,,environment
+I2N-105,A2-4.6.1,60,Section heading,informative,Reader,Looking up repeat indicator behavior,Groups initial and forwarded transmission rules.,,,context
+I2N-106,A2-4.6.1.1,60,Only paragraph,recommended,AIS mobile station,Originating a message,Set repeat indicator to the default 0.,,,protocol
+I2N-107,A2-4.6.1.2,60,Paragraph 1,recommended,AIS repeater,Forwarding a message already sent by another station,Increase the repeat indicator.,,A2-4.6.1.2.1,protocol
+I2N-108,A2-4.6.1.2,60,"Paragraph 2, delegated transmission",recommended,AIS base station,Transmitting on behalf of an entity using another MMSI,Use an appropriate nonzero repeat indicator.,,,protocol
+I2N-109,A2-4.6.1.2,60,"Paragraph 2, input sources",permitted,AIS base station,Acquiring a delegated message for retransmission,"May obtain it via the VHF data link, a network connection, configuration or another method.",,,protocol
+I2N-110,A2-4.6.1.2.1,60,Paragraph 1,recommended,Competent authority,Configuring station repeat behavior,Provide a configurable number of repeats.,,,equipment
+I2N-111,A2-4.6.1.2.1,60,Paragraph 2,recommended,Competent authority,Setting the repeat count,Use 1 or 2 to indicate the number of further repeats.,,,protocol
+I2N-112,A2-4.6.1.2.1,60,Paragraph 3,recommended,Competent authority,Configuring repeaters in overlapping coverage,Use matching repeat counts to allow Messages 7 and 13 to reach the sender.,,,protocol
+I2N-113,A2-4.6.1.2.1,60,"Paragraph 4, increment",recommended,AIS repeater,Processing a message before retransmission,Increase its repeat indicator by one.,,,protocol
+I2N-114,A2-4.6.1.2.1,60,"Paragraph 4, limit",recommended,AIS repeater,The processed repeat indicator equals 3,Suppress retransmission.,,,protocol
+I2N-115,A2-4.6.2,60,Paragraph 1,definition,AIS repeater,Forwarding received traffic,Uses store-and-forward with additional slots.,,,protocol
+I2N-116,A2-4.6.2,60,Paragraph 2,recommended,AIS repeater,Receiving traffic that is due to be forwarded,Repeats it as soon as possible.,,,protocol
+I2N-117,A2-4.6.2,60,Paragraph 3,recommended,AIS repeater,Retransmitting a packet,Use the same channel on which it received the original.,,,protocol
+I2N-118,A2-4.6.2.1,60,First dash item,mandatory,AIS repeater,Preparing received messages for retransmission,Select the additional slot or slots needed for forwarding.,,,protocol
+I2N-119,A2-4.6.2.1,60,Second dash item,mandatory,AIS repeater,Selecting a retransmission access method,Choose a suitable scheme to minimize conflicts on the link.,,,protocol
+I2N-120,A2-4.6.2.1,61,Third dash item,recommended,AIS repeater,Preparing a message that carries relevant communication state,Change that state to match the selected retransmission slots.,,,protocol
+I2N-121,A2-4.6.2.2,61,Opening paragraph,recommended,Competent authority and repeater,Implementing forwarding filters,Provide station-configurable filtering under the competent authority.,,,equipment
+I2N-122,A2-4.6.2.2,61,Filtering list,recommended,AIS repeater,Filtering retransmissions,"Account for message type, coverage area and desired reporting interval, allowing a longer interval where needed.",,,protocol
+I2N-123,A2-4.6.2.3,61,"Paragraph 1, reuse",recommended,AIS repeater,Congestion makes reuse necessary,Apply intentional slot reuse.,,A2-4.4.1,protocol
+I2N-124,A2-4.6.2.3,61,"Paragraph 1, signal strength",recommended,AIS repeater,Selecting slots,Consider measuring received signal strength to assist the choice.,,,radio
+I2N-125,A2-4.6.2.3,61,Paragraph 2,informative,Reader,Interpreting repeater signal strength when simultaneous users have similar range,Describes a strong combined signal as indicating nearer transmitters and a weak signal as indicating farther transmitters.,,,environment
+I2N-126,A2-4.6.2.3,61,Paragraph 3,permitted,AIS repeater,Handling link congestion,May use VHF link congestion resolution.,,A2-4.4,protocol
+I2N-127,A2-4.7,61,"Only paragraph, grouping",recommended,AIS station,Handling addressed binary or safety packets,Support grouping by sequence number.,,,protocol
+I2N-128,A2-4.7,61,"Only paragraph, assigning sequence",recommended,Transmitting AIS station,Transmitting an addressed packet,Assign a sequence number.,,,protocol
+I2N-129,A2-4.7,61,"Only paragraph, passing sequence",recommended,Receiving AIS station,Forwarding an addressed packet to transport,Pass the sequence number with the packet.,,,protocol
+I2N-130,A2-4.7,61,"Only paragraph, sequencing error",recommended,AIS station,Detecting a sequence or grouping error,Handle it in the transport layer.,,"A2-3.2.3, A2-5.3.1",protocol
+I2N-131,A2-5,61,"Purpose list, sizing",definition,AIS transport layer,Converting input data to transmission packets,Produces packets of appropriate size.,,A2-5.2,protocol
+I2N-132,A2-5,61,"Purpose list, sequencing",definition,AIS transport layer,Handling packet transfers,Sequences data packets.,,A2-5.3,protocol
+I2N-133,A2-5,61,"Purpose list and final paragraph, upper interface",recommended,AIS transport layer,Interacting with higher-layer applications,Use the presentation interface.,,A2-5.4,protocol
+I2N-134,A2-5.1,61,Only paragraph,definition,AIS transport layer,Representing data internally prior to transfer,Uses a transmission packet sized to satisfy link-transfer rules.,,,protocol
+I2N-135,A2-5.2,62,Section heading,informative,Reader,Looking up preparation of transmission packets,Introduces packet-size limits and stuffing guidance.,,,context
+I2N-136,A2-5.2.1,62,"Paragraph 1, conversion",recommended,AIS transport layer,Accepting data from the presentation interface,Convert the data to transmission packets.,,,protocol
+I2N-137,A2-5.2.1,62,"Paragraph 1, FATDMA bound",recommended,AIS station,The data would need more than five FATDMA-reserved slots,Discard the transmit request and return a negative acknowledgement to the presentation interface.,,Table 21,protocol
+I2N-138,A2-5.2.1,62,"Paragraph 2, non-FATDMA bound",recommended,AIS station,The data would need more than three slots outside FATDMA reservations,Discard the transmit request and return a negative acknowledgement to the presentation interface.,,Table 21,protocol
+I2N-139,A2-5.2.1,62,"Paragraphs 1–2, aggregate RATDMA bound",recommended,Mobile AIS station,"RATDMA Messages 6, 8, 12 and 14 would together exceed 20 occupied slots in this frame",Discard the transmit request and return a negative acknowledgement to the presentation interface.,,,protocol
+I2N-140,A2-5.2.1,62,"Paragraph 3, stuffing optimization",permitted,AIS station,Actual stuffing needs fewer bits than worst-case Table 21,"May calculate stuffing before transmitting and use the spare capacity for more data, within the same slot count.",,A2-3.2.2.1,protocol
+I2N-141,A2-5.2.1,62,"Paragraph 4, variable messages",recommended,AIS station,Preparing variable-length safety and binary messages,Maintain byte alignment and allow for worst-case bit stuffing.,,"A2-3.2.2.2, Table 21",protocol
+I2N-142,A2-5.2.1,62,"Table 21, size and stuffing guidance",recommended,AIS station,Sizing a variable message under worst-case stuffing,"Use table budgets of 136, 360, 584, 808 and 1032 data bits for one to five slots, with the corresponding stuffing and total buffer allowance.",Each extra slot increases both allowances by 32 bits; one slot has 36 stuffing bits and 56 total buffer bits.,,protocol
+I2N-143,A2-5.3,62,Section heading,informative,Reader,Looking up transmission packets,Groups addressed and broadcast treatment and presentation-interface conversion.,,,context
+I2N-144,A2-5.3.1,62,"Opening paragraph, addressed format",recommended,AIS sender,Transmitting addressed Message 6 or 12,Include the destination identifier.,,,protocol
+I2N-145,A2-5.3.1,62,"Opening paragraph, expected response",recommended,AIS sender,Sending addressed binary or safety data,Expect Message 7 or 13 as its corresponding transport acknowledgement.,,,protocol
+I2N-146,A2-5.3.1,62,"Opening paragraph, retry rule",recommended,AIS sender other than Class B SO,Expected acknowledgement does not arrive,Retry the packet after waiting four seconds.,,,protocol
+I2N-147,A2-5.3.1,62,"Opening paragraph, retransmission indicator",recommended,AIS sender,Sending a retry,Set the retransmit flag to indicate retransmission.,,,protocol
+I2N-148,A2-5.3.1,62,"Paragraph 2, retry default",recommended,AIS sender,Selecting ordinary retry limit for addressed transfer,Use three retries by default.,,,protocol
+I2N-149,A2-5.3.1,62,"Paragraph 2, external retry override",permitted,External application,Configuring retries via the presentation interface,May set the limit from zero to three.,,,protocol
+I2N-150,A2-5.3.1,62,"Paragraph 2, override expiry",recommended,AIS sender,Eight minutes after external retry limit override,Revert to the default three retries.,,,protocol
+I2N-151,A2-5.3.1,62,"Paragraph 2, reporting result",recommended,AIS transport layer,Completing addressed transfer,Report the overall result to higher layers.,,,protocol
+I2N-152,A2-5.3.1,62,"Paragraph 2, acknowledgement endpoint",recommended,AIS transport layer,Acknowledging addressed traffic,Exchange acknowledgements between transport layers in the two stations.,,,protocol
+I2N-153,A2-5.3.1,63,"Continuation paragraph 1, packet identity",recommended,AIS presentation interface,Transferring an addressed packet,"Identify it uniquely by message category, source ID, destination ID and sequence number.",,,protocol
+I2N-154,A2-5.3.1,63,"Continuation paragraph 2, sequence source",recommended,AIS presentation interface,Submitting a transmit message,Assign its sequence number in the appropriate message input.,,,protocol
+I2N-155,A2-5.3.1,63,"Continuation paragraph 3, sequence return",recommended,AIS destination station,Acknowledging over the VHF data link,Return the same sequence number.,,,protocol
+I2N-156,A2-5.3.1,63,"Continuation paragraph 4, sequence reuse",recommended,AIS source station,A sequence number is still outstanding,Refrain from reuse until acknowledgement or timeout.,,,protocol
+I2N-157,A2-5.3.1,63,"Continuation paragraph 5, acknowledgement priority",recommended,AIS station,Queuing acknowledgements,Place them first on both presentation-interface and VHF data-link transmit queues.,,,protocol
+I2N-158,A2-5.3.1,63,"Continuation paragraph 6, application boundary",mandatory,AIS application designer,Acknowledging application processing,Use another mechanism because these acknowledgements apply to the link.,,A5,protocol
+I2N-159,A2-5.3.1,64,"Figure 22, destination lookup",definition,AIS sender,Selecting a channel for addressed traffic,"Use the last channel on which the destination was heard when it is listed, otherwise default channel selection.",,"A2-4.1.2, A2-4.2.1",protocol
+I2N-160,A2-5.3.1,64,"Figure 22, transfer result",definition,AIS sender,Reporting the transaction outcome,"Report acknowledgement to the presentation interface when Message 7 or 13 arrives, or a negative acknowledgement when the retry limit is exhausted.",,A5,protocol
+I2N-161,A2-5.3.2,64,"Only paragraph, address absence",definition,AIS broadcast sender,Constructing a broadcast message,Sends without a destination identifier.,,,protocol
+I2N-162,A2-5.3.2,64,"Only paragraph, response",recommended,AIS receiver,Receiving a broadcast message,Suppress acknowledgement.,,,protocol
+I2N-163,A2-5.3.3,64,"Only paragraph, ordered presentation",recommended,AIS station,Receiving transmission packets,Convert each to its presentation-interface form and present them in reception order regardless of category.,,,protocol
+I2N-164,A2-5.3.3,64,"Only paragraph, application sequencing",recommended,AIS application,Using the presentation interface,Provide its own sequence-numbering scheme where needed.,,,protocol
+I2N-165,A2-5.3.3,64,"Only paragraph, alien destinations",recommended,Mobile AIS station,An addressed message specifies another destination MMSI,Suppress output of that message to the presentation interface.,,,protocol
+I2N-166,A2-5.4,65,"Paragraph 1, input",recommended,AIS station,Accepting data for transmission,Take the data through the presentation interface.,,,equipment
+I2N-167,A2-5.4,65,"Paragraph 1, output",recommended,AIS station,Handling received data,Provide it through the presentation interface.,,,equipment
+I2N-168,A2-5.4,65,Paragraph 2,definition,AIS presentation interface,Interchanging data,Uses the formats and protocol referenced by the recommendation.,,IEC 61162,protocol

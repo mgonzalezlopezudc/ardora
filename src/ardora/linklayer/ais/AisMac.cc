@@ -34,6 +34,23 @@ const simsignal_t knownOccupiedSlotCountSignal = cComponent::registerSignal("kno
 const simsignal_t congestionStateChangedSignal = cComponent::registerSignal("congestionStateChanged");
 const simsignal_t baseStationObservedSignal = cComponent::registerSignal("aisBaseStationObserved");
 
+// M.1371-6 A2-3.2.2.8.3. A fixed report may need more than four stuffed
+// bits. Direct UTC needs one bit for local timing and three for peer error.
+// Preserve the entire 14-bit propagation allowance in both directions.
+bool fitsDirectPosition(b length)
+{
+    return length + b(8 + 14 + 1 + 3) <= b(AIS_BITS_PER_SLOT);
+}
+
+bool isDirectPosition(const Ptr<const AisMessage>& message)
+{
+    if (const auto report = dynamicPtrCast<const AisClassAPositionReport>(message))
+        return report->getMessageId() == 1 && (report->getCommunicationState() >> 17) == 0;
+    if (const auto report = dynamicPtrCast<const AisClassBPositionReport>(message))
+        return !report->getCarrierSense() && (report->getCommunicationState() >> 17) == 0;
+    return false;
+}
+
 } // namespace
 
 int AisMac::frameSlot(int64_t slot)
@@ -293,13 +310,10 @@ bool AisMac::tryTransmit(const Ptr<const AisMessage>& payload, int channel, int 
     const auto slot = slotAt(simTime());
     const bool switchingConflict = !isCarrierSense() && profile != SCRIPTED &&
         channel != lastOwnChannel && std::abs(slot - lastOwnSlot) <= 1;
-    // M.1371-6 A2-3.2.2.8 gives a normal stuffing allowance of four
-    // bits. A fixed position report can exceed it even with a valid FCS.
-    // For a direct UTC sender budget one bit of local timing error and
-    // three of accumulated peer error (§3.2.2.8.3). Keep the full
-    // 14-bit propagation allowance and the advertised SOTDMA countdown.
-    const bool directPosition = profile == CLASS_A && directUtc && payload->getMessageId() == 1 && span == 1;
-    const bool fits = directPosition ? frame->getChunkLength() + b(8 + 14 + 1 + 3) <= b(AIS_BITS_PER_SLOT) :
+    const bool directPosition = directUtc && span == 1 &&
+        ((profile == CLASS_A && payload->getMessageId() == 1) ||
+         (profile == CLASS_B_SO && payload->getMessageId() == 18));
+    const bool fits = directPosition ? fitsDirectPosition(frame->getChunkLength()) :
         fitsAisSlots(frame->getChunkLength(), span, isCarrierSense());
     if (simTime() < busyUntil || switchingConflict || !fits) {
         emit(frameRejectedSignal, intval_t(payload->getMessageId()));
@@ -468,8 +482,11 @@ void AisMac::receiveFrame(Packet *packet)
     const auto end = timing->getEndTime();
     const auto first = slotAt(start + aisBitTime(3));
     int span = 1;
-    while (span <= 5 && !fitsAisSlots(packet->getDataLength(), span, false))
-        ++span;
+    // A heavily stuffed direct UTC report still occupies just the announced slot.
+    if (!(message && isDirectPosition(message) && fitsDirectPosition(packet->getDataLength()))) {
+        while (span <= 5 && !fitsAisSlots(packet->getDataLength(), span, false))
+            ++span;
+    }
     double rssi = 0, background = 0;
     if (!message) {
         // SignalPowerInd includes interference. Obtain the background alone
@@ -853,6 +870,10 @@ void AisMac::updateTiming()
     }
     const bool assignmentExpired = assigned && assignmentExpiry != SIMTIME_ZERO && assignmentExpiry <= now;
     if (assignmentExpired) {
+        // The assigned scheduler stores a centre. Autonomous entry expects
+        // the opening of the next window, including the early half.
+        if (profile == CLASS_A && assignedSlotIncrement == 0 && positionInterval <= SimTime(30))
+            nominalPosition -= positionInterval / 10;
         assigned = false;
         txMode = 0;
         assignedSlotIncrement = 0;

@@ -1,0 +1,187 @@
+%description:
+M.1371-6 Annex 2 §3.3.5.5.1 retains a reporting-interval change
+anchor whose timeout would otherwise reach zero. Compare same-seed
+Class A control and transition runs at the same slot and frequency.
+Slowing down exercises SOTDMA timeout one. Speeding up exercises the
+ITDMA keep bit. A passive peer checks both announcements and recurrences.
+
+%extraargs: -r 0..3
+
+%includes:
+#include <cmath>
+#include <map>
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class ExpiringAnchorObserver : public inet::aistest::ObservationProbe
+{
+    // Annex 2, Table 18 puts the SOTDMA timeout above the 14-bit submessage.
+    static int timeout(uint32_t state)
+    {
+        return (state >> 14) & 7;
+    }
+
+    void verify() const override
+    {
+        constexpr int slotsPerFrame = 2250;
+        constexpr double slotsPerSecond = slotsPerFrame / 60.0;
+        constexpr int channelA = 161975000;
+        using Slot = std::pair<int64_t, int>;
+        std::map<Slot, Ptr<const AisClassAPositionReport>> reports;
+        for (const auto& event : select("observerStation", false, 1, 3)) {
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+            if (!report || report->getMmsi() != 244001001u || report->getMessageId() == 2)
+                throw cRuntimeError("Expected autonomous Class A position reports");
+            const auto slot = std::llround(event.frameStart.dbl() * slotsPerSecond);
+            if (!reports.emplace(Slot(slot, event.frequency), report).second)
+                throw cRuntimeError("Duplicate position report at slot %lld", (long long)slot);
+        }
+        const int initialSpeedMps = par("initialSpeedMps").intValue();
+        const int finalSpeedMps = par("finalSpeedMps").intValue();
+        const bool changed = initialSpeedMps != finalSpeedMps;
+        const bool faster = finalSpeedMps > initialSpeedMps;
+        const int64_t expectedSlot = par("anchorSlot").intValue();
+
+        // The slow track drops speed at 140 s and holds it for the model's
+        // 180 s qualification. The fast track increases speed at 320 s.
+        const auto anchor = reports.lower_bound({320 * slotsPerFrame / 60, 0});
+        if (anchor == reports.end() || anchor->first != Slot(expectedSlot, channelA))
+            throw cRuntimeError("Expected first position after 320 s in slot %lld on channel A", (long long)expectedSlot);
+        const auto prior = reports.find({expectedSlot - slotsPerFrame, channelA});
+        if (prior == reports.end() || prior->second->getMessageId() != 1 ||
+            timeout(prior->second->getCommunicationState()) != 1)
+            throw cRuntimeError("The prior same-channel report did not announce one frame of remaining reservation");
+
+        const auto report = anchor->second;
+        const auto state = report->getCommunicationState();
+        const int speedTenthsOfKnot = finalSpeedMps == 4 ? 78 : 253;
+        if (report->getSpeedOverGround() != speedTenthsOfKnot)
+            throw cRuntimeError("Position report did not carry the configured final speed");
+        if (faster) {
+            // Table 13 distinguishes the increment from the keep bit.
+            const auto increment = (state >> 4) & 8191;
+            if (report->getMessageId() != 3 || !(state & 1) || !increment ||
+                !reports.count({expectedSlot + increment, channelA}))
+                throw cRuntimeError("Expected an ITDMA keep bit and a used increment at the expiring anchor");
+        }
+        else if (report->getMessageId() != 1 || timeout(state) != (changed ? 1 : 0) ||
+            (!changed && !(state & 0x3FFF)))
+            throw cRuntimeError("Wrong SOTDMA state %#x at the expiring anchor", state);
+
+        const bool repeated = reports.count({expectedSlot + slotsPerFrame, channelA});
+        if (repeated != changed)
+            throw cRuntimeError("Unexpected recurrence result %d at the expiring anchor", int(repeated));
+
+        // Check the stable reporting interval after the migration frame.
+        // Old slots can carry one last explicit release.
+        const double interval = finalSpeedMps == 4 ? 10 : 2;
+        int64_t previous = -1;
+        int count = 0;
+        for (auto it = reports.lower_bound({390 * slotsPerFrame / 60, 0}); it != reports.end(); ++it) {
+            const auto position = it->second;
+            if (position->getMessageId() == 1 && !(position->getCommunicationState() & 0x1FFFF))
+                continue;
+            const auto slot = it->first.first;
+            if (previous >= 0 && std::abs((slot - previous) / slotsPerSecond - interval) > interval / 5)
+                throw cRuntimeError("Wrong post-transition report interval at slot %lld", (long long)slot);
+            previous = slot;
+            ++count;
+        }
+        if (count < int(40 / interval) - 1)
+            throw cRuntimeError("Too few reports to confirm the %g s interval", interval);
+    }
+};
+
+Define_Module(ExpiringAnchorObserver);
+
+%activity:
+EV << "Expiring anchor observer compiled\n";
+
+%file: test.ned
+import ardora.applications.ais.AisReporting;
+import ardora.linklayer.ais.AisMac;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+
+simple ExpiringAnchorObserver
+{
+    parameters:
+        int initialSpeedMps;
+        int finalSpeedMps;
+        int anchorSlot;
+}
+
+module ObserverStation
+{
+    submodules:
+        mobility: StationaryMobility;
+        mac: AisMac { profile = "scripted"; }
+        reporting: AisReporting {
+            mmsi = 250000009;
+            mobilityModule = "^.mobility";
+            geographicCoordinateSystemModule = "";
+        }
+        radio: AisRadioPort {
+            mobilityModule = "^.^.^.mobility";
+            radioMediumModule = "^.^.^.radioMedium";
+        }
+    connections allowunconnected:
+        mac.radioOut --> radio.transmitIn;
+        mac.reportOut --> reporting.receiveIn;
+        for i=0..1 {
+            radio.receiveOut[i] --> mac.receiveIn[i];
+        }
+}
+
+network ExpiringAnchorNetwork
+{
+    parameters:
+        string caseLabel;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; }
+        observerStation: ObserverStation;
+        observer: ExpiringAnchorObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ExpiringAnchorNetwork
+sim-time-limit = 431s
+seed-set = ${seed=9,9,3,3 ! case}
+cmdenv-express-mode = true
+cmdenv-log-finalization = true
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+*.observer.initialSpeedMps = ${initialSpeedMps=13,13,4,4 ! case}
+*.observer.finalSpeedMps = ${finalSpeedMps=13,4,4,13 ! case}
+*.observer.anchorSlot = ${anchorSlot=12009,12009,12012,12012 ! case}
+*.ship.profile = "classA"
+*.ship.reporting.navigationStatus = 0
+*.ship.mobility.typename = "TurtleMobility"
+*.ship.mobility.constraintAreaMinX = -10000m
+*.ship.mobility.constraintAreaMaxX = 10000m
+*.ship.mobility.constraintAreaMinY = -10000m
+*.ship.mobility.constraintAreaMaxY = 10000m
+*.ship.mobility.constraintAreaMinZ = 0m
+*.ship.mobility.constraintAreaMaxZ = 0m
+*.ship.mobility.turtleScript = xml("<movement><set x='0' y='0' speed='${initialSpeedMps}' angle='180'/>" + \
+    "<forward t='${speedChangeTime=140,140,320,320 ! case}'/><set speed='${finalSpeedMps}'/><forward t='400'/></movement>")
+*.caseLabel = "${case=slowControl,slower,fastControl,faster}"
+*.observerStation.mobility.initFromDisplayString = false
+*.observerStation.mobility.initialX = 0m
+*.observerStation.mobility.initialY = 1200m
+*.observerStation.mobility.initialZ = 0m
+
+%contains: stdout
+Run statistics: total 4, successful 4

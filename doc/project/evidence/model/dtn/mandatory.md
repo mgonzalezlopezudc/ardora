@@ -1,0 +1,52 @@
+# Mandatory BPv7 and TCPCLv4 checks
+
+The [observation ledger](../../../audit/campaign/observations.csv) identifies the fixture and run range for each decision. Both builds use OMNeT++ 6.5.0 and INET 4.8.0.
+
+## BPv7 and RFC 9758
+
+The initial paired native campaign provided scoped evidence for 59 of 69 mandatory conditional decisions. Forty-seven had verified observations and 12 had partial evidence, leaving ten without an observation at that stage. All 15 distinct fixtures ran successfully in release and debug, for 224 selected scenarios per mode.
+
+- Independent vectors exercise the DTN and IPN endpoint forms, RFC 9758's unsigned components, the three standard extension types, and Hop Count shape and width. A relay advances Age and Hop Count while replacing or stripping Previous Node. The origin suppresses Previous Node with attachment configured.
+- The delivery and contact experiments distinguish a registered local consumer, unavailable consumer, incomplete fragment coverage, successful handoff and a declared forwarding failure. The no-timely-contact fixture separates expiry from earlier deletion for reasons 6 and 7, and checks that deleting one subject preserves the other.
+- The damaged-block and private-extension controls check exact reason 8 and 11 reports, rejection and removal. Malformed input refusal has no reason-specific oracle, and the admission path assigns reason 8 explicitly only when a CRC mismatch leaves a trustworthy primary. The case is partial.
+- Complete return-contact vectors check administrative record structure, fragment offsets and lengths, and the UDP pacing interval. The TCP residence probe checks the named forwarding constraint around a successful final acknowledgement and the forwarding and segmentation constraints at expiry. The TCP reconnect probe checks the reason-zero forwarding report only on acknowledged transfer. The protected receive experiment proves selected integrity verification.
+
+The [origination and endpoint checks](origination.md) extend the initial review to three fixed BPSec profiles, equivalent IPN representations and all four modeled status report defaults. The default controls establish the behavior of the agent. BP5-006 still requires a deployment assessment of the traffic risk when reports are enabled.
+
+## Remaining decisions
+
+- BP4-052 requires checking the scheme registry's specification references. For BP4-077, three distinct configured administrative EIDs reached their intended nodes. A deployment must still ensure unique allocation.
+- BP5-012 and BP5-055 need to observe Dispatch pending at outbound creation and incoming admission. BP5-020 and BP5-021 need to observe both named constraints as forwarding begins. BP5-017 and BP5-018 need a post-local-delivery forwarding path that can detect loss of membership and exclusion of self.
+- BP5-047 needs a failure that occurs while the agent remains a member of the destination. BP5-098 needs a cancellation request and a retained originating bundle.
+- Partial observations leave uncovered limit selection at Hop Count origination, suitable-adapter selection between alternatives, final failure without retry, all retention classes, per-registration abandonment, full TCPCL and BPSec capabilities, and the reason and intermediate reception steps for malformed input.
+
+## TCPCLv4
+
+The active endpoint sends its contact header at TCP establishment. The passive endpoint waits for the active header, and the endpoints negotiate before bundle transmission. Refused or silent TCP opens retry with the configured delay and without overlap. Missing and malformed headers, an unknown message and a disabled KEEPALIVE each have a separate control.
+
+[BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) passed all 53 runs in release and debug. The active role receives a lower-version contact prefix in run 50. Both builds initially reset TCP. After the closure correction, both sent FIN without SESS_INIT or SESS_TERM. Run 30 separately observes the passive role's v4 contact header and immediate SESS_TERM Version mismatch, followed by FIN after the peer reply. Runs 24 and 51 set all seven reserved contact bits with CAN_TLS clear in each receiving role.
+
+Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. Applying a changed value on a new session remains untested. TC4-114, TC4-122 and TC4-125 remain conditional. The profile always supplies a local node ID, accepts only the configured peer ID, and has no separate keepalive acceptance policy.
+
+The transfer cases differentiate whole-bundle and segmented transfers, early refusal, and acceptance of a later queued transfer. Run 52 pipelines two complete transfers and requires the first transfer's ACK before refusal of the second. Run 49 queues an eligible outbound bundle after the original SESS_TERM and checks that no START appears before TCP closes. It also checks refusal of a new inbound START and its continuation during Ending.
+
+[TcpclMandatoryWireFlags](../../../../../tests/protocol/dtn/TcpclMandatoryWireFlags.test) passed all four runs in each mode. Two runs check outbound segmentation with one literal Transfer Length item and verify that reserved ACK bits leave transfer progress unchanged. Two runs send a two-segment bundle without a Transfer Length item, check exact application delivery, and compare the results with reserved session item, segment and termination flags clear or set. Reserved segment bits are copied in the ACK. Other controls distinguish matching, short, long and duplicate Transfer Length items, and optional and critical unknown items with the same reserved flags set.
+
+The CLA hands each complete message to TCP in one request. Early-refusal cases observe the segment tail after refusal while TCP is still delivering the message. Evidence for an application with partially submitted messages remains open, including termination at that boundary. The model also lacks a BPA failure indication for a transfer interrupted by TCP closure. Session item emission, exhaustion of 64-bit transfer IDs and the remaining certificate controls are outside the observations above.
+
+## Paired TLS evidence
+
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 12 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+
+| Decisions | Observed result and boundary |
+|---|---|
+| TC4-039, TC4-051 | The independent peer requires exact `dtn! 04 01` contact bytes in both TLS-configured roles. When that peer advertises CAN_TLS clear, both production roles return plaintext `05 00 04`, accept `05 01 04` and close simulated TCP without further data. |
+| TC4-058, TC4-079, TC4-080, TC4-087 | With CAN_TLS set on both sides, the independent peer negotiates TLS 1.3 immediately after the contact headers. The active role initiates an encrypted SESS_INIT with the expected node and MRUs. The matched transfer and SESS_TERM exchange ends with TLS close alerts on that connection. A separate TCP restart with TLS reestablishment and a broader BCP 195 parameter matrix remain untested. |
+| TC4-061, TC4-062 | A trusted certificate with only an HTTPS URI in its BundleEID SAN fails in each role. TC4-061 remains partial because a certificate containing both an invalid entry and a valid entry is untested. An uppercase, three-component IPN SAN with explicit default allocator zero matches the corresponding two-component TCPCL node ID and completes the transfer in both roles. TCPCL uses the same endpoint normalization for the certificate identity and the node advertised in SESS_INIT. |
+| TC4-063, TC4-070, TC4-078 | The two roles present v3 leaves with the expected BundleEID SAN. The independent peer checks its OID and exact ASN.1 IA5String encoding. Leaf profile variations, an alternative CA policy and a wrong ASN.1 string form remain untested. |
+| TC4-083, TC4-085, TC4-086 | The independent TLS peer requires a certificate signed by its configured CA. Both roles present leaves with the expected BundleEID, and the passive role rejects an otherwise trusted client certificate with a different NODE-ID. Intermediate-chain presentation remains untested. |
+| TC4-088, TC4-090, TC4-092, TC4-093 | The loopback peer tests a certificate for a different BP node in both roles and independently observes production TCP closure. The two-node controls also reject an untrusted server and a server certificate missing the configured extended purpose. Exact `bad_certificate` alerts, intermediate chain validation and isolated KeyUsage failures remain untested. |
+| TC4-098, TC4-099 | A trusted, correctly named TLS handshake with a conflicting SESS_INIT node ID produces encrypted `05 00 04` and closure in both production roles. An absent SESS_INIT NODE-ID remains untested. |
+| TC7-012 | Both production roles complete a mutually authenticated TLS 1.3 bundle exchange with an independent peer. |
+
+See the [qualification report](tcpclv4-qualification.md#independent-tcpclv4-wire-peer) for reproduction commands and the distinction between certificate and session identity.

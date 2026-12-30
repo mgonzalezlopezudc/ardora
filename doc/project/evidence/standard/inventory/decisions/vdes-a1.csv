@@ -1,0 +1,98 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+V1-001,scope,3,Scope paragraph,informative,VDES specification,Defining the system covered,Specifies a maritime data exchange system integrating terrestrial and satellite VDE with ASM and AIS.,Applies to listed radio bands.,Radio Regulations Appendix 18,context
+V1-002,scope,3,Abbreviations/Glossary heading and first part,informative,Reader,Reading the recommendation,Introduces its abbreviation and terminology list (ACK through DSCH).,,,context
+V1-003,scope,4,Abbreviations/Glossary continuation (EDN-QPSK),informative,Reader,Reading the recommendation,Continues the abbreviation and terminology list (EDN through QPSK).,,,context
+V1-004,scope,5,Abbreviations/Glossary continuation (RA-VHF),informative,Reader,Reading the recommendation,Completes the abbreviation and terminology list (RA through VHF).,,,context
+V1-005,scope,5,"Related ITU Recommendations, Reports",informative,Reader,Finding related specifications and studies,"Lists related work on maritime identities, spectrum use, AIS, channel sounding and satellite VDES studies.",,"ITU-R M.585, M.1084, M.1371, M.2317 and M.2435",context
+V1-006,scope,5,Considering a),informative,IMO,Setting maritime carriage requirements,Continues to require universal shipborne AIS.,,,equipment
+V1-007,scope,5,Considering b),informative,Ships and shore stations,Exchanging navigational data,Universal shipborne AIS improves navigational safety through efficient data exchange among ships and between ships and shore.,,,context
+V1-008,scope,5,Considering c),informative,VDES access scheme designer,Selecting access methods,"Frames AIS protection, efficient spectrum use and support for all users as access scheme design objectives.",,,protocol
+V1-009,scope,6,Considering d),informative,Maritime users,Identifying the service need,"Notes growing demand for maritime safety communications beyond AIS surveillance, navigation, ship reporting and traffic services.",,,context
+V1-010,scope,6,"Considering e), AIS priority",informative,VDES,Coexisting with AIS,Identifies AIS priority as a VDES design premise.,,"recommends 9, A1-2.6",protocol
+V1-011,scope,6,"Considering e), future use",informative,VDES,Growing the system,"Envisages more users and applications, including vessels outside the IMO AIS carriage rules, aids to navigation and search and rescue.",,,context
+V1-012,scope,6,Considering f),informative,VDES,Supporting shipboard and shore information services,"Provides data capacity and characteristics to support coordinated collection, integration, exchange, presentation and analysis of marine information.","Supports navigation, maritime safety and security and protection of the marine environment.",,context
+V1-013,scope,6,Considering g),informative,VDES,Supporting trusted AIS,Identifies signature verification and support for AIS authentication as design priorities.,,"IMO performance standards, recommends 15",equipment
+V1-014,scope,6,"Recognizing, single paragraph",informative,VDES implementation,Coexisting with existing maritime functions,"States the coexistence objective of preserving digital selective calling, AIS and Channel 16 voice distress, safety and calling functions.",,Annex 6,radio
+V1-015,recommends,6,Item 1,recommended,VDES designer,Designing general system elements,Follow the common system description and characteristics.,,A1,context
+V1-016,recommends,6,Item 2,recommended,VDES designer,Designing elements shared by VDE and ASM,Follow the common technical specification.,,A2,protocol
+V1-017,recommends,6,Item 3,recommended,ASM designer,Designing the ASM channel,Follow the ASM channel specification.,,A3,protocol
+V1-018,recommends,6,Item 4,recommended,VDE-TER designer,Designing the terrestrial VDE channel,Follow the terrestrial channel specification.,,A4,protocol
+V1-019,recommends,6,Item 5,recommended,VDE-SAT designer,Designing the satellite component,Follow the satellite component specification.,,A5,protocol
+V1-020,recommends,6,Item 6,recommended,VDES designer,Designing spectrum sharing among VDES components,Follow the spectrum-sharing characteristics.,Minimize the effect of applications on each other and protect AIS.,A6,radio
+V1-021,recommends,6,Item 7,recommended,VDES application designer,Using ASM defined for AIS in ITU-R M.1371,Account for the international application identifier branch.,IMO maintains and publishes that branch.,"ITU-R M.1371, IMO SN.1/Circ.289",protocol
+V1-022,recommends,6,"Item 8, design",recommended,VDES equipment designer,Designing VDES,"Take account of relevant technical requirements, recommendations and guidelines from the named organizations.",,"IMO, IEC and IALA publications",equipment
+V1-023,recommends,6,"Item 8, installation",recommended,VDES installer,Installing VDES,"Take account of relevant technical requirements, recommendations and guidelines from the named organizations.",,"IMO, IEC and IALA publications",equipment
+V1-024,recommends,6,Item 9,recommended,VDES,Prioritizing services,Place AIS position reporting and safety information at the highest priority.,,A1-2.6,protocol
+V1-025,recommends,6,Item 10,recommended,VDES,Receiving a request for further safety information,Support transmission of additional safety information.,,,protocol
+V1-026,recommends,6,Item 11,recommended,Installed VDES,"While under way, moored or anchored",Support continuous operation.,,,equipment
+V1-027,recommends,6,Item 12,recommended,VDES,Choosing an operating mode,"Support multiple modes, including autonomous, assigned and polled operation.",,,protocol
+V1-028,recommends,6,"Item 13, application priority",recommended,VDES,Configuring application service,Let users prioritize selected applications.,Keep system complexity low.,,protocol
+V1-029,recommends,6,"Item 13, transmission parameters",recommended,VDES,Adapting transmission to application priorities,Let users adjust parameters affecting robustness or capacity.,Keep system complexity low.,,radio
+V1-030,recommends,7,"Item 14, transmitter",recommended,Shipborne VDES station,Equipping the station,Provide one multifunction transmitter.,,,equipment
+V1-031,recommends,7,"Item 14, receiver",recommended,Shipborne VDES station,Equipping the station,"Provide a multichannel, multifunction receiver that can support AIS, ASM, VDE-TER and VDE-SAT concurrently.",,,equipment
+V1-032,recommends,7,"Item 15, signatures",recommended,VDES,Supporting authenticated AIS,Provide a digital signature verification capability.,,,equipment
+V1-033,recommends,7,"Item 15, authentication",recommended,VDES,Supporting authenticated AIS,Facilitate AIS message authentication.,,,protocol
+V1-034,A1,7,Annex heading and contents,informative,Reader,Navigating Annex 1,Introduces the general description and points to its technical subsections.,,"A1-1, A1-2",context
+V1-035,A1-1,8,"Paragraph 1, station links",informative,VDES,Exchanging data between maritime stations,"Supports ship-to-ship, bidirectional ship–shore and bidirectional ship–satellite exchange.",,,context
+V1-036,A1-1,8,"Paragraph 1, system components",definition,VDES,Identifying the system constituents,"Comprises VDE, ASM and AIS.",,scope,context
+V1-037,A1-1,8,"Paragraph 1, frequency range",definition,VDES radio system,Identifying its maritime VHF band,Places the described system within 156.025–162.025 MHz.,,A1-2.3,radio
+V1-038,A1-1,8,"Paragraph 1, VDE components",definition,VDE,Identifying its two service components,Distinguishes terrestrial VDE-TER from satellite VDE-SAT.,,,context
+V1-039,A1-1,8,"Figure 1, system illustration",informative,VDES,Visualizing exchange links,"Depicts terrestrial point-to-point links, two-way VDE-SAT, satellite detection of AIS/ASM and satellite detection of long-range AIS.",,"A1-2.2, A1-2.3",context
+V1-040,A1-1,8,"Figure 1, channel strip",informative,VDES radio system,Comparing shared and dedicated channel groups,"Illustrates long-range AIS on 75/76, VDE-TER on the first four channels of each VDE leg, VDE-SAT on all six of each leg and the terrestrial/satellite AIS and ASM assignments.",,A1-2.3 Figure 2,radio
+V1-041,A1-1,8,"Figure 1, leg separation callout",informative,VDE radio system,Comparing paired lower and upper leg frequencies,Shows 4.6 MHz spacing between corresponding VDE frequencies in the two legs.,,A1-2.3 Figure 2,radio
+V1-042,A1-2,8,Section heading,informative,Reader,Navigating Annex 1,Groups the key VDES technical characteristics.,,A1-2.1 to A1-2.7,context
+V1-043,A1-2.1,8,Paragraph 1 and elevation equation,definition,VDE-SAT downlink,Evaluating terrestrial and satellite compatibility,"Measure elevation angle θ from the local horizon to the satellite, in degrees.",,,environment
+V1-044,A1-2.1,8,"PFD equation, first branch",definition,VDE-SAT downlink,0° ≤ θ < 45°,Defines the power flux-density mask as −149 + 0.16θ dBW per m² per 4 kHz.,Values reference reception by a vertically polarized shipboard dipole.,"A5-2.1.6, A6-4",radio
+V1-045,A1-2.1,8,"PFD equation, second branch",definition,VDE-SAT downlink,45° ≤ θ < 60°,Defines the power flux-density mask as −142 + 0.53(θ − 45) dBW per m² per 4 kHz.,Values reference reception by a vertically polarized shipboard dipole.,"A5-2.1.6, A6-4",radio
+V1-046,A1-2.1,8,"PFD equation, third branch",definition,VDE-SAT downlink,60° ≤ θ ≤ 90°,Defines the power flux-density mask as −134 + 0.1(θ − 60) dBW per m² per 4 kHz.,Values reference reception by a vertically polarized shipboard dipole.,"A5-2.1.6, A6-4",radio
+V1-047,A1-2.1,8,Paragraph after PFD equation,definition,Shipboard reception reference,Applying the mask values,Use reception at a vertically polarized dipole on a ship as the reference for the stated values.,,,environment
+V1-048,A1-2.2,9,Paragraph 1,permitted,VDE-TER station,Choosing duplex operation,Use the lower leg for ship-to-shore digital messages and the upper leg for shore-to-ship and ship-to-ship digital messages.,,A1-2.3,radio
+V1-049,A1-2.2,9,Paragraph 2,permitted,VDE-TER station,Choosing simplex operation,"Use the lower leg for ship-to-shore, shore-to-ship and ship-to-ship digital messages.",,A1-2.3,radio
+V1-050,A1-2.3,9,Heading and opening paragraph,informative,VDES radio system,Determining frequency use,Introduces the channel plan for terrestrial and satellite–terrestrial communication.,,"Radio Regulations Appendix 18, Figure 2",radio
+V1-051,A1-2.3,9,"Figure 2, spectrum strip, channel 75",informative,Long-range AIS radio,Locating channel 75,Shows a center frequency of 156.775 MHz.,,"ITU-R M.1371, Radio Regulations Appendix 18",radio
+V1-052,A1-2.3,9,"Figure 2, spectrum strip, distress channel",informative,Maritime radio,Reading the lower leg,Places the distress channel between channels 75 and 76.,,Radio Regulations Appendix 18,radio
+V1-053,A1-2.3,9,"Figure 2, spectrum strip, channel 76",informative,Long-range AIS radio,Locating channel 76,Shows a center frequency of 156.825 MHz.,,"ITU-R M.1371, Radio Regulations Appendix 18",radio
+V1-054,A1-2.3,9,"Figure 2, spectrum strip, lower-leg gap",informative,VDES radio system,Reading the lower leg,Shows a 350 kHz gap between the drawn edges of channels 76 and 1024.,,Radio Regulations Appendix 18,radio
+V1-055,A1-2.3,9,"Figure 2, spectrum strip, channel 1024",informative,VDE radio,Locating channel 1024,Shows a center frequency of 157.200 MHz.,,Radio Regulations Appendix 18,radio
+V1-056,A1-2.3,9,"Figure 2, spectrum strip, channel 1084",informative,VDE radio,Locating channel 1084,Shows a center frequency of 157.225 MHz.,,Radio Regulations Appendix 18,radio
+V1-057,A1-2.3,9,"Figure 2, spectrum strip, channel 1025",informative,VDE radio,Locating channel 1025,Shows a center frequency of 157.250 MHz.,,Radio Regulations Appendix 18,radio
+V1-058,A1-2.3,9,"Figure 2, spectrum strip, channel 1085",informative,VDE radio,Locating channel 1085,Shows a center frequency of 157.275 MHz.,,Radio Regulations Appendix 18,radio
+V1-059,A1-2.3,9,"Figure 2, spectrum strip, channel 1026",informative,VDE radio,Locating channel 1026,Shows a center frequency of 157.300 MHz.,,Radio Regulations Appendix 18,radio
+V1-060,A1-2.3,9,"Figure 2, spectrum strip, channel 1086",informative,VDE radio,Locating channel 1086,Shows a center frequency of 157.325 MHz.,,Radio Regulations Appendix 18,radio
+V1-061,A1-2.3,9,"Figure 2, spectrum strip, gap between legs",informative,VDES radio system,Comparing lower and upper legs,Shows a 4.45 MHz gap between the drawn channel edges of 1086 and 2024.,,Radio Regulations Appendix 18,radio
+V1-062,A1-2.3,9,"Figure 2, spectrum strip, channel 2024",informative,VDE radio,Locating channel 2024,Shows a center frequency of 161.800 MHz.,,Radio Regulations Appendix 18,radio
+V1-063,A1-2.3,9,"Figure 2, spectrum strip, channel 2084",informative,VDE radio,Locating channel 2084,Shows a center frequency of 161.825 MHz.,,Radio Regulations Appendix 18,radio
+V1-064,A1-2.3,9,"Figure 2, spectrum strip, channel 2025",informative,VDE radio,Locating channel 2025,Shows a center frequency of 161.850 MHz.,,Radio Regulations Appendix 18,radio
+V1-065,A1-2.3,9,"Figure 2, spectrum strip, channel 2085",informative,VDE radio,Locating channel 2085,Shows a center frequency of 161.875 MHz.,,Radio Regulations Appendix 18,radio
+V1-066,A1-2.3,9,"Figure 2, spectrum strip, channel 2026",informative,VDE radio,Locating channel 2026,Shows a center frequency of 161.900 MHz.,,Radio Regulations Appendix 18,radio
+V1-067,A1-2.3,9,"Figure 2, spectrum strip, channel 2086",informative,VDE radio,Locating channel 2086,Shows a center frequency of 161.925 MHz.,,Radio Regulations Appendix 18,radio
+V1-068,A1-2.3,9,"Figure 2, spectrum strip, ASM 1",informative,ASM radio,Locating ASM 1,Shows channel 2027 at 161.950 MHz.,,Radio Regulations Appendix 18,radio
+V1-069,A1-2.3,9,"Figure 2, spectrum strip, AIS 1",informative,AIS radio,Locating AIS 1,Shows a center frequency of 161.975 MHz.,,"ITU-R M.1371, Radio Regulations Appendix 18",radio
+V1-070,A1-2.3,9,"Figure 2, spectrum strip, ASM 2",informative,ASM radio,Locating ASM 2,Shows channel 2028 at 162.000 MHz.,,Radio Regulations Appendix 18,radio
+V1-071,A1-2.3,9,"Figure 2, spectrum strip, AIS 2",informative,AIS radio,Locating AIS 2,Shows a center frequency of 162.025 MHz.,,"ITU-R M.1371, Radio Regulations Appendix 18",radio
+V1-072,A1-2.3,9,"Figure 2, VDE-SAT service bars",informative,VDE-SAT station,Reading the two VDE legs,Illustrates both uplink and downlink on the lower and upper VDE legs.,Use of shared channels is subject to the terrestrial protection condition in the following paragraphs.,"A1-2.3 shared-channel paragraphs, A6-4",radio
+V1-073,A1-2.3,9,"First paragraph after Figure 2, basic AIS",definition,AIS station,Using AIS 1 and AIS 2,Uses both channels for AIS under its technical specification.,,ITU-R M.1371,radio
+V1-074,A1-2.3,9,"First paragraph after Figure 2, satellite reception",definition,AIS satellite receiver,Receiving AIS messages,Uses AIS 1 and AIS 2 for satellite reception as well.,,ITU-R M.1371,radio
+V1-075,A1-2.3,9,Second paragraph after Figure 2,definition,Long-range AIS satellite receiver,Receiving long-range AIS messages,Uses maritime channels 75 and 76.,,ITU-R M.1371,radio
+V1-076,A1-2.3,9,"Third paragraph after Figure 2, ASM channel use",definition,ASM station,Using ASM 1 and ASM 2,Uses both channels for ASM under this recommendation.,,A3,radio
+V1-077,A1-2.3,9,"Third paragraph after Figure 2, satellite reception",definition,ASM satellite receiver,Receiving terrestrial ASM at a satellite,Uses ASM 1 and ASM 2 for satellite reception as well.,,A3,radio
+V1-078,A1-2.3,9,"Fourth paragraph after Figure 2, VDE-TER directions",definition,VDE-TER station,"Using channels 1024, 1084, 1025 or 1085","Identifies the lower group for ship-to-shore, shore-to-ship and ship-to-ship VDE.",Mode determines which directions actually use the lower leg.,"A1-2.2, A4",radio
+V1-079,A1-2.3,9,"Fourth paragraph after Figure 2, satellite sharing",permitted,VDE-SAT station,"Using channels 1024, 1084, 1025 or 1085",May use the lower group for satellite VDE.,Satellite use must leave terrestrial VDE unconstrained.,"A5, A6-4",radio
+V1-080,A1-2.3,9,"Fifth paragraph after Figure 2, VDE-TER directions",definition,VDE-TER station,"Using channels 2024, 2084, 2025 or 2085",Identifies the upper group for shore-to-ship and ship-to-ship VDE.,,"A1-2.2, A4",radio
+V1-081,A1-2.3,9,"Fifth paragraph after Figure 2, satellite sharing",permitted,VDE-SAT station,"Using channels 2024, 2084, 2025 or 2085",May use the upper group for satellite VDE.,Satellite use must leave terrestrial VDE unconstrained.,"A5, A6-4",radio
+V1-082,A1-2.3,9,"Sixth paragraph after Figure 2, satellite directions",definition,VDE-SAT station,"Using channels 1026, 1086, 2026 or 2086",Identifies these channels for VDE from ship to satellite and from satellite to ship.,,"A5, A6-4",radio
+V1-083,A1-2.3,9,"Sixth paragraph after Figure 2, terrestrial exclusion",definition,VDE-TER station,Selecting a VDE channel,"Exclude 1026, 1086, 2026 and 2086 from terrestrial VDE use.",,A6-4,radio
+V1-084,A1-2.4,10,Section heading,informative,Reader,Finding identifier rules,Groups station identity and source/destination identifier provisions.,,"A1-2.4.1, A1-2.4.2",context
+V1-085,A1-2.4.1,10,"Single paragraph, general rule",recommended,VDES station,Assigning station identity,Identify the station uniquely with a maritime mobile service identity (MMSI).,The separate satellite provision applies to satellite VDES stations.,ITU-R M.585,protocol
+V1-086,A1-2.4.1,10,"Single paragraph, satellite exception",recommended,Satellite VDES station,Assigning station identity,Use the satellite identification clause.,,A5-3.1.9,protocol
+V1-087,A1-2.4.2,10,"Single paragraph, first sentence",recommended,VDES sender or address formatter,The source or destination is a VDES station,Use the station's MMSI for that endpoint.,,A1-2.4.1,protocol
+V1-088,A1-2.4.2,10,"Single paragraph, second sentence",permitted,VDES sender or address formatter,Identifying other sources or destinations,May use a numerical identifier above 999999999 and below 2^32.,Both bounds are exclusive.,,protocol
+V1-089,A1-2.5,10,First dash item,permitted,VDES transceiver,Supplying data for VDES transmission,Accept transmit data through the presentation interface.,,,equipment
+V1-090,A1-2.5,10,Second dash item,recommended,VDES transceiver,Receiving data over VDES,Deliver received data through the presentation interface.,,,equipment
+V1-091,A1-2.6,10,Opening paragraph and priority 1,mandatory,Ship station,Prioritizing or timing its transmissions,Place AIS transmissions above ASM and VDE.,,recommends 9,protocol
+V1-092,A1-2.6,10,Opening paragraph and priority 2,mandatory,Ship station,Prioritizing or timing its transmissions,Place ASM below AIS and above VDE.,,A3-4.5.3,protocol
+V1-093,A1-2.6,10,Opening paragraph and priority 3,mandatory,Ship station,Prioritizing or timing its transmissions,Place VDE below AIS and ASM.,,A4-4.19,protocol
+V1-094,A1-2.6,10,Paragraph after priority list,informative,Reader,Following the priority references,Directs readers to the function-specific provisions that protect AIS priority.,,"A3-4.5.3, A4-4.19",context
+V1-095,A1-2.6,10,Final paragraph,recommended,Ship station VDES receiver,Operating the station,Keep the receivers continuously active.,,,equipment
+V1-096,A1-2.7,10,Definition paragraph,definition,Mobile VDES station,Classifying a simplified VDES,Defines this class by average output power of at most 5 W.,,,equipment
+V1-097,A1-2.7,10,Note,recommended,Simplified VDES mobile station,Equipping a simplified station,Include Class B AIS.,,,equipment

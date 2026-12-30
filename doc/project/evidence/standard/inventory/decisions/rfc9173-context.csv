@@ -1,0 +1,11 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+R9173-001,3.3.4,9,Table 2,definition,BIB-HMAC-SHA2 processor,Selecting SHA variant,Interpret parameter 1 as unsigned with default 6.,Subject to applicable local policy.,3.3.1,protocol
+R9173-002,3.3.4,9,Table 2,definition,BIB-HMAC-SHA2 processor,Wrapped key supplied,Read parameter 2 as a byte string.,,,protocol
+R9173-003,3.3.4,9,Table 2,definition,BIB-HMAC-SHA2 processor,Selecting integrity scope,Interpret parameter 3 as unsigned with default 7.,Subject to applicable local policy.,3.3.3,protocol
+R9173-004,4.3.5,17,parameter table,definition,BCB-AES-GCM processor,Reading initialization vector,Interpret parameter 1 as a byte string.,,4.3.1,protocol
+R9173-005,4.3.5,17,parameter table,definition,BCB-AES-GCM processor,Selecting AES variant,Read parameter 2 as unsigned with default 3.,Subject to applicable local policy.,4.3.2,protocol
+R9173-006,4.3.5,17,parameter table,definition,BCB-AES-GCM processor,Wrapped key supplied,Read parameter 3 as a byte string.,,,protocol
+R9173-007,4.3.5,17,parameter table,definition,BCB-AES-GCM processor,Selecting additional authenticated data scope,Read parameter 4 as unsigned with default 7.,Subject to applicable local policy.,4.3.4,protocol
+R9173-008,A.1,29,Example 1,informative,Specification reader,Checking integrity processing,Use the simple integrity example as a comparison vector.,Example values only.,,context
+R9173-009,A.3,37,Example 3,informative,Specification reader,Checking interactions,Compare security blocks supplied by multiple sources.,Example values only.,,context
+R9173-010,A.4,43,Example 4,informative,Specification reader,Checking full scope,Compare against the full-scope example.,Example values only.,,context

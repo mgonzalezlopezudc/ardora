@@ -1,0 +1,151 @@
+%description:
+ANEP-87 A v2 Tables IV–XLIV and Annex E. Check complete wire bytes,
+reserved fields, coded cargo, field widths and version-specific intervals.
+
+%includes:
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/applications/janus/JanusAisContact.h"
+#include "ardora/linklayer/janus/JanusIntervals.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+using Fields = std::map<std::string,int64_t>;
+auto duration = SimTime(1.1);
+auto check = [&](int user, int type, Fields fields, std::string hex = "", std::string text = "",
+                 int reservation = -1, std::vector<uint8_t> opaque = {}) {
+    JanusAnnexMessage input{user, type, fields, text, opaque, reservation};
+    auto packet = encodeAnnexD(input, duration);
+    auto bytes = packet->peekDataAsBytes()->getBytes();
+    if (!hex.empty()) {
+        // Independent MSB-first field concatenation and polynomial long division.
+        std::vector<uint8_t> reference;
+        for (size_t i = 0; i < hex.size(); i += 2)
+            reference.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+        JANUS_CHECK(bytes == reference);
+        bytes = reference;
+    }
+    Packet wire("wire", makeShared<BytesChunk>(bytes));
+    auto decoded = decodeAnnexD(wire, duration);
+    JANUS_CHECK(decoded && decoded->user == user && decoded->type == type && decoded->text == text);
+    JANUS_CHECK(decoded->opaque == opaque);
+    for (auto& pair : fields)
+        JANUS_CHECK(decoded->fields.at(pair.first) == pair.second);
+    auto copy = encodeAnnexD(*decoded, duration);
+    JANUS_CHECK(copy->peekDataAsBytes()->getBytes() == bytes);
+    bytes.back() ^= 1;
+    Packet corrupt("corrupt", makeShared<BytesChunk>(bytes));
+    JANUS_CHECK(!decodeAnnexD(corrupt, duration));
+    return bytes.size() - 8;
+};
+check(0, 1, {{"sender",17},{"destination",255},{"nationality",1023},{"latitude",-321},{"longitude",547},
+        {"depth",42},{"speed",7},{"heading",9}}, "4600042023fe0edeffffffafc00044602a038240a0f5");
+check(0, 2, {{"nationality",33},{"co2",31},{"pressure",1023},{"survivors",88}});
+check(0, 3, {{"nationality",1023},{"latitude",8388607},{"temperature",63}});
+check(0, 4, {{"month",12},{"day",31},{"hour",23},{"minute",59},{"vehicle",7}});
+check(0, 5, {{"nationality",1023},{"roll",-16},{"pitch",15},{"fire",1},{"scrubbing",2}});
+check(0, 6, {{"name",9},{"request",127},{"sensor",1023}});
+check(0, 7, {{"value1",16},{"value2",337},{"requestCrc",129}});
+check(0, 8, {{"name",9},{"device",3},{"trap1",32},{"trap2",5},{"time",2},{"requestCrc",73}}, "42002243401649aa");
+check(2, 8, {{"station",44},{"type1",9},{"depth1",1022},{"extra",1},{"mmsi1",211234567},
+        {"latitude1",-37},{"longitude1",500},{"speed1",84},{"heading1",20},{"status1",5},
+        {"type2",11},{"depth2",731},{"mmsi2",214567890},{"latitude2",-40},{"longitude2",517},
+        {"speed2",1},{"heading2",3},{"status2",4}}, "46022040593ff1d9325cbc1fffff6c0003e8a8145bb6ccca0bd2fffd00110101a0d412");
+ais::AisClassAPositionReport report;
+report.setMmsi(211234567);
+report.setLatitude(-238);
+report.setLongitude(3219);
+report.setNavigationStatus(1);
+report.setTrueHeading(141);
+report.setSpeedOverGround(250);
+JanusAnnexMessage contacts;
+contacts.user = 2;
+contacts.type = 8;
+appendJanusContact(contacts, report);
+JANUS_CHECK(contacts.fields.at("latitude1") == -37 && contacts.fields.at("longitude1") == 500);
+JANUS_CHECK(contacts.fields.at("heading1") == 200 && contacts.fields.at("speed1") == 205);
+auto projected = janusPositionReport(contacts, 1);
+JANUS_CHECK(projected->getSpeedOverGround() == 250 && projected->getTrueHeading() == 141 && projected->getCourseOverGround() == 3600);
+const size_t sizes[] = {15,27,39,51,63,76,88,100};
+for (int n = 0; n < 8; ++n) {
+    auto length = check(2, 8, {{"extra",n}});
+    JANUS_CHECK(length == sizes[n]);
+}
+JANUS_CHECK(janusAisDepthCode(709) == 700 && janusAisDepthCode(1000) == 730 && janusAisDepthCode(3000) == 830);
+JANUS_CHECK(janusAisDepthCode(6000) == 950 && janusAisDepthCode(11400) == 1022 && janusAisDepthCode(-1) == 1023);
+JANUS_CHECK(janusAisSpeedCode(19.9) == 199 && janusAisSpeedCode(20) == 200 && janusAisSpeedCode(85) == 253 && janusAisSpeedCode(86) == 254);
+check(8, 50, {{"distance",1},{"hazard",1},{"ais",1},{"wmo1",1},{"wmo2",1},{"bathy",1},{"wave",1},
+        {"forecast",1},{"velo",1},{"phy",13},{"soundVelocity",155},{"time",512},{"channel",2}}, "4208c9ffd9b802ba");
+for (int coding = 0; coding <= 3; coding++)
+    check(11, 1, {{"coding",coding}}, "", coding == 3 ? "marée" : "OK");
+Fields address{{"sender",17},{"destination",9},{"coding",1}};
+check(11, 2, address, "460b080818884c1a9f2cc2e1", "OK");
+address["ackInfo"] = 1;
+address["id"] = 7;
+check(11, 3, address, "460b0c08208848394f9f2c472e", "OK");
+check(11, 4, address, "460b100c288848944e019f2c9ae8", "OK");
+check(11, 3, {{"sender",9},{"destination",17},{"id",7},{"ack",1}}, "460b0c04104888938e0324");
+check(11, 4, {{"ack",1},{"ackInfo",1},{"id",31},{"coding",1}}, "", "ERR");
+// A two-byte 011-04 control word cannot by itself carry coded data.
+// Preserve both CRCs so the rejection tests the application parser.
+auto control = encodeAnnexD({11,4,{{"ack",1}}}, duration);
+auto emptyBody = control->peekDataAsBytes()->getBytes();
+emptyBody[8] = 0;
+emptyBody[9] = 2;
+auto checksum = janusCargoCrc(emptyBody.data() + 8, 2);
+emptyBody[10] = checksum >> 8;
+emptyBody[11] = checksum & 255;
+Packet malformed("empty coded data", makeShared<BytesChunk>(emptyBody));
+JANUS_CHECK(!decodeAnnexD(malformed, duration));
+check(11, 4, {{"coding",511}}, "", "", -1, {0,0x82,1});
+check(11, 3, {{"encryption",7}}, "", "", -1, {0,0x82,1});
+check(12, 0, {{"phyMask",32767},{"netMask",255}});
+check(12, 1, {{"requestCrc",234},{"busy",1},{"phy",14}});
+check(12, 2, {{"occupied",0x80000001LL}});
+check(12, 3, {{"fixed",5},{"dynamic",31},{"phy",1},{"network",4}});
+check(12, 50, {{"name",1},{"neighbours",32769}});
+check(12, 51, {{"name",1},{"requestCrc",49},{"phy",9},{"secondPhy",5},{"network",2},{"channel",3},{"gateway",1}}, "420ccc4c655700cf");
+check(12, 52, {{"friend1",15},{"friend2",2}});
+check(12, 53, {{"delay",2047},{"watchword",8},{"snap",1}});
+check(12, 54, {{"char0",31},{"char4",8},{"switch",1}});
+check(13, 0, {{"complete",1},{"lower",13},{"bandwidth",21},{"reduction",113},{"threshold",5},{"single",1}},
+        "460d007e6aae36b3", "", 31);
+check(17, 0, {{"ciphertext",1234567},{"iv",30},{"epoch",3}}, "421100096b43fb4f");
+auto invalid = [&](int user, int type, Fields fields, int reservation = -1) {
+    bool rejected = false;
+    try {
+        encodeAnnexD({user,type,fields,"",{},reservation}, duration);
+    }
+    catch (const cRuntimeError&) {
+        rejected = true;
+    }
+    JANUS_CHECK(rejected);
+};
+invalid(0, 4, {{"month",15}});
+invalid(0, 5, {{"nationality",1023},{"pitch",16}});
+invalid(2, 8, {{"extra",1},{"latitude2",32768}});
+invalid(2, 8, {{"extra",1}}, 8);
+invalid(11, 3, {{"encryption",1}});
+invalid(12, 3, {{"phy",15}});
+invalid(12, 1, {{"unexpected",7}});
+invalid(17, 0, {{"ciphertext",1LL<<27}});
+JanusHeader legacy;
+legacy.setVersion(3);
+legacy.setScheduleFlag(true);
+for (auto pair : std::map<int,int>{{60,1},{84,10},{85,11},{103,60},{127,600},
+        {149,1},{163,10},{174,60},{199,3600},{219,86400},{255,31557600}}) {
+    legacy.setApplicationData(uint64_t(pair.first) << 26);
+    auto schedule = decodeReceivedJanusSchedule(legacy, true);
+    JANUS_CHECK(schedule && schedule->interval == SimTime(pair.second) && schedule->repeat == (pair.first >= 128));
+    JANUS_CHECK(!decodeReceivedJanusSchedule(legacy, false));
+}
+EV << "JANUS Annex D and E passed\n";
+
+%inifile: omnetpp.ini
+[General]
+network = Test
+simtime-resolution = ns
+
+%contains: stdout
+JANUS Annex D and E passed

@@ -1,0 +1,97 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+V3T-001,A3-5,50,item 1,recommended,Network layer,Opening a link,Establish channel connections.,,,protocol
+V3T-002,A3-5,50,item 1,recommended,Network layer,During a link,Maintain channel connections.,,,protocol
+V3T-003,A3-5,50,item 2,recommended,Network layer,Managing messages,Manage message priorities.,Priority originates at the presentation interface.,A3-5.2,protocol
+V3T-004,A3-5,50,item 3,recommended,Network layer,Selecting channels,Distribute packets between channels.,,A3-5.1,protocol
+V3T-005,A3-5,51,item 4,recommended,Network layer,Congestion,Resolve data link congestion.,,A3-5.3,protocol
+V3T-006,A3-5.1,51,item 1,definition,ASM station,Using ASM1,Use the 161.950 MHz carrier.,,RR Appendix 18,radio
+V3T-007,A3-5.1,51,item 2,definition,ASM station,Using ASM2,Use the 162.000 MHz carrier.,,RR Appendix 18,radio
+V3T-008,A3-5.1,51,paragraph after list,definition,ASM station,Contending for access,Perform channel access independently on the two frequencies.,,,protocol
+V3T-009,A3-5.1,51,paragraph after list,recommended,ASM station,Both channels available,Generally alternate transmissions between channels.,Subject to specific chain and reply rules.,,protocol
+V3T-010,A3-5.1,51,acknowledgment paragraph,recommended,Terrestrial recipient,Replying to addressed traffic,Transmit the acknowledgment on the original reception channel.,,,protocol
+V3T-011,A3-5.1,51,last paragraph,mandatory,ASM transmitter,MITDMA chain in progress,Keep every transmission in that chain on one channel.,,,protocol
+V3T-012,A3-5.2,51,sentence 2,definition,Presentation interface,Message submission,Determine message priority at the interface.,,,protocol
+V3T-013,A3-5.2,51,sentence 3,definition,Queue,Unequal priorities,Serve messages in priority order.,,,protocol
+V3T-014,A3-5.2,51,sentence 4,definition,Queue,Equal priorities,Serve earlier arrivals first.,,,protocol
+V3T-015,A3-5.3,51,paragraph 1,recommended,ASM station,Load threatens reception,Take action to reduce load.,No numeric trigger in this paragraph.,,protocol
+V3T-016,A3-5.3,51,paragraph 2,mandatory,ASM station,Measuring congestion,Maintain separate load measurements per channel.,,,radio
+V3T-017,A3-5.3,51,paragraph 2,mandatory,ASM station,Updating load,Use a trailing window of 2250 slots.,One minute.,,protocol
+V3T-018,A3-5.3,51,paragraph 3,mandatory,ASM station,Computing channel load,Express slots with detected ASM transmission as a percentage of all slots in the window.,Count occupied slots rather than packets.,,radio
+V3T-019,A3-5.3,51,paragraph 4,mandatory,Mobile transmitter,At any load,Limit ordinary transmissions to 50 slots per channel in one minute.,Addressed retransmissions have a separate allowance.,,protocol
+V3T-020,A3-5.3,51,paragraph 4,mandatory,Mobile transmitter,Applying the exception to ordinary duty,Exclude at most 22 slots for addressed data retransmissions.,Broadcast repetitions cannot use the exception.,A3-6.5.2,protocol
+V3T-021,A3-5.3,51,paragraph 4,mandatory,ASM transmitter,Retrying the same data,Allow at most three retries.,The original attempt is separate.,A3-6.3.1,protocol
+V3T-022,A3-5.3.1,51,paragraph 1,mandatory,ASM station,Standalone transmission ends,Delay additional scheduling until quiet time elapses.,,,protocol
+V3T-023,A3-5.3.1,51,paragraph 1,mandatory,ASM station,MITDMA chain completes,Start quiet time at chain completion.,Applies after the entire chain.,,protocol
+V3T-024,A3-5.3.1,51,paragraph 1,definition,Slot selector,Starting the next candidate search,Begin the selection interval after quiet time.,A later departure alone does not date the search.,,protocol
+V3T-025,A3-5.3.1,51,paragraph 2,mandatory,ASM station,Standalone transmission,Use a base delay of one second per transmitted slot.,Apply the load factor.,Table 21,protocol
+V3T-026,A3-5.3.1,51,paragraph 3,mandatory,ASM station,Linked chain,Accumulate one second per occupied transmission slot across the chain.,Apply the load factor.,Table 21,protocol
+V3T-027,A3-5.3.1,52,Table 21 first tier,mandatory,ASM station,Load below 10%,Use a multiplier of one.,Up to 224 detected slots.,A3-5.3,protocol
+V3T-028,A3-5.3.1,52,Table 21 middle tier,mandatory,ASM station,Load from 10% through 30%,Use a multiplier of two.,225 through 675 detected slots inclusive.,A3-5.3,protocol
+V3T-029,A3-5.3.1,52,Table 21 upper tier,mandatory,ASM station,Load above 30%,Use a multiplier of three.,At least 676 detected slots.,A3-5.3,protocol
+V3T-030,A3-6,52,item 1,definition,Transport layer,Preparing transmission,Convert input into appropriately sized packets.,,A3-6.1,protocol
+V3T-031,A3-6,52,item 2,definition,Transport layer,Handling data packets,Maintain packet sequence.,,,protocol
+V3T-032,A3-6,52,item 3,definition,Transport layer,Interacting with higher layers,Provide the upper-layer protocol interface.,,,protocol
+V3T-033,A3-6.1,52,paragraph 1,definition,Packetizer,Forming a transmission packet,Use a fixed block aligned to slot boundaries.,,,protocol
+V3T-034,A3-6.1,52,paragraph 1,definition,Packetizer,Forming one block,Limit the block to three consecutive slots.,Longer data may form a chain.,A3-6.4,protocol
+V3T-035,A3-6.1,52,paragraph 1,recommended,Packetizer,Block partly filled,Pad the remainder with zero bits.,,,protocol
+V3T-036,A3-6.2,52,opening sentence,recommended,Binary message sender,Addressed or broadcast binary data,Include a 16-bit application identifier.,,Table 22,protocol
+V3T-037,A3-6.2,52,Table 22 bits 15–6,definition,Encoder,Regional assignment,Encode a ten-bit designated area code based on maritime identification digits.,Special assignments are separate.,,protocol
+V3T-038,A3-6.2,52,Table 22 bits 15–6,definition,Encoder,Selecting an area code,Reserve zero for tests and one for international use.,,,protocol
+V3T-039,A3-6.2,52,Table 22 bits 15–6,definition,Encoder,Selecting an area code,Keep 1000 through 1023 reserved for future use.,,,protocol
+V3T-040,A3-6.2,52,Table 22 bits 5–0,definition,Encoder,Completing the identifier,Place the function identifier in the low six bits.,,,protocol
+V3T-041,A3-6.2,52,Table 22 bits 5–0,recommended,Area authority,Assigning function codes,Determine function meanings in the corresponding area.,,,context
+V3T-042,A3-6.2,52,closing paragraph,recommended,Application designer,Supporting international compatibility,Use the special application identifier values in the referenced AIS annex.,Edition unspecified.,ITU-R M.1371 Annex 5,protocol
+V3T-043,A3-6.3,52,heading,informative,Transport layer,Handling packets,Groups addressing and presentation conversion provisions.,,,context
+V3T-044,A3-6.3.1,52,sentence 1,definition,Addressed sender,Addressed communication,Use a point-to-point exchange between VDES stations.,,,protocol
+V3T-045,A3-6.3.1,52,sentence 2,permitted,Addressed sender,Selecting delivery behavior,Request acknowledgment.,,,protocol
+V3T-046,A3-6.3.1,52,sentence 3,permitted,Addressed sender,Required acknowledgment absent,Retry up to three times.,Subject to slot limits.,A3-5.3,protocol
+V3T-047,A3-6.3.2,53,sentence 1,definition,Broadcast sender,Encoding broadcast,Omit a destination ID.,,,protocol
+V3T-048,A3-6.3.2,53,sentence 2,recommended,Receiver,Broadcast received,Do not acknowledge the broadcast.,,,protocol
+V3T-049,A3-6.3.3,53,sentence 1,recommended,Receiver,Receiving a packet,Convert to a presentation interface message.,Address filtering applies.,,protocol
+V3T-050,A3-6.3.3,53,sentence 1,recommended,Receiver,Presenting received messages,Preserve order across categories.,,,protocol
+V3T-051,A3-6.3.3,53,sentence 2,recommended,Application,Application sequencing needed,Provide its own sequence numbering.,,,protocol
+V3T-052,A3-6.3.3,53,sentence 3,recommended,Mobile receiver,Destination differs from own identity,Suppress addressed output to the presentation interface.,,,protocol
+V3T-053,A3-6.3.4,53,sentence 1,recommended,Transport layer,Accepting presentation data,Convert the data to transmission packets.,,,protocol
+V3T-054,A3-6.3.4,53,sentence 2,recommended,Transport layer,Input exceeds maximum size,Return a negative acknowledgment on the presentation interface.,,A3-6.4,protocol
+V3T-055,A3-6.4,53,paragraph 1,recommended,Sender,Data requires more than three consecutive slots,Split data into groups fitting three-slot packets.,,A3-6.1,protocol
+V3T-056,A3-6.4,53,paragraph 1,recommended,Sender,Data requires more than three consecutive slots,Chain the transmissions using MITDMA.,,,protocol
+V3T-057,A3-6.4,53,paragraph 1,permitted,Sender,Building one chain,Chain up to 15 transmissions.,,A3-6.5,protocol
+V3T-058,A3-6.4,53,paragraph 1,recommended,Sender,Presentation data exceeds the chain limit,Return a negative acknowledgment at the presentation interface.,,V3T-054,protocol
+V3T-059,A3-6.4,53,paragraph 2,recommended,Sender,Periodic interval below 4500 slots,Use MITDMA to maintain the link.,Exactly two frames is outside this trigger.,,protocol
+V3T-060,A3-6.4,53,paragraph 3,recommended,Sender,Multiple queued messages,Reserve slots for the additional messages through MITDMA.,,,protocol
+V3T-061,A3-6.4,53,paragraph 4,definition,Addressed sender,Finishing a chain,Advertise the acknowledgment return slot in the last three transmissions.,,A3-6.4.1,protocol
+V3T-062,A3-6.4.1,53,paragraph 1,definition,Chain sender,First transmission,Use a single slot for the initial transmission.,Stated as invariant in the example.,Figure 21,protocol
+V3T-063,A3-6.4.1,53,paragraphs 2–3,informative,Chain sender,Starting the example chain,Apply RATDMA to the initial candidates and randomly reserve up to three future transmissions.,Example sequence.,A3-4.5.7,protocol
+V3T-064,A3-6.4.1,53,paragraph 4,informative,Chain sender,Advancing the example chain,Slide the three future offsets forward and choose the next reservation randomly.,,Figure 21,protocol
+V3T-065,A3-6.4.1,53,paragraph 5,definition,Broadcast sender,Starting at the third last transmission,Zero unused increments.,Example context.,Figure 21,protocol
+V3T-066,A3-6.4.1,54,Figure 21 surrounding text,definition,Addressed sender,Last three blocks,Recalculate the same ACK slot offset in increment positions 3 then 2 then 1.,Zero unused trailing fields.,A3-6.4,protocol
+V3T-067,A3-6.4.1,54,ACK paragraph,definition,Recipient,Reserved ACK slot,Report success or failure in the block mask.,,A3-7.8,protocol
+V3T-068,A3-6.4.1,54,ACK paragraph,recommended,Sender,Failed blocks reported,Retransmit failed blocks.,Subject to the retry limits.,A3-6.5.2,protocol
+V3T-069,A3-6.4.1,54,ACK paragraph,definition,Sender,Starting a retry,"Retry with the initial single-slot block, encoded as ID zero.","ARDORA interprets Block 1 as ordinal, consistent with A3-6.5.2 and the zero-based A3-7.8 mask.",A3-6.5.2 A3-7.6,protocol
+V3T-070,A3-6.4.1,54,after Figure 21,definition,Periodic broadcast sender,Using periodic MITDMA,Zero the transmit block counter.,,,protocol
+V3T-071,A3-6.4.1,54,after Figure 21,definition,Periodic broadcast sender,Encoding a long interval,Set Number Slot 1 to zero and combine the first two increments into 16 bits.,Maximum stated interval 360 s.,A3-4.5.8.4,protocol
+V3T-072,A3-6.5,54,opening paragraph,definition,Scheduled sender,Scheduled broadcasts or addressed messages,Use MITDMA chains with up to 15 data blocks.,,A3-6.4,protocol
+V3T-073,A3-6.5.1,54,sentence 1,permitted,Broadcast sender,Scheduled message,Repeat transmission.,,,protocol
+V3T-074,A3-6.5.1,54,sentence 2,recommended,Broadcast sender,Planning repetition,Initiate repetition within three minutes of the first transmission.,Distinct from completion.,,protocol
+V3T-075,A3-6.5.1,54,sentence 3,recommended,Broadcast sender,Repetition anticipated,Set the retransmit flag on the original transmission.,,,protocol
+V3T-076,A3-6.5.1,54,sentence 4,recommended,Broadcast sender,Repeating,Keep the retransmit flag set.,,,protocol
+V3T-077,A3-6.5.1,54,sentence 4,recommended,Broadcast sender,Repeating,Retain the original session ID.,,,protocol
+V3T-078,A3-6.5.1,54,sentence 5,recommended,Broadcast receiver,Repeated blocks arrive,Use block IDs to identify verified replacements for lost or invalid blocks.,,,protocol
+V3T-079,A3-6.5.1,54,sentence 6,recommended,Broadcast receiver,Verified replacement available,Merge the replacement into the message.,,,protocol
+V3T-080,A3-6.5.1,54,sentence 7,recommended,Broadcast receiver,All blocks complete,Output the message through the presentation interface.,,,protocol
+V3T-081,A3-6.5.1,54,sentence 8,recommended,Broadcast receiver,After presentation,Ignore later repetitions of that session.,,,protocol
+V3T-082,A3-6.5.1,55,final sentence,recommended,Broadcast sender,Repeating a message,Finish within 20 minutes from the start of the first block.,,,protocol
+V3T-083,A3-6.5.2,55,paragraph 1,permitted,Addressed sender,ACK requests one or more missing blocks,Start another MITDMA chain.,Only if both retry limits admit it.,,protocol
+V3T-084,A3-6.5.2,55,paragraph 1,definition,Addressed sender,Starting a retry chain,Use RATDMA for the first transmission.,,,protocol
+V3T-085,A3-6.5.2,55,Table 23 slot fields,definition,Addressed sender,Reserving retry slots,Use MITDMA increments and lengths for subsequent blocks and acknowledgment.,Same ACK scheduling as the initial chain.,A3-6.4.1,protocol
+V3T-086,A3-6.5.2,55,Table 23 flag,recommended,Addressed sender,Retrying a block,Set the retransmit flag.,,,protocol
+V3T-087,A3-6.5.2,55,Table 23 session,recommended,Addressed sender,Retrying a block,Keep the original session ID.,,,protocol
+V3T-088,A3-6.5.2,55,Table 23 block ID,recommended,Addressed sender,Retrying a block,Preserve the original block number.,,,protocol
+V3T-089,A3-6.5.2,55,Table 23 counter,recommended,Addressed sender,Counting retry blocks,Count only the retransmitted blocks.,,,protocol
+V3T-090,A3-6.5.2,55,paragraph 1 ACK mask,recommended,ACK sender,Acknowledging retries,Set the corresponding original-ID bits according to the retry outcomes.,,,protocol
+V3T-091,A3-6.5.2,55,paragraph 1 ACK mask,recommended,ACK sender,Acknowledging retries,Clear all other mask bits.,,,protocol
+V3T-092,A3-6.5.2,55,after Table 23,recommended,Addressed sender,Retrying,Include Block 0 even if previously successful.,,V3T-069,protocol
+V3T-093,A3-6.5.2,55,limit paragraph,mandatory,Addressed sender,Proposed retry alone would occupy over 22 slots,Do not start this retry.,Exactly 22 does not trigger this prohibition.,,protocol
+V3T-094,A3-6.5.2,55,limit paragraph,mandatory,Addressed sender,Proposed retry would raise the one-minute total above 22 slots,Do not start this retry.,Count all retransmitted blocks in the window.,A3-5.3,protocol
+V3T-095,A3-6.5.2,55,limit paragraph,permitted,Addressed sender,Slot budget precludes a retry,Send the whole message later under a new session ID.,Distinct from a selective retry.,,protocol
+V3T-096,A3-6.5.2,55,Figure 22,informative,Addressed sender,Illustrating selective retries,The example reserves sparse retransmitted blocks followed by an ACK.,No fixed block selection follows from this example.,,context

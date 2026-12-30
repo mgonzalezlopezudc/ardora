@@ -1,0 +1,52 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+V6-001,A6,156,heading,informative,System designer,Allocating VDES spectrum,Organizes resource sharing by service and station.,See the operative subclauses.,,context
+V6-002,A6-1,157,paragraph 2,informative,Shore operator,Multiple controlling stations can reach one ship,Consider overlap of terrestrial control areas.,The possibility of overlap is descriptive.,A4 A5,context
+V6-003,A6-1,157,paragraph 3,informative,Radio analyst,Satellite and coastal coverage overlap,Consider downlink interference with terrestrial reception.,No numerical acceptance criterion here.,A6-4,radio
+V6-004,A6-1,157,paragraph 3,informative,Radio analyst,Satellite visible during ship-to-shore service,Consider terrestrial interference with satellite uplink reception.,Reverse interference path.,A6-4,radio
+V6-005,A6-2,157,heading,informative,System designer,Applying the sharing principles,Use the service-specific rules below.,Organizational heading.,,context
+V6-006,A6-2.1,157,paragraph 1,recommended,VDES station,Competing services need transmission,Give AIS transmission highest priority.,The ship transmit order also has mandatory wording in Annex 1.,A1-2.6,protocol
+V6-007,A6-2.1,157,paragraph 1,recommended,VDES station,Competing activities could prevent AIS reception,Give AIS reception highest priority.,Transmit priority alone cannot establish this.,A1-2.6,radio
+V6-008,A6-2.2,157,paragraph 1,recommended,Ship station,Scheduling VDE during ASM activity,Coordinate VDE emission to preserve reception of new ASM safety information.,,A3 A4,radio
+V6-009,A6-2.2,157,paragraph 1,recommended,Ship station,Scheduling VDE during ASM activity,Preserve reception of new ASM navigation information.,,A3 A4,radio
+V6-010,A6-2.3,157,paragraph 1,definition,Shore station,Within its control area,Monitor resource allocations.,Declarative allocation of responsibility.,A4,protocol
+V6-011,A6-2.3,157,paragraph 1,definition,Shore station,Within its control area,Coordinate resource assignments using the terrestrial bulletin board (TBB).,Repeated at A6-4 paragraph 1.,A4,protocol
+V6-012,A6-2.3,157,paragraph 2,definition,Shore station,Distributing the TBB,Reserve the designated time slots for communication to vessels in the area.,Repeated at A6-4 paragraph 1.,A4,protocol
+V6-013,A6-2.3,157,paragraph 2,definition,Shore station,Distributing the TBB,Reserve the designated frequencies for the TBB.,Repeated at A6-4 paragraph 1.,A4,radio
+V6-014,A6-3,158,paragraph 1,recommended,Controlling stations,Allocating bulletin board announcement resources,Coordinate announcement frequencies across stations.,,A4,radio
+V6-015,A6-3,158,paragraph 1,recommended,Controlling stations,Allocating bulletin board announcement resources,Coordinate announcement slots across stations.,,A4,protocol
+V6-016,A6-3,158,paragraph 1,definition,Controlling stations,Allocating other resources,Use the bulletin board and announcement signalling channel contents.,,A4 A5,protocol
+V6-017,A6-3,158,paragraph 1,permitted,Controlling stations,Demand varies over time,Change allocations dynamically.,Distinguish the initial static recommendation.,,protocol
+V6-018,A6-3,158,paragraph 2,definition,Shore station,Provisioning signalling,Use dedicated resources for the TBB and announcement signalling channels.,,A4 A5,protocol
+V6-019,A6-3,158,paragraph 3,recommended,Shore operators,Sharing channels 2024/2084/2025/2085,Coordinate resource usage between operators.,Allocation may depend on control areas.,,protocol
+V6-020,A6-3,158,paragraph 3,permitted,Shore operators,Choosing how to coordinate,Coordinate directly between operators.,Alternative to signalling-based coordination.,,protocol
+V6-021,A6-3,158,paragraph 3,permitted,Shore operators,Choosing how to coordinate,Use shore boards and announcement signalling for coordination.,Alternative to direct agreement.,A4,protocol
+V6-022,A6-3,158,paragraph 3,recommended,Controlling shore stations,Initializing sharing,Start with a fixed time allocation.,Later changes are allowed.,,protocol
+V6-023,A6-3,158,paragraph 3,recommended,Controlling shore stations,Initializing sharing,Start with a fixed frequency allocation.,Later changes are allowed.,,radio
+V6-024,A6-3,158,paragraph 4,recommended,VDES unit,Receiving conflicting boards for the same area,Keep the previously used board until leaving the overlap.,Does not select a board for a cold start in the overlap.,Figure 65,protocol
+V6-025,A6-3,158,paragraph 4,permitted,VDES unit,Leaving the overlap into the alternative service area,Begin using the other received board for the remaining area.,No compulsory switch instant is given.,Figure 65,protocol
+V6-026,A6-3,158,Figure 65,informative,Ship,Traversing the overlap in either direction,The entry direction determines which board is retained.,Illustration of the incumbent rule and its reverse traversal.,V6-024,context
+V6-027,A6-4,158,paragraph 1,recommended,Satellite service,Planning transmissions on terrestrial bulletin resources,Avoid satellite use of assigned TBB frequency and slot resources.,Shore coordination and reservation are described by V6-011 to V6-013.,A4,radio
+V6-028,A6-4,158,paragraph 2,mandatory,Each satellite,Serving vessels in its coverage area,Announce downlink assignments using the satellite bulletin board (SBB).,,A5,protocol
+V6-029,A6-4,158,paragraph 2,mandatory,Each satellite,Serving vessels in its coverage area,Announce uplink assignments using the SBB.,,A5,protocol
+V6-030,A6-4,158,paragraph 2,definition,Satellite,Provisioning the SBB,Use dedicated SBB slots for vessels in view.,,A5,protocol
+V6-031,A6-4,158,paragraph 2,definition,Satellite,Provisioning the SBB,Use dedicated SBB frequency bands for vessels in view.,,A5,radio
+V6-032,A6-4,159,paragraph 3,mandatory,Resource user,Within a terrestrial shore service area,Respect the serving shore station's TBB assignments.,,A4,protocol
+V6-033,A6-4,159,paragraph 3,mandatory,Resource user,TBB and SBB assignments compete inside terrestrial coverage,Give the serving TBB precedence over the SBB.,,A4 A5,protocol
+V6-034,A6-4,159,paragraph 3,recommended,Ship station,Planning a satellite uplink,Give terrestrial transmission priority.,,A4 A5,protocol
+V6-035,A6-4,159,paragraph 3,recommended,Ship station,Planning a satellite uplink,Give terrestrial reception priority.,,A4 A5,radio
+V6-036,A6-4,159,paragraph 4,definition,Satellite service,Using channels 1026/1086/2026/2086,Manage them through the SBB.,Terrestrial and satellite sharing procedures are unnecessary here.,A5,protocol
+V6-037,A6-4,159,paragraph 4,definition,Terrestrial service,Selecting terrestrial channels,Exclude channels 1026/1086/2026/2086.,Exclusive service allocation rather than an explicit shall.,A1-2.3,radio
+V6-038,A6-4,159,paragraph 5,definition,Resource user,Identifying the shared set,Channels 1024/1084/1025/1085/2024/2084/2025/2085 serve both services.,,A1-2.3,radio
+V6-039,A6-4,159,paragraph 5,recommended,Shared-channel user,Ships within terrestrial shore coverage,Avoid harmful interference to terrestrial operation.,A power mask check alone does not measure receiver harm.,V6-038 A1-2.1,radio
+V6-040,A6-4,159,paragraph 6,recommended,Terrestrial ship station,Ship-to-ship operation outside shore control,Use the default terrestrial bulletin board.,,A4,protocol
+V6-041,A6-4,159,paragraph 6,definition,Satellite service,Shared frequencies outside shore control,Use SBB management for satellite communication.,,V6-038 A5,protocol
+V6-042,A6-4,159,paragraph 6,recommended,Satellite service,Shared frequencies outside shore control,Avoid harmful interference to terrestrial operation.,No specific packet-loss threshold is supplied here.,V6-038 A1-2.1,radio
+V6-043,A6-5,159,paragraph 1,definition,Satellite operators,Two or more satellite systems share resources,Coordinate through bulletin boards transmitted in satellite downlink bands.,,A2 A5,protocol
+V6-044,A6-5,159,paragraph 1,definition,Ship station,Configuring satellite operation,Derive channel configuration from satellite bulletin boards.,,A5,radio
+V6-045,A6-5,159,paragraph 1,definition,Ship station,Configuring satellite operation,Derive resource configuration from satellite bulletin boards.,,A5,protocol
+V6-046,A6-5,159,paragraph 2,recommended,Waveform designer,Multiple satellite board signals overlap,Support detection in the presence of overlapping signals.,Detection and decoding are distinct.,A5,radio
+V6-047,A6-5,159,paragraph 2,informative,Receiver designer,Using direct sequence spreading,Detection capacity can reach four overlapping satellite signals.,Depends on the satellite modulation and coding scheme. No unconditional four-payload guarantee.,A5,radio
+V6-048,A6-1,157,paragraph 1,informative,System designer,Sharing VHF spectrum,Consider time and frequency across VDES services and stations.,,,context
+V6-049,A6-1,157,paragraph 2,informative,Shore operator,Coordinating shore stations,Use bulletin boards and announcement signalling channels as the described mechanism.,,A4 A5,context
+V6-050,A6-1,157,paragraph 3,informative,Radio analyst,Extending coverage,Satellite service can reach areas outside coastal VHF range.,,,radio
+V6-051,A6-2.3,157,paragraph 1,definition,Shore station,Within control area,Control resource assignments in addition to monitoring them.,,A4,protocol

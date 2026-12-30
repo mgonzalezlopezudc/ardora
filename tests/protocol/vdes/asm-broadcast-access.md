@@ -10,8 +10,38 @@ C3 binds an ASM socket to the broadcast MAC, then uses local radio observations 
 | [M20922AsmRatdma.test](M20922AsmRatdma.test) | Give the production access procedure seven candidates in one interval and eight in the next. Check a decline followed by exact-equality acceptance, last-candidate refusal, and invalidation with and without a replacement. Runs 4–15 bracket 12.5% and 23.4375% with draws just below, equal to and just above each threshold, both with and without candidate replacement. Verify the actual RF slot in each case. |
 | [M20922AsmChannelSelection.test](M20922AsmChannelSelection.test) | Submit successive observations with both channels clear, then remove availability from the next preferred channel. Observe alternation and fallback after a full selection interval. |
 | [M20922AsmQuietTime.test](M20922AsmQuietTime.test) | Inject detectable bursts around the load thresholds, including one with a corrupted CRC. Check the quiet deadline from actual RF end and exclude below-threshold and wrong-band bursts. With one channel enabled, submit 51 ordinary broadcasts and verify the rolling allowance with actual RF. |
+| [M20922AsmLoadWindow.test](M20922AsmLoadWindow.test) | Measure the rolling 2,250-slot window and compare the waits after ASM1 and ASM2 independently. |
 | [M20922AsmNetworkEntry.test](M20922AsmNetworkEntry.test) | Inject a real frame during startup, queue broadcasts and expire one. Check reception below 60 seconds and wait for startup before the queued send. |
 | [M20922AsmQueueLifecycle.test](M20922AsmQueueLifecycle.test) | Submit requests before startup completes. Expire one and stop the station with the others queued. Restart and bind again. Check a fresh receive-only period and priority/FIFO order of the new requests. Match one terminal result per submitted request. |
+
+### Which channel determines the wait?
+
+After a single-slot broadcast, the quiet time depends on the channel
+just used. Under M.2092-2 Annex 3 §5.3.1, Table 21, the wait doubles
+when the receiver detects 225 occupied slots in the previous 2,250.
+A pair of broadcasts on ASM1 and ASM2 therefore reveals only the wait
+after ASM1. A third broadcast on ASM1 makes the second wait observable.
+
+Runs 8–11 place the same train of slot-aligned bursts on one channel
+at a time. The probe counts detections again at each transmission end
+and matches the next departure to the first slot after the deadline.
+The fixture forces the access draw to zero. Other draws can delay access
+beyond this minimum.
+
+| Run | Detected slots on ASM1 | Detected slots on ASM2 | Wait after ASM1 | Wait after ASM2 |
+|---|---:|---:|---:|---:|
+| 8 | 224 | 0 | 1 s | 1 s |
+| 9 | 225 | 0 | 2 s | 1 s |
+| 10 | 0 | 224 | 1 s | 1 s |
+| 11 | 0 | 225 | 1 s | 2 s |
+
+Runs 0–7 retain the off-grid controls. At 37.5 slots per second, the
+ASM2 marker at 39.1 s starts a quarter of the way through slot 1466.
+Its 248 symbols at 9,600 symbols per second extend into slot 1467,
+so both slots count. The weak ASM1 burst at 39 s also crosses a
+boundary, but neither occupied slot should register at the receiver.
+
+### Broadcast sequence
 
 ```mermaid
 sequenceDiagram

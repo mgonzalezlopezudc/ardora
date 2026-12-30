@@ -24,7 +24,9 @@ class CargoLossProbe : public cSimpleModule, public cListener
     int scenario = 0;
     bool observedDecision = false;
     bool decisionBusy = false;
-    int deliveries = 0;
+    int deliveries = 0, texts = 0, expiryWindows = 0;
+    long queuedId = -1;
+    std::vector<uint8_t> expected;
     std::vector<simtime_t> departures;
 
     void initialize() override
@@ -32,6 +34,7 @@ class CargoLossProbe : public cSimpleModule, public cListener
         scenario = par("scenario");
         auto peer = getParentModule()->getSubmodule("peer");
         peer->getSubmodule("app")->subscribe("baselineReceived", this);
+        peer->getSubmodule("app")->subscribe("chatReceived", this);
         peer->getSubmodule("mac")->subscribe("accessBusy", this);
         peer->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         scheduleAt(SimTime(100, SIMTIME_MS), new cMessage("inject", 1));
@@ -53,6 +56,7 @@ class CargoLossProbe : public cSimpleModule, public cListener
             auto header = decodeJanusHeader(headerPacket);
             JANUS_CHECK(header && header->getScheduleFlag());
             frame[7] = computeJanusCrc(*header);
+            expected = frame;
             auto clean = encodeJanusTones(frame);
             // Corrupt a complete coded block while leaving the other block
             // intact. Re-encoding makes the CRC failure deterministic.
@@ -78,21 +82,40 @@ class CargoLossProbe : public cSimpleModule, public cListener
             header->setCrc(computeJanusCrc(*header));
             auto packet = new Packet("peer baseline", header);
             packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+            queuedId = packet->getTreeId();
             auto queue = getParentModule()->getSubmodule("peer")->getSubmodule("queue");
             check_and_cast<queueing::IPassivePacketSink *>(queue)->pushPacket(packet, queue->gate("in"));
         }
     }
 
-    void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
     {
-        if (id == transmissionStartedSignal)
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            JANUS_CHECK(tx->getPacket()->getTreeId() == queuedId);
             departures.push_back(simTime());
-        else
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(value);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
             deliveries++;
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, const char *text, cObject *) override
+    {
+        JANUS_CHECK(std::string(text) == "OK");
+        ++texts;
     }
 
     void receiveSignal(cComponent *, simsignal_t, bool value, cObject *) override
     {
+        // The last window that overlaps [1.3, 8.98) ends at 9.0.
+        if (scenario != 1 && simTime() >= SimTime(4.2) && simTime() <= SimTime(9.1)) {
+            JANUS_CHECK(simTime() == SimTime(4200 + 100 * expiryWindows, SIMTIME_MS));
+            JANUS_CHECK(value == (simTime() <= SimTime(9)));
+            ++expiryWindows;
+        }
         if (simTime() == SimTime(4.2)) {
             observedDecision = true;
             decisionBusy = value;
@@ -104,7 +127,8 @@ class CargoLossProbe : public cSimpleModule, public cListener
     {
         JANUS_CHECK(deliveries == (scenario == 3) && observedDecision);
         JANUS_CHECK(decisionBusy == (scenario != 1));
-        JANUS_CHECK(!departures.empty());
+        JANUS_CHECK(texts == deliveries && departures.size() == 1);
+        JANUS_CHECK(expiryWindows == (scenario == 1 ? 0 : 50));
         if (scenario == 1)
             JANUS_CHECK(departures.front() == SimTime(4.2));
         else

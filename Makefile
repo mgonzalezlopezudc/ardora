@@ -133,7 +133,7 @@ check-placement:
 
 .PHONY: check-project check-models check-manual check-standards check-showcases benchmark-scripts
 check-standards: check-project
-	python3 doc/project/enforcement/check_standards.py
+	python3 doc/project/enforcement/check_inventory.py
 
 check-project:
 	# Catch shadowed tests, always-true tuple assertions and self-comparisons.

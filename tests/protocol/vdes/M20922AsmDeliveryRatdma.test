@@ -1,0 +1,43 @@
+%description:
+Move the first RF departure by one slot when the sender declines its first
+RATDMA opportunity for Messages 4 and 6 or the opening of a MITDMA chain.
+For Message 4, independently decline the receiver's first reply opportunity and
+compare the correlated Message 5 return slot. Compare both ASM center
+frequencies at the two transmitter power settings in Table 15.
+
+%extraargs: -r 0..17
+
+%file: test.cc
+#include "AsmDeliveryTestSupport.h"
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdesAsmDeliveryFixture
+ned-path = ../../fixture
+sim-time-limit = 100s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "ratdmaDelivery"
+*.probe.variant = ${case=0..17} < 16 ? ${case} : 4 * (${case} - 16)
+*.probe.lowPower = ${case} >= 16
+*.station[0].mac.drop = ${case} < 16 && ${case} % 2 == 1 ? "declineFirstAccess" : ""
+*.station[1].mac.drop = ${case} < 8 && ${case} % 4 >= 2 ? "declineFirstAccess" : ""
+**.mac.drop = ""
+**.mac.variant = 0
+**.mac.asm2Enabled = ${case} < 8 ? ${case} >= 4 : ${case} < 16 ? ${case} % 4 >= 2 : ${case} == 17
+**.mac.asm1Enabled = ${case} < 8 ? ${case} < 4 : ${case} < 16 ? ${case} % 4 < 2 : ${case} == 16
+**.mac.transmitPower = ${case} < 16 ? 12.5W : 1W
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = -100m
+*.station[1].mobility.initialX = 0m
+*.station[2].mobility.initialX = -50m
+*.station[3].mobility.initialX = 250m
+
+%contains: stdout
+ASM delivery observations passed
+
+%contains: stdout
+Run statistics: total 18, successful 18

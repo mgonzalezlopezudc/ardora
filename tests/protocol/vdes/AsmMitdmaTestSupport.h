@@ -413,10 +413,12 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(!loadObserved || bursts.back().end < clock.atSlot(1450 + 2250));
             const int multiplier = loadObserved < 225 ? 1 : loadObserved <= 675 ? 2 : 3;
             const auto deadline = bursts.back().end + SimTime(slots * multiplier);
-            ASM_CHECK(ordinaryStart >= deadline);
-            // Under this idle-channel profile the queued request must
-            // complete within the first 235-slot selection interval.
-            ASM_CHECK(ordinaryStart < deadline + SimTime(236 * 60) / 2250);
+            // Fixture access always accepts the first free start. Derive that
+            // boundary from the measured end and the 2250 slots per UTC minute.
+            const auto minuteTicks = 60 * SimTime::getScale();
+            const auto nextSlot = (deadline.raw() * 2250 + minuteTicks - 1) / minuteTicks;
+            const auto expected = SimTime::fromRaw((nextSlot * minuteTicks + 1125) / 2250);
+            ASM_CHECK(ordinaryStart == expected);
             verifyPayload(*deliveries[0], 0x3c7d, payload);
         }
         else if (scenario == "dutyChain") {

@@ -222,6 +222,10 @@ Run statistics: total 2, successful 2
 scalar ReportDefaultsFixture.relay.app[0].agent deletedNoKnownRoute 1
 %contains: case-true.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deletedNoKnownRoute 1
+%contains-regex: case-false.sca
+scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent accepted 3(?=\s|$)
+%contains-regex: case-true.sca
+scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent accepted 6(?=\s|$)
 %contains: case-true.sca
 scalar ReportDefaultsFixture.relay.app[0].agent receptionReportsGenerated 1
 %contains: case-true.sca

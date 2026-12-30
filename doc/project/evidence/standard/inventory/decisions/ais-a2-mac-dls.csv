@@ -1,0 +1,111 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+I2D-001,A2-3,19,Only paragraph,definition,AIS link layer,Supporting reliable transfer,Packages information for error detection and correction through three link sublayers.,,"A2-3.1, A2-3.2, A2-3.3",protocol
+I2D-002,A2-3.1,19,Only paragraph,definition,AIS medium access control,Granting access to the VHF data link,Uses TDMA with a common time reference.,,,protocol
+I2D-003,A2-3.1.1,19,Opening paragraph,definition,AIS station,Advertising synchronization,Carries the synchronization state in the SOTDMA and ITDMA communication state flags.,The printed SOTDMA reference points to its source identifier subsection. The SOTDMA state format is in the next subsection.,"A2-3.3.7.2.1, A2-3.3.7.2.2, A2-3.3.7.3.2; Figures 3–4",protocol
+I2D-004,A2-3.1.1,19,Paragraph 2,recommended,AIS receiver,Running TDMA reception,Keep the receive process independent of slot-boundary synchronization.,,,protocol
+I2D-005,A2-3.1.1,19,"Table 8, base semaphore rate",definition,AIS base station,Sending elevated synchronization updates,MAC.SyncBaseRate is one update per 3⅓ seconds.,,A2-3.1.3.3.1,protocol
+I2D-006,A2-3.1.1,19,"Table 8, mobile semaphore rate",definition,AIS mobile station,Sending elevated synchronization updates,MAC.SyncMobileRate is one update per two seconds.,,A2-3.1.3.3.2,protocol
+I2D-007,A2-3.1.1.1,19,Only paragraph,recommended,AIS station,Having sufficiently accurate direct UTC timing,Set the synchronization state to UTC direct.,,Table 9,protocol
+I2D-008,A2-3.1.1.2,20,"Only paragraph, external UTC source",recommended,AIS station,Direct UTC is unavailable and a UTC-direct station can be received,Synchronize to a station that indicates UTC direct.,,,protocol
+I2D-009,A2-3.1.1.2,20,"Only paragraph, state signalling",recommended,AIS station,Synchronizing to a UTC-direct station,Advertise UTC indirect.,,Table 9,protocol
+I2D-010,A2-3.1.1.2,20,"Only paragraph, depth limit",mandatory,AIS station,Acquiring UTC indirectly,Allow only one indirect hop from UTC direct.,,,protocol
+I2D-011,A2-3.1.1.3,20,"Paragraph 1, station selection",recommended,AIS mobile station,Direct and indirect UTC unavailable but receiving base stations,Synchronize to the base station reporting the greatest received-station count among those heard at least twice in the last 40 s.,,,protocol
+I2D-012,A2-3.1.1.3,20,"Paragraph 1, station loss",mandatory,AIS mobile station,Fewer than two reports from the selected base in the last 40 s,Discontinue synchronization to that base.,,,protocol
+I2D-013,A2-3.1.1.3,20,"Paragraph 2, count submessage",recommended,AIS station,"SOTDMA communication-state slot timeout is 3, 5 or 7",Put the received-station count in the submessage.,,A2-3.3.7.2.3,protocol
+I2D-014,A2-3.1.1.3,20,"Paragraph 2, base direct",recommended,AIS station,Synchronizing directly to a base station,Advertise base direct.,,Table 9,protocol
+I2D-015,A2-3.1.1.3,20,"Paragraph 2, base indirect fallback",mandatory,AIS station in synchronization state 3,No base station or UTC-direct station is available,Synchronize to a station in state 2.,,A2-3.1.3.4.3,protocol
+I2D-016,A2-3.1.1.3,20,"Paragraph 2, base indirect depth",mandatory,AIS station,Using indirect access to a base station,Permit only one indirect hop.,,,protocol
+I2D-017,A2-3.1.1.3,20,Paragraph 3,recommended,AIS station,Candidate bases report the same received-station count,Select the base with the smallest MMSI.,,,protocol
+I2D-018,A2-3.1.1.4,20,"Only paragraph, mobile candidate",recommended,AIS station,Neither UTC source nor base station is available,Synchronize to the station advertising the greatest number of other stations received during the last nine frames among candidates with two reports in the last 40 s.,,"A2-3.3.7.2.2, A2-3.3.7.3.2",protocol
+I2D-019,A2-3.1.1.4,20,"Only paragraph, state signalling",recommended,AIS station,Synchronizing using the received-station method,Indicate the Mobile as semaphore synchronization mode.,,"A2-3.3.7.2.2, A2-3.3.7.3.2, Table 9",protocol
+I2D-020,A2-3.1.1.4,20,"Only paragraph, tie-break",recommended,AIS station,Multiple candidates report the same received-station count,Select the station with the smallest MMSI as timing semaphore.,,,protocol
+I2D-021,A2-3.1.2,20,"Only paragraph, frame structure",definition,AIS station,Dividing transmission time into frames,Uses 2250 slots per one-minute frame.,,,protocol
+I2D-022,A2-3.1.2,20,"Only paragraph, default access",definition,AIS station,Accessing the medium in the default case,Grants access at slot start.,,A2-3.1.5,protocol
+I2D-023,A2-3.1.2,20,"Only paragraph, UTC alignment",definition,AIS station,UTC is available,Aligns frame boundaries with UTC minutes.,,,protocol
+I2D-024,A2-3.1.2,20,"Only paragraph, loss of UTC",recommended,AIS station,UTC is unavailable,Follow the fallback synchronization procedure.,,A2-3.1.3,protocol
+I2D-025,A2-3.1.3,20,Section heading,informative,Reader,Looking up AIS synchronization procedures,"Groups phase, frame and transmitting/receiving synchronization provisions.",,,context
+I2D-026,A2-3.1.3.1,20,Paragraph 1,definition,AIS station,Maintaining slot alignment,Uses messages received from peer or base stations to correct slot phase and avoid overlap at slot boundaries.,,,protocol
+I2D-027,A2-3.1.3.1,20,"Paragraph 2, validation point",recommended,AIS station,Considering a received packet for slot phase correction,Decide after its end flag and a valid FCS at T3.,,Figure 8,protocol
+I2D-028,A2-3.1.3.1,20,"Paragraph 2, timer reset",definition,AIS station,Reaching T5 after a valid phase synchronization decision,"Resets the slot-phase timer from Ts, T3 and T5.",,Figure 8,protocol
+I2D-029,A2-3.1.3.2,21,"Only paragraph, slot number alignment",definition,AIS station,Frame synchronizing to a peer or base station,Adopts the received current slot number as its own.,,,protocol
+I2D-030,A2-3.1.3.2,21,"Only paragraph, SOTDMA submessage",recommended,AIS transmitter,"SOTDMA timeout equals 2, 4 or 6",Put the current transmitting slot number in the communication-state submessage.,,A2-3.3.7.2.3,protocol
+I2D-031,A2-3.1.3.3,21,Figure 3,informative,Reader,Following transmitter synchronization decisions,Illustrates acceleration of base reporting on reception of states 2 or 3 and mobile acceleration for the selected received-count/MMSI semaphore.,,"Tables 8, 10–11",protocol
+I2D-032,A2-3.1.3.3.1,21,Paragraph 1,recommended,AIS base station,Normal reporting,Transmit Message 4 with a minimum interval of ten seconds.,,A1-4 Table 2,protocol
+I2D-033,A2-3.1.3.3.1,21,"Paragraph 2, rate increase",recommended,AIS base station,Meets semaphore qualifications,Decrease its Message 4 interval to MAC.SyncBaseRate.,,"Table 8, Table 11",protocol
+I2D-034,A2-3.1.3.3.1,21,"Paragraph 2, retention",recommended,AIS base station,Already reporting at the semaphore rate,Retain that rate until the qualifications have been absent for three minutes.,,,protocol
+I2D-035,A2-3.1.3.3.2,21,"Only paragraph, rate increase",recommended,AIS mobile station,Determines that it is the semaphore,Decrease its reporting interval to MAC.SyncMobileRate.,,"A2-3.1.1.4, Table 8, Table 10",protocol
+I2D-036,A2-3.1.3.3.2,21,"Only paragraph, retention",recommended,AIS mobile station,Already reporting at the semaphore rate,Retain that rate until the qualifications have been absent for three minutes.,,,protocol
+I2D-037,A2-3.1.3.3.2,21,"Only paragraph, exclusions",recommended,Class B SO or AIS SAR aircraft station,Considering synchronization service,Refrain from acting as the semaphore.,,,protocol
+I2D-038,A2-3.1.3.4,22,"Figure 4, UTC available",informative,AIS receiver,Reading the receiver procedure with UTC available,Shows a direct return to slot-phase timer resynchronization.,,A2-3.1.3.4.1,protocol
+I2D-039,A2-3.1.3.4,22,"Figure 4, UTC unavailable",definition,AIS receiver,Lacking UTC and comparing local and semaphore slots,"Uses phase-only correction when slot numbers match, or both phase and frame correction when they differ, then resynchronizes the timer.",,A2-3.1.3.4.2,protocol
+I2D-040,A2-3.1.3.4.1,22,"Only paragraph, direct UTC",recommended,AIS station,Direct UTC is available,Continuously resynchronize transmissions using UTC.,,,protocol
+I2D-041,A2-3.1.3.4.1,22,"Only paragraph, indirect UTC",recommended,AIS station,Only indirect UTC is available,Continuously resynchronize transmissions from the selected UTC-direct stations.,,A2-3.1.1.2,protocol
+I2D-042,A2-3.1.3.4.2,22,Only paragraph,recommended,AIS station,No UTC and the local slot number matches the semaphore,Maintain slot phase synchronization continuously without changing the already-aligned slot number.,,Figure 4,protocol
+I2D-043,A2-3.1.3.4.3,22,Introduction and ordered list,recommended,AIS station,Selecting a synchronization source,"Prefer internal UTC, then a UTC-bearing station, a qualified base semaphore, a base-synchronized station and a qualified mobile semaphore, in that order.",,Table 9,protocol
+I2D-044,A2-3.1.3.4.3,23,"Table 9, state encoding and relay permissions",definition,AIS station,Encoding synchronization and determining whether others may synchronize to it,"Encodes UTC direct, UTC indirect, base direct, base indirect and mobile semaphore as 0, 1, 2, 3 and 3. Only direct UTC and direct base states may serve as indirect sources.",,"A2-3.1.1.2, A2-3.1.1.3",protocol
+I2D-045,A2-3.1.3.4.3,23,"Table 10, mobile qualifications",recommended,AIS mobile station,Determining whether it qualifies as a semaphore,Qualify only with own state 1 or 3 and highest received synchronization state 3.,,A2-3.1.3.3.2,protocol
+I2D-046,A2-3.1.3.4.3,23,Table 10 note,definition,AIS mobile station,Computing the highest received synchronization state for mobile qualification,Exclude the source that provides the station's own synchronization.,,,protocol
+I2D-047,A2-3.1.3.4.3,24,"Continuation paragraph before Table 11, largest count",recommended,AIS station,Several stations qualify as semaphore,Choose the one advertising the largest received-station count.,,,protocol
+I2D-048,A2-3.1.3.4.3,24,"Continuation paragraph before Table 11, count tie",definition,AIS station,Several qualified stations advertise the same maximum received count,Selects the station with the lowest MMSI as active semaphore.,,,protocol
+I2D-049,A2-3.1.3.4.3,24,"Table 11, base qualifications",recommended,AIS base station,Determining whether it qualifies as a semaphore,"Qualify only with own state 1, 2 or 3 and highest received state 2 or 3.",,"A2-3.1.1.3, A2-3.1.1.4, A2-3.1.3.3",protocol
+I2D-050,A2-3.1.3.4.3,24,"Table 11, base action",recommended,AIS base station,Satisfying the base semaphore table,Act as a semaphore.,,A2-3.1.3.3.1,protocol
+I2D-051,A2-3.1.3.4.3,24,Table 11 note,definition,AIS station,Computing highest received synchronization state,Excludes the station providing the local synchronization source.,The note printed under the base table refers to the own mobile station.,,protocol
+I2D-052,A2-3.1.4,24,"Only paragraph, indices",definition,AIS station,Identifying slots,Numbers slots 0 through 2249.,,,protocol
+I2D-053,A2-3.1.4,24,"Only paragraph, first slot",recommended,AIS station,Marking frame start,Use slot 0 as the first slot.,,,protocol
+I2D-054,A2-3.1.5,24,Paragraph 1,recommended,AIS transmitter,Starting a slot transmission,Apply RF power at slot start.,,Figure 5,radio
+I2D-055,A2-3.1.5,24,"Paragraph 2, end of packet",recommended,AIS transmitter,The last packet bit has left the transmitter,Turn off the transmitter.,,Figure 5,radio
+I2D-056,A2-3.1.5,24,"Paragraph 2, allocated bounds",mandatory,AIS transmitter,Ending its transmission,Turn off within the slots allocated to that transmission.,,,radio
+I2D-057,A2-3.1.5,24,"Paragraph 2, default length",definition,AIS station,Scheduling a default packet,Uses one slot.,,A2-3.2.2.2,protocol
+I2D-058,A2-3.1.5,24,Figure 5,informative,Reader,Interpreting the slot access envelope,"Illustrates RF ramp-up at the slot boundary, the 0.833 ms transmit timing reference and a one-millisecond decay.",,Figure 8,radio
+I2D-059,A2-3.1.6,25,"Free state, unused slot",definition,AIS station,Slot unused within receiving range,Classifies it as Free.,,,protocol
+I2D-060,A2-3.1.6,25,"Free state, distant reservation",definition,AIS station,A reserving station is beyond 120 nautical miles,Classifies its slot as Free.,,,protocol
+I2D-061,A2-3.1.6,25,"Free state, stale reservation",definition,AIS station,The slot is reserved by SOTDMA and unused during each of the preceding three frames,Classifies its slot as Free.,,,protocol
+I2D-062,A2-3.1.6,25,"Free state, access permission",permitted,AIS station,Selecting a slot for own transmission,May consider a Free slot as a candidate.,,A2-3.3.1.2,protocol
+I2D-063,A2-3.1.6,25,Internal allocation state,definition,AIS station,The station allocated the slot itself,Classifies the slot as internally allocated and usable by its transmitter.,,,protocol
+I2D-064,A2-3.1.6,25,External allocation state,definition,AIS station,Another station allocated the slot for transmission,Classifies the slot as externally allocated.,,,protocol
+I2D-065,A2-3.1.6,25,"Garbled state, signal threshold",mandatory,AIS station,No message is decodable and the received signal strength is more than 16 dB above background noise,Classify the slot as Garbled.,,A6-4.3.1.3,protocol
+I2D-066,A2-3.1.6,25,"Garbled state, repeater distinction",definition,AIS station,Handling a garbled slot,Treats Garbled differently from Free only for an AIS repeater.,,A2-4.6,protocol
+I2D-067,A2-3.2,25,First dash item,definition,AIS data link service,Performing link lifecycle management,Provides for activation and release.,,A2-3.2.1,protocol
+I2D-068,A2-3.2,25,Second dash item,definition,AIS data link service,Handling packet transfer,Provides a data transfer method.,,A2-3.2.2,protocol
+I2D-069,A2-3.2,25,Third dash item,definition,AIS data link service,Checking packet integrity,Provides error detection and control.,,A2-3.2.3,protocol
+I2D-070,A2-3.2.1,25,"Paragraph 1, MAC decisions",recommended,AIS data link service,Activating or releasing the link,Follow the slot-access procedure under MAC control.,,A2-3.1.5,protocol
+I2D-071,A2-3.2.1,25,"Paragraph 1, Free or allocated slot",recommended,AIS station,Slot is Free or externally allocated,Enter receive mode and listen to other users.,,,protocol
+I2D-072,A2-3.2.1,25,"Paragraph 2, available slot",recommended,AIS station,Slot is available and the station does not plan to transmit in it,Enter receive mode and listen to other users.,,A2-4.4.1,protocol
+I2D-073,A2-3.2.2,25,Only paragraph,recommended,AIS data link service,Transferring packets,Use an HDLC-based bit-oriented information packet with the control field omitted.,,"ISO/IEC 13239:2002, Figure 6",protocol
+I2D-074,A2-3.2.2.1,25,"Only paragraph, transmitter bit stuffing",recommended,AIS transmitter,Producing the data and FCS stream between the two flags,Insert a zero after each run of five consecutive ones.,,"Figure 6, A2-3.2.2.5–6",protocol
+I2D-075,A2-3.2.2.1,25,"Only paragraph, receiver destuffing",recommended,AIS receiver,Decoding stuffed bits between the two flags,Remove the first zero after each run of five consecutive ones.,,,protocol
+I2D-076,A2-3.2.2.2,26,"Figure 6 and paragraph, packet order",recommended,AIS transmitter,Sending a packet,"Follow the figure from training through start flag, data, FCS and end flag, with the buffer following.",,,protocol
+I2D-077,A2-3.2.2.2,26,"Figure 6 and paragraph, receiver training",recommended,AIS receiver,Acquiring a packet,Use the training sequence to synchronize.,,A2-3.2.2.3,radio
+I2D-078,A2-3.2.2.2,26,"Paragraph after Figure 6, default size",definition,AIS station,Handling the default packet,The 256-bit timing envelope occupies one slot.,,Table 12,protocol
+I2D-079,A2-3.2.2.3,26,Paragraph 1,recommended,AIS transmitter,Preparing the packet training sequence,Send 24 alternating zero and one bits before the flag with NRZI coding.,,"Figure 7, A2-2.5, A2-2.6",radio
+I2D-080,A2-3.2.2.3,26,Figure 7,informative,Reader,Comparing uncoded and coded training patterns,Illustrates the underlying alternating bits and the corresponding NRZI level waveform.,,A2-2.6,radio
+I2D-081,A2-3.2.2.3,26,Paragraph after Figure 7,recommended,AIS transmitter,Sending the preamble,Exclude it from bit stuffing.,,A2-3.2.2.1,protocol
+I2D-082,A2-3.2.2.4,26,Paragraph 1,recommended,AIS transmitter and receiver,Marking or detecting packet start,Use the eight-bit HDLC flag 0x7E.,,,protocol
+I2D-083,A2-3.2.2.4,26,Paragraph 2,recommended,AIS transmitter,Sending the start flag,Do not bit-stuff the flag despite its six consecutive ones.,,,protocol
+I2D-084,A2-3.2.2.5,26,"Only paragraph, default data field",definition,AIS data link service,Transmitting a default-length packet,Allocates 168 bits of data and leaves the content to the higher layer.,,,protocol
+I2D-085,A2-3.2.2.5,26,"Only paragraph, longer data",definition,AIS data link service,Handling more than 168 data bits,Uses the long-packet provisions.,,A2-3.2.2.11,protocol
+I2D-086,A2-3.2.2.6,27,"Only paragraph, FCS algorithm",definition,AIS data link service,Computing or checking the FCS,Uses the specified 16-bit CRC polynomial.,,ISO/IEC 13239:2002,protocol
+I2D-087,A2-3.2.2.6,27,"Only paragraph, initialization",recommended,AIS data link service,Starting a CRC calculation,Initialize the CRC bits to 1.,,,protocol
+I2D-088,A2-3.2.2.6,27,"Only paragraph, data coverage",recommended,AIS data link service,Updating the CRC,Include the data portion only.,,,protocol
+I2D-089,A2-3.2.2.7,27,Only paragraph,definition,AIS transmitter and receiver,Marking or detecting packet end,Uses the same HDLC flag as packet start.,,A2-3.2.2.4,protocol
+I2D-090,A2-3.2.2.8,27,Only paragraph and list,recommended,AIS transmitter,Budgeting a nominal 24-bit buffer,"Allow four bits for typical bit stuffing except binary and safety-related messages, 14 for propagation and six for jitter.",,A2-3.2.2.8.1 to A2-3.2.2.8.3,radio
+I2D-091,A2-3.2.2.8.1,27,"Only paragraph, stuffing statistics",informative,Reader,Understanding the fixed-length buffer allowance,Reports that 76% of possible fixed-length message bit patterns need three or fewer inserted bits and states that four suffice for relevant patterns.,,,protocol
+I2D-092,A2-3.2.2.8.1,27,"Only paragraph, additional stuffing",informative,Reader,Handling variable-length messages that require more stuffing,Refers to the constraints on larger transmission packets.,,"A2-5.2, Table 21",protocol
+I2D-093,A2-3.2.2.8.2,27,Only paragraph and footnote 4,definition,AIS transmitter,Budgeting propagation time,"Reserves 14 bit times, stated as equivalent to 235.9 nautical miles (436886.8 m) and protection beyond 120 nautical miles (222240 m).",,,radio
+I2D-094,A2-3.2.2.8.3,27,"Paragraph 1, mobile error",recommended,AIS mobile station,Timing a transmission against its source,Stay within ±104 μs.,,,radio
+I2D-095,A2-3.2.2.8.3,27,"Paragraph 1, accumulated mobile error",informative,Reader,Assessing cumulative synchronization jitter,The mobile slot margin allows approximately ±3 bit times or ±312 μs accumulated error.,,,radio
+I2D-096,A2-3.2.2.8.3,27,"Paragraph 2, base error",recommended,AIS base station,Timing a transmission against its source,Stay within ±52 μs.,,,radio
+I2D-097,A2-3.2.2.8.3,27,"Paragraph 2, accumulated base error",informative,Reader,Assessing cumulative synchronization jitter,The base station timing errors may accumulate to ±104 μs.,,,radio
+I2D-098,A2-3.2.2.9,27,"Table 12, initial timing and data portions",definition,AIS transmitter,Preparing the default packet,"Uses 8 bit times for ramp-up, 24 bits for training, 8 bits for the start flag and 168 bits for data.",,Figure 8,radio
+I2D-099,A2-3.2.2.9,28,"Table 12 continuation, check and tail portions",definition,AIS transmitter,Finishing the default packet,"Uses 16 FCS bits, eight end-flag bits and a 24-bit-time buffer within the 256-bit total.",The continuation repeats the ramp-up row as a table heading.,,radio
+I2D-100,A2-3.2.2.10,28,"Opening paragraph, spillover case",recommended,AIS transmitter,RF ramp-down extends into the next slot,Apply no RF modulation after the transmission ends.,,,radio
+I2D-101,A2-3.2.2.10,28,"Figure 8 and timing rows T0, TTS, T1",definition,AIS transmitter,Starting a default transmission,"Applies RF at slot start, begins training at 0.833 ms and reaches the stabilization timing reference at 1 ms.",,,radio
+I2D-102,A2-3.2.2.10,29,"Figure 8 timing continuation, T2 and Ts",definition,AIS transmitter and receiver,Locating packet and data boundaries,Starts the flag at 3.333 ms and data at 4.167 ms. Flag start can serve as secondary sync when UTC is lost and flag end marks slot phase.,,,radio
+I2D-103,A2-3.2.2.10,29,"Figure 8 timing continuation, T3",definition,AIS transmitter,Ending a default transmission with no stuffed bits,Ends the transmission at 24.167 ms and ceases modulation. Shorter data can end earlier.,,,radio
+I2D-104,A2-3.2.2.10,29,"Figure 8 timing continuation, T4 and T5",recommended,AIS transmitter,After the transmission ends,Bring RF power to zero within one millisecond after T3. The next slot starts at 26.667 ms.,,,radio
+I2D-105,A2-3.2.2.10,29,NOTE 1 below timing rows,informative,Reader,Assessing exceptional overlap across the slot boundary,Shows that an anomalously delayed ramp-down may overlap the next slot and attributes normal receiver operation in this case to range discrimination.,,Figure 8,radio
+I2D-106,A2-3.2.2.11,29,Paragraph 1,permitted,AIS station,Sending a continuous long packet,May occupy up to five consecutive slots.,,,protocol
+I2D-107,A2-3.2.2.11,29,"Paragraph 2, overhead",definition,AIS station,Sending a continuous long packet,"Applies the ramp-up, training, flags, FCS and buffer once per packet.",,,protocol
+I2D-108,A2-3.2.2.11,29,"Paragraph 2, filler prohibition",recommended,AIS station,Sending a continuous long packet,Use only the length needed by the data and omit filler.,,,protocol
+I2D-109,A2-3.2.3,29,"Only paragraph, error detection",recommended,AIS data link service,Checking a received packet,Use the specified CRC to detect errors.,,A2-3.2.2.6,protocol
+I2D-110,A2-3.2.3,29,"Only paragraph, CRC failure",recommended,AIS station,Detecting an FCS mismatch,Take no further action on that packet.,,,protocol

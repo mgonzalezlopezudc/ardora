@@ -1,6 +1,8 @@
 %description:
 Inject own AIS RF after a RAC request in every potential candidate slot, then remove the interference for a recovery control.
 
+%extraargs: -r 0..2
+
 %file: test.cc
 #include "VdeTerShortTestSupport.h"
 
@@ -30,3 +32,6 @@ num-rngs = 2
 
 %contains: stdout
 VDE-TER short access observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

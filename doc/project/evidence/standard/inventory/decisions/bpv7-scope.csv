@@ -1,0 +1,55 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+BP1-001,1,4,introduction,informative,Bundle node,Scope,Use version 7 as the baseline replacing RFC 5050.,,,context
+BP1-002,2,6,conventions,definition,Bundle node,Interpreting requirement levels,Apply BCP 14 force only to uppercase keywords.,Lowercase statements still describe structure and procedures.,"RFC 2119, RFC 8174",protocol
+BP1-003,3,6,heading,informative,Bundle node,Service description,Groups architectural terminology and services.,,,context
+BP1-004,3.1,6,data units,definition,Bundle node,Transmitting application data,Carry an entire application data unit or a partial payload in a bundle.,,5.8,protocol
+BP1-005,3.1,7,Figure 2,definition,Bundle node,Node organization,"Distinguish application agent, bundle protocol agent and convergence adapters.",Logical roles.,,protocol
+BP1-006,3.1,8,membership,definition,Bundle node,Endpoint,Allow zero or more members.,,,protocol
+BP1-007,3.1,8,membership,definition,Bundle node,Singleton,Require exactly one member.,,,protocol
+BP1-008,3.1,8,membership,definition,Bundle node,Registration,Associate local membership with a delivery failure action.,,,protocol
+BP1-009,3.1,8,membership,definition,Bundle node,Registration state,Use either active or passive.,,,protocol
+BP1-010,3.1,8,membership,definition,Bundle node,Delivery,Present application data with relevant metadata according to registration state.,,,protocol
+BP1-011,3.1,8,membership,definition,Bundle node,Deliverability,Require matching destination and neither prior delivery nor abandonment for this registration.,,,protocol
+BP1-012,3.1,8,membership,definition,Bundle node,Abandonment,End deliverability for that registration.,,,protocol
+BP1-013,3.1,8,membership,definition,Bundle node,Receiving deliverable bundle while passive,Apply delivery failure action.,,5.7,protocol
+BP1-014,3.1,8,membership,definition,Bundle node,Transmission,Attempt delivery in response to an application request.,,,protocol
+BP1-015,3.1,8,membership,definition,Bundle node,Forwarding,Invoke one or more convergence adapters to reach a node.,,,protocol
+BP1-016,3.1,9,retention,definition,Bundle node,Discard,Cease operations and erase references.,,,protocol
+BP1-017,3.1,9,retention,definition,Bundle node,Any retention constraint,Prevent discard while retained.,,,protocol
+BP1-018,3.1,9,retention,definition,Bundle node,Deletion,Unconditionally remove retention constraints.,,5.10,protocol
+BP1-019,3.2,9,convergence,permitted,Bundle node,Encapsulation,Allow administrative element to act as adapter carrying another bundle.,Additional protocol details outside scope.,,protocol
+BP1-020,3.2,10,application,definition,Bundle node,Application-specific logic,Use the BP service interface to interact with the bundle agent.,,,protocol
+BP1-021,3.2,10,application,permitted,Bundle node,Router role,Omit application-specific element.,,,protocol
+BP1-022,3.2,10,application,definition,Bundle node,Administrative registration,Maintain permanent association with the node.,,,protocol
+BP1-023,3.2,10,application,permitted,Bundle node,Concurrent transmissions,Allow multiple outstanding transmission procedures.,,,protocol
+BP1-024,3.2,11,extensions,informative,Bundle node,Applying supplements,"Check for additional blocks, flags, reports and processing constraints.",,,context
+BP1-025,3.3,11,services,definition,Bundle node,Application requests membership,Start registration.,,,protocol
+BP1-026,3.3,11,services,definition,Bundle node,Application ends membership,Terminate registration.,,,protocol
+BP1-027,3.3,11,services,definition,Bundle node,Application changes state,Switch registration between active and passive.,,,protocol
+BP1-028,3.3,11,services,definition,Bundle node,Transmission request,Support transmission to named endpoint.,,,protocol
+BP1-029,3.3,11,services,definition,Bundle node,Cancellation request,Support cancellation.,,5.12,protocol
+BP1-030,3.3,11,services,definition,Bundle node,Passive registration,Support polling.,,,protocol
+BP1-031,3.3,11,services,definition,Bundle node,Received bundle,Provide delivery service.,,,protocol
+BP1-032,9,37,registry,informative,Registry maintainer,IANA actions,Distinguish version-specific assignments.,,,context
+BP1-033,9.1,37,Table 2,definition,Registry maintainer,Block types,Reserve zero and use one for payload.,,,protocol
+BP1-034,9.1,38,Table 2,definition,Registry maintainer,Version 7 extension codes,"Use 6 for previous node, 7 for age and 10 for hop count.",Codes 2–5 and 8–9 listed for version 6.,,protocol
+BP1-035,9.1,38,Table 2,definition,Registry maintainer,Initial registry,Leave 11–191 unassigned and 192–255 for private or experimental use.,,,protocol
+BP1-036,9.2,38,Table 3,definition,Registry maintainer,Primary block version,Recognize assigned version 7.,,,protocol
+BP1-037,9.3,38,Table 4,definition,Registry maintainer,Bundle flags,Apply assignments by protocol version.,,4.2.3,protocol
+BP1-038,9.4,40,Table 5,definition,Registry maintainer,Block flags,Apply assignments by protocol version.,,4.2.4,protocol
+BP1-039,9.5,41,Table 6,definition,Registry maintainer,Reasons,"Include version 7 reasons 9, 10 and 11.",,6.1.1 Table 1,protocol
+BP1-040,9.6,42,Table 7,definition,Registry maintainer,Registrations,"Apply Standards Action policy and record description, scheme reference and BP encoding reference.",,RFC 8126,protocol
+BP1-041,9.6,42,Table 7,definition,Registry maintainer,Scheme codes,Assign 1 to dtn and 2 to ipn.,,,protocol
+BP1-042,9.6,42,Table 7,definition,Registry maintainer,Scheme ranges,Reserve 0 and 255–65535 with 3–254 initially unassigned and higher codes private.,,,protocol
+BP1-043,9.7,42,registration,definition,Registry maintainer,dtn scheme,Record permanent status.,,4.2.5.1.1,protocol
+BP1-044,9.8,43,registration,definition,Registry maintainer,ipn scheme,Record permanent status.,,4.2.5.1.2,protocol
+BP1-045,10,43,references,informative,Specification reader,References,Separate normative and informative material.,,,context
+BP1-046,10.1,43,bibliography,definition,Specification reader,Tracing dependencies,Use the normative bibliography.,See normative.csv for each entry.,,protocol
+BP1-047,10.2,44,bibliography,informative,Specification reader,Reading background,Treat these sources as informative.,,,context
+BP1-048,A,45,changes,informative,Specification reader,Comparing versions,Use change summary for orientation.,,RFC 5050,context
+BP1-049,B,46,CDDL,informative,Specification reader,Differences between schema and prose,Follow operative prose when the informational schema disagrees.,,,context
+BP1-050,acknowledgments,52,credits,informative,Specification reader,Provenance,Credits only.,,,context
+BP1-051,authors-addresses,53,contacts,informative,Specification reader,Provenance,Contact details only.,,,context
+BP1-052,1,5,Figure 1,informative,Bundle node,Layering,Identify the position of BP between application services and convergence layers.,,,context
+BP1-053,9.3,40,Table 4,definition,Registry maintainer,Upper bundle flags,Retain the distinction between reserved and unassigned values.,,4.2.3,protocol
+BP1-054,9.5,42,Table 6,definition,Registry maintainer,Reason 255,Reserve for versions 6 and 7.,,6.1.1,protocol

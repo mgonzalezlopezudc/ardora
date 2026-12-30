@@ -1,0 +1,73 @@
+%description:
+ANEP-87 A v2 D.000.01–05, D.002.08 and D.011.01–04 cargo reservation
+boundaries and D.011.03–04
+positive and negative acknowledgement controls.
+
+%includes:
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+auto baseline = SimTime(1100, SIMTIME_MS);
+// Annex B intervals at the first fitting index. At this baseline each
+// octet takes 100 ms. Allow one additional octet for encoder flush.
+auto report = [&](int user, int type, size_t octets, int index, int milliseconds) {
+    JanusAnnexMessage input{user, type, {}, {}, {}, -1};
+    if (user == 0 && type != 4)
+        input.fields["nationality"] = 33;
+    if (user == 11)
+        input.text = "OK";
+    auto packet = encodeAnnexD(input, baseline);
+    auto bytes = packet->peekDataAsBytes()->getBytes();
+    JANUS_CHECK(bytes.size() == 8 + octets);
+    JANUS_CHECK((bytes[0] & 2) != 0);
+    JANUS_CHECK(((bytes[2] & 3) << 6 | bytes[3] >> 2) == index);
+    JANUS_CHECK(100 * int(octets + 1) <= milliseconds);
+    input.reservationIndex = index - 1;
+    bool rejected = false;
+    try {
+        encodeAnnexD(input, baseline);
+    }
+    catch (const cRuntimeError& error) {
+        rejected = std::string(error.what()).find("insufficient reservation") != std::string::npos;
+    }
+    JANUS_CHECK(rejected);
+};
+report(0, 1, 14, 8, 1600);
+report(0, 2, 10, 5, 1120);
+report(0, 3, 20, 12, 2240);
+report(0, 4, 12, 7, 1440);
+report(0, 5, 11, 6, 1280);
+
+report(2, 8, 15, 8, 1600);
+// Short text (type 1) pads its cargo to the full reservation.
+report(11, 1, 5, 2, 640);
+report(11, 2, 4, 2, 640);
+report(11, 3, 5, 2, 640);
+report(11, 4, 6, 3, 800);
+
+for (int type : {3, 4}) {
+    for (int negative : {0, 1}) {
+        JanusAnnexMessage reply{11, type, {{"ack",1},{"id",7}}, {}, {}, -1};
+        if (negative)
+            reply.fields["coding"] = 1;
+        auto packet = encodeAnnexD(reply, baseline);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        JANUS_CHECK(bytes.size() == size_t(type + 8));
+        JANUS_CHECK(bytes[8] == (type == 3 ? 0x8e + negative : 0x8e));
+        if (type == 4)
+            JANUS_CHECK(bytes[9] == negative);
+    }
+}
+EV << "JANUS reservation and reply controls passed\n";
+
+%inifile: omnetpp.ini
+[General]
+network = Test
+simtime-resolution = ns
+
+%contains: stdout
+JANUS reservation and reply controls passed

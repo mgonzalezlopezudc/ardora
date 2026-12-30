@@ -1,0 +1,149 @@
+%description:
+RFC 9171 sections 4.2.7, 4.3.1 and 5.5. Compare complete serialized
+bundle identities across a millisecond boundary. A capped relay retains
+the original lifetime on the wire and only shortens its own storage.
+
+%file: ClockProbe.cc
+#include "../TestBytes.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class ClockProbe : public cSimpleModule
+{
+    int accepted = 0;
+    int checked = 0;
+
+    static BundleIdentity identity(int index)
+    {
+        return {"dtn://sensor/", index == 3 ? 2001u : 2000u, index == 3 ? 0u : unsigned(index)};
+    }
+
+    void initialize() override
+    {
+        const int requestTimesUs[] = {1000000, 1000100, 1000999, 1001000};
+        for (int i = 0; i < 4; ++i) {
+            auto request = new BundleRequest("sample");
+            request->setProducerId("probe");
+            request->setDestination("dtn://sink/app");
+            request->setLifetimeMs(9);
+            request->setRequestId(i);
+            request->setAduArraySize(1);
+            request->setAdu(0, 0xaa + i);
+            sendDelayed(request, SimTime(requestTimesUs[i], SIMTIME_US), "requestOut");
+        }
+        // Observe after the agent's priority-1 expiry timer. Query the
+        // per-identity deadline first because listing records can sweep the store.
+        for (int us : {1002000, 1004999, 1005000, 1009999, 1010000, 1011000}) {
+            auto event = new cMessage("sample stores");
+            event->setSchedulingPriority(2);
+            scheduleAt(SimTime(us, SIMTIME_US), event);
+        }
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        std::unique_ptr<cMessage> owner(msg);
+        if (!msg->isSelfMessage()) {
+            auto result = check_and_cast<BundleRequestResult *>(msg);
+            const auto expected = identity(accepted);
+            if (accepted >= 4 || result->getRequestId() != unsigned(accepted) || result->getOutcome() != BUNDLE_ACCEPTED ||
+                result->getSource() != expected.source || result->getCreationMs() != expected.creationMs ||
+                result->getSequence() != expected.sequence)
+                throw cRuntimeError("Unexpected local response %d", accepted);
+            ++accepted;
+            return;
+        }
+
+        // Definite primary and payload arrays with CRC-32C calculated over
+        // the complete block including the zero-filled CRC value. The
+        // timestamp, lifetime and opaque content are independent literals.
+        const char *vectors[] = {
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000094420f0ba6b860101000241aa446c831d64ff",
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d001094448f396a3860101000241ab4483b3767dff",
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d0020944f0f6e3fb860101000241ac4405fa8ad0ff",
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d100094469ccc74c860101000241ad44eacae1c9ff"
+        };
+        auto origin = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("origin"));
+        auto relay = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("relay"));
+        auto next = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("nextHop"));
+        if (accepted != 4)
+            throw cRuntimeError("Missing request outcomes");
+        for (int i = 0; i < 4; ++i) {
+            const auto id = identity(i);
+            const auto expected = fromHex(vectors[i]);
+            for (auto node : {origin, relay, next}) {
+                const auto deadline = SimTime(node == relay ? 1005 : i == 3 ? 1011 : 1010, SIMTIME_MS);
+                if (simTime() < deadline) {
+                    if (node->getForwardingExpiry(id) != deadline)
+                        throw cRuntimeError("Wrong deadline for bundle %d at %s", i, node->getName());
+                    auto bytes = node->prepareForwardingData(id)->getBytes();
+                    if (bytes != expected)
+                        throw cRuntimeError("Unexpected wire bundle %d at %s", i, node->getName());
+                    if (checked == 0 && node != next) {
+                        auto recipient = node == origin ? relay : next;
+                        if (recipient->admitTcpBundle(std::move(bytes)) != BundleStore::Admission::ACCEPTED)
+                            throw cRuntimeError("Could not transfer bundle %d", i);
+                    }
+                }
+                else if (node->getForwardingExpiry(id))
+                    throw cRuntimeError("Retained expired bundle %d at %s", i, node->getName());
+            }
+        }
+        ++checked;
+    }
+
+    void finish() override
+    {
+        if (checked != 6 || accepted != 4)
+            throw cRuntimeError("Missing store observations");
+    }
+};
+
+Define_Module(ClockProbe);
+
+%file: fixture.ned
+import ardora.applications.dtn.BundleProtocolAgent;
+
+simple ClockProbe
+{
+    parameters:
+        @class(::ClockProbe);
+    gates:
+        output requestOut;
+        input resultIn;
+}
+
+network BundleClockTest
+{
+    submodules:
+        origin: BundleProtocolAgent {
+            sourceEid = "dtn://sensor/";
+            producerIds = "probe";
+        }
+        relay: BundleProtocolAgent {
+            sourceEid = "dtn://relay/";
+            maxDataBundleResidence = 3ms;
+        }
+        nextHop: BundleProtocolAgent { sourceEid = "dtn://next/"; }
+        probe: ClockProbe;
+    connections allowunconnected:
+        probe.requestOut --> origin.producerIn++;
+        origin.producerOut++ --> probe.resultIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BundleClockTest
+sim-time-limit = 1.012s
+simtime-resolution = ns
+**.epochOffsetMs = 1000
+output-scalar-file = "agent.sca"
+
+%contains: agent.sca
+scalar BundleClockTest.origin expired 4
+%contains: agent.sca
+scalar BundleClockTest.relay expired 4
+%contains: agent.sca
+scalar BundleClockTest.nextHop expired 4

@@ -64,6 +64,26 @@ void JanusApplication::initialize(int stage)
         if ((chatSender && (role != "off" || experimentSender || experimentSink || par("announceSingleRepeat").boolValue())) ||
                 (responseEnabled && !environmentalStation))
             throw cRuntimeError("JANUS chat sender and environmental response roles are incompatible");
+        reliableChat = par("reliableChat");
+        if (reliableChat) {
+            const auto source = par("reliableSource").intValue();
+            const auto destination = par("reliableDestination").intValue();
+            const auto relay = par("reliableRelay").intValue();
+            const auto id = par("reliableId").intValue();
+            const auto retries = par("reliableRetries").intValue();
+            if (source < 0 || source > 254 || destination < 0 || destination > 254 || source == destination ||
+                    relay < -1 || relay > 254 || relay == source || relay == destination ||
+                    (stationId != source && stationId != destination && stationId != relay) ||
+                    id < 0 || id > UINT16_MAX || retries < 0 || retries >= INT_MAX ||
+                    simtime_t(par("reliableTimeout")) <= SIMTIME_ZERO)
+                throw cRuntimeError("Invalid JANUS reliable chat route, transaction or retry settings");
+            if (chatSender || experimentSender || experimentSink || role != "off" || par("announceSingleRepeat").boolValue())
+                throw cRuntimeError("JANUS reliable chat requires dedicated endpoints");
+            reliablePrefix = "ARDORA-R1 " + std::to_string(source) + " " + std::to_string(destination) + " " +
+                    std::to_string(id) + " ";
+            if (stationId == source && par("chatText").stdstringValue().empty())
+                throw cRuntimeError("JANUS reliable chat requires nonempty text");
+        }
         auto mac = getModuleByPath("^.mac");
         if (mac && mac->hasPar("enableChatCargo") && mac->par("enableChatCargo").boolValue()) {
             auto radio = getModuleByPath("^.radio");
@@ -71,7 +91,7 @@ void JanusApplication::initialize(int stage)
             if (radio->hasPar("chipMultiplier"))
                 chatBaselineDuration *= checkedChipMultiplier(radio->par("chipMultiplier"));
         }
-        else if (chatSender || responseEnabled)
+        else if (chatSender || responseEnabled || reliableChat)
             throw cRuntimeError("JANUS chat transmission requires enableChatCargo in the MAC");
         if (responseEnabled && (!std::isfinite(par("bathyDepth").doubleValue()) || par("bathyDepth").doubleValue() < 0 ||
                 !std::isfinite(par("bathyTemperature").doubleValue()) || !std::isfinite(par("veloDepth").doubleValue()) ||
@@ -93,6 +113,9 @@ void JanusApplication::initialize(int stage)
                 header->setApplicationData(request.encode());
             }
         }
+        initializeAnnex();
+        if (mac && mac->hasPar("transmitOnly") && mac->par("transmitOnly"))
+            header->setTxRxFlag(false);
         header->setMobilityFlag(par("mobilityFlag").boolValue());
         header->setCrc(computeJanusCrc(*header));
         header->markImmutable();
@@ -122,7 +145,10 @@ void JanusApplication::initialize(int stage)
         simtime_t startTime = par("startTime");
         if (startTime < SIMTIME_ZERO)
             throw cRuntimeError("JANUS startTime must be nonnegative");
-        if (!experimentSink && !environmentalStation)
+        if (reliableChat)
+            sendTimer->setSchedulingPriority(1); // Accept an ACK delivered on the deadline tick.
+        if ((!annexEnabled || annexSender) && !experimentSink && !environmentalStation &&
+                (!reliableChat || par("chatStationId").intValue() == par("reliableSource").intValue()))
             scheduleAt(startTime, sendTimer);
     }
 }
@@ -130,7 +156,11 @@ void JanusApplication::initialize(int stage)
 void JanusApplication::handleMessage(cMessage *message)
 {
     if (message == sendTimer) {
-        if (experimentSender) {
+        if (annexSender)
+            submitAnnex(outgoing, true);
+        else if (reliableChat)
+            submitReliableChat();
+        else if (experimentSender) {
             const auto id = baselineHeader->getApplicationData();
             if (par("sendWakeMarker").boolValue())
                 enqueueExperimentFrame(experiment::wake, id);
@@ -160,7 +190,10 @@ void JanusApplication::handleMessage(cMessage *message)
         emit(baselineReceivedSignal, packet);
         if (experimentSink)
             receiveExperimentFrame(*packet);
-        receiveChat(*packet);
+        if (annexEnabled)
+            receiveAnnex(*packet);
+        else
+            receiveChat(*packet);
         if (environmentalStation) {
             if (auto request = JanusEnvironmentalRequest::decode(*packet)) {
                 emit(request->supported() ? registerSignal("environmentalSelection") : registerSignal("unsupportedSelection"),
@@ -182,7 +215,58 @@ void JanusApplication::handleMessage(cMessage *message)
 
 void JanusApplication::enqueueChat(const std::string& text)
 {
-    auto packet = makeJanusChat(text, par("chatStationId").intValue(), par("chatDestinationId").intValue(),
+    enqueueChatTo(par("chatDestinationId").intValue(), text);
+}
+
+void JanusApplication::submitReliableChat()
+{
+    if (reliableAttempts > par("reliableRetries").intValue()) {
+        emit(registerSignal("reliableResult"), 0L);
+        return;
+    }
+    const int relay = par("reliableRelay");
+    enqueueChatTo(relay < 0 ? par("reliableDestination").intValue() : relay,
+            reliablePrefix + "D " + par("chatText").stdstringValue());
+    ++reliableAttempts;
+    emit(registerSignal("reliableAttempt"), static_cast<intval_t>(reliableAttempts));
+    scheduleAfter(par("reliableTimeout"), sendTimer);
+}
+
+void JanusApplication::receiveReliableChat(int sender, const std::string& text)
+{
+    if (text.compare(0, reliablePrefix.size(), reliablePrefix) != 0)
+        return;
+    const int station = par("chatStationId");
+    const int source = par("reliableSource");
+    const int destination = par("reliableDestination");
+    const int relay = par("reliableRelay");
+    const auto body = text.substr(reliablePrefix.size());
+    const bool data = body.size() > 2 && body.compare(0, 2, "D ") == 0;
+    if (station == relay) {
+        // Only forward one hop in the direction selected by the envelope.
+        if (sender == source && data)
+            enqueueChatTo(destination, text);
+        else if (sender == destination && body == "A")
+            enqueueChatTo(source, text);
+    }
+    else if (station == destination && sender == (relay < 0 ? source : relay) && data) {
+        if (!reliableDelivered) {
+            reliableDelivered = true;
+            emit(registerSignal("chatReceived"), body.c_str() + 2);
+        }
+        // Repeat the acknowledgement if the previous one was lost.
+        enqueueChatTo(sender, reliablePrefix + "A");
+    }
+    else if (station == source && sender == (relay < 0 ? destination : relay) &&
+            body == "A" && reliableAttempts && sendTimer->isScheduled()) {
+        cancelEvent(sendTimer);
+        emit(registerSignal("reliableResult"), 1L);
+    }
+}
+
+void JanusApplication::enqueueChatTo(int destination, const std::string& text)
+{
+    auto packet = makeJanusChat(text, par("chatStationId").intValue(), destination,
         par("mobilityFlag").boolValue(), chatBaselineDuration);
     packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
     if (!consumer.canPushPacket(packet.get()))
@@ -212,6 +296,11 @@ void JanusApplication::receiveChat(const Packet& packet)
         if (padding || bytes[i] > 127)
             return;
         text.push_back(char(bytes[i]));
+    }
+    if (reliableChat) {
+        if (destination != 255)
+            receiveReliableChat((data >> 11) & 255, text);
+        return;
     }
     emit(registerSignal("chatReceived"), text.c_str());
     if (!environmentalRequester || !awaitingResponse)

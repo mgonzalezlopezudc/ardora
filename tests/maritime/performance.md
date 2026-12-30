@@ -89,6 +89,8 @@ Build, receiver validation and native timings compare independently on the same 
 
 Inspect `verification-release` and either `verification-debug` (focused) or both `verification-debug-1` and `verification-debug-2` (full) for fixture logs, `durations.jsonl` and compiler records. The first debug runner validates receivers and supplies setup, build and validation times. Full debug wall time for native fixtures is the longer batch duration. Native CPU time and compiler counts sum both debug runners. The report compares timings only when CPU models and framework cache states match across runs.
 
+In full verification, the second debug runner runs the underwater experiments while the first checks maritime services and satellite scenarios. In focused verification, the single debug runner handles both workloads. The performance job compares the same files from `ocean-debug` and `ocean-release` in either case.
+
 The family tables show median and nearest-rank 90th percentile fixture times. A warm native sample has at least 95% compiler hits. After six matching warm commits, the report compares median native wall time for the last three commits with the preceding three. A rise of 10% prompts review. It also flags two consecutive matching samples at least 20% above the preceding median when three or more older samples exist.
 
 The setup table measures the interval from starting the two framework checkouts and Ubuntu installation to completing the concurrent restores and installation. A partial package hit means the runner fetched missing archives. A fallback means it also had to refresh package lists. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.

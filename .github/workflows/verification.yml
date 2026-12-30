@@ -338,8 +338,8 @@ jobs:
           ccache --zero-stats
           CCACHE_STATSLOG="$RUNNER_TEMP/build-compiler.log" \
             python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
+      # Both debug runners need uv, for services on the first and ocean studies on the second.
       - uses: astral-sh/setup-uv@v7
-        if: matrix.shard != 2
         with:
           enable-cache: false
       - name: Exercise standalone maritime services
@@ -375,8 +375,9 @@ jobs:
           make check-placement MODE="$MODE" OUTPUT="$RUNNER_TEMP/feedback"
           make check-overlap MODE="$MODE" OUTPUT="$RUNNER_TEMP/overlap"
           make check-passes MODE="$MODE" OUTPUT="$RUNNER_TEMP/passes"
+      # Only full debug has shards. Release and focused debug each run the campaign once.
       - name: Check underwater experiments and deterministic streams
-        if: matrix.shard != 2
+        if: matrix.shard != 1
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -384,7 +385,7 @@ jobs:
           uv run --python 3.14 --with numpy==2.5.5 --with scipy==1.18.1 python \
             tests/maritime/maritime.py ocean observatoryiii observatoryiv observatoryv observatoryvi observatoryvii observatoryviii --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/ocean"
       - uses: actions/upload-artifact@v7
-        if: always() && matrix.shard != 2
+        if: always() && matrix.shard != 1
         with:
           name: ocean-${{ matrix.mode }}
           path: |

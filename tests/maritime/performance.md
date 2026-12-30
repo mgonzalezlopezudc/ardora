@@ -120,6 +120,8 @@ Ubuntu package lists and downloads include OpenSSL and expire weekly by key. Sim
 
 The checkout gives INET's `.msg` files fresh timestamps, while cached `*_m.h` headers retain their original build times. When Make sees a newer message source, it can regenerate the header or reject a reusable probe that includes it. Once the cache key confirms the pinned INET revision and build environment, CI refreshes the restored headers' modification times before building ARDORA. Later changes to sources or headers still invalidate dependent probes.
 
+An older compiler snapshot can miss on the first run after this change. INET generates its headers with `-PINET_API`, but the ARDORA Makefile used `-PARDORA_API` when it regenerated them during service checks. For example, a probe compiled with `-DINET_IMPORT` sees a default visibility attribute on `ConfigureRadioCommand` in INET's header. The regenerated declaration lacked that attribute, so ccache correctly rejected the earlier object. Once a successful job saves objects built with INET's own headers, a later job can reuse them even after the timestamp refresh.
+
 Full verification uses `-Og -D_GLIBCXX_ASSERTIONS=1` for debug OMNeT++ and binds calls to functions defined inside INET at link time with `-Wl,-Bsymbolic-functions` in both modes. This preserves debug checks but can affect stepping and function interposition. Focused and local builds keep their original flags. A cold debug INET build without a compiler archive precompiles its header before starting parallel compilation.
 
 Successful pushes and full runs on main save separate ARDORA compiler snapshots for each selection. When a job restores a compact snapshot, ccache also checks a small incremental archive tied to that snapshot and selection. Even an exact GitHub archive match can lack an object that ccache needs. For example, a change to one probe adds its new object to the incremental archive. The next run can recover that object while using the original snapshot for the rest. The secondary store is a directory on the runner. Its hits appear as `remote_storage_hit` in `ccache.txt` and count toward the compiler hit total. Inspect `build-compiler.log` and `native-compiler.log` for individual results.
@@ -211,4 +213,18 @@ Each pair used one pass of `opp_test run` with prebuilt probes and the same libr
 
 In 22 more AIS fixtures, the [scripted radio](../protocol/ais/fixture/ScriptedAisRadio.ned) transmits through the production AIS transmitter. It retains the carrier-sense ramp where configured. Removing the two listening radios and their sinks changes event numbers and medium workload counters. The stations being tested retain their receivers. In both builds, the 163 scenarios preserved transmission counts and all 496,191 retained vector samples by time and value.
 
-[Uncoordinated sharing](../protocol/vdes/M20922VdesUncoordinatedSharing.test) checks 128 trials through the [service observations](../protocol/vdes/check-uncoordinated-sharing.py) printed by the probe. Disabling parameter and statistic recording reduced local debug CPU time from 48.07 s to 37.62 s and release from 15.13 s to 12.67 s. Each pair used one pass with the same compiled probe on a shared host. All 6,792 V55 lines and each trial's final event count matched. Remove the two recording overrides to inspect the full result files.
+### Uncoordinated satellite sharing
+
+The [sharing fixture](../protocol/vdes/M20922VdesUncoordinatedSharing.test) runs 432 trials in one simulator process. Each of six link profiles uses eight access seeds, and each seed repeats the same terrestrial transmissions under nine satellite policies. The [checker](../protocol/vdes/check-uncoordinated-sharing.py) compares the probe's V55 observations across those policies. It first verifies that the transmission schedule stayed fixed so that changes in delivery can be attributed to the satellite policy.
+
+The simulator loads the network definitions once, but builds and initializes a fresh network for every trial. This distinction matters when interpreting `--profile`. Its `startup_s` ends at the first event loop, and `simulation_s` adds up the time inside all 432 loops. The gap between their sum and the fixture's elapsed time includes setting up the next 431 networks and finishing each trial.
+
+| Share of simulator CPU time in two local replays per build | Debug | Release |
+|---|---:|---:|
+| Processing events | 53–54% | 39–40% |
+| Building networks | 30–31% | 40–41% |
+| Preparing, initializing and finishing runs, including process startup and exit | 16–17% | 20% |
+
+These replays used the same prebuilt probe within each mode. They measured simulator CPU time at the Cmdenv progress messages on Linux with OMNeT++ 6.5.0 and INET 4.8.0. All 23,364 V55 lines and all 432 final event counts matched across builds. In separate passes through the native runner, the checker took less than 0.1 s in each build.
+
+An earlier version had 128 trials. On that matrix, disabling parameter and statistic recording reduced local debug CPU time from 48.07 s to 37.62 s and release from 15.13 s to 12.67 s. Each pair used one pass with the same compiled probe on a shared host. All 6,792 V55 lines and each trial's final event count matched. Remove the two recording overrides to inspect the full result files.

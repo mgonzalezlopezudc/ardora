@@ -1,0 +1,318 @@
+%description:
+A4-4.21.1. Hold the RAC search and draw fixed. Independently expose
+the first opportunity to an AIS reservation, ASM reception or VDE data
+burst. Compare each input with the corresponding unused function.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+namespace {
+enum Scenario { CLEAR, AIS, AIS_DETACHED, ASM1, ASM_DETACHED, LOWER, UPPER_UNUSED, UPPER_DUPLEX };
+constexpr int blockedSlot = 384;
+constexpr int bookingSlot = 250;
+constexpr uint32_t sender = 244001001;
+constexpr uint32_t controller = 244000001;
+}
+
+class InputDraw : public cMersenneTwister
+{
+  public:
+    bool selecting = false;
+    unsigned count = 0;
+    int draws = 0;
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (!selecting)
+            return cMersenneTwister::intRand(n);
+        count = n;
+        ++draws;
+        ++numDrawn;
+        return 0;
+    }
+};
+Register_Class(InputDraw);
+
+class CandidateInputProbe : public cSimpleModule, public cListener
+{
+    VdesSlotClock clock;
+    VdeTerSocketProbe *source = nullptr;
+    VdeTerSocketProbe *destination = nullptr;
+    InputDraw *draw = nullptr;
+    cModule *vessel = nullptr;
+    int scenario = 0;
+    int departures = 0;
+    int arrivals = 0;
+    int competingBursts = 0;
+    const IRadio *receiver = nullptr;
+    const IRadio *stimulus = nullptr;
+    int expectedSlot = 0;
+    uint64_t request = 0;
+    int expectedCount = 0;
+
+    void startInterference()
+    {
+        const bool asmBurst = scenario == ASM1 || scenario == ASM_DETACHED;
+        Packet *packet;
+        if (asmBurst) {
+            auto message = makeShared<asm_::AsmBroadcastMessage>();
+            message->setSourceId(244001099);
+            packet = new Packet("Competing ASM", asm_::encodeAsmFrame(message));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&asm_::asmProtocol);
+        }
+        else {
+            auto message = makeShared<VdeTerMacControl>();
+            message->setSourceId(244001099);
+            message->setRacInterval(20);
+            message->setShortDataLimit(8);
+            packet = new Packet("Other controller", encodeVdeTerFrame(17, message));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+        }
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(asmBurst ? 161950000 : scenario == LOWER ? 157237500 : 161837500));
+        band->setBandwidth(Hz(asmBurst ? 16000 : 100000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, asmBurst ? "asmOut" : "scriptedOut");
+    }
+
+    void checkCandidates()
+    {
+        auto terrestrial = check_and_cast<VdeTerMac *>(vessel->getSubmodule("terMac"));
+        auto aisMac = check_and_cast<ais::AisMac *>(vessel->getSubmodule("aisMac"));
+        auto asmMac = check_and_cast<asm_::AsmMac *>(vessel->getSubmodule("asmMac"));
+        auto coordinator = check_and_cast<VdesTransmissionCoordinator *>(vessel->getSubmodule("coordinator"));
+        const auto start = clock.atSlot(blockedSlot);
+        const auto end = clock.atSlot(blockedSlot + 1);
+        const auto board = terrestrial->getActiveBoard();
+        require(board && board->value.racInterval == 20 && board->value.duplex == (scenario == UPPER_DUPLEX),
+            "Wrong active channel plan");
+        using AisState = ais::AisMac::EquipmentSlotState;
+        using AsmState = asm_::AsmMac::EquipmentSlotState;
+        require(aisMac->getEquipmentSlotState(0, start, end) ==
+            (scenario == AIS || scenario == AIS_DETACHED ? AisState::UNAVAILABLE : AisState::FREE),
+            "Unexpected AIS reservation status");
+        require(asmMac->getEquipmentSlotState(0, start, end) ==
+            (scenario == ASM1 || scenario == ASM_DETACHED ? AsmState::AVAILABLE : AsmState::FREE),
+            "Unexpected ASM reception status");
+        require(terrestrial->observesDataOccupancy(start, end) == (scenario == LOWER || scenario == UPPER_DUPLEX),
+            "Unexpected VDE occupancy");
+        const int firstTier = scenario == ASM1 ? 2 :
+            scenario == AIS || scenario == LOWER || scenario == UPPER_DUPLEX ? 0 : 1;
+        // The 20-hexslot interval [384,504) includes eleven simplex RAC
+        // opportunities. Duplex also uses the last six lane-zero positions.
+        for (int slot = blockedSlot; slot < blockedSlot + 120; slot += 6) {
+            const int offset = slot % 90;
+            if (offset < 18 || (offset > 48 && scenario != UPPER_DUPLEX))
+                continue;
+            const int expected = slot == blockedSlot ? firstTier : 1;
+            const int observed = coordinator->getTerCandidateTier(clock.atSlot(slot), clock.atSlot(slot + 1));
+            if (observed != expected)
+                throw cRuntimeError("Slot %d tier %d instead of %d in case %d", slot, observed, expected, scenario);
+            if (expected == 1) {
+                if (!expectedCount)
+                    expectedSlot = slot;
+                ++expectedCount;
+            }
+        }
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("variant");
+        auto network = getParentModule();
+        vessel = network->getSubmodule("ship");
+        source = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        destination = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        draw = check_and_cast<InputDraw *>(vessel->getSubmodule("terMac")->getRNG(0));
+        draw->selecting = true;
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (scenario >= ASM1) {
+            const bool asmBurst = scenario == ASM1 || scenario == ASM_DETACHED;
+            auto radio = asmBurst ? vessel->getSubmodule("asmRadio")->getSubmodule("receiver", 0) :
+                vessel->getSubmodule("terMac")->gate("radioIn", scenario == LOWER ? 0 : 1)->getPathStartGate()->getOwnerModule();
+            receiver = check_and_cast<const IRadio *>(radio);
+            stimulus = check_and_cast<const IRadio *>(network->getSubmodule(asmBurst ? "asmRadio" : "scriptedRadio"));
+            network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalArrivalStartedSignal, this);
+        }
+        if (scenario == AIS || scenario == AIS_DETACHED)
+            scheduleAt(clock.atSlot(bookingSlot), new cMessage("Reserve first slot", 0));
+        if (scenario >= ASM1)
+            scheduleAt(clock.atSlot(blockedSlot) - SimTime(1, SIMTIME_MS), new cMessage("Begin reception", 1));
+        scheduleAt(clock.atSlot(blockedSlot), new cMessage("Submit short data", 2));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const int action = event->getKind();
+        delete event;
+        if (action == 0) {
+            auto booking = makeShared<ais::AisDataLinkManagement>();
+            booking->setMmsi(2440001);
+            booking->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = blockedSlot - bookingSlot;
+            reservation.slotCount = 1;
+            reservation.timeoutMinutes = 1;
+            booking->setReservations(0, reservation);
+            auto aisMac = getParentModule()->getSubmodule("shore")->getSubmodule("aisMac");
+            sendDirect(new Packet("RAC fixture AIS booking", booking), aisMac->gate("scriptedIn"));
+        }
+        else if (action == 1)
+            startInterference();
+        else {
+            checkCandidates();
+            request = source->submit(controller, 6, false);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == IRadioMedium::signalArrivalStartedSignal) {
+            const auto reception = check_and_cast<const IReception *>(value);
+            if (reception->getReceiverRadio() == receiver && reception->getTransmission()->getTransmitterRadio() == stimulus) {
+                require(reception->getStartTime() < clock.atSlot(blockedSlot) &&
+                    reception->getEndTime() > clock.atSlot(blockedSlot) &&
+                    reception->getEndTime() <= clock.atSlot(blockedSlot + 1), "Stimulus did not span the first RAC boundary");
+                ++arrivals;
+            }
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        if (stimulus && tx->getTransmitterRadio() == stimulus) {
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const bool upper = scenario == UPPER_UNUSED || scenario == UPPER_DUPLEX;
+            require(tx->getStartTime() == clock.atSlot(blockedSlot) - SimTime(1, SIMTIME_MS) &&
+                tx->getEndTime() > clock.atSlot(blockedSlot) &&
+                band->getCenterFrequency() == Hz(upper ? 161837500 : scenario == LOWER ? 157237500 : 161950000),
+                "Missing or misplaced competing burst");
+            // In simplex the upper data receiver sleeps. The same on-air
+            // burst reaches an active radio when the board enables duplex.
+            require(receiver->getRadioMode() == (scenario == UPPER_UNUSED ? IRadio::RADIO_MODE_SLEEP : IRadio::RADIO_MODE_RECEIVER),
+                "Unexpected receiver mode at burst start");
+            ++competingBursts;
+            return;
+        }
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (!data)
+            return;
+        require(data->getSourceId() == sender && data->getDestinationId() == controller &&
+            data->getMessageType() == 93 && tx->getStartTime() == clock.atSlot(expectedSlot) &&
+            tx->getEndTime() <= clock.atSlot(expectedSlot + 1), "Unexpected RAC transmission");
+        ++departures;
+    }
+
+    void finish() override
+    {
+        require(competingBursts == (scenario >= ASM1) && arrivals == (scenario >= ASM1 && scenario != UPPER_UNUSED), "Unexpected number of competing radio arrivals");
+        if (draw->draws != 1 || draw->count != unsigned(expectedCount))
+            throw cRuntimeError("Case %d had %d draws with %u candidates, expected one draw with %d",
+                scenario, draw->draws, draw->count, expectedCount);
+        require(departures == 1 && source->outcomes.size() == 1 && source->outcomes.at(request).first == VDE_SUCCESS,
+            "Missing or duplicate short-data transmission");
+        destination->verifyShortData({{sender, controller, 6}});
+        EV << "Candidate inputs verified at slot " << expectedSlot << "\n";
+    }
+};
+Define_Module(CandidateInputProbe);
+
+} // namespace inet::vdes::test
+
+%file: CandidateInputs.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple CandidateInputProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::CandidateInputProbe);
+    gates:
+        output scriptedOut;
+        output asmOut;
+}
+
+network CandidateInputsFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedRadio: ScriptedVdeTerRadio;
+        asmRadio: ScriptedAsmRadio;
+        probe: CandidateInputProbe;
+    connections allowunconnected:
+        probe.scriptedOut --> scriptedRadio.upperLayerIn;
+        probe.asmOut --> asmRadio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = CandidateInputsFixture
+ned-path = .;../../fixture
+sim-time-limit = 22s
+cmdenv-event-banners = false
+seed-set = ${case}
+num-rngs = 2
+rng-class = "inet::vdes::test::InputDraw"
+*.ship.terMac.rng-0 = 1
+*.probe.variant = ${case=0..7}
+*.shore.terMac.bulletinRacInterval = 20
+*.shore.terMac.duplex = ${case} == 7
+*.ship.coordinator.aisMacModule = ${case} == 2 ? "" : "^.aisMac"
+*.ship.coordinator.asmMacModule = ${case} == 4 ? "" : "^.asmMac"
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+Candidate inputs verified at slot 384
+
+%contains: stdout
+Candidate inputs verified at slot 390
+
+%contains: stdout
+Run statistics: total 8, successful 8

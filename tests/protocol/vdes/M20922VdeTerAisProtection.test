@@ -1,0 +1,249 @@
+%description:
+A4-4.19.1 and A4-4.21.1. Observe the same AIS position report with
+and without competing VDE traffic. Learn its reservation before or
+after RAC selection. Move the reservation alone to expose the collision.
+
+%extraargs: -r 0..4
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+class ProtectionDraw : public cMersenneTwister
+{
+  public:
+    bool selecting = false;
+    std::vector<unsigned> counts;
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (!selecting)
+            return cMersenneTwister::intRand(n);
+        counts.push_back(n);
+        ++numDrawn;
+        return 0;
+    }
+};
+Register_Class(ProtectionDraw);
+
+class ProtectionProbe : public cSimpleModule, public cListener
+{
+    enum { BASELINE, EARLY, LATE, SHIFTED, SHIFTED_BASELINE };
+    static constexpr int positionSlot = 378;
+    static constexpr uint32_t peerId = 244001099;
+    static constexpr uint32_t controller = 244000001;
+    VdesSlotClock clock;
+    VdeTerSocketProbe *source = nullptr;
+    VdeTerSocketProbe *destination = nullptr;
+    ProtectionDraw *draw = nullptr;
+    int scenario = 0;
+    int bookingSlot = 0;
+    int target = 0;
+    int bookings = 0;
+    int positions = 0;
+    int deliveries = 0;
+    std::vector<int> searches;
+    std::vector<int> departures;
+    uint64_t request = 0;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("variant");
+        bookingSlot = scenario == EARLY ? 300 : 350;
+        target = scenario >= SHIFTED ? 384 : positionSlot;
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship");
+        source = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        destination = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        auto mac = vessel->getSubmodule("terMac");
+        draw = check_and_cast<ProtectionDraw *>(mac->getRNG(0));
+        draw->selecting = true;
+        mac->subscribe("racCandidateSearchStarted", this);
+        vessel->getSubmodule("reporting")->subscribe("reportReceived", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(clock.atSlot(bookingSlot), new cMessage("Reserve AIS slot", 0));
+        if (scenario != BASELINE && scenario != SHIFTED_BASELINE)
+            scheduleAt(clock.atSlot(330), new cMessage("Submit short data", 1));
+        scheduleAt(clock.atSlot(positionSlot), new cMessage("Report position", 2));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const int action = event->getKind();
+        delete event;
+        if (action == 0) {
+            auto booking = makeShared<ais::AisDataLinkManagement>();
+            booking->setMmsi(2440001);
+            booking->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = target - bookingSlot;
+            reservation.slotCount = 1;
+            reservation.timeoutMinutes = 1;
+            booking->setReservations(0, reservation);
+            auto mac = getParentModule()->getSubmodule("shore")->getSubmodule("aisMac");
+            sendDirect(new Packet("AIS booking", booking), mac->gate("scriptedIn"));
+        }
+        else if (action == 1) {
+            require(bookings == (scenario == EARLY), "Wrong reservation state at submission");
+            request = source->submit(controller, 6, false);
+        }
+        else {
+            auto message = makeShared<ais::AisClassAPositionReport>();
+            message->setMessageId(1);
+            message->setMmsi(peerId);
+            message->setLatitude(31200000);
+            message->setLongitude(2700000);
+            auto mac = getParentModule()->getSubmodule("peer")->getSubmodule("aisMac");
+            sendDirect(new Packet("Peer position", message), mac->gate("scriptedIn"));
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        const int slot = absolute - 946684800LL / 60 * 2250;
+        require(clock.atSlot(slot) == simTime(), "Search slot differs from UTC time");
+        searches.push_back(slot);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto frame = packet->peekAtFront<ais::AisMessage>();
+            if (frame->getMmsi() == 2440001 && frame->getMessageId() == 20) {
+                const auto message = staticPtrCast<const ais::AisDataLinkManagement>(frame);
+                require(message->getReservationsArraySize() == 1 && message->getReservations(0).slotCount == 1 &&
+                    clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()) == bookingSlot &&
+                    message->getReservations(0).offset == target - bookingSlot &&
+                    simTime() < clock.atSlot(positionSlot), "Wrong reservation received");
+                ++bookings;
+            }
+            if (frame->getMmsi() == peerId) {
+                const auto report = staticPtrCast<const ais::AisClassAPositionReport>(frame);
+                require(report->getMessageId() == 1 && report->getLatitude() == 31200000 &&
+                    report->getLongitude() == 2700000 && simTime() < clock.atSlot(positionSlot + 1),
+                    "Unexpected AIS position or delivery time");
+                ++deliveries;
+            }
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto station = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+        if (station == getParentModule()->getSubmodule("peer")) {
+            const auto report = ais::decodeAisFrame(*tx->getPacket());
+            require(report && report->getMessageId() == 1 && report->getMmsi() == peerId &&
+                tx->getStartTime() == clock.atSlot(positionSlot), "Peer position moved");
+            ++positions;
+        }
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (data) {
+            const auto slot = clock.slotAt(tx->getStartTime());
+            require(data->getSourceId() == 244001001 && data->getDestinationId() == controller &&
+                tx->getStartTime() == clock.atSlot(slot) && tx->getEndTime() <= clock.atSlot(slot + 1),
+                "Unexpected VDE transmission");
+            departures.push_back(slot);
+        }
+    }
+
+    void finish() override
+    {
+        // With 30 hexslots the two search intervals each span two complete
+        // frames. A late reservation cancels the draw until the next search.
+        const std::vector<int> searchSlots[] = {{}, {330}, {330, 510}, {330}, {}};
+        const std::vector<unsigned> counts[] = {{}, {11}, {12, 12}, {12}, {}};
+        const std::vector<int> dataSlots[] = {{}, {384}, {558}, {378}, {}};
+        if (bookings != 1 || positions != 1 || deliveries != (scenario != SHIFTED))
+            throw cRuntimeError("Case %d saw %d bookings, %d positions and %d deliveries", scenario, bookings, positions, deliveries);
+        require(searches == searchSlots[scenario] && draw->counts == counts[scenario] &&
+            departures == dataSlots[scenario], "Unexpected search, selection or departure");
+        if (scenario != BASELINE && scenario != SHIFTED_BASELINE) {
+            require(source->outcomes.size() == 1 && source->outcomes.at(request).first == VDE_SUCCESS,
+                "Missing short-data success");
+            destination->verifyShortData({{244001001, controller, 6}});
+        }
+        EV << "AIS protection checked\n";
+    }
+};
+Define_Module(ProtectionProbe);
+
+} // namespace inet::vdes::test
+
+%file: Protection.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ProtectionProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::ProtectionProbe);
+}
+
+network ProtectionFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        peer: VdesVessel {
+            mmsi = 244001099;
+            aisProfile = "scripted";
+            utcEpochSeconds = 946684800;
+        }
+        probe: ProtectionProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ProtectionFixture
+ned-path = .;../../fixture
+sim-time-limit = 22s
+cmdenv-event-banners = false
+seed-set = ${case}
+num-rngs = 2
+rng-class = "inet::vdes::test::ProtectionDraw"
+*.ship.terMac.rng-0 = 1
+*.probe.variant = ${case=0..4}
+*.shore.terMac.bulletinRacInterval = 30
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.peer.mobility.initialX = 100m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+AIS protection checked
+
+%contains: stdout
+Run statistics: total 5, successful 5

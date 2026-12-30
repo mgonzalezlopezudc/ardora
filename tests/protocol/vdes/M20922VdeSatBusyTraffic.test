@@ -1,0 +1,301 @@
+%description:
+Exercise ITU-R M.2092-2 (02/2026), A5-3.10.2, Table 72 field 6.
+Use the same bulletin and slots in an all-open run and a run with a busy
+interval. At the busy boundary, stage short uplinks, a resource request and
+feedback for a received Type 14 downlink before the Type 10 update arrives.
+Repeat the stimuli while busy and compare them with two open rounds on each
+side. Observe ship RF from startup through the end of the last round.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include <cmath>
+
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class SatBusyTrafficProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t destination = 7;
+    // Figure 52 pair A. Use the first ASC slot at minute slot 90 for
+    // Type 14, leaving the following ASC opportunities for Type 10.
+    static constexpr std::array<int, 6> roundSeconds{120, 180, 300, 360, 480, 540};
+    static constexpr std::array<int, 4> racTypes{20, 23, 33, 36};
+    static constexpr std::array<uint8_t, 4> shipBytes{0x0e, 0x8b, 0x28, 0xe9};
+
+    bool busyRun = false;
+    bool busy = false;
+    IRadioMedium *medium = nullptr;
+    const IRadio *shipTransmitter = nullptr;
+    cModule *shipReceiver = nullptr;
+    std::map<cMessage *, std::function<void()>> actions;
+    std::array<std::array<int, racTypes.size()>, roundSeconds.size()> racBursts{};
+    std::vector<simtime_t> receivedControls;
+
+    VdeSatSocketProbe *app(const char *node) const
+    {
+        return check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule(node)->getSubmodule("satApp"));
+    }
+
+    bool suppressed(size_t round) const { return busyRun && (round == 2 || round == 3); }
+    static uint8_t shortPayload(size_t round, bool acknowledged) { return 0x40 + 2 * round + acknowledged; }
+    static uint8_t downlinkPayload(size_t round) { return 0x60 + round; }
+
+    void at(simtime_t time, std::function<void()> action)
+    {
+        auto timer = new cMessage("Satellite busy traffic fixture");
+        actions.emplace(timer, std::move(action));
+        scheduleAt(time, timer);
+    }
+
+    void transmitShortDownlink(size_t round)
+    {
+        // Script the addressed downlink so that the vessel faces the same
+        // feedback stimulus even when the real satellite rejects sending it.
+        auto data = makeShared<VdeSatShortDownlink>();
+        data->setMessageType(14);
+        data->setSatelliteId(1);
+        data->setSourceId(1);
+        data->setShipId(shipId);
+        data->setPayloadArraySize(1);
+        data->setPayload(0, downlinkPayload(round));
+        data->setChunkLength(B(13));
+        auto packet = new Packet("Addressed short downlink", encodeVdeSatFrame(32, data));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&vdeSatProtocol);
+        packet->addTag<VdesModeReq>()->setLinkId(32);
+        const auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161912500));
+        band->setBandwidth(Hz(50000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "downlink");
+    }
+
+    void submit(size_t round)
+    {
+        const auto ship = app("vessel");
+        requireBulletin(ship->delivered.size() == round + 1 &&
+            ship->delivered.back() == std::make_tuple(1u, shipId, std::vector<uint8_t>{downlinkPayload(round)}),
+            "The vessel did not receive the addressed feedback stimulus before the application submissions");
+        requireBulletin(busy == (busyRun && round == 3),
+            "The first group did not precede the busy update or the repeated group did not occur while busy");
+        ship->submit(destination, 1, false, shortPayload(round, false));
+        ship->submitSegment(destination, 170, round);
+        ship->submit(destination, 1, true, shortPayload(round, true));
+    }
+
+    void initialize() override
+    {
+        busyRun = par("busyRun");
+        auto network = getParentModule();
+        medium = check_and_cast<IRadioMedium *>(network->getSubmodule("radioMedium"));
+        auto port = network->getSubmodule("vessel")->getSubmodule("satRadio");
+        shipTransmitter = check_and_cast<const IRadio *>(port->getSubmodule("transmitter"));
+        shipReceiver = port->getSubmodule("receiver");
+        shipReceiver->subscribe("packetSentToUpper", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        for (size_t round = 0; round < roundSeconds.size(); ++round) {
+            const auto minute = SimTime(roundSeconds[round]);
+            at(minute + SimTime(2398, SIMTIME_MS), [this, round] { transmitShortDownlink(round); });
+            at(minute + SimTime(2900, SIMTIME_MS), [this, round] { submit(round); });
+        }
+    }
+
+    ~SatBusyTrafficProbe() override
+    {
+        for (const auto& action : actions)
+            cancelAndDelete(action.first);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        auto action = actions.at(message);
+        actions.erase(message);
+        delete message;
+        action();
+    }
+
+    void observeControl(const Packet& packet)
+    {
+        if (packet.hasBitError() || packet.peekDataAsBytes()->getBytes().at(0) != 10)
+            return;
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        const auto index = receivedControls.size();
+        const std::array<int, 3> due{62, 303, 460};
+        requireBulletin(index < due.size() && simTime() > SimTime(due.at(index)) &&
+            simTime() < SimTime(due.at(index) + 2) && bytes.size() == 39 &&
+            bytes[3] == 1 && bytes[4] == 1 && bytes[5] == 0 && bytes[6] == (busyRun && index == 1 ? 255 : 0) &&
+            bytes[7] == 0 && bytes[8] == 64 && bytes[9] == 0 && bytes[11] == 0 && bytes[12] == 1,
+            "The vessel did not receive the expected Table 72 control for bulletin 1");
+        receivedControls.push_back(simTime());
+        busy = bytes[6] == 255;
+    }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
+    {
+        if (source == shipReceiver) {
+            observeControl(*check_and_cast<const Packet *>(value));
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        if (medium->getRadio(tx->getTransmitterRadioId()) != shipTransmitter)
+            return;
+        const auto start = tx->getStartTime();
+        const auto bytes = tx->getPacket()->peekDataAsBytes()->getBytes();
+        if (busy)
+            throw cRuntimeError("Ship transmitted Type %u at %s while Table 72 advertised 255",
+                unsigned(bytes.at(0)), start.str().c_str());
+
+        const auto type = std::find(racTypes.begin(), racTypes.end(), bytes.at(0));
+        if (type == racTypes.end())
+            return;
+        const auto round = std::find_if(roundSeconds.begin(), roundSeconds.end(), [start](int minute) {
+            return start >= SimTime(minute) && start < SimTime(minute + 60);
+        });
+        requireBulletin(round != roundSeconds.end() && bytes.size() == 12,
+            "Unexpected RAC burst outside an offered round or a Link ID 20 block");
+        const auto index = round - roundSeconds.begin();
+        const auto slot = (start - SimTime(*round)).dbl() * 37.5;
+        const auto nearest = std::lround(slot);
+        const auto inRac = [](int offset) {
+            return offset >= 0 && offset + 5 <= 179 && offset % 5 == 0;
+        };
+        requireBulletin(std::abs(slot - nearest) < 1e-8 &&
+            (inRac(nearest - 630) || inRac(nearest - 1350) || inRac(nearest - 2070)),
+            "A control-round burst did not use a Figure 52 RAC slot");
+        const auto idOffset = *type == 36 ? 2 : 1;
+        requireBulletin(std::equal(shipBytes.begin(), shipBytes.end(), bytes.begin() + idOffset),
+            "Unexpected ship identity in RAC burst");
+        if (*type == 23 || *type == 33)
+            requireBulletin(bytes[8] == destination && bytes[9] == shortPayload(index, *type == 33),
+                "Short uplink bytes did not match the offered round");
+        if (*type == 36)
+            requireBulletin(bytes[1] == 1 && bytes[6] == 0, "Type 36 did not acknowledge the addressed downlink");
+        ++racBursts[index][type - racTypes.begin()];
+    }
+
+    void finish() override
+    {
+        requireBulletin(receivedControls.size() == 3 && !busy, "Incomplete MAC control sequence");
+        const auto& results = app("vessel")->results;
+        const auto& shortDeliveries = app("satellite")->delivered;
+        const auto& segmentDeliveries = app("satellite")->segments;
+        size_t shortIndex = 0;
+        size_t segmentIndex = 0;
+        requireBulletin(results.size() == 3 * roundSeconds.size(), "Missing or extra application outcomes");
+        for (size_t round = 0; round < roundSeconds.size(); ++round) {
+            const int expected = suppressed(round) ? 0 : 1;
+            requireBulletin(std::all_of(racBursts[round].begin(), racBursts[round].end(),
+                [expected](int bursts) { return bursts == expected; }), "Wrong per-round count of Types 20, 23, 33 or 36");
+            for (size_t request = 1; request <= 3; ++request) {
+                const auto id = 3 * round + request;
+                const auto result = std::find_if(results.begin(), results.end(),
+                    [id](const auto& item) { return std::get<0>(item) == id; });
+                requireBulletin(result != results.end() &&
+                    std::get<1>(*result) == (suppressed(round) ? VDE_NO_ACCESS : VDE_SUCCESS) &&
+                    std::get<2>(*result) >= (suppressed(round) ? receivedControls[1] : SimTime(roundSeconds[round])),
+                    "A request did not complete as expected for its access interval");
+            }
+            if (!expected)
+                continue;
+            for (const bool acknowledged : {false, true}) {
+                requireBulletin(shortIndex < shortDeliveries.size() && shortDeliveries[shortIndex] ==
+                    std::make_tuple(shipId, destination, std::vector<uint8_t>{shortPayload(round, acknowledged)}),
+                    "Short uplink did not reach the satellite with its round's payload");
+                ++shortIndex;
+            }
+            std::vector<uint8_t> payload(170);
+            for (size_t byte = 0; byte < payload.size(); ++byte)
+                payload[byte] = (byte + round) % 251;
+            requireBulletin(segmentIndex < segmentDeliveries.size() &&
+                std::get<0>(segmentDeliveries[segmentIndex]) == shipId &&
+                std::get<2>(segmentDeliveries[segmentIndex]) == payload,
+                "The resource request did not lead to delivery of its round's segment");
+            ++segmentIndex;
+        }
+        requireBulletin(shortIndex == shortDeliveries.size() && segmentIndex == segmentDeliveries.size(),
+            "Unexpected satellite delivery during busy traffic");
+        EV_INFO << "Satellite busy traffic passed, middle priority=" << (busyRun ? 255 : 0)
+                << ", Types 20/23/33/36 per open round=1/1/1/1, middle rounds="
+                << (busyRun ? "silent" : "open") << "\n";
+    }
+};
+
+Define_Module(SatBusyTrafficProbe);
+
+} // namespace inet::vdes::test
+
+%file: SatBusyTraffic.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdeSatRadioPort;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple SatBusyTrafficProbe
+{
+    parameters:
+        bool busyRun;
+        @class(::inet::vdes::test::SatBusyTrafficProbe);
+    gates:
+        output downlink;
+}
+
+network SatBusyTrafficFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        downlink: VdeSatRadioPort {
+            satellite = true;
+            listen = false;
+            radioMediumModule = "^.^.radioMedium";
+            mobilityModule = "^.^.^.satellite.mobility";
+        }
+        probe: SatBusyTrafficProbe;
+    connections allowunconnected:
+        probe.downlink --> downlink.transmitIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SatBusyTrafficFixture
+ned-path = .;../../fixture
+sim-time-limit = 600s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.busyRun = ${priority=0,255} == 255
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.bulletins = xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>")
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='64' fragmentRetries='3'/><control version='1' due='303' accessClass='${priority}' selectionInterval='0' racLimit='64' fragmentRetries='3'/><control version='1' due='460' accessClass='0' selectionInterval='0' racLimit='64' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 2, successful 2
+%contains: stdout
+Satellite busy traffic passed, middle priority=0, Types 20/23/33/36 per open round=1/1/1/1, middle rounds=open
+%contains: stdout
+Satellite busy traffic passed, middle priority=255, Types 20/23/33/36 per open round=1/1/1/1, middle rounds=silent

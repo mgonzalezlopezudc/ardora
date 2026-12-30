@@ -1,0 +1,375 @@
+%description:
+Force every draw from a terrestrial RAC pool that first reaches eight under
+rule 5, and repeat with a longer selection interval that reaches eight under
+rule 4. In paired runs, decoded AIS reservations leave only seven candidates
+and require rescheduling. Apply late own AIS transmissions after selection
+of a candidate from each of the five rules.
+
+%extraargs: -r 0..30
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t controller = 244000001;
+constexpr uint32_t sender = 244001001;
+constexpr uint32_t base = 2440001;
+constexpr int searchSlot = 383;
+constexpr int firstRac = 384;
+constexpr int retrySearchSlot = 485;
+constexpr int retryRac = 486;
+constexpr int blockedSlot = 480;
+constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+
+// Lane zero, hexslots 3 to 8, in each 90-slot controlled simplex frame.
+// The 17-hexslot interval starts at 383 and ends before 485. The
+// 19-hexslot interval adds 486 and 492, both free. Rule 4 then brings the
+// pool to eight, so rule 5 must be skipped despite its earlier RF slots.
+constexpr std::array<int, 8> throughRuleFive{390, 468, 480, 384, 402, 474, 396, 408};
+constexpr std::array<int, 8> throughRuleFour{390, 468, 480, 486, 492, 384, 402, 474};
+constexpr std::array<int, 3> lateRanks{0, 4, 6};
+constexpr std::array<int, 6> aisTargets{396, 396, 402, 408, 408, 474};
+constexpr std::array<int, 6> aisChannels{0, 1, 0, 0, 1, 1};
+constexpr int firstAisSlot = 300;
+
+bool stopsAtRuleFour(int run) { return run >= 8 && run < 16; }
+bool isSparse(int run) { return run == 16 || run == 17; }
+bool isLate(int run) { return (run >= 18 && run <= 20) || run >= 29; }
+bool hasOneAsmChannel(int run) { return run >= 21 && run <= 29; }
+int rankForRun(int run)
+{
+    if (run >= 29)
+        return 3;
+    if (isLate(run))
+        return lateRanks.at(run - 18);
+    return run >= 21 ? run - 21 : run % 8;
+}
+
+} // namespace
+
+class FallbackDraw : public cMersenneTwister
+{
+    int run = -1;
+
+  public:
+    std::vector<simtime_t> times;
+
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        if (id == 1)
+            run = seed;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (run < 0)
+            return cMersenneTwister::intRand(n);
+        VdesSlotClock clock;
+        const bool retry = isSparse(run) || (isLate(run) && !times.empty());
+        const auto expected = clock.atSlot(retry ? retrySearchSlot : searchSlot);
+        if (n != 8 || simTime() != expected || (!times.empty() && times.back() == simTime()))
+            throw cRuntimeError("Unexpected RAC draw of %u candidates at %s in run %d",
+                n, simTime().str().c_str(), run);
+        times.push_back(simTime());
+        ++numDrawn;
+        return retry ? 0 : rankForRun(run);
+    }
+};
+
+Register_Class(FallbackDraw);
+
+class RacFallbackProbe : public cSimpleModule, public cListener
+{
+    enum Action { AIS, BASE_REPORT, FATDMA, ASM, SUBMIT, LATE_AIS };
+
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSocketProbe *shore = nullptr;
+    FallbackDraw *draw = nullptr;
+    int run = -1;
+    int expectedSlot = -1;
+    uint64_t request = 0;
+    simtime_t departureEnd;
+    std::set<int64_t> decodedAis;
+    std::vector<int64_t> searches;
+    int asmBursts = 0;
+    int lateBursts = 0;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void schedule(int kind, simtime_t when)
+    {
+        scheduleAt(when, new cMessage("RAC fallback stimulus", kind));
+    }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        run = par("variant");
+        expectedSlot = isSparse(run) || isLate(run) ? retryRac :
+            (stopsAtRuleFour(run) ? throughRuleFour : throughRuleFive).at(rankForRun(run));
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship");
+        ship = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        auto mac = vessel->getSubmodule("terMac");
+        draw = check_and_cast<FallbackDraw *>(mac->getRNG(0));
+        mac->subscribe("racCandidateSearchStarted", this);
+        vessel->getSubmodule("reporting")->subscribe("reportReceived", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        for (size_t i = 0; i < aisTargets.size(); ++i)
+            schedule(AIS, clock.atSlot(firstAisSlot + 2 * i));
+        if (isSparse(run))
+            schedule(BASE_REPORT, clock.atSlot(320));
+        if (run == 16)
+            schedule(FATDMA, clock.atSlot(322));
+        schedule(ASM, clock.atSlot(searchSlot) - SimTime(1, SIMTIME_MS));
+        schedule(SUBMIT, clock.atSlot(searchSlot));
+        if (isLate(run))
+            schedule(LATE_AIS, clock.atSlot(throughRuleFive.at(rankForRun(run))));
+    }
+
+    void sendAis(cModule *node, const Ptr<const ais::AisMessage>& message, int channel)
+    {
+        auto packet = new Packet("RAC fallback AIS stimulus", message);
+        packet->setKind(channel);
+        sendDirect(packet, node->getSubmodule("aisMac")->gate("scriptedIn"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const auto kind = event->getKind();
+        delete event;
+        auto network = getParentModule();
+        const auto slot = clock.slotAt(simTime());
+        if (kind == AIS || kind == LATE_AIS) {
+            const bool late = kind == LATE_AIS;
+            const size_t index = late ? 0 : (slot - firstAisSlot) / 2;
+            const int channel = aisChannels.at(index);
+            auto report = makeShared<ais::AisClassAPositionReport>();
+            report->setMessageId(3);
+            report->setMmsi(late ? sender : sender + 100 + channel);
+            report->setLatitude(31200000);
+            report->setLongitude(2700000);
+            if (!late)
+                report->setCommunicationState((aisTargets.at(index) - slot) << 4);
+            sendAis(late ? network->getSubmodule("ship") : network->getSubmodule("scriptedAis", channel),
+                report, channel);
+        }
+        else if (kind == BASE_REPORT) {
+            auto report = makeShared<ais::AisBaseStationReport>();
+            report->setMmsi(base);
+            report->setLatitude(31200000);
+            report->setLongitude(2700000);
+            if (run == 17)
+                report->setCommunicationState(blockedSlot - slot);
+            sendAis(network->getSubmodule("scriptedAis", 0), report, 0);
+        }
+        else if (kind == FATDMA) {
+            auto report = makeShared<ais::AisDataLinkManagement>();
+            report->setMmsi(base);
+            report->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = blockedSlot - slot;
+            reservation.slotCount = 1;
+            reservation.timeoutMinutes = 1;
+            report->setReservations(0, reservation);
+            sendAis(network->getSubmodule("scriptedAis", 0), report, 0);
+        }
+        else if (kind == ASM) {
+            const int channels = hasOneAsmChannel(run) ? 1 : 2;
+            for (int channel = 0; channel < channels; ++channel) {
+                // A two-slot Link ID 2 burst lets the search observe an
+                // allocation at the following slot, before the late AIS RF.
+                auto message = makeShared<asm_::AsmMitdmaMessage>();
+                message->setSourceId(sender + 200 + channel);
+                message->setBlockCounter(1);
+                message->setApplicationBitsArraySize(16);
+                auto packet = new Packet("RAC fallback ASM occupancy", asm_::encodeAsmMitdmaFrame(2, message));
+                packet->addTag<PacketProtocolTag>()->setProtocol(&asm_::asmProtocol);
+                auto band = packet->addTag<SignalBandReq>();
+                band->setCenterFrequency(Hz(161950000 + channel * 50000));
+                band->setBandwidth(Hz(16000));
+                packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+                send(packet, "asmOut", channel);
+            }
+        }
+        else {
+            std::set<int64_t> expectedAis{300, 302, 304, 306, 308, 310};
+            if (isSparse(run))
+                expectedAis.insert(320);
+            if (run == 16)
+                expectedAis.insert(322);
+            require(decodedAis == expectedAis && asmBursts == (hasOneAsmChannel(run) ? 1 : 2),
+                "Missing AIS reservation reception or ASM occupancy RF before the RAC request");
+            request = ship->submit(controller, 6, false);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        const auto slot = absolute - epochSlots;
+        require(simTime() == clock.atSlot(slot), "RAC search started off its slot boundary");
+        searches.push_back(slot);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = packet->peekAtFront<ais::AisMessage>();
+            if (report->getMmsi() == base || report->getMmsi() == sender + 100 || report->getMmsi() == sender + 101)
+                decodedAis.insert(clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()));
+            return;
+        }
+
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto start = tx->getStartTime();
+        if (std::string(packet->getName()) == "RAC fallback ASM occupancy") {
+            require(start < clock.atSlot(searchSlot) && tx->getEndTime() > clock.atSlot(firstRac) &&
+                tx->getEndTime() < clock.atSlot(firstRac + 1), "ASM burst did not overlap exactly the intended candidate");
+            ++asmBursts;
+        }
+        else if (std::string(packet->getName()) == "AIS VHF burst") {
+            const auto aisFrame = ais::decodeAisFrame(*packet);
+            if (aisFrame && aisFrame->getMmsi() == sender) {
+                require(isLate(run) && start == clock.atSlot(throughRuleFive.at(rankForRun(run))),
+                    "Own AIS did not occupy the selected RAC slot");
+                ++lateBursts;
+            }
+        }
+        else if (const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*packet))) {
+            require(departureEnd == SIMTIME_ZERO && data->getMessageType() == 93 &&
+                data->getSourceId() == sender && data->getDestinationId() == controller,
+                "Unexpected or repeated short-data burst");
+            if (start != clock.atSlot(expectedSlot))
+                throw cRuntimeError("Short data used slot %lld, expected RAC slot %d",
+                    (long long)clock.slotAt(start), expectedSlot);
+            require(tx->getEndTime() <= clock.atSlot(expectedSlot + 1), "Short data overran its RAC slot");
+            departureEnd = tx->getEndTime();
+        }
+    }
+
+    void finish() override
+    {
+        auto expectedSearches = std::vector<int64_t>{searchSlot};
+        if (isSparse(run) || isLate(run))
+            expectedSearches.push_back(retrySearchSlot);
+        require(searches == expectedSearches && draw->times.size() == (isLate(run) ? 2 : 1) &&
+            lateBursts == (isLate(run) ? 1 : 0), "Unexpected search, draw or own AIS burst count");
+        require(departureEnd != SIMTIME_ZERO && ship->outcomes.size() == 1 &&
+            ship->outcomes.at(request) == std::make_pair(VDE_SUCCESS, departureEnd),
+            "Short data did not complete successfully once at RF end");
+        shore->verifyShortData({{sender, controller, 6}});
+        EV << "VDE-TER RAC fallback verified at slot " << expectedSlot << "\n";
+    }
+};
+
+Define_Module(RacFallbackProbe);
+
+} // namespace inet::vdes::test
+
+%file: RacFallback.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple RacFallbackProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::RacFallbackProbe);
+    gates:
+        output asmOut[2];
+}
+
+network RacFallbackFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedAis[2]: VdesVessel {
+            mmsi = 244001101 + index;
+            aisProfile = "scripted";
+            utcEpochSeconds = 946684800;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedAsm[2]: VdesRadio {
+            initialRadioMode = "transmitter";
+            antenna.mobilityModule = "^.^.scriptedMobility";
+            receiver.analogModel.defaultCenterFrequency = 161.95MHz + 50kHz * index;
+            receiver.analogModel.defaultBandwidth = 16kHz;
+            receiver.energyDetection = -109dBm;
+            receiver.analogModel.defaultSensitivity = -109dBm;
+        }
+        probe: RacFallbackProbe;
+    connections allowunconnected:
+        for i=0..1 {
+            probe.asmOut[i] --> scriptedAsm[i].upperLayerIn;
+        }
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = RacFallbackFixture
+ned-path = .;../../fixture
+sim-time-limit = 16s
+cmdenv-event-banners = false
+seed-set = ${case}
+num-rngs = 2
+rng-class = "inet::vdes::test::FallbackDraw"
+*.ship.terMac.rng-0 = 1
+*.probe.variant = ${case=0..30}
+*.shore.terMac.bulletinRacInterval = ${case} >= 8 && ${case} < 16 ? 19 : 17
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedAis[*].mobility.initialX = 100m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER RAC fallback verified at slot
+
+%contains: stdout
+Run statistics: total 31, successful 31

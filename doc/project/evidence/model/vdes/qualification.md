@@ -53,6 +53,85 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## Candidate selection and busy control
+
+Five fixtures passed in release and debug. The [coverage table](coverage.md)
+lists their run selections. The comparisons below follow a reservation
+or a control message from reception to the actual transmission decision.
+
+### Which receivers influence a transmission?
+
+In `M20922AsmEquipmentCandidates`, a ship would normally send an ASM1
+broadcast in slot 2500. A decoded AIS timeout-zero reservation or an
+ASM2 reservation excludes that slot. Terrestrial VDE activity instead
+lowers its priority, and enough free alternatives exist to skip it.
+In all three cases the ship sends in 2501. The paired controls disconnect
+the AIS input from the coordinator, disable ASM2 or stop the terrestrial
+MAC while leaving its receiver in place. Each restores slot 2500.
+The fixture compares the input bits, transmission and reception times,
+band and received power within each pair (V3A-013 and V3A-014,
+A3-4.5.3, p. 43).
+
+`M20922VdeTerCandidateInputs` asks the same question for the terrestrial
+random access channel (RAC). The test always selects the first eligible
+slot. An AIS booking, an ASM burst or a lower-band VDE burst shifts the
+departure from 384 to 390. Detaching the AIS or ASM input restores 384,
+even though the corresponding MAC still observes the activity. The
+upper-band VDE case illustrates why the active channel plan matters.
+The same upper-band burst leaves slot 384 usable while the receiver sleeps
+in simplex operation. In duplex operation the receiver hears the burst
+and the ship waits until 390 (V4A-103 and V4A-104, A4-4.21.1, pp. 97–98).
+
+### What happens when the first choice changes?
+
+`M20922VdeTerRacFallback` forces every selection index in pools that
+reach eight candidates under rule 4 or rule 5. The longer interval adds
+two free slots, so selection stops at rule 4 even though some rule-5
+slots occur earlier. When only seven remain after rule 5, the ship makes
+no draw in the first interval. It transmits at slot 486 after a new
+search. A late AIS transmission from the same ship also displaces a
+chosen candidate under each of the five rules (V4A-080 and V4A-108,
+A4-4.19.1 and A4-4.21.1, pp. 95–98).
+
+A separate test, `M20922VdeTerAisProtection`, measures the consequence
+for the receiving ship. A nearby peer sends the same AIS position report
+in slot 378 in every run. The local VDE application, when enabled,
+submits its request at slot 330. Success means the reporting module receives
+the peer’s identity and coordinates before slot 379.
+
+| AIS reservation | Local VDE departure | Position received |
+|---|---|---|
+| Slot 378, learned at 350 | No request | Yes |
+| Slot 378, learned at 300 | 384 | Yes |
+| Slot 378, learned at 350 | 558 after a second search at 510 | Yes |
+| Slot 384, learned at 350 | 378 | No |
+| Slot 384, learned at 350 | No request | Yes |
+
+The last two runs isolate a missed report when the reservation points
+to the wrong slot and the ship transmits during reception. With correct
+notice, even a booking learned after selection protects the report.
+V4A-076 is verified for this single encounter. The runs establish no
+general loss threshold for collision avoidance. V4A-106 remains partial
+because the tests still need to isolate reception commitments for
+addressed messages, VDE data and bulletins (A3-4.3.6, pp. 40–41).
+
+### Does the satellite busy control stop pending traffic?
+
+`M20922VdeSatBusyTraffic` compares six rounds of pair-A traffic with
+the same rounds under a busy indication in the middle two. The first
+affected round already has work pending when the ship receives priority
+255. The next round submits new requests while the indication is active.
+In the open control each round produces a resource request, two short
+uplinks and a short-downlink acknowledgment (Types 20, 23, 33 and 36).
+The ship receives the scripted downlink in both busy rounds but emits
+no satellite burst between receipt of 255 and receipt of the reopening
+control. All six affected application requests return `VDE_NO_ACCESS`.
+Both subsequent rounds complete normally.
+
+This verifies V5W-044 for the exercised random access traffic (A5-3.10.2,
+Table 72 field 6, p. 138 and Figure 52, p. 129). Type 29 feedback on an
+already assigned channel remains outside the comparison.
+
 ## ASM access and load
 
 Four new fixtures and the extended [access probability sweep](../../../../../tests/protocol/vdes/M20922AsmAccessProbability.test)

@@ -1,0 +1,384 @@
+%description:
+Use one ship and the same autonomous ASM1 request to compare three effects on
+its first candidate. An AIS timeout-zero target and an ASM2 MITDMA reservation
+exclude that slot. Terrestrial VDE occupancy moves it to rule 2 while the pool
+of rule-1 slots already meets the minimum. Repeat each input with the
+corresponding function outside candidate selection. Exclude AIS from the
+coordinator, disable ASM2 at the MAC, or stop the VDE MAC. Compare the RF
+observations pairwise.
+
+%extraargs: -r 0..6
+
+%postrun-command: python3 check_inputs.py test.out
+
+%includes:
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <sstream>
+
+#include "AsmCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "ardora/linklayer/vdes/asm/AsmSocket.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+#include "inet/common/lifecycle/LifecycleController.h"
+#include "inet/common/lifecycle/ModuleOperations.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+%module: EquipmentCandidatesProbe
+using namespace inet;
+using namespace inet::physicallayer;
+using namespace inet::units::values;
+using namespace inet::vdes;
+using namespace inet::vdes::asm_;
+using namespace inet::vdes::ter;
+
+class EquipmentCandidatesProbe : public cSimpleModule, public cListener, public LifecycleController, public AsmSocket::Callback
+{
+    static constexpr int candidate = 2500;
+    static constexpr int bookingSlot = 2480;
+    static constexpr int application = 0x7365;
+    static constexpr uint32_t baseId = 2440001;
+    static constexpr uint32_t externalId = 244001002;
+    static constexpr uint32_t shipId = 244001001;
+    enum Input { NONE, AIS, ASM, TER };
+
+    VdesSlotClock clock;
+    AsmSocket socket;
+    cMessage *step = nullptr;
+    Input input = NONE;
+    bool active = false;
+    bool submitted = false;
+    uint64_t requestId = 0;
+    int phase = 0;
+    int arrivals = 0;
+    int reports = 0;
+    int departures = 0;
+    int completions = 0;
+    int expectedSlot = candidate;
+    cModule *macToStop = nullptr;
+    ais::AisMac *aisMac = nullptr;
+    AsmMac *asmMac = nullptr;
+    VdeTerMac *terMac = nullptr;
+    VdesTransmissionCoordinator *coordinator = nullptr;
+    const IRadio *receiver = nullptr;
+    const IRadio *asmTransmitter = nullptr;
+    const IRadio *stimulusTransmitter = nullptr;
+
+    void initialize() override
+    {
+        const int run = par("variant");
+        input = Input((run + 1) / 2);
+        active = run % 2 != 0;
+        expectedSlot = candidate + active;
+        const auto ship = getParentModule();
+        const auto network = ship->getParentModule();
+        aisMac = check_and_cast<ais::AisMac *>(ship->getSubmodule("aisMac"));
+        asmMac = check_and_cast<AsmMac *>(ship->getSubmodule("asmMac"));
+        terMac = check_and_cast<VdeTerMac *>(ship->getSubmodule("terMac"));
+        coordinator = check_and_cast<VdesTransmissionCoordinator *>(ship->getSubmodule("coordinator"));
+        asmTransmitter = check_and_cast<const IRadio *>(ship->getSubmodule("asmRadio")->getSubmodule("transmitter"));
+        if (input == AIS) {
+            receiver = check_and_cast<const IRadio *>(ship->getSubmodule("radio")->getSubmodule("receiver", 0));
+            stimulusTransmitter = check_and_cast<const IRadio *>(
+                network->getSubmodule("base")->getSubmodule("radio")->getSubmodule("transmitter"));
+            ship->getSubmodule("reporting")->subscribe("reportReceived", this);
+        }
+        else if (input == ASM) {
+            receiver = check_and_cast<const IRadio *>(ship->getSubmodule("asmRadio")->getSubmodule("receiver", 1));
+            stimulusTransmitter = check_and_cast<const IRadio *>(network->getSubmodule("externalAsm"));
+        }
+        else if (input == TER) {
+            receiver = check_and_cast<const IRadio *>(ship->getSubmodule("terRadio")->getSubmodule("receiver", 3));
+            stimulusTransmitter = check_and_cast<const IRadio *>(network->getSubmodule("externalTer"));
+        }
+        auto medium = network->getSubmodule("radioMedium");
+        medium->subscribe(IRadioMedium::signalAddedSignal, this);
+        medium->subscribe(IRadioMedium::signalArrivalStartedSignal, this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.setCallback(this);
+        step = new cMessage("candidate check");
+        scheduleAt(clock.atSlot(bookingSlot - 1), step);
+    }
+
+    void stop(cModule *module)
+    {
+        auto operation = new ModuleStopOperation();
+        std::map<std::string, std::string> parameters;
+        operation->initialize(getParentModule(), parameters);
+        macToStop = module;
+        const bool finished = initiateOperation(operation);
+        ASM_CHECK(finished);
+    }
+
+    void doOneStage(LifecycleOperation *operation, cModule *) override
+    {
+        // Only the selected MAC stops. Its RF receiver and the rest of the ship remain up.
+        LifecycleController::doOneStage(operation, macToStop);
+    }
+
+    void checkCandidates(bool stimulusPresent)
+    {
+        const auto start = clock.atSlot(candidate);
+        const auto end = clock.atSlot(candidate + 1);
+        const bool affected = stimulusPresent && active;
+        using AisState = ais::AisMac::EquipmentSlotState;
+        ASM_CHECK(aisMac->getEquipmentSlotState(0, start, end) ==
+            (stimulusPresent && input == AIS ? AisState::UNAVAILABLE : AisState::FREE));
+        ASM_CHECK(aisMac->getEquipmentSlotState(1, start, end) == AisState::FREE);
+        ASM_CHECK(asmMac->isMitdmaExcluded(candidate) == (affected && input == ASM));
+        ASM_CHECK(!asmMac->isMitdmaExcluded(candidate + 1));
+        ASM_CHECK(terMac->observesDataOccupancy(start, end) == (affected && input == TER));
+        ASM_CHECK(coordinator->getAsmCandidateTier(start, end, true) ==
+            (affected && input == AIS ? 0 : affected && input == TER ? 2 : 1));
+        ASM_CHECK(coordinator->getAsmCandidateTier(end, clock.atSlot(candidate + 2), true) == 1);
+    }
+
+    void transmitBooking()
+    {
+        if (input == AIS) {
+            auto report = makeShared<ais::AisBaseStationReport>();
+            report->setMmsi(baseId);
+            report->setLongitude(2700000);
+            report->setLatitude(31200000);
+            report->setCommunicationState(candidate - bookingSlot);
+            auto base = getParentModule()->getParentModule()->getSubmodule("base")->getSubmodule("aisMac");
+            sendDirect(new Packet("Candidate AIS booking", report), base->gate("scriptedIn"));
+        }
+        else if (input == ASM) {
+            auto message = makeShared<AsmMitdmaMessage>();
+            message->setSessionId(1);
+            message->setSourceId(externalId);
+            message->setBlockCounter(2);
+            message->setApplicationBitsArraySize(24);
+            AsmMitdmaReservation reservation;
+            reservation.increment = candidate - bookingSlot;
+            reservation.slots = 1;
+            message->setReservations(0, reservation);
+            sendBurst("Candidate ASM booking", encodeAsmMitdmaFrame(1, message), &asmProtocol, Hz(162000000), Hz(16000), "externalAsm");
+        }
+        else if (input == TER) {
+            auto control = makeShared<VdeTerMacControl>();
+            control->setSourceId(externalId);
+            control->setRacInterval(60);
+            control->setShortDataLimit(2);
+            sendBurst("Candidate VDE occupancy", encodeVdeTerFrame(17, control), &vdeTerProtocol,
+                getVdeTerDataFrequency(VdeTerLeg::UPPER), Hz(100000), "externalTer");
+        }
+    }
+
+    void sendBurst(const char *name, const Ptr<const Chunk>& frame, const Protocol *protocol,
+        Hz frequency, Hz bandwidth, const char *radioName)
+    {
+        auto packet = new Packet(name, frame);
+        packet->addTag<PacketProtocolTag>()->setProtocol(protocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(frequency);
+        band->setBandwidth(bandwidth);
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        auto radio = getParentModule()->getParentModule()->getSubmodule(radioName);
+        sendDirect(packet, radio->gate("upperLayerIn"));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != step) {
+            socket.processMessage(message);
+            return;
+        }
+        const auto target = clock.atSlot(candidate);
+        if (phase == 0) {
+            if (input == TER && !active)
+                stop(terMac);
+            checkCandidates(false);
+            socket.bind();
+            scheduleAt(input == TER ? target - SimTime(1, SIMTIME_MS) : clock.atSlot(bookingSlot), step);
+        }
+        else if (phase == 1) {
+            transmitBooking();
+            scheduleAt(target - SimTime(500, SIMTIME_US), step);
+        }
+        else {
+            ASM_CHECK(socket.isOpen() && arrivals == (input != NONE));
+            ASM_CHECK(reports == (input == AIS));
+            checkCandidates(true);
+            requestId = socket.broadcast(application, {0x55});
+            submitted = true;
+        }
+        ++phase;
+    }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = packet->peekAtFront<ais::AisBaseStationReport>();
+            ASM_CHECK(report->getMmsi() == baseId && report->getCommunicationState() == candidate - bookingSlot);
+            ++reports;
+        }
+        else if (signal == IRadioMedium::signalArrivalStartedSignal) {
+            const auto rx = check_and_cast<const IReception *>(value);
+            const auto tx = rx->getTransmission();
+            if (receiver == nullptr || rx->getReceiverRadio() != receiver || tx->getTransmitterRadio() != stimulusTransmitter)
+                return;
+            ++arrivals;
+            ASM_CHECK(arrivals == 1);
+            const auto start = rx->getStartTime();
+            const auto end = rx->getEndTime();
+            const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(rx->getAnalogModel());
+            if (input == TER)
+                ASM_CHECK(start < clock.atSlot(candidate) && end > clock.atSlot(candidate) && end <= clock.atSlot(candidate + 1));
+            else
+                ASM_CHECK(clock.slotAt(start) == bookingSlot && end < clock.atSlot(candidate));
+            std::ostringstream signature;
+            signature << std::setprecision(std::numeric_limits<double>::max_digits10)
+                << tx->getStartTime().raw() << ' ' << tx->getEndTime().raw() << ' '
+                << start.raw() << ' ' << end.raw() << ' ' << analog->getCenterFrequency().get() << ' '
+                << analog->getBandwidth().get() << ' ' << analog->getPower().get() << ' ';
+            for (const auto bit : tx->getPacket()->peekDataAsBits()->getBits())
+                signature << bit;
+            std::cout << "Candidate RF input " << int(par("variant")) << ' ' << signature.str() << '\n';
+        }
+        else {
+            const auto tx = check_and_cast<const ITransmission *>(value);
+            if (tx->getTransmitterRadio() != asmTransmitter)
+                return;
+            ++departures;
+            ASM_CHECK(departures == 1 && submitted);
+            const auto usedSlot = clock.slotAt(tx->getStartTime());
+            if (tx->getStartTime() != clock.atSlot(expectedSlot))
+                throw cRuntimeError("ASM departed in slot %lld, expected %d",
+                    (long long)usedSlot, expectedSlot);
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(analog->getCenterFrequency() == Hz(161950000) && analog->getBandwidth() == Hz(16000));
+            ASM_CHECK(tx->getEndTime() > tx->getStartTime() && tx->getEndTime() <= clock.atSlot(expectedSlot + 1));
+            const auto frame = decodeAsmFrame(*tx->getPacket());
+            ASM_CHECK(frame && frame->getMessageId() == 2 && frame->getSourceId() == shipId &&
+                frame->getApplicationId() == application && frame->getPayloadBitsArraySize() >= 8);
+            for (int bit = 0; bit < 8; ++bit)
+                ASM_CHECK(frame->getPayloadBits(bit) == (bit % 2 != 0));
+            std::cout << "Candidate departure " << int(par("variant")) << ' ' << usedSlot << '\n';
+        }
+    }
+
+    void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
+    void socketClosed() override {}
+    void broadcastReceived(const Packet&) override {}
+    void broadcastCompleted(uint64_t id, AsmServiceResult result) override
+    {
+        ASM_CHECK(submitted && id == requestId && result == ASM_SUCCESS);
+        ++completions;
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(phase == 3 && arrivals == (input != NONE) && departures == 1 && completions == 1);
+    }
+
+  public:
+    ~EquipmentCandidatesProbe() override { cancelAndDelete(step); }
+};
+
+Define_Module(EquipmentCandidatesProbe);
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple EquipmentCandidatesProbe like IApp
+{
+    parameters:
+        int variant;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network AsmEquipmentCandidates
+{
+    submodules:
+        radioMedium: VdesRadioMedium;
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            aisProfile = "classA";
+            aisMac.silent = true;
+            enableTer = true;
+            hasAsmApp = true;
+            asmApp.typename = "EquipmentCandidatesProbe";
+            terMac.protectBbsc = false;
+        }
+        base: VdesVessel {
+            mmsi = 2440001;
+            aisProfile = "scripted";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        externalAsm: ScriptedAsmRadio;
+        externalTer: ScriptedVdeTerRadio;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmEquipmentCandidates
+ned-path = ../../fixture
+sim-time-limit = 74s
+cmdenv-event-banners = false
+num-rngs = 2
+seed-set = 0
+# Fix the first access draw below 100/235 percent for every case.
+seed-1-mt = 742
+*.ship.asmMac.rng-0 = 1
+*.ship.asmApp.variant = ${case=0..6}
+*.ship.coordinator.aisMacModule = ${case} == 2 ? "" : "^.aisMac"
+*.ship.asmMac.asm2Enabled = ${case} != 4
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.base.mobility.initialX = 100m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%file: check_inputs.py
+import re
+import sys
+from pathlib import Path
+
+output = Path(sys.argv[1]).read_text()
+arrivals = re.findall(r"^Candidate RF input (\d+) (.+)$", output, re.MULTILINE)
+departures = re.findall(r"^Candidate departure (\d+) (\d+)$", output, re.MULTILINE)
+if [int(run) for run, _ in arrivals] != list(range(1, 7)):
+    raise SystemExit("Expected one RF input on the ship in each paired run")
+for index in (0, 2, 4):
+    if arrivals[index][1] != arrivals[index + 1][1]:
+        raise SystemExit(f"RF input differs between runs {arrivals[index][0]} and {arrivals[index + 1][0]}")
+expected = [(str(run), str(2500 + run % 2)) for run in range(7)]
+if departures != expected:
+    raise SystemExit(f"Incorrect ASM departures {departures}, expected {expected}")
+print("Three matched RF input pairs and seven ASM departures verified")
+
+%contains: stdout
+Run statistics: total 7, successful 7

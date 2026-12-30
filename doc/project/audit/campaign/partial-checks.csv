@@ -47,8 +47,6 @@ V2E-047,"Generate one byte below the capacity of a terrestrial, Link ID 20 satel
 V2E-097,Compare packet remainders with independently sourced H.222.0 and V.42 procedure vectors. Check initialization and finalization conventions separately at the pre-FEC boundary for each protected packet.
 V2E-105,"Determine final-CRC bit order after framing and before modulation using asymmetric, non-palindromic remainder values in terrestrial and satellite waveforms."
 V3A-006,"Use the fixed access, RATDMA and MITDMA results as controls. Extend a paired test to each enabled access profile and check exact fractional UTC boundary, reservation overlap and complete burst fit."
-V3A-013,"Add a common RF fixture in which one earlier candidate is affected separately by a decoded AIS reservation, ASM reservation or VDE observation, with otherwise identical equipment state."
-V3A-014,"Repeat the enabled/disabled paired aperture used for ASM2 with AIS and VDE functions, verify identical RF inputs and compare rejected candidates and the departing ASM burst."
 V3T-020,"Exercise both channels at 21, 22 and 23 retry slots with concurrent ordinary traffic and unaddressed repetitions. Compare which attempts debit each allowance."
 V3T-021,"Keep the addressed controls and exercise a repeat-enabled broadcast through its applicable repeat procedure. Distinguish relays, first RF and retried RF before claiming coverage."
 V3W-027,Attempt Message 0 origin and reception under a satellite ASM Link ID and compare explicit refusal with otherwise identical terrestrial access.
@@ -56,12 +54,7 @@ V4A-021,"While a ship uses one valid board, move across a coverage boundary and 
 V4A-025,"Exercise every modeled signaling type on controlled simplex, duplex and autonomous maps. Place equivalent RF one slot outside assigned RA, ASC or DSCH intervals as negative controls."
 V4A-035,"For each other supported signed message, inject a valid signature and a deliberately invalid sibling, then compare observable service state and response behavior."
 V4A-036,Check any additional modeled signer or verifier with fixed P-256 interoperability vectors and a wrong-curve negative control. Keep the existing bulletin path as a reference.
-V4A-076,Define an AIS service outcome for the selected collision scenario. Compare reselected AIS opportunities and successful deliveries with and without VDE under matched RF occupancy.
-V4A-080,Force conflicting AIS timing against each RAC candidate tier with a candidate-order oracle and compare the selected RF opportunity for each tie and late change.
-V4A-103,Add a live VDE occupancy change to the independently varied AIS and ASM candidate controls. Compare occupancy learned from each co-located receiver and ensuing ship departure.
-V4A-104,Feed identical RF reservations with each local function enabled and disabled separately. Verify whether each observed reservation affects the candidate set and selected departure.
-V4A-106,"Enumerate each RAC availability condition and make a single candidate fail only that condition, then require the next eligible RF opportunity."
-V4A-108,"Provide several fallback candidates at different tiers and times. Force every selection rank as the set reaches eight, and separately exhaust rule five with fewer than eight slots."
+V4A-106,"Isolate addressed-message reception, own VDE reception and terrestrial or satellite bulletin protection under A3-4.3.6. For each applicable RAC opportunity compare exclusion, then recovery when the commitment clears."
 V4A-125,"Inject correctly addressed ACK, reassignment and de-assignment in the neighboring non-DSCH positions, then compare acceptance with the assigned DSCH position."
 V4A-133,"Force all available ranks in a newly free current-frame data lane while separately varying AIS commitments, learned ASM occupancy and alternate RAC tiers."
 V4A-137,"After three retries and terminal failure, introduce a fresh request and stale valid feedback for the old session. Verify only the fresh session proceeds."
@@ -75,4 +68,3 @@ V5R-026,Use an independently specified antenna pattern and pointing trajectory w
 V5S-004,Resolve whether the final Type 29 current-mask loss bit after N retries is a request under A5-3.11 or mandatory status only. Check the ship against that interpretation with an independent satellite peer that continues granting after exhaustion.
 V5S-020,"Exercise two actual forwarding hops, compare unchanged original endpoints and payload with per-hop next-hop identities, and verify only the final address receives it."
 V5S-036,Present competing assignments and feedback from two satellites to one ship with the same wire session value; compare selected satellite and disjoint RF state.
-V5W-044,"Keep successive short data, resource requests and feedback pending while advertising busy value 255. Compare actual suppression with the pre-busy and post-busy control intervals."

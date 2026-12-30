@@ -370,6 +370,7 @@ tests/protocol/vdes/M20922AsmChannelAllowance.test,0,15,exception+stdout
 tests/protocol/vdes/M20922AsmChannelSelection.test,0,0,stdout
 tests/protocol/vdes/M20922AsmDeliveryRatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmDesignatedAccess.test,0,0,postrun+stdout
+tests/protocol/vdes/M20922AsmEquipmentCandidates.test,0,23,exception+postrun+stdout
 tests/protocol/vdes/M20922AsmFatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmFrameEncoding.test,0,15,exception+stdout
 tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0,0,stdout
@@ -402,6 +403,7 @@ tests/protocol/vdes/M20922VdeSatAisConflict.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatAllocation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatAscContention.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatBroadcast.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatBusyTraffic.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatChannelChange.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatChannelPairs.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatDownlinkAckHistory.test,0,0,stdout
@@ -441,6 +443,7 @@ tests/protocol/vdes/M20922VdeSatVisibility.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatVisibilityLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatWithdrawal.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAckLoss.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerAisProtection.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAllocationLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAscCapacity.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousAddressed.test,0,0,stdout
@@ -449,6 +452,7 @@ tests/protocol/vdes/M20922VdeTerAutonomousFreeLanes.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousResourceReuse.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerBulletinUtc.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerCandidateInputs.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerContinuation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShipToShip.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShortDirections.test,0,0,stdout
@@ -471,6 +475,7 @@ tests/protocol/vdes/M20922VdeTerOverlappingTbb.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerPhyReception.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerPriority.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerRacFallback.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerRacRetry.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerRacSelection.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerRacTiers.test,0,1,exception+stdout

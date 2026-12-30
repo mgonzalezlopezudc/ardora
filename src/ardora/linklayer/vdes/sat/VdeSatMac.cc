@@ -403,8 +403,11 @@ void VdeSatMac::scheduleBulletin(int64_t first)
 void VdeSatMac::transmitBulletin()
 {
     if (fragmentIndex == 0) {
+        // The radio starts 2 ms early. Select the board for the nominal
+        // slot so an expiring board cannot occupy its successor's minute.
+        const auto slotTime = clock.atSlot(broadcastSlot);
         for (size_t i = 0; i < advertisements.size(); i++)
-            if (advertisements[i].advertiseAt <= simTime() && advertisements[i].board.expiry > simTime())
+            if (advertisements[i].advertiseAt <= slotTime && advertisements[i].board.expiry > slotTime)
                 advertised = i;
     }
     if (advertised && transmitFrame(advertisements[*advertised].fragments[fragmentIndex], downlinkMode, "VDE-SAT bulletin")) {

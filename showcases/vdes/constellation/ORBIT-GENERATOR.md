@@ -72,10 +72,17 @@ time to the last visible sample. `capacity` multiplies that time by the
 assumed rate in `--rates-bps`. `delay` selects the smallest assumed
 `--delays-s`. The rates and delays are inputs to the policy.
 
-The generator combines adjacent selections into a bulletin with a distinct
-version per satellite. A bulletin becomes eligible for broadcast at its start
-time. Check when the MAC actually sends it and when the ship receives it
-before counting usable airtime.
+The generator combines adjacent minutes assigned to the same satellite into
+one bulletin and numbers each satellite's bulletins separately. The MAC
+compares the nominal slot time with the advertisement and expiry times.
+For example, when one pass ends at 60 s and another begins there, the
+incoming satellite sends the first fragment at 59.998 s. The 2 ms radio
+lead leaves the assignment of the 60 s slot unchanged.
+
+A ship can acquire the new satellite only after receiving all six fragments,
+about 2.4 s into the minute. The slot at time zero would require transmission
+before the simulation starts, so the first opportunity is at 60 s. A pass
+confined to the first minute cannot provide service in this setup.
 
 The default ground-to-shore contacts are the union of selected satellite
 windows, solely as a scenario assumption. This Ethernet link is independent of

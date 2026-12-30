@@ -14,6 +14,37 @@ ROOT = HERE.parents[2]
 
 
 class ConstellationIntegrationTest(unittest.TestCase):
+    def samples(self, vectors, module, name):
+        match = re.search(rf"^vector (\d+) VdesConstellationDtn\.{re.escape(module)} {name}:vector ETV$",
+                          vectors, re.M)
+        self.assertIsNotNone(match, (module, name))
+        return [(float(time), float(value)) for time, value in
+                re.findall(rf"^{match.group(1)}\s+\d+\s+(\S+)\s+(\S+)$", vectors, re.M)]
+
+    def test_adjacent_minute_bulletins(self):
+        if not shutil.which("ardora") or not (ROOT / "src/libARDORA.so").exists():
+            self.skipTest("activate ARDORA and build the release library")
+        schedule = subprocess.check_output(
+            [sys.executable, "generate_leo_pass.py", "--num-sats", "128", "--duration-s", "240"],
+            cwd=HERE, text=True)
+        with tempfile.TemporaryDirectory() as output:
+            config = Path(output) / "scale.ini"
+            config.write_text("[Config Scale]\nextends = ConstellationHandover\n" + schedule)
+            subprocess.run(["ardora", "--release", "-u", "Cmdenv", "-c", "Scale", "-r", "0", "--seed-set=0",
+                            f"--result-dir={output}", "-f", "omnetpp.ini", "-f", str(config)],
+                           cwd=HERE, check=True, stdout=subprocess.DEVNULL)
+            vectors = next(Path(output).glob("*.vec")).read_text()
+
+        # Slot zero would require a transmission before simulation start.
+        # Each later minute has a different satellite and six fragments.
+        for ship in range(2):
+            active = self.samples(vectors, f"ship[{ship}].satMac", "activeSatelliteId")
+            self.assertEqual([identifier for _, identifier in active], [127, 0, 126, 0, 124, 0])
+            for minute, ((acquired, _), (expired, _)) in enumerate(zip(active[::2], active[1::2]), 1):
+                self.assertLess(minute * 60 + 2, acquired)
+                self.assertLess(acquired, minute * 60 + 3)
+                self.assertEqual(expired, (minute + 1) * 60)
+
     def check_two_pass_delivery(self, result_dir, scalar, expected):
         self.assertEqual(scalar("ship[0].satMac", "satelliteHandovers:last"), 2)
         self.assertEqual(scalar("gateway.app[0]", "satSuccess"), 2)
@@ -26,19 +57,12 @@ class ConstellationIntegrationTest(unittest.TestCase):
         # Verify the serving satellite sequence and the contact used by each delivery.
         vectors = next(result_dir.glob("*.vec")).read_text()
 
-        def samples(module, name):
-            match = re.search(rf"^vector (\d+) VdesConstellationDtn\.{re.escape(module)} {name}:vector ETV$",
-                              vectors, re.M)
-            self.assertIsNotNone(match, (module, name))
-            return [(float(time), float(value)) for time, value in
-                    re.findall(rf"^{match.group(1)}\s+\d+\s+(\S+)\s+(\S+)$", vectors, re.M)]
-
-        active = samples("ship[0].satMac", "activeSatelliteId")
+        active = self.samples(vectors, "ship[0].satMac", "activeSatelliteId")
         self.assertEqual([identifier for _, identifier in active if identifier], [1, 2])
         for instant, satellite in ((64, 1), (150, 0), (184, 2)):
             current = next((identifier for time, identifier in reversed(active) if time <= instant), None)
             self.assertEqual(current, satellite, f"Satellite at {instant} s")
-        deliveries = samples("shore.app[1]", "observationDelay")
+        deliveries = self.samples(vectors, "shore.app[1]", "observationDelay")
         self.assertEqual(len(deliveries), expected)
         for (arrival, delay), (generated, start, end) in zip(deliveries, [(64, 110, 160), (184, 230, 240)]):
             self.assertAlmostEqual(arrival - delay, generated)

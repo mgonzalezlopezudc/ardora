@@ -70,10 +70,20 @@ def source_state(root):
     return "tree:" + tree, ["Source archive, local changes not checked"]
 
 
-def run_command(command, cwd, log):
+def run_command(command, cwd, log, *, report_fixture_failures=False):
     print(f"{cwd.relative_to(ROOT) if cwd.is_relative_to(ROOT) else cwd}  {' '.join(command)}", flush=True)
-    with log.open("w") as stream:
-        result = subprocess.run(command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT)
+    if report_fixture_failures:
+        # Show failed worker headers as they arrive. Keep every byte of the
+        # combined output in the category log, including compiler diagnostics.
+        with log.open("wb", buffering=0) as stream, \
+                subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as result:
+            for line in result.stdout:
+                stream.write(line)
+                if re.fullmatch(rb"--- .+\.test \(exit -?[1-9]\d*\)\n", line):
+                    print(f"{line.decode(errors='replace').rstrip()} — see {log}", flush=True)
+    else:
+        with log.open("w") as stream:
+            result = subprocess.run(command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT)
     require(result.returncode == 0, f"exit {result.returncode} — see {log}")
 
 
@@ -479,7 +489,7 @@ class Suite:
                                 "--durations", str(path.with_suffix(".jsonl"))]
                 try:
                     run_command(["env", f"MODE={self.mode}", "tests/run-test", *options, *files],
-                                ROOT, self.output / f"{category}.log")
+                                ROOT, self.output / f"{category}.log", report_fixture_failures=batch)
                     if batch:
                         check_batch(files, path.with_suffix(".jsonl"), path.with_suffix(".log"))
                 except ValueError as error:
@@ -711,7 +721,8 @@ def main():
     parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", "observatoryiv", "observatoryv", "observatoryvi", "observatoryvii", "observatoryviii", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
-    parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")
+    parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
+                        help="start each batch with unmeasured fixtures, then the rest from longest to shortest")
     parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
     parser.add_argument("--mode", choices=["debug", "release"],
                         help="defaults to debug for suites including native tests, otherwise release")

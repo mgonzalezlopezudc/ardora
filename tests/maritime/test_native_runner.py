@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maritime import ROOT, SUITES, Suite, check_batch, source_state
+from maritime import ROOT, SUITES, Suite, check_batch, run_command, source_state
 from mutations import EXTENDED_FAULTS, FAULTS, GATEWAY, RETUNE, run as run_mutation
 
 
@@ -240,12 +240,55 @@ fi
                                    for name, seconds, status in [("gone.test", 9, 0), ("plain.test", 3, 0),
                                                                  ("probe.test", 4, 1)]))
         result = self.invoke("--jobs", "1", "--longest-first", str(history), "--durations", "current.jsonl",
-                             "probe.test", "plain.test", "new.test", "plain.test")
+                             "plain.test", "new.test", "probe.test", "plain.test")
         self.assertEqual(result.returncode, 0, result.stdout)
         rows = [json.loads(line) for line in (self.directory / "current.jsonl").read_text().splitlines()]
-        self.assertEqual([row["fixture"] for row in rows], ["plain.test", "plain.test", "probe.test", "new.test"])
+        self.assertEqual([row["fixture"] for row in rows], ["new.test", "probe.test", "plain.test", "plain.test"])
         self.assertTrue(all(row["elapsed_s"] > 0 and "generate_s" not in row for row in rows))
         self.assertNotEqual(self.invoke("--jobs", "1", "--durations", "current.jsonl", "new.test").returncode, 0)
+
+    def test_longest_first_distinguishes_missing_times_from_zero(self):
+        order = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["longest_first"]
+        files = ["zero.test", "b.test", "new.test", "a.test", "slow.test", "invalid.test"]
+        self.assertEqual(order(files, []), files)
+        history = [json.dumps(dict(fixture=name, elapsed_s=seconds, exit=0)) for name, seconds in
+                   [("a.test", 1), ("b.test", 1), ("slow.test", 8), ("zero.test", 0), ("invalid.test", -1)]]
+        self.assertEqual(order(files, history),
+                         ["new.test", "invalid.test", "slow.test", "b.test", "a.test", "zero.test"])
+
+    def test_new_failure_is_reported_before_known_work_and_batch_continues(self):
+        history = self.directory / "previous.jsonl"
+        history.write_text('{"fixture":"plain.test","exit":0,"elapsed_s":12}\n')
+        result = self.invoke("--jobs", "1", "--longest-first", str(history), "--keep-going",
+                             "plain.test", "fail.test")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertLess(result.stdout.index("diagnostic for fail.test"), result.stdout.index("--- plain.test (exit 0)"))
+
+    def test_batch_announces_failure_before_exit_and_preserves_log(self):
+        log = self.directory / "unit.log"
+        self.tool("batch", r"""
+echo '--- first.test (exit 0)'
+echo '--- broken.test (exit 1)'
+printf 'diagnostic\377\n' >&2
+for attempt in {1..100}; do
+    if [[ -f announced ]]; then break; fi
+    sleep 0.05
+done
+[[ -f announced ]] || exit 2
+echo '--- last.test (exit 0)'
+exit 1
+""")
+
+        def announce(message, *, flush):
+            if message.startswith("---"):
+                self.assertEqual(message, f"--- broken.test (exit 1) — see {log}")
+                self.assertTrue(flush)
+                (self.directory / "announced").touch()
+
+        with patch("builtins.print", side_effect=announce), self.assertRaisesRegex(ValueError, "exit 1"):
+            run_command(["./batch"], self.directory, log, report_fixture_failures=True)
+        self.assertEqual(log.read_bytes(), b"--- first.test (exit 0)\n--- broken.test (exit 1)\n"
+                                           b"diagnostic\xff\n--- last.test (exit 0)\n")
 
     def test_reuse_launcher_preserves_arguments_and_defers_environment_overrides(self):
         (self.directory / "bin").mkdir()
@@ -351,6 +394,7 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
             recorded = json.loads((self.directory / f"{category}.json").read_text())
             self.assertEqual(paths, recorded["selected"])
             self.assertIn("--keep-going", command)
+            self.assertTrue(call.kwargs["report_fixture_failures"])
             self.assertIn("--limit-ned", command)
             self.assertIn("--reuse-launcher", command)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build each fixture separately so probes with the same class name cannot collide.
+# Run each fixture separately so probes with the same class name cannot collide.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 # Check the frameworks once before dispatching individual fixtures.
@@ -15,6 +15,39 @@ if [[ ${1:-} == --jobs* || ${1:-} == -j* ]]; then
 fi
 # Native fixtures rely on OMNeT++ ASSERT, which release builds omit.
 mode=${MODE:-debug}
+
+probe_makefile() {
+    opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
+        -DINET_IMPORT -lssl -lcrypto "$@"
+}
+
+build_private_probe() {
+    local template=
+    local -a sources special
+    if [[ -n ${ARDORA_PROBE_RULES:-} ]]; then
+        shopt -s globstar nullglob
+        # A single generated source in the case directory needs only
+        # an OBJS override. Let opp_makemake discover other layouts.
+        sources=(**/*.cc)
+        special=(**/*.{msg,sm,cpp,cxx} **/makefrag)
+        if (( ${#sources[@]} == 1 && ! ${#special[@]} )) && [[ ${sources[0]} == */* && ${sources[0]} != */*/* ]]; then
+            template="$ARDORA_PROBE_RULES"
+        fi
+    fi
+    if [[ -n $template && -f $template ]]; then
+        cp "$template" Makefile
+        make MODE="$mode" O=.build "OBJS=.build/${sources[0]%.cc}.o"
+    else
+        probe_makefile
+        if [[ -n $template ]]; then
+            # Publish atomically even if this fixture is on another file system.
+            cp Makefile "$template.$BASHPID"
+            mv "$template.$BASHPID" "$template"
+        fi
+        make MODE="$mode" O=.build
+    fi
+}
+
 if (( !$# )); then echo "Usage: tests/run-test [--jobs N] FILE.test ..." >&2; exit 2; fi
 for file in "$@"; do (
     cd "$(dirname "$file")"
@@ -48,38 +81,43 @@ for file in "$@"; do (
         if [[ -n ${ARDORA_PROBE_STATS:-} ]]; then
             export CCACHE_STATSLOG="$ARDORA_PROBE_STATS/${BASHPID}.log"
         fi
+        build_dir="$PWD/$work"
+        fixture=${PWD#"$root/tests/"}/$file
+        shared=${ARDORA_VDES_PROBE_DIR:-}
+        unset ARDORA_VDES_PROBE_DIR
         (
-            cd "$work"
-            # Share only the generated rules. Each fixture supplies its own object
-            # list and builds and links in a private directory.
-            template=
-            if [[ -n ${ARDORA_PROBE_RULES:-} ]]; then
-                shopt -s globstar nullglob
-                # A single generated source in the case directory needs only
-                # an OBJS override. Let opp_makemake discover other layouts.
-                sources=(**/*.cc)
-                special=(**/*.{msg,sm,cpp,cxx} **/makefrag)
-                if (( ${#sources[@]} == 1 && ! ${#special[@]} )) && [[ ${sources[0]} == */* && ${sources[0]} != */*/* ]]; then
-                    template="$ARDORA_PROBE_RULES"
+            # Only batch workers in this suite may use the reserved sibling.
+            # A serial or nested invocation can inherit environment variables.
+            if [[ -n ${ARDORA_GENERATED_DIR:-} && $PWD == "$root/tests/protocol/vdes" &&
+                  ${shared%/*} == "$PWD" && ${shared##*/} == ".ardora-test.$mode.probe."*TestSupport.h &&
+                  ! -L $shared ]] && cmp -s "$work/${file%.test}/test.cc" "$shared/test.cc"; then
+                cd "$shared"
+                # Hold the lock through the private copy, never during simulation.
+                exec 9<.
+                flock 9
+                library=libprobe.so
+                if [[ $mode == debug ]]; then library=libprobe_dbg.so; fi
+                # The generated Makefile checks the compiler's transitive
+                # dependencies and compile options before we trust this build.
+                if [[ -f .complete && -s .build/test.o.d && -s $library ]] && make -q MODE="$mode" O=.build; then
+                    cp "$library" "$build_dir/"
+                    echo "Reused VDES probe for $file"
+                    exit 0
                 fi
-            fi
-            if [[ -n $template && -f $template ]]; then
-                cp "$template" Makefile
-                make MODE="$mode" O=.build "OBJS=.build/${sources[0]%.cc}.o"
+                # A failed build or missing dependency file cannot authorize reuse.
+                rm -f .complete
+                probe_makefile -f
+                make -B MODE="$mode" O=.build
+                cp "$library" "$build_dir/"
+                touch .complete
             else
-                opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
-                    -DINET_IMPORT -lssl -lcrypto
-                if [[ -n $template ]]; then
-                    # Publish atomically even if this fixture is on another file system.
-                    cp Makefile "$template.$BASHPID"
-                    mv "$template.$BASHPID" "$template"
-                fi
-                make MODE="$mode" O=.build
+                cd "$build_dir"
+                build_private_probe
+            fi
+            if [[ -n ${ARDORA_PROBE_STATS:-} ]]; then
+                printf '# build\t%s\t%s\t%s\n' "$fixture" "$build_start" "$EPOCHREALTIME" >> "$CCACHE_STATSLOG"
             fi
         )
-        if [[ -n ${ARDORA_PROBE_STATS:-} ]]; then
-            printf '# build\t%s\t%s\t%s\n' "${PWD#"$root/tests/"}/$file" "$build_start" "$EPOCHREALTIME" >> "$CCACHE_STATSLOG"
-        fi
         args+=(-l "$PWD/$work/probe")
     fi
     program="$root/bin/ardora"

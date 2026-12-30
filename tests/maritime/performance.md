@@ -30,7 +30,7 @@ make validation JOBS=4
 tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test \
     tests/protocol/ais/M13716AisGmskInterference.test tests/module/AcousticLinkBudget_1.test \
     tests/protocol/janus/JanusScheduledService.test tests/protocol/maritime/MarineVdeTerGateway.test
-python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
+python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --reuse-vdes-probes
 ```
 
 The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order and retains the selection, logs and timings for each category. When a fixture exits with an error, the console names the fixture and its log while the remaining checks continue. Missing, duplicate, skipped or failed results still fail the batch. Without `--batch`, the suite keeps its usual fail-fast behavior.
@@ -49,11 +49,28 @@ tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --reuse-launcher --
 ```
 
 * `--batch-generate` runs `opp_test gen` once for distinct, identifier-safe names. Only repeated and ambiguous names use individual generation in a mixed selection. If batch extraction fails, each fixture runs its own extraction for diagnostics.
-* `--reuse-probe-rules` copies Makefile rules between single-source probes in the same suite. Complex probes still run `opp_makemake`. Every fixture retains its own object files, library, simulator and working directory.
+* `--reuse-probe-rules` copies Makefile rules between single-source probes in the same suite. On its own, this option compiles and links each probe separately.
+* `--reuse-vdes-probes` enables batch extraction and shares eligible VDES builds as described below. Each fixture still loads a private copy of the library in a separate simulator process.
 * `--reuse-launcher` asks the stock INET launcher for the simulator command once per category. Each fixture starts a new process. A custom `TOOL` or a fixture with a `%env` directive keeps the ordinary launcher.
 * `--limit-ned` omits INET examples, showcases, tutorials and test networks. Unit, module, AIS, JANUS, ranging and VDES fixtures can also skip unused scenario, queueing and radio packages. Standalone activities using the generated test network can skip both model trees. Module fixtures with full INET hosts, visualizers or external scenarios keep the broader selection. Omit the option when diagnosing a missing type. Receiver checks use the normal NED path.
 * `--durations` records worker elapsed seconds and exit status in a new JSON lines file. Pass `--longest-first trial.jsonl` on a later run to start unmeasured fixtures first. Only the current command selects fixtures and repetitions.
-* Replace `--durations` with `--profile` for generation, probe build, startup and simulation loop times with Bash 5. The wrapper adds overhead. A missing finish marker can be intentional in an error test. Batch generation precedes worker timing, so omit `--batch-generate` to measure individual extraction.
+* Replace `--durations` with `--profile` for generation, probe build, startup and simulation loop times with Bash 5. The wrapper adds overhead. A missing finish marker can be intentional in an error test. Batch generation precedes worker timing, so omit both `--batch-generate` and `--reuse-vdes-probes` to measure individual extraction.
+
+## Reuse VDES probes within a batch
+
+A probe is the C++ code that checks the simulated behavior. For example, the satellite transition and visibility fixtures use the same probe but configure different scenarios in their INI files. To run both with a single build, use
+
+```bash
+tests/run-test --jobs 2 --reuse-vdes-probes --keep-going --durations vdes.jsonl \
+    tests/protocol/vdes/M20922VdeSatSbbTransition.test \
+    tests/protocol/vdes/M20922VdeSatVisibilityLoss.test
+```
+
+Full CI enables this option separately for each mode and shard. Use it locally on Linux with `flock` and a fixed checkout, build configuration and toolchain for the duration of the batch. Omit it while editing headers or debugging a fixture's generated source.
+
+The runner groups byte-identical `test.cc` files in `tests/protocol/vdes` only when the entire source is one include of a local `*TestSupport.h` header and the other generated files are INI or NED inputs. Additional C++ declarations, local header overrides and ambiguous fixture names keep their private builds. Each group uses a fresh directory that the runner removes after the batch. Before copying a library, the worker checks the previous build succeeded and asks Make to check its compiler dependencies. A missing dependency file forces a rebuild.
+
+Workers wait for the group's first build, then release the lock before running their simulations. A `Reused VDES probe` message identifies a copy. Compiler records count actual builds, while each fixture's elapsed time includes any wait for its probe. Compare complete batches with the same worker count and compiler cache state to measure the effect on turnaround.
 
 ## Reuse compiled objects across local worktrees
 

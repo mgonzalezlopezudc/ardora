@@ -471,7 +471,8 @@ jobs:
           export ARDORA_PROBE_STATS="$RUNNER_TEMP/probes"
           mkdir "$ARDORA_PROBE_STATS"
           if [[ "$FULL_NATIVE" == true ]]; then
-            native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --output "$RUNNER_TEMP/native")
+            native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
+                    --reuse-vdes-probes --output "$RUNNER_TEMP/native")
             if [[ "$MODE" == debug ]]; then native+=(--shard "${{ matrix.shard }}"); fi
             previous="$RUNNER_TEMP/previous-durations.jsonl"
             if [[ -s "$previous" ]]; then native+=(--longest-first "$previous"); fi

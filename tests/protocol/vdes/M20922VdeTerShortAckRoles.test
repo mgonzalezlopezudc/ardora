@@ -1,0 +1,199 @@
+%description:
+M.2092-2 Annex 4 Table 40 and §4.22. Send identical acknowledged short
+data in both directions under the same controlled simplex bulletin.
+Observe the data and its ACK on RAC when sent by the ship and on ASC
+when sent by the shore. Verify the exchange completes without a resource
+request or allocation.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include <cmath>
+
+#include "VdeTerShortTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class ShortAckRolesProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shoreId = 244000001;
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr size_t payloadLength = 13;
+
+    uint32_t senderId = 0;
+    uint32_t receiverId = 0;
+    VdeTerSocketProbe *sender = nullptr;
+    VdeTerSocketProbe *receiver = nullptr;
+    cMessage *action = nullptr;
+    uint64_t requestId = 0;
+    int64_t dataSlot = -1;
+    int64_t ackSlot = -1;
+    simtime_t dataEnd;
+    simtime_t ackEnd;
+
+    void initialize() override
+    {
+        const auto network = getParentModule();
+        const auto shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        const auto ship = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship")->getSubmodule("terApp"));
+        const bool fromShore = par("fromShore").boolValue();
+        sender = fromShore ? shore : ship;
+        receiver = fromShore ? ship : shore;
+        senderId = fromShore ? shoreId : shipId;
+        receiverId = fromShore ? shipId : shoreId;
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Send acknowledged short data");
+        scheduleAt(SimTime(5), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const auto ship = getParentModule()->getSubmodule("ship");
+        const auto mac = check_and_cast<const VdeTerMac *>(ship->getSubmodule("terMac"));
+        const auto board = mac->getActiveBoard();
+        require(board && std::get<0>(board->identity) == shoreId, "Ship did not adopt the shore bulletin");
+        requestId = sender->submit(receiverId, payloadLength, true);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto frames = decodeVdeTerFrames(*tx->getPacket());
+        for (const auto& frame : frames) {
+            const int type = frame->getMessageType();
+            if (type >= 20 && type <= 22)
+                continue;
+            if (frames.size() != 1 || (type != 92 && type != 13))
+                throw cRuntimeError("Unexpected VDE-TER Message %d in the standalone short-data exchange", type);
+
+            const auto node = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+            const auto station = node->par("mmsi").intValue();
+            require(frame->getSourceId() == station, "Frame source disagrees with the transmitting station");
+
+            // The configured UTC epoch begins on a minute boundary. The controlled
+            // simplex plan puts RAC on lane 0 at positions 3–8 and ASC at 9–14.
+            // The fixture restricts shore access to ASC positions 10–12.
+            const auto slot = std::llround(tx->getStartTime().dbl() * 75 / 2);
+            const auto offset = slot % 90;
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            require(tx->getStartTime() == SimTime(slot * 2 / 75.) &&
+                    tx->getEndTime() <= SimTime((slot + 1) * 2 / 75.) &&
+                    band->getBandwidth() == Hz(100000) && band->getCenterFrequency() == Hz(157237500),
+                "Short-data exchange used the wrong slot boundary or radio channel");
+            const bool inRoleGrid = station == shoreId ? offset >= 60 && offset <= 72 : offset >= 18 && offset <= 48;
+            if (offset % 6 != 0 || !inRoleGrid)
+                throw cRuntimeError("Message %d from station %ld used slot %lld outside its signaling grid",
+                    type, static_cast<long>(station), slot);
+
+            if (type == 92) {
+                const auto data = staticPtrCast<const VdeTerShortData>(frame);
+                require(dataSlot < 0 && requestId != 0 && station == senderId &&
+                        data->getDestinationId() == receiverId && data->getRetransmissionNumber() == 0,
+                    "Expected one original acknowledged Message 92 from the selected sender");
+                dataSlot = slot;
+                dataEnd = tx->getEndTime();
+            }
+            else {
+                const auto ack = staticPtrCast<const VdeTerAcknowledgment>(frame);
+                require(ackSlot < 0 && dataSlot >= 0 && tx->getStartTime() >= dataEnd &&
+                        station == receiverId && ack->getDestinationId() == senderId &&
+                        ack->getNackMask(0) == 0 && ack->getNackMask(1) == 0 && ack->getNackMask(2) == 0,
+                    "Expected one matching positive Message 13 after the data transmission");
+                ackSlot = slot;
+                ackEnd = tx->getEndTime();
+            }
+        }
+    }
+
+    void finish() override
+    {
+        require(dataSlot >= 0 && ackSlot > dataSlot, "Missing Message 92 or Message 13");
+        receiver->verifyShortData({{senderId, receiverId, payloadLength}});
+        sender->verifyShortData({});
+        require(sender->segments.empty() && receiver->segments.empty() && receiver->outcomes.empty(),
+            "Unexpected segment delivery or receiver request");
+        const auto outcome = sender->outcomes.find(requestId);
+        require(sender->outcomes.size() == 1 && outcome != sender->outcomes.end() &&
+                outcome->second.first == VDE_SUCCESS && outcome->second.second >= ackEnd,
+            "Sender did not complete successfully after its ACK");
+        EV << "VDE-TER short-data roles passed for " << (senderId == shoreId ? "shore" : "ship")
+           << " with data slot " << dataSlot << " and ACK slot " << ackSlot << "\n";
+    }
+
+  public:
+    using cListener::finish;
+
+    ~ShortAckRolesProbe() override { cancelAndDelete(action); }
+};
+
+Define_Module(ShortAckRolesProbe);
+
+} // namespace inet::vdes::test
+
+%file: ShortAckRolesFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ShortAckRolesProbe
+{
+    parameters:
+        bool fromShore;
+        @class(::inet::vdes::test::ShortAckRolesProbe);
+}
+
+network ShortAckRolesFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: ShortAckRolesProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ShortAckRolesFixture
+ned-path = .;../../fixture
+sim-time-limit = 30s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.fromShore = ${fromShore=false,true}
+*.shore.terMac.firstAscPosition = 10
+*.shore.terMac.lastAscPosition = 12
+*.shore.terMac.bulletinRacInterval = 60
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+VDE-TER short-data roles passed for ship
+
+%contains: stdout
+VDE-TER short-data roles passed for shore
+
+%contains: stdout
+Run statistics: total 2, successful 2

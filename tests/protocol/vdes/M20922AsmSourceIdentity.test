@@ -1,0 +1,275 @@
+%description:
+Check the on-air source identifier for every supported ASM Message ID (0–7).
+Addressed data and both kinds of acknowledgment reverse distinct station IDs.
+An AIS Message 6 repeated by a third station keeps its original source and
+destination inside the encapsulation and identifies the repeater in the ASM header.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
+#include "ardora/linklayer/vdes/asm/AsmDeliveryMessage_m.h"
+#include "ardora/linklayer/vdes/asm/AsmMessage_m.h"
+#include "ardora/linklayer/vdes/asm/AsmMitdmaMessage_m.h"
+#include "inet/common/InitStages.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+
+class AsmSourceIdentityApp : public cSimpleModule, public cListener
+{
+  private:
+    // The asymmetric octet patterns also distinguish byte order and alignment.
+    static constexpr uint32_t sender = 244001001;
+    static constexpr uint32_t receiver = 367123456;
+    static constexpr uint32_t original = 503987654;
+    static constexpr uint32_t shore = 2440001;
+    static constexpr int relay = 8;
+
+    AsmEndpoint endpoint;
+    cMessage *action = nullptr;
+    int scenario = -1;
+    bool sending = false;
+    bool requestSubmitted = false;
+    uint64_t requestId = 0;
+    std::vector<int> transmissions;
+
+    int messageType() const { return scenario == relay ? 0 : scenario; }
+    bool addressed() const { return scenario == 3 || scenario == 4; }
+
+    static uint32_t readWireField(const std::vector<uint8_t>& wire, int firstBit, int width)
+    {
+        uint32_t value = 0;
+        for (int bit = firstBit; bit < firstBit + width; ++bit)
+            value = (value << 1) | ((wire.at(bit / 8) >> (7 - bit % 8)) & 1);
+        return value;
+    }
+
+  protected:
+    using cListener::finish;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        scenario = par("scenario").intValue();
+        sending = getParentModule()->isName("sender");
+        endpoint.socket.setOutputGate(gate("socketOut"));
+        endpoint.socket.setCallback(&endpoint);
+        endpoint.socket.bind();
+        if (sending) {
+            getParentModule()->getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+            if (scenario != 7) {
+                action = new cMessage("submit test traffic");
+                scheduleAt(SimTime(61), action);
+            }
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != action) {
+            endpoint.socket.processMessage(message);
+            return;
+        }
+        requestSubmitted = true;
+        constexpr uint16_t application = 0x45ab;
+        const std::vector<uint8_t> payload{0x96, 0x3c};
+        switch (scenario) {
+            case 0:
+            case 2:
+                requestId = endpoint.socket.broadcast(application, payload, 0, SIMTIME_ZERO, scenario);
+                break;
+            case 1:
+                requestId = endpoint.socket.scheduledBroadcast(application, payload);
+                break;
+            case 3:
+            case 4:
+                requestId = endpoint.socket.sendAddressed(receiver, application, payload, scenario == 3);
+                break;
+            case 6: {
+                AsmGeographicArea area;
+                area.west = 2640;
+                area.east = 2760;
+                area.south = 31140;
+                area.north = 31260;
+                requestId = endpoint.socket.sendGeographic(area, application, payload);
+                break;
+            }
+            case relay: {
+                auto data = makeShared<ais::AisBinaryAddressed>();
+                data->setMmsi(original);
+                data->setDestination(receiver);
+                data->setDac(application >> 6);
+                data->setFi(application & 63);
+                auto origin = getParentModule()->getParentModule()->getSubmodule("original");
+                sendDirect(new Packet("Original AIS Message 6", data), origin->getSubmodule("aisMac")->gate("scriptedIn"));
+                break;
+            }
+            default:
+                throw cRuntimeError("Unexpected ASM source identity scenario %d", scenario);
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(object);
+        const auto radio = dynamic_cast<const cModule *>(check_and_cast<IRadioMedium *>(source)->getRadio(tx->getTransmitterRadioId()));
+        ASM_CHECK(radio);
+        const auto port = radio->getParentModule();
+        if (!port->isName("asmRadio"))
+            return;
+
+        const auto packet = tx->getPacket();
+        ASM_CHECK(packet && packet->getDataLength() >= B(11));
+        const auto wire = packet->peekDataAsBytes()->getBytes();
+        const int type = wire[1] >> 4;
+        const bool reply = addressed() && transmissions.size() == 1;
+        ASM_CHECK(type == (reply ? 5 : messageType()));
+        ASM_CHECK(port->getParentModule() == (reply ? getParentModule()->getParentModule()->getSubmodule("receiver") : getParentModule()));
+
+        // ITU-R M.2092-2 Annex 3 Tables 26–33. The test packet includes
+        // the Link ID octet followed by the four-bit message ID, one
+        // retransmit bit, two repeat bits and six session bits.
+        const auto expectedSource = reply ? receiver : scenario == 7 ? shore : sender;
+        ASM_CHECK(readWireField(wire, 21, 32) == expectedSource);
+        if (addressed())
+            ASM_CHECK(readWireField(wire, 53, 32) == (reply ? sender : receiver));
+        if (scenario == relay) {
+            // Table 26 starts the AIS data at bit 56 of the ASM block.
+            // M.1371-6 Message 6 places MMSI and destination at bits 8 and 40.
+            ASM_CHECK(readWireField(wire, 13, 2) == 1);
+            ASM_CHECK(readWireField(wire, 64, 6) == 6);
+            ASM_CHECK(readWireField(wire, 72, 30) == original);
+            ASM_CHECK(readWireField(wire, 104, 30) == receiver);
+        }
+        transmissions.push_back(type);
+    }
+
+    void finish() override
+    {
+        if (sending) {
+            ASM_CHECK(endpoint.deliveries.empty());
+            ASM_CHECK(requestSubmitted == (scenario != 7));
+            const std::vector<int> expected = addressed() ? std::vector<int>{messageType(), 5} : std::vector<int>{messageType()};
+            ASM_CHECK(transmissions == expected);
+            if (scenario != relay && scenario != 7) {
+                ASM_CHECK(endpoint.outcomes.size() == 1);
+                ASM_CHECK(endpoint.outcomes.front().first == requestId && endpoint.outcomes.front().second == ASM_SUCCESS);
+            }
+            EV << "ASM source identity verified for scenario " << scenario << "\n";
+            return;
+        }
+        if (scenario == 7) {
+            ASM_CHECK(endpoint.deliveries.empty());
+            return;
+        }
+        ASM_CHECK(endpoint.deliveries.size() == 1);
+        const auto& data = endpoint.deliveries.front();
+        switch (scenario) {
+            case 0:
+                ASM_CHECK(check_and_cast<const ais::AisBinaryBroadcast *>(data.get())->getMmsi() == sender);
+                break;
+            case 1:
+                ASM_CHECK(check_and_cast<const AsmScheduledBroadcastData *>(data.get())->getSourceId() == sender);
+                break;
+            case 2:
+                ASM_CHECK(check_and_cast<const AsmBroadcastMessage *>(data.get())->getSourceId() == sender);
+                break;
+            case 3: {
+                const auto message = check_and_cast<const AsmScheduledAddressedData *>(data.get());
+                ASM_CHECK(message->getSourceId() == sender && message->getDestinationId() == receiver);
+                break;
+            }
+            case 4: {
+                const auto message = check_and_cast<const AsmIndividualMessage *>(data.get());
+                ASM_CHECK(message->getSourceId() == sender && message->getDestinationId() == receiver);
+                break;
+            }
+            case 6:
+                ASM_CHECK(check_and_cast<const AsmGeographicMessage *>(data.get())->getSourceId() == sender);
+                break;
+            case relay: {
+                const auto message = check_and_cast<const ais::AisBinaryAddressed *>(data.get());
+                ASM_CHECK(message->getMmsi() == original && message->getDestination() == receiver);
+                break;
+            }
+        }
+    }
+
+  public:
+    ~AsmSourceIdentityApp() override { cancelAndDelete(action); }
+};
+
+Define_Module(AsmSourceIdentityApp);
+
+} // namespace inet::vdes::test
+
+%file: sourceIdentity.ned
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+
+simple AsmSourceIdentityApp like IApp
+{
+    parameters:
+        int scenario;
+        @class(::inet::vdes::test::AsmSourceIdentityApp);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network AsmSourceIdentityFixture
+{
+    parameters:
+        bool relay;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        sender: VdesVessel;
+        receiver: VdesVessel;
+        original: VdesVessel if relay;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmSourceIdentityFixture
+sim-time-limit = 85s
+cmdenv-event-banners = false
+seed-set = 0
+*.relay = ${case=0,1,2,3,4,6,7,8} == 8
+*.sender.mmsi = ${case} == 7 ? 2440001 : 244001001
+*.receiver.mmsi = 367123456
+*.original.mmsi = 503987654
+*.sender.aisProfile = ${case} == 7 ? "shore" : "scripted"
+*.receiver.aisProfile = "scripted"
+*.original.aisProfile = "scripted"
+*.sender.hasAsmApp = true
+*.receiver.hasAsmApp = true
+*.sender.asmApp.typename = "AsmSourceIdentityApp"
+*.receiver.asmApp.typename = "AsmSourceIdentityApp"
+**.asmApp.scenario = ${case}
+*.sender.asmMac.aisRelayModule = ${case} == 8 ? "^.reporting" : ""
+*.sender.asmMac.fixedSchedule = ${case} == 7 ? xml("<schedule firstFrame='1'><advertisement channel='1' slot='300' timeout='1'/><block channel='1' slot='400'/></schedule>") : xml("<schedule/>")
+**.asmMac.asm2Enabled = false
+**.mobility.initFromDisplayString = false
+*.sender.mobility.initialX = 0m
+*.receiver.mobility.initialX = 200m
+*.original.mobility.initialX = 300m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+
+%contains: stdout
+Run statistics: total 8, successful 8

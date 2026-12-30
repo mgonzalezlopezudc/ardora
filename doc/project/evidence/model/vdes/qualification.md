@@ -53,6 +53,76 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## Timing and signaling
+
+Five fixtures extend the [coverage table](coverage.md) with six mandatory
+decisions. Each passed in release and debug. The times below describe
+transmissions observed at the simulated radios.
+
+### A shared minute boundary
+
+In `M20922VdeTerBulletinUtc`, the station starts 41 or 53 seconds into
+a UTC minute, so the next minute begins at simulation time 19 or 7 seconds.
+The test observes two successive minute boundaries in each run. When the
+terrestrial bulletin starts in slot 0, AIS Message 4 follows in slot 15,
+400 ms later. Reversing the order puts AIS in slot 0 and the bulletin
+in slot 12. The probe checks the actual start times and counts departures
+one simulation tick before and after each expected start. This verifies
+alignment to direct UTC on a shared station for V2E-013 (A2-1.2.2, p. 12).
+It does not exercise drifting clocks or loss of the time source.
+
+The bulletin board signaling channel (BBSC) has three opportunities per
+90-slot frame. A four-fragment bulletin beginning at position 0 uses slots
+0, 6, 12 and 90. Beginning at position 2 moves them to 12, 90, 96 and 102.
+On both 157.2 and 161.8 MHz, every burst carries Link ID 11 and 54 information
+bytes on a 25 kHz channel. Its modeled duration of 496 symbols at 19,200
+symbols per second fits within a slot. The receiving vessel also selects
+the shore bulletin (V4W-074, A4-4.8.1 and Table 8, pp. 75 and 24–25).
+
+### Which station sent the message?
+
+`M20922AsmSourceIdentity` reads the 32-bit source identifier directly from
+the transmitted bytes for ASM Messages 0 through 7. Both addressed paths
+reverse the station identities in the Message 5 reply. In the relay case,
+the outer ASM source is the repeater, 244001001, while the encapsulated
+AIS Message 6 retains sender 503987654 and recipient 367123456. This
+distinction lets the receiver identify the transmitting radio without
+losing the original endpoints (V3A-085, A3-4.5.8.2 and Tables 26–33,
+pp. 49 and 58–67, with M.1371-6 Table 52, pp. 117–118).
+
+### Short-data limits and acknowledgment roles
+
+Outside shore coverage, `M20922VdeTerShortQuota` forces the last eligible
+choice in a 235-slot selection interval beginning at 234. The first request
+uses slot 468. Moving the search one slot earlier excludes 468, leaving
+438 as the final choice. With two identical requests, the second waits
+until 558 because the first consumed the frame quota. A fresh quota lets
+a request use 480 in that same frame. The one-burst default is an ARDORA
+profile choice. A4-4.20 requires the default limits to apply, and Table 47
+expresses the quota in bursts per frame (V4A-092, pp. 97 and 86).
+
+For acknowledged short data, Table 38 names the random access channel
+(RAC) generically. ARDORA follows the more specific station roles in
+Table 40, as recorded in V4W-133. In `M20922VdeTerShortAckRoles`, the
+same 13 bytes travel in both directions without a resource allocation.
+The ship sends Message 92 in RAC slot 378 and shore acknowledges in
+announcement signaling channel (ASC) slot 420. In reverse, shore sends
+in ASC slot 240 and the ship acknowledges in RAC slot 468. Both senders
+complete successfully. The V4W-118 verdict depends on this interpretation
+of Tables 38 and 40 (pp. 80 and 82).
+
+### When the announcement slots fill up
+
+A4-4.22 (p. 98) permits shore to use RAC during high congestion. ARDORA
+keeps using ASC. In `M20922VdeTerAscCapacity`, each Message 92 has a
+different recipient so waiting for an acknowledgment from one vessel
+cannot block the next request. Six requests fill slots 234, 240, 246,
+252, 258 and 264. A seventh waits through the intervening RAC opportunities
+until ASC slot 324. All seven payloads arrive. The observation ends before
+all acknowledgments are due. Together with the shore Messages 4 and 90 in
+`M20922VdeTerCoveragePaths`, these runs cover V4A-117 in the ASC-only
+profile. The optional switch to RAC remains outside this profile.
+
 ## Access and coverage comparisons
 
 The four fixtures below passed in debug and release. Their [run selections](coverage.md)

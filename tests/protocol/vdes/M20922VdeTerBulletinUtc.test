@@ -1,0 +1,172 @@
+%description:
+M.2092-2 A2-1.2.2, A4-4.8.1 and Table 8. Compare a shore station's
+production AIS reports and terrestrial bulletin transmissions with two
+successive UTC minute boundaries. Exercise both bulletin frequencies.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class BulletinUtcProbe : public cSimpleModule, public cListener
+{
+    simtime_t firstMinute;
+    bool upper = false;
+    bool aisFirst = false;
+    int bulletins = 0;
+    int reports = 0;
+    int checks = 0;
+    cMessage *action = nullptr;
+
+    // The chosen offsets are multiples of three slots, so these times
+    // are exact even at millisecond resolution.
+    simtime_t minute(int index) const { return firstMinute + SimTime(60 * index); }
+    simtime_t report(int index) const { return minute(index) + SimTime(aisFirst ? 0 : 400, SIMTIME_MS); }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        firstMinute = SimTime(network->par("late").boolValue() ? 7 : 19);
+        aisFirst = network->par("aisFirst").boolValue();
+        upper = network->par("upper").boolValue();
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Bracket UTC minute");
+        scheduleAt(firstMinute - SimTime::fromRaw(1), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const int index = checks / 4;
+        const int phase = checks % 4;
+        const int expectedParts = aisFirst ? (phase == 3) : (phase == 0 ? 0 : phase == 1 ? 1 : 3);
+        require(bulletins == 4 * index + expectedParts && reports == index + (phase >= (aisFirst ? 1 : 3)), "Unexpected bulletin or AIS count across boundary ticks");
+        if (++checks < 8) {
+            const auto time = minute(checks / 4) + SimTime(checks % 4 < 2 ? 0 : aisFirst ? 320 : 400, SIMTIME_MS);
+            scheduleAt(time + SimTime::fromRaw(checks % 2 ? 1 : -1), action);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto frequency = band->getCenterFrequency();
+        const auto packet = tx->getPacket();
+        if (frequency == Hz(161975000) || frequency == Hz(162025000)) {
+            const auto message = ais::decodeAisFrame(*packet);
+            require(message && message->getMmsi() == 244000001, "Unknown AIS transmission");
+            if (message->getMessageId() == 4) {
+                for (int i = 0; i < 2; ++i)
+                    if (tx->getStartTime() >= minute(i) && tx->getStartTime() < minute(i) + SimTime(1)) {
+                        require(tx->getStartTime() == report(i) && reports == i, "Message 4 missed its UTC slot");
+                        ++reports;
+                    }
+            }
+            return;
+        }
+        const int part = bulletins % 4;
+        // Start at BBSC position 0 or 2. Position 2 rolls over after one burst.
+        const int position = part + (aisFirst ? 2 : 0);
+        const auto start = minute(bulletins / 4) + SimTime(2400 * (position / 3) + 160 * (position % 3), SIMTIME_MS);
+        const auto frame = decodeVdeTerFrame(*packet);
+        require(bulletins < 8 && frame && frame->getSourceId() == 244000001 &&
+            frame->getMessageType() == (part == 0 ? 20 : part == 3 ? 22 : 21),
+            "Wrong bulletin fragment or source");
+        require(packet->getDataLength() == B(55) && packet->peekDataAsBytes()->getBytes().at(0) == 11 &&
+            frequency == Hz(upper ? 161800000 : 157200000) && band->getBandwidth() == Hz(25000) &&
+            tx->getStartTime() == start && tx->getEndTime() == start + SimTime(496) / 19200 &&
+            tx->getEndTime() <= start + SimTime(2) / 75, "Wrong Link ID 11 packet dimensions, band or UTC slot");
+        ++bulletins;
+    }
+
+    void finish() override
+    {
+        auto vessel = getParentModule()->getSubmodule("ship");
+        auto mac = check_and_cast<VdeTerMac *>(vessel->getSubmodule("terMac"));
+        const auto board = mac->getActiveBoard();
+        require(checks == 8 && reports == 2 && bulletins == 8 && board && std::get<0>(board->identity) == 244000001,
+            "Incomplete UTC observations or missing ship bulletin");
+        EV << "Shore bulletin and AIS timing passed\n";
+    }
+
+  public:
+    ~BulletinUtcProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(BulletinUtcProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple BulletinUtcProbe
+{
+    @class(::inet::vdes::test::BulletinUtcProbe);
+}
+
+network BulletinUtcFixture
+{
+    parameters:
+        bool late;
+        bool upper;
+        bool aisFirst;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            enableTer = true;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            aisProfile = "scripted";
+            enableTer = true;
+        }
+        probe: BulletinUtcProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BulletinUtcFixture
+ned-path = ../../fixture
+sim-time-limit = 84s
+cmdenv-event-banners = false
+*.aisFirst = ${aisFirst=false,true}
+*.late = ${late=false,true}
+*.upper = ${upper=false,true}
+*.shore.utcEpochSeconds = ${late} ? 946684853 : 946684841
+*.ship.utcEpochSeconds = ${late} ? 946684853 : 946684841
+*.shore.aisMac.shoreSlot = ${aisFirst} ? 0 : 15
+*.shore.terMac.bulletinLeg = ${upper} ? "upper" : "lower"
+*.shore.terMac.bulletinFrameOffset = 0
+*.shore.terMac.bulletinIntervalFrames = 25
+*.shore.terMac.bulletinFirstPosition = ${aisFirst} ? 2 : 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+Shore bulletin and AIS timing passed
+%contains: stdout
+Run statistics: total 8, successful 8

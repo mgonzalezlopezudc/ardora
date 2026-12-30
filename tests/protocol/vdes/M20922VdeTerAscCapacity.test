@@ -1,0 +1,155 @@
+%description:
+A4-4.22. Fill all six announcement slots in a controlled simplex frame.
+The seventh eligible Message 92 must wait for the next ASC in the modeled
+shore profile, which does not opt into RAC during congestion.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class AscCapacityProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t first = 244001001;
+    VdeTerSocketProbe *shore = nullptr;
+    cMessage *action = nullptr;
+    int count = 0;
+    int sent = 0;
+    VdesSlotClock clock;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        count = network->par("recipients").intValue();
+        shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Queue all announcements before the first ASC");
+        scheduleAt(clock.atSlot(190), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        // A pending ACK only blocks subsequent requests to the same destination.
+        for (int i = 0; i < count; ++i)
+            shore->submit(first + i, 11 + i, true);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto node = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+        if (node != getParentModule()->getSubmodule("shore"))
+            return;
+        for (const auto& frame : decodeVdeTerFrames(*tx->getPacket())) {
+            if (frame->getMessageType() >= 20 && frame->getMessageType() <= 22)
+                continue;
+            const auto data = dynamicPtrCast<const VdeTerShortData>(frame);
+            require(sent < count && data && data->getMessageType() == 92 && data->getSourceId() == 244000001 &&
+                data->getDestinationId() == first + sent && data->getPayloadArraySize() == size_t(11 + sent) &&
+                data->getRetransmissionNumber() == 0, "Unexpected shore transmission or recipient");
+            // Frame 2 has ASC offsets 54..84. The next frame has six
+            // earlier RAC opportunities, all of which shore leaves unused.
+            const int slot = sent < 6 ? 234 + 6 * sent : 324;
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            if (tx->getStartTime() != clock.atSlot(slot))
+                throw cRuntimeError("Announcement %d departed at %s instead of slot %d",
+                    sent, tx->getStartTime().str().c_str(), slot);
+            require(tx->getEndTime() <= clock.atSlot(slot + 1) &&
+                band->getCenterFrequency() == Hz(157237500) && band->getBandwidth() == Hz(100000),
+                "Message 92 exceeded its ASC slot or used the wrong band");
+            ++sent;
+        }
+    }
+
+    void finish() override
+    {
+        require(sent == count, "Missing shore transmission");
+        for (int i = 0; i < count; ++i) {
+            auto ship = getParentModule()->getSubmodule("ship", i);
+            auto app = check_and_cast<VdeTerSocketProbe *>(ship->getSubmodule("terApp"));
+            app->verifyShortData({{244000001, first + i, size_t(11 + i)}});
+        }
+        EV << "ASC capacity passed\n";
+    }
+
+  public:
+    ~AscCapacityProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(AscCapacityProbe);
+
+} // namespace inet::vdes::test
+
+%file: AscCapacityFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple AscCapacityProbe
+{
+    parameters:
+        @class(::inet::vdes::test::AscCapacityProbe);
+}
+
+network AscCapacityFixture
+{
+    parameters:
+        int recipients;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[recipients]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: AscCapacityProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AscCapacityFixture
+ned-path = .;../../fixture
+sim-time-limit = 9s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.recipients = ${n=6,7}
+*.shore.terMac.bulletinRacInterval = 60
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[*].mobility.initialX = 200m
+
+%contains: stdout
+ASC capacity passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

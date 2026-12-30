@@ -1,0 +1,216 @@
+%description:
+ITU-R M.2092-2 A4-4.20–21 and Figure 28. With no control station,
+force the last RAC rank in the default 235-slot selection interval.
+Queue two identical short-data requests and verify ARDORA's autonomous
+limit of one transmission per frame. Use a one-slot-earlier search and
+a fresh-quota search to control for the interval and quota boundaries.
+
+%extraargs: -r 0..2
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+
+#include <array>
+
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t sender = 244001001;
+constexpr uint32_t peer = 244001002;
+constexpr size_t payloadBytes = 6;
+constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+
+struct Search
+{
+    int start;
+    uint32_t candidates;
+    uint32_t rank;
+    int departure;
+};
+
+// Figure 28 places upper-leg RAC at offsets 18, 30, 42, 54, 66 and 78
+// in each 90-slot frame. A search from 234 includes 468 as its last
+// slot. Starting at 233 excludes 468, so the final RAC rank is 438.
+// Starting at 469 normally admits slots 480–528 in the current frame.
+// After a burst at 468, all five are excluded and rank zero moves to 558.
+const std::array<std::vector<Search>, 3> searchesByRun{{
+    {{234, 16, 15, 468}, {469, 11, 0, 558}},
+    {{233, 15, 14, 438}},
+    {{469, 16, 0, 480}},
+}};
+
+} // namespace
+
+class ShortQuotaDraw : public cMersenneTwister
+{
+  public:
+    const std::vector<Search> *searches = nullptr;
+    size_t draws = 0;
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (searches == nullptr)
+            return cMersenneTwister::intRand(n);
+        require(draws < searches->size(), "Unexpected additional RAC draw");
+        const auto& expected = searches->at(draws);
+        if (expected.candidates != n)
+            throw cRuntimeError("RAC search from slot %d offered %u candidates, expected %u",
+                expected.start, n, expected.candidates);
+        ++draws;
+        ++numDrawn;
+        return expected.rank;
+    }
+};
+
+Register_Class(ShortQuotaDraw);
+
+class ShortQuotaProbe : public cSimpleModule, public cListener
+{
+    VdesSlotClock clock{946684800};
+    const std::vector<Search> *searches = nullptr;
+    VdeTerSocketProbe *source = nullptr;
+    VdeTerSocketProbe *destination = nullptr;
+    ShortQuotaDraw *draw = nullptr;
+    size_t searchCount = 0;
+    std::vector<uint64_t> requests;
+    std::vector<simtime_t> departureEnds;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        searches = &searchesByRun.at(par("variant").intValue());
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship", 0);
+        auto receiver = network->getSubmodule("ship", 1);
+        source = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        destination = check_and_cast<VdeTerSocketProbe *>(receiver->getSubmodule("terApp"));
+        auto mac = vessel->getSubmodule("terMac");
+        draw = check_and_cast<ShortQuotaDraw *>(mac->getRNG(0));
+        draw->searches = searches;
+        mac->subscribe("racCandidateSearchStarted", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        scheduleAt(clock.atSlot(epochSlots + searches->front().start), new cMessage("Submit short data"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        delete event;
+        for (size_t i = 0; i < searches->size(); ++i)
+            requests.push_back(source->submit(peer, payloadBytes, false));
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        require(searchCount < searches->size(), "Unexpected additional RAC search");
+        const auto slot = epochSlots + searches->at(searchCount).start;
+        require(absolute == slot && simTime() == clock.atSlot(slot), "RAC search started at the wrong slot");
+        ++searchCount;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (!data)
+            return;
+        require(departureEnds.size() < searches->size(), "Unexpected additional short-data burst");
+        require(data->getMessageType() == 93 && data->getSourceId() == sender && data->getDestinationId() == peer,
+            "Unexpected short-data type or address");
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        require(analog->getCenterFrequency() == Hz(161837500) && analog->getBandwidth() == Hz(100000),
+            "Short data used the wrong autonomous RF channel");
+        const auto slot = epochSlots + searches->at(departureEnds.size()).departure;
+        if (tx->getStartTime() != clock.atSlot(slot))
+            throw cRuntimeError("Short data used slot %lld, expected %lld",
+                (long long)(clock.slotAt(tx->getStartTime()) - epochSlots), (long long)(slot - epochSlots));
+        require(tx->getEndTime() <= clock.atSlot(slot + 1), "Short data overran its RAC slot");
+        departureEnds.push_back(tx->getEndTime());
+    }
+
+    void finish() override
+    {
+        const auto expected = searches->size();
+        require(requests.size() == expected && searchCount == expected && draw->draws == expected &&
+            departureEnds.size() == expected && source->outcomes.size() == expected,
+            "Missing request, RAC search, draw, burst, or outcome");
+        std::multiset<std::tuple<uint32_t, uint32_t, size_t>> deliveries;
+        for (size_t i = 0; i < expected; ++i) {
+            require(source->outcomes.at(requests[i]) == std::make_pair(VDE_SUCCESS, departureEnds[i]),
+                "Short-data request did not complete successfully at the end of its burst");
+            deliveries.emplace(sender, peer, payloadBytes);
+        }
+        destination->verifyShortData(deliveries);
+        EV << "VDE-TER autonomous short-data interval and quota verified\n";
+    }
+};
+
+Define_Module(ShortQuotaProbe);
+
+} // namespace inet::vdes::test
+
+%file: ShortQuota.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ShortQuotaProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::ShortQuotaProbe);
+}
+
+network ShortQuotaFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            aisProfile = "scripted";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: ShortQuotaProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ShortQuotaFixture
+ned-path = .;../../fixture
+sim-time-limit = 20s
+cmdenv-event-banners = false
+seed-set = 0
+num-rngs = 2
+rng-class = "inet::vdes::test::ShortQuotaDraw"
+*.ship[0].terMac.rng-0 = 1
+*.probe.variant = ${case=0..2}
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship[0].mobility.initialX = 0m
+*.ship[1].mobility.initialX = 200m
+
+%contains: stdout
+VDE-TER autonomous short-data interval and quota verified
+
+%contains: stdout
+Run statistics: total 3, successful 3

@@ -388,6 +388,7 @@ tests/protocol/vdes/M20922AsmRetransmission.test,0,0,stdout
 tests/protocol/vdes/M20922AsmRetryAllowance.test,0,0,stdout
 tests/protocol/vdes/M20922AsmScheduledMessages.test,0,0,stdout
 tests/protocol/vdes/M20922AsmShoreRandomAccess.test,0,0,stdout
+tests/protocol/vdes/M20922AsmSourceIdentity.test,0,25,exception+stdout
 tests/protocol/vdes/M20922AsmSpanConflict.test,0,11,exception+stdout
 tests/protocol/vdes/M20922AsmStandaloneLimits.test,0,0,stdout
 tests/protocol/vdes/M20922MandatorySatAccess.test,0,0,stdout
@@ -437,11 +438,13 @@ tests/protocol/vdes/M20922VdeSatVisibilityLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatWithdrawal.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAckLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAllocationLoss.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerAscCapacity.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousAddressed.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousFreeLanes.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousResourceReuse.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerBulletinUtc.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerContinuation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShipToShip.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShortDirections.test,0,0,stdout
@@ -480,8 +483,10 @@ tests/protocol/vdes/M20922VdeTerSessionLifecycle.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShipBroadcastControlled.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShoreBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShoreToShip.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerShortAckRoles.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerShortAckWindow.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShortData.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerShortQuota.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerShortRanks.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerSlotMap.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerTbbChannels.test,0,0,postrun+stdout

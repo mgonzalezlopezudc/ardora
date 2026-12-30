@@ -1,4 +1,6 @@
 # Source from Bash. Check both installations before changing the caller's environment.
+# ARDORA_ACTIVATES_FRAMEWORKS
+# Launchers use the marker above to leave framework selection to this checkout.
 _ardora_check_revision() {
     local directory=$1 revision=$2 current
     # Release archives have version metadata but no Git history.

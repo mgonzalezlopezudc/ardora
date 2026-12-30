@@ -309,6 +309,12 @@ jobs:
         run: |
           echo "simulator=${{ steps.early_simulator.outputs.cache-matched-key == steps.cache.outputs.omnet || steps.simulator.outputs.cache-hit == 'true' }}" >> "$GITHUB_OUTPUT"
           echo "libraries=${{ steps.early_libraries.outputs.cache-matched-key == steps.cache.outputs.inet || steps.libraries.outputs.cache-hit == 'true' }}" >> "$GITHUB_OUTPUT"
+      - name: Refresh timestamps on verified INET message headers
+        if: steps.verified.outputs.libraries == 'true'
+        # The cache pins the same INET revision, but checkout gives its .msg
+        # sources newer timestamps. Otherwise Make rejects every probe that
+        # includes a restored header and can rerun INET's message compiler.
+        run: find inet/src -type f -name '*_m.h' -exec touch -cm {} +
       # On a new runner image, ccache can still reuse compatible objects.
       # The pinned OMNeT++ build script sets CCACHE_DIR to this path.
       - name: Restore framework compiler cache
